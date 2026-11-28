@@ -6,9 +6,10 @@
 
 - `catalog/behavior-catalog.json`：从 C++ golden contract 导入的 87 条路由场景，全部显式标记为 `UNRESOLVED` 且禁用。
 - `catalog/historical-case-seeds.json`：从 Go 历史对拍导入的 364 条脱敏场景种子，只保留 case ID、方法、路由模板、参数名和请求体类型。
+- `catalog/read-only-endpoint-seeds.json`：将 52 条现有只读探针路径映射到 52 个唯一 GET 路由模板，不保留具体路径 ID。
 - `schemas/`：场景、采集信封和副作用证据契约（JSON Schema Draft 2020-12）。
 - `runner/behavior_compare.py`：离线比较器、目录校验和覆盖率报告。
-- `runner/import_routes.py` / `import_historical_cases.py`：可重复的路由与历史 case 导入器。
+- `runner/import_routes.py` / `import_historical_cases.py` / `import_readonly_endpoints.py`：可重复的路由、历史 case 与只读探针导入器。
 - `runner/scenario_probe.py`：声明式 HTTP 场景采集器，支持 query/body/headers/路径参数和环境变量秘密引用。
 - `runner/matrix_probe.py`：对多个语言实现运行同一批准场景集，生成每实现一个 artifact。
 - `runner/matrix_compare.py`：对语言矩阵执行双向成对比较，不把 Java 隐式设为正确 Oracle。
@@ -55,7 +56,7 @@ python behavior-spec/runner/matrix_compare.py \
 | --- | ---: | --- |
 | `car-monit-api-cpp/contracts/endpoints.golden.json` | 87 路由 | 导入路由场景，不推断响应预期 |
 | `car-monit-api-go/docs/parity-2026-11-02/tools/cases.json` | 364 历史 case | 导入脱敏元数据种子，待 fixture 化 |
-| `scripts/v3/ops/parity/endpoints/api-read-only.txt` | 52 路径 | 只读探针清单 |
+| `scripts/v3/ops/parity/endpoints/api-read-only.txt` | 52 路径 | 52/52 映射到唯一 GET 路由模板，具体 ID 不进入新基准 |
 | `scripts/v3/ops/parity/endpoints/api-full.txt` | 约 80 路径 | 仅隔离环境使用 |
 | `scripts/v3/ops/parity/parity_probe.py` | 现有探针 | 既有进程探针；行为场景另用声明式 HTTP 探针 |
 | `scripts/v3/ops/parity/parity_compare.py` | 历史比较器 | 保留历史报告；新基准不使用全局 VOLATILE 黑名单 |
