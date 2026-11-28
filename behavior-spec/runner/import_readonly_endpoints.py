@@ -39,8 +39,10 @@ def build_inventory(endpoint_text: str, contract: dict[str, Any]) -> dict[str, A
     paths = [line.strip() for line in endpoint_text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
     seeds = []
     for line_no, concrete_path in enumerate(paths, 1):
-        matches = [(behavior_id, template) for behavior_id, template, pattern in get_routes
-                   if pattern.fullmatch(concrete_path)]
+        exact_matches = [(behavior_id, template) for behavior_id, template, _pattern in get_routes
+                         if template == concrete_path]
+        matches = exact_matches or [(behavior_id, template) for behavior_id, template, pattern in get_routes
+                                     if pattern.fullmatch(concrete_path)]
         if len(matches) != 1:
             raise ValueError(f"read-only source line {line_no} maps to {len(matches)} GET route templates")
         behavior_id, template = matches[0]
