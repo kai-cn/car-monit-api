@@ -381,7 +381,26 @@
           "pattern": "^behavior-spec/fixtures/[A-Za-z0-9._/-]+\\.json$"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "oracle_record"
+            ]
+          }
+        }
+      ]
     }
   },
   "additionalProperties": false
