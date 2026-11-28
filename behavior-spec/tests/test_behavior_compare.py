@@ -69,6 +69,12 @@ class ComparisonTests(unittest.TestCase):
                                 probe('{"ok":true,"requestId":"b"}'))
         self.assertEqual(report["results"][0]["verdict"], "PASS_SEMANTIC", report["results"][0])
 
+    def test_array_wildcard_normalization(self):
+        rule = {"mode":"semantic","ignore_json_paths":["$.items[*].requestId"]}
+        left = probe('{"items":[{"id":1,"requestId":"a"},{"id":2,"requestId":"b"}]}')
+        right = probe('{"items":[{"id":1,"requestId":"x"},{"id":2,"requestId":"y"}]}')
+        self.assertEqual(self.compare(left, right, comparison=rule), "PASS_SEMANTIC")
+
     def test_no_global_volatile_field_ignoring(self):
         self.assertEqual(self.compare(probe('{"timestamp":1}'), probe('{"timestamp":2}')), "DIFF_BODY")
 
