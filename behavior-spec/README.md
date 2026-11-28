@@ -62,7 +62,10 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 | Verdict | 含义 | 门禁 |
 | --- | --- | --- |
 | `PASS_EXACT` / `PASS_SEMANTIC` | 精确/场景规则下语义一致 | 通过 |
-| `DIFF_EXPECTATION` | 两端违反已批准的状态预期 | 失败 |
+| `DIFF_EXPECTATION` | 候选实现违反已批准预期 | 失败 |
+| `BASELINE_DEFECT` | 基线实现违反预期、候选实现符合预期 | 记录为迁移修复，不阻断 |
+| `WAIVED` | 有审批且未过期的显式豁免 | 不阻断，但保留原始 Verdict 和豁免 ID |
+| `UNSUPPORTED` | 候选变体被场景明确标记为不支持 | 失败 |
 | `DIFF_STATUS` / `DIFF_BODY` | 两端行为不同 | 失败 |
 | `MISSING_ROUTE` / `AMBIGUOUS_ROUTE` | 路由缺失或匹配不唯一 | 失败 |
 | `NONDET` | 多次采样不稳定 | 不通过，需归因 |
@@ -80,6 +83,8 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 - PR 工作流只运行本地校验、Python 单元测试和静态编译，不自动调用业务 API。
 - 历史 case 导入器仅保存参数名与类型元数据，禁止复制真实参数值、响应正文、车辆标识、车牌、IP、Token 或凭据。
 - `NONDET` 不是自动通过；至少 3 次采样用于发现不稳定，仍需按数据集、排序、时钟和异步任务归因。
+- 只有带审批人、理由、批准时间和过期时间的 waiver 才能转为 `WAIVED`；过期 waiver 自动恢复原始失败 Verdict。
+- 当已批准产品 Oracle 证明候选实现正确而基线实现错误时，标记 `BASELINE_DEFECT`，避免把迁移修复误判为回归。
 - 364 条历史种子中 358 条可映射到路由模板，18 条方法与契约不一致，6 条未映射；这些情况需要单独归因，不能自动视为实现缺陷或自动忽略。
 - 87 条路由和 364 条历史种子目前均未获 Oracle 批准，不应宣称已有 451 条可执行生产级行为用例。
 
