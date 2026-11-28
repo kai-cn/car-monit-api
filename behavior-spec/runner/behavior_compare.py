@@ -114,8 +114,13 @@ def validate_catalog(catalog: Any) -> list[str]:
         repeat = scenario.get("repeat", 3 if scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1)
         if not isinstance(repeat, int) or isinstance(repeat, bool) or not 1 <= repeat <= 20:
             errors.append(f"{prefix}.repeat must be an integer from 1 to 20")
-        if scenario.get("repeat_safe", False) not in (True, False):
+        if "repeat_safe" in scenario and not isinstance(scenario["repeat_safe"], bool):
             errors.append(f"{prefix}.repeat_safe must be boolean")
+        if "body" in scenario:
+            try:
+                json.dumps(scenario["body"], ensure_ascii=False)
+            except (TypeError, ValueError):
+                errors.append(f"{prefix}.body must be JSON serializable")
         if scenario.get("enabled") is True:
             placeholders = set(re.findall(r"\{([^/{}]+)\}", path or "")) if isinstance(path, str) else set()
             if placeholders != set(path_params):
