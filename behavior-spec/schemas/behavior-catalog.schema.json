@@ -63,7 +63,21 @@
         },
         "enabled": {"type": "boolean"},
         "disabled_reason": {"type": "string"},
-        "contract_kind": {"type": "string"}
+        "contract_kind": {"type": "string"},
+        "unsupported_variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "waiver": {
+          "type": "object",
+          "required": ["id", "reason", "approved_by", "approved", "approved_at", "expires_at"],
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "reason": {"type": "string", "minLength": 1},
+            "approved_by": {"type": "string", "minLength": 1},
+            "approved": {"const": true},
+            "approved_at": {"type": "string", "format": "date-time"},
+            "expires_at": {"type": "string", "format": "date-time"}
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     }
