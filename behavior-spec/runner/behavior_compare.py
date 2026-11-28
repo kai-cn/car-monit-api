@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Offline, language-neutral comparison for parity_probe.py JSON artifacts.
+"""Offline language-neutral comparator for parity_probe.py artifacts.
 
-No network access, database access, third-party packages, or mutation is performed.
+The runner never performs HTTP requests or mutates service data. It is deliberately
+strict when evidence is incomplete: truncated bodies, unstable probes and unresolved
+oracles cannot become PASS verdicts.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
-
 SOURCES = {"JAVA_OBSERVED", "PRODUCT_SPEC", "FIXED_EXPECTATION", "SECURITY_POLICY", "UNRESOLVED"}
+METHODS = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
+RISKS = {"low", "medium", "high", "critical"}
+MODES = {"exact", "semantic", "observe"}
 VERDICTS = {
-    "PASS_EXACT", "PASS_SEMANTIC", "DIFF_STATUS", "DIFF_BODY",
-    "MISSING_ROUTE", "NONDET", "UNRESOLVED", "INVALID_ENV",
+    "PASS_EXACT", "PASS_SEMANTIC", "DIFF_EXPECTATION", "DIFF_STATUS",
+    "DIFF_BODY", "MISSING_ROUTE", "AMBIGUOUS_ROUTE", "NONDET",
+    "UNRESOLVED", "INVALID_ENV",
 }
 
 
@@ -33,6 +40,10 @@ def validate_catalog(catalog: Any) -> list[str]:
     for key in ("schema_version", "catalog_id", "scenarios"):
         if key not in catalog:
             errors.append(f"catalog missing required field: {key}")
+    if not isinstance(catalog.get("schema_version"), str) or not re.fullmatch(r"\d+\.\d+\.\d+", catalog["schema_version"]):
+        errors.append("schema_version must be semantic version x.y.z")
+    if not isinstance(catalog.get("catalog_id"), str) or not catalog["catalog_id"].strip():
+        errors.append("catalog_id must be a non-empty string")
     scenarios = catalog.get("scenarios", [])
     if not isinstance(scenarios, list):
         return errors + ["scenarios must be an array"]
@@ -42,130 +53,213 @@ def validate_catalog(catalog: Any) -> list[str]:
         if not isinstance(scenario, dict):
             errors.append(f"{prefix} must be an object")
             continue
-        for key in ("behavior_id", "domain", "title", "description", "method", "path",
-                    "risk", "source", "assertions", "comparison", "enabled"):
+        required = ("behavior_id", "domain", "title", "description", "method", "path",
+                    "risk", "source", "assertions", "comparison", "enabled")
+        for key in required:
             if key not in scenario:
                 errors.append(f"{prefix} missing {key}")
-        behavior_id = scenario.get("behavior_id")
-        if isinstance(behavior_id, str):
-            if behavior_id in seen:
-                errors.append(f"duplicate behavior_id: {behavior_id}")
-            seen.add(behavior_id)
-        if scenario.get("source") not in SOURCES:
-            errors.append(f"{prefix} has invalid source")
-        if scenario.get("method") not in {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}:
-            errors.append(f"{prefix} has invalid method")
+        bid = scenario.get("behavior_id")
+        if not isinstance(bid, str) or not re.fullmatch(r"[A-Z][A-Z0-9-]+", bid):
+            errors.append(f"{prefix}.behavior_id must match [A-Z][A-Z0-9-]+")
+        elif bid in seen:
+            errors.append(f"duplicate behavior_id: {bid}")
+        else:
+            seen.add(bid)
+        for key in ("domain", "title", "description"):
+            if not isinstance(scenario.get(key), str) or not scenario[key].strip():
+                errors.append(f"{prefix}.{key} must be a non-empty string")
+        if scenario.get("method") not in METHODS:
+            errors.append(f"{prefix}.method is invalid")
         path = scenario.get("path")
-        if not isinstance(path, str) or not path.startswith("/"):
-            errors.append(f"{prefix} path must start with /")
+        if not isinstance(path, str) or not path.startswith("/") or "?" in path or "#" in path:
+            errors.append(f"{prefix}.path must be an absolute route path without query or fragment")
+        if scenario.get("risk") not in RISKS:
+            errors.append(f"{prefix}.risk is invalid")
+        if scenario.get("source") not in SOURCES:
+            errors.append(f"{prefix}.source is invalid")
         assertions = scenario.get("assertions")
-        if not isinstance(assertions, dict) or "status" not in assertions or "body_mode" not in assertions:
-            errors.append(f"{prefix} assertions must define status and body_mode")
+        if not isinstance(assertions, dict):
+            errors.append(f"{prefix}.assertions must be an object")
+        else:
+            status = assertions.get("status")
+            if status is not None and (not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 599):
+                errors.append(f"{prefix}.assertions.status must be null or an HTTP status")
+            if assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
+                errors.append(f"{prefix}.assertions.body_mode is invalid")
         comparison = scenario.get("comparison")
         if not isinstance(comparison, dict):
-            errors.append(f"{prefix} comparison must be an object")
+            errors.append(f"{prefix}.comparison must be an object")
         else:
-            if comparison.get("mode") not in {"exact", "semantic", "observe"}:
-                errors.append(f"{prefix} comparison.mode is invalid")
+            if comparison.get("mode") not in MODES:
+                errors.append(f"{prefix}.comparison.mode is invalid")
             ignores = comparison.get("ignore_json_paths")
             if not isinstance(ignores, list) or any(
-                not isinstance(item, str) or not item.startswith("$") for item in ignores
+                not isinstance(item, str) or not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\*\])+", item)
+                for item in ignores
             ):
-                errors.append(f"{prefix} ignore_json_paths must contain JSONPath-like strings")
+                errors.append(f"{prefix}.comparison.ignore_json_paths contains an unsupported JSONPath")
+            if comparison.get("mode") == "exact" and ignores:
+                errors.append(f"{prefix}: exact mode cannot declare ignored JSON paths")
+        if not isinstance(scenario.get("enabled"), bool):
+            errors.append(f"{prefix}.enabled must be boolean")
         if scenario.get("enabled") is True and scenario.get("source") == "UNRESOLVED":
             errors.append(f"{prefix} cannot be enabled while source is UNRESOLVED")
+        if scenario.get("enabled") is False and not isinstance(scenario.get("disabled_reason"), str):
+            errors.append(f"{prefix} disabled scenarios must explain disabled_reason")
     return errors
 
 
-def _remove_json_path(value: Any, path: str) -> Any:
-    """Remove a deliberately supported JSONPath subset: $.a.b and $.a[*].b."""
-    if not path.startswith("$."):
-        raise ValueError(f"unsupported JSONPath (must start with $.): {path}")
-    parts = path[2:].split(".")
+def route_regex(template: str) -> re.Pattern[str]:
+    """Convert /a/{id} to a full-match regex; placeholders match one path segment."""
+    parts = re.split(r"(\{[^/{}]+\})", template)
+    pattern = "".join(r"[^/]+" if p.startswith("{") and p.endswith("}") else re.escape(p) for p in parts)
+    return re.compile("^" + pattern + "$")
 
-    def remove(node: Any, remaining: list[str]) -> None:
+
+def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
+    if not isinstance(artifact, dict) or not isinstance(artifact.get("endpoints"), list):
+        raise ValueError(f"{label}: artifact must contain an endpoints array")
+    if artifact.get("error"):
+        raise ValueError(f"{label}: probe process error: {artifact['error']}")
+    rows = []
+    for i, row in enumerate(artifact["endpoints"]):
+        if not isinstance(row, dict) or not isinstance(row.get("endpoint"), str):
+            raise ValueError(f"{label}: endpoints[{i}] has no endpoint path")
+        if not isinstance(row.get("status"), int):
+            raise ValueError(f"{label}: endpoints[{i}] has invalid status")
+        if not isinstance(row.get("bytes"), int):
+            raise ValueError(f"{label}: endpoints[{i}] has invalid bytes")
+        rows.append(row)
+    return rows
+
+
+def match_probe(scenario: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, bool]:
+    method = scenario["method"]
+    matcher = route_regex(scenario["path"])
+    matches = [
+        row for row in rows
+        if row.get("method", "GET") == method and matcher.fullmatch(row["endpoint"])
+    ]
+    if len(matches) > 1:
+        return None, True
+    return (matches[0] if matches else None), False
+
+
+def remove_json_path(value: Any, path: str) -> Any:
+    """Support only explicit paths: $.a.b and $.items[*].field."""
+    if not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\*\])+", path):
+        raise ValueError(f"unsupported JSONPath: {path}")
+    tokens = re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)|\[\*\]", path[1:])
+    steps = [key if key else "*" for key, _ in tokens]
+    result = copy.deepcopy(value)
+
+    def walk(node: Any, remaining: list[str]) -> None:
         if not remaining:
             return
-        part = remaining[0]
-        wildcard = part.endswith("[*]")
-        key = part[:-3] if wildcard else part
-        if isinstance(node, dict) and key in node:
-            if len(remaining) == 1:
+        key = remaining[0]
+        last = len(remaining) == 1
+        if key == "*":
+            if isinstance(node, list):
+                if last:
+                    node.clear()
+                else:
+                    for child in node:
+                        walk(child, remaining[1:])
+        elif isinstance(node, dict) and key in node:
+            if last:
                 node.pop(key, None)
-            elif wildcard and isinstance(node[key], list):
-                for child in node[key]:
-                    remove(child, remaining[1:])
             else:
-                remove(node[key], remaining[1:])
-        elif isinstance(node, list) and key == "*":
-            for child in node:
-                remove(child, remaining[1:])
-
-    import copy
-    result = copy.deepcopy(value)
-    remove(result, parts)
+                walk(node[key], remaining[1:])
+    walk(result, steps)
     return result
 
 
-def _body_value(endpoint: dict[str, Any], mode: str, ignores: list[str]) -> tuple[str, Any]:
-    body = endpoint.get("body", "")
+def semantic_body(row: dict[str, Any], ignores: list[str]) -> tuple[str, Any]:
+    if row.get("body_truncated") is True:
+        raise ValueError("captured response body was truncated; semantic comparison is unsafe")
+    body = row.get("body")
     if not isinstance(body, str):
-        body = json.dumps(body, ensure_ascii=False, sort_keys=True)
+        raise ValueError("probe artifact does not contain a full response body (use --mode full)")
     if body == "":
-        return "empty", None
-    try:
-        value = json.loads(body)
-        if mode == "exact":
-            return "json", value
+        value: Any = None
+        kind = "empty"
+    else:
+        try:
+            value = json.loads(body)
+            kind = "json"
+        except json.JSONDecodeError:
+            value = body
+            kind = "text"
+    if kind == "json":
         for path in ignores:
-            value = _remove_json_path(value, path)
-        return "json", value
-    except json.JSONDecodeError:
-        return "text", body
+            value = remove_json_path(value, path)
+    return kind, value
+
+
+def exact_body_equal(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    # Full-body hashes are authoritative even when the probe's display body is truncated.
+    lh, rh = left.get("sha256_full"), right.get("sha256_full")
+    if isinstance(lh, str) and isinstance(rh, str) and lh and rh:
+        return lh == rh and left.get("bytes") == right.get("bytes")
+    if left.get("body_truncated") or right.get("body_truncated"):
+        return False
+    return left.get("body", "") == right.get("body", "") and left.get("bytes") == right.get("bytes")
 
 
 def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
-    base_rows = {row.get("endpoint"): row for row in baseline.get("endpoints", []) if isinstance(row, dict)}
-    cand_rows = {row.get("endpoint"): row for row in candidate.get("endpoints", []) if isinstance(row, dict)}
+    base_rows = index_probe(baseline, "baseline")
+    cand_rows = index_probe(candidate, "candidate")
     results = []
     for scenario in catalog.get("scenarios", []):
         if not scenario.get("enabled", False):
             continue
-        behavior_id = scenario["behavior_id"]
-        path = scenario["path"]
-        left, right = base_rows.get(path), cand_rows.get(path)
-        row = {"behavior_id": behavior_id, "endpoint": path}
+        bid = scenario["behavior_id"]
+        left, left_amb = match_probe(scenario, base_rows)
+        right, right_amb = match_probe(scenario, cand_rows)
+        row: dict[str, Any] = {"behavior_id": bid, "method": scenario["method"], "route_template": scenario["path"]}
         if scenario.get("source") == "UNRESOLVED":
             row.update(verdict="UNRESOLVED", reason="oracle source has not been adjudicated")
+        elif left_amb or right_amb:
+            row.update(verdict="AMBIGUOUS_ROUTE", reason="more than one captured endpoint matches the route template")
         elif left is None or right is None:
             row.update(verdict="MISSING_ROUTE", reason="missing from " + ("baseline" if left is None else "candidate"))
         elif left.get("stable") is False or right.get("stable") is False:
             row.update(verdict="NONDET", reason="one or both probe captures are unstable")
-        elif left.get("status") != right.get("status"):
-            row.update(verdict="DIFF_STATUS", status=[left.get("status"), right.get("status")])
+        elif left.get("error") or right.get("error"):
+            row.update(verdict="INVALID_ENV", reason="one or both endpoint requests failed at transport level")
         else:
-            comparison = scenario.get("comparison", {})
-            mode = comparison.get("mode", "semantic")
-            if mode == "observe":
-                row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
+            expected = scenario.get("assertions", {}).get("status")
+            if expected is not None and (left["status"] != expected or right["status"] != expected):
+                row.update(verdict="DIFF_EXPECTATION", expected_status=expected,
+                           observed_status=[left["status"], right["status"]])
+            elif left["status"] != right["status"]:
+                row.update(verdict="DIFF_STATUS", status=[left["status"], right["status"]])
             else:
-                ignores = comparison.get("ignore_json_paths", [])
-                left_body = _body_value(left, mode, ignores)
-                right_body = _body_value(right, mode, ignores)
-                raw_equal = left.get("body", "") == right.get("body", "") and left.get("bytes") == right.get("bytes")
-                if raw_equal:
-                    row["verdict"] = "PASS_EXACT"
+                mode = scenario.get("comparison", {}).get("mode", "semantic")
+                if mode == "observe":
+                    row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
                 elif mode == "exact":
-                    row.update(verdict="DIFF_BODY", reason="exact comparison requires identical response bytes")
-                elif left_body == right_body:
-                    row["verdict"] = "PASS_SEMANTIC"
+                    if exact_body_equal(left, right):
+                        row["verdict"] = "PASS_EXACT"
+                    else:
+                        row.update(verdict="DIFF_BODY", reason="exact comparison requires identical full response bytes")
                 else:
-                    row.update(verdict="DIFF_BODY", reason="response bodies differ after scenario-scoped normalization")
+                    try:
+                        if exact_body_equal(left, right):
+                            row["verdict"] = "PASS_EXACT"
+                        else:
+                            ignores = scenario.get("comparison", {}).get("ignore_json_paths", [])
+                            if semantic_body(left, ignores) == semantic_body(right, ignores):
+                                row["verdict"] = "PASS_SEMANTIC"
+                            else:
+                                row.update(verdict="DIFF_BODY", reason="response bodies differ after scenario-scoped normalization")
+                    except ValueError as exc:
+                        row.update(verdict="INVALID_ENV", reason=str(exc))
         results.append(row)
-    counts = {verdict: sum(1 for row in results if row["verdict"] == verdict) for verdict in sorted(VERDICTS)}
-    blocking = sum(count for verdict, count in counts.items() if verdict not in {"PASS_EXACT", "PASS_SEMANTIC"})
+    counts = {v: sum(1 for row in results if row["verdict"] == v) for v in sorted(VERDICTS)}
+    blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC"})
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "baseline_variant": baseline.get("variant"),
         "candidate_variant": candidate.get("variant"),
         "scenario_count": len(results),
@@ -175,29 +269,45 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
     }
 
 
+def coverage(catalog: dict[str, Any]) -> dict[str, Any]:
+    scenarios = catalog.get("scenarios", [])
+    return {
+        "catalog_id": catalog.get("catalog_id"),
+        "total": len(scenarios),
+        "enabled": sum(1 for s in scenarios if s.get("enabled")),
+        "disabled": sum(1 for s in scenarios if not s.get("enabled")),
+        "by_method": {m: sum(1 for s in scenarios if s.get("method") == m) for m in sorted(METHODS)},
+        "by_source": {s: sum(1 for x in scenarios if x.get("source") == s) for s in sorted(SOURCES)},
+        "by_risk": {r: sum(1 for x in scenarios if x.get("risk") == r) for r in sorted(RISKS)},
+    }
+
+
 def write_markdown(report: dict[str, Any], path: str) -> None:
     lines = [
         "# Behavior parity report", "",
         f"- Baseline: {report.get('baseline_variant')}",
         f"- Candidate: {report.get('candidate_variant')}",
-        f"- Scenarios: {report['scenario_count']}",
+        f"- Scenarios compared: {report['scenario_count']}",
         f"- Blocking verdicts: {report['blocking_count']}", "",
-        "| Behavior ID | Endpoint | Verdict | Reason |",
-        "| --- | --- | --- | --- |",
+        "| Behavior ID | Method | Route template | Verdict | Reason |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for row in report["results"]:
-        lines.append("| {behavior_id} | {endpoint} | {verdict} | {reason} |".format(
-            behavior_id=row["behavior_id"], endpoint=row["endpoint"],
-            verdict=row["verdict"], reason=row.get("reason", ""),
-        ))
+        reason = str(row.get("reason", "")).replace("|", "\\|").replace("\n", " ")
+        lines.append(f"| {row['behavior_id']} | {row['method']} | {row['route_template']} | {row['verdict']} | {reason} |")
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    validate = sub.add_parser("validate")
-    validate.add_argument("--catalog", required=True)
+    for name in ("validate", "coverage"):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("--catalog", required=True)
+        if name == "coverage":
+            cmd.add_argument("--json-out")
+            cmd.add_argument("--md-out")
     run = sub.add_parser("compare")
     run.add_argument("--catalog", required=True)
     run.add_argument("--baseline", required=True)
@@ -215,15 +325,31 @@ def main() -> int:
         if args.command == "validate":
             print(f"CATALOG_OK scenarios={len(catalog['scenarios'])}")
             return 0
+        if args.command == "coverage":
+            result = coverage(catalog)
+            rendered = json.dumps(result, ensure_ascii=False, indent=2)
+            print(rendered)
+            if args.json_out:
+                Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.json_out).write_text(rendered + "\n", encoding="utf-8")
+            if args.md_out:
+                lines = ["# Behavior catalog coverage", "", f"- Total: {result['total']}",
+                         f"- Enabled: {result['enabled']}", f"- Disabled: {result['disabled']}", "",
+                         "| Dimension | Counts |", "| --- | --- |"]
+                for key in ("by_method", "by_source", "by_risk"):
+                    lines.append(f"| {key} | " + ", ".join(f"{k}={v}" for k, v in result[key].items()) + " |")
+                Path(args.md_out).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.md_out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return 0
         baseline, candidate = load_json(args.baseline), load_json(args.candidate)
-        if not isinstance(baseline, dict) or not isinstance(candidate, dict):
-            raise ValueError("probe artifacts must be JSON objects")
         report = compare(catalog, baseline, candidate)
         Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.md_out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         write_markdown(report, args.md_out)
         print(f"COMPARE scenarios={report['scenario_count']} blocking={report['blocking_count']}")
+        if report["scenario_count"] == 0:
+            print("ERROR: no enabled scenarios; refusing an empty green comparison", file=sys.stderr)
+            return 3
         return 1 if report["blocking_count"] else 0
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
