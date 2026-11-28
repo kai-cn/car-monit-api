@@ -20,7 +20,7 @@ permissions:
 jobs:
   offline-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +34,7 @@ jobs:
         run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
       - name: Publish catalog coverage summary
         run: python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out behavior-spec-coverage.json --md-out behavior-spec-coverage.md
-      - name: Compile Python sources
-        run: python -m py_compile behavior-spec/runner/behavior_compare.py behavior-spec/runner/import_routes.py behavior-spec/runner/import_historical_cases.py behavior-spec/runner/scenario_probe.py behavior-spec/runner/merge_side_effects.py scripts/v3/ops/parity/parity_probe.py
+      - name: Compile all benchmark Python sources
+        run: python -m py_compile behavior-spec/runner/*.py scripts/v3/ops/parity/parity_probe.py
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
