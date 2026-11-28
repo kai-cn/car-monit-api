@@ -48,6 +48,12 @@ class ComparisonTests(unittest.TestCase):
         report = module.compare(self.catalog(), probe('{"ok":true}'), probe('{"ok":true}'))
         self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
 
+    def test_exact_mode_rejects_different_bytes(self):
+        s = scenario(comparison={"mode": "exact", "ignore_json_paths": []})
+        report = module.compare({"scenarios": [s]}, probe('{"ok": true}'),
+                                probe('{"ok":true}'))
+        self.assertEqual(report["results"][0]["verdict"], "DIFF_BODY")
+
     def test_semantic_match_requires_explicit_path_rule(self):
         s = scenario(comparison={"mode": "semantic", "ignore_json_paths": ["$.requestId"]})
         report = module.compare({"scenarios": [s]}, probe('{"ok":true,"requestId":"a"}'),
