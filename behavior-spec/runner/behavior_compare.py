@@ -68,7 +68,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                             "risk", "source", "assertions", "comparison", "enabled",
                             "disabled_reason", "contract_kind", "waiver", "unsupported_variants",
                             "path_params", "query", "headers", "body", "repeat", "repeat_safe",
-                            "capture_body_preview", "oracle_record"}
+                            "capture_body_preview", "oracle_record", "fixture_ref"}
         for key in sorted(set(scenario) - allowed_scenario):
             errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
