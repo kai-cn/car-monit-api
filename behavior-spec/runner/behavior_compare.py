@@ -188,8 +188,8 @@ def remove_json_path(value: Any, path: str) -> Any:
     """Support only explicit paths: $.a.b and $.items[*].field."""
     if not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\*\])+", path):
         raise ValueError(f"unsupported JSONPath: {path}")
-    tokens = re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)|\[\*\]", path[1:])
-    steps = [key if key else "*" for key, _ in tokens]
+    tokens = re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)|(\[\*\])", path[1:])
+    steps = [key if key else "*" for key, wildcard in tokens]
     result = copy.deepcopy(value)
 
     def walk(node: Any, remaining: list[str]) -> None:
