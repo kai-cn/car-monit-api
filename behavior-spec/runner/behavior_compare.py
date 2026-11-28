@@ -65,7 +65,8 @@ def validate_catalog(catalog: Any) -> list[str]:
             continue
         allowed_scenario = {"behavior_id", "domain", "title", "description", "method", "path",
                             "risk", "source", "assertions", "comparison", "enabled",
-                            "disabled_reason", "contract_kind", "waiver", "unsupported_variants"}
+                            "disabled_reason", "contract_kind", "waiver", "unsupported_variants",
+                            "path_params", "query", "headers", "body", "repeat", "repeat_safe"}
         for key in sorted(set(scenario) - allowed_scenario):
             errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
@@ -92,6 +93,32 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix}.risk is invalid")
         if not isinstance(scenario.get("source"), str) or scenario.get("source") not in SOURCES:
             errors.append(f"{prefix}.source is invalid")
+        path_params = scenario.get("path_params", {})
+        if not isinstance(path_params, dict):
+            errors.append(f"{prefix}.path_params must be an object")
+        elif any(not isinstance(key, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) for key in path_params):
+            errors.append(f"{prefix}.path_params keys must be simple placeholder names")
+        query = scenario.get("query", {})
+        if not isinstance(query, dict):
+            errors.append(f"{prefix}.query must be an object")
+        headers = scenario.get("headers", {})
+        if not isinstance(headers, dict) or any(not isinstance(key, str) or not isinstance(value, (str, dict)) for key, value in headers.items()):
+            errors.append(f"{prefix}.headers must be a string-keyed object with string or environment-reference values")
+        repeat = scenario.get("repeat", 3 if scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1)
+        if not isinstance(repeat, int) or isinstance(repeat, bool) or not 1 <= repeat <= 20:
+            errors.append(f"{prefix}.repeat must be an integer from 1 to 20")
+        if scenario.get("repeat_safe", False) not in (True, False):
+            errors.append(f"{prefix}.repeat_safe must be boolean")
+        if scenario.get("enabled") is True:
+            placeholders = set(re.findall(r"\\{([^/{}]+)\\}", path or "")) if isinstance(path, str) else set()
+            if placeholders != set(path_params):
+                errors.append(f"{prefix}: enabled scenario path_params must exactly match route placeholders")
+            if scenario.get("source") == "UNRESOLVED":
+                errors.append(f"{prefix}: unresolved scenario cannot be enabled")
+            if not isinstance(assertions := scenario.get("assertions"), dict) or assertions.get("status") is None:
+                errors.append(f"{prefix}: enabled scenario requires an approved expected HTTP status")
+            if isinstance(assertions, dict) and assertions.get("body_mode") == "observe":
+                errors.append(f"{prefix}: observe-only scenario cannot be enabled")
         assertions = scenario.get("assertions")
         if not isinstance(assertions, dict):
             errors.append(f"{prefix}.assertions must be an object")
