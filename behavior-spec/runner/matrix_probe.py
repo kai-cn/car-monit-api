@@ -43,6 +43,9 @@ def validate_targets(config: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(config, dict) or config.get("schema_version") != "1.0.0":
         return ["target matrix must be an object with schema_version=1.0.0"]
+    unsupported_root = set(config) - {"schema_version", "description", "targets"}
+    if unsupported_root:
+        errors.append("target matrix contains unsupported fields: " + ",".join(sorted(unsupported_root)))
     targets = config.get("targets")
     if not isinstance(targets, list) or not targets:
         return ["targets must be a non-empty array"]
