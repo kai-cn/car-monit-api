@@ -68,7 +68,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                             "risk", "source", "assertions", "comparison", "enabled",
                             "disabled_reason", "contract_kind", "waiver", "unsupported_variants",
                             "path_params", "query", "headers", "body", "repeat", "repeat_safe",
-                            "capture_body_preview"}
+                            "capture_body_preview", "oracle_record"}
         for key in sorted(set(scenario) - allowed_scenario):
             errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
@@ -125,6 +125,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                 json.dumps(scenario["body"], ensure_ascii=False)
             except (TypeError, ValueError):
                 errors.append(f"{prefix}.body must be JSON serializable")
+        comparison = scenario.get("comparison")
         if scenario.get("enabled") is True:
             placeholders = set(re.findall(r"\{([^/{}]+)\}", path or "")) if isinstance(path, str) else set()
             if placeholders != set(path_params):
@@ -238,7 +239,7 @@ def validate_catalog(catalog: Any) -> list[str]:
         elif write_method and repeat > 1 and scenario.get("repeat_safe") is not True:
             errors.append(f"{prefix} repeated write scenarios require repeat_safe=true")
         path_params = scenario.get("path_params") or {}
-        if isinstance(path_params, dict) and isinstance(scenario.get("path"), str):
+        if scenario.get("enabled") is True and isinstance(path_params, dict) and isinstance(scenario.get("path"), str):
             placeholders = set(re.findall(r"\{([^/{}]+)\}", scenario["path"]))
             if placeholders != set(path_params):
                 errors.append(f"{prefix}.path_params must match the route template placeholders")
