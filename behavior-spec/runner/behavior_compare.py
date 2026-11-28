@@ -116,10 +116,11 @@ def validate_catalog(catalog: Any) -> list[str]:
                         errors.append(f"{prefix}.assertions.side_effects[{side_index}].scope is required")
                     if not isinstance(expected_delta, dict) or not expected_delta:
                         errors.append(f"{prefix}.assertions.side_effects[{side_index}].expected_delta must be a non-empty object")
-                    identity = (system, scope)
-                    if identity in seen_side_effects:
-                        errors.append(f"{prefix}.assertions.side_effects contains duplicate system/scope")
-                    seen_side_effects.add(identity)
+                    if isinstance(system, str) and isinstance(scope, str):
+                        identity = (system, scope)
+                        if identity in seen_side_effects:
+                            errors.append(f"{prefix}.assertions.side_effects contains duplicate system/scope")
+                        seen_side_effects.add(identity)
             for assertion_key in ("json_equals", "json_types", "json_lengths"):
                 value = assertions.get(assertion_key, {})
                 if not isinstance(value, dict):
@@ -169,6 +170,8 @@ def route_regex(template: str) -> re.Pattern[str]:
 def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
     if not isinstance(artifact, dict) or not isinstance(artifact.get("endpoints"), list):
         raise ValueError(f"{label}: artifact must contain an endpoints array")
+    if artifact.get("schema_version") not in {None, "1.0.0"}:
+        raise ValueError(f"{label}: unsupported probe artifact schema_version")
     if artifact.get("error"):
         raise ValueError(f"{label}: probe process error: {artifact['error']}")
     rows = []
