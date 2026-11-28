@@ -37,6 +37,22 @@ class CatalogTests(unittest.TestCase):
                "scenarios": [scenario(), scenario()]}
         self.assertTrue(any("duplicate" in e for e in module.validate_catalog(cat)))
 
+    def test_enabled_route_template_requires_path_params(self):
+        s = scenario(path="/vehicles/{vehicleId}")
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
+        self.assertTrue(any("path_params must exactly match" in e for e in module.validate_catalog(cat)))
+
+    def test_enabled_route_template_accepts_env_path_param(self):
+        s = scenario(path="/vehicles/{vehicleId}", path_params={"vehicleId":{"$env":"TEST_VEHICLE_ID"}})
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
+        self.assertEqual(module.validate_catalog(cat), [])
+
+    def test_enabled_observation_only_scenario_rejected(self):
+        s = scenario(assertions={"status":None,"body_mode":"observe"},
+                     comparison={"mode":"observe","ignore_json_paths":[]})
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
+        self.assertTrue(any("observe-only" in e for e in module.validate_catalog(cat)))
+
     def test_unresolved_scenario_cannot_be_enabled(self):
         cat = {"schema_version": "1.0.0", "catalog_id": "x",
                "scenarios": [scenario(source="UNRESOLVED")]}
