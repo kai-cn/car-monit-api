@@ -143,6 +143,17 @@ class ComparisonTests(unittest.TestCase):
         report = module.compare({"scenarios":[s]}, probe('{"ok":false}'), probe('{"ok":true}'))
         self.assertEqual(report["results"][0]["verdict"], "BASELINE_DEFECT")
 
+    def test_baseline_status_defect_is_not_reported_when_candidate_body_also_violates_oracle(self):
+        s = scenario(assertions={"status":200,"body_mode":"json","json_equals":{"$.ok":True}})
+        report = module.compare({"scenarios":[s]}, probe('{"ok":false}', 500),
+                                probe('{"ok":false}', 200))
+        self.assertEqual(report["results"][0]["verdict"], "DIFF_EXPECTATION")
+
+    def test_missing_expected_header_is_invalid_environment(self):
+        s = scenario(assertions={"status":200,"body_mode":"json","headers":{"content-type":"application/json"}})
+        report = module.compare({"scenarios":[s]}, probe('{}'), probe('{}'))
+        self.assertEqual(report["results"][0]["verdict"], "INVALID_ENV")
+
     def test_approved_unexpired_waiver_is_visible_but_non_blocking(self):
         waiver = {"id":"WAIVER-TEST-001","reason":"temporary upstream dependency",
                   "approved_by":"reviewer","approved":True,
