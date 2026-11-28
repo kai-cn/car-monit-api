@@ -63,6 +63,18 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertFalse(summary["complete"])
         self.assertTrue(any("repeated write requires" in item for item in summary["failures"]))
 
+    def test_repeated_write_requires_explicit_second_opt_in(self):
+        targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+        for target in targets:
+            target["allow_write"] = True
+        scenario = self.scenario("POST")
+        scenario.update(repeat=3, repeat_safe=True)
+        with patch.dict(os.environ, {"JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1"}):
+            summary = matrix.run_matrix({"scenarios":[scenario]}, targets, tempfile.mkdtemp(),
+                                        allow_write=True, allow_write_repeat=False)
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("allow-write-repeat" in item for item in summary["failures"]))
+
     def test_matrix_target_manifest_rejects_duplicate_variant(self):
         config = {"schema_version": "1.0.0", "targets": [
             self.target("java", "JAVA_URL"), self.target("java", "OTHER_URL")]}
