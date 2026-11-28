@@ -37,6 +37,20 @@ jobs:
           test -f behavior-spec/catalog/approved-catalog.json || { echo "Missing approved-catalog.json"; exit 2; }
           test -f behavior-spec/adapters/target-matrix.json || { echo "Missing target-matrix.json"; exit 2; }
           python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/approved-catalog.json
+          python - <<'PY'
+          import importlib.util, json
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("matrix_probe", "behavior-spec/runner/matrix_probe.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          config = json.loads(Path("behavior-spec/adapters/target-matrix.json").read_text(encoding="utf-8"))
+          errors = module.validate_targets(config)
+          if errors:
+              raise SystemExit("; ".join(errors))
+          enabled = [item for item in config["targets"] if item["enabled"]]
+          if len(enabled) < 2:
+              raise SystemExit("Enable at least two isolated targets in target-matrix.json before dispatch.")
+          PY
       - name: Run isolated cross-language matrix
         env:
           BEHAVIOR_SPEC_JAVA_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_JAVA_BASE_URL }}
