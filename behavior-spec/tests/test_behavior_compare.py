@@ -15,6 +15,7 @@ def scenario(**overrides):
         "description": "test", "method": "GET", "path": "/health", "risk": "low",
         "source": "PRODUCT_SPEC", "assertions": {"status": 200, "body_mode": "json"},
         "comparison": {"mode": "semantic", "ignore_json_paths": []}, "enabled": True,
+        "capture_body_preview": True,
     }
     value.update(overrides)
     return value
