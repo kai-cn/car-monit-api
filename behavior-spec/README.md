@@ -36,10 +36,10 @@ python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contra
 python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
 
 # 运行单个声明式 HTTP 场景（默认 loopback、GET 三次采样；认证值从环境变量读取）
-python behavior-spec/runner/scenario_probe.py --scenario behavior-spec/scenarios/example-health.json --base-url http://127.0.0.1:9902 --variant java --out artifacts/java-health.json
+python behavior-spec/runner/scenario_probe.py --scenario behavior-spec/scenarios/example-health.json --base-url http://127.0.0.1:9902 --variant java --out behavior-spec/artifacts/java-health.json
 
 # 只比较 parity_probe.py --mode full 或 scenario_probe.py 的 JSON 采集文件
-python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/catalog/approved-catalog.json --baseline artifacts/java.json --candidate artifacts/go.json --json-out artifacts/diff.json --md-out artifacts/diff.md
+python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/catalog/approved-catalog.json --baseline behavior-spec/artifacts/java.json --candidate behavior-spec/artifacts/go.json --json-out behavior-spec/artifacts/diff.json --md-out behavior-spec/artifacts/diff.md
 ```
 
 ## 比较器判定原则
