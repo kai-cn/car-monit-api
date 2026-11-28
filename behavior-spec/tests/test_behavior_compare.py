@@ -1,6 +1,7 @@
 import importlib.util
 import unittest
 from pathlib import Path
+import hashlib
 
 MODULE_PATH = Path(__file__).parents[1] / "runner" / "behavior_compare.py"
 SPEC = importlib.util.spec_from_file_location("behavior_compare", MODULE_PATH)
@@ -22,8 +23,9 @@ def scenario(**overrides):
 def probe(body, status=200, stable=True, endpoint="/health", **extra):
     row = {"endpoint": endpoint, "method": "GET", "status": status,
            "bytes": len(body.encode()), "body": body, "stable": stable,
-           "sha256_full": "", "body_truncated": False, "error": None,
-           "stability_samples": [{"status": status, "sha256_full": "sample"} for _ in range(3)]}
+           "sha256_full": hashlib.sha256(body.encode()).hexdigest(),
+           "body_truncated": False, "error": None,
+           "stability_samples": [{"status": status, "sha256_full": hashlib.sha256(body.encode()).hexdigest(), "error": None} for _ in range(3)]}
     row.update(extra)
     return {"variant": "test", "mode": "full", "endpoints": [row], "error": None}
 
@@ -134,6 +136,11 @@ class ComparisonTests(unittest.TestCase):
         left, right = probe('{}'), probe('{}')
         left["endpoints"][0]["stability_samples"] = [{"status":200}]
         self.assertEqual(self.compare(left, right), "INVALID_ENV")
+
+    def test_stability_samples_are_verified_not_just_trusted(self):
+        left, right = probe('{}'), probe('{}')
+        left["endpoints"][0]["stability_samples"][2]["sha256_full"] = "different"
+        self.assertEqual(self.compare(left, right), "NONDET")
 
     def test_missing_stability_flag_is_not_a_pass(self):
         left, right = probe('{}'), probe('{}')
