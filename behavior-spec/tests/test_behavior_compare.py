@@ -13,9 +13,15 @@ def scenario(**overrides):
     value = {
         "behavior_id": "TEST-001", "domain": "test", "title": "test",
         "description": "test", "method": "GET", "path": "/health", "risk": "low",
-        "source": "PRODUCT_SPEC", "assertions": {"status": 200, "body_mode": "json"},
+        "source": "FIXED_EXPECTATION", "assertions": {"status": 200, "body_mode": "json"},
         "comparison": {"mode": "semantic", "ignore_json_paths": []}, "enabled": True,
         "capture_body_preview": True,
+        "oracle_record": {"behavior_id":"TEST-001","source":"FIXED_EXPECTATION",
+                          "evidence":["behavior-spec/tests/test_behavior_compare.py"],
+                          "fixture_id":"synthetic-health-v1","reviewer":"behavior-spec-test-suite",
+                          "decision_id":"DEC-TEST-001","approved":True,
+                          "approved_at":"2026-01-01T00:00:00Z"},
+        "fixture_ref":"behavior-spec/fixtures/synthetic-health-v1.json",
     }
     value.update(overrides)
     return value
