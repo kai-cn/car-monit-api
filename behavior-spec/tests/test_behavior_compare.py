@@ -43,6 +43,13 @@ class CatalogTests(unittest.TestCase):
         cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
         self.assertTrue(any("capture_body_preview=true" in e for e in module.validate_catalog(cat)))
 
+    def test_status_only_scenario_can_be_enabled_without_body_preview(self):
+        s = scenario(source="FIXED_EXPECTATION", capture_body_preview=False,
+                     assertions={"status":404,"body_mode":"observe"},
+                     comparison={"mode":"status_only","ignore_json_paths":[]})
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
+        self.assertEqual(module.validate_catalog(cat), [])
+
     def test_enabled_route_template_requires_path_params(self):
         s = scenario(path="/vehicles/{vehicleId}")
         cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
@@ -156,6 +163,17 @@ class ComparisonTests(unittest.TestCase):
         }]
         with self.assertRaisesRegex(ValueError, "forbidden raw field"):
             module.index_probe(bad, "test")
+
+    def test_status_only_compares_status_without_storing_error_body(self):
+        s = scenario(source="FIXED_EXPECTATION", capture_body_preview=False,
+                     assertions={"status":404,"body_mode":"observe"},
+                     comparison={"mode":"status_only","ignore_json_paths":[]})
+        left, right = probe('{"error":"not found"}', status=404), probe('{"message":"missing"}', status=404)
+        for row in (left["endpoints"][0], right["endpoints"][0]):
+            row["body"] = ""
+            row["body_truncated"] = True
+        report = module.compare({"scenarios":[s]}, left, right)
+        self.assertEqual(report["results"][0]["verdict"], "PASS_STATUS")
 
     def test_exact_mode_can_compare_hashes_without_storing_body_preview(self):
         s = scenario(comparison={"mode":"exact","ignore_json_paths":[]}, capture_body_preview=False)
