@@ -66,6 +66,8 @@ def validate_scenario(scenario: Any) -> list[str]:
         errors.append("path must start with /")
     if "?" in scenario.get("path", "") or "#" in scenario.get("path", ""):
         errors.append("path must be a route template without query or fragment")
+    if "capture_body_preview" in scenario and not isinstance(scenario["capture_body_preview"], bool):
+        errors.append("capture_body_preview must be boolean")
     if scenario.get("path_params") is not None and not isinstance(scenario["path_params"], dict):
         errors.append("path_params must be an object")
     if scenario.get("query") is not None and not isinstance(scenario["query"], dict):
@@ -198,6 +200,7 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
             "method": method,
             "endpoint": path_template,
             "request_sha256": request_fingerprint(method, actual_path, query, body),
+            "body_preview_captured": capture_body_preview,
             **first,
             "stable": stable,
             "stability_samples": [
@@ -238,8 +241,11 @@ def main() -> int:
         capture_preview = scenario.get("capture_body_preview") is True
         if capture_preview and not args.allow_response_preview:
             raise ValueError("response preview capture refused; pass --allow-response-preview only for synthetic fixture data")
-        comparison_mode = scenario.get("comparison", {}).get("mode")
+        comparison = scenario.get("comparison")
+        comparison_mode = comparison.get("mode") if isinstance(comparison, dict) else None
         assertions = scenario.get("assertions", {})
+        if not isinstance(assertions, dict):
+            raise ValueError("assertions must be an object")
         needs_preview = comparison_mode == "semantic" or any(
             assertions.get(key) for key in ("json_equals", "json_types", "json_lengths")
         )
