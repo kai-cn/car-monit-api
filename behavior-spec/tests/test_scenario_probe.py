@@ -2,11 +2,28 @@ import importlib.util
 import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import hashlib
 
 ROOT = Path(__file__).parents[1]
 SPEC = importlib.util.spec_from_file_location("scenario_probe", ROOT / "runner" / "scenario_probe.py")
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
+
+
+class FakeResponse:
+    status = 200
+    headers = {"content-type": "application/json"}
+    def __init__(self, body):
+        self.body = body
+        self.closed = False
+    def read(self, size=-1):
+        if not self.body:
+            return b""
+        chunk, self.body = self.body[:size], self.body[size:]
+        return chunk
+    def close(self):
+        self.closed = True
 
 
 class ScenarioProbeTests(unittest.TestCase):
@@ -39,6 +56,17 @@ class ScenarioProbeTests(unittest.TestCase):
     def test_missing_environment_placeholder_fails_closed(self):
         with self.assertRaises(ValueError):
             probe.expand_env("${BEHAVIOR_SPEC_MISSING}")
+
+    def test_send_once_streams_full_hash_and_bounds_body_preview(self):
+        body = b'{"payload":"123456789"}'
+        fake = FakeResponse(body)
+        with patch("urllib.request.urlopen", return_value=fake):
+            result = probe.send_once("http://127.0.0.1/health", "GET", {}, None, 2, 8)
+        self.assertEqual(result["bytes"], len(body))
+        self.assertEqual(result["sha256_full"], hashlib.sha256(body).hexdigest())
+        self.assertTrue(result["body_truncated"])
+        self.assertEqual(len(result["body"]), 8)
+        self.assertTrue(fake.closed)
 
     def test_fingerprint_does_not_expose_request_values(self):
         first = probe.request_fingerprint("GET", "/items", {"id":"secret-a"}, None)
