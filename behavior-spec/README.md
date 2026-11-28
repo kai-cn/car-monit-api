@@ -19,13 +19,16 @@
 
 ## P2 跨语言矩阵
 
-复制并修改 `adapters/target-matrix.example.json`，为至少两个隔离目标设置 URL 环境变量，并将对应 target 的 `enabled` 改为 `true`。模板默认所有目标禁用，不包含主机、端口、凭据或生产环境假设。
+先复制 `adapters/target-matrix.example.json` 为 `adapters/target-matrix.json`，再为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。从 `catalog/behavior-catalog.json` 复制出 `catalog/approved-catalog.json`，只有在补齐 synthetic fixture、Oracle 证据和审批后才将场景设为 `enabled=true`。两个模板默认不启用任何目标或场景，不包含主机、端口、凭据或生产环境假设。
 
 ```bash
 export BEHAVIOR_SPEC_JAVA_BASE_URL=http://127.0.0.1:9902
 export BEHAVIOR_SPEC_GO_BASE_URL=http://127.0.0.1:9903
 
 # 仅运行 catalog 中 enabled=true 且 Oracle 已批准的场景
+cp behavior-spec/adapters/target-matrix.example.json behavior-spec/adapters/target-matrix.json
+cp behavior-spec/catalog/behavior-catalog.json behavior-spec/catalog/approved-catalog.json
+
 python behavior-spec/runner/matrix_probe.py \
   --catalog behavior-spec/catalog/approved-catalog.json \
   --targets behavior-spec/adapters/target-matrix.json \
