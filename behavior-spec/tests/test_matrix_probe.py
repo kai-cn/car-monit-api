@@ -31,12 +31,9 @@ class MatrixProbeTests(unittest.TestCase):
                                   "decision_id":"DEC-TEST-001","approved":True,
                                   "approved_at":"2026-01-01T00:00:00Z"},
                 "fixture_ref":"behavior-spec/fixtures/synthetic-health-v1.json",
-                "capture_body_preview": True,
+                "capture_body_preview": False,
                 "assertions": {"status": 200, "body_mode": "json"},
                 "comparison": {"mode": "exact", "ignore_json_paths": []},
-                "oracle_record": {"behavior_id": "HTTP-MATRIX-001", "source": "PRODUCT_SPEC",
-                                  "evidence": ["unit-test fixture"], "fixture_id": "unit-test",
-                                  "reviewer": "unit-test", "decision_id": "DEC-TEST-001", "approved": True},
                 "query": {}, "headers": {}, "body": None, "repeat": 3 if method in {"GET","HEAD","OPTIONS"} else 1, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
