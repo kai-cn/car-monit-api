@@ -159,8 +159,11 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
     stable = all((x["status"], x["sha256_full"], x["error"]) ==
                  (first["status"], first["sha256_full"], first["error"]) for x in samples[1:])
     return {
+        "schema_version": "1.0.0",
         "label": variant,
         "variant": variant,
+        "build_ref": os.environ.get("BEHAVIOR_SPEC_BUILD_REF", "unknown"),
+        "environment_id": os.environ.get("BEHAVIOR_SPEC_ENVIRONMENT_ID", "unspecified"),
         "mode": "full",
         "endpoint_count": 1,
         "error": None,
@@ -175,6 +178,7 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
                 {"status": x["status"], "sha256_full": x["sha256_full"], "error": x["error"]}
                 for x in samples
             ],
+            "side_effects": [],
         }],
     }
 
