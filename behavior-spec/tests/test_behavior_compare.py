@@ -115,6 +115,15 @@ class ComparisonTests(unittest.TestCase):
         right["endpoints"][0]["side_effects"] = [{**evidence,"delta":{"count":2}}]
         self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "DIFF_SIDE_EFFECT")
 
+    def test_probe_artifact_rejects_raw_side_effect_fields(self):
+        bad = probe('{}')
+        bad["endpoints"][0]["side_effects"] = [{
+            "system":"postgresql","scope":"ns","before":{"count":0},
+            "after":{"plateNo":"synthetic"},"delta":{"count":1}
+        }]
+        with self.assertRaisesRegex(ValueError, "forbidden raw field"):
+            module.index_probe(bad, "test")
+
     def test_exact_mode_rejects_different_bytes(self):
         rule = {"mode":"exact","ignore_json_paths":[]}
         self.assertEqual(self.compare(probe('{"ok": true}'), probe('{"ok":true}'),
