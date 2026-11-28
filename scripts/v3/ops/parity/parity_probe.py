@@ -139,6 +139,8 @@ def main():
     ap.add_argument('--stability-repeats', type=int, default=3,
                     help='total captures per endpoint when --check-stability is enabled (minimum 2)')
     a = ap.parse_args()
+    if a.check_stability and a.stability_repeats < 2:
+        ap.error('--stability-repeats must be >= 2 when --check-stability is enabled')
 
     endpoints = [l.strip() for l in Path(a.endpoints).read_text(encoding='utf-8').splitlines() if l.strip()]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or '.', exist_ok=True)
@@ -196,8 +198,6 @@ def main():
             stable = True
             samples = [{'status': code, 'sha256_full': sha_full, 'error': err}]
             if a.check_stability:
-                if a.stability_repeats < 2:
-                    raise ValueError('--stability-repeats must be >= 2')
                 for _ in range(a.stability_repeats - 1):
                     code_n, body_n, _ms_n, err_n = http_get(a.port, ep)
                     hash_n = hashlib.sha256(body_n).hexdigest() if body_n else hashlib.sha256(b'').hexdigest()
