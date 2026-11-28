@@ -112,6 +112,10 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             if method in WRITE_METHODS and not (allow_write and target.get("allow_write") is True):
                 failures.append(f"{variant}/{behavior_id}: write scenario requires both CLI and target opt-in")
                 continue
+            repeat = scenario.get("repeat", 3 if method not in WRITE_METHODS else 1)
+            if method in WRITE_METHODS and repeat > 1 and not (allow_write_repeat and scenario.get("repeat_safe") is True):
+                failures.append(f"{variant}/{behavior_id}: repeated write requires --allow-write-repeat and repeat_safe=true")
+                continue
             repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
             if method in WRITE_METHODS and repeat > 1 and not (
                 allow_write_repeat and target.get("allow_write_repeat") is True
