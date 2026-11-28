@@ -69,6 +69,18 @@ class ComparisonTests(unittest.TestCase):
     def test_no_global_volatile_field_ignoring(self):
         self.assertEqual(self.compare(probe('{"timestamp":1}'), probe('{"timestamp":2}')), "DIFF_BODY")
 
+    def test_expected_json_value_fails_even_when_both_implementations_match(self):
+        s = scenario(assertions={"status":200,"body_mode":"json","json_equals":{"$.ok":True}})
+        report = module.compare({"scenarios":[s]}, probe('{"ok":false}'), probe('{"ok":false}'))
+        self.assertEqual(report["results"][0]["verdict"], "DIFF_EXPECTATION")
+
+    def test_expected_json_type_and_array_index(self):
+        s = scenario(assertions={"status":200,"body_mode":"json",
+                                 "json_types":{"$.items":"array","$.items[0].id":"integer"}})
+        report = module.compare({"scenarios":[s]}, probe('{"items":[{"id":7}]}'),
+                                probe('{"items":[{"id":7}]}'))
+        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+
     def test_exact_mode_rejects_different_bytes(self):
         rule = {"mode":"exact","ignore_json_paths":[]}
         self.assertEqual(self.compare(probe('{"ok": true}'), probe('{"ok":true}'),
