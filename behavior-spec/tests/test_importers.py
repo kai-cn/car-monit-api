@@ -77,7 +77,7 @@ class HistoricalImporterTests(unittest.TestCase):
 
 class ReadOnlyEndpointImporterTests(unittest.TestCase):
     def test_redacts_concrete_path_values(self):
-        result = readonly.build_inventory("/cars/123456/list\\n", {
+        result = readonly.build_inventory("/cars/123456/list\n", {
             "endpoints":[{"method":"GET","path":"/cars/{id}/list","kind":"table"}]
         })
         self.assertEqual(result["seeds"][0]["route_template"], "/cars/{id}/list")
@@ -85,7 +85,7 @@ class ReadOnlyEndpointImporterTests(unittest.TestCase):
 
     def test_unmatched_read_only_route_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "maps to 0"):
-            readonly.build_inventory("/unknown/123\\n", {"endpoints":[]})
+            readonly.build_inventory("/unknown/123\n", {"endpoints":[]})
 
     def test_repository_read_only_inventory_is_reproducible(self):
         endpoint_text = (ROOT.parent / "scripts/v3/ops/parity/endpoints/api-read-only.txt").read_text(encoding="utf-8")
