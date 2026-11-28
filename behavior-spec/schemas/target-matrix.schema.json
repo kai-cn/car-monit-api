@@ -24,7 +24,8 @@
           "enabled",
           "allow_remote",
           "allow_write",
-          "allow_write_repeat"
+          "allow_write_repeat",
+          "allow_response_preview"
         ],
         "properties": {
           "variant": {
@@ -45,6 +46,10 @@
             "type": "boolean"
           },
           "allow_write_repeat": {
+            "type": "boolean",
+            "default": false
+          },
+          "allow_response_preview": {
             "type": "boolean",
             "default": false
           }
