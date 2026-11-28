@@ -88,6 +88,14 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertEqual(len(template["targets"]), 7)
         self.assertTrue(all(not target["enabled"] for target in template["targets"]))
 
+    def test_target_matrix_rejects_unknown_fields_and_non_boolean_flags(self):
+        target = self.target("java", "JAVA_URL")
+        target["allow_remote"] = 1
+        target["token"] = "must-not-be-stored"
+        errors = matrix.validate_targets({"schema_version":"1.0.0","targets":[target]})
+        self.assertTrue(any("unsupported field: token" in item for item in errors))
+        self.assertTrue(any("allow_remote must be boolean" in item for item in errors))
+
     def test_matrix_target_manifest_rejects_duplicate_variant(self):
         config = {"schema_version": "1.0.0", "targets": [
             self.target("java", "JAVA_URL"), self.target("java", "OTHER_URL")]}
