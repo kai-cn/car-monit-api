@@ -13,6 +13,11 @@ on:
         required: true
         type: boolean
         default: false
+      allow_response_preview:
+        description: "Allow bounded response previews only for synthetic fixture data"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,6 +52,7 @@ jobs:
                 --targets behavior-spec/adapters/target-matrix.json
                 --out-dir artifacts/behavior-spec --allow-remote)
           if [ "${{ inputs.allow_write }}" = "true" ]; then ARGS+=(--allow-write); fi
+          if [ "${{ inputs.allow_response_preview }}" = "true" ]; then ARGS+=(--allow-response-preview); fi
           if [ "${{ inputs.allow_write_repeat }}" = "true" ]; then
             if [ "${{ inputs.allow_write }}" != "true" ]; then
               echo "allow_write_repeat requires allow_write=true"; exit 2
