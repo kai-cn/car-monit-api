@@ -122,7 +122,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(self.compare(probe('{}', stable=False), probe('{}')), "NONDET")
 
     def test_missing_route(self):
-        self.assertEqual(self.compare(probe('{}'), {"variant":"x","endpoints":[]}), "MISSING_ROUTE")
+        self.assertEqual(self.compare(probe('{}'), {"variant":"x","mode":"full","endpoints":[]}), "MISSING_ROUTE")
 
     def test_unresolved_is_not_pass(self):
         s = scenario(source="UNRESOLVED", enabled=False, disabled_reason="not approved")
@@ -172,7 +172,7 @@ class ComparisonTests(unittest.TestCase):
 
     def test_ambiguous_template_is_not_pass(self):
         s = scenario(path="/vehicles/{id}")
-        left = {"variant":"x","endpoints":[
+        left = {"variant":"x","mode":"full","endpoints":[
             probe('{}', endpoint="/vehicles/1")["endpoints"][0],
             probe('{}', endpoint="/vehicles/2")["endpoints"][0]]}
         self.assertEqual(module.compare({"scenarios":[s]}, left,
