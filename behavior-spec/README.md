@@ -35,14 +35,18 @@ python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contra
 # 检查历史 case 脱敏种子是否可重复生成
 python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
 
-# 只比较 parity_probe.py --mode full 的 JSON 采集文件
+# 运行单个声明式 HTTP 场景（默认 loopback、GET 三次采样；认证值从环境变量读取）
+python behavior-spec/runner/scenario_probe.py --scenario behavior-spec/scenarios/example-health.json --base-url http://127.0.0.1:9902 --variant java --out artifacts/java-health.json
+
+# 只比较 parity_probe.py --mode full 或 scenario_probe.py 的 JSON 采集文件
 python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/catalog/approved-catalog.json --baseline artifacts/java.json --candidate artifacts/go.json --json-out artifacts/diff.json --md-out artifacts/diff.md
 ```
 
 ## 比较器判定原则
 
 - 采集文件必须是 `--mode full`，每个场景必须有显式 `stable=true`；reachability 文件不能作为行为对拍输入。
-- 使用 HTTP method + 路由模板匹配，`/{id}` 匹配单个路径段；多条匹配属于 `AMBIGUOUS_ROUTE`。
+- 使用 `behavior_id` 优先匹配场景探针；兼容旧探针时再使用 HTTP method + 路由模板匹配，`/{id}` 匹配单个路径段；多条匹配属于 `AMBIGUOUS_ROUTE`。
+- `scenario_probe.py` 支持 Query/JSON Body/环境变量密钥占位符，输出请求指纹而不落盘请求参数值或请求头；默认只允许 loopback，写方法和远端目标必须显式授权。
 - 先检查已批准的预期状态码，再比较两端状态码；两端同为 500 也不能通过预期 200 的场景。
 - 精确比较优先使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。
 - 响应体截断、稳定性缺失、传输错误、路由歧义都不能通过。
