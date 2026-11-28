@@ -22,6 +22,10 @@ SPEC = importlib.util.spec_from_file_location("scenario_probe", ROOT / "scenario
 scenario_probe = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
 SPEC.loader.exec_module(scenario_probe)
+COMPARE_SPEC = importlib.util.spec_from_file_location("behavior_compare", ROOT / "behavior_compare.py")
+behavior_compare = importlib.util.module_from_spec(COMPARE_SPEC)
+assert COMPARE_SPEC and COMPARE_SPEC.loader
+COMPARE_SPEC.loader.exec_module(behavior_compare)
 
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
