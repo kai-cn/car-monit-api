@@ -18,6 +18,15 @@ from pathlib import Path
 from typing import Any
 
 METHODS = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
+
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Do not forward credentials or request data to an unexpected redirect target."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def open_no_redirect(request: urllib.request.Request, timeout: float):
+    return urllib.request.build_opener(NoRedirectHandler).open(request, timeout=timeout)
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 ENV_PATTERN = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
@@ -88,7 +97,8 @@ def request_fingerprint(method: str, path: str, query: dict[str, Any], body: Any
     return hashlib.sha256(raw).hexdigest()
 
 
-def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout: float, body_limit: int) -> dict[str, Any]:
+def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout: float,
+              body_limit: int, capture_body_preview: bool = False) -> dict[str, Any]:
     if body is None:
         data = None
     elif isinstance(body, str):
@@ -99,7 +109,7 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
         headers.setdefault("Content-Type", "application/json; charset=utf-8")
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        response = urllib.request.urlopen(request, timeout=timeout)
+        response = open_no_redirect(request, timeout)
         status = response.status
         response_headers = response.headers
         stream = response
@@ -122,7 +132,7 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
                 break
             digest.update(chunk)
             total += len(chunk)
-            if len(preview) < body_limit:
+            if capture_body_preview and len(preview) < body_limit:
                 preview.extend(chunk[:body_limit - len(preview)])
     finally:
         stream.close()
@@ -137,14 +147,15 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
         "bytes": total,
         "sha256_full": digest.hexdigest(),
         "body": body_preview.decode("utf-8", "replace"),
-        "body_truncated": total > body_limit,
+        "body_truncated": total > len(body_preview),
         "error": error,
         "headers": safe_headers,
     }
 
 
 def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
-                 timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
+                 timeout: float = 20, body_limit: int = 6000,
+                 capture_body_preview: bool = False) -> dict[str, Any]:
     scenario = expand_env(scenario)
     errors = validate_scenario(scenario)
     if errors:
@@ -169,7 +180,7 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
     if query:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(query, doseq=True)
     repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
-    samples = [send_once(url, method, headers, body, timeout, body_limit) for _ in range(repeat)]
+    samples = [send_once(url, method, headers, body, timeout, body_limit, capture_body_preview) for _ in range(repeat)]
     first = samples[0]
     stable = all((x["status"], x["sha256_full"], x["error"]) ==
                  (first["status"], first["sha256_full"], first["error"]) for x in samples[1:])
@@ -207,6 +218,8 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=20)
     ap.add_argument("--body-limit", type=int, default=6000)
     ap.add_argument("--allow-write", action="store_true", help="explicitly permit POST/PUT/PATCH/DELETE")
+    ap.add_argument("--allow-response-preview", action="store_true",
+                    help="explicitly permit storing a bounded response-body preview for synthetic test data")
     ap.add_argument("--allow-write-repeat", action="store_true", help="permit repeated writes only for repeat_safe scenarios")
     ap.add_argument("--allow-remote", action="store_true", help="permit a non-loopback target; use only isolated test environments")
     args = ap.parse_args()
@@ -222,12 +235,22 @@ def main() -> int:
             raise ValueError("non-loopback target refused; pass --allow-remote only for an isolated environment")
         if scenario["method"] in WRITE_METHODS and not args.allow_write:
             raise ValueError("write method refused; pass --allow-write only for an isolated environment")
+        capture_preview = scenario.get("capture_body_preview") is True
+        if capture_preview and not args.allow_response_preview:
+            raise ValueError("response preview capture refused; pass --allow-response-preview only for synthetic fixture data")
+        comparison_mode = scenario.get("comparison", {}).get("mode")
+        assertions = scenario.get("assertions", {})
+        needs_preview = comparison_mode == "semantic" or any(
+            assertions.get(key) for key in ("json_equals", "json_types", "json_lengths")
+        )
+        if needs_preview and not capture_preview:
+            raise ValueError("semantic comparison or JSON assertions require capture_body_preview=true")
         repeat = scenario.get("repeat", 3 if scenario["method"] in {"GET", "HEAD", "OPTIONS"} else 1)
         if scenario["method"] in WRITE_METHODS and repeat > 1 and not args.allow_write_repeat:
             raise ValueError("repeated write refused; pass --allow-write-repeat after verifying repeat_safe")
         if args.timeout <= 0 or args.body_limit <= 0:
             raise ValueError("--timeout and --body-limit must be positive")
-        report = run_scenario(scenario, args.base_url, args.variant, args.timeout, args.body_limit)
+        report = run_scenario(scenario, args.base_url, args.variant, args.timeout, args.body_limit, capture_preview)
         output = Path(args.out)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
