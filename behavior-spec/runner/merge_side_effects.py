@@ -36,11 +36,18 @@ def validate_metrics(value: Any, where: str) -> None:
             raise ValueError(f"{where} contains forbidden or unknown field: {key}")
         if isinstance(item, (dict, list)):
             raise ValueError(f"{where}.{key} must be a scalar; raw records are forbidden")
-        if not isinstance(item, (str, int, float, bool)) and item is not None:
-            raise ValueError(f"{where}.{key} has unsupported value type")
-        if isinstance(item, str) and key in {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest"}:
-            if len(item) != 64 or any(ch not in "0123456789abcdef" for ch in item):
-                raise ValueError(f"{where}.{key} must be a lowercase SHA-256 digest")
+        integer_keys = {"count", "row_count", "key_count", "document_count", "message_count",
+                        "bytes", "offset", "partition_count", "success_count", "failure_count",
+                        "stream_length", "index_count"}
+        digest_keys = {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest"}
+        if key in integer_keys and (not isinstance(item, int) or isinstance(item, bool) or item < 0):
+            raise ValueError(f"{where}.{key} must be a non-negative integer")
+        if key == "exists" and not isinstance(item, bool):
+            raise ValueError(f"{where}.{key} must be boolean")
+        if key in digest_keys and (not isinstance(item, str) or len(item) != 64 or any(ch not in "0123456789abcdef" for ch in item)):
+            raise ValueError(f"{where}.{key} must be a lowercase SHA-256 digest")
+        if key in {"watermark", "min_timestamp", "max_timestamp"} and not isinstance(item, (str, int)):
+            raise ValueError(f"{where}.{key} must be a string or integer")
 
 
 def validate_snapshot(snapshot: Any) -> list[dict[str, Any]]:
@@ -56,7 +63,7 @@ def validate_snapshot(snapshot: Any) -> list[dict[str, Any]]:
         bid, system, scope = item.get("behavior_id"), item.get("system"), item.get("scope")
         if not isinstance(bid, str) or not bid:
             raise ValueError(f"side_effects[{i}].behavior_id is required")
-        if system not in SYSTEMS:
+        if not isinstance(system, str) or system not in SYSTEMS:
             raise ValueError(f"side_effects[{i}].system is invalid")
         if not isinstance(scope, str) or not scope:
             raise ValueError(f"side_effects[{i}].scope is required")
@@ -70,8 +77,10 @@ def validate_snapshot(snapshot: Any) -> list[dict[str, Any]]:
 
 
 def merge(artifact: Any, snapshot: Any) -> dict[str, Any]:
-    if not isinstance(artifact, dict) or not isinstance(artifact.get("endpoints"), list):
-        raise ValueError("probe artifact must contain endpoints array")
+    if (not isinstance(artifact, dict) or artifact.get("schema_version") != "1.0.0"
+            or not isinstance(artifact.get("variant"), str) or not artifact["variant"]
+            or not isinstance(artifact.get("endpoints"), list)):
+        raise ValueError("probe artifact must be a versioned envelope with variant and endpoints array")
     items = validate_snapshot(snapshot)
     rows: dict[str, dict[str, Any]] = {}
     for row in artifact["endpoints"]:
