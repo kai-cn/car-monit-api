@@ -144,7 +144,10 @@ def main():
 
     endpoints = [l.strip() for l in Path(a.endpoints).read_text(encoding='utf-8').splitlines() if l.strip()]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or '.', exist_ok=True)
-    out = {'label': a.label, 'variant': a.variant, 'mode': a.mode, 'port': a.port,
+    out = {'schema_version': '1.0.0', 'label': a.label, 'variant': a.variant,
+           'build_ref': os.environ.get('BEHAVIOR_SPEC_BUILD_REF', 'unknown'),
+           'environment_id': os.environ.get('BEHAVIOR_SPEC_ENVIRONMENT_ID', 'unspecified'),
+           'mode': a.mode, 'port': a.port,
            'endpoint_count': len(endpoints), 'startup_ms': None, 'startup_peak_rss_mb': None,
            'steady_rss_mb': None, 'endpoints': [], 'error': None}
 
@@ -211,7 +214,7 @@ def main():
                          'stable': stable, 'stability_samples': samples,
                          'body_truncated': len(body) > 6000,
                          'body': body.decode('utf-8', 'replace')[:6000] if a.mode == 'full' and body else '',
-                         'error': err})
+                         'side_effects': [], 'error': err})
         out['endpoints'] = rows
         out['steady_rss_mb'] = round(peak[0], 1)
     elif not out['error']:
