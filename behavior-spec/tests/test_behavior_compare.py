@@ -139,7 +139,7 @@ class ComparisonTests(unittest.TestCase):
 
     def test_stability_samples_are_verified_not_just_trusted(self):
         left, right = probe('{}'), probe('{}')
-        left["endpoints"][0]["stability_samples"][2]["sha256_full"] = "different"
+        left["endpoints"][0]["stability_samples"][2]["sha256_full"] = "0" * 64
         self.assertEqual(self.compare(left, right), "NONDET")
 
     def test_missing_stability_flag_is_not_a_pass(self):
