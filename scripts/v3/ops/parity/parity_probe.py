@@ -143,10 +143,10 @@ def main():
     ap.add_argument('--check-stability', action='store_true',
                     help='repeat each endpoint and mark unstable responses')
     ap.add_argument('--stability-repeats', type=int, default=3,
-                    help='total captures per endpoint when --check-stability is enabled (minimum 2)')
+                    help='total captures per endpoint when --check-stability is enabled (minimum 3)')
     a = ap.parse_args()
-    if a.check_stability and a.stability_repeats < 2:
-        ap.error('--stability-repeats must be >= 2 when --check-stability is enabled')
+    if a.check_stability and a.stability_repeats < 3:
+        ap.error('--stability-repeats must be >= 3 when --check-stability is enabled')
 
     endpoints = [l.strip() for l in Path(a.endpoints).read_text(encoding='utf-8').splitlines() if l.strip()]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or '.', exist_ok=True)
