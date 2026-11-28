@@ -246,9 +246,10 @@ def main() -> int:
         assertions = scenario.get("assertions", {})
         if not isinstance(assertions, dict):
             raise ValueError("assertions must be an object")
-        needs_preview = comparison_mode == "semantic" or any(
-            assertions.get(key) for key in ("json_equals", "json_types", "json_lengths")
-        )
+        body_mode = assertions.get("body_mode", "json")
+        needs_preview = (
+            comparison_mode in {"semantic", "exact"} and body_mode in {"json", "text"}
+        ) or any(assertions.get(key) for key in ("json_equals", "json_types", "json_lengths"))
         if needs_preview and not capture_preview:
             raise ValueError("semantic comparison or JSON assertions require capture_body_preview=true")
         repeat = scenario.get("repeat", 3 if scenario["method"] in {"GET", "HEAD", "OPTIONS"} else 1)
