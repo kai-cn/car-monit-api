@@ -20,17 +20,22 @@ def manifest():
 
 class FixtureValidationTests(unittest.TestCase):
     def test_metadata_only_synthetic_fixture_validates(self):
-        self.assertEqual(validator.validate_manifest(manifest(), ROOT.parents[1]), [])
+        self.assertEqual(validator.validate_manifest(manifest(), ROOT.parent), [])
 
     def test_production_data_is_rejected(self):
         value=manifest()
         value["contains_production_data"]=True
-        self.assertTrue(any("must be false" in error for error in validator.validate_manifest(value, ROOT.parents[1])))
+        self.assertTrue(any("must be false" in error for error in validator.validate_manifest(value, ROOT.parent)))
+
+    def test_stateful_fixture_requires_setup_and_teardown(self):
+        value=manifest()
+        value["systems"]=["mysql"]
+        self.assertTrue(any("require setup and teardown" in error for error in validator.validate_manifest(value, ROOT.parent)))
 
     def test_unknown_fields_are_rejected(self):
         value=manifest()
         value["database_password"]="secret"
-        self.assertTrue(any("unsupported field" in error for error in validator.validate_manifest(value, ROOT.parents[1])))
+        self.assertTrue(any("unsupported field" in error for error in validator.validate_manifest(value, ROOT.parent)))
 
     def test_script_hashes_are_verified_without_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
