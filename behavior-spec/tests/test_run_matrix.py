@@ -14,7 +14,13 @@ SPEC.loader.exec_module(runner)
 def catalog():
     return {"schema_version":"1.0.0","catalog_id":"test","scenarios":[{
         "behavior_id":"MATRIX-001","domain":"test","title":"test","description":"test",
-        "method":"GET","path":"/health","risk":"low","source":"PRODUCT_SPEC",
+        "method":"GET","path":"/health","risk":"low","source":"FIXED_EXPECTATION",
+        "oracle_record":{"behavior_id":"MATRIX-001","source":"FIXED_EXPECTATION",
+                         "evidence":["behavior-spec/tests/test_run_matrix.py"],
+                         "fixture_id":"synthetic-health-v1","reviewer":"behavior-spec-test-suite",
+                         "decision_id":"DEC-TEST-001","approved":True,
+                         "approved_at":"2026-01-01T00:00:00Z"},
+        "fixture_ref":"behavior-spec/fixtures/synthetic-health-v1.json",
         "assertions":{"status":200,"body_mode":"json"},
         "comparison":{"mode":"semantic","ignore_json_paths":[]},"enabled":True,
         "capture_body_preview":True}]}
