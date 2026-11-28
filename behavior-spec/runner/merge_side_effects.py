@@ -82,15 +82,15 @@ def merge(artifact: Any, snapshot: Any) -> dict[str, Any]:
             or not isinstance(artifact.get("endpoints"), list)):
         raise ValueError("probe artifact must be a versioned envelope with variant and endpoints array")
     items = validate_snapshot(snapshot)
+    result = json.loads(json.dumps(artifact, ensure_ascii=False))
     rows: dict[str, dict[str, Any]] = {}
-    for row in artifact["endpoints"]:
+    for row in result["endpoints"]:
         if not isinstance(row, dict) or not isinstance(row.get("behavior_id"), str):
             continue
         bid = row["behavior_id"]
         if bid in rows:
             raise ValueError(f"duplicate behavior_id in probe artifact: {bid}")
         rows[bid] = row
-    result = json.loads(json.dumps(artifact, ensure_ascii=False))
     for item in items:
         row = rows.get(item["behavior_id"])
         if row is None:
