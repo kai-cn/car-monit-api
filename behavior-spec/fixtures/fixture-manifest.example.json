@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "synthetic-api-readonly-v1",
+  "environment": "local-isolated",
+  "systems": ["mysql", "postgresql", "redis"],
+  "namespace": "behavior_spec_\u0024{RUN_ID}",
+  "setup": "fixtures/setup-synthetic-readonly.sql",
+  "teardown": "fixtures/teardown-synthetic-readonly.sql",
+  "replay_safe": true,
+  "concurrency_safe": false,
+  "contains_production_data": false,
+  "owner": "team-or-reviewer",
+  "notes": "Example only. Replace paths with reviewed scripts before execution."
+}
