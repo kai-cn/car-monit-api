@@ -13,7 +13,7 @@
 - `runner/scenario_probe.py`：声明式 HTTP 场景采集器，支持 query/body/headers/路径参数和环境变量秘密引用。
 - `runner/matrix_probe.py`：对多个语言实现运行同一批准场景集，生成每实现一个 artifact。
 - `runner/matrix_compare.py`：对语言矩阵执行双向成对比较，不把 Java 隐式设为正确 Oracle。
-- `catalog/approved-catalog.json`：包含一个无数据库依赖的 HTTP 404 status-only 固定预期冒烟场景；不保存响应正文。
+- `catalog/approved-catalog.json`：待批准场景目录，当前仅包含一个禁用的 HTTP 404 status-only 候选场景；未获 owner 审批前不会执行。
 - `adapters/target-matrix.json`：隔离目标配置，七个实现默认全部禁用。
 - `runner/merge_side_effects.py`：校验并合并隔离环境适配器产生的脱敏 DB/Redis/ES/Kafka 摘要。
 - `adapters/target-matrix.example.json`：Java、Python、Go、C++、Rust、Kotlin、C# 的目标环境变量模板。
@@ -65,7 +65,7 @@ python behavior-spec/runner/matrix_compare.py \
 4. 在该 Environment 中配置对应的 `BEHAVIOR_SPEC_<LANG>_BASE_URL` Secrets；只为启用的实现配置 URL。不要把凭据放入 JSON 文件。
 5. 配置 Environment Variable `BEHAVIOR_SPEC_ENVIRONMENT_ID`，用于将证据关联到隔离环境。
 
-仓库内已提供一个 status-only 404 冒烟 Oracle 和全禁用的七语言目标矩阵；手动运行前必须启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
+仓库内仅提供一个禁用的 status-only 404 候选场景和全禁用的七语言目标矩阵；手动运行前必须先批准至少一个场景、启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
 
 工作流上传 JSON/Markdown 证据，保留 14 天。当前目标矩阵默认七个实现全部禁用；如果没有至少启用两个隔离目标，手动工作流会在预检阶段安全失败，不会向任何服务发请求。
 
