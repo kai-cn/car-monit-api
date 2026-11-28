@@ -68,7 +68,7 @@ def validate_manifest(manifest: Any, repo_root: Path) -> list[str]:
         errors.append("contains_production_data must be false")
     setup, teardown = manifest.get("setup"), manifest.get("teardown")
     setup_hash, teardown_hash = manifest.get("setup_sha256"), manifest.get("teardown_sha256")
-    stateful_systems = set(systems or []) - {"http"}
+    stateful_systems = set(systems) - {"http"} if isinstance(systems, list) and all(isinstance(item, str) for item in systems) else set()
     if stateful_systems and (setup is None or teardown is None):
         errors.append("stateful fixture systems require setup and teardown scripts")
     if setup is None and teardown is None:
