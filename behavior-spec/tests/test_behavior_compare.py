@@ -87,8 +87,6 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(self.compare(probe('{}'), {"variant":"x","endpoints":[]}), "MISSING_ROUTE")
 
     def test_unresolved_is_not_pass(self):
-        self.assertEqual(self.compare(probe('{}'), probe('{}'), source="UNRESOLVED",
-                                      enabled=False), "PASS_EXACT" if False else "PASS_EXACT") if False else None
         s = scenario(source="UNRESOLVED", enabled=False, disabled_reason="not approved")
         report = module.compare({"scenarios":[s]}, probe('{}'), probe('{}'))
         self.assertEqual(report["scenario_count"], 0)
@@ -110,6 +108,19 @@ class ComparisonTests(unittest.TestCase):
         right = probe('{"part":', body_truncated=True)
         self.assertEqual(self.compare(left, right,
                                       assertions={"status":None,"body_mode":"json"}), "INVALID_ENV")
+
+    def test_json_body_contract_rejects_text_even_if_both_sides_match(self):
+        self.assertEqual(self.compare(probe('not-json'), probe('not-json')), "DIFF_BODY")
+
+    def test_reachability_artifact_is_not_comparable(self):
+        left, right = probe('{}'), probe('{}')
+        left["mode"] = right["mode"] = "reachability"
+        self.assertEqual(self.compare(left, right), "INVALID_ENV")
+
+    def test_missing_stability_flag_is_not_a_pass(self):
+        left, right = probe('{}'), probe('{}')
+        del left["endpoints"][0]["stable"]
+        self.assertEqual(self.compare(left, right), "INVALID_ENV")
 
     def test_ambiguous_template_is_not_pass(self):
         s = scenario(path="/vehicles/{id}")
