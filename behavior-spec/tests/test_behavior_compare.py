@@ -114,6 +114,9 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "MISSING_SIDE_EFFECT")
         right["endpoints"][0]["side_effects"] = [{**evidence,"delta":{"count":2}}]
         self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "DIFF_SIDE_EFFECT")
+        left["endpoints"][0]["side_effects"] = [{**evidence,"delta":{"count":0}}]
+        right["endpoints"][0]["side_effects"] = [evidence]
+        self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "BASELINE_DEFECT")
 
     def test_probe_artifact_rejects_raw_side_effect_fields(self):
         bad = probe('{}')
@@ -131,6 +134,41 @@ class ComparisonTests(unittest.TestCase):
 
     def test_status_mismatch(self):
         self.assertEqual(self.compare(probe('{}', 200), probe('{}', 500)), "DIFF_EXPECTATION")
+
+    def test_baseline_defect_when_candidate_meets_product_oracle(self):
+        self.assertEqual(self.compare(probe('{}', 500), probe('{}', 200)), "BASELINE_DEFECT")
+
+    def test_baseline_body_defect_when_candidate_meets_json_oracle(self):
+        s = scenario(assertions={"status":200,"body_mode":"json","json_equals":{"$.ok":True}})
+        report = module.compare({"scenarios":[s]}, probe('{"ok":false}'), probe('{"ok":true}'))
+        self.assertEqual(report["results"][0]["verdict"], "BASELINE_DEFECT")
+
+    def test_approved_unexpired_waiver_is_visible_but_non_blocking(self):
+        waiver = {"id":"WAIVER-TEST-001","reason":"temporary upstream dependency",
+                  "approved_by":"reviewer","approved":True,
+                  "approved_at":"2026-01-01T00:00:00Z","expires_at":"2099-01-01T00:00:00Z"}
+        report = module.compare({"scenarios":[scenario(waiver=waiver)]},
+                                probe('{}', 200), probe('{}', 500))
+        self.assertEqual(report["results"][0]["verdict"], "WAIVED")
+        self.assertEqual(report["results"][0]["waived_verdict"], "DIFF_EXPECTATION")
+        self.assertEqual(report["blocking_count"], 0)
+
+    def test_expired_waiver_does_not_hide_failure(self):
+        waiver = {"id":"WAIVER-TEST-002","reason":"expired",
+                  "approved_by":"reviewer","approved":True,
+                  "approved_at":"2000-01-01T00:00:00Z","expires_at":"2001-01-01T00:00:00Z"}
+        report = module.compare({"scenarios":[scenario(waiver=waiver)]},
+                                probe('{}', 200), probe('{}', 500))
+        self.assertEqual(report["results"][0]["verdict"], "DIFF_EXPECTATION")
+        self.assertEqual(report["results"][0]["waiver_status"], "expired")
+        self.assertEqual(report["blocking_count"], 1)
+
+    def test_explicit_unsupported_variant_is_not_a_pass(self):
+        candidate = probe('{}')
+        candidate["variant"] = "rust"
+        report = module.compare({"scenarios":[scenario(unsupported_variants=["rust"])]},
+                                probe('{}'), candidate)
+        self.assertEqual(report["results"][0]["verdict"], "UNSUPPORTED")
 
     def test_candidate_status_mismatch_without_expectation(self):
         self.assertEqual(self.compare(probe('{}', 200), probe('{}', 201),
