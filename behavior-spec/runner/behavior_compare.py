@@ -33,6 +33,11 @@ def load_json(path: str) -> Any:
         raise ValueError(f"cannot read valid UTF-8 JSON from {path}: {exc}") from exc
 
 
+def assertions_is_observe(scenario: dict[str, Any]) -> bool:
+    assertions = scenario.get("assertions")
+    return isinstance(assertions, dict) and assertions.get("body_mode") == "observe"
+
+
 def validate_catalog(catalog: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(catalog, dict):
@@ -100,6 +105,8 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}.comparison.ignore_json_paths contains an unsupported JSONPath")
             if comparison.get("mode") == "exact" and ignores:
                 errors.append(f"{prefix}: exact mode cannot declare ignored JSON paths")
+            if assertions_is_observe(scenario) != (comparison.get("mode") == "observe"):
+                errors.append(f"{prefix}: body_mode=observe and comparison.mode=observe must be used together")
         if not isinstance(scenario.get("enabled"), bool):
             errors.append(f"{prefix}.enabled must be boolean")
         if scenario.get("enabled") is True and scenario.get("source") == "UNRESOLVED":
@@ -232,6 +239,8 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             row.update(verdict="NONDET", reason="one or both probe captures are unstable")
         elif left.get("stable") is not True or right.get("stable") is not True:
             row.update(verdict="INVALID_ENV", reason="probe artifact does not contain an explicit stability result")
+        elif not isinstance(left.get("stability_samples"), list) or len(left["stability_samples"]) < 3 or not isinstance(right.get("stability_samples"), list) or len(right["stability_samples"]) < 3:
+            row.update(verdict="INVALID_ENV", reason="at least 3 stability samples are required on both variants")
         elif baseline.get("mode") != "full" or candidate.get("mode") != "full":
             row.update(verdict="INVALID_ENV", reason="full response bodies are required; reachability-only captures cannot be compared")
         elif left.get("error") or right.get("error"):
@@ -248,10 +257,18 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                 if mode == "observe":
                     row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
                 elif mode == "exact":
-                    if exact_body_equal(left, right):
-                        row["verdict"] = "PASS_EXACT"
-                    else:
-                        row.update(verdict="DIFF_BODY", reason="exact comparison requires identical full response bytes")
+                    try:
+                        expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
+                        semantic_body(left, [], expected_body_mode)
+                        semantic_body(right, [], expected_body_mode)
+                        if exact_body_equal(left, right):
+                            row["verdict"] = "PASS_EXACT"
+                        else:
+                            row.update(verdict="DIFF_BODY", reason="exact comparison requires identical full response bytes")
+                    except TypeError as exc:
+                        row.update(verdict="DIFF_BODY", reason=str(exc))
+                    except ValueError as exc:
+                        row.update(verdict="INVALID_ENV", reason=str(exc))
                 else:
                     try:
                         if exact_body_equal(left, right):
