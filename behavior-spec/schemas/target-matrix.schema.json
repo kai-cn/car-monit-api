@@ -2,22 +2,52 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Cross-language target matrix",
   "type": "object",
-  "required": ["schema_version", "targets"],
+  "required": [
+    "schema_version",
+    "targets"
+  ],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
-    "description": {"type": "string"},
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "description": {
+      "type": "string"
+    },
     "targets": {
       "type": "array",
       "minItems": 2,
       "items": {
         "type": "object",
-        "required": ["variant", "base_url_env", "enabled"],
+        "required": [
+          "variant",
+          "base_url_env",
+          "enabled",
+          "allow_remote",
+          "allow_write",
+          "allow_write_repeat"
+        ],
         "properties": {
-          "variant": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
-          "base_url_env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
-          "enabled": {"type": "boolean"},
-          "allow_remote": {"type": "boolean"},
-          "allow_write": {"type": "boolean"}
+          "variant": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "base_url_env": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "allow_remote": {
+            "type": "boolean"
+          },
+          "allow_write": {
+            "type": "boolean"
+          },
+          "allow_write_repeat": {
+            "type": "boolean",
+            "default": false
+          }
         },
         "additionalProperties": false
       }
