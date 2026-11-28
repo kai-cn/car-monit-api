@@ -3,80 +3,370 @@
   "$id": "https://github.com/kai-cn/car-monit-api/blob/master/behavior-spec/schemas/behavior-catalog.schema.json",
   "title": "Language-neutral behavior catalog",
   "type": "object",
-  "required": ["schema_version", "catalog_id", "scenarios"],
+  "required": [
+    "schema_version",
+    "catalog_id",
+    "scenarios"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
-    "catalog_id": {"type": "string", "minLength": 1},
-    "description": {"type": "string"},
-    "source_contract": {"type": "string"},
-    "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}}
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "catalog_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_contract": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    }
   },
   "$defs": {
     "scenario": {
       "type": "object",
-      "required": ["behavior_id", "domain", "title", "description", "method", "path", "risk", "source", "assertions", "comparison", "enabled"],
+      "required": [
+        "behavior_id",
+        "domain",
+        "title",
+        "description",
+        "method",
+        "path",
+        "risk",
+        "source",
+        "assertions",
+        "comparison",
+        "enabled"
+      ],
       "properties": {
-        "behavior_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]+$"},
-        "domain": {"type": "string", "minLength": 1},
-        "title": {"type": "string", "minLength": 1},
-        "description": {"type": "string", "minLength": 1},
-        "method": {"enum": ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]},
-        "path": {"type": "string", "pattern": "^/"},
-        "risk": {"enum": ["low", "medium", "high", "critical"]},
-        "source": {"enum": ["JAVA_OBSERVED", "PRODUCT_SPEC", "FIXED_EXPECTATION", "SECURITY_POLICY", "UNRESOLVED"]},
+        "behavior_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]+$"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "source": {
+          "enum": [
+            "JAVA_OBSERVED",
+            "PRODUCT_SPEC",
+            "FIXED_EXPECTATION",
+            "SECURITY_POLICY",
+            "UNRESOLVED"
+          ]
+        },
         "assertions": {
           "type": "object",
-          "required": ["status", "body_mode"],
+          "required": [
+            "status",
+            "body_mode"
+          ],
           "properties": {
-            "status": {"oneOf": [{"type": "integer", "minimum": 100, "maximum": 599}, {"type": "null"}]},
-            "body_mode": {"enum": ["observe", "json", "text", "empty"]},
-            "json_equals": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
-                            "additionalProperties": true},
-            "json_types": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
-                           "additionalProperties": {"enum": ["object", "array", "string", "number", "integer", "boolean", "null"]}},
-            "json_lengths": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
-                             "additionalProperties": {"type": "integer", "minimum": 0}},
-            "headers": {"type": "object", "additionalProperties": {"type": "string"}},
-            "side_effects": {"type": "array", "items": {
-              "type": "object", "required": ["system", "scope", "expected_delta"],
-              "properties": {
-                "system": {"enum": ["mysql", "postgresql", "redis", "elasticsearch", "kafka"]},
-                "scope": {"type": "string", "minLength": 1},
-                "expected_delta": {"type": "object", "minProperties": 1}
+            "status": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 599
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "body_mode": {
+              "enum": [
+                "observe",
+                "json",
+                "text",
+                "empty"
+              ]
+            },
+            "json_equals": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"
               },
-              "additionalProperties": false
-            }}
+              "additionalProperties": true
+            },
+            "json_types": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "object",
+                  "array",
+                  "string",
+                  "number",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "json_lengths": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "side_effects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "system",
+                  "scope",
+                  "expected_delta"
+                ],
+                "properties": {
+                  "system": {
+                    "enum": [
+                      "mysql",
+                      "postgresql",
+                      "redis",
+                      "elasticsearch",
+                      "kafka"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expected_delta": {
+                    "type": "object",
+                    "minProperties": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
           },
           "additionalProperties": true
         },
         "comparison": {
           "type": "object",
-          "required": ["mode", "ignore_json_paths"],
+          "required": [
+            "mode",
+            "ignore_json_paths"
+          ],
           "properties": {
-            "mode": {"enum": ["exact", "semantic", "observe"]},
+            "mode": {
+              "enum": [
+                "exact",
+                "semantic",
+                "observe"
+              ]
+            },
             "ignore_json_paths": {
               "type": "array",
-              "items": {"type": "string", "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\*\\])+$"}
+              "items": {
+                "type": "string",
+                "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\*\\])+$"
+              }
             }
           },
           "additionalProperties": false
         },
-        "enabled": {"type": "boolean"},
-        "disabled_reason": {"type": "string"},
-        "contract_kind": {"type": "string"},
-        "unsupported_variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "enabled": {
+          "type": "boolean"
+        },
+        "disabled_reason": {
+          "type": "string"
+        },
+        "contract_kind": {
+          "type": "string"
+        },
+        "unsupported_variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "waiver": {
           "type": "object",
-          "required": ["id", "reason", "approved_by", "approved", "approved_at", "expires_at"],
+          "required": [
+            "id",
+            "reason",
+            "approved_by",
+            "approved",
+            "approved_at",
+            "expires_at"
+          ],
           "properties": {
-            "id": {"type": "string", "minLength": 1},
-            "reason": {"type": "string", "minLength": 1},
-            "approved_by": {"type": "string", "minLength": 1},
-            "approved": {"const": true},
-            "approved_at": {"type": "string", "format": "date-time"},
-            "expires_at": {"type": "string", "format": "date-time"}
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approved_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approved": {
+              "const": true
+            },
+            "approved_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
           },
           "additionalProperties": false
+        },
+        "path_params": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "$env"
+                ],
+                "properties": {
+                  "$env": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "$env"
+                ],
+                "properties": {
+                  "$env": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "$env"
+                ],
+                "properties": {
+                  "$env": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "body": {},
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "repeat_safe": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
