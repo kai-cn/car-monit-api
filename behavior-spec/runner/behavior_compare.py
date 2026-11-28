@@ -42,6 +42,9 @@ def validate_catalog(catalog: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(catalog, dict):
         return ["catalog must be a JSON object"]
+    allowed_top = {"schema_version", "catalog_id", "description", "source_contract", "scenarios"}
+    for key in sorted(set(catalog) - allowed_top):
+        errors.append(f"catalog contains unsupported field: {key}")
     for key in ("schema_version", "catalog_id", "scenarios"):
         if key not in catalog:
             errors.append(f"catalog missing required field: {key}")
@@ -58,6 +61,11 @@ def validate_catalog(catalog: Any) -> list[str]:
         if not isinstance(scenario, dict):
             errors.append(f"{prefix} must be an object")
             continue
+        allowed_scenario = {"behavior_id", "domain", "title", "description", "method", "path",
+                            "risk", "source", "assertions", "comparison", "enabled",
+                            "disabled_reason", "contract_kind"}
+        for key in sorted(set(scenario) - allowed_scenario):
+            errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
                     "risk", "source", "assertions", "comparison", "enabled")
         for key in required:
@@ -73,14 +81,14 @@ def validate_catalog(catalog: Any) -> list[str]:
         for key in ("domain", "title", "description"):
             if not isinstance(scenario.get(key), str) or not scenario[key].strip():
                 errors.append(f"{prefix}.{key} must be a non-empty string")
-        if scenario.get("method") not in METHODS:
+        if not isinstance(scenario.get("method"), str) or scenario.get("method") not in METHODS:
             errors.append(f"{prefix}.method is invalid")
         path = scenario.get("path")
         if not isinstance(path, str) or not path.startswith("/") or "?" in path or "#" in path:
             errors.append(f"{prefix}.path must be an absolute route path without query or fragment")
-        if scenario.get("risk") not in RISKS:
+        if not isinstance(scenario.get("risk"), str) or scenario.get("risk") not in RISKS:
             errors.append(f"{prefix}.risk is invalid")
-        if scenario.get("source") not in SOURCES:
+        if not isinstance(scenario.get("source"), str) or scenario.get("source") not in SOURCES:
             errors.append(f"{prefix}.source is invalid")
         assertions = scenario.get("assertions")
         if not isinstance(assertions, dict):
@@ -89,7 +97,7 @@ def validate_catalog(catalog: Any) -> list[str]:
             status = assertions.get("status")
             if status is not None and (not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 599):
                 errors.append(f"{prefix}.assertions.status must be null or an HTTP status")
-            if assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
+            if not isinstance(assertions.get("body_mode"), str) or assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
                 errors.append(f"{prefix}.assertions.body_mode is invalid")
             for assertion_key in ("json_equals", "json_types", "json_lengths"):
                 value = assertions.get(assertion_key, {})
@@ -99,7 +107,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                 for json_path, expected_value in value.items():
                     if not isinstance(json_path, str) or not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])+", json_path):
                         errors.append(f"{prefix}.assertions.{assertion_key} has invalid JSONPath: {json_path}")
-                    if assertion_key == "json_types" and expected_value not in {"object", "array", "string", "number", "integer", "boolean", "null"}:
+                    if assertion_key == "json_types" and (not isinstance(expected_value, str) or expected_value not in {"object", "array", "string", "number", "integer", "boolean", "null"}):
                         errors.append(f"{prefix}.assertions.json_types has invalid type: {expected_value}")
                     if assertion_key == "json_lengths" and (not isinstance(expected_value, int) or isinstance(expected_value, bool) or expected_value < 0):
                         errors.append(f"{prefix}.assertions.json_lengths values must be non-negative integers")
@@ -107,8 +115,10 @@ def validate_catalog(catalog: Any) -> list[str]:
         if not isinstance(comparison, dict):
             errors.append(f"{prefix}.comparison must be an object")
         else:
-            if comparison.get("mode") not in MODES:
+            if not isinstance(comparison.get("mode"), str) or comparison.get("mode") not in MODES:
                 errors.append(f"{prefix}.comparison.mode is invalid")
+            for key in sorted(set(comparison) - {"mode", "ignore_json_paths"}):
+                errors.append(f"{prefix}.comparison contains unsupported field: {key}")
             ignores = comparison.get("ignore_json_paths")
             if not isinstance(ignores, list) or any(
                 not isinstance(item, str) or not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\*\])+", item)
@@ -123,7 +133,7 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix}.enabled must be boolean")
         if scenario.get("enabled") is True and scenario.get("source") == "UNRESOLVED":
             errors.append(f"{prefix} cannot be enabled while source is UNRESOLVED")
-        if scenario.get("enabled") is False and not isinstance(scenario.get("disabled_reason"), str):
+        if scenario.get("enabled") is False and (not isinstance(scenario.get("disabled_reason"), str) or not scenario["disabled_reason"].strip()):
             errors.append(f"{prefix} disabled scenarios must explain disabled_reason")
     return errors
 
@@ -144,9 +154,9 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
     for i, row in enumerate(artifact["endpoints"]):
         if not isinstance(row, dict) or not isinstance(row.get("endpoint"), str):
             raise ValueError(f"{label}: endpoints[{i}] has no endpoint path")
-        if not isinstance(row.get("status"), int):
+        if not isinstance(row.get("status"), int) or isinstance(row.get("status"), bool):
             raise ValueError(f"{label}: endpoints[{i}] has invalid status")
-        if not isinstance(row.get("bytes"), int):
+        if not isinstance(row.get("bytes"), int) or isinstance(row.get("bytes"), bool) or row["bytes"] < 0:
             raise ValueError(f"{label}: endpoints[{i}] has invalid bytes")
         rows.append(row)
     return rows
@@ -321,11 +331,17 @@ def stability_verdict(row: dict[str, Any]) -> str | None:
         return "INVALID_ENV"
     normalized = []
     for sample in samples:
-        if not isinstance(sample, dict) or not isinstance(sample.get("status"), int) or not isinstance(sample.get("sha256_full"), str):
+        if (not isinstance(sample, dict) or not isinstance(sample.get("status"), int)
+                or isinstance(sample.get("status"), bool)
+                or not isinstance(sample.get("sha256_full"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", sample["sha256_full"])
+                or sample.get("error") is not None and not isinstance(sample.get("error"), str)):
             return "INVALID_ENV"
         normalized.append((sample["status"], sample["sha256_full"], sample.get("error")))
     if len(set(normalized)) != 1:
         return "NONDET"
+    if not isinstance(row.get("sha256_full"), str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256_full"]):
+        return "INVALID_ENV"
     if normalized[0] != (row.get("status"), row.get("sha256_full"), row.get("error")):
         return "INVALID_ENV"
     return None
