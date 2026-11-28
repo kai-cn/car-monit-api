@@ -27,6 +27,9 @@ def parse_artifact_arg(value: str) -> tuple[str, str]:
 
 
 def run_matrix(catalog: dict[str, Any], artifacts: list[tuple[str, str]]) -> dict[str, Any]:
+    catalog_errors = behavior_compare.validate_catalog(catalog)
+    if catalog_errors:
+        raise ValueError("; ".join(catalog_errors))
     if not any(s.get("enabled") is True for s in catalog.get("scenarios", [])):
         raise ValueError("catalog has zero enabled scenarios; refusing an empty green comparison")
     if len(artifacts) < 2:
