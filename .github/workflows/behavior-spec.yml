@@ -29,6 +29,21 @@ jobs:
           python-version: "3.11"
       - name: Validate behavior catalog
         run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+      - name: Validate approved-catalog template
+        run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/approved-catalog.json
+      - name: Validate isolated target matrix
+        run: |
+          python - <<'PY'
+          import importlib.util, json
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("matrix_probe", "behavior-spec/runner/matrix_probe.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          config = json.loads(Path("behavior-spec/adapters/target-matrix.json").read_text(encoding="utf-8"))
+          errors = module.validate_targets(config)
+          if errors:
+              raise SystemExit("; ".join(errors))
+          PY
       - name: Verify route catalog is reproducible
         run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
       - name: Verify historical case seeds are reproducible and sanitized
