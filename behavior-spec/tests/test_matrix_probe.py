@@ -15,7 +15,8 @@ SPEC.loader.exec_module(matrix)
 class MatrixProbeTests(unittest.TestCase):
     def target(self, variant, env):
         return {"variant": variant, "base_url_env": env, "enabled": True,
-                "allow_remote": False, "allow_write": False, "allow_write_repeat": False}
+                "allow_remote": False, "allow_write": False, "allow_write_repeat": False,
+                "allow_response_preview": False}
 
     def catalog(self, scenarios):
         return {"schema_version": "1.0.0", "catalog_id": "matrix-test", "scenarios": scenarios}
@@ -25,7 +26,7 @@ class MatrixProbeTests(unittest.TestCase):
                 "title": "health endpoint", "description": "synthetic test scenario",
                 "method": method, "path": "/health", "risk": "low", "source": "PRODUCT_SPEC",
                 "assertions": {"status": 200, "body_mode": "json"},
-                "comparison": {"mode": "semantic", "ignore_json_paths": []},
+                "comparison": {"mode": "exact", "ignore_json_paths": []},
                 "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
