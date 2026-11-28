@@ -78,13 +78,18 @@ def main() -> int:
     args = ap.parse_args()
     try:
         contract = json.loads(Path(args.contract).read_text(encoding="utf-8"))
-        expected = render(build_catalog(contract))
+        expected_obj = build_catalog(contract)
+        expected = render(expected_obj)
         output = Path(args.output)
         if args.check:
-            if not output.exists() or output.read_text(encoding="utf-8") != expected:
+            try:
+                actual_obj = json.loads(output.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                actual_obj = None
+            if actual_obj != expected_obj:
                 print(f"DRIFT: {args.output} differs from {args.contract}", file=sys.stderr)
                 return 1
-            print(f"ROUTE_CATALOG_OK scenarios={len(build_catalog(contract)['scenarios'])}")
+            print(f"ROUTE_CATALOG_OK scenarios={len(expected_obj['scenarios'])}")
             return 0
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(expected, encoding="utf-8")
