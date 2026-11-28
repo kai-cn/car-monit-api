@@ -17,7 +17,7 @@
 | 源资产 | 规模 | 处理方式 |
 | --- | ---: | --- |
 | `car-monit-api-cpp/contracts/endpoints.golden.json` | 87 路由 | 导入路由场景，不推断响应预期 |
-| `car-monit-api-go/docs/parity-2026-11-02/tools/cases.json` | 364 历史 case | 导入脱敏元数据种子，待 fixture 化 |
+| `car-monit-api-go/docs/parity-2026-11-02/tools/cases.json` | 364 历史 case | 导入脱敏元数据种子，待 fixture 化（358 条匹配路由模板；18 条方法与路由契约不一致；6 条未映射） |
 | `scripts/v3/ops/parity/endpoints/api-read-only.txt` | 52 路径 | 保留为只读探针清单 |
 | `scripts/v3/ops/parity/endpoints/api-full.txt` | 约 80 路径 | 仅隔离环境中使用 |
 | `scripts/v3/ops/parity/parity_probe.py` | 现有探针 | 增加完整响应哈希、截断标识和多次稳定性采样 |
@@ -80,6 +80,7 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 - PR 工作流只运行本地校验、Python 单元测试和静态编译，不自动调用业务 API。
 - 历史 case 导入器仅保存参数名与类型元数据，禁止复制真实参数值、响应正文、车辆标识、车牌、IP、Token 或凭据。
 - `NONDET` 不是自动通过；至少 3 次采样用于发现不稳定，仍需按数据集、排序、时钟和异步任务归因。
+- 364 条历史种子中 358 条可映射到路由模板，18 条方法与契约不一致，6 条未映射；这些情况需要单独归因，不能自动视为实现缺陷或自动忽略。
 - 87 条路由和 364 条历史种子目前均未获 Oracle 批准，不应宣称已有 451 条可执行生产级行为用例。
 
 ## 实施边界
