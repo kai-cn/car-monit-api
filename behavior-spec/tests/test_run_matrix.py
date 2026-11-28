@@ -21,8 +21,8 @@ def catalog():
 
 def targets():
     return {"schema_version":"1.0.0","targets":[
-        {"variant":"java","base_url_env":"JAVA_URL","enabled":True,"allow_remote":False,"allow_write":False},
-        {"variant":"go","base_url_env":"GO_URL","enabled":True,"allow_remote":False,"allow_write":False}]}
+        {"variant":"java","base_url_env":"JAVA_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False},
+        {"variant":"go","base_url_env":"GO_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False}]}
 
 
 class RunMatrixTests(unittest.TestCase):
