@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "car-monit-api.approved-smoke",
+  "description": "Minimal fixed-expectation smoke scenario. Only checks the HTTP status of a reserved nonexistent route; no response body is persisted.",
+  "scenarios": [
+    {
+      "behavior_id": "HTTP-ROUTE-404-001",
+      "domain": "http-routing",
+      "title": "Unknown route returns HTTP 404",
+      "description": "A request to a deliberately nonexistent path must return HTTP 404. This uses a status-only oracle so implementation-specific error envelopes and response bodies are not stored.",
+      "method": "GET",
+      "path": "/__behavior_spec__/reserved-not-found",
+      "risk": "low",
+      "source": "FIXED_EXPECTATION",
+      "assertions": {
+        "status": 404,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "status_only",
+        "ignore_json_paths": []
+      },
+      "enabled": true
+    }
+  ]
+}
