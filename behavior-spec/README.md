@@ -21,16 +21,13 @@
 
 ## P2 跨语言矩阵
 
-先复制 `adapters/target-matrix.example.json` 为 `adapters/target-matrix.json`，再为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。从 `catalog/behavior-catalog.json` 复制出 `catalog/approved-catalog.json`，只有在补齐 synthetic fixture、Oracle 证据和审批后才将场景设为 `enabled=true`。两个模板默认不启用任何目标或场景，不包含主机、端口、凭据或生产环境假设。
+`adapters/target-matrix.json` 已提交，七个目标默认全部禁用；为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。`catalog/approved-catalog.json` 已包含一个只校验 HTTP 404 状态码的安全冒烟场景；扩展场景前必须补齐 synthetic fixture、Oracle 证据和审批。`catalog/behavior-catalog.json` 的 87 条路由清单仍全部禁用，不是已批准的行为预期。配置文件不包含主机、端口、凭据或生产环境假设。
 
 ```bash
 export BEHAVIOR_SPEC_JAVA_BASE_URL=http://127.0.0.1:9902
 export BEHAVIOR_SPEC_GO_BASE_URL=http://127.0.0.1:9903
 
 # 仅运行 catalog 中 enabled=true 且 Oracle 已批准的场景
-cp behavior-spec/adapters/target-matrix.example.json behavior-spec/adapters/target-matrix.json
-cp behavior-spec/catalog/behavior-catalog.json behavior-spec/catalog/approved-catalog.json
-
 python behavior-spec/runner/matrix_probe.py \
   --catalog behavior-spec/catalog/approved-catalog.json \
   --targets behavior-spec/adapters/target-matrix.json \
@@ -89,6 +86,7 @@ python behavior-spec/runner/matrix_compare.py \
 - 使用 `behavior_id` 优先匹配；兼容旧探针时使用 HTTP method + 路由模板匹配，路由歧义不能通过。
 - 先检查批准的预期状态码、响应头和 JSONPath 字段，再比较实现之间的状态码；两端同为 500 也不能通过预期 200 的场景。
 - 精确比较使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。Status-only 场景只比较已批准的 HTTP 状态码，不读取或保存响应正文。
+- `PASS_STATUS` 表示状态码契约通过；它不表示响应正文、响应头或副作用已经验证。
 - 响应体截断、稳定性缺失、传输错误、空场景和未批准 Oracle 都不能通过。
 - `assertions.side_effects` 对 MySQL/PostgreSQL/Redis/Elasticsearch/Kafka 的 before/after/delta 摘要做跨实现对拍；只允许计数、聚合值和 SHA-256 摘要，不允许原始业务键、文档或消息正文。
 - Matrix compare 运行所有有序实现对，不默认把 Java 作为唯一基线；产品 Oracle 对每个实现独立生效。
