@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "behavior-spec/**"
+      - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
   push:
     branches: [master]
     paths:
       - "behavior-spec/**"
+      - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
   workflow_dispatch:
 
@@ -26,5 +28,13 @@ jobs:
           python-version: "3.11"
       - name: Validate behavior catalog
         run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+      - name: Verify route catalog is reproducible
+        run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
+      - name: Verify historical case seeds are reproducible and sanitized
+        run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
+      - name: Publish catalog coverage summary
+        run: python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out behavior-spec-coverage.json --md-out behavior-spec-coverage.md
+      - name: Compile Python sources
+        run: python -m py_compile behavior-spec/runner/behavior_compare.py behavior-spec/runner/import_routes.py behavior-spec/runner/import_historical_cases.py scripts/v3/ops/parity/parity_probe.py
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
