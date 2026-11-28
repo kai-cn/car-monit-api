@@ -7,49 +7,56 @@
       "base_url_env": "BEHAVIOR_SPEC_JAVA_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "python",
       "base_url_env": "BEHAVIOR_SPEC_PYTHON_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "go",
       "base_url_env": "BEHAVIOR_SPEC_GO_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "cpp",
       "base_url_env": "BEHAVIOR_SPEC_CPP_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "rust",
       "base_url_env": "BEHAVIOR_SPEC_RUST_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "kotlin",
       "base_url_env": "BEHAVIOR_SPEC_KOTLIN_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     },
     {
       "variant": "csharp",
       "base_url_env": "BEHAVIOR_SPEC_CSHARP_BASE_URL",
       "enabled": false,
       "allow_remote": false,
-      "allow_write": false
+      "allow_write": false,
+      "allow_write_repeat": false
     }
   ]
 }
