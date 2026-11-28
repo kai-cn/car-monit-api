@@ -82,6 +82,15 @@ class CatalogTests(unittest.TestCase):
                "scenarios": [scenario(enabled=False)]}
         self.assertTrue(any("disabled_reason" in e for e in module.validate_catalog(cat)))
 
+    def test_enabled_scenario_requires_approved_oracle_fixture_and_decision(self):
+        item = scenario()
+        item.pop("oracle_record")
+        item.pop("fixture_ref")
+        catalog = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[item]}
+        errors = module.validate_catalog(catalog)
+        self.assertTrue(any("approved oracle_record" in error for error in errors))
+        self.assertTrue(any("require fixture_ref" in error for error in errors))
+
     def test_unapproved_or_timezone_free_waiver_is_rejected(self):
         waiver = {"id":"W-1","reason":"reason","approved_by":"reviewer","approved":False,
                   "approved_at":"2026-01-01T00:00:00","expires_at":"2099-01-01T00:00:00Z"}
