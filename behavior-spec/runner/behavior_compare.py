@@ -372,11 +372,13 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                         row.update(verdict="INVALID_ENV", reason=str(exc))
                 else:
                     try:
+                        expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
+                        semantic_body(left, [], expected_body_mode)
+                        semantic_body(right, [], expected_body_mode)
                         if exact_body_equal(left, right):
                             row["verdict"] = "PASS_EXACT"
                         else:
                             ignores = scenario.get("comparison", {}).get("ignore_json_paths", [])
-                            expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
                             if semantic_body(left, ignores, expected_body_mode) == semantic_body(right, ignores, expected_body_mode):
                                 row["verdict"] = "PASS_SEMANTIC"
                             else:
