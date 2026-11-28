@@ -15,7 +15,7 @@ SPEC.loader.exec_module(matrix)
 class MatrixProbeTests(unittest.TestCase):
     def target(self, variant, env):
         return {"variant": variant, "base_url_env": env, "enabled": True,
-                "allow_remote": False, "allow_write": False}
+                "allow_remote": False, "allow_write": False, "allow_write_repeat": False}
 
     def scenario(self, method="GET"):
         return {"behavior_id": "HTTP-MATRIX-001", "method": method, "path": "/health",
@@ -34,10 +34,12 @@ class MatrixProbeTests(unittest.TestCase):
 
     def test_remote_target_requires_both_opt_ins(self):
         with patch.dict(os.environ, {"JAVA_URL": "https://example.invalid", "GO_URL": "http://127.0.0.1"}):
-            with self.assertRaisesRegex(ValueError, "remote target refused"):
-                matrix.run_matrix({"scenarios": [self.scenario()]},
-                                  [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
-                                  tempfile.mkdtemp())
+            with patch.object(matrix.scenario_probe, "run_scenario", return_value={"endpoints": []}):
+                summary = matrix.run_matrix({"scenarios": [self.scenario()]},
+                                            [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
+                                            tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
 
     def test_write_requires_cli_and_target_opt_in(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
@@ -47,6 +49,19 @@ class MatrixProbeTests(unittest.TestCase):
             summary = matrix.run_matrix({"scenarios": [scenario]}, targets, tempfile.mkdtemp())
         self.assertFalse(summary["complete"])
         self.assertTrue(any("write scenario requires" in item for item in summary["failures"]))
+
+    def test_repeated_write_requires_three_way_opt_in(self):
+        targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+        for target in targets:
+            target["allow_write"] = True
+            target["allow_write_repeat"] = False
+        scenario = self.scenario("POST")
+        scenario.update(repeat=2, repeat_safe=True)
+        with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1", "GO_URL": "http://127.0.0.1"}):
+            summary = matrix.run_matrix({"scenarios": [scenario]}, targets, tempfile.mkdtemp(),
+                                        allow_write=True, allow_write_repeat=False)
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("repeated write requires" in item for item in summary["failures"]))
 
     def test_matrix_target_manifest_rejects_duplicate_variant(self):
         config = {"schema_version": "1.0.0", "targets": [
