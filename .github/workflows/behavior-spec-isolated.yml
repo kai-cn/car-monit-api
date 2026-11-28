@@ -43,6 +43,10 @@ jobs:
           spec = importlib.util.spec_from_file_location("matrix_probe", "behavior-spec/runner/matrix_probe.py")
           module = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(module)
+          approved = json.loads(Path("behavior-spec/catalog/approved-catalog.json").read_text(encoding="utf-8"))
+          enabled_scenarios = [item for item in approved.get("scenarios", []) if item.get("enabled") is True]
+          if not enabled_scenarios:
+              raise SystemExit("No maintainer-approved enabled scenarios; refusing an empty live run.")
           config = json.loads(Path("behavior-spec/adapters/target-matrix.json").read_text(encoding="utf-8"))
           errors = module.validate_targets(config)
           if errors:
