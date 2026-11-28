@@ -99,6 +99,9 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}.assertions.status must be null or an HTTP status")
             if not isinstance(assertions.get("body_mode"), str) or assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
                 errors.append(f"{prefix}.assertions.body_mode is invalid")
+            headers_assertions = assertions.get("headers", {})
+            if not isinstance(headers_assertions, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in headers_assertions.items()):
+                errors.append(f"{prefix}.assertions.headers must be a string-to-string object")
             side_effect_assertions = assertions.get("side_effects", [])
             if not isinstance(side_effect_assertions, list):
                 errors.append(f"{prefix}.assertions.side_effects must be an array")
@@ -368,6 +371,22 @@ def expected_body_errors(scenario: dict[str, Any], row: dict[str, Any], side: st
 
 
 
+
+def expected_header_errors(scenario: dict[str, Any], row: dict[str, Any], side: str) -> list[str]:
+    expected = scenario.get("assertions", {}).get("headers", {})
+    if not expected:
+        return []
+    headers = row.get("headers")
+    if not isinstance(headers, dict):
+        return [f"{side}: response headers were not captured"]
+    normalized = {str(key).lower(): str(value) for key, value in headers.items()}
+    errors = []
+    for key, value in expected.items():
+        if normalized.get(key.lower()) != value:
+            errors.append(f"{side}: response header {key} expected {value!r}, got {normalized.get(key.lower())!r}")
+    return errors
+
+
 def compare_side_effects(scenario: dict[str, Any], left: dict[str, Any], right: dict[str, Any]) -> tuple[str | None, list[str]]:
     expected = scenario.get("assertions", {}).get("side_effects", [])
     if not expected:
@@ -454,7 +473,10 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             elif left["status"] != right["status"]:
                 row.update(verdict="DIFF_STATUS", status=[left["status"], right["status"]])
             else:
-                oracle_errors = expected_body_errors(scenario, left, "baseline") + expected_body_errors(scenario, right, "candidate")
+                oracle_errors = (expected_body_errors(scenario, left, "baseline")
+                                 + expected_body_errors(scenario, right, "candidate")
+                                 + expected_header_errors(scenario, left, "baseline")
+                                 + expected_header_errors(scenario, right, "candidate"))
                 if oracle_errors:
                     row.update(verdict="DIFF_EXPECTATION", assertion_errors=oracle_errors)
                     results.append(row)
