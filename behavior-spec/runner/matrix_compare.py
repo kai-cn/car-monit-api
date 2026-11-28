@@ -27,6 +27,8 @@ def parse_artifact_arg(value: str) -> tuple[str, str]:
 
 
 def run_matrix(catalog: dict[str, Any], artifacts: list[tuple[str, str]]) -> dict[str, Any]:
+    if not any(s.get("enabled") is True for s in catalog.get("scenarios", [])):
+        raise ValueError("catalog has zero enabled scenarios; refusing an empty green comparison")
     if len(artifacts) < 2:
         raise ValueError("at least two artifacts are required")
     variants = [variant for variant, _ in artifacts]
