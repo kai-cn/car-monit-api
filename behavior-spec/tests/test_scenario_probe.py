@@ -68,6 +68,31 @@ class ScenarioProbeTests(unittest.TestCase):
         self.assertEqual(len(result["body"]), 8)
         self.assertTrue(fake.closed)
 
+    def test_path_parameter_values_are_not_written_to_artifact(self):
+        secret = "private-vehicle-id/with-slash"
+        os.environ["BEHAVIOR_SPEC_TEST_PATH_ID"] = secret
+        captured = {}
+        def fake_send(url, method, headers, body, timeout, body_limit):
+            captured["url"] = url
+            return {"status":200,"bytes":2,"sha256_full":hashlib.sha256(b"{}").hexdigest(),
+                    "body":"{}","body_truncated":False,"error":None,"headers":{}}
+        scenario = self.base(path="/vehicles/{vehicleId}",
+                             path_params={"vehicleId":{"$env":"BEHAVIOR_SPEC_TEST_PATH_ID"}})
+        try:
+            with patch.object(probe, "send_once", side_effect=fake_send):
+                result = probe.run_scenario(scenario, "http://127.0.0.1", "test")
+        finally:
+            del os.environ["BEHAVIOR_SPEC_TEST_PATH_ID"]
+        encoded = __import__("json").dumps(result)
+        self.assertIn("private-vehicle-id%2Fwith-slash", captured["url"])
+        self.assertEqual(result["endpoints"][0]["endpoint"], "/vehicles/{vehicleId}")
+        self.assertNotIn(secret, encoded)
+
+    def test_path_params_must_match_template_placeholders(self):
+        with self.assertRaisesRegex(ValueError, "exactly the placeholders"):
+            probe.run_scenario(self.base(path="/vehicles/{id}", path_params={}),
+                               "http://127.0.0.1", "test")
+
     def test_fingerprint_does_not_expose_request_values(self):
         first = probe.request_fingerprint("GET", "/items", {"id":"secret-a"}, None)
         second = probe.request_fingerprint("GET", "/items", {"id":"secret-b"}, None)
