@@ -55,6 +55,10 @@ def validate_scenario(scenario: Any) -> list[str]:
         errors.append("method is invalid")
     if not isinstance(scenario.get("path"), str) or not scenario["path"].startswith("/"):
         errors.append("path must start with /")
+    if "?" in scenario.get("path", "") or "#" in scenario.get("path", ""):
+        errors.append("path must be a route template without query or fragment")
+    if scenario.get("path_params") is not None and not isinstance(scenario["path_params"], dict):
+        errors.append("path_params must be an object")
     if scenario.get("query") is not None and not isinstance(scenario["query"], dict):
         errors.append("query must be an object")
     if scenario.get("headers") is not None and not isinstance(scenario["headers"], dict):
@@ -146,11 +150,19 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
     if errors:
         raise ValueError("; ".join(errors))
     method = scenario["method"]
-    path = scenario["path"]
+    path_template = scenario["path"]
+    path_params = scenario.get("path_params") or {}
+    actual_path = path_template
+    for name, value in path_params.items():
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            raise ValueError("path_params keys must be simple placeholder names")
+        actual_path = actual_path.replace("{" + name + "}", urllib.parse.quote(str(value), safe=""))
+    if re.search(r"\{[^/{}]+\}", actual_path):
+        raise ValueError("path template contains an unresolved placeholder")
     query = scenario.get("query") or {}
     headers = {str(k): str(v) for k, v in (scenario.get("headers") or {}).items()}
     body = scenario.get("body")
-    url = base_url.rstrip("/") + path
+    url = base_url.rstrip("/") + actual_path
     if query:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(query, doseq=True)
     repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
@@ -171,7 +183,7 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
             "behavior_id": scenario["behavior_id"],
             "method": method,
             "endpoint": path,
-            "request_sha256": request_fingerprint(method, path, query, body),
+            "request_sha256": request_fingerprint(method, actual_path, query, body),
             **first,
             "stable": stable,
             "stability_samples": [
