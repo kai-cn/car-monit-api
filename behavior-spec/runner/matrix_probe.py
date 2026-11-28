@@ -46,9 +46,12 @@ def validate_targets(config: Any) -> list[str]:
     unsupported_root = set(config) - {"schema_version", "description", "targets"}
     if unsupported_root:
         errors.append("target matrix contains unsupported fields: " + ",".join(sorted(unsupported_root)))
+    allowed_top = {"schema_version", "description", "targets"}
+    if set(config) - allowed_top:
+        errors.append("target matrix contains unsupported top-level fields")
     targets = config.get("targets")
     if not isinstance(targets, list) or not targets:
-        return ["targets must be a non-empty array"]
+        return errors + ["targets must be a non-empty array"]
     seen: set[str] = set()
     for index, target in enumerate(targets):
         where = f"targets[{index}]"
@@ -58,6 +61,12 @@ def validate_targets(config: Any) -> list[str]:
         allowed_fields = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
         for field in sorted(set(target) - allowed_fields):
             errors.append(f"{where} contains unsupported field: {field}")
+        allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
+        if set(target) - allowed_target:
+            errors.append(f"{where} contains unsupported fields")
+        for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"):
+            if required not in target:
+                errors.append(f"{where} missing {required}")
         variant = target.get("variant")
         if not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant):
             errors.append(f"{where}.variant is invalid")
@@ -93,6 +102,9 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
     catalog_errors = behavior_compare.validate_catalog(catalog)
     if catalog_errors:
         raise ValueError("invalid behavior catalog: " + "; ".join(catalog_errors))
+    target_errors = validate_targets({"schema_version": "1.0.0", "targets": targets})
+    if target_errors:
+        raise ValueError("invalid target matrix: " + "; ".join(target_errors))
     enabled_scenarios = [s for s in catalog.get("scenarios", []) if s.get("enabled") is True]
     if not enabled_scenarios:
         raise ValueError("catalog has zero enabled scenarios; refusing an empty green run")
