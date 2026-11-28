@@ -49,7 +49,6 @@ python behavior-spec/runner/matrix_compare.py \
 - 写方法需同时设置目标 `allow_write=true` 并显式传 `--allow-write`。
 - 重复写还需同时设置目标 `allow_write_repeat=true`、场景 `repeat_safe=true`，并显式传 `--allow-write-repeat`。
 - 不执行 shell 命令、不自动重置数据库、不清理 Redis/ES/Kafka、不猜测启动参数。
-- 矩阵重复写操作还需场景级 `repeat_safe=true`、目标级 `allow_write_repeat=true` 和 CLI `--allow-write-repeat`。
 - URL 不允许携带用户名、密码、query 或 fragment；凭据只能通过环境变量 header/body/path 参数注入。
 - 探针只记录请求指纹，不保存请求参数值、请求体或请求头；响应只保存受限预览并记录完整 SHA-256/字节数。
 
