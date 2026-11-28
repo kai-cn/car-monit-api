@@ -141,6 +141,16 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
 
 
 def match_probe(scenario: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, bool]:
+    # Scenario-aware probes can bind an artifact row to a stable behavior_id. This is
+    # essential when several query/body variants share the same HTTP route.
+    identified = [row for row in rows if row.get("behavior_id") == scenario["behavior_id"]]
+    if identified:
+        if len(identified) > 1:
+            return None, True
+        row = identified[0]
+        if row.get("method", "GET") != scenario["method"]:
+            return None, True
+        return row, False
     method = scenario["method"]
     matcher = route_regex(scenario["path"])
     matches = [
