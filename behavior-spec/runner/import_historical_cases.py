@@ -78,10 +78,15 @@ def main() -> int:
     try:
         cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
         contract = json.loads(Path(args.contract).read_text(encoding="utf-8"))
-        expected = render(build_inventory(cases, contract))
+        expected_obj = build_inventory(cases, contract)
+        expected = render(expected_obj)
         output = Path(args.output)
         if args.check:
-            if not output.exists() or output.read_text(encoding="utf-8") != expected:
+            try:
+                actual_obj = json.loads(output.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                actual_obj = None
+            if actual_obj != expected_obj:
                 print(f"DRIFT: {args.output} differs from historical case source", file=sys.stderr)
                 return 1
             print(f"HISTORICAL_SEEDS_OK cases={len(cases)}")
