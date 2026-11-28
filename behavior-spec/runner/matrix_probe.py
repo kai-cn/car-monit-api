@@ -87,6 +87,9 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                allow_remote: bool = False, allow_write: bool = False,
                allow_write_repeat: bool = False,
                timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
+    catalog_errors = behavior_compare.validate_catalog(catalog)
+    if catalog_errors:
+        raise ValueError("invalid behavior catalog: " + "; ".join(catalog_errors))
     enabled_scenarios = [s for s in catalog.get("scenarios", []) if s.get("enabled") is True]
     if not enabled_scenarios:
         raise ValueError("catalog has zero enabled scenarios; refusing an empty green run")
@@ -169,6 +172,9 @@ def main() -> int:
     args = parser.parse_args()
     try:
         catalog, config = load_json(args.catalog), load_json(args.targets)
+        catalog_errors = behavior_compare.validate_catalog(catalog)
+        if catalog_errors:
+            raise ValueError("invalid behavior catalog: " + "; ".join(catalog_errors))
         config_errors = validate_targets(config)
         if config_errors:
             raise ValueError("; ".join(config_errors))
