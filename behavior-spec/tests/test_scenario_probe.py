@@ -60,13 +60,27 @@ class ScenarioProbeTests(unittest.TestCase):
     def test_send_once_streams_full_hash_and_bounds_body_preview(self):
         body = b'{"payload":"123456789"}'
         fake = FakeResponse(body)
-        with patch("urllib.request.urlopen", return_value=fake):
-            result = probe.send_once("http://127.0.0.1/health", "GET", {}, None, 2, 8)
+        with patch.object(probe, "open_no_redirect", return_value=fake):
+            result = probe.send_once("http://127.0.0.1/health", "GET", {}, None, 2, 8,
+                                     capture_body_preview=True)
         self.assertEqual(result["bytes"], len(body))
         self.assertEqual(result["sha256_full"], hashlib.sha256(body).hexdigest())
         self.assertTrue(result["body_truncated"])
         self.assertEqual(len(result["body"]), 8)
         self.assertTrue(fake.closed)
+
+    def test_response_preview_is_not_captured_by_default(self):
+        fake = FakeResponse(b'{"private":"synthetic"}')
+        with patch.object(probe, "open_no_redirect", return_value=fake):
+            result = probe.send_once("http://127.0.0.1/health", "GET", {}, None, 2, 64)
+        self.assertEqual(result["body"], "")
+        self.assertTrue(result["body_truncated"])
+        self.assertEqual(result["bytes"], len(b'{"private":"synthetic"}'))
+
+    def test_redirects_are_not_followed(self):
+        handler = probe.NoRedirectHandler()
+        request = __import__("urllib.request").request.Request("http://127.0.0.1/health")
+        self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "https://evil.invalid/"))
 
     def test_path_parameter_values_are_not_written_to_artifact(self):
         secret = "private-vehicle-id/with-slash"
