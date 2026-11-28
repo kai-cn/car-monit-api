@@ -53,16 +53,28 @@ class MatrixProbeTests(unittest.TestCase):
                 summary = matrix.run_matrix(self.catalog([self.scenario()]),
                                             [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
                                             tempfile.mkdtemp())
+                matrix.scenario_probe.run_scenario.assert_not_called() if hasattr(matrix.scenario_probe.run_scenario, "assert_not_called") else None
         self.assertFalse(summary["complete"])
         self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
+
+    def test_missing_later_target_url_prevents_all_requests(self):
+        targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+        with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1"}, clear=True):
+            with patch.object(matrix.scenario_probe, "run_scenario") as send:
+                summary = matrix.run_matrix(self.catalog([self.scenario()]), targets, tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("GO_URL is not set" in item for item in summary["failures"]))
+        send.assert_not_called()
 
     def test_write_requires_cli_and_target_opt_in(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
         scenario = self.scenario("POST")
         scenario["repeat"] = 1
         with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1", "GO_URL": "http://127.0.0.1"}):
-            summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp())
+            with patch.object(matrix.scenario_probe, "run_scenario") as send:
+                summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp())
         self.assertFalse(summary["complete"])
+        send.assert_not_called()
         self.assertTrue(any("write scenario requires" in item for item in summary["failures"]))
 
     def test_repeated_write_requires_three_way_opt_in(self):
