@@ -38,6 +38,11 @@ class CatalogTests(unittest.TestCase):
                "scenarios": [scenario(), scenario()]}
         self.assertTrue(any("duplicate" in e for e in module.validate_catalog(cat)))
 
+    def test_semantic_scenario_requires_explicit_body_preview_capture(self):
+        s = scenario(capture_body_preview=False)
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
+        self.assertTrue(any("capture_body_preview=true" in e for e in module.validate_catalog(cat)))
+
     def test_enabled_route_template_requires_path_params(self):
         s = scenario(path="/vehicles/{vehicleId}")
         cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[s]}
@@ -151,6 +156,15 @@ class ComparisonTests(unittest.TestCase):
         }]
         with self.assertRaisesRegex(ValueError, "forbidden raw field"):
             module.index_probe(bad, "test")
+
+    def test_exact_mode_can_compare_hashes_without_storing_body_preview(self):
+        s = scenario(comparison={"mode":"exact","ignore_json_paths":[]}, capture_body_preview=False)
+        left, right = probe('{"sensitive":"synthetic"}'), probe('{"sensitive":"synthetic"}')
+        for row in (left["endpoints"][0], right["endpoints"][0]):
+            row["body"] = ""
+            row["body_truncated"] = True
+        report = module.compare({"scenarios":[s]}, left, right)
+        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
 
     def test_exact_mode_rejects_different_bytes(self):
         rule = {"mode":"exact","ignore_json_paths":[]}
