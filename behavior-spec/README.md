@@ -32,15 +32,15 @@ cp behavior-spec/catalog/behavior-catalog.json behavior-spec/catalog/approved-ca
 python behavior-spec/runner/matrix_probe.py \
   --catalog behavior-spec/catalog/approved-catalog.json \
   --targets behavior-spec/adapters/target-matrix.json \
-  --out-dir artifacts/matrix
+  --out-dir behavior-spec/artifacts/matrix
 
 # 对所有实现做双向成对比较，便于发现非 Java 参考端之间的差异
 python behavior-spec/runner/matrix_compare.py \
   --catalog behavior-spec/catalog/approved-catalog.json \
-  --artifact java=artifacts/matrix/java.json \
-  --artifact go=artifacts/matrix/go.json \
-  --json-out artifacts/matrix/report.json \
-  --md-out artifacts/matrix/report.md
+  --artifact java=behavior-spec/artifacts/matrix/java.json \
+  --artifact go=behavior-spec/artifacts/matrix/go.json \
+  --json-out behavior-spec/artifacts/matrix/report.json \
+  --md-out behavior-spec/artifacts/matrix/report.md
 ```
 
 安全开关：
