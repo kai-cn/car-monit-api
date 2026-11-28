@@ -371,6 +371,13 @@
         "capture_body_preview": {
           "type": "boolean",
           "default": false
+        },
+        "oracle_record": {
+          "$ref": "../oracles/oracle-record.schema.json"
+        },
+        "fixture_ref": {
+          "type": "string",
+          "pattern": "^behavior-spec/fixtures/[A-Za-z0-9._/-]+\\.json$"
         }
       },
       "additionalProperties": false
