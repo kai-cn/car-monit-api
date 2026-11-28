@@ -42,6 +42,7 @@ def assertions_is_observe(scenario: dict[str, Any]) -> bool:
 
 def validate_catalog(catalog: Any) -> list[str]:
     errors: list[str] = []
+    repo_root = Path(__file__).resolve().parents[2]
     if not isinstance(catalog, dict):
         return ["catalog must be a JSON object"]
     allowed_top = {"schema_version", "catalog_id", "description", "source_contract", "scenarios"}
@@ -250,7 +251,6 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix} enabled scenarios require fixture_ref")
             else:
                 relative = PurePosixPath(fixture_ref)
-                repo_root = Path(__file__).resolve().parents[2]
                 fixture_path = (repo_root / fixture_ref).resolve()
                 if relative.is_absolute() or ".." in relative.parts or not fixture_ref.startswith("behavior-spec/fixtures/") or repo_root not in fixture_path.parents:
                     errors.append(f"{prefix}.fixture_ref must be a safe path under behavior-spec/fixtures/")
@@ -261,14 +261,17 @@ def validate_catalog(catalog: Any) -> list[str]:
                         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
                         if not isinstance(fixture, dict) or not isinstance(oracle, dict) or fixture.get("fixture_id") != oracle.get("fixture_id"):
                             errors.append(f"{prefix}.fixture_ref fixture_id must match oracle_record.fixture_id")
-                        if fixture.get("contains_production_data") is not False:
+                        if isinstance(fixture, dict) and fixture.get("contains_production_data") is not False:
                             errors.append(f"{prefix}.fixture_ref must explicitly declare contains_production_data=false")
                     except (OSError, UnicodeError, json.JSONDecodeError):
                         errors.append(f"{prefix}.fixture_ref is not valid UTF-8 JSON")
             if isinstance(oracle, dict) and isinstance(oracle.get("decision_id"), str):
-                decision_ref = repo_root / "behavior-spec" / "decisions" / (oracle["decision_id"] + ".md")
-                if not decision_ref.is_file():
-                    errors.append(f"{prefix}.oracle_record.decision_id has no decision record")
+                if not re.fullmatch(r"DEC-[A-Z0-9-]+", oracle["decision_id"]):
+                    errors.append(f"{prefix}.oracle_record.decision_id must match DEC-[A-Z0-9-]+")
+                else:
+                    decision_ref = repo_root / "behavior-spec" / "decisions" / (oracle["decision_id"] + ".md")
+                    if not decision_ref.is_file():
+                        errors.append(f"{prefix}.oracle_record.decision_id has no decision record")
         waiver = scenario.get("waiver")
         if waiver is not None:
             if not isinstance(waiver, dict):
