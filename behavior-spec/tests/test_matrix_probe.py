@@ -65,7 +65,7 @@ class MatrixProbeTests(unittest.TestCase):
         scenario = self.scenario("POST")
         scenario.update(repeat=2, repeat_safe=True)
         with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1", "GO_URL": "http://127.0.0.1"}):
-            summary = matrix.run_matrix({"scenarios": [scenario]}, targets, tempfile.mkdtemp(),
+            summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp(),
                                         allow_write=True, allow_write_repeat=False)
         self.assertFalse(summary["complete"])
         self.assertTrue(any("repeated write requires" in item for item in summary["failures"]))
