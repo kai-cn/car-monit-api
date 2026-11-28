@@ -21,7 +21,11 @@ class MatrixProbeTests(unittest.TestCase):
         return {"schema_version": "1.0.0", "catalog_id": "matrix-test", "scenarios": scenarios}
 
     def scenario(self, method="GET"):
-        return {"behavior_id": "HTTP-MATRIX-001", "method": method, "path": "/health",
+        return {"behavior_id": "HTTP-MATRIX-001", "domain": "diagnostics",
+                "title": "health endpoint", "description": "synthetic test scenario",
+                "method": method, "path": "/health", "risk": "low", "source": "PRODUCT_SPEC",
+                "assertions": {"status": 200, "body_mode": "json"},
+                "comparison": {"mode": "semantic", "ignore_json_paths": []},
                 "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
@@ -38,7 +42,7 @@ class MatrixProbeTests(unittest.TestCase):
     def test_remote_target_requires_both_opt_ins(self):
         with patch.dict(os.environ, {"JAVA_URL": "https://example.invalid", "GO_URL": "http://127.0.0.1"}):
             with patch.object(matrix.scenario_probe, "run_scenario", return_value={"endpoints": []}):
-                summary = matrix.run_matrix({"scenarios": [self.scenario()]},
+                summary = matrix.run_matrix(self.catalog([self.scenario()]),
                                             [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
                                             tempfile.mkdtemp())
         self.assertFalse(summary["complete"])
@@ -73,7 +77,7 @@ class MatrixProbeTests(unittest.TestCase):
         scenario = self.scenario("POST")
         scenario.update(repeat=3, repeat_safe=True)
         with patch.dict(os.environ, {"JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1"}):
-            summary = matrix.run_matrix({"scenarios":[scenario]}, targets, tempfile.mkdtemp(),
+            summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp(),
                                         allow_write=True, allow_write_repeat=False)
         self.assertFalse(summary["complete"])
         self.assertTrue(any("allow-write-repeat" in item for item in summary["failures"]))
