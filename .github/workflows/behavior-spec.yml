@@ -35,6 +35,6 @@ jobs:
       - name: Publish catalog coverage summary
         run: python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out behavior-spec-coverage.json --md-out behavior-spec-coverage.md
       - name: Compile Python sources
-        run: python -m py_compile behavior-spec/runner/behavior_compare.py behavior-spec/runner/import_routes.py behavior-spec/runner/import_historical_cases.py behavior-spec/runner/scenario_probe.py scripts/v3/ops/parity/parity_probe.py
+        run: python -m py_compile behavior-spec/runner/behavior_compare.py behavior-spec/runner/import_routes.py behavior-spec/runner/import_historical_cases.py behavior-spec/runner/scenario_probe.py behavior-spec/runner/merge_side_effects.py scripts/v3/ops/parity/parity_probe.py
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
