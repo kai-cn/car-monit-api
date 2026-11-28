@@ -66,7 +66,8 @@ def validate_catalog(catalog: Any) -> list[str]:
         allowed_scenario = {"behavior_id", "domain", "title", "description", "method", "path",
                             "risk", "source", "assertions", "comparison", "enabled",
                             "disabled_reason", "contract_kind", "waiver", "unsupported_variants",
-                            "path_params", "query", "headers", "body", "repeat", "repeat_safe"}
+                            "path_params", "query", "headers", "body", "repeat", "repeat_safe",
+                            "capture_body_preview"}
         for key in sorted(set(scenario) - allowed_scenario):
             errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
@@ -116,6 +117,8 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix}.repeat must be an integer from 1 to 20")
         if "repeat_safe" in scenario and not isinstance(scenario["repeat_safe"], bool):
             errors.append(f"{prefix}.repeat_safe must be boolean")
+        if "capture_body_preview" in scenario and not isinstance(scenario["capture_body_preview"], bool):
+            errors.append(f"{prefix}.capture_body_preview must be boolean")
         if "body" in scenario:
             try:
                 json.dumps(scenario["body"], ensure_ascii=False)
@@ -131,6 +134,15 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}: enabled scenario requires an approved expected HTTP status")
             if isinstance(assertions, dict) and assertions.get("body_mode") == "observe":
                 errors.append(f"{prefix}: observe-only scenario cannot be enabled")
+            needs_preview = (
+                isinstance(comparison, dict) and comparison.get("mode") == "semantic"
+            ) or (
+                isinstance(assertions, dict) and any(
+                    assertions.get(key) for key in ("json_equals", "json_types", "json_lengths")
+                )
+            )
+            if needs_preview and scenario.get("capture_body_preview") is not True:
+                errors.append(f"{prefix}: semantic comparison or JSON assertions require capture_body_preview=true")
         assertions = scenario.get("assertions")
         if not isinstance(assertions, dict):
             errors.append(f"{prefix}.assertions must be an object")
@@ -602,18 +614,10 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                 if mode == "observe":
                     row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
                 elif mode == "exact":
-                    try:
-                        expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
-                        semantic_body(left, [], expected_body_mode)
-                        semantic_body(right, [], expected_body_mode)
-                        if exact_body_equal(left, right):
-                            row["verdict"] = "PASS_EXACT"
-                        else:
-                            row.update(verdict="DIFF_BODY", reason="exact comparison requires identical full response bytes")
-                    except TypeError as exc:
-                        row.update(verdict="DIFF_BODY", reason=str(exc))
-                    except ValueError as exc:
-                        row.update(verdict="INVALID_ENV", reason=str(exc))
+                    if exact_body_equal(left, right):
+                        row["verdict"] = "PASS_EXACT"
+                    else:
+                        row.update(verdict="DIFF_BODY", reason="exact comparison requires identical full response bytes")
                 else:
                     try:
                         expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
