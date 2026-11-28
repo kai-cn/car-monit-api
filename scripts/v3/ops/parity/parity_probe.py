@@ -135,7 +135,9 @@ def main():
     ap.add_argument('--mode', choices=['full', 'reachability'], default='full')
     ap.add_argument('--repeat', type=int, default=1)
     ap.add_argument('--check-stability', action='store_true',
-                    help='call each endpoint twice; mark unstable (non-deterministic) endpoints')
+                    help='repeat each endpoint and mark unstable responses')
+    ap.add_argument('--stability-repeats', type=int, default=3,
+                    help='total captures per endpoint when --check-stability is enabled (minimum 2)')
     a = ap.parse_args()
 
     endpoints = [l.strip() for l in Path(a.endpoints).read_text(encoding='utf-8').splitlines() if l.strip()]
@@ -189,16 +191,25 @@ def main():
         rows = []
         for ep in endpoints:
             code, body, ms, err = http_get(a.port, ep)
-            sha1 = hashlib.sha256(body).hexdigest()[:16] if body else ''
-            # stability probe: call once more, compare sha -> detect non-deterministic endpoints
+            sha_full = hashlib.sha256(body).hexdigest() if body else hashlib.sha256(b'').hexdigest()
+            sha1 = sha_full[:16] if body else ''
             stable = True
-            sha2 = sha1
+            samples = [{'status': code, 'sha256_full': sha_full, 'error': err}]
             if a.check_stability:
-                code2, body2, _ms2, _e2 = http_get(a.port, ep)
-                sha2 = hashlib.sha256(body2).hexdigest()[:16] if body2 else ''
-                stable = (code == code2 and sha1 == sha2)
-            rows.append({'endpoint': ep, 'status': code, 'bytes': len(body), 'latency_ms': ms,
-                         'sha256': sha1, 'sha256_2nd': sha2, 'stable': stable,
+                if a.stability_repeats < 2:
+                    raise ValueError('--stability-repeats must be >= 2')
+                for _ in range(a.stability_repeats - 1):
+                    code_n, body_n, _ms_n, err_n = http_get(a.port, ep)
+                    hash_n = hashlib.sha256(body_n).hexdigest() if body_n else hashlib.sha256(b'').hexdigest()
+                    samples.append({'status': code_n, 'sha256_full': hash_n, 'error': err_n})
+                stable = all((s['status'], s['sha256_full'], s['error']) ==
+                             (samples[0]['status'], samples[0]['sha256_full'], samples[0]['error'])
+                             for s in samples[1:])
+            rows.append({'endpoint': ep, 'method': 'GET', 'status': code, 'bytes': len(body), 'latency_ms': ms,
+                         'sha256': sha1, 'sha256_full': sha_full,
+                         'sha256_2nd': samples[1]['sha256_full'][:16] if len(samples) > 1 else sha1,
+                         'stable': stable, 'stability_samples': samples,
+                         'body_truncated': len(body) > 6000,
                          'body': body.decode('utf-8', 'replace')[:6000] if a.mode == 'full' and body else '',
                          'error': err})
         out['endpoints'] = rows
