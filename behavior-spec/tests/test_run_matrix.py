@@ -35,6 +35,25 @@ class RunMatrixTests(unittest.TestCase):
                 self.assertIsNone(report["comparison"])
                 self.assertTrue((Path(tmp)/"matrix-run.json").exists())
 
+    def test_complete_probe_runs_pairwise_comparison_and_writes_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = {"complete":True,"results":[
+                {"variant":"java","artifact":str(Path(tmp)/"java.json")},
+                {"variant":"go","artifact":str(Path(tmp)/"go.json")}
+            ]}
+            comparison = {"variant_count":2,"pair_count":2,"blocking_count":0,"pairs":[
+                {"baseline":"go","candidate":"java","scenario_count":1,"blocking_count":0},
+                {"baseline":"java","candidate":"go","scenario_count":1,"blocking_count":0}
+            ]}
+            with patch.object(runner.matrix_probe, "run_matrix", return_value=summary), \
+                 patch.object(runner.matrix_compare, "run_matrix", return_value=comparison):
+                report = runner.run(catalog(), targets(), tmp)
+            self.assertTrue(report["probe_complete"])
+            self.assertEqual(report["comparison"], comparison)
+            self.assertTrue((Path(tmp)/"matrix-run.json").exists())
+            self.assertTrue((Path(tmp)/"matrix-report.json").exists())
+            self.assertTrue((Path(tmp)/"matrix-report.md").exists())
+
     def test_invalid_target_config_rejected(self):
         with self.assertRaisesRegex(ValueError,"invalid target matrix"):
             runner.run(catalog(),{"schema_version":"bad","targets":[]},tempfile.mkdtemp())
