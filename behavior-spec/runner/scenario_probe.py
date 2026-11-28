@@ -153,6 +153,9 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
     path_template = scenario["path"]
     path_params = scenario.get("path_params") or {}
     actual_path = path_template
+    placeholders = set(re.findall(r"\{([^/{}]+)\}", path_template))
+    if placeholders != set(path_params):
+        raise ValueError("path_params must provide exactly the placeholders in path")
     for name, value in path_params.items():
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
             raise ValueError("path_params keys must be simple placeholder names")
@@ -182,7 +185,7 @@ def run_scenario(scenario: dict[str, Any], base_url: str, variant: str,
         "endpoints": [{
             "behavior_id": scenario["behavior_id"],
             "method": method,
-            "endpoint": path,
+            "endpoint": path_template,
             "request_sha256": request_fingerprint(method, actual_path, query, body),
             **first,
             "stable": stable,
