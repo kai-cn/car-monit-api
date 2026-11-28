@@ -52,6 +52,9 @@ def validate_targets(config: Any) -> list[str]:
         if not isinstance(target, dict):
             errors.append(f"{where} must be an object")
             continue
+        allowed_fields = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
+        for field in sorted(set(target) - allowed_fields):
+            errors.append(f"{where} contains unsupported field: {field}")
         variant = target.get("variant")
         if not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant):
             errors.append(f"{where}.variant is invalid")
@@ -64,12 +67,9 @@ def validate_targets(config: Any) -> list[str]:
             errors.append(f"{where}.base_url_env must be an uppercase environment variable name")
         if not isinstance(target.get("enabled"), bool):
             errors.append(f"{where}.enabled must be boolean")
-        if target.get("allow_write") not in (None, False, True):
-            errors.append(f"{where}.allow_write must be boolean")
-        if target.get("allow_remote") not in (None, False, True):
-            errors.append(f"{where}.allow_remote must be boolean")
-        if target.get("allow_write_repeat") not in (None, False, True):
-            errors.append(f"{where}.allow_write_repeat must be boolean")
+        for field in ("allow_write", "allow_remote", "allow_write_repeat"):
+            if field in target and not isinstance(target[field], bool):
+                errors.append(f"{where}.{field} must be boolean")
     return errors
 
 
