@@ -22,7 +22,8 @@ def scenario(**overrides):
 def probe(body, status=200, stable=True, endpoint="/health", **extra):
     row = {"endpoint": endpoint, "method": "GET", "status": status,
            "bytes": len(body.encode()), "body": body, "stable": stable,
-           "sha256_full": "", "body_truncated": False, "error": None}
+           "sha256_full": "", "body_truncated": False, "error": None,
+           "stability_samples": [{"status": status, "sha256_full": "sample"} for _ in range(3)]}
     row.update(extra)
     return {"variant": "test", "mode": "full", "endpoints": [row], "error": None}
 
@@ -115,6 +116,11 @@ class ComparisonTests(unittest.TestCase):
     def test_reachability_artifact_is_not_comparable(self):
         left, right = probe('{}'), probe('{}')
         left["mode"] = right["mode"] = "reachability"
+        self.assertEqual(self.compare(left, right), "INVALID_ENV")
+
+    def test_less_than_three_samples_is_invalid(self):
+        left, right = probe('{}'), probe('{}')
+        left["endpoints"][0]["stability_samples"] = [{"status":200}]
         self.assertEqual(self.compare(left, right), "INVALID_ENV")
 
     def test_missing_stability_flag_is_not_a_pass(self):
