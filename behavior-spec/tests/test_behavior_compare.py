@@ -24,6 +24,12 @@ def scenario(**overrides):
         "fixture_ref":"behavior-spec/fixtures/synthetic-health-v1.json",
     }
     value.update(overrides)
+    if value.get("source") != "UNRESOLVED":
+        value["oracle_record"] = {
+            "behavior_id": value["behavior_id"], "source": value["source"],
+            "evidence": ["unit-test synthetic fixture"], "fixture_id": "synthetic-unit-test",
+            "reviewer": "unit-test", "decision_id": "DEC-TEST-001", "approved": True
+        }
     return value
 
 
