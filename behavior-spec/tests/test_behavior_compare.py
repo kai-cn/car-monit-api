@@ -64,9 +64,10 @@ class ComparisonTests(unittest.TestCase):
 
     def test_semantic_match_requires_explicit_path_rule(self):
         rule = {"mode":"semantic","ignore_json_paths":["$.requestId"]}
-        self.assertEqual(self.compare(probe('{"ok":true,"requestId":"a"}'),
-                                      probe('{"ok":true,"requestId":"b"}'),
-                                      comparison=rule), "PASS_SEMANTIC")
+        report = module.compare({"scenarios":[scenario(comparison=rule)]},
+                                probe('{"ok":true,"requestId":"a"}'),
+                                probe('{"ok":true,"requestId":"b"}'))
+        self.assertEqual(report["results"][0]["verdict"], "PASS_SEMANTIC", report["results"][0])
 
     def test_no_global_volatile_field_ignoring(self):
         self.assertEqual(self.compare(probe('{"timestamp":1}'), probe('{"timestamp":2}')), "DIFF_BODY")
