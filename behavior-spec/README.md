@@ -1,76 +1,77 @@
 # 语言无关行为测试基准（Behavior Spec）
 
-本目录是跨语言黑盒行为基准的唯一规范入口。它不替代既有的路由黄金文件、HTTP 探针和历史对拍报告，而是在它们之上增加稳定的场景 ID、行为来源、逐场景比较策略和可审计判定。
+本目录是跨语言黑盒行为基准的规范入口。基准分为两类资产：**路由契约**（证明路由清单）与**行为场景**（证明输入、响应、状态和副作用语义）。路由存在不代表行为已验证。
 
-## 本次落地范围（P0）
+## 已落地资产
 
-- 定义场景清单格式及行为来源枚举。
-- 提供离线比较器：读取现有 `parity_probe.py` 产生的 JSON 采集文件，不启动服务、不访问数据库、不发送请求。
-- 比较规则必须按场景显式声明；禁止全局忽略 `timestamp`、`id`、`total` 等字段。
-- 对缺失端点、HTTP 状态差异、响应体差异、探针不稳定分别给出判定；`NONDET` 不是通过。
-- 提供无网络、无外部依赖的单元测试及 PR 校验工作流。
+- `catalog/behavior-catalog.json`：从 C++ golden contract 导入的 87 条路由场景，全部显式标记为 `UNRESOLVED` 且禁用。
+- `catalog/historical-case-seeds.json`：从 Go 历史对拍导入的 364 条场景种子，只保留 case ID、方法、路由模板、参数名和请求体类型，不包含参数值、请求体内容或响应数据。
+- `schemas/behavior-catalog.schema.json`：JSON Schema Draft 2020-12。
+- `runner/behavior_compare.py`：离线比较器、目录校验和覆盖率报告。
+- `runner/import_routes.py`：从路由 golden contract 可重复生成路由场景目录。
+- `runner/import_historical_cases.py`：从历史 case 清单生成脱敏场景种子。
+- `tests/test_behavior_compare.py`：比较器安全边界和匹配逻辑单元测试。
 
-## 目录
+## 现有仓库资产接入关系
 
-- `catalog/behavior-catalog.json`：行为场景清单。
-- `schemas/behavior-catalog.schema.json`：清单 JSON Schema（Draft 2020-12）。
-- `runner/behavior_compare.py`：离线采集结果比较器。
-- `tests/test_behavior_compare.py`：标准库单元测试。
+| 源资产 | 规模 | 处理方式 |
+| --- | ---: | --- |
+| `car-monit-api-cpp/contracts/endpoints.golden.json` | 87 路由 | 导入路由场景，不推断响应预期 |
+| `car-monit-api-go/docs/parity-2026-11-02/tools/cases.json` | 364 历史 case | 导入脱敏元数据种子，待 fixture 化 |
+| `scripts/v3/ops/parity/endpoints/api-read-only.txt` | 52 路径 | 保留为只读探针清单 |
+| `scripts/v3/ops/parity/endpoints/api-full.txt` | 约 80 路径 | 仅隔离环境中使用 |
+| `scripts/v3/ops/parity/parity_probe.py` | 现有探针 | 增加完整响应哈希、截断标识和多次稳定性采样 |
+| `scripts/v3/ops/parity/parity_compare.py` | 历史比较器 | 保留历史报告；新基准不使用全局 VOLATILE 黑名单 |
 
-## 场景清单约定
-
-每个场景必须有稳定且不可复用的 `behavior_id`、业务域、行为描述、HTTP 方法/路径、风险级别、行为来源和断言。行为来源只能是：
-
-- `JAVA_OBSERVED`：当前 Java 生产实现的实测行为，仅表示观察事实，不自动等于产品正确性。
-- `PRODUCT_SPEC`：经确认的产品/接口规范。
-- `FIXED_EXPECTATION`：由确定性规则推导的固定预期。
-- `SECURITY_POLICY`：安全策略要求。
-- `UNRESOLVED`：尚未裁决；允许采集证据，不允许作为通过基线。
-
-比较规则使用 `ignore_json_paths`，且只对当前场景生效。只有在确认字段确属非业务波动后才可加入；忽略规则必须在 PR 中说明理由。默认比较 HTTP 状态码、响应体结构和值。数组默认保序。
-
-## 使用
+## 快速使用
 
 ```bash
-# 校验场景清单
-python behavior-spec/runner/behavior_compare.py validate \
-  --catalog behavior-spec/catalog/behavior-catalog.json
+python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out artifacts/coverage.json --md-out artifacts/coverage.md
 
-# 比较两个由 parity_probe.py 生成的采集文件
-python behavior-spec/runner/behavior_compare.py compare \
-  --catalog behavior-spec/catalog/behavior-catalog.json \
-  --baseline artifacts/java.json \
-  --candidate artifacts/go.json \
-  --json-out artifacts/behavior-diff.json \
-  --md-out artifacts/behavior-diff.md
+# 检查路由目录是否与 golden contract 一致
+python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
+
+# 检查历史 case 脱敏种子是否可重复生成
+python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
+
+# 只比较 parity_probe.py --mode full 的 JSON 采集文件
+python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/catalog/approved-catalog.json --baseline artifacts/java.json --candidate artifacts/go.json --json-out artifacts/diff.json --md-out artifacts/diff.md
 ```
 
-比较器只消费采集文件，不执行 HTTP 请求。现有探针仍负责采集；建议先用 `--mode full --check-stability` 生成证据。比较器不会将 NONDET、UNRESOLVED 或缺失场景当作 PASS。
+## 比较器判定原则
+
+- 采集文件必须是 `--mode full`，每个场景必须有显式 `stable=true`；reachability 文件不能作为行为对拍输入。
+- 使用 HTTP method + 路由模板匹配，`/{id}` 匹配单个路径段；多条匹配属于 `AMBIGUOUS_ROUTE`。
+- 先检查已批准的预期状态码，再比较两端状态码；两端同为 500 也不能通过预期 200 的场景。
+- 精确比较优先使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。
+- 响应体截断、稳定性缺失、传输错误、路由歧义都不能通过。
+- 0 场景对拍返回非零退出码，避免空集假绿。
 
 ## Verdict
 
-| Verdict | 含义 | 严格门禁 |
+| Verdict | 含义 | 门禁 |
 | --- | --- | --- |
-| `PASS_EXACT` | 状态码及原始响应体完全一致 | 通过 |
-| `PASS_SEMANTIC` | 状态码一致，按本场景显式规则规范化后相等 | 通过 |
-| `DIFF_STATUS` | HTTP 状态码不同 | 失败 |
-| `DIFF_BODY` | 响应体不一致 | 失败 |
-| `MISSING_ROUTE` | 基线或候选采集缺少场景 | 失败 |
-| `NONDET` | 任一侧探针重复采集不稳定 | 不通过，需复测/归因 |
-| `UNRESOLVED` | 场景行为来源尚未裁决 | 不通过 |
-| `INVALID_ENV` | 采集文件缺失或结构无效 | 失败 |
+| `PASS_EXACT` / `PASS_SEMANTIC` | 精确/场景规则下语义一致 | 通过 |
+| `DIFF_EXPECTATION` | 两端违反已批准的状态预期 | 失败 |
+| `DIFF_STATUS` / `DIFF_BODY` | 两端行为不同 | 失败 |
+| `MISSING_ROUTE` / `AMBIGUOUS_ROUTE` | 路由缺失或匹配不唯一 | 失败 |
+| `NONDET` | 多次采样不稳定 | 不通过，需归因 |
+| `UNRESOLVED` | 没有批准的 Oracle | 不通过 |
+| `INVALID_ENV` | 采集不完整或环境不满足比较条件 | 失败 |
+
+## Oracle 治理
+
+`JAVA_OBSERVED` 只表示 Java 当前行为的观察事实，不自动代表正确行为。批准场景前必须记录来源、证据、预期、数据 fixture、风险和审查人。产品规则、安全要求与 Java 现状冲突时，以经审批的 `PRODUCT_SPEC` / `SECURITY_POLICY` 为准，禁止为了“对齐”而复制已知缺陷。
 
 ## 安全边界
 
-- PR 默认只运行本目录的离线校验和单元测试。
-- 不在 PR 中自动调用写接口、同步接口、导出提交接口或生产环境。
-- 真实服务对拍必须使用隔离环境、专用测试账号、可重置数据集；写场景另行审批。
-- 不得把真实车辆标识、个人信息、凭据、Token 或生产响应原文提交到仓库。
-- 目前本目录尚未包含业务场景的已裁决预期；初始 catalog 明确标记为 `UNRESOLVED`，不得将它误读为已完成业务基准。
+- 写操作、同步任务、导出提交、Redis/ES/Kafka 副作用测试，只能在专用隔离环境中执行。
+- PR 工作流只运行本地校验、Python 单元测试和静态编译，不自动调用业务 API。
+- 历史 case 导入器仅保存参数名与类型元数据，禁止复制真实参数值、响应正文、车辆标识、车牌、IP、Token 或凭据。
+- `NONDET` 不是自动通过；至少 3 次采样用于发现不稳定，仍需按数据集、排序、时钟和异步任务归因。
+- 87 条路由和 364 条历史种子目前均未获 Oracle 批准，不应宣称已有 451 条可执行生产级行为用例。
 
-## 与现有资产的关系
+## 实施边界
 
-- 路由事实继续以 `car-monit-api-cpp/contracts/endpoints.golden.json` 为路由契约来源之一。
-- 既有探针 `scripts/v3/ops/parity/parity_probe.py` 负责采集。
-- 本比较器取代“全局字段黑名单”式的宽松比较，不修改既有探针和历史报告。
-- 现有 `scripts/v3/ops/parity/endpoints/api-read-only.txt` 仍是只读采集端点集；场景化时逐步映射到本目录稳定 ID。
+本阶段完成 P0 比较器加固、P1 路由目录导入和历史场景脱敏盘点。真正的响应行为基线仍需在可访问的隔离服务、可重置数据库和专用账号上采集；本次执行环境没有提供可验证的目标服务地址、凭据或隔离数据集，因此不会伪造采集结果或启用场景。
