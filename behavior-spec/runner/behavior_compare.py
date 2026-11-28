@@ -526,29 +526,25 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             row.update(verdict="INVALID_ENV", reason="one or both endpoint requests failed at transport level")
         else:
             expected = scenario.get("assertions", {}).get("status")
-            if expected is not None and left["status"] != expected and right["status"] == expected:
-                row.update(verdict="BASELINE_DEFECT", expected_status=expected,
-                           observed_status=[left["status"], right["status"]],
+            baseline_oracle_errors = []
+            candidate_oracle_errors = []
+            if expected is not None:
+                if left["status"] != expected:
+                    baseline_oracle_errors.append(f"baseline status expected {expected}, got {left['status']}")
+                if right["status"] != expected:
+                    candidate_oracle_errors.append(f"candidate status expected {expected}, got {right['status']}")
+            baseline_oracle_errors += (expected_body_errors(scenario, left, "baseline")
+                                       + expected_header_errors(scenario, left, "baseline"))
+            candidate_oracle_errors += (expected_body_errors(scenario, right, "candidate")
+                                        + expected_header_errors(scenario, right, "candidate"))
+            if baseline_oracle_errors and not candidate_oracle_errors:
+                row.update(verdict="BASELINE_DEFECT", assertion_errors=baseline_oracle_errors,
                            reason="baseline violates the approved oracle while candidate satisfies it")
-            elif expected is not None and right["status"] != expected:
-                row.update(verdict="DIFF_EXPECTATION", expected_status=expected,
-                           observed_status=[left["status"], right["status"]])
+            elif candidate_oracle_errors:
+                row.update(verdict="DIFF_EXPECTATION", assertion_errors=candidate_oracle_errors)
             elif left["status"] != right["status"]:
                 row.update(verdict="DIFF_STATUS", status=[left["status"], right["status"]])
             else:
-                baseline_oracle_errors = (expected_body_errors(scenario, left, "baseline")
-                                          + expected_header_errors(scenario, left, "baseline"))
-                candidate_oracle_errors = (expected_body_errors(scenario, right, "candidate")
-                                           + expected_header_errors(scenario, right, "candidate"))
-                if baseline_oracle_errors and not candidate_oracle_errors:
-                    row.update(verdict="BASELINE_DEFECT", assertion_errors=baseline_oracle_errors,
-                               reason="baseline violates the approved response oracle while candidate satisfies it")
-                    results.append(row)
-                    continue
-                if candidate_oracle_errors:
-                    row.update(verdict="DIFF_EXPECTATION", assertion_errors=candidate_oracle_errors)
-                    results.append(row)
-                    continue
                 mode = scenario.get("comparison", {}).get("mode", "semantic")
                 if mode == "observe":
                     row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
@@ -582,11 +578,11 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                         row.update(verdict="DIFF_BODY", reason=str(exc))
                     except ValueError as exc:
                         row.update(verdict="INVALID_ENV", reason=str(exc))
-        if row.get("verdict") in {"PASS_EXACT", "PASS_SEMANTIC"} and left is not None and right is not None:
+        if row.get("verdict") in {"PASS_EXACT", "PASS_SEMANTIC", "BASELINE_DEFECT"} and left is not None and right is not None:
             side_verdict, side_errors = compare_side_effects(scenario, left, right)
             if side_verdict:
                 row.update(verdict=side_verdict, side_effect_errors=side_errors)
-        if row.get("verdict") not in {"PASS_EXACT", "PASS_SEMANTIC", "BASELINE_DEFECT"}:
+        if row.get("verdict") in {"DIFF_EXPECTATION", "DIFF_STATUS", "DIFF_BODY", "DIFF_SIDE_EFFECT", "MISSING_ROUTE"}:
             waiver = scenario.get("waiver")
             if waiver:
                 expiry = datetime.fromisoformat(waiver["expires_at"].replace("Z", "+00:00"))
