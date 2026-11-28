@@ -33,6 +33,12 @@ class RouteImporterTests(unittest.TestCase):
                 {"method":"GET","path":"/items","kind":"table"}
             ]})
 
+    def test_repository_catalog_is_reproducible(self):
+        contract = json.loads((ROOT.parents[1] / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
+        catalog = json.loads((ROOT / "catalog/behavior-catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(routes.build_catalog(contract), catalog)
+        self.assertEqual(len(catalog["scenarios"]), 87)
+
 
 class HistoricalImporterTests(unittest.TestCase):
     def test_importer_redacts_all_fixture_values(self):
@@ -58,6 +64,21 @@ class HistoricalImporterTests(unittest.TestCase):
         case = result["cases"][0]
         self.assertFalse(case["route_contract_match"])
         self.assertEqual(case["path"], "/not-found")
+
+    def test_repository_historical_inventory_is_reproducible(self):
+        cases = json.loads((ROOT.parents[2] / "car-monit-api-go/docs/parity-2026-11-02/tools/cases.json").read_text(encoding="utf-8"))
+        contract = json.loads((ROOT.parents[1] / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
+        inventory = json.loads((ROOT / "catalog/historical-case-seeds.json").read_text(encoding="utf-8"))
+        self.assertEqual(history.build_inventory(cases, contract), inventory)
+        self.assertEqual(len(inventory["cases"]), 364)
+        self.assertTrue(all(not item["enabled"] for item in inventory["cases"]))
+
+
+class SchemaTests(unittest.TestCase):
+    def test_schema_is_valid_json_and_draft_2020_12(self):
+        schema = json.loads((ROOT / "schemas/behavior-catalog.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertIn("scenario", schema["$defs"])
 
 
 if __name__ == "__main__":
