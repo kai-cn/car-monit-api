@@ -615,6 +615,7 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
         "candidate_variant": candidate.get("variant"),
         "scenario_count": len(results),
         "blocking_count": blocking,
+        "nonblocking_attention_count": counts.get("BASELINE_DEFECT", 0) + counts.get("WAIVED", 0),
         "counts": counts,
         "results": results,
     }
@@ -639,7 +640,8 @@ def write_markdown(report: dict[str, Any], path: str) -> None:
         f"- Baseline: {report.get('baseline_variant')}",
         f"- Candidate: {report.get('candidate_variant')}",
         f"- Scenarios compared: {report['scenario_count']}",
-        f"- Blocking verdicts: {report['blocking_count']}", "",
+        f"- Blocking verdicts: {report['blocking_count']}",
+        f"- Non-blocking attention items: {report.get('nonblocking_attention_count', 0)}", "",
         "| Behavior ID | Method | Route template | Verdict | Reason |",
         "| --- | --- | --- | --- | --- |",
     ]
