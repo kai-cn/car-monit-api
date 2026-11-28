@@ -16,13 +16,14 @@ def catalog():
         "behavior_id":"MATRIX-001","domain":"test","title":"test","description":"test",
         "method":"GET","path":"/health","risk":"low","source":"PRODUCT_SPEC",
         "assertions":{"status":200,"body_mode":"json"},
-        "comparison":{"mode":"semantic","ignore_json_paths":[]},"enabled":True}]}
+        "comparison":{"mode":"semantic","ignore_json_paths":[]},"enabled":True,
+        "capture_body_preview":True}]}
 
 
 def targets():
     return {"schema_version":"1.0.0","targets":[
-        {"variant":"java","base_url_env":"JAVA_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False},
-        {"variant":"go","base_url_env":"GO_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False}]}
+        {"variant":"java","base_url_env":"JAVA_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False,"allow_response_preview":True},
+        {"variant":"go","base_url_env":"GO_URL","enabled":True,"allow_remote":False,"allow_write":False,"allow_write_repeat":False,"allow_response_preview":True}]}
 
 
 class RunMatrixTests(unittest.TestCase):
