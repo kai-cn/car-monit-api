@@ -35,7 +35,20 @@ def build_inventory(cases: list[dict[str, Any]], contract: dict[str, Any]) -> di
         if params is not None and not isinstance(params, dict):
             raise ValueError(f"cases[{index - 1}].params must be an object or null")
         body = case.get("body")
-        body_type = "none" if body is None else "array" if isinstance(body, list) else "object" if isinstance(body, dict) else type(body).__name__
+        if body is None:
+            body_type = "none"
+        elif isinstance(body, list):
+            body_type = "array"
+        elif isinstance(body, dict):
+            body_type = "object"
+        elif isinstance(body, bool):
+            body_type = "boolean"
+        elif isinstance(body, (int, float)):
+            body_type = "number"
+        elif isinstance(body, str):
+            body_type = "string"
+        else:
+            body_type = "unknown"
         group = case.get("group", "ungrouped")
         case_id = case.get("id", f"case-{index:03d}")
         seeds.append({
