@@ -172,6 +172,10 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
         raise ValueError(f"{label}: artifact must contain an endpoints array")
     if artifact.get("schema_version") not in {None, "1.0.0"}:
         raise ValueError(f"{label}: unsupported probe artifact schema_version")
+    if not isinstance(artifact.get("variant"), str) or not artifact["variant"]:
+        raise ValueError(f"{label}: artifact variant is required")
+    if artifact.get("mode") not in {"full", "reachability"}:
+        raise ValueError(f"{label}: artifact mode is invalid")
     if artifact.get("error"):
         raise ValueError(f"{label}: probe process error: {artifact['error']}")
     rows = []
@@ -182,6 +186,19 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
             raise ValueError(f"{label}: endpoints[{i}] has invalid status")
         if not isinstance(row.get("bytes"), int) or isinstance(row.get("bytes"), bool) or row["bytes"] < 0:
             raise ValueError(f"{label}: endpoints[{i}] has invalid bytes")
+        if row.get("method", "GET") not in METHODS:
+            raise ValueError(f"{label}: endpoints[{i}] has invalid method")
+        side_effects = row.get("side_effects", [])
+        if not isinstance(side_effects, list):
+            raise ValueError(f"{label}: endpoints[{i}].side_effects must be an array")
+        for side_index, evidence in enumerate(side_effects):
+            if (not isinstance(evidence, dict)
+                    or evidence.get("system") not in {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}
+                    or not isinstance(evidence.get("scope"), str)
+                    or not isinstance(evidence.get("before"), dict)
+                    or not isinstance(evidence.get("after"), dict)
+                    or not isinstance(evidence.get("delta"), dict)):
+                raise ValueError(f"{label}: endpoints[{i}].side_effects[{side_index}] is malformed")
         rows.append(row)
     return rows
 
@@ -531,6 +548,8 @@ def main() -> int:
         if name == "coverage":
             cmd.add_argument("--json-out")
             cmd.add_argument("--md-out")
+    artifact_cmd = sub.add_parser("validate-artifact")
+    artifact_cmd.add_argument("--artifact", required=True)
     run = sub.add_parser("compare")
     run.add_argument("--catalog", required=True)
     run.add_argument("--baseline", required=True)
@@ -547,6 +566,11 @@ def main() -> int:
             return 2
         if args.command == "validate":
             print(f"CATALOG_OK scenarios={len(catalog['scenarios'])}")
+            return 0
+        if args.command == "validate-artifact":
+            artifact = load_json(args.artifact)
+            rows = index_probe(artifact, args.artifact)
+            print(f"ARTIFACT_OK variant={artifact['variant']} mode={artifact['mode']} endpoints={len(rows)}")
             return 0
         if args.command == "coverage":
             result = coverage(catalog)
