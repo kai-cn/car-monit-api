@@ -55,10 +55,10 @@ def validate_targets(config: Any) -> list[str]:
         if not isinstance(target, dict):
             errors.append(f"{where} must be an object")
             continue
-        allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
+        allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"}
         if set(target) - allowed_target:
             errors.append(f"{where} contains unsupported fields: " + ",".join(sorted(set(target) - allowed_target)))
-        for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"):
+        for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"):
             if required not in target:
                 errors.append(f"{where} missing {required}")
         variant = target.get("variant")
@@ -91,7 +91,7 @@ def validate_base_url(value: str, allow_remote: bool) -> None:
 
 def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: str,
                allow_remote: bool = False, allow_write: bool = False,
-               allow_write_repeat: bool = False,
+               allow_write_repeat: bool = False, allow_response_preview: bool = False,
                timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
     catalog_errors = behavior_compare.validate_catalog(catalog)
     if catalog_errors:
@@ -129,6 +129,11 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                 failures.append(f"{variant}/{behavior_id}: write scenario requires both CLI and target opt-in")
                 continue
             repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
+            if scenario.get("capture_body_preview") is True and not (
+                allow_response_preview and target.get("allow_response_preview") is True
+            ):
+                failures.append(f"{variant}/{behavior_id}: response preview requires --allow-response-preview and target allow_response_preview=true")
+                continue
             if method in WRITE_METHODS and repeat > 1 and not (
                 allow_write_repeat and target.get("allow_write_repeat") is True
                 and scenario.get("repeat_safe") is True
@@ -137,7 +142,8 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                 continue
             try:
                 probe = scenario_probe.run_scenario(
-                    scenario, base_url, variant, timeout=timeout, body_limit=body_limit
+                    scenario, base_url, variant, timeout=timeout, body_limit=body_limit,
+                    capture_body_preview=scenario.get("capture_body_preview") is True
                 )
                 endpoints.extend(probe["endpoints"])
             except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -172,6 +178,7 @@ def main() -> int:
     parser.add_argument("--allow-remote", action="store_true")
     parser.add_argument("--allow-write", action="store_true")
     parser.add_argument("--allow-write-repeat", action="store_true")
+    parser.add_argument("--allow-response-preview", action="store_true")
     parser.add_argument("--timeout", type=float, default=20)
     parser.add_argument("--body-limit", type=int, default=6000)
     args = parser.parse_args()
@@ -188,7 +195,8 @@ def main() -> int:
         if args.timeout <= 0 or args.body_limit <= 0:
             raise ValueError("--timeout and --body-limit must be positive")
         summary = run_matrix(catalog, config["targets"], args.out_dir, args.allow_remote,
-                             args.allow_write, args.allow_write_repeat, args.timeout, args.body_limit)
+                             args.allow_write, args.allow_write_repeat, args.allow_response_preview,
+                             args.timeout, args.body_limit)
         print(f"MATRIX_PROBE targets={summary['target_count']} scenarios={summary['scenario_count']} complete={summary['complete']} failures={len(summary['failures'])}")
         return 0 if summary["complete"] else 1
     except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
