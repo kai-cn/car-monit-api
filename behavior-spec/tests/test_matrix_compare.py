@@ -34,6 +34,10 @@ def artifact(variant, body):
         "side_effects":[]}]}
 
 
+def catalog():
+    return {"schema_version":"1.0.0","catalog_id":"matrix-test","scenarios":[scenario()]}
+
+
 class MatrixCompareTests(unittest.TestCase):
     def test_all_directed_pairs_are_compared(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -42,7 +46,7 @@ class MatrixCompareTests(unittest.TestCase):
                 path=Path(tmp)/f"{variant}.json"
                 path.write_text(json.dumps(artifact(variant,body)),encoding="utf-8")
                 paths.append((variant,str(path)))
-            report=matrix.run_matrix({"scenarios":[scenario()]},paths)
+            report=matrix.run_matrix(catalog(),paths)
         self.assertEqual(report["variant_count"],3)
         self.assertEqual(report["pair_count"],6)
         self.assertGreater(report["blocking_count"],0)
@@ -53,14 +57,14 @@ class MatrixCompareTests(unittest.TestCase):
 
     def test_duplicate_variants_rejected(self):
         with self.assertRaisesRegex(ValueError,"unique"):
-            matrix.run_matrix({"scenarios":[scenario()]},[("java","a"),("java","b")])
+            matrix.run_matrix(catalog(),[("java","a"),("java","b")])
 
     def test_artifact_variant_must_match_label(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"artifact.json"
             path.write_text(json.dumps(artifact("go",'{"ok":true}')),encoding="utf-8")
             with self.assertRaisesRegex(ValueError,"does not match"):
-                matrix.run_matrix({"scenarios":[scenario()]},[("java",str(path)),("go",str(path))])
+                matrix.run_matrix(catalog(),[("java",str(path)),("go",str(path))])
 
 
 if __name__ == "__main__":
