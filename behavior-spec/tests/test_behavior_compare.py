@@ -25,7 +25,8 @@ def probe(body, status=200, stable=True, endpoint="/health", **extra):
            "bytes": len(body.encode()), "body": body, "stable": stable,
            "sha256_full": hashlib.sha256(body.encode()).hexdigest(),
            "body_truncated": False, "error": None,
-           "stability_samples": [{"status": status, "sha256_full": hashlib.sha256(body.encode()).hexdigest(), "error": None} for _ in range(3)]}
+           "stability_samples": [{"status": status, "sha256_full": hashlib.sha256(body.encode()).hexdigest(), "error": None} for _ in range(3)],
+           "side_effects": []}
     row.update(extra)
     return {"variant": "test", "mode": "full", "endpoints": [row], "error": None}
 
@@ -89,6 +90,21 @@ class ComparisonTests(unittest.TestCase):
         report = module.compare({"scenarios":[s]}, probe('{"items":[{"id":7}]}'),
                                 probe('{"items":[{"id":7}]}'))
         self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+
+    def test_side_effect_delta_must_match_and_be_present(self):
+        s = scenario(assertions={"status":200,"body_mode":"json","side_effects":[
+            {"system":"postgresql","scope":"test-ns","expected_delta":{"count":1}}
+        ]})
+        left, right = probe('{"ok":true}'), probe('{"ok":true}')
+        evidence = {"system":"postgresql","scope":"test-ns","before":{"count":0},
+                    "after":{"count":1},"delta":{"count":1}}
+        left["endpoints"][0]["side_effects"] = [evidence]
+        right["endpoints"][0]["side_effects"] = [evidence]
+        self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "PASS_EXACT")
+        right["endpoints"][0]["side_effects"] = []
+        self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "MISSING_SIDE_EFFECT")
+        right["endpoints"][0]["side_effects"] = [{**evidence,"delta":{"count":2}}]
+        self.assertEqual(module.compare({"scenarios":[s]}, left, right)["results"][0]["verdict"], "DIFF_SIDE_EFFECT")
 
     def test_exact_mode_rejects_different_bytes(self):
         rule = {"mode":"exact","ignore_json_paths":[]}
