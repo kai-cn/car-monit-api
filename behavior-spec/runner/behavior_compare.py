@@ -77,6 +77,7 @@ def validate_catalog(catalog: Any) -> list[str]:
             if key not in scenario:
                 errors.append(f"{prefix} missing {key}")
         bid = scenario.get("behavior_id")
+        behavior_id = bid
         if not isinstance(bid, str) or not re.fullmatch(r"[A-Z][A-Z0-9-]+", bid):
             errors.append(f"{prefix}.behavior_id must match [A-Z][A-Z0-9-]+")
         elif bid in seen:
