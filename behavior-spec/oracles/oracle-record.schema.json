@@ -9,7 +9,8 @@
     "fixture_id",
     "reviewer",
     "decision_id",
-    "approved"
+    "approved",
+    "approved_at"
   ],
   "properties": {
     "behavior_id": {
