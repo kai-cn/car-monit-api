@@ -6,6 +6,7 @@ on:
       - "behavior-spec/**"
       - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
+      - ".github/workflows/behavior-spec-isolated.yml"
   push:
     branches: [master]
     paths:
