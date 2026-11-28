@@ -21,7 +21,7 @@
 
 ## P2 跨语言矩阵
 
-`adapters/target-matrix.json` 已提交，七个目标默认全部禁用；为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。`catalog/approved-catalog.json` 已包含一个只校验 HTTP 404 状态码的安全冒烟场景；扩展场景前必须补齐 synthetic fixture、Oracle 证据和审批。`catalog/behavior-catalog.json` 的 87 条路由清单仍全部禁用，不是已批准的行为预期。配置文件不包含主机、端口、凭据或生产环境假设。
+`adapters/target-matrix.json` 已提交，七个目标默认全部禁用；为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。`catalog/approved-catalog.json` 当前只有一个 HTTP 404 status-only 候选场景，仍为 `UNRESOLVED` 且禁用；维护者必须补齐 `oracle_record`、`fixture_ref` 和决策记录并审批后才能启用。`catalog/behavior-catalog.json` 的 87 条路由清单仍全部禁用，不是已批准的行为预期。配置文件不包含主机、端口、凭据或生产环境假设。
 
 ```bash
 export BEHAVIOR_SPEC_JAVA_BASE_URL=http://127.0.0.1:9902
@@ -67,7 +67,7 @@ python behavior-spec/runner/matrix_compare.py \
 
 仓库内仅提供一个禁用的 status-only 404 候选场景和全禁用的七语言目标矩阵；手动运行前必须先批准至少一个场景、启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
 
-工作流上传 JSON/Markdown 证据，保留 14 天。当前目标矩阵默认七个实现全部禁用；如果没有至少启用两个隔离目标，手动工作流会在预检阶段安全失败，不会向任何服务发请求。
+工作流上传 JSON/Markdown 证据，保留 14 天。当前候选场景未启用且目标矩阵默认七个实现全部禁用；如果没有批准并启用场景、至少启用两个隔离目标，手动工作流会在预检阶段安全失败，不会向任何服务发请求。
 
 ## 现有仓库资产接入关系
 
@@ -93,7 +93,7 @@ python behavior-spec/runner/matrix_compare.py \
 
 ## Oracle 治理
 
-`JAVA_OBSERVED` 只表示 Java 当前行为的观察事实，不自动代表正确行为。批准场景前必须记录来源、证据、预期、数据 fixture、风险和审查人。产品规则、安全要求与 Java 现状冲突时，以经审批的 `PRODUCT_SPEC` / `SECURITY_POLICY` 为准，禁止为了“对齐”而复制已知缺陷。
+`JAVA_OBSERVED` 只表示 Java 当前行为的观察事实，不自动代表正确行为。每个 enabled 场景必须附带 `oracle_record`、指向 `behavior-spec/fixtures/` 下版本化合成 fixture 的 `fixture_ref`，并引用 `behavior-spec/decisions/DEC-*.md` 决策记录；批准前必须记录来源、证据、预期、数据 fixture、风险和审查人。产品规则、安全要求与 Java 现状冲突时，以经审批的 `PRODUCT_SPEC` / `SECURITY_POLICY` 为准，禁止为了“对齐”而复制已知缺陷。
 
 ## 安全边界与当前状态
 
