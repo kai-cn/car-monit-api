@@ -19,9 +19,9 @@ from typing import Any
 SOURCES = {"JAVA_OBSERVED", "PRODUCT_SPEC", "FIXED_EXPECTATION", "SECURITY_POLICY", "UNRESOLVED"}
 METHODS = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
 RISKS = {"low", "medium", "high", "critical"}
-MODES = {"exact", "semantic", "observe"}
+MODES = {"exact", "semantic", "observe", "status_only"}
 VERDICTS = {
-    "PASS_EXACT", "PASS_SEMANTIC", "DIFF_EXPECTATION", "DIFF_STATUS",
+    "PASS_EXACT", "PASS_SEMANTIC", "PASS_STATUS", "DIFF_EXPECTATION", "DIFF_STATUS",
     "DIFF_BODY", "MISSING_ROUTE", "AMBIGUOUS_ROUTE", "NONDET",
     "UNRESOLVED", "INVALID_ENV", "MISSING_SIDE_EFFECT", "DIFF_SIDE_EFFECT",
     "BASELINE_DEFECT", "WAIVED", "UNSUPPORTED",
@@ -133,8 +133,10 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}: unresolved scenario cannot be enabled")
             if not isinstance(assertions := scenario.get("assertions"), dict) or assertions.get("status") is None:
                 errors.append(f"{prefix}: enabled scenario requires an approved expected HTTP status")
-            if isinstance(assertions, dict) and assertions.get("body_mode") == "observe":
-                errors.append(f"{prefix}: observe-only scenario cannot be enabled")
+            if isinstance(assertions, dict) and assertions.get("body_mode") == "observe" and not (
+                isinstance(comparison, dict) and comparison.get("mode") == "status_only"
+            ):
+                errors.append(f"{prefix}: observe-only scenario can be enabled only with status_only comparison")
             needs_preview = (
                 isinstance(comparison, dict) and comparison.get("mode") == "semantic"
             ) or (
@@ -206,8 +208,10 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}.comparison.ignore_json_paths contains an unsupported JSONPath")
             if comparison.get("mode") == "exact" and ignores:
                 errors.append(f"{prefix}: exact mode cannot declare ignored JSON paths")
-            if assertions_is_observe(scenario) != (comparison.get("mode") == "observe"):
-                errors.append(f"{prefix}: body_mode=observe and comparison.mode=observe must be used together")
+            if assertions_is_observe(scenario) and comparison.get("mode") not in {"observe", "status_only"}:
+                errors.append(f"{prefix}: body_mode=observe requires observe or status_only comparison")
+            if not assertions_is_observe(scenario) and comparison.get("mode") in {"observe", "status_only"}:
+                errors.append(f"{prefix}: observe/status_only comparison requires body_mode=observe")
         if not isinstance(scenario.get("enabled"), bool):
             errors.append(f"{prefix}.enabled must be boolean")
         if scenario.get("enabled") is True and scenario.get("source") == "UNRESOLVED":
@@ -695,6 +699,8 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                 mode = scenario.get("comparison", {}).get("mode", "semantic")
                 if mode == "observe":
                     row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
+                elif mode == "status_only":
+                    row["verdict"] = "PASS_STATUS"
                 elif mode == "exact":
                     if exact_body_equal(left, right):
                         row["verdict"] = "PASS_EXACT"
@@ -733,7 +739,7 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                     row["waiver_status"] = "expired"
         results.append(row)
     counts = {v: sum(1 for row in results if row["verdict"] == v) for v in sorted(VERDICTS)}
-    blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC", "BASELINE_DEFECT", "WAIVED"})
+    blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC", "PASS_STATUS", "BASELINE_DEFECT", "WAIVED"})
     return {
         "schema_version": "1.1.0",
         "baseline_variant": baseline.get("variant"),
