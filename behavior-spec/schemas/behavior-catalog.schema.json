@@ -36,6 +36,7 @@
                            "additionalProperties": {"enum": ["object", "array", "string", "number", "integer", "boolean", "null"]}},
             "json_lengths": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
                              "additionalProperties": {"type": "integer", "minimum": 0}},
+            "headers": {"type": "object", "additionalProperties": {"type": "string"}},
             "side_effects": {"type": "array", "items": {
               "type": "object", "required": ["system", "scope", "expected_delta"],
               "properties": {
