@@ -44,6 +44,8 @@ jobs:
           if errors:
               raise SystemExit("; ".join(errors))
           PY
+      - name: Validate synthetic fixture manifest
+        run: python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/synthetic-health-v1.json --repo-root .
       - name: Verify route catalog is reproducible
         run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
       - name: Verify historical case seeds are reproducible and sanitized
