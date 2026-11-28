@@ -79,6 +79,8 @@ class SchemaTests(unittest.TestCase):
         schema = json.loads((ROOT / "schemas/behavior-catalog.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertIn("scenario", schema["$defs"])
+        artifact_schema = json.loads((ROOT / "schemas/probe-artifact.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(artifact_schema["properties"]["schema_version"]["const"], "1.0.0")
 
 
 if __name__ == "__main__":
