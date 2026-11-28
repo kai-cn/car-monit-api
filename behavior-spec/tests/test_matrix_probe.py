@@ -17,18 +17,21 @@ class MatrixProbeTests(unittest.TestCase):
         return {"variant": variant, "base_url_env": env, "enabled": True,
                 "allow_remote": False, "allow_write": False, "allow_write_repeat": False}
 
+    def catalog(self, scenarios):
+        return {"schema_version": "1.0.0", "catalog_id": "matrix-test", "scenarios": scenarios}
+
     def scenario(self, method="GET"):
         return {"behavior_id": "HTTP-MATRIX-001", "method": method, "path": "/health",
                 "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
         with self.assertRaisesRegex(ValueError, "at least two"):
-            matrix.run_matrix({"scenarios": [self.scenario()]},
+            matrix.run_matrix(self.catalog([self.scenario()]),
                               [self.target("java", "JAVA_URL")], tempfile.mkdtemp())
 
     def test_empty_catalog_is_not_green(self):
         with self.assertRaisesRegex(ValueError, "zero enabled"):
-            matrix.run_matrix({"scenarios": []},
+            matrix.run_matrix(self.catalog([]),
                               [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
                               tempfile.mkdtemp())
 
@@ -46,7 +49,7 @@ class MatrixProbeTests(unittest.TestCase):
         scenario = self.scenario("POST")
         scenario["repeat"] = 1
         with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1", "GO_URL": "http://127.0.0.1"}):
-            summary = matrix.run_matrix({"scenarios": [scenario]}, targets, tempfile.mkdtemp())
+            summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp())
         self.assertFalse(summary["complete"])
         self.assertTrue(any("write scenario requires" in item for item in summary["failures"]))
 
