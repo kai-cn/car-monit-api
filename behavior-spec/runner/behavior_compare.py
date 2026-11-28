@@ -174,22 +174,27 @@ def remove_json_path(value: Any, path: str) -> Any:
     return result
 
 
-def semantic_body(row: dict[str, Any], ignores: list[str]) -> tuple[str, Any]:
-    if row.get("body_truncated") is True:
-        raise ValueError("captured response body was truncated; semantic comparison is unsafe")
+def semantic_body(row: dict[str, Any], ignores: list[str], expected_mode: str) -> tuple[str, Any]:
     body = row.get("body")
     if not isinstance(body, str):
         raise ValueError("probe artifact does not contain a full response body (use --mode full)")
+    if row.get("body_truncated") is True or row.get("bytes") != len(body.encode("utf-8")):
+        raise ValueError("captured response body was truncated; semantic comparison is unsafe")
     if body == "":
         value: Any = None
         kind = "empty"
+    elif expected_mode == "text":
+        value, kind = body, "text"
     else:
         try:
             value = json.loads(body)
             kind = "json"
         except json.JSONDecodeError:
-            value = body
-            kind = "text"
+            value, kind = body, "text"
+    if expected_mode == "json" and kind != "json":
+        raise TypeError("response body violates the JSON body contract")
+    if expected_mode == "empty" and kind != "empty":
+        raise TypeError("response body violates the empty-body contract")
     if kind == "json":
         for path in ignores:
             value = remove_json_path(value, path)
@@ -225,6 +230,10 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             row.update(verdict="MISSING_ROUTE", reason="missing from " + ("baseline" if left is None else "candidate"))
         elif left.get("stable") is False or right.get("stable") is False:
             row.update(verdict="NONDET", reason="one or both probe captures are unstable")
+        elif left.get("stable") is not True or right.get("stable") is not True:
+            row.update(verdict="INVALID_ENV", reason="probe artifact does not contain an explicit stability result")
+        elif baseline.get("mode") != "full" or candidate.get("mode") != "full":
+            row.update(verdict="INVALID_ENV", reason="full response bodies are required; reachability-only captures cannot be compared")
         elif left.get("error") or right.get("error"):
             row.update(verdict="INVALID_ENV", reason="one or both endpoint requests failed at transport level")
         else:
@@ -249,10 +258,13 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                             row["verdict"] = "PASS_EXACT"
                         else:
                             ignores = scenario.get("comparison", {}).get("ignore_json_paths", [])
-                            if semantic_body(left, ignores) == semantic_body(right, ignores):
+                            expected_body_mode = scenario.get("assertions", {}).get("body_mode", "json")
+                            if semantic_body(left, ignores, expected_body_mode) == semantic_body(right, ignores, expected_body_mode):
                                 row["verdict"] = "PASS_SEMANTIC"
                             else:
                                 row.update(verdict="DIFF_BODY", reason="response bodies differ after scenario-scoped normalization")
+                    except TypeError as exc:
+                        row.update(verdict="DIFF_BODY", reason=str(exc))
                     except ValueError as exc:
                         row.update(verdict="INVALID_ENV", reason=str(exc))
         results.append(row)
