@@ -97,6 +97,16 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("unsupported field: token" in item for item in errors))
         self.assertTrue(any("allow_remote must be boolean" in item for item in errors))
 
+    def test_response_preview_requires_target_and_cli_opt_in(self):
+        targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+        scenario = self.scenario()
+        scenario["capture_body_preview"] = True
+        with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1", "GO_URL": "http://127.0.0.1"}):
+            summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp(),
+                                        allow_response_preview=True)
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("target allow_response_preview=true" in item for item in summary["failures"]))
+
     def test_matrix_target_manifest_rejects_duplicate_variant(self):
         config = {"schema_version": "1.0.0", "targets": [
             self.target("java", "JAVA_URL"), self.target("java", "OTHER_URL")]}
