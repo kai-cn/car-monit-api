@@ -81,6 +81,8 @@ class SchemaTests(unittest.TestCase):
         self.assertIn("scenario", schema["$defs"])
         artifact_schema = json.loads((ROOT / "schemas/probe-artifact.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(artifact_schema["properties"]["schema_version"]["const"], "1.0.0")
+        side_effect_schema = json.loads((ROOT / "schemas/side-effect-snapshot.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(side_effect_schema["properties"]["schema_version"]["const"], "1.0.0")
 
 
 if __name__ == "__main__":
