@@ -8,7 +8,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "python",
@@ -16,7 +17,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "go",
@@ -24,7 +26,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "cpp",
@@ -32,7 +35,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "rust",
@@ -40,7 +44,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "kotlin",
@@ -48,7 +53,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     },
     {
       "variant": "csharp",
@@ -56,7 +62,8 @@
       "enabled": false,
       "allow_remote": false,
       "allow_write": false,
-      "allow_write_repeat": false
+      "allow_write_repeat": false,
+      "allow_response_preview": false
     }
   ]
 }
