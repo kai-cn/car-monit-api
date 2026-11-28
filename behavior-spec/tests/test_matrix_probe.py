@@ -75,6 +75,12 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertFalse(summary["complete"])
         self.assertTrue(any("allow-write-repeat" in item for item in summary["failures"]))
 
+    def test_repository_target_matrix_template_has_seven_disabled_variants(self):
+        template = json.loads((ROOT / "adapters/target-matrix.example.json").read_text(encoding="utf-8"))
+        self.assertEqual(matrix.validate_targets(template), [])
+        self.assertEqual(len(template["targets"]), 7)
+        self.assertTrue(all(not target["enabled"] for target in template["targets"]))
+
     def test_matrix_target_manifest_rejects_duplicate_variant(self):
         config = {"schema_version": "1.0.0", "targets": [
             self.target("java", "JAVA_URL"), self.target("java", "OTHER_URL")]}
