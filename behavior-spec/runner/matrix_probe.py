@@ -140,10 +140,21 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             ):
                 failures.append(f"{variant}/{behavior_id}: repeated write requires scenario repeat_safe, target allow_write_repeat=true and --allow-write-repeat")
                 continue
+            assertions = scenario.get("assertions", {})
+            comparison = scenario.get("comparison", {})
+            body_mode = assertions.get("body_mode", "json") if isinstance(assertions, dict) else "json"
+            comparison_mode = comparison.get("mode") if isinstance(comparison, dict) else None
+            needs_preview = (
+                comparison_mode in {"semantic", "exact"} and body_mode in {"json", "text"}
+            ) or any(assertions.get(key) for key in ("json_equals", "json_types", "json_lengths"))
+            capture_preview = scenario.get("capture_body_preview") is True and target.get("allow_response_preview") is True
+            if needs_preview and not capture_preview:
+                failures.append(f"{variant}/{behavior_id}: response body preview requires scenario capture_body_preview=true and target allow_response_preview=true")
+                continue
             try:
                 probe = scenario_probe.run_scenario(
                     scenario, base_url, variant, timeout=timeout, body_limit=body_limit,
-                    capture_body_preview=(scenario.get("capture_body_preview") is True and target.get("allow_response_preview") is True)
+                    capture_body_preview=capture_preview
                 )
                 endpoints.extend(probe["endpoints"])
             except (OSError, ValueError, KeyError, TypeError) as exc:
