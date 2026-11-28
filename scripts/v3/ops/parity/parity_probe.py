@@ -115,12 +115,18 @@ def http_get(port, path, timeout=15):
         with urllib.request.urlopen(url, timeout=timeout) as r:
             body = r.read()
             code = r.status
+            response_headers = {k: r.headers.get(k) for k in
+                                ('content-type', 'content-length', 'etag', 'last-modified', 'cache-control')
+                                if r.headers.get(k) is not None}
     except urllib.error.HTTPError as e:
         body = e.read()
         code = e.code
+        response_headers = {k: e.headers.get(k) for k in
+                            ('content-type', 'content-length', 'etag', 'last-modified', 'cache-control')
+                            if e.headers.get(k) is not None}
     except Exception as e:
-        return 0, b'', round((time.time() - t0) * 1000, 2), str(e)[:150]
-    return code, body, round((time.time() - t0) * 1000, 2), None
+        return 0, b'', round((time.time() - t0) * 1000, 2), str(e)[:150], {}
+    return code, body, round((time.time() - t0) * 1000, 2), None, response_headers
 
 
 def main():
@@ -195,14 +201,14 @@ def main():
     if ready:
         rows = []
         for ep in endpoints:
-            code, body, ms, err = http_get(a.port, ep)
+            code, body, ms, err, response_headers = http_get(a.port, ep)
             sha_full = hashlib.sha256(body).hexdigest() if body else hashlib.sha256(b'').hexdigest()
             sha1 = sha_full[:16] if body else ''
             stable = True
             samples = [{'status': code, 'sha256_full': sha_full, 'error': err}]
             if a.check_stability:
                 for _ in range(a.stability_repeats - 1):
-                    code_n, body_n, _ms_n, err_n = http_get(a.port, ep)
+                    code_n, body_n, _ms_n, err_n, _headers_n = http_get(a.port, ep)
                     hash_n = hashlib.sha256(body_n).hexdigest() if body_n else hashlib.sha256(b'').hexdigest()
                     samples.append({'status': code_n, 'sha256_full': hash_n, 'error': err_n})
                 stable = all((s['status'], s['sha256_full'], s['error']) ==
@@ -214,7 +220,7 @@ def main():
                          'stable': stable, 'stability_samples': samples,
                          'body_truncated': len(body) > 6000,
                          'body': body.decode('utf-8', 'replace')[:6000] if a.mode == 'full' and body else '',
-                         'side_effects': [], 'error': err})
+                         'headers': response_headers, 'side_effects': [], 'error': err})
         out['endpoints'] = rows
         out['steady_rss_mb'] = round(peak[0], 1)
     elif not out['error']:
