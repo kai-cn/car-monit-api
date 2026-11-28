@@ -228,6 +228,80 @@ def exact_body_equal(left: dict[str, Any], right: dict[str, Any]) -> bool:
     return left.get("body", "") == right.get("body", "") and left.get("bytes") == right.get("bytes")
 
 
+
+def get_json_path(value: Any, path: str) -> Any:
+    if not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])+", path):
+        raise ValueError(f"unsupported assertion JSONPath: {path}")
+    tokens = re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)|\[(\d+)\]", path[1:])
+    current = value
+    for key, index in tokens:
+        if key:
+            if not isinstance(current, dict) or key not in current:
+                raise KeyError(path)
+            current = current[key]
+        else:
+            pos = int(index)
+            if not isinstance(current, list) or pos >= len(current):
+                raise KeyError(path)
+            current = current[pos]
+    return current
+
+
+def json_type(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, dict):
+        return "object"
+    return "unknown"
+
+
+def expected_body_errors(scenario: dict[str, Any], row: dict[str, Any], side: str) -> list[str]:
+    assertions = scenario.get("assertions", {})
+    checks = ("json_equals", "json_types", "json_lengths")
+    if not any(assertions.get(key) for key in checks):
+        return []
+    try:
+        kind, document = semantic_body(row, [], "json")
+    except TypeError as exc:
+        return [f"{side}: {exc}"]
+    except ValueError as exc:
+        return [f"{side}: {exc}"]
+    if kind != "json":
+        return [f"{side}: JSON assertions require a JSON response body"]
+    errors = []
+    for path, expected in assertions.get("json_equals", {}).items():
+        try:
+            actual = get_json_path(document, path)
+            if actual != expected or type(actual) is not type(expected):
+                errors.append(f"{side}: {path} expected {expected!r}, got {actual!r}")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}: {path} missing or invalid ({exc})")
+    for path, expected in assertions.get("json_types", {}).items():
+        try:
+            actual = get_json_path(document, path)
+            if json_type(actual) != expected:
+                errors.append(f"{side}: {path} expected type {expected}, got {json_type(actual)}")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}: {path} missing or invalid ({exc})")
+    for path, expected in assertions.get("json_lengths", {}).items():
+        try:
+            actual = get_json_path(document, path)
+            if not isinstance(actual, (str, list, dict)) or len(actual) != expected:
+                errors.append(f"{side}: {path} expected length {expected}")
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{side}: {path} missing or invalid ({exc})")
+    return errors
+
 def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
     base_rows = index_probe(baseline, "baseline")
     cand_rows = index_probe(candidate, "candidate")
@@ -263,6 +337,11 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             elif left["status"] != right["status"]:
                 row.update(verdict="DIFF_STATUS", status=[left["status"], right["status"]])
             else:
+                oracle_errors = expected_body_errors(scenario, left, "baseline") + expected_body_errors(scenario, right, "candidate")
+                if oracle_errors:
+                    row.update(verdict="DIFF_EXPECTATION", assertion_errors=oracle_errors)
+                    results.append(row)
+                    continue
                 mode = scenario.get("comparison", {}).get("mode", "semantic")
                 if mode == "observe":
                     row.update(verdict="UNRESOLVED", reason="observe-only scenario has no approved comparison oracle")
