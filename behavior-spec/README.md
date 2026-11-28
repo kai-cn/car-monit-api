@@ -16,6 +16,7 @@
 - `catalog/approved-catalog.json`：待批准场景目录，当前仅包含一个禁用的 HTTP 404 status-only 候选场景；未获 owner 审批前不会执行。
 - `adapters/target-matrix.json`：隔离目标配置，七个实现默认全部禁用。
 - `runner/merge_side_effects.py`：校验并合并隔离环境适配器产生的脱敏 DB/Redis/ES/Kafka 摘要。
+- `runner/validate_fixture.py`：校验合成 fixture 清单、生产数据禁用标志、生命周期脚本路径与 SHA-256；只校验不执行脚本。
 - `adapters/target-matrix.example.json`：Java、Python、Go、C++、Rust、Kotlin、C# 的目标环境变量模板。
 - `tests/`：比较器、导入器、探针、副作用合并和矩阵执行测试。
 
