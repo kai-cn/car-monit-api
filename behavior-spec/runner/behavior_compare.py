@@ -155,6 +155,8 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                 raw_equal = left.get("body", "") == right.get("body", "") and left.get("bytes") == right.get("bytes")
                 if raw_equal:
                     row["verdict"] = "PASS_EXACT"
+                elif mode == "exact":
+                    row.update(verdict="DIFF_BODY", reason="exact comparison requires identical response bytes")
                 elif left_body == right_body:
                     row["verdict"] = "PASS_SEMANTIC"
                 else:
