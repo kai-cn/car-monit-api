@@ -459,11 +459,16 @@ def compare_side_effects(scenario: dict[str, Any], left: dict[str, Any], right: 
         for item in (a, b):
             if not isinstance(item.get("before"), dict) or not isinstance(item.get("after"), dict) or not isinstance(item.get("delta"), dict):
                 return "INVALID_ENV", [f"malformed {rule['system']} before/after/delta evidence"]
+        baseline_ok = all(a["delta"].get(key) == value for key, value in rule["expected_delta"].items())
+        candidate_ok = all(b["delta"].get(key) == value for key, value in rule["expected_delta"].items())
+        if not baseline_ok and candidate_ok:
+            return "BASELINE_DEFECT", [f"{rule['system']} baseline side effect violates the approved expectation while candidate satisfies it"]
         if a["delta"] != b["delta"]:
             errors.append(f"{rule['system']} delta differs between implementations")
-        for key, expected_value in rule["expected_delta"].items():
-            if a["delta"].get(key) != expected_value or b["delta"].get(key) != expected_value:
-                errors.append(f"{rule['system']} delta.{key} does not match the approved expectation")
+        if not candidate_ok:
+            for key, expected_value in rule["expected_delta"].items():
+                if b["delta"].get(key) != expected_value:
+                    errors.append(f"{rule['system']} candidate delta.{key} does not match the approved expectation")
     return ("DIFF_SIDE_EFFECT", errors) if errors else (None, [])
 
 
