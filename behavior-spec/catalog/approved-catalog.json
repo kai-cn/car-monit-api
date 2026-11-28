@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "catalog_id": "car-monit-api.candidate-smoke",
-  "description": "Candidate status-only smoke scenario. It remains disabled until an owner approves the 404 contract for all target variants.",
+  "catalog_id": "car-monit-api.approved-catalog-template",
+  "description": "Template only. The status-only 404 candidate is disabled pending maintainer review and an approved Oracle record.",
   "scenarios": [
     {
       "behavior_id": "HTTP-ROUTE-404-001",
@@ -13,15 +13,15 @@
       "risk": "low",
       "source": "UNRESOLVED",
       "assertions": {
-        "status": 404,
+        "status": null,
         "body_mode": "observe"
       },
       "comparison": {
-        "mode": "status_only",
+        "mode": "observe",
         "ignore_json_paths": []
       },
       "enabled": false,
-      "disabled_reason": "Owner review required: authentication filters may alter unknown-route status; no approved Oracle or fixture is attached."
+      "disabled_reason": "Candidate based on generic HTTP semantics; not yet approved by the repository maintainer. Add oracle_record, fixture_ref and decision record before enabling."
     }
   ]
 }
