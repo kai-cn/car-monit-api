@@ -49,7 +49,7 @@ class MatrixCompareTests(unittest.TestCase):
 
     def test_empty_catalog_is_not_a_green_matrix(self):
         with self.assertRaisesRegex(ValueError, "zero enabled"):
-            matrix.run_matrix({"scenarios":[]}, [("java","a"),("go","b")])
+            matrix.run_matrix({"schema_version":"1.0.0","catalog_id":"empty","scenarios":[]}, [("java","a"),("go","b")])
 
     def test_duplicate_variants_rejected(self):
         with self.assertRaisesRegex(ValueError,"unique"):
