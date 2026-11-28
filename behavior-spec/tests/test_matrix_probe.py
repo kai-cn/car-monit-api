@@ -24,7 +24,14 @@ class MatrixProbeTests(unittest.TestCase):
     def scenario(self, method="GET"):
         return {"behavior_id": "HTTP-MATRIX-001", "domain": "diagnostics",
                 "title": "health endpoint", "description": "synthetic test scenario",
-                "method": method, "path": "/health", "risk": "low", "source": "PRODUCT_SPEC",
+                "method": method, "path": "/health", "risk": "low", "source": "FIXED_EXPECTATION",
+                "oracle_record": {"behavior_id":"HTTP-MATRIX-001","source":"FIXED_EXPECTATION",
+                                  "evidence":["behavior-spec/tests/test_matrix_probe.py"],
+                                  "fixture_id":"synthetic-health-v1","reviewer":"behavior-spec-test-suite",
+                                  "decision_id":"DEC-TEST-001","approved":True,
+                                  "approved_at":"2026-01-01T00:00:00Z"},
+                "fixture_ref":"behavior-spec/fixtures/synthetic-health-v1.json",
+                "capture_body_preview": True,
                 "assertions": {"status": 200, "body_mode": "json"},
                 "comparison": {"mode": "exact", "ignore_json_paths": []},
                 "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
