@@ -66,7 +66,7 @@ create_time	创建时间	数据写入或生成时间，用于版本管理与数�
 
 5.表结构说明
 (1)历史轨迹数据
-①车辆历史轨迹（zdata_trail_fitting）
+①车辆历史轨迹（zdata_trail_tracks）轨迹数据表（分区父表，按 enter_time 月度分区，uuid 哈希分布），已作废
 列名	数据类型	备注
 uuid	character varying(255)	唯一标识符（分布键，用于保证轨迹全局唯一）
 type	smallint	轨迹类型（如 0=不完整, 1=完整，后续可扩展更多状态码）
@@ -77,6 +77,49 @@ exit_time	timestamp without time zone	离开时间（轨迹结束时间）
 trail_points	text	轨迹点集合，与实时轨迹的value一致，
 create_time	timestamp without time zone	记录创建时间（默认 NOW()，用于数据入库追踪）
 
+
+CREATE TABLE "jl_data01"."zdata_trail_tracks" (
+  "uuid" varchar(255) COLLATE "pg_catalog"."default",
+  "type" int2,
+  "point_count" int4,
+  "plate_key" varchar(255) COLLATE "pg_catalog"."default",
+  "enter_time" timestamp(6),
+  "exit_time" timestamp(6),
+  "trail_points" text COLLATE "pg_catalog"."default",
+  "create_time" timestamp(6) DEFAULT now(),
+  "enter_locationcode" varchar(255) COLLATE "pg_catalog"."default",
+  "exit_locationcode" varchar(255) COLLATE "pg_catalog"."default"
+)
+;
+
+ALTER TABLE "jl_data01"."zdata_trail_tracks" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."uuid" IS '唯一标识符（分布键，用于保证轨迹全局唯一）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."type" IS '轨迹类型（如 0=不完整, 1=完整，后续可扩展更多状态码）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."point_count" IS '轨迹点数量（记录该轨迹包含多少个点）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."plate_key" IS '车牌唯一标识（可脱敏/加密存储，用于车辆关联）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."enter_time" IS '进入时间（分区键，月度分区粒度）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."exit_time" IS '离开时间（轨迹结束时间）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."trail_points" IS '轨迹点集合，推荐存 JSON 格式，包含坐标/时间/速度等信息';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."create_time" IS '记录创建时间（默认 NOW()，用于数据入库追踪）';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."enter_locationcode" IS '进入位置code';
+
+COMMENT ON COLUMN "jl_data01"."zdata_trail_tracks"."exit_locationcode" IS '离开位置code';
+
+COMMENT ON TABLE "jl_data01"."zdata_trail_tracks" IS '轨迹数据表（分区父表，按 enter_time 月度分区，uuid 哈希分布）';
+
+
+
+现在使用的轨迹表：zdata_trail_fitting 车辆出入口拟合轨迹表（日分区，按 extime 分区）
 -- ----------------------------
 -- Table structure for zdata_trail_fitting
 -- ----------------------------
@@ -127,6 +170,27 @@ COMMENT ON COLUMN "jl_data01"."zdata_trail_fitting"."trailtype" IS '轨迹类型
 COMMENT ON TABLE "jl_data01"."zdata_trail_fitting" IS '车辆出入口拟合轨迹表（日分区，按 extime 分区）';
 
 
+INSERT INTO "jl_data01"."zdata_trail_fitting" ("cid", "enaxlecount", "entime", "entolllaneid", "entollstationid", "entollstationname", "envehicleclass", "envehicleid", "envehicletype", "enweight", "extime", "extolllaneid", "extollstationid", "extollstationname", "exvehicleclass", "exvehicleid", "exvehicletype", "exweight", "trailpoints", "trailtype") VALUES ('0cd1353dc8894cad89e7b7df599ce7aa', 2, '2025-10-01 10:03:29', 'G15173605800301010030', 'G1517360580030', '江西宁都北站', 0, '赣K05828', 11, 3600, '2025-10-01 12:54:04', 'G00453601500302010020', 'G0045360150030', '江西油田站', 0, '赣K05828', 11, 3563, '{"{\"captureTime\":\"2025-10-01T10:05:45.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058000810010\",\"locationCode\":\"gantry:G151736058000810010\",\"pointUuid\":\"a9735934c7a241519fc8d15fbe6a2c76\"}","{\"captureTime\":\"2025-10-01T10:05:49.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058000810010\",\"locationCode\":\"gantryip:36.103.130.67\",\"pointUuid\":\"d303a425-056b-4cf5-8e14-b1fc20014f94\"}","{\"captureTime\":\"2025-10-01T10:19:43.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058000910010\",\"locationCode\":\"gantry:G151736058000910010\",\"pointUuid\":\"6c0c526ec76f44a3a075758b173c3ddc\"}","{\"captureTime\":\"2025-10-01T10:19:55.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058000910010\",\"locationCode\":\"gantryip:36.103.136.61\",\"pointUuid\":\"094da84c-0eb6-43fe-bb45-ee889f4880f4\"}","{\"captureTime\":\"2025-10-01T10:22:38.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001110010\",\"locationCode\":\"gantry:G151736058001110010\",\"pointUuid\":\"457303a350af4ff18b6cb5ace65fe306\"}","{\"captureTime\":\"2025-10-01T10:22:46.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001110010\",\"locationCode\":\"gantryip:36.103.136.67\",\"pointUuid\":\"6b761b76-cbf2-4a11-a177-d0d0118b9eea\"}","{\"captureTime\":\"2025-10-01T10:37:34.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001210010\",\"locationCode\":\"gantry:G151736058001210010\",\"pointUuid\":\"afca1cec18cd4281a5234568d3871968\"}","{\"captureTime\":\"2025-10-01T10:37:47.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001210010\",\"locationCode\":\"gantryip:36.103.133.65\",\"pointUuid\":\"843f3b38-caac-4763-a132-dc006e3ce56d\"}","{\"captureTime\":\"2025-10-01T10:40:46.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001410010\",\"locationCode\":\"gantry:G151736058001410010\",\"pointUuid\":\"167924a9d23a40829baee08b36f7c0ac\"}","{\"captureTime\":\"2025-10-01T10:40:59.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001410010\",\"locationCode\":\"gantryip:36.103.133.71\",\"pointUuid\":\"606eb9af-84fa-4a75-a0a2-475087186d7d\"}","{\"captureTime\":\"2025-10-01T10:54:33.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001610010\",\"locationCode\":\"gantry:G151736058001610010\",\"pointUuid\":\"4c78d54e1a704126987bf6906424ffaa\"}","{\"captureTime\":\"2025-10-01T10:54:36.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001610010\",\"locationCode\":\"gantryip:36.103.132.60\",\"pointUuid\":\"4a66d0a9-4b2f-4867-a64a-5abb5da786ff\"}","{\"captureTime\":\"2025-10-01T11:04:05.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001910010\",\"locationCode\":\"gantry:G151736058001910010\",\"pointUuid\":\"c5d574d2f5444a9a80ab2bd7a8eee7e3\"}","{\"captureTime\":\"2025-10-01T11:04:14.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058001910010\",\"locationCode\":\"gantryip:36.103.134.53\",\"pointUuid\":\"49f6bae2-eb18-4947-b075-16cc876b7fcf\"}","{\"captureTime\":\"2025-10-01T11:15:36.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002210010\",\"locationCode\":\"gantry:G151736058002210010\",\"pointUuid\":\"f29576d23b094dc3baa29690e722fdad\"}","{\"captureTime\":\"2025-10-01T11:15:44.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002210010\",\"locationCode\":\"gantryip:36.103.131.74\",\"pointUuid\":\"36724265-0365-416d-ba32-ceb9bd4697ea\"}","{\"captureTime\":\"2025-10-01T11:47:36.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002310010\",\"locationCode\":\"gantry:G151736058002310010\",\"pointUuid\":\"5814e6b37cd749c69cbd7079a335fc5e\"}","{\"captureTime\":\"2025-10-01T11:47:48.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002310010\",\"locationCode\":\"gantryip:36.103.135.57\",\"pointUuid\":\"a41cc29e-6bda-469f-afb2-0f2be1e5c654\"}","{\"captureTime\":\"2025-10-01T11:50:07.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002610010\",\"locationCode\":\"gantry:G151736058002610010\",\"pointUuid\":\"8dba75594adc4e1483596e8cf64cc491\"}","{\"captureTime\":\"2025-10-01T11:50:19.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G151736058002610010\",\"locationCode\":\"gantryip:36.103.135.63\",\"pointUuid\":\"1a5bd891-68ce-46fb-a2cb-1f3e37ebc83f\"}","{\"captureTime\":\"2025-10-01T11:58:04.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G007236030002110010\",\"locationCode\":\"gantry:G007236030002110010\",\"pointUuid\":\"a58a95ae821341bbb237b71ef835fac1\"}","{\"captureTime\":\"2025-10-01T11:58:14.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G007236030002110010\",\"locationCode\":\"gantryip:36.103.118.40\",\"pointUuid\":\"11a01bd5-5174-4619-a02e-528682bb67d5\"}","{\"captureTime\":\"2025-10-01T12:10:56.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"S003636011002020010\",\"locationCode\":\"gantry:S003636011002020010\",\"pointUuid\":\"8b12c870faab40cbb217a8f5c33548db\"}","{\"captureTime\":\"2025-10-01T12:11:02.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"S003636011002020010\",\"locationCode\":\"gantryip:36.121.34.216\",\"pointUuid\":\"7eb7a8cd-4fc1-413e-93cc-d6a7358e1c88\"}","{\"captureTime\":\"2025-10-01T12:12:44.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"S003636011001720010\",\"locationCode\":\"gantry:S003636011001720010\",\"pointUuid\":\"fc9eb1239745401d93662b48858de524\"}","{\"captureTime\":\"2025-10-01T12:12:50.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"S003636011001720010\",\"locationCode\":\"gantryip:36.121.34.202\",\"pointUuid\":\"0db295b7-2b2f-4ef5-b1e1-504d8bf312d3\"}","{\"captureTime\":\"2025-10-01T12:43:52.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G004536015001120010\",\"locationCode\":\"gantry:G004536015001120010\",\"pointUuid\":\"284cf8c98c654902bc9668afeb69e78a\"}","{\"captureTime\":\"2025-10-01T12:44:03.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G004536015001120010\",\"locationCode\":\"gantryip:36.106.134.125\",\"pointUuid\":\"2d161f4d-3f03-44da-bdca-96bdfb49c0d5\"}","{\"captureTime\":\"2025-10-01T12:45:18.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G004536015000920010\",\"locationCode\":\"gantry:G004536015000920010\",\"pointUuid\":\"1db204707ae840d8a8eaf2fd15d752ec\"}","{\"captureTime\":\"2025-10-01T12:45:27.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G004536015000920010\",\"locationCode\":\"gantryip:36.106.134.118\",\"pointUuid\":\"81101935-1c9d-40fc-92e8-6db8cbab847b\"}","{\"captureTime\":\"2025-10-01T12:45:35.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"赣K05828\",\"locationId\":\"G004536015000910010\",\"locationCode\":\"gantry:G004536015000910010\",\"pointUuid\":\"2f3510d25e4b402aa0bca0559a581965\"}","{\"captureTime\":\"2025-10-01T12:53:04.000+08:00\",\"stateType\":\"ZdTrails:StationCapture\",\"platenumber\":\"赣K05828\",\"locationId\":\"G45360821F0030\",\"locationCode\":\"stationip:36.106.133.4\",\"pointUuid\":\"cec0d199-4a23-4f94-aa8a-4514b3524587\"}"}', 0);
+
+
+
+CREATE TABLE "jl_data01"."zdata_trail_unfitting" (
+  "capturedate" timestamp(0) NOT NULL,
+  "platenumber" text COLLATE "pg_catalog"."default" NOT NULL,
+  "entime" timestamp(6),
+  "extime" timestamp(6),
+  "trailpoints" _text COLLATE "pg_catalog"."default",
+  "vehicletype" int4,
+  CONSTRAINT "zdata_trail_unfitting_pkey" PRIMARY KEY ("capturedate", "platenumber")
+)
+;
+
+ALTER TABLE "jl_data01"."zdata_trail_unfitting" 
+  OWNER TO "gaussdb";
+
+
+  INSERT INTO "jl_data01"."zdata_trail_unfitting" ("capturedate", "platenumber", "entime", "extime", "trailpoints", "vehicletype") VALUES ('2025-12-10 00:00:00', '云A019U0', '2025-12-10 18:13:21', '2025-12-10 20:59:09', '{"{\"captureTime\":\"2025-12-10T18:13:21.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002220010\",\"locationCode\":\"gantry:G005636023002220010\",\"pointUuid\":\"cde54e7bc91347e4b9249ca90af73f4c\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK165+680\",\"lon\":\"118.0289224574824\",\"lat\":\"29.094453596658344\"}","{\"captureTime\":\"2025-12-10T18:13:22.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002220010\",\"locationCode\":\"gantry:G005636023002220010\",\"pointUuid\":\"af612961d7b141ac8e6112be102e9030\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK165+680\",\"lon\":\"118.0289224574824\",\"lat\":\"29.094453596658344\"}","{\"captureTime\":\"2025-12-10T18:13:22.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002220010\",\"locationCode\":\"gantryip:36.104.108.74\",\"pointUuid\":\"82b3560d-e741-4095-b3e2-6ffe1edaf05d\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK165+680\",\"lon\":\"118.028922\",\"lat\":\"29.094454\"}","{\"captureTime\":\"2025-12-10T18:14:27.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002020010\",\"locationCode\":\"gantry:G005636023002020010\",\"pointUuid\":\"d1a06fc25a39400393636bf2a43365ad\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK167+470\",\"lon\":\"117.90258887909445\",\"lat\":\"29.104450893788204\"}","{\"captureTime\":\"2025-12-10T18:14:28.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002020010\",\"locationCode\":\"gantry:G005636023002020010\",\"pointUuid\":\"0537aa0d340c4834a14b32b1989afb74\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK167+470\",\"lon\":\"117.90258887909445\",\"lat\":\"29.104450893788204\"}","{\"captureTime\":\"2025-12-10T18:14:28.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023002020010\",\"locationCode\":\"gantryip:36.104.108.90\",\"pointUuid\":\"252a9e2d-e6ad-4d8a-b32b-bbc8668df2a1\",\"sectionCode\":\"200R560210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK167+470\",\"lon\":\"117.902589\",\"lat\":\"29.104451\"}","{\"captureTime\":\"2025-12-10T18:31:07.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001820010\",\"locationCode\":\"gantry:G005636023001820010\",\"pointUuid\":\"a99e67f7369c49d491c5e64d47dee4b1\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1123+650\",\"lon\":\"117.78466031276324\",\"lat\":\"29.242621458970348\"}","{\"captureTime\":\"2025-12-10T18:31:08.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001820010\",\"locationCode\":\"gantryip:36.104.110.99\",\"pointUuid\":\"3f92c767-73b5-40d7-86c9-4edef1c95e70\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1123+650\",\"lon\":\"117.784660\",\"lat\":\"29.242621\"}","{\"captureTime\":\"2025-12-10T18:31:09.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001820010\",\"locationCode\":\"gantry:G005636023001820010\",\"pointUuid\":\"d52cc227eb514be2b434e3dfda9d0950\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1123+650\",\"lon\":\"117.78466031276324\",\"lat\":\"29.242621458970348\"}","{\"captureTime\":\"2025-12-10T18:32:07.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001620010\",\"locationCode\":\"gantry:G005636023001620010\",\"pointUuid\":\"78f2c2b6401a454697b0de79e91d8437\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1121+940\",\"lon\":\"117.77018964310987\",\"lat\":\"29.254836109457447\"}","{\"captureTime\":\"2025-12-10T18:32:08.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001620010\",\"locationCode\":\"gantry:G005636023001620010\",\"pointUuid\":\"d4b88d3230d14c1f857ef6e18b29f48f\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1121+940\",\"lon\":\"117.77018964310987\",\"lat\":\"29.254836109457447\"}","{\"captureTime\":\"2025-12-10T18:32:08.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001620010\",\"locationCode\":\"gantryip:36.104.110.90\",\"pointUuid\":\"3b1f22ed-231b-4acf-9561-593324b2e49f\",\"sectionCode\":\"200R503210683000\",\"orgCode\":\"030000009\",\"pileNo\":\"ZK1121+940\",\"lon\":\"117.770190\",\"lat\":\"29.254836\"}","{\"captureTime\":\"2025-12-10T18:44:47.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023000810010\",\"locationCode\":\"gantry:G005636023000810010\",\"pointUuid\":\"0c8978f6eb3245f2b8e3f109aed99f0a\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK305+490\",\"lon\":\"117.58084880839992\",\"lat\":\"29.25771642925434\"}","{\"captureTime\":\"2025-12-10T18:44:47.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023000810010\",\"locationCode\":\"gantryip:36.104.105.74\",\"pointUuid\":\"c3f4af53-aaa9-4750-83ac-848b215b2dcc\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK305+490\",\"lon\":\"117.580849\",\"lat\":\"29.257716\"}","{\"captureTime\":\"2025-12-10T18:44:48.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023000810010\",\"locationCode\":\"gantry:G005636023000810010\",\"pointUuid\":\"8485757c83404c32bfd81ad7b15bd6e4\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK305+490\",\"lon\":\"117.58084880839992\",\"lat\":\"29.25771642925434\"}","{\"captureTime\":\"2025-12-10T18:45:45.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001010010\",\"locationCode\":\"gantry:G005636023001010010\",\"pointUuid\":\"8e8cc4bd4014440986a94fdb82e5e2ab\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK307+390\",\"lon\":\"117.56177900455691\",\"lat\":\"29.25784889021832\"}","{\"captureTime\":\"2025-12-10T18:45:46.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001010010\",\"locationCode\":\"gantry:G005636023001010010\",\"pointUuid\":\"ce082effd3ed4392b8fa5cd4fd36d756\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK307+390\",\"lon\":\"117.56177900455691\",\"lat\":\"29.25784889021832\"}","{\"captureTime\":\"2025-12-10T18:45:46.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001010010\",\"locationCode\":\"gantryip:36.104.105.90\",\"pointUuid\":\"2ca841ac-d780-4032-bbea-a4d1c1253065\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK307+390\",\"lon\":\"117.561779\",\"lat\":\"29.257849\"}","{\"captureTime\":\"2025-12-10T19:31:31.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001310010\",\"locationCode\":\"gantry:G005636023001310010\",\"pointUuid\":\"c3baee556d3444d98741ed82f3d7c846\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK345+900\",\"lon\":\"117.2137128632103\",\"lat\":\"29.365259453477417\"}","{\"captureTime\":\"2025-12-10T19:31:35.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001310010\",\"locationCode\":\"gantry:G005636023001310010\",\"pointUuid\":\"879dce26fcbb49eda3a5b289cac36bbc\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK345+900\",\"lon\":\"117.2137128632103\",\"lat\":\"29.365259453477417\"}","{\"captureTime\":\"2025-12-10T19:31:35.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001310010\",\"locationCode\":\"gantryip:36.104.107.74\",\"pointUuid\":\"d1b3f996-8f96-4fb4-b942-7d7df5d82a40\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK345+900\",\"lon\":\"117.213713\",\"lat\":\"29.365259\"}","{\"captureTime\":\"2025-12-10T19:33:55.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001510010\",\"locationCode\":\"gantry:G005636023001510010\",\"pointUuid\":\"df9b2ad8cb9b4ad4b13f684c75075389\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK349+250\",\"lon\":\"117.1812735940804\",\"lat\":\"29.360062233128776\"}","{\"captureTime\":\"2025-12-10T19:33:58.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001510010\",\"locationCode\":\"gantry:G005636023001510010\",\"pointUuid\":\"b367d2e059834d3bb2b21aad28efbce3\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK349+250\",\"lon\":\"117.1812735940804\",\"lat\":\"29.360062233128776\"}","{\"captureTime\":\"2025-12-10T19:33:58.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636023001510010\",\"locationCode\":\"gantryip:36.104.107.90\",\"pointUuid\":\"139e2ab9-1d28-4379-bddd-8fa393d78cfa\",\"sectionCode\":\"200R500560683000\",\"orgCode\":\"030000009\",\"pileNo\":\"YK349+250\",\"lon\":\"117.181274\",\"lat\":\"29.360062\"}","{\"captureTime\":\"2025-12-10T19:38:19.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000210010\",\"locationCode\":\"gantry:G005636022000210010\",\"pointUuid\":\"80e83b42f6c44fd1a87fa098ca0bf2f4\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK358+160\",\"lon\":\"117.0969310128557\",\"lat\":\"29.34304531947776\"}","{\"captureTime\":\"2025-12-10T19:38:24.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000210010\",\"locationCode\":\"gantry:G005636022000210010\",\"pointUuid\":\"5f0f1db3513d43b485ec41c2ea38c63a\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK358+160\",\"lon\":\"117.0969310128557\",\"lat\":\"29.34304531947776\"}","{\"captureTime\":\"2025-12-10T19:38:24.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000210010\",\"locationCode\":\"gantryip:36.122.9.151\",\"pointUuid\":\"b449ed50-2739-4255-a7c8-940cee791469\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK358+160\",\"lon\":\"117.096931\",\"lat\":\"29.343045\"}","{\"captureTime\":\"2025-12-10T19:49:56.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000410010\",\"locationCode\":\"gantry:G005636022000410010\",\"pointUuid\":\"22574450437e406c8cb27cbd524b80d7\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK379+900\",\"lon\":\"116.88010816339846\",\"lat\":\"29.364596108924374\"}","{\"captureTime\":\"2025-12-10T19:50:02.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000410010\",\"locationCode\":\"gantry:G005636022000410010\",\"pointUuid\":\"7bbed9e775d74363ac800f397a4d9e1e\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK379+900\",\"lon\":\"116.88010816339846\",\"lat\":\"29.364596108924374\"}","{\"captureTime\":\"2025-12-10T19:50:03.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000410010\",\"locationCode\":\"gantryip:36.122.8.151\",\"pointUuid\":\"8677ca8b-07b4-4608-8d3d-7c12ede15c3f\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK379+900\",\"lon\":\"116.880108\",\"lat\":\"29.364596\"}","{\"captureTime\":\"2025-12-10T19:59:34.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000610010\",\"locationCode\":\"gantry:G005636022000610010\",\"pointUuid\":\"18acbe53ff2d4a1eac21ccb3b8802a19\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK398+770\",\"lon\":\"116.68838734440504\",\"lat\":\"29.372704164567264\"}","{\"captureTime\":\"2025-12-10T19:59:41.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000610010\",\"locationCode\":\"gantry:G005636022000610010\",\"pointUuid\":\"26b87344e1f847fa9c2ec36c959a682f\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK398+770\",\"lon\":\"116.68838734440504\",\"lat\":\"29.372704164567264\"}","{\"captureTime\":\"2025-12-10T19:59:42.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000610010\",\"locationCode\":\"gantryip:36.122.7.151\",\"pointUuid\":\"1a224c05-e875-46d0-b21e-cb869edc44f0\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK398+770\",\"lon\":\"116.688387\",\"lat\":\"29.372704\"}","{\"captureTime\":\"2025-12-10T20:07:28.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000910010\",\"locationCode\":\"gantry:G005636022000910010\",\"pointUuid\":\"6c193b3e48b84796955bd03f75d66fc9\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK414+100\",\"lon\":\"116.53677978178115\",\"lat\":\"29.403534304020667\"}","{\"captureTime\":\"2025-12-10T20:07:33.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000910010\",\"locationCode\":\"gantry:G005636022000910010\",\"pointUuid\":\"18053cab70224e6d87f17bccf220eed6\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK414+100\",\"lon\":\"116.53677978178115\",\"lat\":\"29.403534304020667\"}","{\"captureTime\":\"2025-12-10T20:07:33.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022000910010\",\"locationCode\":\"gantryip:36.122.6.151\",\"pointUuid\":\"f7f96f8c-0166-4dc8-bb07-87e6ded6deb4\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK414+100\",\"lon\":\"116.536780\",\"lat\":\"29.403534\"}","{\"captureTime\":\"2025-12-10T20:08:23.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022001110010\",\"locationCode\":\"gantry:G005636022001110010\",\"pointUuid\":\"29b9d081e0124063ad0ca42ffd98a70c\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK415+820\",\"lon\":\"116.51915967135386\",\"lat\":\"29.40429189042965\"}","{\"captureTime\":\"2025-12-10T20:08:26.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022001110010\",\"locationCode\":\"gantry:G005636022001110010\",\"pointUuid\":\"db9d970efc3b4fcdbabfa2d4c20ea758\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK415+820\",\"lon\":\"116.51915967135386\",\"lat\":\"29.40429189042965\"}","{\"captureTime\":\"2025-12-10T20:08:27.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G005636022001110010\",\"locationCode\":\"gantryip:36.122.6.157\",\"pointUuid\":\"4abb4c83-6db5-404d-a7d8-1571898f3265\",\"sectionCode\":\"200R500560611000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK415+820\",\"lon\":\"116.519160\",\"lat\":\"29.404292\"}","{\"captureTime\":\"2025-12-10T20:24:54.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000110010\",\"locationCode\":\"gantry:S002236043000110010\",\"pointUuid\":\"5b00f251dae6434697a2b515168fabf4\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK445+570\",\"lon\":\"116.24454220428382\",\"lat\":\"29.42263728657679\"}","{\"captureTime\":\"2025-12-10T20:24:57.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000110010\",\"locationCode\":\"gantry:S002236043000110010\",\"pointUuid\":\"1da425152ad548d498362764cbb3935e\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK445+570\",\"lon\":\"116.24454220428382\",\"lat\":\"29.42263728657679\"}","{\"captureTime\":\"2025-12-10T20:24:57.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000110010\",\"locationCode\":\"gantryip:36.120.14.63\",\"pointUuid\":\"f4ab1509-b7f6-42a5-9f6c-6bdd49016b8e\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK445+570\",\"lon\":\"116.244542\",\"lat\":\"29.422637\"}","{\"captureTime\":\"2025-12-10T20:26:17.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000310010\",\"locationCode\":\"gantry:S002236043000310010\",\"pointUuid\":\"87cc4c9c0e924447a821cb5c27fc015f\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK448+100\",\"lon\":\"116.22303168975004\",\"lat\":\"29.410818468453783\"}","{\"captureTime\":\"2025-12-10T20:26:24.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000310010\",\"locationCode\":\"gantry:S002236043000310010\",\"pointUuid\":\"9c01b51b2c0844a1a593e879c6ca3678\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK448+100\",\"lon\":\"116.22303168975004\",\"lat\":\"29.410818468453783\"}","{\"captureTime\":\"2025-12-10T20:26:25.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000310010\",\"locationCode\":\"gantryip:36.120.14.69\",\"pointUuid\":\"13b740f2-be6a-437b-9baa-abeac5caf4e9\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK448+100\",\"lon\":\"116.223032\",\"lat\":\"29.410818\"}","{\"captureTime\":\"2025-12-10T20:32:07.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000510010\",\"locationCode\":\"gantry:S002236043000510010\",\"pointUuid\":\"5466de3ae0de4971aa0ea3827faed88c\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK459+800\",\"lon\":\"116.11040123964683\",\"lat\":\"29.381105861210635\"}","{\"captureTime\":\"2025-12-10T20:32:14.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000510010\",\"locationCode\":\"gantry:S002236043000510010\",\"pointUuid\":\"501194d5983f4a449d9d2d88077ba1d5\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK459+800\",\"lon\":\"116.11040123964683\",\"lat\":\"29.381105861210635\"}","{\"captureTime\":\"2025-12-10T20:32:14.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000510010\",\"locationCode\":\"gantryip:36.120.15.44\",\"pointUuid\":\"f5812011-3957-4604-afd9-d1a9e5e94c59\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK459+800\",\"lon\":\"116.110401\",\"lat\":\"29.381106\"}","{\"captureTime\":\"2025-12-10T20:40:41.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000810010\",\"locationCode\":\"gantry:S002236043000810010\",\"pointUuid\":\"d2ef3b590c5b4afd8222b6da4f031903\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK473+530\",\"lon\":\"115.98108359987538\",\"lat\":\"29.36209698029386\"}","{\"captureTime\":\"2025-12-10T20:40:47.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000810010\",\"locationCode\":\"gantry:S002236043000810010\",\"pointUuid\":\"3c97ad2320a24b089c90a02a6212c56c\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK473+530\",\"lon\":\"115.98108359987538\",\"lat\":\"29.36209698029386\"}","{\"captureTime\":\"2025-12-10T20:40:48.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236043000810010\",\"locationCode\":\"gantryip:36.120.16.42\",\"pointUuid\":\"5ad8fb07-7740-4ba7-9c01-0329255e1b4c\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK473+530\",\"lon\":\"115.981084\",\"lat\":\"29.362097\"}","{\"captureTime\":\"2025-12-10T20:47:02.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000110010\",\"locationCode\":\"gantry:S002236045000110010\",\"pointUuid\":\"9dcdaa5da9fa4a1bb1b103a57c3fa0b8\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK484+712\",\"lon\":\"115.8799540714035\",\"lat\":\"29.39861315243796\"}","{\"captureTime\":\"2025-12-10T20:47:10.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000110010\",\"locationCode\":\"gantry:S002236045000110010\",\"pointUuid\":\"31c4cd5d9c914bab97e4b41b5ed12d22\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK484+712\",\"lon\":\"115.8799540714035\",\"lat\":\"29.39861315243796\"}","{\"captureTime\":\"2025-12-10T20:47:11.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000110010\",\"locationCode\":\"gantryip:36.120.17.59\",\"pointUuid\":\"8beae3e1-9f12-4803-a0a4-1757ace24a3c\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK484+712\",\"lon\":\"115.879954\",\"lat\":\"29.398613\"}","{\"captureTime\":\"2025-12-10T20:48:44.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000310010\",\"locationCode\":\"gantry:S002236045000310010\",\"pointUuid\":\"6ea71526f40d4e1facc3bea4c09540ec\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK487+500\",\"lon\":\"115.85220979319945\",\"lat\":\"29.39759300358315\"}","{\"captureTime\":\"2025-12-10T20:48:48.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000310010\",\"locationCode\":\"gantry:S002236045000310010\",\"pointUuid\":\"bbe2dc3fcbc2409293bfbd344357bf52\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK487+500\",\"lon\":\"115.85220979319945\",\"lat\":\"29.39759300358315\"}","{\"captureTime\":\"2025-12-10T20:48:49.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000310010\",\"locationCode\":\"gantryip:36.120.17.68\",\"pointUuid\":\"31cb7810-4801-495f-819c-957274adb9ad\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000254\",\"pileNo\":\"YK487+500\",\"lon\":\"115.852210\",\"lat\":\"29.397593\"}","{\"captureTime\":\"2025-12-10T20:51:49.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000710010\",\"locationCode\":\"gantry:S002236045000710010\",\"pointUuid\":\"cf76a83fe0e4497b85556504d872ff19\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK493+280\",\"lon\":\"115.8282492460743\",\"lat\":\"29.43948266261157\"}","{\"captureTime\":\"2025-12-10T20:51:53.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000710010\",\"locationCode\":\"gantry:S002236045000710010\",\"pointUuid\":\"f00f6825cdb34a78963d931910f51c2e\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK493+280\",\"lon\":\"115.8282492460743\",\"lat\":\"29.43948266261157\"}","{\"captureTime\":\"2025-12-10T20:51:54.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"S002236045000710010\",\"locationCode\":\"gantryip:36.120.10.28\",\"pointUuid\":\"bb7da505-26ca-4be7-a1b1-039d94008da5\",\"sectionCode\":\"200R50022360804000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK493+280\",\"lon\":\"115.828249\",\"lat\":\"29.439483\"}","{\"captureTime\":\"2025-12-10T20:56:53.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000820010\",\"locationCode\":\"gantry:G007036001000820010\",\"pointUuid\":\"58d3b72b528d4b88916d822e4d2a4110\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK501+880\",\"lon\":\"115.87186134377642\",\"lat\":\"29.49605517667709\"}","{\"captureTime\":\"2025-12-10T20:56:59.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000820010\",\"locationCode\":\"gantry:G007036001000820010\",\"pointUuid\":\"a863a9c5c44b41c8825646c99a502fb4\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK501+880\",\"lon\":\"115.87186134377642\",\"lat\":\"29.49605517667709\"}","{\"captureTime\":\"2025-12-10T20:57:00.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000820010\",\"locationCode\":\"gantryip:36.120.11.65\",\"pointUuid\":\"723b2756-8de4-4053-8946-0e4133a49488\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"YK501+880\",\"lon\":\"115.871861\",\"lat\":\"29.496055\"}","{\"captureTime\":\"2025-12-10T20:59:02.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000620010\",\"locationCode\":\"gantry:G007036001000620010\",\"pointUuid\":\"ab4e160480c74c518af5c94a09f6da28\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"ZK505+670\",\"lon\":\"115.87540138989519\",\"lat\":\"29.528192031384045\"}","{\"captureTime\":\"2025-12-10T20:59:08.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000620010\",\"locationCode\":\"gantry:G007036001000620010\",\"pointUuid\":\"604e1c8290a948638141458e006fe415\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"ZK505+670\",\"lon\":\"115.87540138989519\",\"lat\":\"29.528192031384045\"}","{\"captureTime\":\"2025-12-10T20:59:09.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\",\"platenumber\":\"云A019U0\",\"locationId\":\"G007036001000620010\",\"locationCode\":\"gantryip:36.120.21.55\",\"pointUuid\":\"2bf771bb-a90e-4226-aede-31b88c836439\",\"sectionCode\":\"200R00560000000553000\",\"orgCode\":\"030000255\",\"pileNo\":\"ZK505+670\",\"lon\":\"115.875401\",\"lat\":\"29.528192\"}"}', 10);
+
 
 
 (2)流水数据
@@ -164,6 +228,110 @@ datauuid	character varying(50)	Uuid
 reserve1	character varying(50)	预留字段1
 reserve2	character varying(50)	预留字段2
 reserve3	character varying(50)	预留字段3
+
+
+CREATE TABLE "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure" (
+  "dataSource" varchar(50) COLLATE "pg_catalog"."default",
+  "dataType" varchar(10) COLLATE "pg_catalog"."default",
+  "plateNo" varchar(30) COLLATE "pg_catalog"."default",
+  "siteId" varchar COLLATE "pg_catalog"."default",
+  "location" varchar(50) COLLATE "pg_catalog"."default",
+  "driveNo" int4,
+  "plateColor" varchar(20) COLLATE "pg_catalog"."default",
+  "plateColorCode" varchar(20) COLLATE "pg_catalog"."default",
+  "plateType" varchar(20) COLLATE "pg_catalog"."default",
+  "plateTypeCode" varchar(20) COLLATE "pg_catalog"."default",
+  "vehicleColor" varchar(20) COLLATE "pg_catalog"."default",
+  "vehicleColorCode" varchar(20) COLLATE "pg_catalog"."default",
+  "vehicleType" varchar(20) COLLATE "pg_catalog"."default",
+  "vehicleTypeCode" varchar(20) COLLATE "pg_catalog"."default",
+  "vehicleSpeed" int4,
+  "isOverweight" int4,
+  "axleNum" int4,
+  "overWeight" int4,
+  "vehicleWeight" int4,
+  "limitWeight" int4,
+  "checkTimeUnix" int8,
+  "checkTime" timestamp(6),
+  "axleModel" int4,
+  "loadRate" float8,
+  "axleArray" varchar(2000) COLLATE "pg_catalog"."default",
+  "weighingImagesArry" varchar(1000) COLLATE "pg_catalog"."default",
+  "load_time" timestamp(6),
+  "grade_level" int4,
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve1" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve2" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve3" varchar(50) COLLATE "pg_catalog"."default"
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."dataSource" IS '数据来源';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."dataType" IS '数据类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."plateNo" IS '车牌号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."siteId" IS '站点ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."location" IS '设备地点';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."driveNo" IS '车道号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."plateColor" IS '车牌颜色索引';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."plateColorCode" IS '车牌颜色代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."plateType" IS '车牌类型索引';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."plateTypeCode" IS '车牌类型代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleColor" IS '车辆颜色代号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleColorCode" IS '车辆颜色代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleType" IS '车辆类型代号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleTypeCode" IS '车辆类型代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleSpeed" IS '车辆速度（km/h）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."isOverweight" IS '是否超载';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."axleNum" IS '轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."overWeight" IS '超重量（KG）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."vehicleWeight" IS '重量（KG）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."limitWeight" IS '车辆限重（KG）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."checkTimeUnix" IS '检测时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."checkTime" IS '检测时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."axleModel" IS '轴型';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."loadRate" IS '超载率';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."axleArray" IS '轴型详细数据';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."weighingImagesArry" IS '图片数组';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."grade_level" IS '分类分级';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure"."datauuid" IS 'datauuid';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure" IS '省界称重';
+
+
+INSERT INTO "jl_data01"."ods_szdn_province_border_vehicle_weight_newstructure" ("dataSource", "dataType", "plateNo", "siteId", "location", "driveNo", "plateColor", "plateColorCode", "plateType", "plateTypeCode", "vehicleColor", "vehicleColorCode", "vehicleType", "vehicleTypeCode", "vehicleSpeed", "isOverweight", "axleNum", "overWeight", "vehicleWeight", "limitWeight", "checkTimeUnix", "checkTime", "axleModel", "loadRate", "axleArray", "weighingImagesArry", "load_time", "grade_level", "datauuid", "reserve1", "reserve2", "reserve3") VALUES ('ZdTrails:BorderWeighing', 'weigh', '豫VJH231', '4', '宜春管理中心金山省界', 2, '蓝色', '1', '其他', '99', '未知', 'Z', '其他', 'X99', 77, 0, 2, 0, 5700, 18000, 1732266749, '2024-11-22 17:12:29', 12, '0', '[{"axleNo":1,"axleInfo":3144,"axleDistance":0.0,"axleSpeed":77},{"axleNo":2,"axleInfo":2555,"axleDistance":12.0,"axleSpeed":77}]', '[{"snapPicturePath":"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghing/20250911/36.106.148.222_1_20250911215142.jpg","snapPictureIndex":1},{"snapPicturePath":"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghing/20250911/36.106.148.222_2_20250911215142.jpg","snapPictureIndex":2},{"snapPicturePath":"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghing/20250911/36.106.148.222_3_20250911215142.jpg","snapPictureIndex":3}]', '2025-09-11 14:26:21', 1, 'ccf819eb-b54a-46b2-baa3-5ba0fd433e9e', NULL, NULL, NULL);
+
 
 ②门架抓拍（ods_rt_szdn_snapshot_flow_addcode）
 列名	数据类型	备注
@@ -210,6 +378,143 @@ loadtime	timestamp(6) without time zone	加载时间
 gradelevel	smallint	分类分级
 datauuid	character varying(50)	uuid
 reserve3	character varying(50)	预留字段3
+
+
+CREATE TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_addcode" (
+  "big_id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "datasource" varchar(128) COLLATE "pg_catalog"."default",
+  "cameratype" varchar(128) COLLATE "pg_catalog"."default",
+  "deviceid" varchar(128) COLLATE "pg_catalog"."default",
+  "gantrycode" varchar(128) COLLATE "pg_catalog"."default",
+  "gantryname" varchar(128) COLLATE "pg_catalog"."default",
+  "roadcode" varchar(128) COLLATE "pg_catalog"."default",
+  "roadname" varchar(128) COLLATE "pg_catalog"."default",
+  "sectioncode" varchar(128) COLLATE "pg_catalog"."default",
+  "sectionname" varchar(128) COLLATE "pg_catalog"."default",
+  "tollcode" varchar(128) COLLATE "pg_catalog"."default",
+  "tollname" varchar(128) COLLATE "pg_catalog"."default",
+  "orgcode" varchar(128) COLLATE "pg_catalog"."default",
+  "orgname" varchar(128) COLLATE "pg_catalog"."default",
+  "hexcode" varchar(128) COLLATE "pg_catalog"."default",
+  "direction" int2,
+  "pileno" varchar(128) COLLATE "pg_catalog"."default",
+  "lon" numeric(9,6),
+  "lat" numeric(9,6),
+  "deviceip" varchar(128) COLLATE "pg_catalog"."default",
+  "siteid" int4,
+  "laneid" int2,
+  "snapshottimeunix" int8,
+  "snapshottime" timestamp(6),
+  "receivedtimeunix" int8,
+  "receivedtime" timestamp(6),
+  "platenumber" varchar(128) COLLATE "pg_catalog"."default",
+  "platecolor" varchar(128) COLLATE "pg_catalog"."default",
+  "platecolorcode" int2,
+  "platetype" varchar(128) COLLATE "pg_catalog"."default",
+  "platetypecode" int2,
+  "plateconfidence" int2,
+  "carbrand" varchar(128) COLLATE "pg_catalog"."default",
+  "carcolor" varchar(128) COLLATE "pg_catalog"."default",
+  "carcolorcode" int2,
+  "cartype" varchar(128) COLLATE "pg_catalog"."default",
+  "cartypecode" int2,
+  "cardirection" varchar(128) COLLATE "pg_catalog"."default",
+  "snappicturepath" varchar(512) COLLATE "pg_catalog"."default",
+  "loadtime" timestamp(6),
+  "gradelevel" int2,
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve3" varchar(50) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ry.ods_rt_szdn_snapshot_flow_addcode" PRIMARY KEY ("big_id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_addcode" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."datasource" IS '数据类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."cameratype" IS '设备类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."deviceid" IS '设备编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."gantrycode" IS '门架编号（分离）';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."gantryname" IS '门架名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."roadcode" IS '所属路线编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."roadname" IS '所属路线名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."sectioncode" IS '所属路段编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."sectionname" IS '所属路段名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."tollcode" IS '所属收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."tollname" IS '所属收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."orgcode" IS '所属管理中心机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."orgname" IS '所属管理中心机构名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."hexcode" IS '门架二进制编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."direction" IS '方向（0: 上行，1: 下行）';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."pileno" IS '桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."lon" IS '经度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."lat" IS '纬度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."deviceip" IS '设备IP';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."siteid" IS '站点ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."laneid" IS '车道编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."snapshottimeunix" IS '抓拍时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."receivedtimeunix" IS '接收时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."receivedtime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."platenumber" IS '车牌号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."platecolor" IS '车牌颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."platecolorcode" IS '车牌颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."platetype" IS '车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."platetypecode" IS '车牌类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."plateconfidence" IS '车牌置信度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."carbrand" IS '车辆品牌';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."carcolor" IS '车辆颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."carcolorcode" IS '车辆颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."cartype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."cartypecode" IS '车辆类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."cardirection" IS '行驶方向';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."snappicturepath" IS '图片路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."loadtime" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."gradelevel" IS '分类分级';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."datauuid" IS 'uuid';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_addcode"."reserve3" IS '备用字段';
+
+
+INSERT INTO "jl_data01"."ods_rt_szdn_snapshot_flow_addcode" ("big_id", "datasource", "cameratype", "deviceid", "gantrycode", "gantryname", "roadcode", "roadname", "sectioncode", "sectionname", "tollcode", "tollname", "orgcode", "orgname", "hexcode", "direction", "pileno", "lon", "lat", "deviceip", "siteid", "laneid", "snapshottimeunix", "snapshottime", "receivedtimeunix", "receivedtime", "platenumber", "platecolor", "platecolorcode", "platetype", "platetypecode", "plateconfidence", "carbrand", "carcolor", "carcolorcode", "cartype", "cartypecode", "cardirection", "snappicturepath", "loadtime", "gradelevel", "datauuid", "reserve3") VALUES ('154288684', 'ZdTrails:GantryCapture', 'GantryHuawei', 'G003536007000610010TAG81', 'G003536007000610010', '三龙互通-景德镇枢纽门架1', 'G35', '济广高速公路', '200R500350695000', '景鹰', 'G35360222F0030', '三龙收费站', '030000009', '景德镇管理中心', '380B0B', 0, 'YK991+410', '117.085629', '29.434615', '36.107.135.81', 9, 3, 1757342183, '2025-09-08 22:36:23', 1757342175, '2025-09-08 22:36:15', '赣H6P069', '蓝色', 1, '普通蓝牌', 4, 99, '大众', '白色', 16, '轿车', 9, NULL, 'http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20250908/36.107.135.81_20250908223615.jpg', '2025-09-10 09:07:00', 1, '699d8ba9-c265-4e4c-be87-cdac25dcc91a', NULL);
 
 ③省界抓拍（ods_rt_szdn_snapshot_flow_provcapture_addcode）
 列名	数据类型	备注
@@ -296,6 +601,241 @@ reserve1	character varying(50)	预留字段1
 reserve2	character varying(50)	预留字段2
 reserve3	character varying(50)	预留字段3
 
+CREATE TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode" (
+  "big_id" int8 NOT NULL DEFAULT nextval('"jl_data01".ods_rt_szdn_snapshot_flow_provcapture_addcode_big_id_seq'::regclass),
+  "deviceip" varchar(128) COLLATE "pg_catalog"."default",
+  "tailcapturetimeunix" int8,
+  "tailcapturetime" timestamp(6),
+  "extendattribute" varchar(65533) COLLATE "pg_catalog"."default",
+  "smallsideimagewidth" int2,
+  "axletype" varchar(128) COLLATE "pg_catalog"."default",
+  "smallsideimageheight" int2,
+  "platecolorcode" int2,
+  "platecolor" varchar(128) COLLATE "pg_catalog"."default",
+  "cover" varchar(128) COLLATE "pg_catalog"."default",
+  "averageauthoritative" int2,
+  "headlanecode" int2,
+  "specialvehicle" int2,
+  "carlength" int2,
+  "resulttype" varchar(128) COLLATE "pg_catalog"."default",
+  "carhight" int2,
+  "carmodelscode" int2,
+  "carmodels" varchar(128) COLLATE "pg_catalog"."default",
+  "laneposition" varchar(128) COLLATE "pg_catalog"."default",
+  "firstauthoritative" int2,
+  "tailplateimageheight" int2,
+  "axlecount" int2,
+  "plateimagewidth" int2,
+  "specialclass" varchar(128) COLLATE "pg_catalog"."default",
+  "tailplatenumber" varchar(128) COLLATE "pg_catalog"."default",
+  "tailimage" varchar(128) COLLATE "pg_catalog"."default",
+  "sidecapturetimeunix" int8,
+  "sidecapturetime" timestamp(6),
+  "sidelanecode" int2,
+  "wheelbase" int2,
+  "attached" varchar(5000) COLLATE "pg_catalog"."default",
+  "wheelcount" int2,
+  "guid" varchar(128) COLLATE "pg_catalog"."default",
+  "sideimagewidth" int2,
+  "plateimageheight" int2,
+  "datasource" varchar(128) COLLATE "pg_catalog"."default",
+  "carclass" varchar(128) COLLATE "pg_catalog"."default",
+  "gantryid" varchar(128) COLLATE "pg_catalog"."default",
+  "smallsideimage" varchar(128) COLLATE "pg_catalog"."default",
+  "headimageheight" int2,
+  "sidescenetypecode" int2,
+  "sidescenetype" varchar(128) COLLATE "pg_catalog"."default",
+  "tailimagewidth" int2,
+  "envstate" varchar(128) COLLATE "pg_catalog"."default",
+  "headscenetypecode" int2,
+  "headscenetype" varchar(128) COLLATE "pg_catalog"."default",
+  "sidedrivingdirectioncode" int2,
+  "sidedrivingdirection" varchar(128) COLLATE "pg_catalog"."default",
+  "sideimageheight" int2,
+  "speed" varchar(128) COLLATE "pg_catalog"."default",
+  "tailplateimage" varchar(128) COLLATE "pg_catalog"."default",
+  "headdrivingdirectioncode" int2,
+  "headdrivingdirection" varchar(128) COLLATE "pg_catalog"."default",
+  "cartype" varchar(128) COLLATE "pg_catalog"."default",
+  "plateimage" varchar(128) COLLATE "pg_catalog"."default",
+  "changelane" varchar(128) COLLATE "pg_catalog"."default",
+  "sideimage" varchar(128) COLLATE "pg_catalog"."default",
+  "tailplateposition" varchar(128) COLLATE "pg_catalog"."default",
+  "headimagewidth" int2,
+  "headimage" varchar(128) COLLATE "pg_catalog"."default",
+  "carweight" int2,
+  "tailimageheight" int2,
+  "devicecode" varchar(128) COLLATE "pg_catalog"."default",
+  "platenumber" varchar(128) COLLATE "pg_catalog"."default",
+  "tailplatecolorcode" int2,
+  "tailplatecolor" varchar(128) COLLATE "pg_catalog"."default",
+  "uploadtimeunix" int8,
+  "uploadtime" timestamp(6),
+  "impostoraxlecount" int2,
+  "taillanecode" int2,
+  "siteid" int2,
+  "headcapturetimeunix" int8,
+  "headcapturetime" timestamp(6),
+  "plateposition" varchar(128) COLLATE "pg_catalog"."default",
+  "tailplateimagewidth" int2,
+  "loadtime" timestamp(6),
+  "gradelevel" int2,
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve1" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve2" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve3" varchar(50) COLLATE "pg_catalog"."default",
+  CONSTRAINT "uq_prov_key" UNIQUE ("platenumber", "big_id", "loadtime", "headcapturetime")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."smallsideimageheight" IS '小侧图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."platecolorcode" IS '车牌颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."platecolor" IS '车牌颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."cover" IS '遮挡信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."averageauthoritative" IS '平均可信度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headlanecode" IS '车头车道号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."specialvehicle" IS '特殊车辆标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carlength" IS '车长';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."resulttype" IS '结果类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carhight" IS '车高';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carmodelscode" IS '车型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carmodels" IS '车型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."laneposition" IS '车道位置';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."firstauthoritative" IS '首字可信度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplateimageheight" IS '车尾车牌图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."axlecount" IS '车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."plateimagewidth" IS '车牌图宽度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."specialclass" IS '特殊类别';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplatenumber" IS '车尾车牌号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailimage" IS '车尾图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidecapturetimeunix" IS '车身图采集时间(Unix时间戳)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidecapturetime" IS '车身图采集时间(可读格式)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidelanecode" IS '车身车道号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."wheelbase" IS '轴距';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."attached" IS '附加信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."wheelcount" IS '车轮数量';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."guid" IS '全局唯一标识符';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sideimagewidth" IS '车身图宽度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."plateimageheight" IS '车牌图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."datasource" IS '数据来源';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carclass" IS '车辆分类';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."gantryid" IS '门架编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."smallsideimage" IS '小侧图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headimageheight" IS '车头图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidescenetypecode" IS '车侧拍摄场景编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidescenetype" IS '车侧拍摄场景';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailimagewidth" IS '车尾图宽度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."envstate" IS '环境状态';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headscenetypecode" IS '车头拍摄场景编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headscenetype" IS '车头拍摄场景';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidedrivingdirectioncode" IS '车侧行驶方向编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sidedrivingdirection" IS '车侧行驶方向';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sideimageheight" IS '车身图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."speed" IS '车速';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplateimage" IS '车尾车牌图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headdrivingdirectioncode" IS '车头行驶方向编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headdrivingdirection" IS '车头行驶方向';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."cartype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."plateimage" IS '车牌图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."changelane" IS '变道信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."sideimage" IS '车身图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplateposition" IS '车尾车牌位置';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headimagewidth" IS '车头图宽度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headimage" IS '车头图路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."carweight" IS '车重';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailimageheight" IS '车尾图高度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."devicecode" IS '设备编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."platenumber" IS '车牌号码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplatecolorcode" IS '车尾车牌颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplatecolor" IS '车尾车牌颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."uploadtimeunix" IS '上传时间(Unix时间戳)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."uploadtime" IS '上传时间(可读格式)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."impostoraxlecount" IS '假轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."taillanecode" IS '车尾车道号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."siteid" IS '站点ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headcapturetimeunix" IS '车头图采集时间(Unix时间戳)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."headcapturetime" IS '车头图采集时间(可读格式)';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."plateposition" IS '车牌位置';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode"."tailplateimagewidth" IS '车尾车牌图宽度';
+
+COMMENT ON TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode" IS '省界抓拍';
+
+
+INSERT INTO "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode" ("big_id", "deviceip", "tailcapturetimeunix", "tailcapturetime", "extendattribute", "smallsideimagewidth", "axletype", "smallsideimageheight", "platecolorcode", "platecolor", "cover", "averageauthoritative", "headlanecode", "specialvehicle", "carlength", "resulttype", "carhight", "carmodelscode", "carmodels", "laneposition", "firstauthoritative", "tailplateimageheight", "axlecount", "plateimagewidth", "specialclass", "tailplatenumber", "tailimage", "sidecapturetimeunix", "sidecapturetime", "sidelanecode", "wheelbase", "attached", "wheelcount", "guid", "sideimagewidth", "plateimageheight", "datasource", "carclass", "gantryid", "smallsideimage", "headimageheight", "sidescenetypecode", "sidescenetype", "tailimagewidth", "envstate", "headscenetypecode", "headscenetype", "sidedrivingdirectioncode", "sidedrivingdirection", "sideimageheight", "speed", "tailplateimage", "headdrivingdirectioncode", "headdrivingdirection", "cartype", "plateimage", "changelane", "sideimage", "tailplateposition", "headimagewidth", "headimage", "carweight", "tailimageheight", "devicecode", "platenumber", "tailplatecolorcode", "tailplatecolor", "uploadtimeunix", "uploadtime", "impostoraxlecount", "taillanecode", "siteid", "headcapturetimeunix", "headcapturetime", "plateposition", "tailplateimagewidth", "loadtime", "gradelevel", "datauuid", "reserve1", "reserve2", "reserve3") VALUES (312706, '36.106.100.26', -28800, '1970-01-01 00:00:00', '{"coldchainVehicle":0,"containerVehicle":0,"containerCount":0,"tractorVehicle":0,"carColor":null,"carBrand":null,"carBrandKind":null}', NULL, '1+22+222', NULL, 2, '黄色', '正常', 90, 1, 0, 2290, '视频流', NULL, 10, '六型货车', NULL, 0, NULL, 6, 172, NULL, NULL, NULL, 1757381801, '2025-09-09 09:36:41', 1, 1699, '{"pic_Width":6020,"pic_Height":1920,"car_head_pos":300,"car_tail_pos":5718,"car_top_pos":314,"car_bottom_pos":1572,"car_height_pixel":1258,"car_length_pixel":5418,"car_axlbase_pixel":-737186384,"car_length":2290,"car_hight":0,"wheelbase":1699,"nWheelCnt":22,"CarType":16,"AxleType":10,"WXPCharIndex":-1,"specialVehicle":0,"wheel_describe":[{"m_nLeft":5104,"m_nTop":1379,"m_nRight":5391,"m_nBottom":1549,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":4173,"m_nTop":1406,"m_nRight":4501,"m_nBottom":1559,"iIsDouble":1,"byAvgGray":0},{"m_nLeft":3768,"m_nTop":1401,"m_nRight":4093,"m_nBottom":1562,"iIsDouble":1,"byAvgGray":0},{"m_nLeft":1838,"m_nTop":1459,"m_nRight":2159,"m_nBottom":1586,"iIsDouble":1,"byAvgGray":0},{"m_nLeft":1448,"m_nTop":1464,"m_nRight":1768,"m_nBottom":1591,"iIsDouble":1,"byAvgGray":0},{"m_nLeft":1071,"m_nTop":1464,"m_nRight":1383,"m_nBottom":1588,"iIsDouble":1,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0},{"m_nLeft":0,"m_nTop":0,"m_nRight":0,"m_nBottom":0,"iIsDouble":0,"byAvgGray":0}]}', 22, '20250909093649_aa39e039ecef4c7982b89ec64ac3ea67', 6020, 61, 'ZdTrails:ProvCapture', NULL, 'S008936041000120010', NULL, 2208, 6, '单目-三目', NULL, '其他', 1, '固定卡口', 3, '左至右', 1920, '85', NULL, 1, '上至下', '未知', 'http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_1_20250909093657.jpg', '正常', 'http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_2_20250909093657.jpg', NULL, 6020, 'http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_0_20250909093657.jpg', NULL, NULL, 'NECAM-20B-LS20020221', '豫P7C972', 0, '未确定', 1757381817, '2025-09-09 09:36:57', 0, NULL, 4, 1757381800, '2025-09-09 09:36:40', NULL, NULL, '2025-09-10 16:51:30', 1, 'a5937c27-e626-48f8-8155-511d7c7879b9', NULL, NULL, NULL);
+
+
+
 ④收费站抓拍（ods_rt_szdn_snapshot_flow_stationcapture_addcode）
 列名	数据类型	备注
 big_id	bigint
@@ -332,6 +872,114 @@ datauuid	character varying(50)	uuid
 maindirection	character varying(50)	主方向代码
 maindirectionname	character varying(50)	主方向
 reserve3	character varying(50)	预留字段3
+
+
+CREATE TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" (
+  "big_id" int8 NOT NULL DEFAULT nextval('"jl_data01".ods_rt_szdn_snapshot_flow_stationcapture_addcode_big_id_seq'::regclass),
+  "datasource" varchar(128) COLLATE "pg_catalog"."default",
+  "cameratype" varchar(128) COLLATE "pg_catalog"."default",
+  "deviceid" varchar(128) COLLATE "pg_catalog"."default",
+  "deviceip" varchar(128) COLLATE "pg_catalog"."default",
+  "tollcode" varchar(128) COLLATE "pg_catalog"."default",
+  "tollname" varchar(128) COLLATE "pg_catalog"."default",
+  "orgcode" int8,
+  "siteid" int4,
+  "laneid" int2,
+  "snapshottimeunix" int8,
+  "snapshottime" timestamp(6),
+  "receivedtimeunix" int8,
+  "receivedtime" timestamp(6),
+  "platenumber" varchar(128) COLLATE "pg_catalog"."default",
+  "platecolorcode" int2,
+  "platecolor" varchar(128) COLLATE "pg_catalog"."default",
+  "platetypecode" int2,
+  "platetype" varchar(128) COLLATE "pg_catalog"."default",
+  "plateconfidence" int2,
+  "carbrand" varchar(128) COLLATE "pg_catalog"."default",
+  "carcolorcode" int2,
+  "carcolor" varchar(128) COLLATE "pg_catalog"."default",
+  "cartypecode" int2,
+  "cartype" varchar(128) COLLATE "pg_catalog"."default",
+  "cardirectioncode" int2,
+  "cardirection" varchar(128) COLLATE "pg_catalog"."default",
+  "snappicturepath" varchar(512) COLLATE "pg_catalog"."default",
+  "loadtime" timestamp(6),
+  "gradelevel" int2,
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "maindirection" varchar(50) COLLATE "pg_catalog"."default",
+  "maindirectionname" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve3" varchar(50) COLLATE "pg_catalog"."default",
+  CONSTRAINT "uq_station_addcode_key" UNIQUE ("platenumber", "big_id", "loadtime", "snapshottime")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."datasource" IS '数据类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cameratype" IS '设备类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."deviceid" IS '设备编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."deviceip" IS '设备IP';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."tollcode" IS '收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."tollname" IS '收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."orgcode" IS '组织机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."siteid" IS '站点ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."laneid" IS '车道编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snapshottimeunix" IS '抓拍时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snapshottime" IS '抓拍时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."receivedtimeunix" IS '接收时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."receivedtime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platenumber" IS '车牌号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platecolorcode" IS '车牌颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platecolor" IS '车牌颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platetypecode" IS '车牌类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platetype" IS '车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."plateconfidence" IS '车牌置信度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carbrand" IS '车辆品牌';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carcolorcode" IS '车辆颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carcolor" IS '车辆颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cartypecode" IS '车辆类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cartype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cardirectioncode" IS '行驶方向编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cardirection" IS '行驶方向';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snappicturepath" IS '图片路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."loadtime" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."gradelevel" IS '分类分级';
+
+COMMENT ON TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" IS '收费站抓拍';
+
+
+INSERT INTO "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" ("big_id", "datasource", "cameratype", "deviceid", "deviceip", "tollcode", "tollname", "orgcode", "siteid", "laneid", "snapshottimeunix", "snapshottime", "receivedtimeunix", "receivedtime", "platenumber", "platecolorcode", "platecolor", "platetypecode", "platetype", "plateconfidence", "carbrand", "carcolorcode", "carcolor", "cartypecode", "cartype", "cardirectioncode", "cardirection", "snappicturepath", "loadtime", "gradelevel", "datauuid", "maindirection", "maindirectionname", "reserve3") VALUES (20113483, 'ZdTrails:StationCapture', 'StationCapture', '00000000', '36.105.104.121', 'G60361121F0020', '上饶东收费站', 20110016, 10, 3, 1757169297, '2025-09-06 22:34:57', 1757325897, '2025-09-08 18:04:57', '鲁W7V891', 3, '蓝色', 17, '02式民用车牌', 0, '其他', 0, '未知', 0, '未知', 0, NULL, 'http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250908/36.105.104.121_20250908180457.jpg', '2025-09-08 18:53:23', 1, '5bd84494-bb87-402d-b020-536de1adbef8', '1', '⼊⼝(反向)', NULL);
+
+
 
 ⑤卡口流水（ods_lwzxsfsj_fee_records_01）
 列名	数据类型	备注
@@ -468,6 +1116,113 @@ verifycode	character varying(100)	校验码
 load_time	timestamp(6) without time zone	加载时间
 grade_level	integer	分类分级
 
+
+CREATE TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" (
+  "big_id" int8 NOT NULL DEFAULT nextval('"jl_data01".ods_rt_szdn_snapshot_flow_stationcapture_addcode_big_id_seq'::regclass),
+  "datasource" varchar(128) COLLATE "pg_catalog"."default",
+  "cameratype" varchar(128) COLLATE "pg_catalog"."default",
+  "deviceid" varchar(128) COLLATE "pg_catalog"."default",
+  "deviceip" varchar(128) COLLATE "pg_catalog"."default",
+  "tollcode" varchar(128) COLLATE "pg_catalog"."default",
+  "tollname" varchar(128) COLLATE "pg_catalog"."default",
+  "orgcode" int8,
+  "siteid" int4,
+  "laneid" int2,
+  "snapshottimeunix" int8,
+  "snapshottime" timestamp(6),
+  "receivedtimeunix" int8,
+  "receivedtime" timestamp(6),
+  "platenumber" varchar(128) COLLATE "pg_catalog"."default",
+  "platecolorcode" int2,
+  "platecolor" varchar(128) COLLATE "pg_catalog"."default",
+  "platetypecode" int2,
+  "platetype" varchar(128) COLLATE "pg_catalog"."default",
+  "plateconfidence" int2,
+  "carbrand" varchar(128) COLLATE "pg_catalog"."default",
+  "carcolorcode" int2,
+  "carcolor" varchar(128) COLLATE "pg_catalog"."default",
+  "cartypecode" int2,
+  "cartype" varchar(128) COLLATE "pg_catalog"."default",
+  "cardirectioncode" int2,
+  "cardirection" varchar(128) COLLATE "pg_catalog"."default",
+  "snappicturepath" varchar(512) COLLATE "pg_catalog"."default",
+  "loadtime" timestamp(6),
+  "gradelevel" int2,
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "maindirection" varchar(50) COLLATE "pg_catalog"."default",
+  "maindirectionname" varchar(50) COLLATE "pg_catalog"."default",
+  "reserve3" varchar(50) COLLATE "pg_catalog"."default",
+  CONSTRAINT "uq_station_addcode_key" UNIQUE ("platenumber", "big_id", "loadtime", "snapshottime")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."datasource" IS '数据类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cameratype" IS '设备类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."deviceid" IS '设备编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."deviceip" IS '设备IP';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."tollcode" IS '收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."tollname" IS '收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."orgcode" IS '组织机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."siteid" IS '站点ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."laneid" IS '车道编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snapshottimeunix" IS '抓拍时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snapshottime" IS '抓拍时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."receivedtimeunix" IS '接收时间Unix格式';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."receivedtime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platenumber" IS '车牌号';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platecolorcode" IS '车牌颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platecolor" IS '车牌颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platetypecode" IS '车牌类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."platetype" IS '车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."plateconfidence" IS '车牌置信度';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carbrand" IS '车辆品牌';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carcolorcode" IS '车辆颜色编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."carcolor" IS '车辆颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cartypecode" IS '车辆类型编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cartype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cardirectioncode" IS '行驶方向编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."cardirection" IS '行驶方向';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."snappicturepath" IS '图片路径';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."loadtime" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode"."gradelevel" IS '分类分级';
+
+COMMENT ON TABLE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode" IS '收费站抓拍';
+
+
+INSERT INTO "jl_data01"."ods_lwzxsfsj_fee_records_01" ("big_id", "algorithmidentifier", "antennaid", "axlecount", "balanceafter", "balancebefore", "cardfeesumafter", "cardfeesumbefore", "computerorder", "consumetime", "cpucardid", "cpucardtype", "cpuenddate", "cpuissueid", "cpunetid", "cpustartdate", "cpuvehicleplate", "cpuvehicletype", "cpuversion", "dealstatus", "discountfee", "discountfeegroup", "enlanetype", "entime", "entolllaneid", "entollstationhex", "fee", "feecalcresult", "feecalcspecial", "feecalcspecials", "feegroup", "feeinfo1", "feeinfo2", "feeinfo3", "feemileage", "feeprovbeginhex", "feespare1", "feespare2", "feevehicletype", "gantryhex", "gantryhexopposite", "gantryid", "gantryordernum", "gantrytype", "holidaystate", "hourbatchno", "keyversion", "lastgantryhex", "lastgantrytime", "matchstatus", "mediatype", "nocardtimesafter", "nocardtimesbefore", "obuelectrical", "obuenddate", "obufeesumafter", "obufeesumbefore", "obuinfotyperead", "obuinfotypewrite", "obuissueid", "obulastgantryhex", "obulastgantrytime", "obumac", "obumileageafter", "obumileagebefore", "obupassstate", "obupayfeesumafter", "obupayfeesumbefore", "obuprovfeesumafter", "obuprovfeesumbefore", "obuprovpayfeesumafter", "obuprovpayfeesumbefore", "obuprovtradesuccnumafter", "obuprovtradesuccnumbefore", "obusign", "obusn", "obustartdate", "obustate", "obutotaltradesuccnumafter", "obutotaltradesuccnumbefore", "obutraderesult", "obuvehicleplate", "obuvehicletype", "obuversion", "params", "passid", "passstate", "pathfitflag", "payfee", "payfeegroup", "pcrsuversion", "provminfee", "provincenumafter", "provincenumbefore", "ratecompute", "ratefitcount", "rateversion", "readciphertextverify", "receivetime", "servicetype", "stationdbtime", "stationdealtime", "stationmatchtime", "stationvalidtime", "tac", "terminalno", "terminaltransno", "tollintervalid", "tollintervalsign", "totalweight", "tradeid", "tradereadciphertext", "traderesult", "tradetype", "tradewriteciphertext", "transfee", "transno", "transtime", "transtype", "validstatus", "vehicleclass", "vehiclehight", "vehiclelength", "vehicleplate", "vehicleseat", "vehiclesign", "vehicletype", "vehicleusertype", "vehiclewidth", "verifycode", "load_time", "grade_level", "readcipherverify", "tradewritecipher", "tradereadcipher", "cid") VALUES ('1029052209', '1', '3', 2, '4291227038.00', '4291227038.00', '2297.00', '1343.00', '1', 267, '1901230000119937', '2', '20291222', 'B1B1BEA911010001', '1101', '20191222', '赣B21E85_0', '0', '64', '1', '50.00', '50', '01', '2024-12-22 23:21:25', '02', '36012B5D', '954.00', '0', '0', '0', '954', 'G:S004136052001110010|T:2024-12-22T23:59:03|ES:36012B5D|ET:2024-12-22T23:21:25|LG:386F25|LT:2024-12-22T23:29:34|TT:1|PH:B8D3423231453835|PC:0|VT:11|EVT:11|EAC:2|TW:8100|VSF:255|BH:000000|PSL:1413|RSL:1343|CN:1101|UT:0|CT:23|SP1:0|MV:20240718008|PV:20241204001|vc:0|vt:11|ac:2|ad:0|R:0,201,0=,0:0 ECODE:0x0', '0', '388C13', '22310.00', '000000', '2417', '0', '11', '388C13', '398C14', 'S004136052001110010', 101, '1', '0', '2024122223', '01', '386F25', '2024-12-22 23:29:34', '0', '1', 0, 0, -1, '20291231', '2297.00', '1343.00', '0', '0', 'B1B1BEA911010001', '386F25', '2024-12-22 23:29:34', '142C8E7C', '49019.00', '26709.00', '1', '2417.00', '1413.00', '2297.00', '1343.00', '2417.00', '1413.00', 4, 3, '2', '1101190170001984', '20200101', '2001', 4, 3, '0', '赣B21E85_0', '11', '64', NULL, '011101190123000011993720241222232125', '1', '0', '1004.00', '1004', NULL, NULL, 1, 1, '1', 0, '3620240718008|3620241204001', '0', '2024-12-22 23:59:09', '1', '2024-12-22 23:59:04', '2024-12-22 23:59:04', '2024-12-22 23:59:04', '2024-12-22 23:59:04', '7A7760DA', '21360000A3FE', '000EF64F', 'S004136052001110', '1', '8100.00', 'S0041360520011100102024122223100166', 'DF3C733B00F98DC5', '0', '0', '786B0F58703C29E2', '0.00', '5955', '2024-12-22 23:59:03', '09', '0', '0', '190.00', '5995.00', '赣B21E85_0', '2000', '0xff', '11', '0', '88.00', '1.2.2|1.2.006:06:01', '2025-08-28 23:59:06', 1, NULL, NULL, NULL, NULL);
+
+
 ⑥收费站入口流水（ods_lwzxsfsj_fee_station_enter_01）
 列名	数据类型	备注
 big_id	bigint
@@ -504,6 +1259,123 @@ vehiclesignid	character varying(100)	车牌识别流水号
 vehicletype	character varying(100)	车辆类型
 load_time	timestamp(6) without time zone	加载时间
 grade_level	character varying(100)	分类分级
+
+CREATE TABLE "jl_data01"."ods_lwzxsfsj_fee_station_enter_01" (
+  "big_id" int8 NOT NULL DEFAULT nextval('"jl_data01".ods_lwzxsfsj_fee_station_enter_01_big_id_seq'::regclass),
+  "cardid" varchar(100) COLLATE "pg_catalog"."default",
+  "electricalpercentage" int4,
+  "enaxlecount" int4,
+  "entime" timestamp(6),
+  "entolllanehex" varchar(100) COLLATE "pg_catalog"."default",
+  "entolllaneid" varchar(100) COLLATE "pg_catalog"."default",
+  "entollstationid" varchar(100) COLLATE "pg_catalog"."default",
+  "enweight" numeric(18,2),
+  "id" varchar(100) COLLATE "pg_catalog"."default",
+  "identifyvehicleid" varchar(100) COLLATE "pg_catalog"."default",
+  "lanetype" varchar(100) COLLATE "pg_catalog"."default",
+  "mediatype" varchar(100) COLLATE "pg_catalog"."default",
+  "operid" varchar(100) COLLATE "pg_catalog"."default",
+  "operationmedia" varchar(100) COLLATE "pg_catalog"."default",
+  "params" text COLLATE "pg_catalog"."default",
+  "passid" varchar(100) COLLATE "pg_catalog"."default",
+  "receivetime" timestamp(6),
+  "shift" varchar(100) COLLATE "pg_catalog"."default",
+  "signstatus" varchar(100) COLLATE "pg_catalog"."default",
+  "specialtype" varchar(100) COLLATE "pg_catalog"."default",
+  "tac" varchar(100) COLLATE "pg_catalog"."default",
+  "terminalno" varchar(100) COLLATE "pg_catalog"."default",
+  "terminaltransno" varchar(100) COLLATE "pg_catalog"."default",
+  "transfee" numeric(18,2),
+  "transtype" varchar(100) COLLATE "pg_catalog"."default",
+  "vcount" int4,
+  "vehicleclass" varchar(100) COLLATE "pg_catalog"."default",
+  "vehicleid" varchar(100) COLLATE "pg_catalog"."default",
+  "vehiclesign" varchar(100) COLLATE "pg_catalog"."default",
+  "vehiclesignid" varchar(100) COLLATE "pg_catalog"."default",
+  "vehicletype" varchar(100) COLLATE "pg_catalog"."default",
+  "load_time" timestamp(6),
+  "grade_level" varchar(100) COLLATE "pg_catalog"."default",
+  "cid" varchar(64) COLLATE "pg_catalog"."default"
+)
+;
+
+ALTER TABLE "jl_data01"."ods_lwzxsfsj_fee_station_enter_01" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."cardid" IS 'CPC卡或ETC卡的编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."electricalpercentage" IS '单片式OBU/CPC卡电量百分比';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."enaxlecount" IS '入站车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."entime" IS '入站时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."entolllanehex" IS '入口车道hex';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."entolllaneid" IS '入口车道id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."entollstationid" IS '入口收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."enweight" IS '入口称重';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."id" IS 'ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."identifyvehicleid" IS '车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."lanetype" IS '车道类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."mediatype" IS '介质类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."operid" IS '操作id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."operationmedia" IS '作业媒介';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."params" IS '参数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."passid" IS '通行id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."receivetime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."shift" IS '工班号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."signstatus" IS '标记状态';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."specialtype" IS '特殊类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."tac" IS 'TAC码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."terminalno" IS '终端机编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."terminaltransno" IS 'PSAM卡脱机交易序列号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."transfee" IS '交易金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."transtype" IS '交易类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vcount" IS '总数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vehicleclass" IS '车种';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vehicleid" IS '车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vehiclesign" IS '车辆识别标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vehiclesignid" IS '车牌识别流水号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."vehicletype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."grade_level" IS '分类分级';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_enter_01"."cid" IS 'cid';
+
+COMMENT ON TABLE "jl_data01"."ods_lwzxsfsj_fee_station_enter_01" IS '收费站入口数据表';
+
+
+INSERT INTO "jl_data01"."ods_lwzxsfsj_fee_station_enter_01" ("big_id", "cardid", "electricalpercentage", "enaxlecount", "entime", "entolllanehex", "entolllaneid", "entollstationid", "enweight", "id", "identifyvehicleid", "lanetype", "mediatype", "operid", "operationmedia", "params", "passid", "receivetime", "shift", "signstatus", "specialtype", "tac", "terminalno", "terminaltransno", "transfee", "transtype", "vcount", "vehicleclass", "vehicleid", "vehiclesign", "vehiclesignid", "vehicletype", "load_time", "grade_level", "cid") VALUES (2308, '15012312232021029616', 100, 2, '2024-11-24 12:25:54', '360101FD04', 'G00703600100601010030', 'G0070360010060', '1500.00', 'G007036001006010100302024112412000004', '赣GF66749_4', '1', '1', '1000003', '1', '{}', '011501231223202102961620241124122554', '2024-11-24 12:25:58', '2', '1', NULL, '3C586A4F', '21360005E3F8', '0005651A', '0.00', '09', 1, '0', '赣GF66749_4', '0xff', 'G007036001006010100302024112412000004', '1', '2024-11-24 12:27:26', '1', NULL);
+
+
 
 ⑦收费站出口流水（ods_lwzxsfsj_fee_station_exit_01）
 列名	数据类型	备注
@@ -573,4 +1445,960 @@ vehiclesign	character varying(1000)	车辆状态标识
 vehiclesignid	character varying(1000)	车牌识别流水号
 load_time	timestamp(6) without time zone	加载时间
 grade_level	character varying(1000)	分类分级
+
+
+CREATE TABLE "jl_data01"."ods_lwzxsfsj_fee_station_exit_01" (
+  "big_id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "actualfeeclass" varchar(1000) COLLATE "pg_catalog"."default",
+  "axlecount" int2,
+  "discountfee" int4,
+  "electricalpercentage" int2,
+  "enaxlecount" int2,
+  "entime" timestamp(6),
+  "entolllanehex" varchar(1000) COLLATE "pg_catalog"."default",
+  "entolllaneid" varchar(1000) COLLATE "pg_catalog"."default",
+  "entollstationid" varchar(1000) COLLATE "pg_catalog"."default",
+  "entollstationname" varchar(1000) COLLATE "pg_catalog"."default",
+  "envehicleclass" int2,
+  "envehicleid" varchar(1000) COLLATE "pg_catalog"."default",
+  "envehicletype" int2,
+  "enweight" int4,
+  "entryoperatorid" varchar(1000) COLLATE "pg_catalog"."default",
+  "extime" timestamp(6),
+  "extolllaneid" varchar(1000) COLLATE "pg_catalog"."default",
+  "extollstationid" varchar(1000) COLLATE "pg_catalog"."default",
+  "extollstationname" varchar(1000) COLLATE "pg_catalog"."default",
+  "exvehicleclass" int2,
+  "exvehicleid" varchar(1000) COLLATE "pg_catalog"."default",
+  "exvehicletype" int2,
+  "exweight" int4,
+  "fee" int4,
+  "feeboardplay" varchar(1000) COLLATE "pg_catalog"."default",
+  "feemileage" int4,
+  "feerate" numeric(10,4),
+  "id" varchar(1000) COLLATE "pg_catalog"."default",
+  "identification" varchar(1000) COLLATE "pg_catalog"."default",
+  "identifyvehicleid" varchar(1000) COLLATE "pg_catalog"."default",
+  "lanetype" varchar(1000) COLLATE "pg_catalog"."default",
+  "mediano" varchar(1000) COLLATE "pg_catalog"."default",
+  "mediatype" varchar(1000) COLLATE "pg_catalog"."default",
+  "nocardcount" int2,
+  "obuid" varchar(1000) COLLATE "pg_catalog"."default",
+  "obusign" varchar(1000) COLLATE "pg_catalog"."default",
+  "obutotalamount" int4,
+  "obutotaldiscountamount" int4,
+  "operid" varchar(1000) COLLATE "pg_catalog"."default",
+  "params" varchar(1000) COLLATE "pg_catalog"."default",
+  "passid" varchar(1000) COLLATE "pg_catalog"."default",
+  "paycardid" varchar(1000) COLLATE "pg_catalog"."default",
+  "payfee" int4,
+  "paytype" varchar(1000) COLLATE "pg_catalog"."default",
+  "provfee" int4,
+  "provtranscount" int2,
+  "provincecount" int2,
+  "receivetime" timestamp(6),
+  "shift" varchar(1000) COLLATE "pg_catalog"."default",
+  "shortfee" int4,
+  "shortfeemileage" int4,
+  "signstatus" varchar(1000) COLLATE "pg_catalog"."default",
+  "spcrateversion" varchar(1000) COLLATE "pg_catalog"."default",
+  "specialtype" varchar(1000) COLLATE "pg_catalog"."default",
+  "splitprovince" text COLLATE "pg_catalog"."default",
+  "tac" varchar(1000) COLLATE "pg_catalog"."default",
+  "terminalno" varchar(1000) COLLATE "pg_catalog"."default",
+  "terminaltransno" varchar(1000) COLLATE "pg_catalog"."default",
+  "transfee" int4,
+  "transpaytype" varchar(1000) COLLATE "pg_catalog"."default",
+  "transtype" varchar(1000) COLLATE "pg_catalog"."default",
+  "vehiclesign" varchar(1000) COLLATE "pg_catalog"."default",
+  "vehiclesignid" varchar(1000) COLLATE "pg_catalog"."default",
+  "load_time" timestamp(6),
+  "grade_level" varchar(1000) COLLATE "pg_catalog"."default",
+  "cid" varchar(64) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ry.ods_lwzxsfsj_fee_station_exit_01" PRIMARY KEY ("big_id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_lwzxsfsj_fee_station_exit_01" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."actualfeeclass" IS '实际计费方式';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."axlecount" IS '车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."discountfee" IS '优惠金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."electricalpercentage" IS '单片式OBU/CPC卡电量百分比';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."enaxlecount" IS '入站车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entime" IS '进站时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entolllanehex" IS '入口车道hex';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entolllaneid" IS '进站收费站车道号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entollstationid" IS '入口收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entollstationname" IS '入口收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."envehicleclass" IS '入口车种';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."envehicleid" IS '入口车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."envehicletype" IS '入口车型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."enweight" IS '入口称重';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."entryoperatorid" IS '入口操作人员id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."extime" IS '出站时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."extolllaneid" IS '出口车道号编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."extollstationid" IS '出口收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."extollstationname" IS '出口收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."exvehicleclass" IS '出口车种';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."exvehicleid" IS '出口车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."exvehicletype" IS '出口车型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."exweight" IS '出口称重';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."fee" IS '费用';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."feeboardplay" IS '费显显示信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."feemileage" IS '收费里程';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."feerate" IS '交易金额占比';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."id" IS 'ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."identification" IS '开票标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."identifyvehicleid" IS '车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."lanetype" IS '车道类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."mediano" IS '介质编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."mediatype" IS '通行介质类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."nocardcount" IS '标签无卡累计次数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."obuid" IS 'OBU序号编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."obusign" IS 'OBU 单/双片标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."obutotalamount" IS '0BU 总累计交易金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."obutotaldiscountamount" IS 'OBU累计优惠后通行费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."operid" IS '操作id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."params" IS '参数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."passid" IS '通行id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."paycardid" IS '支付id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."payfee" IS '应收金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."paytype" IS '支付类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."provtranscount" IS '本省交易成功次数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."provincecount" IS '通行省份个数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."receivetime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."shift" IS '工班号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."shortfee" IS '最短收费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."shortfeemileage" IS '最短路径里程数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."signstatus" IS '标记状态';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."spcrateversion" IS '全网最小费额费率版本号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."specialtype" IS '特殊类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."splitprovince" IS '多条省内交易信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."tac" IS 'TAC码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."terminalno" IS '终端机编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."terminaltransno" IS 'PSAM卡脱机交易序列号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."transfee" IS '卡面扣费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."transpaytype" IS '交易支付类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."transtype" IS '交易类型标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."vehiclesign" IS '车辆状态标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."vehiclesignid" IS '车牌识别流水号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."grade_level" IS '分类分级';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_station_exit_01"."cid" IS 'cid';
+
+
+INSERT INTO "jl_data01"."ods_lwzxsfsj_fee_station_exit_01" ("big_id", "actualfeeclass", "axlecount", "discountfee", "electricalpercentage", "enaxlecount", "entime", "entolllanehex", "entolllaneid", "entollstationid", "entollstationname", "envehicleclass", "envehicleid", "envehicletype", "enweight", "entryoperatorid", "extime", "extolllaneid", "extollstationid", "extollstationname", "exvehicleclass", "exvehicleid", "exvehicletype", "exweight", "fee", "feeboardplay", "feemileage", "feerate", "id", "identification", "identifyvehicleid", "lanetype", "mediano", "mediatype", "nocardcount", "obuid", "obusign", "obutotalamount", "obutotaldiscountamount", "operid", "params", "passid", "paycardid", "payfee", "paytype", "provfee", "provtranscount", "provincecount", "receivetime", "shift", "shortfee", "shortfeemileage", "signstatus", "spcrateversion", "specialtype", "splitprovince", "tac", "terminalno", "terminaltransno", "transfee", "transpaytype", "transtype", "vehiclesign", "vehiclesignid", "load_time", "grade_level", "cid") VALUES ('11150377', '0', 2, 0, 0, NULL, '1970-01-01 08:00:00', '0', '-1', '-1', '-1', 0, '默A00000_9', 0, NULL, NULL, '2025-01-29 10:27:13', 'G00703600400802010020', 'G0070360040080', '江西瑶北站', 14, '默A00000_9', 1, 0, 0, '1', 0, '0.0000', 'G007036004008020100202025012910271355', '2', '赣AG9Q71_0', '1', '030', '9', -1, NULL, NULL, 0, 0, '1300099', '{}', '0', NULL, 0, '1', NULL, 0, 0, '2025-01-29 10:30:22', '2', 0, 0, '1', '-1', NULL, '[]', '00000000', '0', '0', 0, '11', '06', '0xff', 'G007036004008020100202025012910010975', '2025-01-29 10:31:15', '1', NULL);
+
+
+
+
+CREATE TABLE "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01" (
+  "big_id" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "actualfeeclass" varchar(50) COLLATE "pg_catalog"."default",
+  "axlecount" int4,
+  "createtime" timestamp(6),
+  "discountfee" int4,
+  "electricalpercentage" int4,
+  "enaxlecount" int4,
+  "entime" timestamp(6),
+  "entolllanehex" varchar(100) COLLATE "pg_catalog"."default",
+  "entolllaneid" varchar(100) COLLATE "pg_catalog"."default",
+  "entollstationid" varchar(100) COLLATE "pg_catalog"."default",
+  "entollstationname" varchar(500) COLLATE "pg_catalog"."default",
+  "envehicleclass" int4,
+  "envehicleid" varchar(100) COLLATE "pg_catalog"."default",
+  "envehicleidcolor" varchar(50) COLLATE "pg_catalog"."default",
+  "envehicletype" int4,
+  "enweight" int4,
+  "entryoperatorid" varchar(100) COLLATE "pg_catalog"."default",
+  "extime" timestamp(6),
+  "extolllaneid" varchar(100) COLLATE "pg_catalog"."default",
+  "extollstationid" varchar(100) COLLATE "pg_catalog"."default",
+  "extollstationname" varchar(100) COLLATE "pg_catalog"."default",
+  "exvehicleclass" int4,
+  "exvehicleid" varchar(100) COLLATE "pg_catalog"."default",
+  "exvehicletype" int4,
+  "exweight" int4,
+  "exitid" varchar(1000) COLLATE "pg_catalog"."default",
+  "fee" int4,
+  "feeboardplay" varchar(50) COLLATE "pg_catalog"."default",
+  "feemileage" int4,
+  "feerate" varchar(50) COLLATE "pg_catalog"."default",
+  "fusiondesc" varchar(1000) COLLATE "pg_catalog"."default",
+  "fusionflag" varchar(1000) COLLATE "pg_catalog"."default",
+  "id" varchar(1000) COLLATE "pg_catalog"."default",
+  "identification" varchar(1000) COLLATE "pg_catalog"."default",
+  "identifyvehicleid" varchar(1000) COLLATE "pg_catalog"."default",
+  "identifyvehicleidcolor" varchar(1000) COLLATE "pg_catalog"."default",
+  "lanetype" varchar(1000) COLLATE "pg_catalog"."default",
+  "mediano" varchar(1000) COLLATE "pg_catalog"."default",
+  "mediatype" varchar(1000) COLLATE "pg_catalog"."default",
+  "nocardcount" int4,
+  "obuid" varchar(1000) COLLATE "pg_catalog"."default",
+  "obusign" varchar(1000) COLLATE "pg_catalog"."default",
+  "obutotalamount" int4,
+  "obutotaldiscountamount" int4,
+  "operid" varchar(1000) COLLATE "pg_catalog"."default",
+  "params" varchar(1000) COLLATE "pg_catalog"."default",
+  "passid" varchar(1000) COLLATE "pg_catalog"."default",
+  "paycardid" varchar(1000) COLLATE "pg_catalog"."default",
+  "payfee" int4,
+  "paytype" varchar(100) COLLATE "pg_catalog"."default",
+  "provfee" int4,
+  "provtranscount" int4,
+  "provincecount" int4,
+  "receivetime" timestamp(6),
+  "shift" varchar(1000) COLLATE "pg_catalog"."default",
+  "shortfee" int4,
+  "shortfeemileage" int4,
+  "signstatus" varchar(1000) COLLATE "pg_catalog"."default",
+  "spcrateversion" varchar(1000) COLLATE "pg_catalog"."default",
+  "specialtype" varchar(1000) COLLATE "pg_catalog"."default",
+  "splitprovince" varchar(10000) COLLATE "pg_catalog"."default",
+  "tac" varchar(1000) COLLATE "pg_catalog"."default",
+  "terminalno" varchar(1000) COLLATE "pg_catalog"."default",
+  "terminaltransno" varchar(1000) COLLATE "pg_catalog"."default",
+  "transfee" int4,
+  "transpaytype" varchar(1000) COLLATE "pg_catalog"."default",
+  "transtype" varchar(1000) COLLATE "pg_catalog"."default",
+  "vehiclesign" varchar(1000) COLLATE "pg_catalog"."default",
+  "vehiclesignid" varchar(1000) COLLATE "pg_catalog"."default",
+  "vid" varchar(1000) COLLATE "pg_catalog"."default",
+  "load_time" timestamp(6),
+  "grade_level" int4,
+  CONSTRAINT "ry.ods_lwzxsfsj_fee_gantry_fusion_01" PRIMARY KEY ("big_id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."actualfeeclass" IS '实际计费方式';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."axlecount" IS '车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."createtime" IS '创建时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."discountfee" IS '优惠金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."electricalpercentage" IS '单片式OBU/CPC卡电量百分比';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."enaxlecount" IS '入口车轴数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entime" IS '入站时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entolllanehex" IS '入口车道hex';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entolllaneid" IS '入口车道ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entollstationid" IS '入口收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entollstationname" IS '入口收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."envehicleclass" IS '入口车种';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."envehicleid" IS '入口车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."envehicleidcolor" IS '入口车牌号+颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."envehicletype" IS '入口车型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."enweight" IS '入口称重';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."entryoperatorid" IS '入口操作人员id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."extime" IS '出站时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."extolllaneid" IS '出口车道号编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."extollstationid" IS '出口收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."extollstationname" IS '出口收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."exvehicleclass" IS '出口车种';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."exvehicleid" IS '出口车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."exvehicletype" IS '出口车型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."exweight" IS '出口称重';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."exitid" IS '出口id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."fee" IS '费用';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."feeboardplay" IS '费显显示信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."feemileage" IS '收费里程';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."feerate" IS '交易金额占比';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."fusiondesc" IS '融合描述';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."fusionflag" IS '融合标识,';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."id" IS 'ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."identification" IS '开票标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."identifyvehicleid" IS '出口识别车牌号+车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."identifyvehicleidcolor" IS '出口识别车牌号+颜色';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."lanetype" IS '出口车道类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."mediano" IS '介质编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."mediatype" IS '通行介质';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."nocardcount" IS '标签无卡累计次数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."obuid" IS 'OBU序号编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."obusign" IS 'OBU 单/双片标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."obutotalamount" IS '0BU 总累计交易金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."obutotaldiscountamount" IS 'OBU累计优惠后通行费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."operid" IS '操作id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."params" IS '参数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."passid" IS '通行id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."paycardid" IS '支付id';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."payfee" IS '应收总额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."paytype" IS '支付类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."provtranscount" IS '本省交易成功次数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."provincecount" IS '通行省份个数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."receivetime" IS '接收时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."shift" IS '工班号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."shortfee" IS '最短收费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."shortfeemileage" IS '最短路径里程数';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."signstatus" IS '标记状态';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."spcrateversion" IS '全网最小费额费率版本号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."specialtype" IS '特殊类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."splitprovince" IS '多条省内交易信息';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."tac" IS 'TAC码';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."terminalno" IS '终端机编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."terminaltransno" IS 'PSAM卡脱机交易序列号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."transfee" IS '卡面扣费金额';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."transpaytype" IS '交易支付类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."transtype" IS '交易类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."vehiclesign" IS '车辆识别标识';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."vehiclesignid" IS '车牌识别流水号';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."vid" IS '车牌号ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01"."grade_level" IS '分类分级';
+
+COMMENT ON TABLE "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01" IS '交易流水';
+
+
+INSERT INTO "jl_data01"."ods_lwzxsfsj_fee_gantry_fusion_01" ("big_id", "actualfeeclass", "axlecount", "createtime", "discountfee", "electricalpercentage", "enaxlecount", "entime", "entolllanehex", "entolllaneid", "entollstationid", "entollstationname", "envehicleclass", "envehicleid", "envehicleidcolor", "envehicletype", "enweight", "entryoperatorid", "extime", "extolllaneid", "extollstationid", "extollstationname", "exvehicleclass", "exvehicleid", "exvehicletype", "exweight", "exitid", "fee", "feeboardplay", "feemileage", "feerate", "fusiondesc", "fusionflag", "id", "identification", "identifyvehicleid", "identifyvehicleidcolor", "lanetype", "mediano", "mediatype", "nocardcount", "obuid", "obusign", "obutotalamount", "obutotaldiscountamount", "operid", "params", "passid", "paycardid", "payfee", "paytype", "provfee", "provtranscount", "provincecount", "receivetime", "shift", "shortfee", "shortfeemileage", "signstatus", "spcrateversion", "specialtype", "splitprovince", "tac", "terminalno", "terminaltransno", "transfee", "transpaytype", "transtype", "vehiclesign", "vehiclesignid", "vid", "load_time", "grade_level") VALUES ('59', '1', 6, '2024-11-11 18:09:21', 1388, 0, 6, '2024-10-26 16:53:57', '33010B3305', 'G00603300202104010050', 'G0060330020210', '浙江常山西站', 0, 'FeTId2JiYGhi', '1', 16, 48340, NULL, '2024-10-26 19:23:50', 'G00603602500702010050', 'G0060360250070', '江西弋阳站', 27, 'FeTId2JiYGhi', 13, 48340, '8cfeefd02dcd4274a7d701fe2b94ac62', 25555, '1', 110791, '0.0000', '判定为临时车', '1', 'G006036025007020100502024102619235004', '2', 'FeTId2JiYGhi', '1', '3', '3301082308025715', '1', 0, '3301082308025715', '2', 26943, 25555, '3632866', '{}', '013301230823023002993320241026165357', '2308230230029933', 26943, '4', 26943, 5, 2, '2024-10-26 19:25:56', '3', 27100, 111952, '1', '241025001', NULL, '[{"collectionFlag":"1","extime":"2024-10-26T19:23:50","provinceGroup":"330201","modifyFlag":"1","tollFee":"0","provinceId":"330201","tollSupport":"3","Sn":"1","id":"G006036025007020100502024102619235004"},{"collectionFlag":"1","extime":"2024-10-26T19:23:50","provinceGroup":"360201","modifyFlag":"1","tollFee":"25555","provinceId":"360201","tollSupport":"3","Sn":"2","id":"G006036025007020100502024102619235004"}]', '9B3D63E0', '213600009E1A', '00073d8f', 25555, '1', '09', '0xff', 'G006036025007020100502024102619255085', 'FeTId2JiYGhi', '2024-11-14 12:29:07', 1);
+
+
+
+CREATE TABLE "jl_data01"."ods_cxzt_fwqclls" (
+  "big_id" int8 NOT NULL DEFAULT nextval('"jl_data01".ods_cxzt_fwqclls_big_id_seq'::regclass),
+  "datauuid" varchar(50) COLLATE "pg_catalog"."default",
+  "targetpicurl" varchar(1024) COLLATE "pg_catalog"."default",
+  "vehiclebrand" varchar(128) COLLATE "pg_catalog"."default",
+  "platepicurl" varchar(1024) COLLATE "pg_catalog"."default",
+  "rollvehiclestype" varchar(64) COLLATE "pg_catalog"."default",
+  "plateno" varchar(64) COLLATE "pg_catalog"."default",
+  "directionname" varchar(64) COLLATE "pg_catalog"."default",
+  "platetype" varchar(64) COLLATE "pg_catalog"."default",
+  "dangmark" varchar(16) COLLATE "pg_catalog"."default",
+  "crosstime" timestamp(6),
+  "axles" varchar(128) COLLATE "pg_catalog"."default",
+  "devicename" varchar(128) COLLATE "pg_catalog"."default",
+  "ipaddress" varchar(64) COLLATE "pg_catalog"."default",
+  "servicename" varchar(128) COLLATE "pg_catalog"."default",
+  "vehicletype" varchar(64) COLLATE "pg_catalog"."default",
+  "load_time" varchar(32) COLLATE "pg_catalog"."default",
+  "grade_level" varchar(64) COLLATE "pg_catalog"."default"
+)
+;
+
+ALTER TABLE "jl_data01"."ods_cxzt_fwqclls" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."targetpicurl" IS '抓拍照片url';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."vehiclebrand" IS '车辆品牌';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."platepicurl" IS '车牌照片';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."rollvehiclestype" IS '车类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."plateno" IS '车牌';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."directionname" IS '方向名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."platetype" IS '车牌类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."dangmark" IS '是否危化品车';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."crosstime" IS '通过时间（分区字段）';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."axles" IS '坐标';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."devicename" IS '设备名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."ipaddress" IS 'IP地址';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."servicename" IS '服务区名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."vehicletype" IS '车辆类型';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_cxzt_fwqclls"."grade_level" IS '分类分级';
+
+COMMENT ON TABLE "jl_data01"."ods_cxzt_fwqclls" IS '服务区车辆流水';
+
+
+CREATE TABLE "jl_data01"."ods_szdn_section" (
+  "id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "road_code" varchar(1020) COLLATE "pg_catalog"."default",
+  "road_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "section_code" varchar(1020) COLLATE "pg_catalog"."default",
+  "section_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "start_pile_no" float8,
+  "end_pile_no" float8,
+  "org_code" varchar(200) COLLATE "pg_catalog"."default",
+  "org_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "org_level_code" varchar(200) COLLATE "pg_catalog"."default",
+  "org_category" varchar(200) COLLATE "pg_catalog"."default",
+  "mileage" float8,
+  "open_date" timestamp(0),
+  CONSTRAINT "ry.ods_szdn_section" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_section" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."id" IS '主键';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."road_code" IS '路线编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."road_name" IS '路线名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."section_code" IS '路段编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."section_name" IS '路段名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."start_pile_no" IS '起点桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."end_pile_no" IS '终点桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."org_code" IS '机构代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."org_name" IS '机构名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."org_level_code" IS '层级代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."org_category" IS '机构分类';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."mileage" IS '里程';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_section"."open_date" IS '通车日期';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_section" IS '路段信息表';
+
+
+INSERT INTO "jl_data01"."ods_szdn_section" ("id", "road_code", "road_name", "section_code", "section_name", "start_pile_no", "end_pile_no", "org_code", "org_name", "org_level_code", "org_category", "mileage", "open_date") VALUES ('27', 'G76', '厦蓉高速', '200R500760712000', '瑞赣', '317.953', '446.5', '030000007', '赣州管理中心', '0000001100530004', '03', '128.547', '2009-04-01 00:00:00');
+
+
+
+
+CREATE TABLE "jl_data01"."ods_szdn_service" (
+  "id" int4 NOT NULL,
+  "road_code" varchar(11) COLLATE "pg_catalog"."default",
+  "id_card" varchar(30) COLLATE "pg_catalog"."default",
+  "service_code" varchar(30) COLLATE "pg_catalog"."default",
+  "service_name" varchar(50) COLLATE "pg_catalog"."default",
+  "pile_no" varchar(10) COLLATE "pg_catalog"."default",
+  "direction" char(1) COLLATE "pg_catalog"."default",
+  "org_name" varchar(50) COLLATE "pg_catalog"."default",
+  "org_code" varchar(100) COLLATE "pg_catalog"."default",
+  "longitude" varchar(50) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
+  "latitude" varchar(50) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
+  "business_date" timestamp(6),
+  "parking_num" int4,
+  "section_code" varchar(255) COLLATE "pg_catalog"."default",
+  "section_name" varchar(255) COLLATE "pg_catalog"."default",
+  "city_code" varchar(255) COLLATE "pg_catalog"."default",
+  "district_name" varchar(255) COLLATE "pg_catalog"."default",
+  "has_cross" char(1) COLLATE "pg_catalog"."default",
+  "is_certain" char(1) COLLATE "pg_catalog"."default",
+  "in_monitor_resource" text COLLATE "pg_catalog"."default",
+  "out_monitor_resource" text COLLATE "pg_catalog"."default",
+  "out_square_monitor_resource" text COLLATE "pg_catalog"."default",
+  "in_square_monitor_resource" text COLLATE "pg_catalog"."default",
+  "charge_num" int4,
+  "food_service" char(1) COLLATE "pg_catalog"."default",
+  "stay_service" char(1) COLLATE "pg_catalog"."default",
+  "automobile_service" char(1) COLLATE "pg_catalog"."default",
+  "supermarket_service" char(1) COLLATE "pg_catalog"."default",
+  "gas_service" char(1) COLLATE "pg_catalog"."default",
+  "wc_service" char(1) COLLATE "pg_catalog"."default",
+  "contact" varchar(255) COLLATE "pg_catalog"."default",
+  "company" varchar(255) COLLATE "pg_catalog"."default",
+  "gas_contact" varchar(255) COLLATE "pg_catalog"."default",
+  "parent_company" varchar(255) COLLATE "pg_catalog"."default",
+  "service_alias_name" varchar(255) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ods_szdn_service_pkey" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_service" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."id" IS '主键';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."road_code" IS '路线编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."id_card" IS '服务区业务唯一编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."service_code" IS '服务区编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."service_name" IS '服务区名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."pile_no" IS '桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."direction" IS '方向（1：上行，2：下行）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."org_name" IS '机构名称（管理中心）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."org_code" IS '机构编码（管理中心）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."longitude" IS '经度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."latitude" IS '纬度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."business_date" IS '营业日期';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."parking_num" IS '车位数';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."section_code" IS '所属路段';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."section_name" IS '所属路段名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."city_code" IS '城市编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."district_name" IS '行政区名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."has_cross" IS '是否设置了卡口';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."is_certain" IS '是否确定数据';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."in_monitor_resource" IS '入口监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."out_monitor_resource" IS '出口监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."out_square_monitor_resource" IS '外广场监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."in_square_monitor_resource" IS '内广场监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."charge_num" IS '充电桩数';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."food_service" IS '是否餐饮服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."stay_service" IS '是否提供住宿服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."automobile_service" IS '是否提供汽修服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."supermarket_service" IS '是否提供超市服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."gas_service" IS '是否提供加油服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."wc_service" IS '是否提供厕所服务（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."contact" IS '联系方式';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."company" IS '单位';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."gas_contact" IS '加油站联系方式';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."parent_company" IS '上级单位';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_service"."service_alias_name" IS '服务区别名';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_service" IS '服务区信息表';
+
+
+INSERT INTO "jl_data01"."ods_szdn_service" ("id", "road_code", "id_card", "service_code", "service_name", "pile_no", "direction", "org_name", "org_code", "longitude", "latitude", "business_date", "parking_num", "section_code", "section_name", "city_code", "district_name", "has_cross", "is_certain", "in_monitor_resource", "out_monitor_resource", "out_square_monitor_resource", "in_square_monitor_resource", "charge_num", "food_service", "stay_service", "automobile_service", "supermarket_service", "gas_service", "wc_service", "contact", "company", "gas_contact", "parent_company", "service_alias_name") VALUES (1, 'G0321', '45L4479928780847000', 'G0321361123W0010', '三清山西服务区', '1204.55005', '1', '景德镇管理中心', '030000009', '117.99355545361145', '28.78460594859297', '2012-12-01 00:00:00', 118, '200R503210756000', '德上', '361123', '江西省上饶市玉山县', '1', '1', '8ab6fb55dfd3466886ad48945a2f0efb', '0e2b4a72c3494fcc985faa0ccc04f369', '865539c6db3a41369d973895e8578239,0278bf9ff04b48bba187dcf40abcb567,e5847ca86f8244b2b2e44093adc7525d,facd8c91f266455493316d3264eba154', NULL, 2, '1', '0', '0', '1', '1', '1', '邱小东 15779917296', '景德镇分公司', '顾慧琴 18046610118', '畅行公司', '三清山西服务区');
+
+
+
+CREATE TABLE "jl_data01"."ods_szdn_toll_station_ip" (
+  "id" int8 NOT NULL,
+  "toll_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "toll_name" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "ip" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "brand" varchar(64) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ods_szdn_toll_station_ip_pkey" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_toll_station_ip" 
+  OWNER TO "gaussdb";
+
+
+  CREATE TABLE "jl_data01"."ods_szdn_toll" (
+  "id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "road_code" varchar(40) COLLATE "pg_catalog"."default",
+  "id_card" varchar(256) COLLATE "pg_catalog"."default",
+  "toll_code" varchar(200) COLLATE "pg_catalog"."default",
+  "toll_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "pile_no" varchar(200) COLLATE "pg_catalog"."default",
+  "org_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "hex_code" varchar(200) COLLATE "pg_catalog"."default",
+  "state_code" varchar(200) COLLATE "pg_catalog"."default",
+  "org_code" varchar(400) COLLATE "pg_catalog"."default",
+  "longitude" varchar(200) COLLATE "pg_catalog"."default",
+  "latitude" varchar(200) COLLATE "pg_catalog"."default",
+  "open_date" timestamp(0),
+  "toll_alias_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "in_monitor_resource" text COLLATE "pg_catalog"."default",
+  "lane_monitor_resource" text COLLATE "pg_catalog"."default",
+  "square_monitor_resource" text COLLATE "pg_catalog"."default",
+  "dynamic_monitor_resource" text COLLATE "pg_catalog"."default",
+  "toll_code_merge" varchar(200) COLLATE "pg_catalog"."default",
+  "state_code_merge" varchar(200) COLLATE "pg_catalog"."default",
+  "toll_name_merge" varchar(1020) COLLATE "pg_catalog"."default",
+  "section_code" varchar(1020) COLLATE "pg_catalog"."default",
+  "toll_org_code" varchar(200) COLLATE "pg_catalog"."default",
+  "is_access" char(1) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ry.ods_szdn_toll" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_toll" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."id" IS '主键';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."road_code" IS '路线编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."id_card" IS '收费站业务唯一编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_code" IS '收费站编号（内部）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_name" IS '收费站名称（内部）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."pile_no" IS '桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."org_name" IS '所属机构名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."hex_code" IS '收费站HEX编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."state_code" IS '国网编号（内部）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."org_code" IS '机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."longitude" IS '经度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."latitude" IS '纬度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."open_date" IS '开通日期';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_alias_name" IS '收费站别名';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."in_monitor_resource" IS '入口治超监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."lane_monitor_resource" IS '车道抓拍监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."square_monitor_resource" IS '广场监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."dynamic_monitor_resource" IS '动环监控资源，多个以英文逗号分割';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_code_merge" IS '收费站编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."state_code_merge" IS '国网编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_name_merge" IS '收费站名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."section_code" IS '所属路段编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."toll_org_code" IS '收费站对应机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_toll"."is_access" IS '流水是否接入';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_toll" IS '收费站基础信息';
+
+
+INSERT INTO "jl_data01"."ods_szdn_toll_station_ip" ("id", "toll_code", "toll_name", "org_code", "ip", "brand") VALUES (40017, 'S0089360020040', '莲花西收费站', '030000008', '36.106.145.9', 'haikang');
+
+
+
+CREATE TABLE "jl_data01"."ods_yhgl_v_base_org" (
+  "big_id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_code" varchar(400) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_name" varchar(800) COLLATE "pg_catalog"."default",
+  "org_short_name" varchar(800) COLLATE "pg_catalog"."default",
+  "org_parent_id" varchar(128) COLLATE "pg_catalog"."default",
+  "org_level_code" varchar(400) COLLATE "pg_catalog"."default",
+  "org_is_virtual" varchar(80) COLLATE "pg_catalog"."default",
+  "org_maintenance" varchar(200) COLLATE "pg_catalog"."default",
+  "org_sequence" int4,
+  "org_is_manager" varchar(200) COLLATE "pg_catalog"."default",
+  "org_is_deleted" varchar(80) COLLATE "pg_catalog"."default",
+  "org_category" varchar(80) COLLATE "pg_catalog"."default",
+  "org_is_authorized" varchar(80) COLLATE "pg_catalog"."default",
+  "org_address" varchar(800) COLLATE "pg_catalog"."default",
+  "org_is_yh_autarky" varchar(200) COLLATE "pg_catalog"."default",
+  "load_time" timestamp(6),
+  "grade_level" int2,
+  CONSTRAINT "ry.ods_yhgl_v_base_org" PRIMARY KEY ("big_id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_yhgl_v_base_org" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_code" IS '机构代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_name" IS '机构名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_short_name" IS '机构简称';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_parent_id" IS '上级机构ID';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_level_code" IS '层级代码';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_is_virtual" IS '是否虚机构1：虚机构，0：非需机构';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_maintenance" IS '是否是养护类（1：是，0否）';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_sequence" IS '机构顺序';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_is_manager" IS '是否管理单位，主要指是否是路段管理单位(1：是,0：否)';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_is_deleted" IS '是否删除1：是0：否';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_category" IS '机构分类01 集团02公司03管理中心10部门11所12服务区13养护区14站15项目办16信息中心17项目部99其它';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_is_authorized" IS '是否授权机构1：是0：否';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_address" IS '机构地址';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."org_is_yh_autarky" IS '是自营养护单位';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."load_time" IS '加载时间';
+
+COMMENT ON COLUMN "jl_data01"."ods_yhgl_v_base_org"."grade_level" IS '分类分级';
+
+COMMENT ON TABLE "jl_data01"."ods_yhgl_v_base_org" IS '机构信息';
+
+
+INSERT INTO "jl_data01"."ods_yhgl_v_base_org" ("big_id", "org_code", "org_name", "org_short_name", "org_parent_id", "org_level_code", "org_is_virtual", "org_maintenance", "org_sequence", "org_is_manager", "org_is_deleted", "org_category", "org_is_authorized", "org_address", "org_is_yh_autarky", "load_time", "grade_level") VALUES ('24975', '009430899', '三清山养护站', '三清山养护站', '030000158', '000000110053000500080008', '0', '1', 8, '0', '0', '14', '1', '上饶市玉山县童爽村三清山养护站', '0', '2025-08-29 00:50:25', 1);
+
+
+
+CREATE TABLE "jl_data01"."ods_szdn_gantry_ip" (
+  "id" int8 NOT NULL,
+  "gantry_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "gantry_name" varchar(128) COLLATE "pg_catalog"."default" NOT NULL,
+  "org_code" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "ip" varchar(64) COLLATE "pg_catalog"."default" NOT NULL,
+  "brand" varchar(64) COLLATE "pg_catalog"."default",
+  "type" varchar(10) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ods_szdn_gantry_ip_ip_pkey" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_gantry_ip" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."id" IS '主键';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."gantry_code" IS '门架编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."gantry_name" IS '门架名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."org_code" IS '机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."ip" IS '设备ip';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry_ip"."type" IS '类型1是省界门架';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_gantry_ip" IS '省界设备ip表';
+
+
+INSERT INTO "jl_data01"."ods_szdn_gantry_ip" ("id", "gantry_code", "gantry_name", "org_code", "ip", "brand", "type") VALUES (1, 'S003636011000510010', '南安互通-峡江互通门架1', '020000253', '36.121.3.43', 'Signalway', NULL);
+
+
+
+CREATE TABLE "jl_data01"."ods_szdn_gantry" (
+  "id" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "gantry_code" varchar(256) COLLATE "pg_catalog"."default",
+  "gantry_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "road_code" varchar(40) COLLATE "pg_catalog"."default",
+  "section_code" varchar(200) COLLATE "pg_catalog"."default",
+  "toll_code" varchar(200) COLLATE "pg_catalog"."default",
+  "org_code" varchar(1020) COLLATE "pg_catalog"."default",
+  "hex_code" varchar(400) COLLATE "pg_catalog"."default",
+  "direction" varchar(4) COLLATE "pg_catalog"."default",
+  "pile_no" varchar(200) COLLATE "pg_catalog"."default",
+  "lon" varchar(1020) COLLATE "pg_catalog"."default",
+  "lat" varchar(1020) COLLATE "pg_catalog"."default",
+  "remark" varchar(1020) COLLATE "pg_catalog"."default",
+  "is_virtual" varchar(4) COLLATE "pg_catalog"."default",
+  "mileage" varchar(1020) COLLATE "pg_catalog"."default",
+  "boundary_gantry_type" varchar(4) COLLATE "pg_catalog"."default",
+  "gantry_type" varchar(4) COLLATE "pg_catalog"."default",
+  "city_code" varchar(1020) COLLATE "pg_catalog"."default",
+  "district_name" varchar(1020) COLLATE "pg_catalog"."default",
+  "belong_group" varchar(4) COLLATE "pg_catalog"."default",
+  "gantry_code_merge" varchar(256) COLLATE "pg_catalog"."default",
+  "gantry_name_alias" varchar(1020) COLLATE "pg_catalog"."default",
+  CONSTRAINT "ry.ods_szdn_gantry" PRIMARY KEY ("id")
+)
+;
+
+ALTER TABLE "jl_data01"."ods_szdn_gantry" 
+  OWNER TO "gaussdb";
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."id" IS '主键';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."gantry_code" IS '门架编号（分离）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."gantry_name" IS '门架名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."road_code" IS '所属路线编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."section_code" IS '所属路段编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."toll_code" IS '所属收费站编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."org_code" IS '所属管理中心机构编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."hex_code" IS '门架二进制编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."direction" IS '方向（0: 上行，1: 下行）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."pile_no" IS '桩号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."lon" IS '经度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."lat" IS '纬度';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."remark" IS '备注';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."is_virtual" IS '是否虚门架（0：否，1：是）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."mileage" IS '里程';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."boundary_gantry_type" IS '边界门架类型（0：边界入口门架，1：边界出口门架）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."gantry_type" IS '门架类型（0：收费门架，1：交调门架）';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."city_code" IS '城市编码';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."district_name" IS '行政区名称';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."belong_group" IS '是否属于集团，0：否；1：是';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."gantry_code_merge" IS '门架编号';
+
+COMMENT ON COLUMN "jl_data01"."ods_szdn_gantry"."gantry_name_alias" IS '门架别名';
+
+COMMENT ON TABLE "jl_data01"."ods_szdn_gantry" IS '门架信息表';
+
+
+INSERT INTO "jl_data01"."ods_szdn_gantry" ("id", "gantry_code", "gantry_name", "road_code", "section_code", "toll_code", "org_code", "hex_code", "direction", "pile_no", "lon", "lat", "remark", "is_virtual", "mileage", "boundary_gantry_type", "gantry_type", "city_code", "district_name", "belong_group", "gantry_code_merge", "gantry_name_alias") VALUES ('18', 'G003536012000720010', '瑞金北互通-宁都东互通门架1', 'G35', '200R500350729001', 'G35360730F0020', '030000007', '39110A', '1', 'ZK1396+010', '116.13113948740477', '26.22047484041828', '鹰潭', '0', '30672', NULL, '0', '360730', '江西省赣州市宁都县', '1', 'G003536012000720010', '瑞金北互通-宁都东互通门架1');
 
