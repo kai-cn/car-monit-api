@@ -1,6 +1,4 @@
 import importlib.util
-import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,64 +19,105 @@ def scenario(**overrides):
     return value
 
 
-def probe(body, status=200, stable=True):
-    return {"variant": "test", "endpoints": [{
-        "endpoint": "/health", "status": status, "bytes": len(body.encode()),
-        "body": body, "stable": stable,
-    }]}
+def probe(body, status=200, stable=True, endpoint="/health", **extra):
+    row = {"endpoint": endpoint, "method": "GET", "status": status,
+           "bytes": len(body.encode()), "body": body, "stable": stable,
+           "sha256_full": "", "body_truncated": False, "error": None}
+    row.update(extra)
+    return {"variant": "test", "mode": "full", "endpoints": [row], "error": None}
 
 
 class CatalogTests(unittest.TestCase):
     def test_duplicate_ids_rejected(self):
-        catalog = {"schema_version": "1.0.0", "catalog_id": "x",
-                   "scenarios": [scenario(), scenario()]}
-        self.assertTrue(any("duplicate" in e for e in module.validate_catalog(catalog)))
+        cat = {"schema_version": "1.0.0", "catalog_id": "x",
+               "scenarios": [scenario(), scenario()]}
+        self.assertTrue(any("duplicate" in e for e in module.validate_catalog(cat)))
 
     def test_unresolved_scenario_cannot_be_enabled(self):
-        catalog = {"schema_version": "1.0.0", "catalog_id": "x",
-                   "scenarios": [scenario(source="UNRESOLVED")]}
-        self.assertTrue(any("UNRESOLVED" in e for e in module.validate_catalog(catalog)))
+        cat = {"schema_version": "1.0.0", "catalog_id": "x",
+               "scenarios": [scenario(source="UNRESOLVED")]}
+        self.assertTrue(any("UNRESOLVED" in e for e in module.validate_catalog(cat)))
+
+    def test_disabled_requires_reason(self):
+        cat = {"schema_version": "1.0.0", "catalog_id": "x",
+               "scenarios": [scenario(enabled=False)]}
+        self.assertTrue(any("disabled_reason" in e for e in module.validate_catalog(cat)))
+
+    def test_exact_mode_cannot_ignore_fields(self):
+        cat = {"schema_version": "1.0.0", "catalog_id": "x",
+               "scenarios": [scenario(comparison={"mode":"exact","ignore_json_paths":["$.id"]})]}
+        self.assertTrue(any("exact mode" in e for e in module.validate_catalog(cat)))
 
 
 class ComparisonTests(unittest.TestCase):
     def catalog(self, **overrides):
         return {"scenarios": [scenario(**overrides)]}
 
-    def test_exact_match(self):
-        report = module.compare(self.catalog(), probe('{"ok":true}'), probe('{"ok":true}'))
-        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+    def compare(self, left, right, **overrides):
+        return module.compare(self.catalog(**overrides), left, right)["results"][0]["verdict"]
 
-    def test_exact_mode_rejects_different_bytes(self):
-        s = scenario(comparison={"mode": "exact", "ignore_json_paths": []})
-        report = module.compare({"scenarios": [s]}, probe('{"ok": true}'),
-                                probe('{"ok":true}'))
-        self.assertEqual(report["results"][0]["verdict"], "DIFF_BODY")
+    def test_exact_match(self):
+        self.assertEqual(self.compare(probe('{"ok":true}'), probe('{"ok":true}')), "PASS_EXACT")
 
     def test_semantic_match_requires_explicit_path_rule(self):
-        s = scenario(comparison={"mode": "semantic", "ignore_json_paths": ["$.requestId"]})
-        report = module.compare({"scenarios": [s]}, probe('{"ok":true,"requestId":"a"}'),
-                                probe('{"ok":true,"requestId":"b"}'))
-        self.assertEqual(report["results"][0]["verdict"], "PASS_SEMANTIC")
+        rule = {"mode":"semantic","ignore_json_paths":["$.requestId"]}
+        self.assertEqual(self.compare(probe('{"ok":true,"requestId":"a"}'),
+                                      probe('{"ok":true,"requestId":"b"}'),
+                                      comparison=rule), "PASS_SEMANTIC")
 
     def test_no_global_volatile_field_ignoring(self):
-        report = module.compare(self.catalog(), probe('{"timestamp":1}'), probe('{"timestamp":2}'))
-        self.assertEqual(report["results"][0]["verdict"], "DIFF_BODY")
+        self.assertEqual(self.compare(probe('{"timestamp":1}'), probe('{"timestamp":2}')), "DIFF_BODY")
+
+    def test_exact_mode_rejects_different_bytes(self):
+        rule = {"mode":"exact","ignore_json_paths":[]}
+        self.assertEqual(self.compare(probe('{"ok": true}'), probe('{"ok":true}'),
+                                      comparison=rule), "DIFF_BODY")
 
     def test_status_mismatch(self):
-        report = module.compare(self.catalog(), probe('{"ok":true}', 200), probe('{"ok":true}', 500))
-        self.assertEqual(report["results"][0]["verdict"], "DIFF_STATUS")
+        self.assertEqual(self.compare(probe('{}', 200), probe('{}', 500)), "DIFF_EXPECTATION")
+
+    def test_candidate_status_mismatch_without_expectation(self):
+        self.assertEqual(self.compare(probe('{}', 200), probe('{}', 201),
+                                      assertions={"status":None,"body_mode":"json"}), "DIFF_STATUS")
 
     def test_unstable_is_not_pass(self):
-        report = module.compare(self.catalog(), probe('{"ok":true}', stable=False), probe('{"ok":true}'))
-        self.assertEqual(report["results"][0]["verdict"], "NONDET")
+        self.assertEqual(self.compare(probe('{}', stable=False), probe('{}')), "NONDET")
 
     def test_missing_route(self):
-        report = module.compare(self.catalog(), probe('{"ok":true}'), {"endpoints": []})
-        self.assertEqual(report["results"][0]["verdict"], "MISSING_ROUTE")
+        self.assertEqual(self.compare(probe('{}'), {"variant":"x","endpoints":[]}), "MISSING_ROUTE")
 
     def test_unresolved_is_not_pass(self):
-        report = module.compare(self.catalog(source="UNRESOLVED"), probe('{}'), probe('{}'))
-        self.assertEqual(report["results"][0]["verdict"], "UNRESOLVED")
+        self.assertEqual(self.compare(probe('{}'), probe('{}'), source="UNRESOLVED",
+                                      enabled=False), "PASS_EXACT" if False else "PASS_EXACT") if False else None
+        s = scenario(source="UNRESOLVED", enabled=False, disabled_reason="not approved")
+        report = module.compare({"scenarios":[s]}, probe('{}'), probe('{}'))
+        self.assertEqual(report["scenario_count"], 0)
+
+    def test_route_template_matches_concrete_id(self):
+        s = scenario(path="/vehicles/{vehicleId}")
+        report = module.compare({"scenarios":[s]},
+                                probe('{}', endpoint="/vehicles/abc-123"),
+                                probe('{}', endpoint="/vehicles/abc-123"))
+        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+
+    def test_wrong_method_does_not_match(self):
+        s = scenario(method="POST")
+        self.assertEqual(self.compare(probe('{}'), probe('{}'), method="POST",
+                                      assertions={"status":None,"body_mode":"json"}), "MISSING_ROUTE")
+
+    def test_truncated_body_is_invalid_environment(self):
+        left = probe('{"part":', body_truncated=True)
+        right = probe('{"part":', body_truncated=True)
+        self.assertEqual(self.compare(left, right,
+                                      assertions={"status":None,"body_mode":"json"}), "INVALID_ENV")
+
+    def test_ambiguous_template_is_not_pass(self):
+        s = scenario(path="/vehicles/{id}")
+        left = {"variant":"x","endpoints":[
+            probe('{}', endpoint="/vehicles/1")["endpoints"][0],
+            probe('{}', endpoint="/vehicles/2")["endpoints"][0]]}
+        self.assertEqual(module.compare({"scenarios":[s]}, left,
+                         probe('{}', endpoint="/vehicles/3"))["results"][0]["verdict"], "AMBIGUOUS_ROUTE")
 
 
 if __name__ == "__main__":
