@@ -108,6 +108,13 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(side_effect_schema["properties"]["schema_version"]["const"], "1.0.0")
         target_schema = json.loads((ROOT / "schemas/target-matrix.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(target_schema["properties"]["schema_version"]["const"], "1.0.0")
+        fixture_schema = json.loads((ROOT / "schemas/fixture-manifest.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(fixture_schema["properties"]["contains_production_data"]["const"], False)
+        oracle_schema = json.loads((ROOT / "oracles/oracle-record.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(oracle_schema["properties"]["approved"]["const"], True)
+        fixture = json.loads((ROOT / "fixtures/synthetic-health-v1.json").read_text(encoding="utf-8"))
+        self.assertFalse(fixture["contains_production_data"])
+        self.assertTrue((ROOT / "decisions/DEC-TEST-001.md").is_file())
 
 
 if __name__ == "__main__":
