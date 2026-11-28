@@ -91,6 +91,18 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}.assertions.status must be null or an HTTP status")
             if assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
                 errors.append(f"{prefix}.assertions.body_mode is invalid")
+            for assertion_key in ("json_equals", "json_types", "json_lengths"):
+                value = assertions.get(assertion_key, {})
+                if not isinstance(value, dict):
+                    errors.append(f"{prefix}.assertions.{assertion_key} must be an object")
+                    continue
+                for json_path, expected_value in value.items():
+                    if not isinstance(json_path, str) or not re.fullmatch(r"\$(?:\.[A-Za-z_][A-Za-z0-9_-]*|\[\d+\])+", json_path):
+                        errors.append(f"{prefix}.assertions.{assertion_key} has invalid JSONPath: {json_path}")
+                    if assertion_key == "json_types" and expected_value not in {"object", "array", "string", "number", "integer", "boolean", "null"}:
+                        errors.append(f"{prefix}.assertions.json_types has invalid type: {expected_value}")
+                    if assertion_key == "json_lengths" and (not isinstance(expected_value, int) or isinstance(expected_value, bool) or expected_value < 0):
+                        errors.append(f"{prefix}.assertions.json_lengths values must be non-negative integers")
         comparison = scenario.get("comparison")
         if not isinstance(comparison, dict):
             errors.append(f"{prefix}.comparison must be an object")
