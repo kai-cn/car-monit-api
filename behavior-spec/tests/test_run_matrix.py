@@ -35,10 +35,6 @@ class RunMatrixTests(unittest.TestCase):
                 self.assertIsNone(report["comparison"])
                 self.assertTrue((Path(tmp)/"matrix-run.json").exists())
 
-    def test_write_repeat_cli_requires_write_cli(self):
-        with self.assertRaisesRegex(ValueError,"requires --allow-write"):
-            runner.main  # parser guard is covered by the direct validation in CLI integration
-
     def test_invalid_target_config_rejected(self):
         with self.assertRaisesRegex(ValueError,"invalid target matrix"):
             runner.run(catalog(),{"schema_version":"bad","targets":[]},tempfile.mkdtemp())
