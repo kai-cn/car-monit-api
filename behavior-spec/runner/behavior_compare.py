@@ -98,6 +98,13 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix}.path_params must be an object")
         elif any(not isinstance(key, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) for key in path_params):
             errors.append(f"{prefix}.path_params keys must be simple placeholder names")
+        for value in path_params.values() if isinstance(path_params, dict) else []:
+            scalar = isinstance(value, (str, int, float)) and not isinstance(value, bool)
+            env_ref = (isinstance(value, dict) and set(value) == {"$env"} and
+                       isinstance(value["$env"], str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", value["$env"]))
+            if not scalar and not env_ref:
+                errors.append(f"{prefix}.path_params values must be scalar or {{$env: ENV_NAME}} references")
+                break
         query = scenario.get("query", {})
         if not isinstance(query, dict):
             errors.append(f"{prefix}.query must be an object")
@@ -110,7 +117,7 @@ def validate_catalog(catalog: Any) -> list[str]:
         if scenario.get("repeat_safe", False) not in (True, False):
             errors.append(f"{prefix}.repeat_safe must be boolean")
         if scenario.get("enabled") is True:
-            placeholders = set(re.findall(r"\\{([^/{}]+)\\}", path or "")) if isinstance(path, str) else set()
+            placeholders = set(re.findall(r"\{([^/{}]+)\}", path or "")) if isinstance(path, str) else set()
             if placeholders != set(path_params):
                 errors.append(f"{prefix}: enabled scenario path_params must exactly match route placeholders")
             if scenario.get("source") == "UNRESOLVED":
