@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Language-neutral probe artifact",
+  "type": "object",
+  "required": ["schema_version", "variant", "mode", "endpoints"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "variant": {"type": "string", "minLength": 1},
+    "label": {"type": "string"},
+    "build_ref": {"type": "string"},
+    "environment_id": {"type": "string"},
+    "mode": {"enum": ["full", "reachability"]},
+    "error": {"type": ["string", "null"]},
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method", "endpoint", "status", "bytes", "sha256_full", "stable", "stability_samples", "body", "body_truncated", "error", "side_effects"],
+        "properties": {
+          "behavior_id": {"type": "string"},
+          "method": {"enum": ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]},
+          "endpoint": {"type": "string", "minLength": 1},
+          "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "status": {"type": "integer", "minimum": 0, "maximum": 599},
+          "bytes": {"type": "integer", "minimum": 0},
+          "sha256_full": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "stable": {"type": "boolean"},
+          "stability_samples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["status", "sha256_full", "error"],
+              "properties": {
+                "status": {"type": "integer", "minimum": 0, "maximum": 599},
+                "sha256_full": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "error": {"type": ["string", "null"]}
+              },
+              "additionalProperties": false
+            }
+          },
+          "body": {"type": "string"},
+          "body_truncated": {"type": "boolean"},
+          "error": {"type": ["string", "null"]},
+          "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+          "side_effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["system", "scope", "before", "after", "delta"],
+              "properties": {
+                "system": {"enum": ["mysql", "postgresql", "redis", "elasticsearch", "kafka"]},
+                "scope": {"type": "string", "minLength": 1},
+                "before": {"type": "object"},
+                "after": {"type": "object"},
+                "delta": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
