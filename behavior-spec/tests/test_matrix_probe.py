@@ -49,11 +49,11 @@ class MatrixProbeTests(unittest.TestCase):
 
     def test_remote_target_requires_both_opt_ins(self):
         with patch.dict(os.environ, {"JAVA_URL": "https://example.invalid", "GO_URL": "http://127.0.0.1"}):
-            with patch.object(matrix.scenario_probe, "run_scenario", return_value={"endpoints": []}):
+            with patch.object(matrix.scenario_probe, "run_scenario") as send:
                 summary = matrix.run_matrix(self.catalog([self.scenario()]),
                                             [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")],
                                             tempfile.mkdtemp())
-                matrix.scenario_probe.run_scenario.assert_not_called() if hasattr(matrix.scenario_probe.run_scenario, "assert_not_called") else None
+        send.assert_not_called()
         self.assertFalse(summary["complete"])
         self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
 
