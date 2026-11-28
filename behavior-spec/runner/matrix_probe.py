@@ -56,8 +56,8 @@ def validate_targets(config: Any) -> list[str]:
             errors.append(f"{where} must be an object")
             continue
         allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"}
-        if set(target) - allowed_target:
-            errors.append(f"{where} contains unsupported fields: " + ",".join(sorted(set(target) - allowed_target)))
+        for unknown in sorted(set(target) - allowed_target):
+            errors.append(f"{where} contains unsupported field: {unknown}")
         for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"):
             if required not in target:
                 errors.append(f"{where} missing {required}")
