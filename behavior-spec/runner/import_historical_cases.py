@@ -88,6 +88,22 @@ def main() -> int:
                 actual_obj = None
             if actual_obj != expected_obj:
                 print(f"DRIFT: {args.output} differs from historical case source", file=sys.stderr)
+                if isinstance(actual_obj, dict):
+                    for key in sorted(set(actual_obj) | set(expected_obj)):
+                        if key == "cases":
+                            actual_cases = actual_obj.get("cases", [])
+                            expected_cases = expected_obj.get("cases", [])
+                            for index, (actual_case, expected_case) in enumerate(zip(actual_cases, expected_cases)):
+                                changed = [field for field in sorted(set(actual_case) | set(expected_case))
+                                           if actual_case.get(field) != expected_case.get(field)]
+                                if changed:
+                                    print(f"DIFF case_index={index} fields={','.join(changed)}", file=sys.stderr)
+                                    if index >= 10:
+                                        break
+                            if len(actual_cases) != len(expected_cases):
+                                print(f"DIFF case_count actual={len(actual_cases)} expected={len(expected_cases)}", file=sys.stderr)
+                        elif actual_obj.get(key) != expected_obj.get(key):
+                            print(f"DIFF top_level_field={key}", file=sys.stderr)
                 return 1
             print(f"HISTORICAL_SEEDS_OK cases={len(cases)}")
             return 0
