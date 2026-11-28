@@ -13,7 +13,7 @@ import json
 from datetime import datetime, timezone
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 SOURCES = {"JAVA_OBSERVED", "PRODUCT_SPEC", "FIXED_EXPECTATION", "SECURITY_POLICY", "UNRESOLVED"}
@@ -216,6 +216,59 @@ def validate_catalog(catalog: Any) -> list[str]:
         unsupported = scenario.get("unsupported_variants", [])
         if not isinstance(unsupported, list) or any(not isinstance(item, str) or not item for item in unsupported):
             errors.append(f"{prefix}.unsupported_variants must be an array of non-empty strings")
+        if scenario.get("enabled") is True:
+            oracle = scenario.get("oracle_record")
+            if not isinstance(oracle, dict):
+                errors.append(f"{prefix} enabled scenarios require an approved oracle_record")
+            else:
+                if oracle.get("behavior_id") != behavior_id:
+                    errors.append(f"{prefix}.oracle_record.behavior_id must match behavior_id")
+                if oracle.get("source") != scenario.get("source"):
+                    errors.append(f"{prefix}.oracle_record.source must match scenario source")
+                if oracle.get("approved") is not True:
+                    errors.append(f"{prefix}.oracle_record.approved must be true")
+                for field in ("fixture_id", "reviewer", "decision_id"):
+                    if not isinstance(oracle.get(field), str) or not oracle[field].strip():
+                        errors.append(f"{prefix}.oracle_record.{field} is required")
+                evidence = oracle.get("evidence")
+                if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
+                    errors.append(f"{prefix}.oracle_record.evidence must contain evidence references")
+                approved_at = oracle.get("approved_at")
+                if isinstance(approved_at, str):
+                    try:
+                        approved_time = datetime.fromisoformat(approved_at.replace("Z", "+00:00"))
+                        if approved_time.tzinfo is None:
+                            errors.append(f"{prefix}.oracle_record.approved_at must include a timezone")
+                        elif approved_time > datetime.now(timezone.utc):
+                            errors.append(f"{prefix}.oracle_record.approved_at cannot be in the future")
+                    except ValueError:
+                        errors.append(f"{prefix}.oracle_record.approved_at must be ISO-8601")
+                else:
+                    errors.append(f"{prefix}.oracle_record.approved_at is required")
+            fixture_ref = scenario.get("fixture_ref")
+            if not isinstance(fixture_ref, str) or not fixture_ref.strip():
+                errors.append(f"{prefix} enabled scenarios require fixture_ref")
+            else:
+                relative = PurePosixPath(fixture_ref)
+                repo_root = Path(__file__).resolve().parents[2]
+                fixture_path = (repo_root / fixture_ref).resolve()
+                if relative.is_absolute() or ".." in relative.parts or not fixture_ref.startswith("behavior-spec/fixtures/") or repo_root not in fixture_path.parents:
+                    errors.append(f"{prefix}.fixture_ref must be a safe path under behavior-spec/fixtures/")
+                elif not fixture_path.is_file():
+                    errors.append(f"{prefix}.fixture_ref does not exist: {fixture_ref}")
+                else:
+                    try:
+                        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+                        if not isinstance(fixture, dict) or not isinstance(oracle, dict) or fixture.get("fixture_id") != oracle.get("fixture_id"):
+                            errors.append(f"{prefix}.fixture_ref fixture_id must match oracle_record.fixture_id")
+                        if fixture.get("contains_production_data") is not False:
+                            errors.append(f"{prefix}.fixture_ref must explicitly declare contains_production_data=false")
+                    except (OSError, UnicodeError, json.JSONDecodeError):
+                        errors.append(f"{prefix}.fixture_ref is not valid UTF-8 JSON")
+            if isinstance(oracle, dict) and isinstance(oracle.get("decision_id"), str):
+                decision_ref = repo_root / "behavior-spec" / "decisions" / (oracle["decision_id"] + ".md")
+                if not decision_ref.is_file():
+                    errors.append(f"{prefix}.oracle_record.decision_id has no decision record")
         waiver = scenario.get("waiver")
         if waiver is not None:
             if not isinstance(waiver, dict):
