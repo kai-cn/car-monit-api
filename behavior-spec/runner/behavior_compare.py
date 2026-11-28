@@ -22,7 +22,7 @@ MODES = {"exact", "semantic", "observe"}
 VERDICTS = {
     "PASS_EXACT", "PASS_SEMANTIC", "DIFF_EXPECTATION", "DIFF_STATUS",
     "DIFF_BODY", "MISSING_ROUTE", "AMBIGUOUS_ROUTE", "NONDET",
-    "UNRESOLVED", "INVALID_ENV",
+    "UNRESOLVED", "INVALID_ENV", "MISSING_SIDE_EFFECT", "DIFF_SIDE_EFFECT",
 }
 
 
@@ -99,6 +99,27 @@ def validate_catalog(catalog: Any) -> list[str]:
                 errors.append(f"{prefix}.assertions.status must be null or an HTTP status")
             if not isinstance(assertions.get("body_mode"), str) or assertions.get("body_mode") not in {"observe", "json", "text", "empty"}:
                 errors.append(f"{prefix}.assertions.body_mode is invalid")
+            side_effect_assertions = assertions.get("side_effects", [])
+            if not isinstance(side_effect_assertions, list):
+                errors.append(f"{prefix}.assertions.side_effects must be an array")
+            else:
+                seen_side_effects = set()
+                for side_index, side_assertion in enumerate(side_effect_assertions):
+                    if not isinstance(side_assertion, dict):
+                        errors.append(f"{prefix}.assertions.side_effects[{side_index}] must be an object")
+                        continue
+                    system, scope, expected_delta = (side_assertion.get("system"), side_assertion.get("scope"),
+                                                     side_assertion.get("expected_delta"))
+                    if not isinstance(system, str) or system not in {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}:
+                        errors.append(f"{prefix}.assertions.side_effects[{side_index}].system is invalid")
+                    if not isinstance(scope, str) or not scope:
+                        errors.append(f"{prefix}.assertions.side_effects[{side_index}].scope is required")
+                    if not isinstance(expected_delta, dict) or not expected_delta:
+                        errors.append(f"{prefix}.assertions.side_effects[{side_index}].expected_delta must be a non-empty object")
+                    identity = (system, scope)
+                    if identity in seen_side_effects:
+                        errors.append(f"{prefix}.assertions.side_effects contains duplicate system/scope")
+                    seen_side_effects.add(identity)
             for assertion_key in ("json_equals", "json_types", "json_lengths"):
                 value = assertions.get(assertion_key, {})
                 if not isinstance(value, dict):
@@ -325,6 +346,35 @@ def expected_body_errors(scenario: dict[str, Any], row: dict[str, Any], side: st
     return errors
 
 
+
+def compare_side_effects(scenario: dict[str, Any], left: dict[str, Any], right: dict[str, Any]) -> tuple[str | None, list[str]]:
+    expected = scenario.get("assertions", {}).get("side_effects", [])
+    if not expected:
+        return None, []
+    left_items = left.get("side_effects")
+    right_items = right.get("side_effects")
+    if not isinstance(left_items, list) or not isinstance(right_items, list):
+        return "MISSING_SIDE_EFFECT", ["side-effect evidence array is missing"]
+    errors = []
+    for rule in expected:
+        def find(items: list[dict[str, Any]]) -> dict[str, Any] | None:
+            matches = [item for item in items if isinstance(item, dict)
+                       and item.get("system") == rule["system"] and item.get("scope") == rule["scope"]]
+            return matches[0] if len(matches) == 1 else None
+        a, b = find(left_items), find(right_items)
+        if a is None or b is None:
+            return "MISSING_SIDE_EFFECT", [f"missing or ambiguous {rule['system']} evidence for scope {rule['scope']}"]
+        for item in (a, b):
+            if not isinstance(item.get("before"), dict) or not isinstance(item.get("after"), dict) or not isinstance(item.get("delta"), dict):
+                return "INVALID_ENV", [f"malformed {rule['system']} before/after/delta evidence"]
+        if a["delta"] != b["delta"]:
+            errors.append(f"{rule['system']} delta differs between implementations")
+        for key, expected_value in rule["expected_delta"].items():
+            if a["delta"].get(key) != expected_value or b["delta"].get(key) != expected_value:
+                errors.append(f"{rule['system']} delta.{key} does not match the approved expectation")
+    return ("DIFF_SIDE_EFFECT", errors) if errors else (None, [])
+
+
 def stability_verdict(row: dict[str, Any]) -> str | None:
     samples = row.get("stability_samples")
     if not isinstance(samples, list) or len(samples) < 3:
@@ -421,6 +471,10 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                         row.update(verdict="DIFF_BODY", reason=str(exc))
                     except ValueError as exc:
                         row.update(verdict="INVALID_ENV", reason=str(exc))
+        if row.get("verdict") in {"PASS_EXACT", "PASS_SEMANTIC"} and left is not None and right is not None:
+            side_verdict, side_errors = compare_side_effects(scenario, left, right)
+            if side_verdict:
+                row.update(verdict=side_verdict, side_effect_errors=side_errors)
         results.append(row)
     counts = {v: sum(1 for row in results if row["verdict"] == v) for v in sorted(VERDICTS)}
     blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC"})
