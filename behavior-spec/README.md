@@ -6,7 +6,7 @@
 
 - `catalog/behavior-catalog.json`：从 C++ golden contract 导入的 87 条路由场景，全部显式标记为 `UNRESOLVED` 且禁用。
 - `catalog/historical-case-seeds.json`：从 Go 历史对拍导入的 364 条场景种子，只保留 case ID、方法、路由模板、参数名和请求体类型，不包含参数值、请求体内容或响应数据。
-- `schemas/behavior-catalog.schema.json`：JSON Schema Draft 2020-12。
+- `schemas/behavior-catalog.schema.json`、`schemas/probe-artifact.schema.json`、`schemas/side-effect-snapshot.schema.json`：场景、采集信封和副作用证据契约（Draft 2020-12）。
 - `runner/behavior_compare.py`：离线比较器、目录校验和覆盖率报告。
 - `runner/import_routes.py`：从路由 golden contract 可重复生成路由场景目录。
 - `runner/import_historical_cases.py`：从历史 case 清单生成脱敏场景种子。
@@ -39,6 +39,9 @@ python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/
 # 运行单个声明式 HTTP 场景（默认 loopback、GET 三次采样；认证值从环境变量读取）
 python behavior-spec/runner/scenario_probe.py --scenario behavior-spec/scenarios/example-health.json --base-url http://127.0.0.1:9902 --variant java --out behavior-spec/artifacts/java-health.json
 
+# 合并隔离环境适配器生成的脱敏 DB/Redis/ES/Kafka 摘要
+python behavior-spec/runner/merge_side_effects.py --artifact behavior-spec/artifacts/java-sync.json --snapshot behavior-spec/artifacts/java-sync-side-effects.json --out behavior-spec/artifacts/java-sync-complete.json
+
 # 只比较 parity_probe.py --mode full 或 scenario_probe.py 的 JSON 采集文件
 python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/catalog/approved-catalog.json --baseline behavior-spec/artifacts/java.json --candidate behavior-spec/artifacts/go.json --json-out behavior-spec/artifacts/diff.json --md-out behavior-spec/artifacts/diff.md
 ```
@@ -52,7 +55,7 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 - 精确比较优先使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。
 - 响应体截断、稳定性缺失、传输错误、路由歧义都不能通过。
 - 0 场景对拍返回非零退出码，避免空集假绿。
-- 可用 `assertions.side_effects` 对 MySQL/PostgreSQL/Redis/Elasticsearch/Kafka 的 before/after/delta 摘要做跨实现对拍；只允许输出计数与摘要，不允许输出原始业务键或消息正文。
+- 可用 `assertions.side_effects` 对 MySQL/PostgreSQL/Redis/Elasticsearch/Kafka 的 before/after/delta 摘要做跨实现对拍；只允许输出计数与摘要，不允许输出原始业务键或消息正文。副作用采集文件先经 `merge_side_effects.py` 的白名单校验，再并入 HTTP artifact。
 
 ## Verdict
 
