@@ -175,6 +175,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                         errors.append(f"{prefix}.waiver.{field} is required")
                 if waiver.get("approved") is not True:
                     errors.append(f"{prefix}.waiver.approved must be true")
+                parsed_times = {}
                 for field in ("approved_at", "expires_at"):
                     value = waiver.get(field)
                     if isinstance(value, str):
@@ -182,8 +183,16 @@ def validate_catalog(catalog: Any) -> list[str]:
                             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
                             if parsed.tzinfo is None:
                                 errors.append(f"{prefix}.waiver.{field} must include a timezone")
+                            else:
+                                parsed_times[field] = parsed
                         except ValueError:
                             errors.append(f"{prefix}.waiver.{field} must be ISO-8601")
+                now = datetime.now(timezone.utc)
+                if "approved_at" in parsed_times and parsed_times["approved_at"] > now:
+                    errors.append(f"{prefix}.waiver.approved_at cannot be in the future")
+                if ("approved_at" in parsed_times and "expires_at" in parsed_times
+                        and parsed_times["expires_at"] <= parsed_times["approved_at"]):
+                    errors.append(f"{prefix}.waiver.expires_at must be later than approved_at")
     return errors
 
 
