@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+from datetime import datetime, timezone
 import re
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ VERDICTS = {
     "PASS_EXACT", "PASS_SEMANTIC", "DIFF_EXPECTATION", "DIFF_STATUS",
     "DIFF_BODY", "MISSING_ROUTE", "AMBIGUOUS_ROUTE", "NONDET",
     "UNRESOLVED", "INVALID_ENV", "MISSING_SIDE_EFFECT", "DIFF_SIDE_EFFECT",
+    "BASELINE_DEFECT", "WAIVED", "UNSUPPORTED",
 }
 
 
@@ -63,7 +65,7 @@ def validate_catalog(catalog: Any) -> list[str]:
             continue
         allowed_scenario = {"behavior_id", "domain", "title", "description", "method", "path",
                             "risk", "source", "assertions", "comparison", "enabled",
-                            "disabled_reason", "contract_kind"}
+                            "disabled_reason", "contract_kind", "waiver", "unsupported_variants"}
         for key in sorted(set(scenario) - allowed_scenario):
             errors.append(f"{prefix} contains unsupported field: {key}")
         required = ("behavior_id", "domain", "title", "description", "method", "path",
@@ -160,6 +162,28 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix} cannot be enabled while source is UNRESOLVED")
         if scenario.get("enabled") is False and (not isinstance(scenario.get("disabled_reason"), str) or not scenario["disabled_reason"].strip()):
             errors.append(f"{prefix} disabled scenarios must explain disabled_reason")
+        unsupported = scenario.get("unsupported_variants", [])
+        if not isinstance(unsupported, list) or any(not isinstance(item, str) or not item for item in unsupported):
+            errors.append(f"{prefix}.unsupported_variants must be an array of non-empty strings")
+        waiver = scenario.get("waiver")
+        if waiver is not None:
+            if not isinstance(waiver, dict):
+                errors.append(f"{prefix}.waiver must be an object")
+            else:
+                for field in ("id", "reason", "approved_by", "approved_at", "expires_at"):
+                    if not isinstance(waiver.get(field), str) or not waiver[field].strip():
+                        errors.append(f"{prefix}.waiver.{field} is required")
+                if waiver.get("approved") is not True:
+                    errors.append(f"{prefix}.waiver.approved must be true")
+                for field in ("approved_at", "expires_at"):
+                    value = waiver.get(field)
+                    if isinstance(value, str):
+                        try:
+                            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                            if parsed.tzinfo is None:
+                                errors.append(f"{prefix}.waiver.{field} must include a timezone")
+                        except ValueError:
+                            errors.append(f"{prefix}.waiver.{field} must be ISO-8601")
     return errors
 
 
@@ -477,6 +501,8 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
         row: dict[str, Any] = {"behavior_id": bid, "method": scenario["method"], "route_template": scenario["path"]}
         if scenario.get("source") == "UNRESOLVED":
             row.update(verdict="UNRESOLVED", reason="oracle source has not been adjudicated")
+        elif candidate.get("variant") in scenario.get("unsupported_variants", []):
+            row.update(verdict="UNSUPPORTED", reason=f"candidate variant {candidate.get('variant')} is explicitly unsupported for this behavior")
         elif left_amb or right_amb:
             row.update(verdict="AMBIGUOUS_ROUTE", reason="more than one captured endpoint matches the route template")
         elif left is None or right is None:
@@ -495,18 +521,27 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             row.update(verdict="INVALID_ENV", reason="one or both endpoint requests failed at transport level")
         else:
             expected = scenario.get("assertions", {}).get("status")
-            if expected is not None and (left["status"] != expected or right["status"] != expected):
+            if expected is not None and left["status"] != expected and right["status"] == expected:
+                row.update(verdict="BASELINE_DEFECT", expected_status=expected,
+                           observed_status=[left["status"], right["status"]],
+                           reason="baseline violates the approved oracle while candidate satisfies it")
+            elif expected is not None and right["status"] != expected:
                 row.update(verdict="DIFF_EXPECTATION", expected_status=expected,
                            observed_status=[left["status"], right["status"]])
             elif left["status"] != right["status"]:
                 row.update(verdict="DIFF_STATUS", status=[left["status"], right["status"]])
             else:
-                oracle_errors = (expected_body_errors(scenario, left, "baseline")
-                                 + expected_body_errors(scenario, right, "candidate")
-                                 + expected_header_errors(scenario, left, "baseline")
-                                 + expected_header_errors(scenario, right, "candidate"))
-                if oracle_errors:
-                    row.update(verdict="DIFF_EXPECTATION", assertion_errors=oracle_errors)
+                baseline_oracle_errors = (expected_body_errors(scenario, left, "baseline")
+                                          + expected_header_errors(scenario, left, "baseline"))
+                candidate_oracle_errors = (expected_body_errors(scenario, right, "candidate")
+                                           + expected_header_errors(scenario, right, "candidate"))
+                if baseline_oracle_errors and not candidate_oracle_errors:
+                    row.update(verdict="BASELINE_DEFECT", assertion_errors=baseline_oracle_errors,
+                               reason="baseline violates the approved response oracle while candidate satisfies it")
+                    results.append(row)
+                    continue
+                if candidate_oracle_errors:
+                    row.update(verdict="DIFF_EXPECTATION", assertion_errors=candidate_oracle_errors)
                     results.append(row)
                     continue
                 mode = scenario.get("comparison", {}).get("mode", "semantic")
@@ -546,9 +581,19 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             side_verdict, side_errors = compare_side_effects(scenario, left, right)
             if side_verdict:
                 row.update(verdict=side_verdict, side_effect_errors=side_errors)
+        if row.get("verdict") not in {"PASS_EXACT", "PASS_SEMANTIC", "BASELINE_DEFECT"}:
+            waiver = scenario.get("waiver")
+            if waiver:
+                expiry = datetime.fromisoformat(waiver["expires_at"].replace("Z", "+00:00"))
+                if expiry > datetime.now(timezone.utc):
+                    row["waived_verdict"] = row["verdict"]
+                    row["waiver_id"] = waiver["id"]
+                    row["verdict"] = "WAIVED"
+                else:
+                    row["waiver_status"] = "expired"
         results.append(row)
     counts = {v: sum(1 for row in results if row["verdict"] == v) for v in sorted(VERDICTS)}
-    blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC"})
+    blocking = sum(n for v, n in counts.items() if v not in {"PASS_EXACT", "PASS_SEMANTIC", "BASELINE_DEFECT", "WAIVED"})
     return {
         "schema_version": "1.1.0",
         "baseline_variant": baseline.get("variant"),
