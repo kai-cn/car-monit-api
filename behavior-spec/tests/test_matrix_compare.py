@@ -41,6 +41,10 @@ class MatrixCompareTests(unittest.TestCase):
         self.assertEqual(report["pair_count"],6)
         self.assertGreater(report["blocking_count"],0)
 
+    def test_empty_catalog_is_not_a_green_matrix(self):
+        with self.assertRaisesRegex(ValueError, "zero enabled"):
+            matrix.run_matrix({"scenarios":[]}, [("java","a"),("go","b")])
+
     def test_duplicate_variants_rejected(self):
         with self.assertRaisesRegex(ValueError,"unique"):
             matrix.run_matrix({"scenarios":[scenario()]},[("java","a"),("java","b")])
