@@ -64,6 +64,8 @@ def validate_targets(config: Any) -> list[str]:
             errors.append(f"{where}.allow_write must be boolean")
         if target.get("allow_remote") not in (None, False, True):
             errors.append(f"{where}.allow_remote must be boolean")
+        if target.get("allow_write_repeat") not in (None, False, True):
+            errors.append(f"{where}.allow_write_repeat must be boolean")
     return errors
 
 
@@ -79,6 +81,7 @@ def validate_base_url(value: str, allow_remote: bool) -> None:
 
 def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: str,
                allow_remote: bool = False, allow_write: bool = False,
+               allow_write_repeat: bool = False,
                timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
     enabled_scenarios = [s for s in catalog.get("scenarios", []) if s.get("enabled") is True]
     if not enabled_scenarios:
@@ -108,6 +111,13 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             method = scenario.get("method")
             if method in WRITE_METHODS and not (allow_write and target.get("allow_write") is True):
                 failures.append(f"{variant}/{behavior_id}: write scenario requires both CLI and target opt-in")
+                continue
+            repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
+            if method in WRITE_METHODS and repeat > 1 and not (
+                allow_write_repeat and target.get("allow_write_repeat") is True
+                and scenario.get("repeat_safe") is True
+            ):
+                failures.append(f"{variant}/{behavior_id}: repeated write requires scenario repeat_safe and both CLI and target opt-in")
                 continue
             try:
                 probe = scenario_probe.run_scenario(
@@ -145,20 +155,21 @@ def main() -> int:
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--allow-remote", action="store_true")
     parser.add_argument("--allow-write", action="store_true")
+    parser.add_argument("--allow-write-repeat", action="store_true")
     parser.add_argument("--timeout", type=float, default=20)
     parser.add_argument("--body-limit", type=int, default=6000)
     args = parser.parse_args()
     try:
         catalog, config = load_json(args.catalog), load_json(args.targets)
-        errors = scenario_probe.validate_scenario  # keep shared validation contract visible
-        del errors
         config_errors = validate_targets(config)
         if config_errors:
             raise ValueError("; ".join(config_errors))
         if not isinstance(catalog, dict) or not isinstance(catalog.get("scenarios"), list):
             raise ValueError("catalog must contain a scenarios array")
+        if args.timeout <= 0 or args.body_limit <= 0:
+            raise ValueError("--timeout and --body-limit must be positive")
         summary = run_matrix(catalog, config["targets"], args.out_dir, args.allow_remote,
-                             args.allow_write, args.timeout, args.body_limit)
+                             args.allow_write, args.allow_write_repeat, args.timeout, args.body_limit)
         print(f"MATRIX_PROBE targets={summary['target_count']} scenarios={summary['scenario_count']} complete={summary['complete']} failures={len(summary['failures'])}")
         return 0 if summary["complete"] else 1
     except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
