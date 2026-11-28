@@ -223,13 +223,21 @@ def validate_catalog(catalog: Any) -> list[str]:
             errors.append(f"{prefix}.query must be an object")
         if scenario.get("headers") is not None and not isinstance(scenario.get("headers"), dict):
             errors.append(f"{prefix}.headers must be an object")
-        repeat = scenario.get("repeat", 3 if scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1)
+        method = scenario.get("method")
+        read_only_method = isinstance(method, str) and method in {"GET", "HEAD", "OPTIONS"}
+        write_method = isinstance(method, str) and method in {"POST", "PUT", "PATCH", "DELETE"}
+        repeat = scenario.get("repeat", 3 if read_only_method else 1)
         if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 1 or repeat > 20:
             errors.append(f"{prefix}.repeat must be an integer from 1 to 20")
-        elif scenario.get("method") in {"GET", "HEAD", "OPTIONS"} and repeat < 3:
+        elif read_only_method and repeat < 3:
             errors.append(f"{prefix} read-only scenarios require at least 3 repetitions")
-        elif scenario.get("method") in {"POST", "PUT", "PATCH", "DELETE"} and repeat > 1 and scenario.get("repeat_safe") is not True:
+        elif write_method and repeat > 1 and scenario.get("repeat_safe") is not True:
             errors.append(f"{prefix} repeated write scenarios require repeat_safe=true")
+        path_params = scenario.get("path_params") or {}
+        if isinstance(path_params, dict) and isinstance(scenario.get("path"), str):
+            placeholders = set(re.findall(r"\{([^/{}]+)\}", scenario["path"]))
+            if placeholders != set(path_params):
+                errors.append(f"{prefix}.path_params must match the route template placeholders")
         if "repeat_safe" in scenario and not isinstance(scenario["repeat_safe"], bool):
             errors.append(f"{prefix}.repeat_safe must be boolean")
         if "capture_body_preview" in scenario and not isinstance(scenario["capture_body_preview"], bool):
