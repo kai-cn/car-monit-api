@@ -27,8 +27,8 @@ matrix_compare = load_module("matrix_compare", "matrix_compare.py")
 
 def run(catalog: dict[str, Any], target_config: dict[str, Any], out_dir: str,
         allow_remote: bool = False, allow_write: bool = False,
-        allow_write_repeat: bool = False, timeout: float = 20,
-        body_limit: int = 6000) -> dict[str, Any]:
+        allow_write_repeat: bool = False, allow_response_preview: bool = False,
+        timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
     errors = matrix_probe.behavior_compare.validate_catalog(catalog)
     if errors:
         raise ValueError("invalid behavior catalog: " + "; ".join(errors))
@@ -40,7 +40,8 @@ def run(catalog: dict[str, Any], target_config: dict[str, Any], out_dir: str,
     probe_summary = matrix_probe.run_matrix(
         catalog, target_config["targets"], str(output / "probes"),
         allow_remote=allow_remote, allow_write=allow_write,
-        allow_write_repeat=allow_write_repeat, timeout=timeout, body_limit=body_limit,
+        allow_write_repeat=allow_write_repeat, allow_response_preview=allow_response_preview,
+        timeout=timeout, body_limit=body_limit,
     )
     report: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -84,6 +85,7 @@ def main() -> int:
     parser.add_argument("--allow-remote", action="store_true")
     parser.add_argument("--allow-write", action="store_true")
     parser.add_argument("--allow-write-repeat", action="store_true")
+    parser.add_argument("--allow-response-preview", action="store_true")
     parser.add_argument("--timeout", type=float, default=20)
     parser.add_argument("--body-limit", type=int, default=6000)
     args = parser.parse_args()
@@ -95,7 +97,8 @@ def main() -> int:
         if args.allow_write_repeat and not args.allow_write:
             raise ValueError("--allow-write-repeat requires --allow-write")
         report = run(catalog, targets, args.out_dir, args.allow_remote,
-                     args.allow_write, args.allow_write_repeat, args.timeout, args.body_limit)
+                     args.allow_write, args.allow_write_repeat, args.allow_response_preview,
+                     args.timeout, args.body_limit)
         if not report["probe_complete"]:
             print("MATRIX_RUN incomplete; inspect matrix-run.json", file=sys.stderr)
             return 1
