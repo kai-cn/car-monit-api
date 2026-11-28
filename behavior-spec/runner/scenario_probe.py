@@ -95,11 +95,11 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
         headers.setdefault("Content-Type", "application/json; charset=utf-8")
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            status = response.status
-            response_headers = response.headers
-            stream = response
-            error = None
+        response = urllib.request.urlopen(request, timeout=timeout)
+        status = response.status
+        response_headers = response.headers
+        stream = response
+        error = None
     except urllib.error.HTTPError as exc:
         status = exc.code
         response_headers = exc.headers
@@ -111,14 +111,17 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
     digest = hashlib.sha256()
     total = 0
     preview = bytearray()
-    while True:
-        chunk = stream.read(65536)
-        if not chunk:
-            break
-        digest.update(chunk)
-        total += len(chunk)
-        if len(preview) < body_limit:
-            preview.extend(chunk[:body_limit - len(preview)])
+    try:
+        while True:
+            chunk = stream.read(65536)
+            if not chunk:
+                break
+            digest.update(chunk)
+            total += len(chunk)
+            if len(preview) < body_limit:
+                preview.extend(chunk[:body_limit - len(preview)])
+    finally:
+        stream.close()
     body_preview = bytes(preview)
     safe_headers = {}
     for key in ("content-type", "content-length", "etag", "last-modified", "cache-control"):
