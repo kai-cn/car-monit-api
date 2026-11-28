@@ -43,9 +43,6 @@ def validate_targets(config: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(config, dict) or config.get("schema_version") != "1.0.0":
         return ["target matrix must be an object with schema_version=1.0.0"]
-    unsupported_root = set(config) - {"schema_version", "description", "targets"}
-    if unsupported_root:
-        errors.append("target matrix contains unsupported fields: " + ",".join(sorted(unsupported_root)))
     allowed_top = {"schema_version", "description", "targets"}
     if set(config) - allowed_top:
         errors.append("target matrix contains unsupported top-level fields")
@@ -58,12 +55,9 @@ def validate_targets(config: Any) -> list[str]:
         if not isinstance(target, dict):
             errors.append(f"{where} must be an object")
             continue
-        allowed_fields = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
-        for field in sorted(set(target) - allowed_fields):
-            errors.append(f"{where} contains unsupported field: {field}")
         allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"}
         if set(target) - allowed_target:
-            errors.append(f"{where} contains unsupported fields")
+            errors.append(f"{where} contains unsupported fields: " + ",".join(sorted(set(target) - allowed_target)))
         for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat"):
             if required not in target:
                 errors.append(f"{where} missing {required}")
