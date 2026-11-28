@@ -51,9 +51,10 @@ python behavior-spec/runner/matrix_compare.py \
 - 默认只允许 loopback URL；远端隔离环境需同时设置目标 `allow_remote=true` 并显式传 `--allow-remote`。
 - 写方法需同时设置目标 `allow_write=true` 并显式传 `--allow-write`。
 - 重复写还需同时设置目标 `allow_write_repeat=true`、场景 `repeat_safe=true`，并显式传 `--allow-write-repeat`。
+- 语义比较或 JSONPath 响应断言需要响应预览；必须同时设置场景 `capture_body_preview=true`、目标 `allow_response_preview=true`，并显式传 `--allow-response-preview`。只允许合成测试数据开启。
 - 不执行 shell 命令、不自动重置数据库、不清理 Redis/ES/Kafka、不猜测启动参数。
 - URL 不允许携带用户名、密码、query 或 fragment；凭据只能通过环境变量 header/body/path 参数注入。
-- 探针只记录请求指纹，不保存请求参数值、请求体或请求头；响应只保存受限预览并记录完整 SHA-256/字节数。
+- 探针只记录请求指纹，不保存请求参数值、请求体或请求头；默认不保存响应正文，只记录完整 SHA-256/字节数。精确比较可只依赖哈希。
 
 ## P3 隔离环境执行（手动 GitHub Actions）
 
@@ -65,7 +66,7 @@ python behavior-spec/runner/matrix_compare.py \
 4. 在该 Environment 中配置对应的 `BEHAVIOR_SPEC_<LANG>_BASE_URL` Secrets；只为启用的实现配置 URL。不要把凭据放入 JSON 文件。
 5. 配置 Environment Variable `BEHAVIOR_SPEC_ENVIRONMENT_ID`，用于将证据关联到隔离环境。
 
-工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
+工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
 
 工作流上传 JSON/Markdown 证据，保留 14 天。当前仓库未提交 `approved-catalog.json` 和 `target-matrix.json`，因此在 Oracle 和隔离环境准备完成前，手动工作流会在输入预检阶段安全失败，不会向任何服务发请求。
 
