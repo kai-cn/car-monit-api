@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "catalog_id": "car-monit-api.approved-smoke",
-  "description": "Minimal fixed-expectation smoke scenario. Only checks the HTTP status of a reserved nonexistent route; no response body is persisted.",
+  "catalog_id": "car-monit-api.candidate-smoke",
+  "description": "Candidate status-only smoke scenario. It remains disabled until an owner approves the 404 contract for all target variants.",
   "scenarios": [
     {
       "behavior_id": "HTTP-ROUTE-404-001",
@@ -11,7 +11,7 @@
       "method": "GET",
       "path": "/__behavior_spec__/reserved-not-found",
       "risk": "low",
-      "source": "FIXED_EXPECTATION",
+      "source": "UNRESOLVED",
       "assertions": {
         "status": 404,
         "body_mode": "observe"
@@ -20,7 +20,8 @@
         "mode": "status_only",
         "ignore_json_paths": []
       },
-      "enabled": true
+      "enabled": false,
+      "disabled_reason": "Owner review required: authentication filters may alter unknown-route status; no approved Oracle or fixture is attached."
     }
   ]
 }
