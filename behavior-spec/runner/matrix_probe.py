@@ -143,7 +143,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             try:
                 probe = scenario_probe.run_scenario(
                     scenario, base_url, variant, timeout=timeout, body_limit=body_limit,
-                    capture_body_preview=scenario.get("capture_body_preview") is True
+                    capture_body_preview=(scenario.get("capture_body_preview") is True and target.get("allow_response_preview") is True)
                 )
                 endpoints.extend(probe["endpoints"])
             except (OSError, ValueError, KeyError, TypeError) as exc:
