@@ -1,0 +1,7 @@
+# Local artifacts and credentials; never commit probe bodies or .env files
+artifacts/
+*.probe.json
+*.probe.jsonl
+.env
+.env.*
+!*.env.example
