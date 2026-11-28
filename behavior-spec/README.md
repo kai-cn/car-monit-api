@@ -34,7 +34,10 @@ python behavior-spec/runner/matrix_probe.py \
   --targets behavior-spec/adapters/target-matrix.json \
   --out-dir behavior-spec/artifacts/matrix
 
-# 对所有实现做双向成对比较，便于发现非 Java 参考端之间的差异
+# 一键采集并完成全有向对拍（失败时不会比较不完整 artifact）
+python behavior-spec/runner/run_matrix.py --catalog behavior-spec/catalog/approved-catalog.json --targets behavior-spec/adapters/target-matrix.json --out-dir behavior-spec/artifacts/matrix-run
+
+# 或单独对所有实现做双向成对比较，便于发现非 Java 参考端之间的差异
 python behavior-spec/runner/matrix_compare.py \
   --catalog behavior-spec/catalog/approved-catalog.json \
   --artifact java=behavior-spec/artifacts/matrix/java.json \
