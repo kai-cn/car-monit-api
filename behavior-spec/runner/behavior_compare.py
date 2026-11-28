@@ -170,11 +170,11 @@ def route_regex(template: str) -> re.Pattern[str]:
 def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
     if not isinstance(artifact, dict) or not isinstance(artifact.get("endpoints"), list):
         raise ValueError(f"{label}: artifact must contain an endpoints array")
-    if artifact.get("schema_version") not in {None, "1.0.0"}:
+    if artifact.get("schema_version") is not None and artifact.get("schema_version") != "1.0.0":
         raise ValueError(f"{label}: unsupported probe artifact schema_version")
     if not isinstance(artifact.get("variant"), str) or not artifact["variant"]:
         raise ValueError(f"{label}: artifact variant is required")
-    if artifact.get("mode") not in {"full", "reachability"}:
+    if not isinstance(artifact.get("mode"), str) or artifact.get("mode") not in {"full", "reachability"}:
         raise ValueError(f"{label}: artifact mode is invalid")
     if artifact.get("error"):
         raise ValueError(f"{label}: probe process error: {artifact['error']}")
@@ -186,13 +186,14 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
             raise ValueError(f"{label}: endpoints[{i}] has invalid status")
         if not isinstance(row.get("bytes"), int) or isinstance(row.get("bytes"), bool) or row["bytes"] < 0:
             raise ValueError(f"{label}: endpoints[{i}] has invalid bytes")
-        if row.get("method", "GET") not in METHODS:
+        if not isinstance(row.get("method", "GET"), str) or row.get("method", "GET") not in METHODS:
             raise ValueError(f"{label}: endpoints[{i}] has invalid method")
         side_effects = row.get("side_effects", [])
         if not isinstance(side_effects, list):
             raise ValueError(f"{label}: endpoints[{i}].side_effects must be an array")
         for side_index, evidence in enumerate(side_effects):
             if (not isinstance(evidence, dict)
+                    or not isinstance(evidence.get("system"), str)
                     or evidence.get("system") not in {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}
                     or not isinstance(evidence.get("scope"), str)
                     or not isinstance(evidence.get("before"), dict)
@@ -558,6 +559,11 @@ def main() -> int:
     run.add_argument("--md-out", required=True)
     args = parser.parse_args()
     try:
+        if args.command == "validate-artifact":
+            artifact = load_json(args.artifact)
+            rows = index_probe(artifact, args.artifact)
+            print(f"ARTIFACT_OK variant={artifact['variant']} mode={artifact['mode']} endpoints={len(rows)}")
+            return 0
         catalog = load_json(args.catalog)
         errors = validate_catalog(catalog)
         if errors:
@@ -566,11 +572,6 @@ def main() -> int:
             return 2
         if args.command == "validate":
             print(f"CATALOG_OK scenarios={len(catalog['scenarios'])}")
-            return 0
-        if args.command == "validate-artifact":
-            artifact = load_json(args.artifact)
-            rows = index_probe(artifact, args.artifact)
-            print(f"ARTIFACT_OK variant={artifact['variant']} mode={artifact['mode']} endpoints={len(rows)}")
             return 0
         if args.command == "coverage":
             result = coverage(catalog)
