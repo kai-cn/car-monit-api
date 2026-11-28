@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "car-monit-api.behavior",
+  "description": "Initial bootstrap catalog. Scenarios remain UNRESOLVED until their expected behavior is reviewed and approved.",
+  "scenarios": [
+    {
+      "behavior_id": "HTTP-ROUTE-404-001",
+      "domain": "http-routing",
+      "title": "Unknown route returns a not-found response",
+      "description": "Observe the behavior of a request to a deliberately nonexistent path. Confirm status and response contract independently before changing the oracle.",
+      "method": "GET",
+      "path": "/__behavior_spec__/route-that-must-not-exist",
+      "risk": "low",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "semantic",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "No approved oracle or isolated target environment has been attached yet."
+    },
+    {
+      "behavior_id": "HTTP-HEALTH-001",
+      "domain": "http-diagnostics",
+      "title": "Health endpoint responds",
+      "description": "Observe the documented health route. This scenario is disabled until the target base URL and health response semantics are confirmed for every implementation.",
+      "method": "GET",
+      "path": "/health",
+      "risk": "low",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "semantic",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Health endpoint availability and response body are not yet a cross-implementation approved contract."
+    }
+  ]
+}

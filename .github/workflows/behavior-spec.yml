@@ -1,0 +1,30 @@
+name: behavior-spec
+
+on:
+  pull_request:
+    paths:
+      - "behavior-spec/**"
+      - ".github/workflows/behavior-spec.yml"
+  push:
+    branches: [master]
+    paths:
+      - "behavior-spec/**"
+      - ".github/workflows/behavior-spec.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate behavior catalog
+        run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+      - name: Run offline unit tests
+        run: python -m unittest discover -s behavior-spec/tests -v
