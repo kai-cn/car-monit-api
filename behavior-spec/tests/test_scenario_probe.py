@@ -86,7 +86,7 @@ class ScenarioProbeTests(unittest.TestCase):
         secret = "private-vehicle-id/with-slash"
         os.environ["BEHAVIOR_SPEC_TEST_PATH_ID"] = secret
         captured = {}
-        def fake_send(url, method, headers, body, timeout, body_limit):
+        def fake_send(url, method, headers, body, timeout, body_limit, capture_body_preview=False):
             captured["url"] = url
             return {"status":200,"bytes":2,"sha256_full":hashlib.sha256(b"{}").hexdigest(),
                     "body":"{}","body_truncated":False,"error":None,"headers":{}}
