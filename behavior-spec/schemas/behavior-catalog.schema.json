@@ -29,7 +29,13 @@
           "required": ["status", "body_mode"],
           "properties": {
             "status": {"oneOf": [{"type": "integer", "minimum": 100, "maximum": 599}, {"type": "null"}]},
-            "body_mode": {"enum": ["observe", "json", "text", "empty"]}
+            "body_mode": {"enum": ["observe", "json", "text", "empty"]},
+            "json_equals": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
+                            "additionalProperties": true},
+            "json_types": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
+                           "additionalProperties": {"enum": ["object", "array", "string", "number", "integer", "boolean", "null"]}},
+            "json_lengths": {"type": "object", "propertyNames": {"pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\[\\d+\\])+$"},
+                             "additionalProperties": {"type": "integer", "minimum": 0}}
           },
           "additionalProperties": true
         },
