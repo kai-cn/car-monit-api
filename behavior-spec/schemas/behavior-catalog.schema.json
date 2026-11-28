@@ -207,7 +207,8 @@
               "enum": [
                 "exact",
                 "semantic",
-                "observe"
+                "observe",
+                "status_only"
               ]
             },
             "ignore_json_paths": {
