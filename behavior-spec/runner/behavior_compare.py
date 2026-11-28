@@ -217,6 +217,23 @@ def validate_catalog(catalog: Any) -> list[str]:
         unsupported = scenario.get("unsupported_variants", [])
         if not isinstance(unsupported, list) or any(not isinstance(item, str) or not item for item in unsupported):
             errors.append(f"{prefix}.unsupported_variants must be an array of non-empty strings")
+        if scenario.get("path_params") is not None and not isinstance(scenario.get("path_params"), dict):
+            errors.append(f"{prefix}.path_params must be an object")
+        if scenario.get("query") is not None and not isinstance(scenario.get("query"), dict):
+            errors.append(f"{prefix}.query must be an object")
+        if scenario.get("headers") is not None and not isinstance(scenario.get("headers"), dict):
+            errors.append(f"{prefix}.headers must be an object")
+        repeat = scenario.get("repeat", 3 if scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1)
+        if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 1 or repeat > 20:
+            errors.append(f"{prefix}.repeat must be an integer from 1 to 20")
+        elif scenario.get("method") in {"GET", "HEAD", "OPTIONS"} and repeat < 3:
+            errors.append(f"{prefix} read-only scenarios require at least 3 repetitions")
+        elif scenario.get("method") in {"POST", "PUT", "PATCH", "DELETE"} and repeat > 1 and scenario.get("repeat_safe") is not True:
+            errors.append(f"{prefix} repeated write scenarios require repeat_safe=true")
+        if "repeat_safe" in scenario and not isinstance(scenario["repeat_safe"], bool):
+            errors.append(f"{prefix}.repeat_safe must be boolean")
+        if "capture_body_preview" in scenario and not isinstance(scenario["capture_body_preview"], bool):
+            errors.append(f"{prefix}.capture_body_preview must be boolean")
         if scenario.get("enabled") is True:
             oracle = scenario.get("oracle_record")
             if not isinstance(oracle, dict):
@@ -259,8 +276,9 @@ def validate_catalog(catalog: Any) -> list[str]:
                 else:
                     try:
                         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
-                        if not isinstance(fixture, dict) or not isinstance(oracle, dict) or fixture.get("fixture_id") != oracle.get("fixture_id"):
-                            errors.append(f"{prefix}.fixture_ref fixture_id must match oracle_record.fixture_id")
+                        if (not isinstance(fixture, dict) or fixture.get("schema_version") != "1.0.0"
+                                or not isinstance(oracle, dict) or fixture.get("fixture_id") != oracle.get("fixture_id")):
+                            errors.append(f"{prefix}.fixture_ref must be a versioned manifest matching oracle_record.fixture_id")
                         if isinstance(fixture, dict) and fixture.get("contains_production_data") is not False:
                             errors.append(f"{prefix}.fixture_ref must explicitly declare contains_production_data=false")
                     except (OSError, UnicodeError, json.JSONDecodeError):
