@@ -53,6 +53,20 @@ python behavior-spec/runner/matrix_compare.py \
 - URL 不允许携带用户名、密码、query 或 fragment；凭据只能通过环境变量 header/body/path 参数注入。
 - 探针只记录请求指纹，不保存请求参数值、请求体或请求头；响应只保存受限预览并记录完整 SHA-256/字节数。
 
+## P3 隔离环境执行（手动 GitHub Actions）
+
+工作流 `.github/workflows/behavior-spec-isolated.yml` 仅支持手动触发，执行前必须在仓库中准备：
+
+1. `behavior-spec/catalog/approved-catalog.json`：只包含已裁决、已批准且具有完整请求参数/Fixture/Oracle 的场景。
+2. `behavior-spec/adapters/target-matrix.json`：从示例模板复制，启用至少两个目标，并按目标设置 `allow_remote` / `allow_write`。
+3. GitHub Environment `behavior-spec-isolated`：建议配置 Required reviewers、部署分支限制和最小权限。
+4. 在该 Environment 中配置对应的 `BEHAVIOR_SPEC_<LANG>_BASE_URL` Secrets；只为启用的实现配置 URL。不要把凭据放入 JSON 文件。
+5. 配置 Environment Variable `BEHAVIOR_SPEC_ENVIRONMENT_ID`，用于将证据关联到隔离环境。
+
+工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
+
+工作流上传 JSON/Markdown 证据，保留 14 天。当前仓库未提交 `approved-catalog.json` 和 `target-matrix.json`，因此在 Oracle 和隔离环境准备完成前，手动工作流会在输入预检阶段安全失败，不会向任何服务发请求。
+
 ## 现有仓库资产接入关系
 
 | 源资产 | 规模 | 处理方式 |
