@@ -12,6 +12,7 @@ def load_module(name, path):
 
 routes = load_module("import_routes", "import_routes.py")
 history = load_module("import_historical_cases", "import_historical_cases.py")
+readonly = load_module("import_readonly_endpoints", "import_readonly_endpoints.py")
 
 
 class RouteImporterTests(unittest.TestCase):
@@ -72,6 +73,28 @@ class HistoricalImporterTests(unittest.TestCase):
         self.assertEqual(history.build_inventory(cases, contract), inventory)
         self.assertEqual(len(inventory["cases"]), 364)
         self.assertTrue(all(not item["enabled"] for item in inventory["cases"]))
+
+
+class ReadOnlyEndpointImporterTests(unittest.TestCase):
+    def test_redacts_concrete_path_values(self):
+        result = readonly.build_inventory("/cars/123456/list\\n", {
+            "endpoints":[{"method":"GET","path":"/cars/{id}/list","kind":"table"}]
+        })
+        self.assertEqual(result["seeds"][0]["route_template"], "/cars/{id}/list")
+        self.assertNotIn("123456", json.dumps(result))
+
+    def test_unmatched_read_only_route_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "maps to 0"):
+            readonly.build_inventory("/unknown/123\\n", {"endpoints":[]})
+
+    def test_repository_read_only_inventory_is_reproducible(self):
+        endpoint_text = (ROOT.parent / "scripts/v3/ops/parity/endpoints/api-read-only.txt").read_text(encoding="utf-8")
+        contract = json.loads((ROOT.parent / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
+        inventory = json.loads((ROOT / "catalog/read-only-endpoint-seeds.json").read_text(encoding="utf-8"))
+        self.assertEqual(readonly.build_inventory(endpoint_text, contract), inventory)
+        self.assertEqual(inventory["matched_count"], 52)
+        self.assertEqual(inventory["unique_route_count"], 52)
+        self.assertTrue(all(not item["enabled"] for item in inventory["seeds"]))
 
 
 class SchemaTests(unittest.TestCase):
