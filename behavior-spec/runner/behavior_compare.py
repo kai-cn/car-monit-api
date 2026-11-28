@@ -314,6 +314,22 @@ def expected_body_errors(scenario: dict[str, Any], row: dict[str, Any], side: st
             errors.append(f"{side}: {path} missing or invalid ({exc})")
     return errors
 
+
+def stability_verdict(row: dict[str, Any]) -> str | None:
+    samples = row.get("stability_samples")
+    if not isinstance(samples, list) or len(samples) < 3:
+        return "INVALID_ENV"
+    normalized = []
+    for sample in samples:
+        if not isinstance(sample, dict) or not isinstance(sample.get("status"), int) or not isinstance(sample.get("sha256_full"), str):
+            return "INVALID_ENV"
+        normalized.append((sample["status"], sample["sha256_full"], sample.get("error")))
+    if len(set(normalized)) != 1:
+        return "NONDET"
+    if normalized[0] != (row.get("status"), row.get("sha256_full"), row.get("error")):
+        return "INVALID_ENV"
+    return None
+
 def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
     base_rows = index_probe(baseline, "baseline")
     cand_rows = index_probe(candidate, "candidate")
@@ -335,8 +351,10 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
             row.update(verdict="NONDET", reason="one or both probe captures are unstable")
         elif left.get("stable") is not True or right.get("stable") is not True:
             row.update(verdict="INVALID_ENV", reason="probe artifact does not contain an explicit stability result")
-        elif not isinstance(left.get("stability_samples"), list) or len(left["stability_samples"]) < 3 or not isinstance(right.get("stability_samples"), list) or len(right["stability_samples"]) < 3:
-            row.update(verdict="INVALID_ENV", reason="at least 3 stability samples are required on both variants")
+        elif stability_verdict(left) == "NONDET" or stability_verdict(right) == "NONDET":
+            row.update(verdict="NONDET", reason="stability samples disagree despite the probe stable flag")
+        elif stability_verdict(left) == "INVALID_ENV" or stability_verdict(right) == "INVALID_ENV":
+            row.update(verdict="INVALID_ENV", reason="at least 3 valid, self-consistent stability samples are required on both variants")
         elif baseline.get("mode") != "full" or candidate.get("mode") != "full":
             row.update(verdict="INVALID_ENV", reason="full response bodies are required; reachability-only captures cannot be compared")
         elif left.get("error") or right.get("error"):
