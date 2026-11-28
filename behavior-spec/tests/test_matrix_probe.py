@@ -19,7 +19,7 @@ class MatrixProbeTests(unittest.TestCase):
 
     def scenario(self, method="GET"):
         return {"behavior_id": "HTTP-MATRIX-001", "method": method, "path": "/health",
-                "query": {}, "headers": {}, "body": None, "repeat": 3}
+                "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
         with self.assertRaisesRegex(ValueError, "at least two"):
