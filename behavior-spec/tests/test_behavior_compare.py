@@ -27,8 +27,9 @@ def scenario(**overrides):
     if value.get("source") != "UNRESOLVED":
         value["oracle_record"] = {
             "behavior_id": value["behavior_id"], "source": value["source"],
-            "evidence": ["unit-test synthetic fixture"], "fixture_id": "synthetic-unit-test",
-            "reviewer": "unit-test", "decision_id": "DEC-TEST-001", "approved": True
+            "evidence": ["unit-test synthetic fixture"], "fixture_id": "synthetic-health-v1",
+            "reviewer": "unit-test", "decision_id": "DEC-TEST-001", "approved": True,
+            "approved_at": "2026-01-01T00:00:00Z"
         }
     return value
 
