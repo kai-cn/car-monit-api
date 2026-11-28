@@ -99,16 +99,24 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
     target_errors = validate_targets({"schema_version": "1.0.0", "targets": targets})
     if target_errors:
         raise ValueError("invalid target matrix: " + "; ".join(target_errors))
+    if timeout <= 0 or body_limit <= 0:
+        raise ValueError("timeout and body_limit must be positive")
+
     enabled_scenarios = [s for s in catalog.get("scenarios", []) if s.get("enabled") is True]
     if not enabled_scenarios:
         raise ValueError("catalog has zero enabled scenarios; refusing an empty green run")
     active_targets = [t for t in targets if t.get("enabled") is True]
     if len(active_targets) < 2:
         raise ValueError("at least two enabled targets are required for cross-language parity")
+
     output = Path(out_dir)
     output.mkdir(parents=True, exist_ok=True)
-    results: list[dict[str, Any]] = []
     failures: list[str] = []
+    prepared_targets: list[tuple[dict[str, Any], str]] = []
+
+    # Preflight every target and every scenario before sending the first request.
+    # This prevents partial runs when a later implementation lacks a URL, secret,
+    # permission or valid request definition.
     for target in active_targets:
         variant = target["variant"]
         env_name = target["base_url_env"]
@@ -118,43 +126,56 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             continue
         try:
             validate_base_url(base_url, allow_remote and target.get("allow_remote") is True)
+            prepared_targets.append((target, base_url))
         except ValueError as exc:
             failures.append(f"{variant}: {exc}")
-            continue
-        endpoints: list[dict[str, Any]] = []
+
+    for target in active_targets:
+        variant = target["variant"]
         for scenario in enabled_scenarios:
             behavior_id = scenario.get("behavior_id", "<missing-id>")
             method = scenario.get("method")
+            try:
+                expanded = scenario_probe.expand_env(scenario)
+                scenario_errors = scenario_probe.validate_scenario(expanded)
+                if scenario_errors:
+                    failures.append(f"{variant}/{behavior_id}: " + "; ".join(scenario_errors))
+            except (ValueError, TypeError) as exc:
+                failures.append(f"{variant}/{behavior_id}: invalid scenario inputs: {exc}")
             if method in WRITE_METHODS and not (allow_write and target.get("allow_write") is True):
                 failures.append(f"{variant}/{behavior_id}: write scenario requires both CLI and target opt-in")
-                continue
             repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
-            if scenario.get("capture_body_preview") is True and not (
-                allow_response_preview and target.get("allow_response_preview") is True
-            ):
-                failures.append(f"{variant}/{behavior_id}: response preview requires --allow-response-preview and target allow_response_preview=true")
-                continue
             if method in WRITE_METHODS and repeat > 1 and not (
                 allow_write_repeat and target.get("allow_write_repeat") is True
                 and scenario.get("repeat_safe") is True
             ):
                 failures.append(f"{variant}/{behavior_id}: repeated write requires scenario repeat_safe, target allow_write_repeat=true and --allow-write-repeat")
-                continue
-            assertions = scenario.get("assertions", {})
-            comparison = scenario.get("comparison", {})
-            body_mode = assertions.get("body_mode", "json") if isinstance(assertions, dict) else "json"
-            comparison_mode = comparison.get("mode") if isinstance(comparison, dict) else None
-            needs_preview = (
-                comparison_mode in {"semantic", "exact"} and body_mode in {"json", "text"}
-            ) or any(assertions.get(key) for key in ("json_equals", "json_types", "json_lengths"))
-            capture_preview = scenario.get("capture_body_preview") is True and target.get("allow_response_preview") is True
-            if needs_preview and not capture_preview:
-                failures.append(f"{variant}/{behavior_id}: response body preview requires scenario capture_body_preview=true and target allow_response_preview=true")
-                continue
+            if scenario.get("capture_body_preview") is True and not (
+                allow_response_preview and target.get("allow_response_preview") is True
+            ):
+                failures.append(f"{variant}/{behavior_id}: response preview requires --allow-response-preview and target allow_response_preview=true")
+
+    if failures:
+        summary = {
+            "schema_version": "1.0.0", "scenario_count": len(enabled_scenarios),
+            "target_count": len(active_targets), "results": [], "failures": failures,
+            "complete": False,
+        }
+        (output / "matrix-summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        return summary
+
+    results: list[dict[str, Any]] = []
+    for target, base_url in prepared_targets:
+        variant = target["variant"]
+        endpoints: list[dict[str, Any]] = []
+        for scenario in enabled_scenarios:
+            behavior_id = scenario.get("behavior_id", "<missing-id>")
             try:
                 probe = scenario_probe.run_scenario(
                     scenario, base_url, variant, timeout=timeout, body_limit=body_limit,
-                    capture_body_preview=capture_preview
+                    capture_body_preview=scenario.get("capture_body_preview") is True
                 )
                 endpoints.extend(probe["endpoints"])
             except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -170,6 +191,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
         artifact_path = output / f"{variant}.json"
         artifact_path.write_text(json.dumps(artifact, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         results.append({"variant": variant, "artifact": str(artifact_path), "scenario_count": len(endpoints)})
+
     summary = {
         "schema_version": "1.0.0", "scenario_count": len(enabled_scenarios),
         "target_count": len(active_targets), "results": results, "failures": failures,
