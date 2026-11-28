@@ -4,6 +4,7 @@
 
 推荐场景结构：
 - `behavior_id`、`method`、`path`：稳定身份与 HTTP 请求目标。
+- `path` 使用 `/{id}` 路由模板；`path_params` 提供运行时路径参数。路径参数、Query、Header 和 Body 的运行时值不会写入 artifact，只保留请求指纹。
 - `query`、`headers`、`body`：请求数据；敏感值只能用 `{"$env":"ENV_NAME"}` 或 `${ENV_NAME}` 引用环境变量。
 - `repeat`：只读请求默认 3 次；写请求默认 1 次。
 - `repeat_safe=true`：仅当写操作经证明可重复且幂等时才可设置。
