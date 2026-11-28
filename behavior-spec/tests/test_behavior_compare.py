@@ -91,6 +91,15 @@ class ComparisonTests(unittest.TestCase):
                                 probe('{"items":[{"id":7}]}'))
         self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
 
+    def test_expected_response_headers_are_asserted(self):
+        s = scenario(assertions={"status":200,"body_mode":"json",
+                                 "headers":{"content-type":"application/json"}})
+        left, right = probe('{"ok":true}'), probe('{"ok":true}')
+        left["endpoints"][0]["headers"] = {"content-type":"application/json"}
+        right["endpoints"][0]["headers"] = {"content-type":"text/plain"}
+        report = module.compare({"scenarios":[s]}, left, right)
+        self.assertEqual(report["results"][0]["verdict"], "DIFF_EXPECTATION")
+
     def test_side_effect_delta_must_match_and_be_present(self):
         s = scenario(assertions={"status":200,"body_mode":"json","side_effects":[
             {"system":"postgresql","scope":"test-ns","expected_delta":{"count":1}}
