@@ -27,6 +27,7 @@
 
 ```bash
 python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+python behavior-spec/runner/behavior_compare.py validate-artifact --artifact behavior-spec/artifacts/java-health.json
 python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out artifacts/coverage.json --md-out artifacts/coverage.md
 
 # 检查路由目录是否与 golden contract 一致
@@ -51,6 +52,7 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 - 精确比较优先使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。
 - 响应体截断、稳定性缺失、传输错误、路由歧义都不能通过。
 - 0 场景对拍返回非零退出码，避免空集假绿。
+- 可用 `assertions.side_effects` 对 MySQL/PostgreSQL/Redis/Elasticsearch/Kafka 的 before/after/delta 摘要做跨实现对拍；只允许输出计数与摘要，不允许输出原始业务键或消息正文。
 
 ## Verdict
 
@@ -61,6 +63,7 @@ python behavior-spec/runner/behavior_compare.py compare --catalog behavior-spec/
 | `DIFF_STATUS` / `DIFF_BODY` | 两端行为不同 | 失败 |
 | `MISSING_ROUTE` / `AMBIGUOUS_ROUTE` | 路由缺失或匹配不唯一 | 失败 |
 | `NONDET` | 多次采样不稳定 | 不通过，需归因 |
+| `MISSING_SIDE_EFFECT` / `DIFF_SIDE_EFFECT` | 数据库、缓存、搜索索引或消息副作用缺失/不一致 | 失败 |
 | `UNRESOLVED` | 没有批准的 Oracle | 不通过 |
 | `INVALID_ENV` | 采集不完整或环境不满足比较条件 | 失败 |
 
