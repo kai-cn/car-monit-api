@@ -160,7 +160,7 @@ def match_probe(scenario: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[d
         if len(identified) > 1:
             return None, True
         row = identified[0]
-        if row.get("method", "GET") != scenario["method"]:
+        if row.get("method", "GET") != scenario["method"] or not route_regex(scenario["path"]).fullmatch(row["endpoint"]):
             return None, True
         return row, False
     method = scenario["method"]
