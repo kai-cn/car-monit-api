@@ -34,7 +34,7 @@ class RouteImporterTests(unittest.TestCase):
             ]})
 
     def test_repository_catalog_is_reproducible(self):
-        contract = json.loads((ROOT.parents[1] / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
+        contract = json.loads((ROOT.parent / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
         catalog = json.loads((ROOT / "catalog/behavior-catalog.json").read_text(encoding="utf-8"))
         self.assertEqual(routes.build_catalog(contract), catalog)
         self.assertEqual(len(catalog["scenarios"]), 87)
@@ -66,8 +66,8 @@ class HistoricalImporterTests(unittest.TestCase):
         self.assertEqual(case["path"], "/not-found")
 
     def test_repository_historical_inventory_is_reproducible(self):
-        cases = json.loads((ROOT.parents[2] / "car-monit-api-go/docs/parity-2026-11-02/tools/cases.json").read_text(encoding="utf-8"))
-        contract = json.loads((ROOT.parents[1] / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
+        cases = json.loads((ROOT.parent / "car-monit-api-go/docs/parity-2026-11-02/tools/cases.json").read_text(encoding="utf-8"))
+        contract = json.loads((ROOT.parent / "car-monit-api-cpp/contracts/endpoints.golden.json").read_text(encoding="utf-8"))
         inventory = json.loads((ROOT / "catalog/historical-case-seeds.json").read_text(encoding="utf-8"))
         self.assertEqual(history.build_inventory(cases, contract), inventory)
         self.assertEqual(len(inventory["cases"]), 364)
