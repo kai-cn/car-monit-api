@@ -34,7 +34,7 @@ class MatrixProbeTests(unittest.TestCase):
                 "capture_body_preview": True,
                 "assertions": {"status": 200, "body_mode": "json"},
                 "comparison": {"mode": "exact", "ignore_json_paths": []},
-                "query": {}, "headers": {}, "body": None, "repeat": 3, "enabled": True}
+                "query": {}, "headers": {}, "body": None, "repeat": 3 if method in {"GET","HEAD","OPTIONS"} else 1, "enabled": True}
 
     def test_requires_two_enabled_targets(self):
         with self.assertRaisesRegex(ValueError, "at least two"):
