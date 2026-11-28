@@ -47,6 +47,14 @@ class CatalogTests(unittest.TestCase):
                "scenarios": [scenario(enabled=False)]}
         self.assertTrue(any("disabled_reason" in e for e in module.validate_catalog(cat)))
 
+    def test_unapproved_or_timezone_free_waiver_is_rejected(self):
+        waiver = {"id":"W-1","reason":"reason","approved_by":"reviewer","approved":False,
+                  "approved_at":"2026-01-01T00:00:00","expires_at":"2099-01-01T00:00:00Z"}
+        cat = {"schema_version":"1.0.0","catalog_id":"x","scenarios":[scenario(waiver=waiver)]}
+        errors = module.validate_catalog(cat)
+        self.assertTrue(any("approved must be true" in e for e in errors))
+        self.assertTrue(any("timezone" in e for e in errors))
+
     def test_exact_mode_cannot_ignore_fields(self):
         cat = {"schema_version": "1.0.0", "catalog_id": "x",
                "scenarios": [scenario(comparison={"mode":"exact","ignore_json_paths":["$.id"]})]}
