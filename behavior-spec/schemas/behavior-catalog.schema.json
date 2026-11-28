@@ -367,6 +367,10 @@
         },
         "repeat_safe": {
           "type": "boolean"
+        },
+        "capture_body_preview": {
+          "type": "boolean",
+          "default": false
         }
       },
       "additionalProperties": false
