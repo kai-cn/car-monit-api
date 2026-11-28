@@ -96,18 +96,30 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
             status = response.status
             response_headers = response.headers
+            stream = response
             error = None
     except urllib.error.HTTPError as exc:
-        raw = exc.read()
         status = exc.code
         response_headers = exc.headers
+        stream = exc
         error = None
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return {"status": 0, "bytes": 0, "sha256_full": hashlib.sha256(b"").hexdigest(),
                 "body": "", "body_truncated": False, "error": type(exc).__name__, "headers": {}}
+    digest = hashlib.sha256()
+    total = 0
+    preview = bytearray()
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            break
+        digest.update(chunk)
+        total += len(chunk)
+        if len(preview) < body_limit:
+            preview.extend(chunk[:body_limit - len(preview)])
+    body_preview = bytes(preview)
     safe_headers = {}
     for key in ("content-type", "content-length", "etag", "last-modified", "cache-control"):
         value = response_headers.get(key)
@@ -115,10 +127,10 @@ def send_once(url: str, method: str, headers: dict[str, str], body: Any, timeout
             safe_headers[key] = value
     return {
         "status": status,
-        "bytes": len(raw),
-        "sha256_full": hashlib.sha256(raw).hexdigest(),
-        "body": raw[:body_limit].decode("utf-8", "replace"),
-        "body_truncated": len(raw) > body_limit,
+        "bytes": total,
+        "sha256_full": digest.hexdigest(),
+        "body": body_preview.decode("utf-8", "replace"),
+        "body_truncated": total > body_limit,
         "error": error,
         "headers": safe_headers,
     }
@@ -191,6 +203,8 @@ def main() -> int:
         repeat = scenario.get("repeat", 3 if scenario["method"] in {"GET", "HEAD", "OPTIONS"} else 1)
         if scenario["method"] in WRITE_METHODS and repeat > 1 and not args.allow_write_repeat:
             raise ValueError("repeated write refused; pass --allow-write-repeat after verifying repeat_safe")
+        if args.timeout <= 0 or args.body_limit <= 0:
+            raise ValueError("--timeout and --body-limit must be positive")
         report = run_scenario(scenario, args.base_url, args.variant, args.timeout, args.body_limit)
         output = Path(args.out)
         output.parent.mkdir(parents=True, exist_ok=True)
