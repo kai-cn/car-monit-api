@@ -537,7 +537,12 @@ def compare(catalog: dict[str, Any], baseline: dict[str, Any], candidate: dict[s
                                        + expected_header_errors(scenario, left, "baseline"))
             candidate_oracle_errors += (expected_body_errors(scenario, right, "candidate")
                                         + expected_header_errors(scenario, right, "candidate"))
-            if baseline_oracle_errors and not candidate_oracle_errors:
+            environment_errors = [message for message in baseline_oracle_errors + candidate_oracle_errors
+                                  if "truncated" in message or "not captured" in message
+                                  or "does not contain a full response body" in message]
+            if environment_errors:
+                row.update(verdict="INVALID_ENV", assertion_errors=environment_errors)
+            elif baseline_oracle_errors and not candidate_oracle_errors:
                 row.update(verdict="BASELINE_DEFECT", assertion_errors=baseline_oracle_errors,
                            reason="baseline violates the approved oracle while candidate satisfies it")
             elif candidate_oracle_errors:
