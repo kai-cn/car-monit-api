@@ -128,8 +128,8 @@ def trace_service_call(backend_root: Path, all_java: list[Path],
         interface_decl = INTERFACE_RE.search(interface_source)
         if not interface_decl:
             continue
-        interface_methods = re.findall(
-            METHOD_PREFIX + re.escape(call["method_name"]) + r"\s*\(",
+        interface_methods = re.search(
+            r"\b" + re.escape(call["method_name"]) + r"\s*\(",
             interface_source
         )
         if not interface_methods:
