@@ -446,3 +446,10 @@ P25 修正 P24 的身份预检边界：远端执行（CLI 使用 `--allow-remote
 build ref 现在只接受可验证为内容固定的标识：完整 40/64 位 Git commit SHA、`sha256:<64位十六进制摘要>`，或以 `@sha256:<摘要>` 结尾的镜像 digest 引用。普通 release/tag 名称即使看起来带版本号，也可能被重新指向，因此不能作为不可变部署身份。环境 ID 仍为非敏感标识，不得放入凭据或 Secret 值。
 
 P25 新增回归测试覆盖：远端模式下所有 identity 变量全缺失、部分缺失、可变 release tag、无效环境 ID，以及请求前 fail-closed。离线 loopback 测试仍可不设置 live identity；一旦显式注入身份字段，则必须全部满足严格格式。
+
+
+## P26 GitHub 审批历史分页完整性
+
+P26 修复在线审批核验只读取 GitHub PR review 列表第一页的缺陷。审核历史现在按 `per_page=100&page=N` 完整分页读取，直到返回不足 100 条；超过 100 页、API 返回非数组或任一请求失败均 fail closed。只有在完整审核历史中确认指定 reviewer 的最新一条 review 仍为 APPROVED，才允许验证通过。时间排序使用解析后的带时区时间点，而不是直接按字符串排序。
+
+新增测试覆盖第 2 页才出现被引用审批、review 列表 API 返回异常结构等情况。验证仍为只读 GitHub API，不改变 PR、review 或仓库设置。
