@@ -20,6 +20,14 @@ class MatrixProbeTests(unittest.TestCase):
                 "allow_remote": False, "allow_write": False, "allow_write_repeat": False,
                 "allow_response_preview": False}
 
+    def fake_build_identity(self, base_url, variant, build_ref, environment_id, timeout=10):
+        return {
+            "schema_version":"1.0.0","verified":True,
+            "path":"/.well-known/behavior-spec-build","http_status":200,
+            "variant":variant,"build_ref":build_ref,
+            "environment_id":environment_id,"identity_sha256":"a"*64
+        }
+
     def catalog(self, scenarios):
         return {"schema_version": "1.0.0", "catalog_id": "matrix-test", "scenarios": scenarios}
 
@@ -114,6 +122,27 @@ class MatrixProbeTests(unittest.TestCase):
                 summary=matrix.run_matrix(self.catalog([self.scenario()]),targets,tempfile.mkdtemp())
         self.assertFalse(summary["complete"])
         self.assertTrue(any("BEHAVIOR_SPEC_ENVIRONMENT_ID is not set" in item
+                            for item in summary["failures"]))
+        send.assert_not_called()
+
+    def test_runtime_build_identity_mismatch_blocks_all_business_requests(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        env={
+            "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
+            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29",
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"go-build-2026.11.29"
+        }
+        def verify(base_url,variant,build_ref,environment_id,timeout=10):
+            if variant=="go":
+                raise ValueError("deployed build identity build_ref does not match the expected value")
+            return self.fake_build_identity(base_url,variant,build_ref,environment_id,timeout)
+        with patch.dict(os.environ,env,clear=True):
+            with patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=verify):
+                with patch.object(matrix.scenario_probe,"run_scenario") as send:
+                    summary=matrix.run_matrix(self.catalog([self.scenario()]),targets,tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("go: deployed build identity preflight failed" in item
                             for item in summary["failures"]))
         send.assert_not_called()
 
@@ -265,9 +294,10 @@ class MatrixProbeTests(unittest.TestCase):
             out=Path(temp)/"artifacts"
             with patch.object(matrix,"REPO_ROOT",repo_root), patch.object(matrix,"COLLECTOR_ROOT",collector_root):
                 with patch.dict(os.environ,env,clear=True):
-                    with patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect):
-                        with patch.object(matrix.scenario_probe,"run_scenario",side_effect=fake_probe):
-                            summary=matrix.run_matrix(self.catalog([scenario]),targets,str(out))
+                    with patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity):
+                        with patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect):
+                            with patch.object(matrix.scenario_probe,"run_scenario",side_effect=fake_probe):
+                                summary=matrix.run_matrix(self.catalog([scenario]),targets,str(out))
             self.assertTrue(summary["complete"], summary["failures"])
             self.assertEqual(len(calls),6)
             for variant in ("java","go"):
@@ -325,9 +355,10 @@ class MatrixProbeTests(unittest.TestCase):
                     "BEHAVIOR_SPEC_JAVA_BUILD_REF": "java-local-build",
                     "BEHAVIOR_SPEC_GO_BUILD_REF": "go-local-build"
                 }, clear=True):
-                    summary = matrix.run_matrix(
-                        self.catalog([scenario]), targets, output, timeout=3
-                    )
+                    with patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity):
+                        summary = matrix.run_matrix(
+                            self.catalog([scenario]), targets, output, timeout=3
+                        )
                 self.assertTrue(summary["complete"], summary["failures"])
                 self.assertEqual(summary["scenario_count"], 1)
                 self.assertEqual(summary["target_count"], 2)
@@ -428,6 +459,7 @@ class MatrixProbeTests(unittest.TestCase):
                 with patch.object(matrix,"REPO_ROOT",repo_root), \
                      patch.object(matrix,"COLLECTOR_ROOT",collector_root), \
                      patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect), \
+                     patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity), \
                      patch.dict(os.environ,env,clear=True):
                     summary = matrix.run_matrix(self.catalog([scenario]),targets,str(output),timeout=3)
                 self.assertTrue(summary["complete"],summary["failures"])
