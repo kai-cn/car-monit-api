@@ -248,3 +248,11 @@ CI 在 P13 Controller 直接依赖清单上，继续追踪 Controller -> Service
 输出可用于定位：某个 Controller endpoint 调用了哪个 Service 方法、该方法由哪个实现类承接、实现方法直接调用哪些 Mapper/Redis/Kafka/HTTP Client，以及 Mapper XML 中是否存在对应 statement。实现类标注的 `@Transactional` 也只记录源码注解存在。
 
 边界：这不是完整调用图；不解析继承的默认实现、动态代理、反射、异步事件、MyBatis Provider、XML 动态 SQL 的最终语句，也不证明某个调用在实际请求中执行。`select/insert/update/delete` 标签只说明 XML 声明类型，不能替代数据库 before/after 证据。Redis/Kafka/HTTP 依赖类型只用于导航，不自动形成副作用 Oracle。
+
+## P15 行为 Oracle 人工审查队列
+
+CI 将 P12 路由源码清单与 P14 Service/Mapper 追溯结果汇总为 `oracle-review-queue.json`，随同 Java 追溯 artifact 上传。每条 route 都包含 Controller 源码位置、Service 实现链、Mapper XML statement 或 Redis/Kafka/HTTP 依赖提示，并带有待填写的 Oracle/Scenario 模板。
+
+该队列所有条目均为 `PENDING`、Oracle `approved=false`、Scenario `enabled=false`。不会自动生成 HTTP 期望状态码、响应体、分页排序、异常语义或副作用断言。源码匹配缺失、Service 实现不完整等情况会成为显式审批阻塞项。
+
+维护者应逐条补齐：合成请求参数与 Fixture、产品规范/源码/历史对拍等证据、隔离环境响应证据、副作用 before/after 证据、决策 ID、Reviewer 和带时区审批时间。只有经过人工裁决的完整条目，才能通过 P8 晋级器写入可执行目录。
