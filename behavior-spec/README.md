@@ -453,3 +453,8 @@ P24 的 build ref 来自 GitHub Environment Variables，只能说明本次工作
 ## P26 部署版本标识必须是不可变摘要
 
 P26 收紧 P24/P25 的 build ref 格式。目标矩阵 Environment Variables 与服务端身份端点现在只接受完整 40/64 位小写 Git commit SHA，或 `sha256:<64 位小写十六进制>` 镜像 digest。普通版本号、分支名、release tag、`latest`、`unknown` 和 `unspecified` 一律拒绝，因为这些引用可能在不同时间解析到不同构建。矩阵请求前预检、服务端身份端点核验和证据登记三处使用同一规则，避免某一层接受可变标签。
+
+
+## P27 运行时身份响应禁止缓存
+
+P27 要求目标身份端点响应包含 `Cache-Control: no-store`。矩阵客户端同时发送 `Cache-Control: no-cache, no-store` 和 `Pragma: no-cache`，并拒绝缺少 `no-store` 指令的响应，防止代理或浏览器缓存旧构建身份，导致部署切换后仍误认旧版本。Java、Python、Go 服务端均设置 `Cache-Control: no-store`；端点 conformance test 覆盖缓存响应拒绝。
