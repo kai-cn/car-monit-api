@@ -99,6 +99,18 @@ jobs:
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
             --output artifacts/behavior-spec/oracle-review-queue.json
 
+      - name: Audit behavior benchmark release readiness
+        run: |
+          python behavior-spec/runner/audit_release_readiness.py \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+            --review-queue artifacts/behavior-spec/oracle-review-queue.json \
+            --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+            --target-matrix behavior-spec/adapters/target-matrix.json \
+            --approved-catalog behavior-spec/catalog/approved-catalog.json \
+            --collector-root behavior-spec/fixtures/collectors \
+            --output artifacts/behavior-spec/release-readiness.json
+
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
 
