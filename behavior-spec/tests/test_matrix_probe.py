@@ -94,7 +94,11 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("invalid hostname" in item
                             for item in matrix.validate_live_target_hosts(prepared,wildcard)))
         loopback=[(java,"http://127.0.0.1:8080"),(go,"http://localhost:8081")]
-        self.assertEqual(matrix.validate_live_target_hosts(loopback,{"BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true"}),[])
+        self.assertTrue(any("loopback targets require explicit local-test opt-in" in item
+                            for item in matrix.validate_live_target_hosts(loopback,{})))
+        self.assertEqual(matrix.validate_live_target_hosts(
+            loopback,{"BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true"}
+        ),[])
 
     def test_live_preflight_requires_environment_id_and_immutable_build_refs(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
