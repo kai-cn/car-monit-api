@@ -113,7 +113,9 @@ def validate_manifest(manifest: Any) -> list[str]:
             for field in ("url_env", "namespace_env"):
                 if not isinstance(scope.get(field), str) or not ENV_NAME.fullmatch(scope[field]):
                     errors.append(f"{prefix}.{field} must be an environment variable name")
-            for field in ("index", "namespace_field", "sort_field"):
+            if not isinstance(scope.get("index"), str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", scope["index"]):
+                errors.append(f"{prefix}.index must be a lowercase Elasticsearch index name")
+            for field in ("namespace_field", "sort_field"):
                 if not isinstance(scope.get(field), str) or not IDENTIFIER.fullmatch(scope[field]):
                     errors.append(f"{prefix}.{field} must be a simple identifier")
         else:
