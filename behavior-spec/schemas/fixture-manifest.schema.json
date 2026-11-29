@@ -34,6 +34,7 @@
           "http",
           "mysql",
           "postgresql",
+          "gaussdb",
           "redis",
           "elasticsearch",
           "kafka"
@@ -91,6 +92,7 @@
               "enum": [
                 "mysql",
                 "postgresql",
+                "gaussdb",
                 "redis",
                 "elasticsearch",
                 "kafka"
