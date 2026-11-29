@@ -38,7 +38,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  live_evidence_approval: dict[str, Any] | None = None,
                  java_route_source_review: dict[str, Any] | None = None,
                  behavior_catalog: dict[str, Any] | None = None,
-                 oracle_approval_report: dict[str, Any] | None = None) -> dict[str, Any]:
+                 oracle_approval_report: dict[str, Any] | None = None,
+                 oracle_candidate_catalog: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
@@ -100,6 +101,13 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             }
             if behavior_catalog is not None:
                 expected_digests["behavior_catalog_sha256"] = live_evidence_utils.canonical_sha256(behavior_catalog)
+            if oracle_candidate_catalog is not None:
+                expected_digests["candidate_catalog_sha256"] = live_evidence_utils.canonical_sha256(oracle_candidate_catalog)
+                candidate_scenarios = oracle_candidate_catalog.get("scenarios")
+                if not isinstance(candidate_scenarios, list):
+                    oracle_ledger_errors.append("Oracle candidate catalog scenarios must be an array")
+                elif any(not isinstance(item, dict) or item.get("enabled") is not True for item in candidate_scenarios):
+                    oracle_ledger_errors.append("Oracle candidate catalog may contain only enabled validated scenarios")
             if java_route_source_review is not None:
                 expected_digests["source_review_report_sha256"] = live_evidence_utils.canonical_sha256(java_route_source_review)
             for field, expected_digest in expected_digests.items():
@@ -347,6 +355,7 @@ def main() -> int:
     parser.add_argument("--java-route-source-review")
     parser.add_argument("--behavior-catalog")
     parser.add_argument("--oracle-approval-report")
+    parser.add_argument("--oracle-candidate-catalog")
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args()
@@ -358,13 +367,14 @@ def main() -> int:
         route_source_review = load_json(args.java_route_source_review) if args.java_route_source_review else None
         behavior_catalog = load_json(args.behavior_catalog) if args.behavior_catalog else None
         oracle_approval_report = load_json(args.oracle_approval_report) if args.oracle_approval_report else None
+        oracle_candidate_catalog = load_json(args.oracle_candidate_catalog) if args.oracle_candidate_catalog else None
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
             load_json(args.historical_ledger), load_json(args.target_matrix),
             load_json(args.approved_catalog), Path(args.collector_root),
             live_manifest, live_approval, route_source_review,
-            behavior_catalog, oracle_approval_report
+            behavior_catalog, oracle_approval_report, oracle_candidate_catalog
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
