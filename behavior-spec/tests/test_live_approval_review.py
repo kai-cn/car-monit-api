@@ -159,6 +159,7 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
             }
         ]
         self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"]["submitted_at"]="2026-11-29T02:00:00Z"
+        self.approval["approved_at"]="2026-11-29T02:00:00+00:00"
         report=self.verify()
         self.assertEqual(report["status"],"VERIFIED")
         self.assertEqual(report["review_id"],123)
