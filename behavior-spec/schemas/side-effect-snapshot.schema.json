@@ -2,21 +2,54 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Privacy-safe side-effect snapshot",
   "type": "object",
-  "required": ["schema_version", "side_effects"],
+  "required": [
+    "schema_version",
+    "side_effects"
+  ],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "side_effects": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["behavior_id", "system", "scope", "before", "after", "delta"],
+        "required": [
+          "behavior_id",
+          "system",
+          "scope",
+          "before",
+          "after",
+          "delta"
+        ],
         "properties": {
-          "behavior_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]+$"},
-          "system": {"enum": ["mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"]},
-          "scope": {"type": "string", "minLength": 1},
-          "before": {"$ref": "#/$defs/metrics"},
-          "after": {"$ref": "#/$defs/metrics"},
-          "delta": {"$ref": "#/$defs/metrics"}
+          "behavior_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "system": {
+            "enum": [
+              "mysql",
+              "postgresql",
+              "gaussdb",
+              "redis",
+              "elasticsearch",
+              "kafka"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before": {
+            "$ref": "#/$defs/metrics"
+          },
+          "after": {
+            "$ref": "#/$defs/metrics"
+          },
+          "delta": {
+            "$ref": "#/$defs/deltaMetrics"
+          }
         },
         "additionalProperties": false
       }
@@ -26,27 +59,194 @@
     "metrics": {
       "type": "object",
       "properties": {
-        "count": {"type": "integer", "minimum": 0},
-        "row_count": {"type": "integer", "minimum": 0},
-        "key_count": {"type": "integer", "minimum": 0},
-        "document_count": {"type": "integer", "minimum": 0},
-        "message_count": {"type": "integer", "minimum": 0},
-        "bytes": {"type": "integer", "minimum": 0},
-        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "keys_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "documents_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "messages_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "watermark": {"type": ["string", "integer"]},
-        "offset": {"type": "integer", "minimum": 0},
-        "partition_count": {"type": "integer", "minimum": 0},
-        "success_count": {"type": "integer", "minimum": 0},
-        "failure_count": {"type": "integer", "minimum": 0},
-        "exists": {"type": "boolean"},
-        "stream_length": {"type": "integer", "minimum": 0},
-        "index_count": {"type": "integer", "minimum": 0},
-        "min_timestamp": {"type": ["string", "integer"]},
-        "max_timestamp": {"type": ["string", "integer"]}
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "key_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "keys_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "documents_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "messages_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "watermark": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partition_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "success_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "stream_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_timestamp": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "max_timestamp": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deltaMetrics": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "row_count": {
+          "type": "integer"
+        },
+        "key_count": {
+          "type": "integer"
+        },
+        "document_count": {
+          "type": "integer"
+        },
+        "message_count": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "keys_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "documents_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "messages_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "watermark": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "partition_count": {
+          "type": "integer"
+        },
+        "success_count": {
+          "type": "integer"
+        },
+        "failure_count": {
+          "type": "integer"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "stream_length": {
+          "type": "integer"
+        },
+        "index_count": {
+          "type": "integer"
+        },
+        "min_timestamp": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "max_timestamp": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       },
       "additionalProperties": false
     }
