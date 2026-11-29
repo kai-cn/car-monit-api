@@ -74,8 +74,23 @@ def classify_dependency(field_type: str) -> str:
     return "OTHER_DEPENDENCY"
 
 
+def build_xml_index(backend_root: Path) -> dict[str, list[tuple[Path, str]]]:
+    """一次性建立 Mapper XML namespace 索引，避免逐调用重复扫描文件。"""
+    index: dict[str, list[tuple[Path, str]]] = {}
+    for xml_path in backend_root.rglob("*.xml"):
+        try:
+            xml = xml_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        namespace_match = re.search(r"<mapper\\b[^>]*\\bnamespace\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", xml)
+        if namespace_match:
+            index.setdefault(namespace_match.group(1), []).append((xml_path, xml))
+    return index
+
+
 def mapper_xml_evidence(mapper_path: Path | None, mapper_type: str,
-                        method_name: str, backend_root: Path) -> dict[str, Any]:
+                        method_name: str, backend_root: Path,
+                        xml_index: dict[str, list[tuple[Path, str]]]) -> dict[str, Any]:
     if mapper_path is None:
         return {"status": "MAPPER_INTERFACE_NOT_FOUND", "xml_sources": []}
     source = read_source(mapper_path)
@@ -83,18 +98,11 @@ def mapper_xml_evidence(mapper_path: Path | None, mapper_type: str,
     namespace = f"{package.group(1)}.{mapper_type}" if package else mapper_type
     matches = []
     statement_pattern = re.compile(
-        r"<(select|insert|update|delete)\b(?=[^>]*\bid\s*=\s*['\"]"
-        + re.escape(method_name) + r"['\"])[^>]*>",
+        r"<(select|insert|update|delete)\\b(?=[^>]*\\bid\\s*=\\s*['\\\"]"
+        + re.escape(method_name) + r"['\\\"])[^>]*>",
         re.I | re.S
     )
-    for xml_path in backend_root.rglob("*.xml"):
-        try:
-            xml = xml_path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            continue
-        namespace_match = re.search(r"<mapper\b[^>]*\bnamespace\s*=\s*['\"]([^'\"]+)['\"]", xml)
-        if not namespace_match or namespace_match.group(1) != namespace:
-            continue
+    for xml_path, xml in xml_index.get(namespace, []):
         for statement in statement_pattern.finditer(xml):
             matches.append({
                 "statement_kind": statement.group(1).lower(),
@@ -109,7 +117,8 @@ def mapper_xml_evidence(mapper_path: Path | None, mapper_type: str,
 
 
 def trace_service_call(backend_root: Path, all_java: list[Path],
-                       dependency: dict[str, str], call: dict[str, str]) -> dict[str, Any]:
+                       dependency: dict[str, str], call: dict[str, str],
+                       xml_index: dict[str, list[tuple[Path, str]]]) -> dict[str, Any]:
     service_type = simple_type(dependency["field_type"])
     interface_paths = [path for path in all_java if path.name == service_type + ".java"]
     implementations: list[dict[str, Any]] = []
@@ -152,7 +161,7 @@ def trace_service_call(backend_root: Path, all_java: list[Path],
                     mapper_paths = [path for path in all_java if path.name == mapper_type + ".java"]
                     evidence["mapper_evidence"] = mapper_xml_evidence(
                         mapper_paths[0] if mapper_paths else None,
-                        mapper_type, direct["method_name"], backend_root
+                        mapper_type, direct["method_name"], backend_root, xml_index
                     )
                 direct_calls.append(evidence)
             implementations.append({
@@ -181,6 +190,8 @@ def trace_service_call(backend_root: Path, all_java: list[Path],
 
 def build_trace(inventory: dict[str, Any], backend_root: Path) -> dict[str, Any]:
     all_java = sorted(backend_root.rglob("*.java"))
+    xml_index = build_xml_index(backend_root)
+    service_cache: dict[tuple[str, str], dict[str, Any]] = {}
     if not all_java:
         raise ValueError("no Java sources found in backend checkout")
     routes = []
@@ -206,7 +217,7 @@ def build_trace(inventory: dict[str, Any], backend_root: Path) -> dict[str, Any]
                         **call, "dependency_kind": kind,
                         "mapper_evidence": mapper_xml_evidence(
                             next((path for path in all_java if path.name == simple_type(dependency["field_type"]) + ".java"), None),
-                            simple_type(dependency["field_type"]), call["method_name"], backend_root
+                            simple_type(dependency["field_type"]), call["method_name"], backend_root, xml_index
                         )
                     }
                     if evidence["mapper_evidence"]["status"] == "XML_STATEMENT_FOUND":
@@ -230,7 +241,12 @@ def build_trace(inventory: dict[str, Any], backend_root: Path) -> dict[str, Any]
                     continue
                 service_type = simple_type(dependency["field_type"])
                 if service_type.endswith("Service"):
-                    traced.append(trace_service_call(backend_root, all_java, dependency, call))
+                    cache_key = (simple_type(dependency["field_type"]), call["method_name"])
+                    if cache_key not in service_cache:
+                        service_cache[cache_key] = trace_service_call(
+                            backend_root, all_java, dependency, call, xml_index
+                        )
+                    traced.append(service_cache[cache_key])
                     counters["service_calls"] += 1
                     if traced[-1]["status"] == "SERVICE_IMPLEMENTATION_FOUND":
                         counters["service_implementations_found"] += 1
