@@ -87,6 +87,7 @@ jobs:
             --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
             --review-queue artifacts/behavior-spec/java-route-source-review-queue.json \
             --top-k 5 \
+            --backend-root car-monit-backend \
             --output artifacts/behavior-spec/java-route-source-triage.json
       - name: Validate Java route source review ledger
         run: |

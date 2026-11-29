@@ -1,4 +1,6 @@
+import hashlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +11,12 @@ import triage_java_route_source_gaps as triage
 
 class JavaRouteSourceTriageTests(unittest.TestCase):
     def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.backend_root = Path(self.temp.name)
+        source_path = self.backend_root / "src" / "FwqjcxxController.java"
+        source_path.parent.mkdir(parents=True)
+        source_path.write_text('@GetMapping("/list")\npublic Object list() { return null; }\n', encoding="utf-8")
+        self.addCleanup(self.temp.cleanup)
         self.revision="a"*40
         self.inventory={
             "schema_version":"1.0.0",
@@ -46,7 +54,7 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         self.queue["route_inventory_sha256"]=triage.canonical_sha256(self.inventory)
 
     def test_candidate_ranking_is_explanatory_and_never_approves(self):
-        report=triage.build_report(self.inventory,self.queue)
+        report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         item=report["reviews"][0]
         self.assertEqual(report["status"],"SUGGESTIONS_ONLY")
         self.assertEqual(item["review_status"],"PENDING")
@@ -60,7 +68,7 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
     def test_http_method_mismatch_is_not_suggested(self):
         queue=dict(self.queue)
         queue["review_items"]=[dict(self.queue["review_items"][0],method="DELETE")]
-        report=triage.build_report(self.inventory,queue)
+        report=triage.build_report(self.inventory,queue,backend_root=self.backend_root)
         self.assertEqual(report["reviews"][0]["candidate_count"],0)
         self.assertEqual(report["summary"]["approved_mappings"],0)
 
@@ -70,13 +78,40 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
             triage.build_report(self.inventory,queue)
 
     def test_candidate_order_is_deterministic(self):
-        first=triage.build_report(self.inventory,self.queue)
-        second=triage.build_report(self.inventory,self.queue)
+        first=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
+        second=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         self.assertEqual(first,second)
+
+    def test_candidate_is_bound_to_pinned_file_hash_and_permalink(self):
+        report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
+        candidate=report["reviews"][0]["top_candidates"][0]
+        source=self.backend_root/"src"/"FwqjcxxController.java"
+        expected=hashlib.sha256(source.read_bytes()).hexdigest()
+        self.assertEqual(candidate["source_file_sha256"],expected)
+        self.assertEqual(candidate["source_evidence_status"],"PINNED_FILE_VERIFIED")
+        self.assertEqual(
+            candidate["source_permalink"],
+            "https://github.com/kai-cn/car-monit-backend/blob/" + self.revision
+            + "/src/FwqjcxxController.java#L44"
+        )
+
+    def test_missing_candidate_source_file_fails_closed(self):
+        inventory=dict(self.inventory)
+        inventory["java_routes"]=[dict(self.inventory["java_routes"][0],source_file="src/missing.java")]
+        queue=dict(self.queue,route_inventory_sha256=triage.canonical_sha256(inventory))
+        with self.assertRaisesRegex(ValueError,"source file is missing"):
+            triage.build_report(inventory,queue,backend_root=self.backend_root)
+
+    def test_candidate_source_path_traversal_is_rejected(self):
+        inventory=dict(self.inventory)
+        inventory["java_routes"]=[dict(self.inventory["java_routes"][0],source_file="../outside.java")]
+        queue=dict(self.queue,route_inventory_sha256=triage.canonical_sha256(inventory))
+        with self.assertRaisesRegex(ValueError,"safe repository-relative path"):
+            triage.build_report(inventory,queue,backend_root=self.backend_root)
 
     def test_top_k_is_bounded(self):
         with self.assertRaisesRegex(ValueError,"top_k"):
-            triage.build_report(self.inventory,self.queue,top_k=21)
+            triage.build_report(self.inventory,self.queue,top_k=21,backend_root=self.backend_root)
 
 if __name__ == "__main__":
     unittest.main()
