@@ -14,7 +14,7 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.core.redis.RedisConfig;
 import com.ruoyi.common.core.redis.RedisSourceFactory;
 import com.ruoyi.common.utils.CommonUtil;
-import com.ruoyi.common.utils.SecuritySHA1Utils;
+import com.ruoyi.common.utils.SuspiciousSyncSignatureUtils;
 import com.ruoyi.common.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +56,9 @@ public class SysUtilServiceImpl implements ISysUtilService {
 
     public static final String jholiday_time = "sys_config:jholiday_time"; // 节假日时间
 
+
+    @Value("${suspicious-sync.secret:}")
+    private String suspiciousSyncSecret;
 
     @Autowired
     private RedisCache redisCache;
@@ -2656,25 +2659,16 @@ public class SysUtilServiceImpl implements ISysUtilService {
             }
         }
 
-        // 签名key
-        String signatureKey = "car_monit_pt";
-
-        // 时间戳(毫秒)
-        Long timeStamp = System.currentTimeMillis();
-
-        // 签名
-        String signature;
+        SuspiciousCarVO suspiciousCarVO;
         try {
-            signature = SecuritySHA1Utils.shaEncode(signatureKey + timeStamp);
+            suspiciousCarVO = SuspiciousSyncRequestFactory.create(
+                    trailInfoList,
+                    suspiciousSyncSecret,
+                    System.currentTimeMillis(),
+                    UUID.randomUUID().toString());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException("Unable to authenticate suspicious-car synchronization request", e);
         }
-
-        SuspiciousCarVO suspiciousCarVO = new SuspiciousCarVO();
-        suspiciousCarVO.setSignatureKey(signatureKey);
-        suspiciousCarVO.setTimeStamp(timeStamp);
-        suspiciousCarVO.setSignature(signature);
-        suspiciousCarVO.setTrailInfoList(trailInfoList);
         log.info("调用接口开始--------："+new Date());
         JSONObject jsonObject = httpSysUtilApiService.syncSuspiciousCarTask(suspiciousCarVO);
         Integer responseCode = jsonObject.getInteger(AjaxResult.CODE_TAG);
