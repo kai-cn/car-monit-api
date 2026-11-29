@@ -124,8 +124,33 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
         raise ValueError("Java source review report does not match current route inventory")
     if source_review_report.get("behavior_catalog_sha256") != canonical_sha256(behavior_catalog):
         raise ValueError("Java source review report does not match current behavior catalog")
-    if source_review_report.get("errors") not in ([], None):
+    if (source_review_report.get("schema_version") != "1.0.0"
+            or source_review_report.get("report_id") != "car-monit-api.java-route-source-review-report"
+            or source_review_report.get("source_repository") != repository
+            or source_review_report.get("errors") not in ([], None)):
         raise ValueError("Java source review report is invalid")
+    source_summary = source_review_report.get("summary")
+    source_reviews = source_review_report.get("reviews")
+    if not isinstance(source_summary, dict) or not isinstance(source_reviews, list):
+        raise ValueError("Java source review report summary or reviews are invalid")
+    source_counts = {
+        "PENDING": sum(isinstance(item, dict) and item.get("review_status") == "PENDING" for item in source_reviews),
+        "MAPPED_TO_JAVA_SOURCE": sum(isinstance(item, dict) and item.get("review_status") == "MAPPED_TO_JAVA_SOURCE" for item in source_reviews),
+        "CONFIRMED_NOT_IMPLEMENTED": sum(isinstance(item, dict) and item.get("review_status") == "CONFIRMED_NOT_IMPLEMENTED" for item in source_reviews),
+    }
+    if (source_counts["PENDING"] != source_summary.get("reviews_pending")
+            or source_counts["MAPPED_TO_JAVA_SOURCE"] != source_summary.get("mapped_to_java_source")
+            or source_counts["CONFIRMED_NOT_IMPLEMENTED"] != source_summary.get("confirmed_not_implemented")
+            or len(source_reviews) != source_summary.get("reviews_total")
+            or source_summary.get("source_mapping_gaps_remaining")
+            != source_counts["PENDING"] + source_counts["CONFIRMED_NOT_IMPLEMENTED"]):
+        raise ValueError("Java source review report counters do not match review entries")
+    expected_source_status = (
+        "IN_PROGRESS" if source_counts["PENDING"] else
+        "REVIEWED_WITH_IMPLEMENTATION_GAPS" if source_counts["CONFIRMED_NOT_IMPLEMENTED"] else "REVIEWED"
+    )
+    if source_review_report.get("status") != expected_source_status:
+        raise ValueError("Java source review report status does not match review entries")
     if oracle_approval_report.get("source_revision") != revision:
         raise ValueError("Oracle approval report revision is stale")
     if oracle_approval_report.get("route_inventory_sha256") != canonical_sha256(route_inventory):
@@ -218,9 +243,10 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
         route = route_by_key.get(key)
         behavior = behavior_by_key.get(key)
         source_match_status = route.get("source_match_status") if route else None
+        parent_behavior_id = behavior.get("behavior_id") if isinstance(behavior, dict) else None
         source_review_status = (
             "EXACT_SOURCE_MATCH" if source_match_status == "EXACT_SOURCE_MATCH"
-            else source_by_behavior.get(behavior_id, {}).get("review_status", "PENDING")
+            else source_by_behavior.get(parent_behavior_id, {}).get("review_status", "PENDING")
         )
         parent = parent_by_key.get(key)
         parent_approved = (
