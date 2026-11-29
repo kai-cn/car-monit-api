@@ -70,7 +70,7 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
         if routes[behavior_key].get("source_match_status")=="EXACT_SOURCE_MATCH":
             raise ValueError("Java source review queue must not include exact-match routes")
         source_by_behavior[item["behavior_id"]]=item
-    source_report_items=unique_by(source_report.get("reviews"),("behavior_id",),"validated Java source report reviews")
+    source_report_items={key[0]:value for key,value in unique_by(source_report.get("reviews"),("behavior_id",),"validated Java source report reviews").items()}
     if set(source_report_items)!=set(source_by_behavior):
         raise ValueError("validated Java source report review IDs do not match the source review queue")
     source_report_counts={
