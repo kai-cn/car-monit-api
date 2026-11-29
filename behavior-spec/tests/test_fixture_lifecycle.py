@@ -67,7 +67,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             value = self.fixture(root)
             value["systems"] = ["gaussdb", "redis"]
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
-                with self.assertRaisesRegex(ValueError, "supports exactly one system"):
+                with self.assertRaisesRegex(ValueError, "multi-system fixtures require lifecycle_adapters"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
 
@@ -78,7 +78,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             connection = MagicMock()
             cursor = MagicMock()
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]), patch.object(lifecycle, "_preflight_system"):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
             connect.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
@@ -94,8 +94,8 @@ class FixtureLifecycleTests(unittest.TestCase):
             cursor = MagicMock()
             cursor.execute.side_effect = RuntimeError("synthetic failure")
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]):
-                with self.assertRaisesRegex(RuntimeError, "database lifecycle failed"):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]), patch.object(lifecycle, "_preflight_system"):
+                with self.assertRaisesRegex(RuntimeError, "multi-system Fixture setup failed"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             connection.rollback.assert_called_once()
             connection.close.assert_called_once()
@@ -152,7 +152,7 @@ class FixtureLifecycleTests(unittest.TestCase):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
             client.set.assert_called_once_with(key, "synthetic-value", ex=300)
-            client.close.assert_called_once()
+            self.assertEqual(client.close.call_count, 2)
 
     def test_redis_teardown_must_match_exact_setup_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -201,7 +201,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             client.indices.create.assert_called_once_with(index=index)
             client.index.assert_called_once_with(index=index,id="doc-1",
                 body={"fixture_id":"synthetic-db-v1","name":"synthetic"},refresh=True)
-            client.close.assert_called_once()
+            self.assertEqual(client.close.call_count, 2)
 
 
     def test_kafka_lifecycle_creates_topic_and_produces_only_synthetic_records(self):
@@ -262,6 +262,105 @@ class FixtureLifecycleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "exact Fixture topic"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 run.assert_not_called()
+
+
+    def multi_fixture(self, root):
+        fixture_dir = root / "behavior-spec" / "fixtures"
+        fixture_dir.mkdir(parents=True, exist_ok=True)
+        plans = {
+            "redis": (
+                {"schema_version":"1.0.0","system":"redis","operations":[
+                    {"op":"set","key":"behavior_spec:synthetic-db-v1:cache:1","value":"synthetic","ttl_seconds":120}
+                ]},
+                {"schema_version":"1.0.0","system":"redis","operations":[
+                    {"op":"delete","key":"behavior_spec:synthetic-db-v1:cache:1"}
+                ]}
+            ),
+            "kafka": (
+                {"schema_version":"1.0.0","system":"kafka","operations":[
+                    {"op":"create_topic","topic":"behavior-spec-synthetic-db-v1","partitions":1,"replication_factor":1},
+                    {"op":"produce","topic":"behavior-spec-synthetic-db-v1","key":"behavior-spec:synthetic-db-v1:record",
+                     "value":{"fixture_id":"synthetic-db-v1"}}
+                ]},
+                {"schema_version":"1.0.0","system":"kafka","operations":[
+                    {"op":"delete_topic","topic":"behavior-spec-synthetic-db-v1"}
+                ]}
+            )
+        }
+        adapters = {}
+        for system, (setup_plan, teardown_plan) in plans.items():
+            setup = fixture_dir / f"{system}-setup.json"
+            teardown = fixture_dir / f"{system}-teardown.json"
+            setup.write_text(json.dumps(setup_plan), encoding="utf-8")
+            teardown.write_text(json.dumps(teardown_plan), encoding="utf-8")
+            adapters[system] = {
+                "setup": f"behavior-spec/fixtures/{system}-setup.json",
+                "teardown": f"behavior-spec/fixtures/{system}-teardown.json",
+                "setup_sha256": hashlib.sha256(setup.read_bytes()).hexdigest(),
+                "teardown_sha256": hashlib.sha256(teardown.read_bytes()).hexdigest()
+            }
+        return {
+            "schema_version":"1.0.0", "fixture_id":"synthetic-db-v1",
+            "environment":"ci-isolated", "systems":["redis","kafka"],
+            "namespace":"behavior_spec_synthetic_db",
+            "lifecycle_adapters":adapters,
+            "replay_safe":True,"concurrency_safe":False,
+            "contains_production_data":False,"owner":"tests"
+        }
+
+    def multi_env(self, fixture_id="synthetic-db-v1"):
+        return {
+            "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+            "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":fixture_id,
+            "BEHAVIOR_SPEC_FIXTURE_REDIS_URL":"redis://synthetic.invalid:6379/0",
+            "BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS":"kafka.synthetic.invalid:9092"
+        }
+
+    def test_multi_system_setup_preflights_all_then_runs_declared_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            value = self.multi_fixture(root)
+            events = []
+            def preflight(system, dsn):
+                events.append(("preflight", system))
+            def execute(system, dsn, prepared, phase):
+                events.append(("execute", system))
+                return 1
+            with patch.dict(os.environ, self.multi_env(), clear=True), \
+                 patch.object(lifecycle, "_preflight_system", side_effect=preflight), \
+                 patch.object(lifecycle, "_execute_system", side_effect=execute):
+                result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+            self.assertEqual(result, 0)
+            self.assertEqual(events, [
+                ("preflight","redis"),("preflight","kafka"),
+                ("execute","redis"),("execute","kafka")
+            ])
+
+    def test_multi_system_teardown_runs_in_reverse_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            value = self.multi_fixture(root)
+            events = []
+            with patch.dict(os.environ, self.multi_env(), clear=True), \
+                 patch.object(lifecycle, "_preflight_system"), \
+                 patch.object(lifecycle, "_execute_system", side_effect=lambda system, dsn, prepared, phase: events.append(system) or 1):
+                result = lifecycle.run_phase(value, "teardown", root, value["fixture_id"], "ci-isolated")
+            self.assertEqual(result, 0)
+            self.assertEqual(events, ["kafka","redis"])
+
+    def test_missing_later_system_secret_blocks_all_connections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            value = self.multi_fixture(root)
+            env = self.multi_env()
+            env.pop("BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS")
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(lifecycle, "_preflight_system") as preflight, \
+                 patch.object(lifecycle, "_execute_system") as execute:
+                with self.assertRaisesRegex(ValueError, "BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS"):
+                    lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+                preflight.assert_not_called()
+                execute.assert_not_called()
 
 
 if __name__ == "__main__":
