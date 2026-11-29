@@ -276,7 +276,16 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             if set(candidate_by_id) != set(active_by_id):
                 activated_oracle_errors.append("active approved catalog enabled scenarios do not match the validated Oracle candidate catalog")
             elif not activated_oracle_errors:
-                approved_oracle_count = len(candidate_by_id)
+                candidate_digest = live_evidence_utils.canonical_sha256(
+                    sorted(candidate_scenarios, key=lambda item: item["behavior_id"])
+                )
+                active_digest = live_evidence_utils.canonical_sha256(
+                    sorted(active_scenarios, key=lambda item: item["behavior_id"])
+                )
+                if active_digest != candidate_digest:
+                    activated_oracle_errors.append("active approved catalog scenario content differs from the validated Oracle candidate catalog")
+                else:
+                    approved_oracle_count = len(candidate_by_id)
     if activated_oracle_errors:
         blockers.append({
             "id": "APPROVED_CATALOG_ORACLE_BINDING",
