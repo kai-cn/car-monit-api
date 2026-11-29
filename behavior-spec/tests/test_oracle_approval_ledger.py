@@ -237,7 +237,7 @@ class OracleApprovalLedgerTests(unittest.TestCase):
             "TEMPLATE_MATCH_PARAMETER_NAMES_DIFFER","PENDING"
         )
         source_report["summary"]["reviews_pending"] = 0
-        with self.assertRaisesRegex(ValueError, "counters do not match"):
+        with self.assertRaisesRegex(ValueError, "counters are inconsistent"):
             manager.build_ledger_template(inventory,trace,queue,catalog,source_report)
 
         inventory, trace, queue, catalog, source_report = self.inputs()
