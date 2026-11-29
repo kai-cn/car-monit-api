@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SYSTEMS = {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}
+SYSTEMS = {"mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"}
 METRIC_KEYS = {
     "count", "row_count", "key_count", "document_count", "message_count",
     "bytes", "digest", "sha256", "keys_digest", "documents_digest",
