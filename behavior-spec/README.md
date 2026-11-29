@@ -460,3 +460,10 @@ CI 输出：
 看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
 
 该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
+
+## P27 审查人和决策归属
+
+P27 在跨阶段进度看板中增加来源裁决、Oracle 审批和历史晋级的决策归属信息，包括 reviewer、decision_id、审核/批准时间、审核理由、证据条目数量和拒绝原因。看板只输出证据数量和决策元数据，不复制证据 URL、摘要原文或请求/响应值。
+
+这样可以从每条 Golden Route 直接看到来源裁决和 Oracle 决策由谁签署；每条历史用例也保留独立的审核归属。缺少审批记录的 PENDING 项不会被填充虚构审核人或时间。
