@@ -49,7 +49,7 @@ class SuspiciousSyncSignatureUtilsTest
         assertFalse(SuspiciousSyncSignatureUtils.hasStrongSecret(null));
         assertFalse(SuspiciousSyncSignatureUtils.hasStrongSecret("car_monit_pt"));
         assertFalse(SuspiciousSyncSignatureUtils.verify(
-                "car_monit_pt", TIMESTAMP, REQUEST_ID, PAYLOAD, "0".repeat(64)));
+                "car_monit_pt", TIMESTAMP, REQUEST_ID, PAYLOAD, "0000000000000000000000000000000000000000000000000000000000000000"));
         assertThrows(IllegalArgumentException.class,
                 () -> SuspiciousSyncSignatureUtils.sign("short", TIMESTAMP, REQUEST_ID, PAYLOAD));
     }
