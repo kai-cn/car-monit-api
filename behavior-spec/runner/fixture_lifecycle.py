@@ -28,9 +28,6 @@ SYSTEM_ENV = {
     "postgresql": ("BEHAVIOR_SPEC_FIXTURE_POSTGRESQL_DSN", "psycopg"),
     "mysql": ("BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN", "pymysql"),
 }
-ENV_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-
-
 def load_sql_statements(script: Path) -> list[str]:
     """Split ordinary SQL statements; reject client directives and empty scripts."""
     content = script.read_text(encoding="utf-8")
@@ -90,6 +87,8 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
         raise ValueError(f"missing dedicated database connection secret: {env_name}")
     script_field = "setup" if phase == "setup" else "teardown"
     script = validator.safe_script_path(manifest.get(script_field), repo_root, script_field)
+    if script.suffix.lower() != ".sql":
+        raise ValueError(f"{script_field} must reference a .sql file")
     expected_hash = manifest.get(script_field + "_sha256")
     import hashlib
     actual_hash = hashlib.sha256(script.read_bytes()).hexdigest()
@@ -102,10 +101,13 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
             for statement in statements:
                 cursor.execute(statement)
         connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
-    finally:
+    except Exception as exc:
+        try:
+            connection.rollback()
+        finally:
+            connection.close()
+        raise RuntimeError(f"database lifecycle failed ({type(exc).__name__}); details suppressed to protect credentials") from None
+    else:
         connection.close()
     print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} statements={len(statements)}")
     return 0
@@ -123,8 +125,8 @@ def main() -> int:
         manifest = validator.load_manifest(args.manifest)
         return run_phase(manifest, args.phase, Path(args.repo_root).resolve(),
                          args.confirm_fixture_id, args.expected_environment)
-    except (OSError, ValueError, RuntimeError) as exc:
-        print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+    except Exception as exc:
+        print(f"ERROR: {type(exc).__name__}; details suppressed to protect credentials", file=sys.stderr)
         return 2
 
 
