@@ -70,3 +70,10 @@ evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策
       --live-evidence-approval behavior-spec/evidence/accepted/live-matrix-approval.json \
       --output artifacts/behavior-spec/release-readiness.json \
       --require-ready
+
+
+## P25 不可变部署身份要求
+
+远端矩阵运行必须同时设置 `BEHAVIOR_SPEC_ENVIRONMENT_ID` 和所有启用目标的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF`。即使所有身份变量都未设置，只要以 `--allow-remote` 运行，预检也会失败并阻止 HTTP 请求。
+
+build ref 必须是完整 Git commit SHA（40 或 64 位十六进制）、`sha256:<64位十六进制摘要>`，或镜像 digest 形式 `<镜像路径>@sha256:<64位十六进制摘要>`。普通 tag（例如 `release-2026.11.29`）不是不可变身份，不能用于登记可审计运行证据。不得将任何凭据、token 或 Secret 内容写入环境 ID 或 build ref。
