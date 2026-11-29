@@ -107,6 +107,8 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertEqual(matrix.validate_targets(template), [])
         self.assertEqual(len(template["targets"]), 7)
         self.assertTrue(all(not target["enabled"] for target in template["targets"]))
+        self.assertTrue(all(target["side_effect_manifest_dir"].endswith("/" + target["variant"])
+                            for target in template["targets"]))
 
     def test_target_matrix_rejects_unknown_fields_and_non_boolean_flags(self):
         target = self.target("java", "JAVA_URL")
@@ -130,6 +132,96 @@ class MatrixProbeTests(unittest.TestCase):
         config = {"schema_version": "1.0.0", "targets": [
             self.target("java", "JAVA_URL"), self.target("java", "OTHER_URL")]}
         self.assertTrue(any("duplicate" in item for item in matrix.validate_targets(config)))
+
+
+    def test_side_effect_scenario_requires_target_manifest_before_requests(self):
+        targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+        scenario = self.scenario()
+        scenario["assertions"]["side_effects"] = [
+            {"system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}}
+        ]
+        with patch.dict(os.environ, {"JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1"}):
+            with patch.object(matrix.scenario_probe, "run_scenario") as send:
+                summary = matrix.run_matrix(self.catalog([scenario]), targets, tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("side_effect_manifest_dir" in item for item in summary["failures"]))
+        send.assert_not_called()
+
+    def test_side_effect_snapshots_wrap_each_target_scenario(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo_root = Path(temp)
+            collector_root = repo_root / "behavior-spec" / "fixtures" / "collectors"
+            targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+            for target in targets:
+                directory = collector_root / target["variant"]
+                directory.mkdir(parents=True)
+                target["side_effect_manifest_dir"] = (
+                    "behavior-spec/fixtures/collectors/" + target["variant"]
+                )
+                manifest = {
+                    "schema_version":"1.0.0",
+                    "behavior_id":"HTTP-MATRIX-001",
+                    "fixture_id":"synthetic-health-v1",
+                    "environment_id":"ci-isolated",
+                    "digest_key_env":"BEHAVIOR_SPEC_DIGEST_KEY",
+                    "scopes":[{
+                        "system":"gaussdb","scope":"db:synthetic",
+                        "dsn_env":"BEHAVIOR_SPEC_GAUSSDB_DSN",
+                        "table":"public.synthetic_fixture","namespace_column":"fixture_id",
+                        "namespace_env":"BEHAVIOR_SPEC_FIXTURE_ID",
+                        "columns":["id"],"order_by":["id"]
+                    }]
+                }
+                (directory / "HTTP-MATRIX-001.json").write_text(
+                    json.dumps(manifest), encoding="utf-8"
+                )
+            scenario = self.scenario()
+            scenario["assertions"]["side_effects"] = [
+                {"system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}}
+            ]
+            calls = []
+            def fake_collect(manifest, phase):
+                calls.append((manifest["behavior_id"], phase))
+                return {
+                    "schema_version":"1.0.0","phase":phase,
+                    "behavior_id":manifest["behavior_id"],"fixture_id":manifest["fixture_id"],
+                    "environment_id":manifest["environment_id"],
+                    "side_effects":[{
+                        "system":"gaussdb","scope":"db:synthetic",
+                        "metrics":{"row_count":0 if phase=="before" else 1,
+                                   "digest":"a"*64 if phase=="before" else "b"*64}
+                    }]
+                }
+            def fake_probe(scenario, base_url, variant, **kwargs):
+                sample={"status":200,"sha256_full":"0"*64,"error":None}
+                return {"schema_version":"1.0.0","variant":variant,"mode":"full","endpoints":[{
+                    "behavior_id":scenario["behavior_id"],"method":"GET","endpoint":"/health",
+                    "status":200,"bytes":2,"sha256_full":"0"*64,"body":"","body_truncated":False,
+                    "error":None,"headers":{},"stable":True,"stability_samples":[sample,sample,sample],
+                    "side_effects":[]
+                }]}
+            env={
+                "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
+                "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
+                "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://fixture.invalid/db",
+                "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
+            }
+            out=Path(temp)/"artifacts"
+            with patch.object(matrix,"REPO_ROOT",repo_root), patch.object(matrix,"COLLECTOR_ROOT",collector_root):
+                with patch.dict(os.environ,env):
+                    with patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect):
+                        with patch.object(matrix.scenario_probe,"run_scenario",side_effect=fake_probe):
+                            summary=matrix.run_matrix(self.catalog([scenario]),targets,str(out))
+            self.assertTrue(summary["complete"], summary["failures"])
+            self.assertEqual(len(calls),6)
+            for variant in ("java","go"):
+                artifact=json.loads((out/f"{variant}.json").read_text(encoding="utf-8"))
+                evidence=artifact["endpoints"][0]["side_effects"][0]
+                self.assertEqual(evidence["system"],"gaussdb")
+                self.assertEqual(evidence["delta"]["row_count"],1)
+                self.assertEqual(evidence["delta"]["before_digest"],"a"*64)
+                self.assertEqual(evidence["delta"]["after_digest"],"b"*64)
 
 
 if __name__ == "__main__":
