@@ -102,6 +102,7 @@ class BehaviorReviewPacketTests(unittest.TestCase):
 
     def test_behavior_catalog_must_cover_exact_route_set(self):
         self.catalog["scenarios"]=[]
+        self.source_queue["behavior_catalog_sha256"]=module.canonical_sha256(self.catalog)
         with self.assertRaisesRegex(ValueError,"route sets differ"):
             self.build()
 
