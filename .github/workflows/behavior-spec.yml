@@ -92,6 +92,13 @@ jobs:
             --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
             --output artifacts/behavior-spec/java-service-mapper-trace.json
 
+      - name: Build evidence-only Oracle review queue
+        run: |
+          python behavior-spec/runner/build_oracle_review_queue.py \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+            --output artifacts/behavior-spec/oracle-review-queue.json
+
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
 
