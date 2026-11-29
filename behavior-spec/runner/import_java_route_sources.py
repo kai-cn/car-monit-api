@@ -94,9 +94,10 @@ def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
         if not method_match:
             continue
         method_name = method_match.group(1)
-        declaration_prefix = tail[:method_match.start()]
-        protected = "@PreAuthorize" in declaration_prefix
-        transactional = "@Transactional" in declaration_prefix or "@Transactional" in prefix
+        previous_method_end = body.rfind("}", 0, match.start()) + 1
+        annotation_context = body[previous_method_end:match.end() + method_match.start()]
+        protected = "@PreAuthorize" in annotation_context
+        transactional = "@Transactional" in annotation_context or "@Transactional" in prefix
         for method in mapping_methods(annotation, arguments):
             for method_path in mapping_paths(arguments):
                 routes.append({
