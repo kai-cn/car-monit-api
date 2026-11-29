@@ -2659,27 +2659,16 @@ public class SysUtilServiceImpl implements ISysUtilService {
             }
         }
 
-        if (!SuspiciousSyncSignatureUtils.hasStrongSecret(suspiciousSyncSecret)) {
-            throw new IllegalStateException("SUSPICIOUS_SYNC_SECRET must be configured with at least 32 random characters");
-        }
-
-        // Sign an exact JSON payload string so the receiving backend verifies the same bytes after JSON decoding.
-        Long timeStamp = System.currentTimeMillis();
-        String requestId = UUID.randomUUID().toString();
-        String payload = JSON.toJSONString(trailInfoList);
-        String signature;
+        SuspiciousCarVO suspiciousCarVO;
         try {
-            signature = SuspiciousSyncSignatureUtils.sign(
-                    suspiciousSyncSecret, timeStamp, requestId, payload);
+            suspiciousCarVO = SuspiciousSyncRequestFactory.create(
+                    trailInfoList,
+                    suspiciousSyncSecret,
+                    System.currentTimeMillis(),
+                    UUID.randomUUID().toString());
         } catch (Exception e) {
-            throw new IllegalStateException("Unable to sign suspicious-car synchronization request", e);
+            throw new IllegalStateException("Unable to authenticate suspicious-car synchronization request", e);
         }
-
-        SuspiciousCarVO suspiciousCarVO = new SuspiciousCarVO();
-        suspiciousCarVO.setTimeStamp(timeStamp);
-        suspiciousCarVO.setRequestId(requestId);
-        suspiciousCarVO.setPayload(payload);
-        suspiciousCarVO.setSignature(signature);
         log.info("调用接口开始--------："+new Date());
         JSONObject jsonObject = httpSysUtilApiService.syncSuspiciousCarTask(suspiciousCarVO);
         Integer responseCode = jsonObject.getInteger(AjaxResult.CODE_TAG);
