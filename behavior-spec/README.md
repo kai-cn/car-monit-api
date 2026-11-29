@@ -462,3 +462,10 @@ P27 进一步收紧 P23 的在线审批核验：审批 URL 指向的 PR 必须�
 PR 文件列表同样完整分页；超过 100 页、缺少任一文件、PR head 文件读取失败或 JSON 内容不一致都会 fail closed。CLI 固定要求从 `behavior-spec/evidence/accepted/` 下的两个规范路径读取文件，防止调用方传入其他文件后却声称验证的是 accepted evidence。
 
 因此，证据审批必须通过一个真正包含这两份文件的 PR：先把 manifest 和 approval 放入该 PR，审核人审阅该 PR head 并批准，随后合并；master 上的离线发布审计再在线核验相同 PR、review、head commit 和文件内容。
+
+
+## P28 审批人仓库成员身份校验
+
+P28 要求 GitHub 指定 review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。仅仅能在公开仓库提交 review、但没有仓库成员/协作者关系的账号，不能作为真实矩阵证据的批准人。字段缺失或属于 `CONTRIBUTOR`、`FIRST_TIMER`、`NONE` 等其他类型时，在线验证失败关闭。验证报告记录审核人的 association，便于独立审计。
+
+该检查使用 review API 返回的审核提交时身份关联，不需要扩大 GitHub Actions token 权限或读取仓库管理设置。
