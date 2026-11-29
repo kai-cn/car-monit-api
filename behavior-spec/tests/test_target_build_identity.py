@@ -55,6 +55,14 @@ class TargetBuildIdentityTests(unittest.TestCase):
         finally:
             server.shutdown();server.server_close();thread.join(timeout=3)
 
+    def test_rejects_mutable_build_tags_as_expected_identity(self):
+        server,thread,url=self.server(self.payload())
+        try:
+            with self.assertRaisesRegex(ValueError,"full Git commit SHA or sha256 image digest"):
+                verify_target_build_identity(url,"java","release-2026.11.29","isolated-staging-01",timeout=3)
+        finally:
+            server.shutdown();server.server_close();thread.join(timeout=3)
+
     def test_rejects_mismatched_deployed_build_ref(self):
         payload=self.payload();payload["build_ref"]="java-old-build"
         server,thread,url=self.server(payload)

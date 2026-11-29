@@ -12,7 +12,7 @@ from typing import Any
 
 IDENTITY_PATH = "/.well-known/behavior-spec-build"
 ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-BUILD_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
+BUILD_REF_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -31,10 +31,8 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
     """核验目标返回的部署标识与隔离环境声明完全一致。"""
     if not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", variant):
         raise ValueError("target variant is invalid")
-    if not BUILD_REF_RE.fullmatch(expected_build_ref or "") or expected_build_ref.lower() in {
-        "unknown", "unspecified", "latest", "none"
-    }:
-        raise ValueError("expected deployment build reference is invalid")
+    if not isinstance(expected_build_ref, str) or not BUILD_REF_RE.fullmatch(expected_build_ref):
+        raise ValueError("expected deployment build reference must be a full Git commit SHA or sha256 image digest")
     if not ENVIRONMENT_ID_RE.fullmatch(environment_id or ""):
         raise ValueError("expected environment ID is invalid")
     parsed = urllib.parse.urlparse(base_url)
