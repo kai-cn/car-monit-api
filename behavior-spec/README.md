@@ -453,3 +453,12 @@ P25 新增回归测试覆盖：远端模式下所有 identity 变量全缺失、
 P26 修复在线审批核验只读取 GitHub PR review 列表第一页的缺陷。审核历史现在按 `per_page=100&page=N` 完整分页读取，直到返回不足 100 条；超过 100 页、API 返回非数组或任一请求失败均 fail closed。只有在完整审核历史中确认指定 reviewer 的最新一条 review 仍为 APPROVED，才允许验证通过。时间排序使用解析后的带时区时间点，而不是直接按字符串排序。
 
 新增测试覆盖第 2 页才出现被引用审批、review 列表 API 返回异常结构等情况。验证仍为只读 GitHub API，不改变 PR、review 或仓库设置。
+
+
+## P27 审批 PR 与被接受证据文件的内容绑定
+
+P27 进一步收紧 P23 的在线审批核验：审批 URL 指向的 PR 必须已经合并到仓库默认分支，并且该 PR 的 changed-files 列表必须同时包含 accepted manifest 和 approval 两个文件。验证器随后通过 GitHub Contents API 读取该 PR 当前 head SHA 对应的两个文件，解码 JSON 并与当前发布审计实际读取的 accepted 文件逐项比较。仅仅引用一个无关 PR 的 APPROVED review，不再能为另一份证据包背书。
+
+PR 文件列表同样完整分页；超过 100 页、缺少任一文件、PR head 文件读取失败或 JSON 内容不一致都会 fail closed。CLI 固定要求从 `behavior-spec/evidence/accepted/` 下的两个规范路径读取文件，防止调用方传入其他文件后却声称验证的是 accepted evidence。
+
+因此，证据审批必须通过一个真正包含这两份文件的 PR：先把 manifest 和 approval 放入该 PR，审核人审阅该 PR head 并批准，随后合并；master 上的离线发布审计再在线核验相同 PR、review、head commit 和文件内容。
