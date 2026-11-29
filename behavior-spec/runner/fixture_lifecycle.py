@@ -233,7 +233,16 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
         setup_plan = load_json_plan(setup_path, system, manifest["fixture_id"])
         teardown_plan = load_json_plan(teardown_path, system, manifest["fixture_id"])
         _validate_plan_pair(system, setup_plan, teardown_plan)
-        count = _run_redis(dsn, setup_plan if phase == "setup" else teardown_plan, phase) if system == "redis" else _run_elasticsearch(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
+        if system == "redis":
+            if any(item["op"] != "set" for item in setup_plan["operations"]) or any(item["op"] != "delete" for item in teardown_plan["operations"]):
+                raise ValueError("Redis setup must contain only set operations and teardown only delete operations")
+            count = _run_redis(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
+        else:
+            if setup_plan["operations"][0]["op"] != "create_index" or any(item["op"] != "index_document" for item in setup_plan["operations"][1:]):
+                raise ValueError("Elasticsearch setup must create one index before indexing documents")
+            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_index":
+                raise ValueError("Elasticsearch teardown must contain exactly one delete_index operation")
+            count = _run_elasticsearch(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
     print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} operations={count}")
     return 0
 
