@@ -99,11 +99,16 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
     pairs = comparison.get("pairs")
     if not isinstance(pairs, list) or len(pairs) != expected_pair_count:
         raise ValueError("comparison pair details are incomplete")
+    target_names: list[str] = []
+    for item in results:
+        if not isinstance(item, dict):
+            raise ValueError("matrix target result must be an object")
+        name = item.get("variant")
+        if not isinstance(name, str) or not VARIANT_RE.fullmatch(name) or name in target_names:
+            raise ValueError("matrix target variants are invalid or duplicated")
+        target_names.append(name)
     expected_pairs = {
-        (left, right) for left in
-        [item.get("variant") for item in results if isinstance(item, dict)]
-        for right in [item.get("variant") for item in results if isinstance(item, dict)]
-        if left != right
+        (left, right) for left in target_names for right in target_names if left != right
     }
     observed_pairs: set[tuple[str, str]] = set()
     pair_blocking_sum = 0
@@ -112,6 +117,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             raise ValueError("comparison pair entries must be objects")
         baseline = pair.get("baseline")
         candidate = pair.get("candidate")
+        if not isinstance(baseline, str) or not isinstance(candidate, str):
+            raise ValueError("comparison pair target names must be strings")
         pair_id = (baseline, candidate)
         if pair_id not in expected_pairs or pair_id in observed_pairs:
             raise ValueError("comparison directed pair is invalid or duplicated")
