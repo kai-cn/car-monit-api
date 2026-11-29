@@ -44,8 +44,19 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
     }
     live = live_evidence or {}
     live_runs = live.get("completed_matrix_runs", 0)
+    live_approved = (
+        live.get("approved") is True
+        and isinstance(live.get("environment_id"), str) and bool(live["environment_id"])
+        and isinstance(live.get("reviewer"), str) and bool(live["reviewer"])
+        and isinstance(live.get("decision_id"), str) and live["decision_id"].startswith("DEC-")
+        and isinstance(live.get("artifact_sha256"), str)
+        and len(live["artifact_sha256"]) == 64
+        and all(char in "0123456789abcdef" for char in live["artifact_sha256"])
+    )
     if not isinstance(live_runs, int) or isinstance(live_runs, bool) or live_runs < 0:
         raise ValueError("live evidence completed_matrix_runs must be a non-negative integer")
+    if not live_approved:
+        live_runs = 0
 
     blockers = []
     source_gaps = route_summary.get("java_source_not_found", 0) + route_summary.get("ambiguous_matches", 0) + route_summary.get("template_shape_matches", 0)
@@ -62,7 +73,7 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "count": pending_oracles,
             "detail": "Behavior Oracle records remain pending maintainer approval."
         })
-    pending_history = history_summary.get("total", 0)
+    pending_history = len(historical_drafts.get("scenarios", []))
     if pending_history:
         blockers.append({
             "id": "HISTORICAL_CASE_PROMOTION",
@@ -85,11 +96,17 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "count": len(missing_collector_targets),
             "detail": "Enabled targets lack target-specific side-effect collector manifests."
         })
+    if not enabled_scenarios:
+        blockers.append({
+            "id": "NO_APPROVED_EXECUTABLE_SCENARIOS",
+            "count": 0,
+            "detail": "The approved catalog contains no enabled executable behavior scenarios."
+        })
     if live_runs == 0:
         blockers.append({
             "id": "LIVE_ISOLATED_MATRIX_EVIDENCE",
             "count": 0,
-            "detail": "No signed/retained live isolated matrix run evidence has been registered."
+            "detail": "No approved live isolated matrix evidence record with reviewer, decision ID and artifact SHA-256 has been registered."
         })
     ready = not blockers
     return {
