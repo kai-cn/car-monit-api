@@ -25,6 +25,26 @@ def canonical_sha256(value:Any)->str:
     raw=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
+def canonicalize_base_url(value:str)->str:
+    """将等价 Base URL 归一化，防止不同语言目标实际指向同一服务。"""
+    parsed=urlsplit(value)
+    scheme=parsed.scheme.lower()
+    hostname=parsed.hostname
+    if not hostname:
+        raise ValueError("target base URL has no hostname")
+    try:
+        port=parsed.port
+    except ValueError:
+        raise ValueError("target base URL port is invalid") from None
+    host=hostname.rstrip(".").encode("idna").decode("ascii").lower()
+    if ":" in host and not host.startswith("["):
+        host=f"[{host}]"
+    if (scheme=="https" and port==443) or (scheme=="http" and port==80):
+        port=None
+    netloc=host+(f":{port}" if port is not None else "")
+    path=parsed.path.rstrip("/")
+    return parsed._replace(scheme=scheme,netloc=netloc,path=path,query="",fragment="").geturl()
+
 def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environment:dict[str,str],
                     allow_remote:bool,allow_write:bool,allow_write_repeat:bool,
                     allow_response_preview:bool,source_revision:str,repository:str,ref:str,
@@ -51,6 +71,7 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
     if not ENVIRONMENT_ID_RE.fullmatch(environment_id):errors.append("BEHAVIOR_SPEC_ENVIRONMENT_ID is missing or invalid")
     target_records=[]
     canonical_urls=[]
+    prepared_collectors:dict[tuple[str,str],dict[str,Any]]={}
     for target in enabled_targets:
         variant=target.get("variant","<invalid>")
         env_name=target.get("base_url_env","")
@@ -64,7 +85,7 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
             is_loopback=parsed.hostname in {"localhost","127.0.0.1","::1"}
             if not is_loopback and parsed.scheme!="https":
                 errors.append(f"{variant}: remote isolated targets must use HTTPS")
-            normalized=base_url.rstrip("/")
+            normalized=canonicalize_base_url(base_url)
             canonical_urls.append(normalized)
             target_records.append({
                 "variant":variant,"base_url_env":env_name,
@@ -101,22 +122,53 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
         if rules:
             has_side_effects=True
             for target in enabled_targets:
-                try:matrix.load_collector_manifest(target,scenario)
-                except (OSError,ValueError) as exc:errors.append(f"{target.get('variant')}/{behavior_id}: collector manifest preflight failed: {exc}")
+                try:
+                    manifest=matrix.load_collector_manifest(target,scenario)
+                    prepared_collectors[(target.get("variant","<invalid>"),behavior_id)]=manifest
+                except (OSError,ValueError) as exc:
+                    errors.append(f"{target.get('variant')}/{behavior_id}: collector manifest preflight failed: {exc}")
     collector_raw=environment.get("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON","")
     collector_env_valid=True
     if has_side_effects:
+        collector_env_valid=False
         if not collector_raw:
             errors.append("side-effect scenarios require BEHAVIOR_SPEC_COLLECTOR_ENV_JSON")
-            collector_env_valid=False
         else:
             try:
                 parsed_collector=json.loads(collector_raw)
-                if not isinstance(parsed_collector,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in parsed_collector.items()):
-                    raise ValueError("collector environment must be a string-to-string JSON object")
+                if not isinstance(parsed_collector,dict):
+                    raise ValueError("collector environment must be an object")
+                invalid_entries=[
+                    name for name,value in parsed_collector.items()
+                    if not isinstance(name,str) or not re.fullmatch(r"^[A-Z][A-Z0-9_]*$",name)
+                    or not isinstance(value,str) or not value
+                ]
+                if invalid_entries:
+                    raise ValueError("collector environment contains invalid names or empty values")
+                required_names:set[str]=set()
+                for manifest in prepared_collectors.values():
+                    required_names.update(matrix.collect_side_effects.environment_references(manifest))
+                unused=sorted(set(parsed_collector)-required_names)
+                missing=sorted(
+                    name for name in required_names
+                    if not (isinstance(environment.get(name),str) and environment.get(name))
+                    and name not in parsed_collector
+                )
+                if unused:
+                    errors.append("collector environment contains unreferenced names: "+", ".join(unused))
+                if missing:
+                    errors.append("collector environment is missing required references: "+", ".join(missing))
+                weak_digest_keys=[]
+                for manifest in prepared_collectors.values():
+                    key_name=manifest.get("digest_key_env")
+                    value=parsed_collector.get(key_name,environment.get(key_name,""))
+                    if isinstance(value,str) and value and len(value.encode("utf-8"))<32:
+                        weak_digest_keys.append(key_name)
+                if weak_digest_keys:
+                    errors.append("collector digest key must contain at least 32 UTF-8 bytes: "+", ".join(sorted(set(weak_digest_keys))))
+                collector_env_valid=not invalid_entries and not unused and not missing and not weak_digest_keys
             except (json.JSONDecodeError,ValueError):
-                errors.append("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON must be a valid string-to-string JSON object")
-                collector_env_valid=False
+                errors.append("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON must be a valid string-to-string JSON object with referenced names only")
     report={
         "schema_version":"1.0.0","report_id":"car-monit-api.isolated-environment-preflight",
         "status":"READY" if not errors else "NOT_READY",
