@@ -381,7 +381,6 @@ CI 产生三个文件：
       --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
       --ledger behavior-spec/catalog/oracle-approval-ledger.json \
       --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
-      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
       --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
       --report-output artifacts/behavior-spec/oracle-approval-report.json
 
@@ -448,6 +447,10 @@ CI 生成：
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
 
 
 ## P24 隔离环境请求前预检
@@ -463,6 +466,9 @@ P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 
 
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
 
+
+该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
 ## P25 将请求前预检绑定到真实运行证据
 
 P25 将 P24 的 READY 预检结果纳入真实矩阵证据清单，避免预检报告与后续实际运行脱离。预检报告现在绑定固定源码提交、仓库/ref、Workflow Run ID/Attempt、approved catalog 摘要、target matrix 摘要和隔离 Environment ID 摘要。
@@ -472,6 +478,8 @@ P25 将 P24 的 READY 预检结果纳入真实矩阵证据清单，避免预检�
 真实证据清单额外包含 isolated-preflight-report.json 和 target-matrix.json 两个文件记录及其字节 SHA-256。离线验收器会在下载证据后重新检查两个文件的字节摘要、target matrix 规范化摘要，以及预检报告中的 workflow/catalog/environment 绑定。任何替换、陈旧报告或不同 Workflow Run 的预检报告都会导致证据验证失败。
 
 这项绑定只证明运行前配置检查和后续矩阵证据来自同一次受保护工作流，不代表 Oracle 已获批准或行为差异已解决。真实证据清单仍为 PENDING_REVIEW，必须另行提交维护者审批。
+
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
 
 
 ## P26 跨阶段人工审查进度看板
@@ -485,6 +493,7 @@ CI 输出：
 看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
 
 该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
 
 
 

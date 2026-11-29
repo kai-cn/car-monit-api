@@ -98,6 +98,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
                 "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/spec","sha256":"a"*64}]}
         })
         self.oracle_report["summary"].update({"reviews_pending":0,"rejected_reviews":1})
+        self.oracle_report["normalized_ledger_sha256"]=module.canonical_sha256(self.oracle_ledger)
         self.history_ledger["reviews"][0].update({
             "decision":"REJECTED",
             "review":{"reviewer":"reviewer-2","decision_id":"DEC-HIST-001",
@@ -126,6 +127,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.source_report['summary'].update({'reviews_total':1,'reviews_pending':0,'mapped_to_java_source':1})
         self.oracle_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
         self.history_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
+        self.history_report['oracle_approval_report_sha256']=module.canonical_sha256(self.oracle_report)
         report,markdown=self.build()
         attribution=report['routes'][0]['java_source_review']
         self.assertEqual(attribution['reviewer'],'source-reviewer')
@@ -180,7 +182,9 @@ class BehaviorReviewProgressTests(unittest.TestCase):
     def test_unmapped_historical_blockers_and_reviewer_attribution_are_exposed(self):
         self.packet["routes"][0]["historical_cases"]=[]
         self.packet["unmapped_historical_cases"]=[{
-            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH"
+            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH",
+            "unmatched_method":"GET","unmatched_path":"/api/unmapped",
+            "route_review":"FIXTURE_REQUIRED"
         }]
         self.history_ledger["reviews"][0].update({
             "blocking_reasons":["PARENT_ORACLE_PENDING"],
@@ -200,6 +204,19 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertEqual(orphan["review_attribution"]["evidence_count"],1)
         self.assertNotIn("example.test",str(report))
         self.assertIn("history-reviewer",markdown)
+
+    def test_unmapped_historical_blocking_reasons_are_exposed(self):
+        self.packet["routes"][0]["historical_cases"]=[]
+        self.packet["unmapped_historical_cases"]=[{
+            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH",
+            "unmatched_method":"GET","unmatched_path":"/api/unmapped",
+            "route_review":"FIXTURE_REQUIRED"
+        }]
+        self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
+        self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        report,_=self.build()
+        self.assertEqual(report["unmapped_historical_cases"][0]["review_blockers"],
+                         ["PARENT_ORACLE_PENDING"])
 
     def test_historical_candidate_ids_must_match_approved_decisions(self):
         self.history_ledger["reviews"][0]["decision"]="APPROVED"
