@@ -136,6 +136,50 @@ def validate_live_environment(targets: list[dict[str, Any]],
     return errors
 
 
+def validate_live_target_hosts(
+    prepared_targets: list[tuple[dict[str, Any], str]],
+    environment: dict[str, str] | None = None,
+) -> list[str]:
+    """限制真实隔离矩阵只能访问受保护 Environment 明确允许的主机。"""
+    values = os.environ if environment is None else environment
+    allowed_raw = values.get("BEHAVIOR_SPEC_ALLOWED_HOSTS", "")
+    allowed_hosts = {
+        item.strip().lower()
+        for item in allowed_raw.split(",")
+        if item.strip()
+    }
+    errors: list[str] = []
+    for target, base_url in prepared_targets:
+        variant = target.get("variant", "unknown")
+        parsed = urllib.parse.urlparse(base_url)
+        host = (parsed.hostname or "").lower()
+        if host in {"localhost", "127.0.0.1", "::1"}:
+            if values.get("BEHAVIOR_SPEC_ALLOW_LOOPBACK") == "true":
+                continue
+            errors.append(
+                f"{variant}: loopback targets require explicit local-test opt-in"
+            )
+            continue
+        if not allowed_hosts:
+            errors.append(
+                f"{variant}: BEHAVIOR_SPEC_ALLOWED_HOSTS is required for non-loopback targets"
+            )
+            continue
+        if any(
+            not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?", item)
+            or ".." in item
+            or "*" in item
+            for item in allowed_hosts
+        ):
+            errors.append("BEHAVIOR_SPEC_ALLOWED_HOSTS contains an invalid hostname entry")
+            break
+        if host not in allowed_hosts:
+            errors.append(
+                f"{variant}: target host is not present in BEHAVIOR_SPEC_ALLOWED_HOSTS"
+            )
+    return errors
+
+
 def validate_base_url(value: str, allow_remote: bool) -> None:
     parsed = urllib.parse.urlparse(value)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -251,6 +295,8 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
         or any(f"BEHAVIOR_SPEC_{item['variant'].upper()}_BUILD_REF" in os.environ
                for item in active_targets)
     )
+    if live_identity_configured and not failures:
+        failures.extend(validate_live_target_hosts(prepared_targets))
     if live_identity_configured and not failures:
         environment_id = os.environ["BEHAVIOR_SPEC_ENVIRONMENT_ID"]
         for target, base_url in prepared_targets:
