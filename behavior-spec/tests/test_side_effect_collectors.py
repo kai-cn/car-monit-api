@@ -85,6 +85,11 @@ class CollectorManifestTests(unittest.TestCase):
         value["scopes"].append(dict(value["scopes"][0]))
         self.assertTrue(any("duplicates system/scope" in error for error in collector.validate_manifest(value)))
 
+    def test_manifest_rejects_duplicate_projection_columns(self):
+        value = self.base()
+        value["scopes"][0]["columns"] = ["id", "id"]
+        self.assertTrue(any("columns must not contain duplicates" in error for error in collector.validate_manifest(value)))
+
     def test_manifest_rejects_weak_digest_key(self):
         value = self.base()
         value["digest_key_env"] = "not-a-valid-env-name"
