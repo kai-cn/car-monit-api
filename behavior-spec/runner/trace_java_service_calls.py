@@ -38,7 +38,7 @@ def read_source(path: Path) -> str:
 
 def find_method(source: str, method_name: str) -> dict[str, Any] | None:
     """定位 Service 实现方法并提取方法体内的直接依赖调用。"""
-    pattern = re.compile(METHOD_PREFIX + re.escape(method_name) + r"\\s*\\(")
+    pattern = re.compile(METHOD_PREFIX + re.escape(method_name) + r"\s*\(")
     match = pattern.search(source)
     if not match:
         return None
@@ -51,7 +51,7 @@ def find_method(source: str, method_name: str) -> dict[str, Any] | None:
         for item in route_scanner.INJECTED_FIELD_RE.finditer(source)
     }
     return {
-        "source_line": source[:match.start()].count("\\n") + 1,
+        "source_line": source[:match.start()].count("\n") + 1,
         "transactional_annotation_present": "@Transactional" in annotation_context or "@Transactional" in source[:source.find("class ")],
         "direct_dependency_calls": route_scanner.dependency_calls(body, injected),
         "injected_dependencies": [
