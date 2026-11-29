@@ -153,6 +153,57 @@ class ReleaseReadinessTests(unittest.TestCase):
             "errors": []
         }
 
+    def oracle_approval_report(self, route, service, queue, catalog, source_review):
+        return {
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.oracle-approval-report",
+            "status":"IN_PROGRESS",
+            "source_repository":route["source_repository"],
+            "source_revision":route["source_revision"],
+            "route_inventory_sha256":live_evidence.canonical_sha256(route),
+            "service_trace_sha256":live_evidence.canonical_sha256(service),
+            "oracle_queue_sha256":live_evidence.canonical_sha256(queue),
+            "behavior_catalog_sha256":live_evidence.canonical_sha256(catalog),
+            "source_review_report_sha256":live_evidence.canonical_sha256(source_review),
+            "summary":{
+                "reviews_total":87,"reviews_pending":87,
+                "approved_scenarios":0,"rejected_reviews":0,
+                "candidate_scenarios":0
+            },
+            "errors":[]
+        }
+
+    def test_oracle_ledger_report_is_bound_to_current_review_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,
+                behavior_catalog=catalog,
+                oracle_approval_report=oracle_report
+            )
+            self.assertEqual(report["summary"]["oracle_ledger_review_status"],"IN_PROGRESS")
+            self.assertEqual(report["summary"]["oracle_ledger_reviews_pending"],87)
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertNotIn("ORACLE_APPROVAL_LEDGER_INVALID",{item["id"] for item in report["blockers"]})
+
+    def test_stale_oracle_ledger_report_blocks_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
+            oracle_report["service_trace_sha256"] = "f"*64
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,
+                behavior_catalog=catalog,
+                oracle_approval_report=oracle_report
+            )
+            self.assertEqual(report["summary"]["oracle_ledger_review_status"],"INVALID")
+            self.assertIn("ORACLE_APPROVAL_LEDGER_INVALID",{item["id"] for item in report["blockers"]})
+
     def test_completed_java_source_review_clears_only_source_mapping_blocker(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
