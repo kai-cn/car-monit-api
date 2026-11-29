@@ -35,6 +35,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python behavior-spec/runner/verify_live_approval_review.py \
+            --manifest behavior-spec/evidence/accepted/live-matrix-manifest.json \
             --approval behavior-spec/evidence/accepted/live-matrix-approval.json
       - uses: actions/checkout@v4
         with:
