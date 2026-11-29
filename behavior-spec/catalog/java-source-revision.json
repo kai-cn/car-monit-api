@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "kai-cn/car-monit-backend",
+  "ref": "master",
+  "commit": "1e82128bfe74d5d5259d82176d0209e05c73cb0b",
+  "controller_root": "ruoyi-admin/src/main/java/com/ruoyi/web/controller",
+  "note": "Pinned source snapshot for reproducible route-to-Java-controller traceability; update only through an explicit review."
+}
