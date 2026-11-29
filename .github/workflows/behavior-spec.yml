@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kai-cn/car-monit-backend
-          ref: 1e82128bfe74d5d5259d82176d0209e05c73cb0b
+          ref: e38e894f86f1d6a692d2483bc4f5b191f1f037f3
           path: car-monit-backend
           persist-credentials: false
       - name: Validate behavior catalog
@@ -63,7 +63,7 @@ jobs:
           python behavior-spec/runner/import_java_route_sources.py \
             --backend-root car-monit-backend \
             --contract car-monit-api-cpp/contracts/endpoints.golden.json \
-            --source-revision 1e82128bfe74d5d5259d82176d0209e05c73cb0b \
+            --source-revision e38e894f86f1d6a692d2483bc4f5b191f1f037f3 \
             --output artifacts/behavior-spec/java-route-source-inventory.json
       - name: Build evidence-only Java route source review queue
         run: |

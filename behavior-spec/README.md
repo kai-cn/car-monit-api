@@ -458,3 +458,10 @@ P26 收紧 P24/P25 的 build ref 格式。目标矩阵 Environment Variables 与
 ## P27 运行时身份响应禁止缓存
 
 P27 要求目标身份端点响应包含 `Cache-Control: no-store`。矩阵客户端同时发送 `Cache-Control: no-cache, no-store` 和 `Pragma: no-cache`，并拒绝缺少 `no-store` 指令的响应，防止代理或浏览器缓存旧构建身份，导致部署切换后仍误认旧版本。Java、Python、Go 服务端均设置 `Cache-Control: no-store`；端点 conformance test 覆盖缓存响应拒绝。
+
+
+## P28 后端部署身份端点源码基线
+
+P28 将 Java 源码扫描固定版本更新到后端 PR #26 的不可变提交 `e38e894f86f1d6a692d2483bc4f5b191f1f037f3`。该提交为当前已有 Java、Python、Go 三种服务增加了 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
+
+此更新依赖 `kai-cn/car-monit-backend#26`。后端 PR 尚未合并前，不能把该版本视为 master 已发布实现；API PR 的 CI 仅验证该固定提交可被读取并参与静态源码扫描。
