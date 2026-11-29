@@ -47,7 +47,9 @@
 
 evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策 ID、审核人、带时区时间和 GitHub PR review URL 均为必填。不要使用示例中的占位值。
 
-默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。仓库代码校验审批记录的结构、引用关系和时间格式，但不会通过 GitHub API 在线验证 review URL 对应的审核状态，因此分支保护与 Environment 审批是信任边界，不能省略。禁止审核人自行批准自己提交的证据。
+默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。P23 新增 `runner/verify_live_approval_review.py`，CI 会使用只读 `GITHUB_TOKEN` 查询该 PR 和指定 review 的 GitHub API 记录。验证器要求 review ID 与 URL 一致、状态为 `APPROVED`、reviewer 与审批声明一致、审核人不是 PR 作者、PR 目标为仓库默认分支、review 对应当前 PR head commit，且 `approved_at` 与 GitHub `submitted_at` 表示同一时刻。PR 已关闭时必须是 merged 状态；仍开放的 PR 只有在当前 head 已有有效批准时才通过。API 不可用或字段不匹配时一律 fail closed。发布审计还会校验在线验证报告与当前 manifest、approval 的摘要、环境、review URL 和 reviewer 一致。
+
+分支保护与 Environment Required reviewers 仍是必要的独立控制，不能省略。禁止审核人自行批准自己提交的证据。
 
 批准目录当前没有预置证据。缺少任意一份文件时，发布就绪度仍为 NOT_READY。每次替换已接受证据时，必须同步替换对应 manifest 和 approval，并重新审查，不得沿用旧 approval。
 

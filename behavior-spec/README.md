@@ -406,3 +406,21 @@ P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 3
 CI 会先执行 P21 Oracle ledger，再生成历史台账模板、规范化台账、候选目录和 `historical-promotion-report.json`，最后将报告摘要与所有输入摘要重新绑定到发布就绪度审计。台账、报告或候选目录任一陈旧/不一致都会触发 `HISTORICAL_PROMOTION_LEDGER_INVALID`。
 
 当前默认台账没有人工批准：364 条仍为 pending，候选历史场景为 0。P22 不会伪造审核、不恢复历史业务值、不启用执行目标，也不会连接真实服务或数据存储。
+
+
+## P23 真实矩阵证据审批的 GitHub 在线核验
+
+P23 新增 `runner/verify_live_approval_review.py`，补齐 P19 证据审批仅校验 JSON 字段和 review URL 形状、未核验 GitHub 实际审核记录的信任缺口。只有当 accepted manifest 与 approval 两份文件同时存在时，CI 才会运行在线核验；默认无证据状态不需要网络请求。
+
+验证器通过只读 GitHub API 读取 approval.review_url 指向的具体 PR review、PR 和仓库默认分支信息，核对：
+
+- review ID 与 URL 中的 ID 完全一致，review 状态必须为 `APPROVED`；
+- GitHub review 实际作者必须等于 approval.reviewer，且不能是 PR 作者；
+- PR 必须以仓库默认分支为 base，目标仓库必须是 manifest 指定仓库；
+- review 的 commit SHA 必须等于 PR 当前 head SHA，避免沿用旧提交上的批准；
+- approval.approved_at 必须与 GitHub review.submitted_at 表示同一时刻；
+- PR 若已关闭必须已经合并；API 请求失败或任何身份/状态不匹配均 fail closed。
+
+在线核验生成 `live-evidence-review-verification.json`。发布审计再次校验报告的 evidence SHA-256、environment ID、review URL、reviewer 和 APPROVED 状态必须与当前证据文件一致。CI 使用 `pull-requests: read` 权限，不需要写权限或额外 PAT。
+
+离线单元测试使用模拟 GitHub API 响应覆盖有效批准、自审、非 APPROVED 状态、reviewer 不匹配、旧 head SHA、错误 base 分支、时间不一致和未合并 PR。测试不会伪造真实线上审批，也不会改变真实矩阵证据的人工复核要求。
