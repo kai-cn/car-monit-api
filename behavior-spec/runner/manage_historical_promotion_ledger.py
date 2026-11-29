@@ -112,6 +112,15 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
         raise ValueError("historical seed inventory is invalid")
     if not isinstance(drafts.get("scenarios"), list):
         raise ValueError("historical drafts scenarios must be an array")
+    if not all(isinstance(item, dict) for item in (
+        drafts, seeds, route_inventory, behavior_catalog, source_review_report,
+        oracle_approval_report, oracle_candidate_catalog
+    )):
+        raise ValueError("historical promotion inputs must all be JSON objects")
+    if route_inventory.get("schema_version") != "1.0.0":
+        raise ValueError("route inventory schema_version must be 1.0.0")
+    if behavior_catalog.get("schema_version") != "1.1.0":
+        raise ValueError("behavior catalog schema_version must be 1.1.0")
     revision = route_inventory.get("source_revision")
     repository = route_inventory.get("source_repository")
     if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
@@ -151,6 +160,11 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
     )
     if source_review_report.get("status") != expected_source_status:
         raise ValueError("Java source review report status does not match review entries")
+    if (oracle_approval_report.get("schema_version") != "1.0.0"
+            or oracle_approval_report.get("report_id") != "car-monit-api.oracle-approval-report"
+            or oracle_approval_report.get("source_repository") != repository
+            or oracle_approval_report.get("errors") not in ([], None)):
+        raise ValueError("Oracle approval report is invalid")
     if oracle_approval_report.get("source_revision") != revision:
         raise ValueError("Oracle approval report revision is stale")
     if oracle_approval_report.get("route_inventory_sha256") != canonical_sha256(route_inventory):
@@ -163,10 +177,27 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
         raise ValueError("Oracle candidate catalog does not match Oracle approval report")
     if oracle_approval_report.get("errors") not in ([], None):
         raise ValueError("Oracle approval report contains validation errors")
-    if not isinstance(oracle_approval_report.get("summary"), dict):
+    oracle_summary = oracle_approval_report.get("summary")
+    if not isinstance(oracle_summary, dict):
         raise ValueError("Oracle approval report summary is invalid")
-    if oracle_approval_report["summary"].get("candidate_scenarios") != len(oracle_candidate_catalog.get("scenarios", [])):
+    for field in ("reviews_total", "reviews_pending", "approved_scenarios", "rejected_reviews", "candidate_scenarios"):
+        value = oracle_summary.get(field)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            raise ValueError(f"Oracle approval report summary.{field} is invalid")
+    if oracle_summary["reviews_total"] != len(route_inventory.get("routes", [])):
+        raise ValueError("Oracle approval report total does not match Golden Route inventory")
+    if oracle_summary["reviews_pending"] + oracle_summary["approved_scenarios"] + oracle_summary["rejected_reviews"] != oracle_summary["reviews_total"]:
+        raise ValueError("Oracle approval report counters are inconsistent")
+    if oracle_summary["candidate_scenarios"] != oracle_summary["approved_scenarios"]:
+        raise ValueError("Oracle approval report candidate count does not match approved scenarios")
+    if oracle_summary["candidate_scenarios"] != len(oracle_candidate_catalog.get("scenarios", [])):
         raise ValueError("Oracle approval report candidate scenario count does not match catalog")
+    expected_oracle_status = (
+        "IN_PROGRESS" if oracle_summary["reviews_pending"] else
+        "REVIEWED_WITH_REJECTIONS" if oracle_summary["rejected_reviews"] else "ALL_REVIEWED"
+    )
+    if oracle_approval_report.get("status") != expected_oracle_status:
+        raise ValueError("Oracle approval report status does not match summary")
     candidate_errors = behavior_compare.validate_catalog(oracle_candidate_catalog)
     if candidate_errors:
         raise ValueError("parent Oracle candidate catalog is invalid: " + "; ".join(candidate_errors))
