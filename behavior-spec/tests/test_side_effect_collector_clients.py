@@ -94,7 +94,7 @@ class ReadOnlyCollectorClientTests(unittest.TestCase):
         class FakeRedis:
             def scan_iter(self, match, count):
                 self.match = match
-                return iter([b"behavior_spec:synthetic-run-1:a"])
+                return iter([b"behavior_spec:synthetic-run-1:a", b"behavior_spec:synthetic-run-1:a"])
             def dump(self, key):
                 return b"serialized-synthetic-value"
             def close(self):
@@ -125,14 +125,15 @@ class ReadOnlyCollectorClientTests(unittest.TestCase):
                     {"sort":[1],"_id":"doc-1","_source":{"state":"new"}}
                 ]}}
             def scroll(self, scroll_id, scroll):
+                self.last_scroll_request = scroll_id
                 self.scroll_count += 1
                 if self.scroll_count == 1:
-                    return {"_scroll_id":"scroll-1","hits":{"hits":[
+                    return {"_scroll_id":"scroll-2","hits":{"hits":[
                         {"sort":[2],"_id":"doc-2","_source":{"state":"done"}}
                     ]}}
-                return {"_scroll_id":"scroll-1","hits":{"hits":[]}}
+                return {"_scroll_id":"scroll-3","hits":{"hits":[]}}
             def clear_scroll(self, scroll_id):
-                self.cleared = True
+                self.cleared_scroll_id = scroll_id
             def close(self):
                 self.closed = True
         client_holder = {}
@@ -148,7 +149,8 @@ class ReadOnlyCollectorClientTests(unittest.TestCase):
         client = client_holder["client"]
         self.assertEqual(result["document_count"], 2)
         self.assertEqual(client.search_body["sort"], [{"fixture_record_id":"asc"}])
-        self.assertTrue(client.cleared)
+        self.assertEqual(client.last_scroll_request, "scroll-2")
+        self.assertEqual(client.cleared_scroll_id, "scroll-3")
         self.assertTrue(client.closed)
 
     def test_kafka_collector_reads_watermarks_without_consuming_messages(self):
