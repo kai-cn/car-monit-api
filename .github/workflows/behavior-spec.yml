@@ -35,6 +35,13 @@ jobs:
           ref: e38e894f86f1d6a692d2483bc4f5b191f1f037f3
           path: car-monit-backend
           persist-credentials: false
+      - name: Audit runtime build identity implementation coverage
+        run: |
+          python behavior-spec/runner/audit_runtime_build_identity_implementations.py \
+            --backend-root car-monit-backend \
+            --manifest behavior-spec/adapters/runtime-build-identity-implementation-matrix.json \
+            --source-revision e38e894f86f1d6a692d2483bc4f5b191f1f037f3 \
+            --output artifacts/behavior-spec/runtime-build-identity-implementation-audit.json
       - name: Validate behavior catalog
         run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
       - name: Validate approved-catalog template
