@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 import tempfile
 import unittest
@@ -239,6 +241,53 @@ class MatrixProbeTests(unittest.TestCase):
         }, clear=True):
             values = matrix.load_collector_secret_values({"BEHAVIOR_SPEC_GAUSSDB_DSN"})
         self.assertEqual(set(values), {"BEHAVIOR_SPEC_GAUSSDB_DSN"})
+
+
+    def test_local_http_end_to_end_matrix_executes_real_requests_and_compares_artifacts(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = b'{"ok":true}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base_url = f"http://127.0.0.1:{server.server_port}"
+            targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+            scenario = self.scenario()
+            scenario["assertions"] = {"status": 200, "body_mode": "observe"}
+            scenario["comparison"] = {"mode": "status_only", "ignore_json_paths": []}
+            scenario["capture_body_preview"] = False
+            with tempfile.TemporaryDirectory() as output:
+                with patch.dict(os.environ, {
+                    "JAVA_URL": base_url,
+                    "GO_URL": base_url,
+                    "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e"
+                }, clear=True):
+                    summary = matrix.run_matrix(
+                        self.catalog([scenario]), targets, output, timeout=3
+                    )
+                self.assertTrue(summary["complete"], summary["failures"])
+                self.assertEqual(summary["scenario_count"], 1)
+                self.assertEqual(summary["target_count"], 2)
+                for variant in ("java", "go"):
+                    artifact = json.loads((Path(output) / f"{variant}.json").read_text(encoding="utf-8"))
+                    endpoint = artifact["endpoints"][0]
+                    self.assertEqual(endpoint["status"], 200)
+                    self.assertTrue(endpoint["stable"])
+                    self.assertEqual(len(endpoint["stability_samples"]), 3)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
 
 
 if __name__ == "__main__":
