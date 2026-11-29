@@ -39,3 +39,39 @@ Fixture 生命周期与行为矩阵严格分离。matrix_probe.py 永远不会�
 执行器有三重门禁：CLI 精确 --confirm-fixture-id、manifest/environment ID 匹配、受保护 Environment Secret 精确匹配。所有脚本在连接数据库前完成路径与哈希校验。数据库异常日志只输出异常类型，不回显连接串或驱动异常详情。执行器不支持任意 shell、Python 或客户端脚本。
 
 该 workflow 目前只是代码交付；仓库维护者仍需配置 Environment Reviewer、变量和一次性数据库 Secrets。没有这些外部资源时，不声称已执行真实 Fixture。
+
+### 多系统 Fixture 编排（P11）
+
+涉及数据库 + Redis + ES + Kafka 的真实业务场景，必须使用 per-system lifecycle manifest，禁止多个系统共用一份含混脚本。示例结构：
+
+```json
+{
+  "systems": ["gaussdb", "redis", "kafka"],
+  "lifecycle_adapters": {
+    "gaussdb": {
+      "setup": "behavior-spec/fixtures/db-setup.sql",
+      "teardown": "behavior-spec/fixtures/db-teardown.sql",
+      "setup_sha256": "<64位真实SHA-256>",
+      "teardown_sha256": "<64位真实SHA-256>"
+    },
+    "redis": {
+      "setup": "behavior-spec/fixtures/redis-setup.json",
+      "teardown": "behavior-spec/fixtures/redis-teardown.json",
+      "setup_sha256": "<64位真实SHA-256>",
+      "teardown_sha256": "<64位真实SHA-256>"
+    },
+    "kafka": {
+      "setup": "behavior-spec/fixtures/kafka-setup.json",
+      "teardown": "behavior-spec/fixtures/kafka-teardown.json",
+      "setup_sha256": "<64位真实SHA-256>",
+      "teardown_sha256": "<64位真实SHA-256>"
+    }
+  }
+}
+```
+
+上例仅说明结构，不是可直接执行的 Fixture。实际文件必须存在、哈希准确，并通过系统各自的 namespace 校验。
+
+执行器先验证全部系统的脚本、哈希、资源配对和所有连接 Secrets，再逐个执行只读连通性预检；任何一个系统预检失败，均不会执行第一条 setup/teardown 变更。setup 按 systems 顺序执行，teardown 按反向顺序执行，以便按依赖关系释放资源。若某个系统在变更阶段失败，其他系统可能已部分完成；执行器不会擅自猜测性回滚，必须人工检查隔离命名空间并显式运行 teardown。
+
+多系统 Fixture 仍然必须使用同一 fixture_id，并为每个目标实现配置彼此隔离的连接与命名空间。禁止跨目标复用数据库 Schema、Redis key、ES index 或 Kafka topic。
