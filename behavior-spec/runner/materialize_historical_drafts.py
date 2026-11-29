@@ -59,13 +59,23 @@ def build_drafts(inventory: dict[str, Any]) -> dict[str, Any]:
         else:
             status = "FIXTURE_REQUIRED"
 
-        path_params: dict[str, Any] = {}
-        for name in PLACEHOLDER.findall(path):
-            path_params[name] = {"$env": env_name(seed_id, "PATH", name)}
-        query = {
-            name: {"$env": env_name(seed_id, "QUERY", name)}
-            for name in sorted(set(query_names))
-        }
+        path_names = PLACEHOLDER.findall(path)
+        if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in path_names):
+            raise ValueError(f"{seed_id}: path placeholder names must be simple identifiers")
+
+        def bindings(kind: str, names: list[str]) -> dict[str, Any]:
+            result: dict[str, Any] = {}
+            used_env_names: set[str] = set()
+            for name in names:
+                reference = env_name(seed_id, kind, name)
+                if reference in used_env_names:
+                    raise ValueError(f"{seed_id}: {kind} field names collide after environment-variable normalization")
+                used_env_names.add(reference)
+                result[name] = {"$env": reference}
+            return result
+
+        path_params = bindings("PATH", path_names)
+        query = bindings("QUERY", sorted(set(query_names)))
         unresolved: list[str] = []
         if path_params:
             unresolved.append("path_params")
