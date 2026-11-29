@@ -41,7 +41,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                    environment_id: str, repository: str, ref: str,
                    workflow_run_id: int, workflow_run_attempt: int,
                    matrix_run_path: Path, matrix_report_path: Path,
-                   approved_catalog_sha256: str, expected_behavior_ids: set[str]) -> dict[str, Any]:
+                   approved_catalog_sha256: str,
+                   expected_scenarios: dict[str, dict[str, Any]]) -> dict[str, Any]:
     if not REVISION_RE.fullmatch(source_revision):
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
@@ -54,8 +55,9 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
 
     if not SHA256_RE.fullmatch(approved_catalog_sha256):
         raise ValueError("approved catalog SHA-256 is invalid")
-    if not expected_behavior_ids:
+    if not expected_scenarios:
         raise ValueError("approved catalog contains no enabled behavior scenarios")
+    expected_behavior_ids = set(expected_scenarios)
     if matrix_run.get("schema_version") != "1.0.0" or matrix_run.get("probe_complete") is not True:
         raise ValueError("matrix run is not a completed schema 1.0.0 probe")
     probe = matrix_run.get("probe_summary")
@@ -123,6 +125,13 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             if not isinstance(behavior_id, str) or not behavior_id or behavior_id in behavior_ids:
                 raise ValueError(f"{variant}: behavior IDs must be present and unique")
             behavior_ids.add(behavior_id)
+            expected_scenario = expected_scenarios.get(behavior_id)
+            if expected_scenario is None:
+                raise ValueError(f"{variant}/{behavior_id}: scenario is not enabled in the approved catalog")
+            if endpoint.get("method") != expected_scenario.get("method"):
+                raise ValueError(f"{variant}/{behavior_id}: HTTP method does not match the approved catalog")
+            if endpoint.get("endpoint") != expected_scenario.get("path"):
+                raise ValueError(f"{variant}/{behavior_id}: route template does not match the approved catalog")
             digest = endpoint.get("sha256_full")
             request_digest = endpoint.get("request_sha256")
             if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
@@ -135,6 +144,11 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             samples = endpoint.get("stability_samples")
             if not isinstance(samples, list) or not samples:
                 raise ValueError(f"{variant}/{behavior_id}: stability samples are missing")
+            expected_repeat = expected_scenario.get(
+                "repeat", 3 if expected_scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1
+            )
+            if len(samples) != expected_repeat:
+                raise ValueError(f"{variant}/{behavior_id}: stability sample count does not match the approved scenario")
             for sample in samples:
                 if (not isinstance(sample, dict) or sample.get("status") != status
                         or sample.get("sha256_full") != digest or sample.get("error") is not None):
@@ -220,8 +234,8 @@ def main() -> int:
         catalog_errors = behavior_compare.validate_catalog(catalog)
         if catalog_errors:
             raise ValueError("approved catalog is invalid: " + "; ".join(catalog_errors))
-        expected_behavior_ids = {
-            item["behavior_id"] for item in catalog.get("scenarios", [])
+        expected_scenarios = {
+            item["behavior_id"]: item for item in catalog.get("scenarios", [])
             if isinstance(item, dict) and item.get("enabled") is True
         }
         catalog_sha256 = canonical_sha256(catalog)
@@ -234,7 +248,7 @@ def main() -> int:
         manifest = build_manifest(
             matrix_run, Path(args.artifact_dir), args.source_revision, args.environment_id,
             args.repository, args.ref, args.workflow_run_id, args.workflow_run_attempt,
-            matrix_run_path, matrix_report_path, catalog_sha256, expected_behavior_ids
+            matrix_run_path, matrix_report_path, catalog_sha256, expected_scenarios
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
