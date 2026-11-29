@@ -101,6 +101,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                 source_review_errors.append("Java route source review report ID is invalid")
             if java_route_source_review.get("source_revision") != route_inventory.get("source_revision"):
                 source_review_errors.append("Java route source review report source revision is stale")
+            if java_route_source_review.get("source_repository") != route_inventory.get("source_repository"):
+                source_review_errors.append("Java route source review report source repository is invalid")
             expected_inventory_digest = live_evidence_utils.canonical_sha256(route_inventory)
             if java_route_source_review.get("route_inventory_sha256") != expected_inventory_digest:
                 source_review_errors.append("Java route source review report does not match route inventory content")
