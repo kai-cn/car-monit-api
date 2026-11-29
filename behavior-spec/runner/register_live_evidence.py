@@ -162,6 +162,24 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         build_ref = artifact.get("build_ref")
         if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified"}:
             raise ValueError(f"{variant}: deployed build ref is missing")
+        identity = artifact.get("deployment_identity")
+        if not isinstance(identity, dict) or set(identity) != {
+            "schema_version", "status", "environment_id", "variant", "build_ref", "identity_sha256"
+        }:
+            raise ValueError(f"{variant}: verified deployment identity evidence is missing or malformed")
+        identity_payload = {
+            "schema_version": identity.get("schema_version"),
+            "environment_id": identity.get("environment_id"),
+            "variant": identity.get("variant"),
+            "build_ref": identity.get("build_ref"),
+        }
+        if (identity.get("schema_version") != "1.0.0"
+                or identity.get("status") != "VERIFIED"
+                or identity.get("environment_id") != environment_id
+                or identity.get("variant") != variant
+                or identity.get("build_ref") != build_ref
+                or identity.get("identity_sha256") != canonical_sha256(identity_payload)):
+            raise ValueError(f"{variant}: deployment identity does not match target artifact or its digest")
         endpoints = artifact.get("endpoints")
         if (not isinstance(endpoints, list) or len(endpoints) != scenario_count
                 or artifact.get("endpoint_count") != scenario_count):
@@ -218,7 +236,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         target_files.append(file_record(
             artifact_path, "target_probe", relative_path=f"probes/{variant}.json",
             variant=variant, environment_id=environment_id,
-            build_ref=build_ref, endpoint_count=len(endpoints)
+            build_ref=build_ref, identity_sha256=identity["identity_sha256"],
+            endpoint_count=len(endpoints)
         ))
 
     if any(values != behavior_sets[0] for values in behavior_sets[1:]):
