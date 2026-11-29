@@ -231,6 +231,8 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
                 raise ValueError(f"{system} scope exceeds max_records; narrow the synthetic namespace")
             cursor.execute(f"SELECT {columns} FROM {table} WHERE {predicate} ORDER BY {order}", (namespace,))
             accumulator = DigestAccumulator(digest_key)
+            order_indexes = [scope["columns"].index(name) for name in scope["order_by"]]
+            seen_order_keys: set[str] = set()
             read_count = 0
             while True:
                 rows = cursor.fetchmany(500)
@@ -240,6 +242,11 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
                 if read_count > max_records:
                     raise ValueError(f"{system} scope exceeded max_records while reading")
                 for row in rows:
+                    order_key = json.dumps(canonical([row[index] for index in order_indexes]),
+                                           ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                    if order_key in seen_order_keys:
+                        raise ValueError(f"{system} order_by columns are not unique within the fixture scope")
+                    seen_order_keys.add(order_key)
                     accumulator.add(list(row))
             if read_count != count:
                 raise RuntimeError(f"{system} row count changed during read-only snapshot")
@@ -309,6 +316,7 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
             scroll="1m", _source=True)
         scroll_id = response.get("_scroll_id")
         accumulator = DigestAccumulator(digest_key)
+        seen_sort_values: set[str] = set()
         read_count = 0
         while True:
             hits = response.get("hits", {}).get("hits", [])
@@ -318,7 +326,14 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
                 read_count += 1
                 if read_count > max_records:
                     raise ValueError("Elasticsearch scroll exceeded max_records")
-                accumulator.add([hit.get("_id"), hit.get("_source")])
+                sort_values = hit.get("sort")
+                if not isinstance(sort_values, list) or len(sort_values) != 1:
+                    raise RuntimeError("Elasticsearch did not return the configured stable sort value")
+                sort_key = json.dumps(canonical(sort_values[0]), ensure_ascii=False, sort_keys=True)
+                if sort_key in seen_sort_values:
+                    raise ValueError("Elasticsearch sort_field is not unique within the fixture namespace")
+                seen_sort_values.add(sort_key)
+                accumulator.add([sort_values[0], hit.get("_id"), hit.get("_source")])
             response = client.scroll(scroll_id=scroll_id, scroll="1m")
         if read_count != count:
             raise RuntimeError("Elasticsearch document count changed during snapshot")
