@@ -241,8 +241,10 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                 try:
                     manifest = load_collector_manifest(target, scenario)
                     prepared_collectors[(variant, behavior_id)] = manifest
+                except (OSError, ValueError) as exc:
+                    failures.append(f"{variant}/{behavior_id}: side-effect manifest preflight failed: {exc}")
                 except Exception as exc:
-                    failures.append(f"{variant}/{behavior_id}: side-effect preflight failed ({type(exc).__name__})")
+                    failures.append(f"{variant}/{behavior_id}: side-effect manifest preflight failed ({type(exc).__name__})")
 
     required_collector_envs: set[str] = set()
     for manifest in prepared_collectors.values():
