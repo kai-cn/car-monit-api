@@ -1,3 +1,8 @@
+# Internal backend-to-backend suspicious-car synchronization authentication.
+# Set the same high-entropy secret on this API and car-monit-backend via SUSPICIOUS_SYNC_SECRET.
+suspicious-sync:
+  secret: ${SUSPICIOUS_SYNC_SECRET:}
+
 server:
   port: 9902
   servlet:
