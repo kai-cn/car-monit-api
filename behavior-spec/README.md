@@ -396,7 +396,8 @@ CI 产生三个文件：
 - GitHub API 返回的 Review ID、canonical URL、审核人和 `APPROVED` 状态必须与声明一致；
 - Review 必须针对该 PR 当前 head commit，避免旧 commit 的批准在 PR 更新后继续有效；
 - PR 必须已合并，且审核人不能是 PR 作者；
-- 审批声明时间必须带时区，且不得早于 GitHub Review 的提交时间。
+- 审批声明时间必须带时区，且不得早于 GitHub Review 的提交时间；
+- manifest 引用的 Actions run/attempt 必须通过 API 证明已成功完成，来自 `master` 上手动触发的 `behavior-spec-isolated.yml`，且 run head SHA 与 manifest source revision 完全一致。
 
 CI 仅在仓库出现任一 accepted live evidence 文件时执行该在线核验，并通过 `GITHUB_TOKEN` 的 `pull-requests: read` 权限访问固定的 `api.github.com` 主机。缺少 Token、API 请求失败、Review 不存在或状态不符都会失败关闭。离线单元测试使用模拟 API 响应，不会访问 GitHub。
 
