@@ -447,6 +447,10 @@ CI 生成：
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
+**Oracle 队列状态不是审批决定。** P23 工作包只展示 Oracle review queue 中的排队状态（`oracle_queue_state`），并将实际审批标记为 `NOT_EVALUATED`；工作包生成时尚未执行 P21 ledger 校验。经 P21 校验的 `APPROVED/REJECTED/PENDING` 决定由 P26 进度看板从规范化 ledger 读取，不能用队列中的默认 `PENDING` 替代。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。

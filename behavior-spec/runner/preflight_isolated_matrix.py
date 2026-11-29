@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """在隔离矩阵发出首个 HTTP 请求前校验环境、目标和执行授权。"""
 from __future__ import annotations
-import argparse,hashlib,importlib.util,json,os,re,sys
+import argparse,hashlib,importlib.util,ipaddress,json,os,re,sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -21,6 +21,17 @@ def load_matrix_probe():
 def sha256_text(value:str)->str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
+def is_loopback_host(hostname:str|None)->bool:
+    """通过 IP 地址语义识别 loopback，兼容 IPv6 压缩/展开写法。"""
+    if not hostname:
+        return False
+    if hostname.lower()=="localhost":
+        return True
+    try:
+        return ipaddress.ip_address(hostname).is_loopback
+    except ValueError:
+        return False
+
 def canonicalize_base_url(value:str)->str:
     """将等价 Base URL 归一化，防止不同语言目标实际指向同一服务。"""
     parsed=urlsplit(value)
@@ -32,9 +43,14 @@ def canonicalize_base_url(value:str)->str:
         port=parsed.port
     except ValueError:
         raise ValueError("target base URL port is invalid") from None
-    host=hostname.rstrip(".").encode("idna").decode("ascii").lower()
-    if ":" in host and not host.startswith("["):
-        host=f"[{host}]"
+    try:
+        address=ipaddress.ip_address(hostname)
+    except ValueError:
+        host=hostname.rstrip(".").encode("idna").decode("ascii").lower()
+    else:
+        host=address.compressed.lower()
+        if address.version==6:
+            host=f"[{host}]"
     if (scheme=="https" and port==443) or (scheme=="http" and port==80):
         port=None
     netloc=host+(f":{port}" if port is not None else "")
@@ -71,7 +87,7 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
         try:
             matrix.validate_base_url(base_url,allow_remote and target.get("allow_remote") is True)
             parsed=urlsplit(base_url)
-            is_loopback=parsed.hostname in {"localhost","127.0.0.1","::1"}
+            is_loopback=is_loopback_host(parsed.hostname)
             if not is_loopback and parsed.scheme!="https":
                 errors.append(f"{variant}: remote isolated targets must use HTTPS")
             normalized=canonicalize_base_url(base_url)
