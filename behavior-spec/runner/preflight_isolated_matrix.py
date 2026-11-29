@@ -177,7 +177,8 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
                 weak_digest_keys=[]
                 for manifest in prepared_collectors.values():
                     key_name=manifest.get("digest_key_env")
-                    value=parsed_collector.get(key_name,environment.get(key_name,""))
+                    environment_value=environment.get(key_name,"")
+                    value=environment_value if environment_value else parsed_collector.get(key_name,"")
                     if isinstance(value,str) and value and len(value.encode("utf-8"))<32:
                         weak_digest_keys.append(key_name)
                 if weak_digest_keys:
