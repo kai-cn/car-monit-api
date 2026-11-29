@@ -69,7 +69,11 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
     matrix_summary = load_json(artifact_dir / "matrix-summary.json")
     if matrix_summary != probe:
         raise ValueError("probes/matrix-summary.json does not match matrix-run.json probe_summary")
-    if not isinstance(comparison, dict) or comparison.get("blocking_count") != 0:
+    if not isinstance(comparison, dict):
+        raise ValueError("cross-target comparison is missing")
+    comparison_blocking = comparison.get("blocking_count")
+    if (not isinstance(comparison_blocking, int) or isinstance(comparison_blocking, bool)
+            or comparison_blocking != 0):
         raise ValueError("cross-target comparison is missing or has blocking verdicts")
 
     scenario_count = probe.get("scenario_count")
@@ -83,10 +87,45 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("matrix target results do not match target_count")
     if len(expected_behavior_ids) != scenario_count:
         raise ValueError("matrix scenario_count does not match enabled approved catalog scenarios")
-    if comparison.get("variant_count") != target_count:
+    if (not isinstance(comparison.get("variant_count"), int)
+            or isinstance(comparison.get("variant_count"), bool)
+            or comparison.get("variant_count") != target_count):
         raise ValueError("comparison variant_count does not match matrix target_count")
-    if comparison.get("pair_count") != target_count * (target_count - 1):
+    expected_pair_count = target_count * (target_count - 1)
+    if (not isinstance(comparison.get("pair_count"), int)
+            or isinstance(comparison.get("pair_count"), bool)
+            or comparison.get("pair_count") != expected_pair_count):
         raise ValueError("comparison does not contain all directed target pairs")
+    pairs = comparison.get("pairs")
+    if not isinstance(pairs, list) or len(pairs) != expected_pair_count:
+        raise ValueError("comparison pair details are incomplete")
+    expected_pairs = {
+        (left, right) for left in
+        [item.get("variant") for item in results if isinstance(item, dict)]
+        for right in [item.get("variant") for item in results if isinstance(item, dict)]
+        if left != right
+    }
+    observed_pairs: set[tuple[str, str]] = set()
+    pair_blocking_sum = 0
+    for pair in pairs:
+        if not isinstance(pair, dict):
+            raise ValueError("comparison pair entries must be objects")
+        baseline = pair.get("baseline")
+        candidate = pair.get("candidate")
+        pair_id = (baseline, candidate)
+        if pair_id not in expected_pairs or pair_id in observed_pairs:
+            raise ValueError("comparison directed pair is invalid or duplicated")
+        observed_pairs.add(pair_id)
+        pair_count = pair.get("scenario_count")
+        if (not isinstance(pair_count, int) or isinstance(pair_count, bool)
+                or pair_count != scenario_count):
+            raise ValueError("comparison pair scenario coverage is incomplete")
+        blocking_count = pair.get("blocking_count")
+        if not isinstance(blocking_count, int) or isinstance(blocking_count, bool) or blocking_count < 0:
+            raise ValueError("comparison pair blocking_count is invalid")
+        pair_blocking_sum += blocking_count
+    if observed_pairs != expected_pairs or pair_blocking_sum != comparison_blocking:
+        raise ValueError("comparison pair details do not match the aggregate summary")
 
     target_files: list[dict[str, Any]] = []
     behavior_sets: list[set[str]] = []
@@ -97,7 +136,9 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         variant = result.get("variant")
         if not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant) or variant in variants:
             raise ValueError("matrix target variant is missing, invalid or duplicated")
-        if result.get("scenario_count") != scenario_count:
+        result_scenarios = result.get("scenario_count")
+        if (not isinstance(result_scenarios, int) or isinstance(result_scenarios, bool)
+                or result_scenarios != scenario_count):
             raise ValueError(f"{variant}: matrix result does not cover every scenario")
         expected_name = f"{variant}.json"
         reported_path = result.get("artifact")
@@ -115,7 +156,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified"}:
             raise ValueError(f"{variant}: deployed build ref is missing")
         endpoints = artifact.get("endpoints")
-        if not isinstance(endpoints, list) or len(endpoints) != scenario_count:
+        if (not isinstance(endpoints, list) or len(endpoints) != scenario_count
+                or artifact.get("endpoint_count") != scenario_count):
             raise ValueError(f"{variant}: endpoint evidence count does not match matrix scenario count")
         behavior_ids: set[str] = set()
         for endpoint in endpoints:
@@ -147,7 +189,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             expected_repeat = expected_scenario.get(
                 "repeat", 3 if expected_scenario.get("method") in {"GET", "HEAD", "OPTIONS"} else 1
             )
-            if len(samples) != expected_repeat:
+            if (not isinstance(expected_repeat, int) or isinstance(expected_repeat, bool)
+                    or expected_repeat < 1 or len(samples) != expected_repeat):
                 raise ValueError(f"{variant}/{behavior_id}: stability sample count does not match the approved scenario")
             for sample in samples:
                 if (not isinstance(sample, dict) or sample.get("status") != status
