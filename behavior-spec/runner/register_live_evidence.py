@@ -64,6 +64,9 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("probe summary is incomplete")
     if probe.get("failures") != []:
         raise ValueError("matrix probe contains failures")
+    matrix_summary = load_json(artifact_dir / "matrix-summary.json")
+    if matrix_summary != probe:
+        raise ValueError("probes/matrix-summary.json does not match matrix-run.json probe_summary")
     if not isinstance(comparison, dict) or comparison.get("blocking_count") != 0:
         raise ValueError("cross-target comparison is missing or has blocking verdicts")
 
@@ -158,6 +161,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
     files = [
         file_record(matrix_run_path, "matrix_run", relative_path="matrix-run.json"),
         file_record(matrix_report_path, "matrix_report", relative_path="matrix-report.json"),
+        file_record(artifact_dir / "matrix-summary.json", "probe_summary",
+                    relative_path="probes/matrix-summary.json"),
         *target_files,
     ]
     manifest: dict[str, Any] = {
