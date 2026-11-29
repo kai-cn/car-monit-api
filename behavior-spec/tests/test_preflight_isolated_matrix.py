@@ -17,7 +17,10 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
             validate_targets=lambda config:[],
             validate_base_url=lambda url,allow_remote:None,
             WRITE_METHODS={"POST","PUT","PATCH","DELETE"},
-            load_collector_manifest=lambda target,scenario:{}
+            load_collector_manifest=lambda target,scenario:{},
+            collect_side_effects=SimpleNamespace(
+                environment_references=lambda manifest:set(manifest.get("required_environment",[]))
+            )
         )
         self.catalog={"scenarios":[{"behavior_id":"ROUTE-001","enabled":True,"method":"GET",
             "repeat":3,"assertions":{"side_effects":[]},"capture_body_preview":False}]}
@@ -54,6 +57,52 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
         self.environment["GO_URL"]=self.environment["JAVA_URL"]
         report=self.build()
         self.assertTrue(any("duplicate base URLs" in item for item in report["errors"]))
+
+    def test_equivalent_urls_with_host_case_default_port_and_trailing_slash_are_rejected(self):
+        self.environment["JAVA_URL"]="https://api.example.test"
+        self.environment["GO_URL"]="https://API.EXAMPLE.TEST:443/"
+        report=self.build()
+        self.assertEqual(report["status"],"NOT_READY")
+        self.assertTrue(any("duplicate base URLs" in item for item in report["errors"]))
+        self.assertEqual(report["summary"]["distinct_target_urls"],1)
+
+    def test_side_effect_preflight_requires_every_collector_reference(self):
+        self.catalog["scenarios"][0]["assertions"]["side_effects"]=[{
+            "system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}
+        }]
+        manifest={"required_environment":["DIGEST_KEY","DB_DSN","FIXTURE_ID"],
+                  "digest_key_env":"DIGEST_KEY"}
+        self.fake_matrix.load_collector_manifest=lambda target,scenario:manifest
+        self.environment["BEHAVIOR_SPEC_COLLECTOR_ENV_JSON"]='{"DB_DSN":"postgresql://isolated","FIXTURE_ID":"synthetic"}'
+        report=self.build()
+        self.assertEqual(report["status"],"NOT_READY")
+        self.assertFalse(report["summary"]["collector_environment_valid"])
+        self.assertTrue(any("DIGEST_KEY" in item and "missing required references" in item
+                            for item in report["errors"]))
+
+    def test_side_effect_preflight_rejects_unreferenced_collector_values(self):
+        self.catalog["scenarios"][0]["assertions"]["side_effects"]=[{
+            "system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}
+        }]
+        manifest={"required_environment":["DIGEST_KEY","DB_DSN"],"digest_key_env":"DIGEST_KEY"}
+        self.fake_matrix.load_collector_manifest=lambda target,scenario:manifest
+        self.environment["BEHAVIOR_SPEC_COLLECTOR_ENV_JSON"]='{"DIGEST_KEY":"'+("k"*32)+'","DB_DSN":"dsn","UNUSED_SECRET":"value"}'
+        report=self.build()
+        self.assertEqual(report["status"],"NOT_READY")
+        self.assertFalse(report["summary"]["collector_environment_valid"])
+        self.assertTrue(any("unreferenced names" in item and "UNUSED_SECRET" in item
+                            for item in report["errors"]))
+
+    def test_side_effect_preflight_accepts_complete_referenced_collector_values(self):
+        self.catalog["scenarios"][0]["assertions"]["side_effects"]=[{
+            "system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}
+        }]
+        manifest={"required_environment":["DIGEST_KEY","DB_DSN"],"digest_key_env":"DIGEST_KEY"}
+        self.fake_matrix.load_collector_manifest=lambda target,scenario:manifest
+        self.environment["BEHAVIOR_SPEC_COLLECTOR_ENV_JSON"]='{"DIGEST_KEY":"'+("k"*32)+'","DB_DSN":"dsn"}'
+        report=self.build()
+        self.assertEqual(report["status"],"READY")
+        self.assertTrue(report["summary"]["collector_environment_valid"))
 
     def test_remote_http_url_is_rejected(self):
         self.environment["GO_URL"]="http://go.example.test"
