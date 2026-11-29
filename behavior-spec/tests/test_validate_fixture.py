@@ -29,7 +29,7 @@ class FixtureValidationTests(unittest.TestCase):
 
     def test_stateful_fixture_requires_setup_and_teardown(self):
         value=manifest()
-        value["systems"]=["mysql"]
+        value["systems"]=["gaussdb"]
         self.assertTrue(any("require setup and teardown" in error for error in validator.validate_manifest(value, ROOT.parent)))
 
     def test_unknown_fields_are_rejected(self):
@@ -47,7 +47,7 @@ class FixtureValidationTests(unittest.TestCase):
             setup.write_text("-- setup fixture",encoding="utf-8")
             teardown.write_text("-- teardown fixture",encoding="utf-8")
             value=manifest()
-            value.update(systems=["mysql"],setup="behavior-spec/fixtures/setup.sql",
+            value.update(systems=["gaussdb"],setup="behavior-spec/fixtures/setup.sql",
                          teardown="behavior-spec/fixtures/teardown.sql",
                          setup_sha256=hashlib.sha256(setup.read_bytes()).hexdigest(),
                          teardown_sha256=hashlib.sha256(teardown.read_bytes()).hexdigest())

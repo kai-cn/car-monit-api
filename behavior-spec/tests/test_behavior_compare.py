@@ -325,5 +325,17 @@ class ComparisonTests(unittest.TestCase):
                          probe('{}', endpoint="/vehicles/3"))["results"][0]["verdict"], "AMBIGUOUS_ROUTE")
 
 
+    def test_gaussdb_is_supported_as_distinct_side_effect_source(self):
+        scenario_value = scenario(assertions={"status":200,"body_mode":"json","side_effects":[
+            {"system":"gaussdb","scope":"synthetic-namespace","expected_delta":{"row_count":1}}
+        ]})
+        left, right = probe('{"ok":true}'), probe('{"ok":true}')
+        evidence = {"system":"gaussdb","scope":"synthetic-namespace","before":{"row_count":0},
+                    "after":{"row_count":1},"delta":{"row_count":1}}
+        left["endpoints"][0]["side_effects"] = [evidence]
+        right["endpoints"][0]["side_effects"] = [evidence]
+        report = module.compare({"scenarios":[scenario_value]}, left, right)
+        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+
 if __name__ == "__main__":
     unittest.main()

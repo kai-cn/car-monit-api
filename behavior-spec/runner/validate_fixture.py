@@ -13,7 +13,7 @@ import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-SYSTEMS = {"http", "mysql", "postgresql", "redis", "elasticsearch", "kafka"}
+SYSTEMS = {"http", "mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"}
 FIXTURE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 

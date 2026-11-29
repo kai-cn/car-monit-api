@@ -10,3 +10,8 @@
 - 敏感字段的合成策略。
 
 写操作、同步任务、导出任务和消息消费场景必须声明隔离命名空间，并验证清理后无残留。数据库断言使用主键/业务键集合及计数，不应只比较总行数。
+
+
+## car-monit-api 数据源标识
+
+当前 Java 配置将主业务数据源标记为 GaussDB，连接使用 PostgreSQL JDBC 驱动；另有 MySQL 字典/同步数据源，并配置 Redis、Elasticsearch 和 Kafka。行为基准因此将 `gaussdb` 作为独立逻辑系统标识保留，同时保留 `postgresql` 以支持真正的 PostgreSQL 测试部署。不要仅凭 JDBC 驱动名称将 GaussDB 的业务证据误标为通用 PostgreSQL。

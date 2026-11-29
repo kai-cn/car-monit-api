@@ -12,7 +12,7 @@
         "required": ["behavior_id", "system", "scope", "before", "after", "delta"],
         "properties": {
           "behavior_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]+$"},
-          "system": {"enum": ["mysql", "postgresql", "redis", "elasticsearch", "kafka"]},
+          "system": {"enum": ["mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"]},
           "scope": {"type": "string", "minLength": 1},
           "before": {"$ref": "#/$defs/metrics"},
           "after": {"$ref": "#/$defs/metrics"},

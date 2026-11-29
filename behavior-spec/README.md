@@ -105,3 +105,21 @@ python behavior-spec/runner/matrix_compare.py \
 - 364 条历史种子中 358 条可映射到路由模板，18 条方法与契约不一致，6 条未映射；这些情况需要单独归因。
 - 87 条路由和 364 条历史种子目前均未获 Oracle 批准，不应宣称已有 451 条可执行生产级行为用例。
 - 真实响应/副作用基线仍需可访问的隔离服务、可重置数据库和专用账号。本地/PR CI 不会伪造采集结果，也不会启用尚未裁决的场景。
+
+
+## P4 历史对拍用例转化（待 Fixture 化草案）
+
+历史种子不能直接进入 Runner：原始参数值和请求体已被有意删除，且种子只记录参数名称，不保留原始值类型。新增 `runner/materialize_historical_drafts.py` 将历史元数据转为可审查的请求草案，输出 `catalog/historical-execution-drafts.json`：
+
+- 为 Query 和路径模板生成稳定的合成环境变量引用名称，不生成任何历史请求值；
+- 请求体只记录历史存在性和类型，不猜测或重建正文；
+- 路由未映射或 HTTP method 与路由契约不一致的种子进入隔离审查状态；
+- 所有草案始终 `enabled=false`、`execution_ready=false`、`source=UNRESOLVED`，不能直接传给矩阵 Runner；
+- 草案生成是 Fixture 建设的输入，不代表 Oracle 已批准或业务行为已验证。
+
+```bash
+python behavior-spec/runner/materialize_historical_drafts.py --inventory behavior-spec/catalog/historical-case-seeds.json --output behavior-spec/catalog/historical-execution-drafts.json
+python behavior-spec/runner/materialize_historical_drafts.py --inventory behavior-spec/catalog/historical-case-seeds.json --output behavior-spec/catalog/historical-execution-drafts.json --check
+```
+
+草案中的环境变量仅是命名占位符。维护者仍需为每个场景建立类型明确的合成参数、隔离 Fixture、清理策略、Oracle 和决策记录；不得将生产参数或历史抓包值回填。
