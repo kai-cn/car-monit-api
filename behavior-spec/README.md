@@ -387,6 +387,19 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P25 真实矩阵审批 Review 在线核验
+
+`runner/verify_live_approval_review.py` 在离线发布审计前，通过只读 GitHub API 验证 `live-matrix-approval.json` 引用的真实 Review，而不再只相信 JSON 中填写的 reviewer 字符串。
+
+核验条件：
+- Review URL 必须精确指向本仓库的 `/pull/<number>#pullrequestreview-<id>`；
+- GitHub API 返回的 Review ID、canonical URL、审核人和 `APPROVED` 状态必须与声明一致；
+- Review 必须针对该 PR 当前 head commit，避免旧 commit 的批准在 PR 更新后继续有效；
+- PR 必须已合并，且审核人不能是 PR 作者；
+- 审批声明时间必须带时区，且不得早于 GitHub Review 的提交时间。
+
+CI 仅在仓库出现任一 accepted live evidence 文件时执行该在线核验，并通过 `GITHUB_TOKEN` 的 `pull-requests: read` 权限访问固定的 `api.github.com` 主机。缺少 Token、API 请求失败、Review 不存在或状态不符都会失败关闭。离线单元测试使用模拟 API 响应，不会访问 GitHub。
+
 ## P24 Oracle 批准目录激活绑定
 
 Oracle 审批报告中的 `approved_scenarios` 只代表已形成候选，不代表场景已经进入实际执行目录。发布审计现在要求：
