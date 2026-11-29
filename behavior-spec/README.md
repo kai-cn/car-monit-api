@@ -175,7 +175,7 @@ GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_
 
 ## P7 显式 Fixture 生命周期执行
 
-Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持单一有状态系统：GaussDB、PostgreSQL、MySQL 使用普通 SQL Fixture；Redis、Elasticsearch、Kafka 使用受限 JSON 操作计划。所有系统均要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证 setup/teardown 两份脚本路径、SHA-256 和资源配对。多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
+Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持 GaussDB、PostgreSQL、MySQL、Redis、Elasticsearch、Kafka，并支持通过 per-system lifecycle_adapters 编排多系统 Fixture。执行器在任何变更前校验所有脚本、哈希、资源范围、全部 Secrets 和全部数据源连接；setup 按 systems 顺序执行，teardown 逆序执行。所有系统均要求精确 fixture ID、受保护 Environment Secret 和 Environment ID 匹配。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
 
 ```bash
 python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/<fixture>.json
@@ -218,3 +218,9 @@ Redis Environment Secret：`BEHAVIOR_SPEC_FIXTURE_REDIS_URL`；Elasticsearch Env
 Kafka JSON 操作计划只允许创建 `behavior-spec-<fixture_id>` topic、投递 key 处于 `behavior-spec:<fixture_id>:` 命名空间且 value 携带同一 fixture_id 的合成消息，并删除该 topic。setup 与 teardown topic 必须完全一致；分区数限制为 1–16，副本数限制为 1–3。执行器只生产合成消息，不创建 Consumer、不读取消息、不提交 offset。
 
 GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。真实 Kafka 集群仍需专用 ACL，至少将 topic 创建/写入/删除权限限制在该 Fixture topic；禁止使用共享或生产 topic。
+
+### P11 多系统 Fixture 编排
+
+对数据库 + Redis + ES + Kafka 的业务行为场景，Fixture manifest 使用 lifecycle_adapters 为每个有状态系统声明独立脚本和 SHA-256。执行器在任何数据变更前完成全部系统的脚本/哈希/资源配对与连接预检；setup 顺序遵循 systems 数组，teardown 反向执行。若中途失败，可能存在部分资源已创建/清理，执行器会要求人工检查，不做未经验证的自动回滚。
+
+多系统示例和执行边界见 `behavior-spec/fixtures/README.md`。
