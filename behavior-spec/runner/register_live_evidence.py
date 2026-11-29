@@ -137,7 +137,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         behavior_sets.append(behavior_ids)
         variants.append(variant)
         target_files.append(file_record(
-            artifact_path, "target_probe", variant=variant, environment_id=environment_id,
+            artifact_path, "target_probe", relative_path=f"probes/{variant}.json",
+            variant=variant, environment_id=environment_id,
             build_ref=build_ref, endpoint_count=len(endpoints)
         ))
 
@@ -145,8 +146,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("target artifacts do not contain the same behavior ID set")
 
     files = [
-        file_record(matrix_run_path, "matrix_run"),
-        file_record(matrix_report_path, "matrix_report"),
+        file_record(matrix_run_path, "matrix_run", relative_path="matrix-run.json"),
+        file_record(matrix_report_path, "matrix_report", relative_path="matrix-report.json"),
         *target_files,
     ]
     manifest: dict[str, Any] = {
