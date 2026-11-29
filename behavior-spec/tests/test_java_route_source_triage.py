@@ -2,6 +2,7 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -82,6 +83,15 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         second=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         self.assertEqual(first,second)
 
+    def test_markdown_packet_has_reviewable_links_and_explicit_pending_policy(self):
+        report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
+        rendered=triage.render_markdown(report)
+        self.assertIn("\n| Review | Contract route | Candidate Java route |",rendered)
+        self.assertIn("PENDING",rendered)
+        self.assertIn("suggestions-only review aid",rendered)
+        self.assertIn("https://github.com/kai-cn/car-monit-backend/blob/",rendered)
+        self.assertNotIn("\\n",rendered)
+
     def test_candidate_is_bound_to_pinned_file_hash_and_permalink(self):
         report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         candidate=report["reviews"][0]["top_candidates"][0]
@@ -108,6 +118,28 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         queue=dict(self.queue,route_inventory_sha256=triage.canonical_sha256(inventory))
         with self.assertRaisesRegex(ValueError,"safe repository-relative path"):
             triage.build_report(inventory,queue,backend_root=self.backend_root)
+
+    def test_cli_writes_json_and_markdown_outputs(self):
+        inventory_path=self.backend_root/"inventory.json"
+        queue_path=self.backend_root/"queue.json"
+        json_output=self.backend_root/"artifacts"/"triage.json"
+        markdown_output=self.backend_root/"artifacts"/"triage.md"
+        import json
+        inventory_path.write_text(json.dumps(self.inventory),encoding="utf-8")
+        queue_path.write_text(json.dumps(self.queue),encoding="utf-8")
+        argv=[
+            "triage_java_route_source_gaps.py",
+            "--route-inventory",str(inventory_path),
+            "--review-queue",str(queue_path),
+            "--backend-root",str(self.backend_root),
+            "--output",str(json_output),
+            "--markdown-output",str(markdown_output)
+        ]
+        with patch("sys.argv",argv):
+            self.assertEqual(triage.main(),0)
+        self.assertTrue(json_output.is_file())
+        self.assertTrue(markdown_output.is_file())
+        self.assertIn("# Java Route Source Triage",markdown_output.read_text(encoding="utf-8"))
 
     def test_top_k_is_bounded(self):
         with self.assertRaisesRegex(ValueError,"top_k"):

@@ -196,6 +196,59 @@ def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
     }
 
 
+def render_markdown(report: dict[str, Any]) -> str:
+    """生成便于维护者逐条浏览的候选审查清单。"""
+    summary = report["summary"]
+    lines = [
+        "# Java Route Source Triage",
+        "",
+        f"- Status: **{report['status']}**",
+        f"- Pinned backend revision: `{report['source_revision']}`",
+        f"- Review items: {summary['review_items']}",
+        f"- Items with candidates: {summary['items_with_candidates']}",
+        f"- High-confidence top candidates: {summary['high_confidence_top_candidate']}",
+        f"- Ambiguous top candidates: {summary['ambiguous_top_candidates']}",
+        f"- Approved mappings: {summary['approved_mappings']}",
+        "",
+        "> This is a suggestions-only review aid. Every item remains PENDING; similarity is not proof of route equivalence.",
+        "",
+        "| Review | Contract route | Candidate Java route | Score | Source evidence |",
+        "| --- | --- | --- | ---: | --- |",
+    ]
+    for item in report["reviews"]:
+        candidates = item["top_candidates"]
+        if candidates:
+            candidate = candidates[0]
+            source_link = (
+                f"[{candidate['controller']}.{candidate['method_name']}]"
+                f"({candidate['source_permalink']})"
+                if candidate.get("source_permalink") else
+                f"{candidate.get('source_file')}:{candidate.get('source_line')}"
+            )
+            candidate_route = f"{candidate['method']} {candidate['path']}"
+            score = f"{candidate['score']:.3f} {candidate['confidence']}"
+        else:
+            candidate_route = "No static candidate"
+            source_link = "—"
+            score = "—"
+        contract = f"{item['method']} {item['path']}".replace("|", "\\|")
+        candidate_route = candidate_route.replace("|", "\\|")
+        lines.append(
+            f"| {item['review_id']} | {contract} | {candidate_route} | {score} | {source_link} |"
+        )
+    lines.extend([
+        "",
+        "## Review policy",
+        "",
+        "- Do not change a review to MAPPED_TO_JAVA_SOURCE based on score alone.",
+        "- Verify class-level and method-level mappings, gateway rewrites, parameters, authorization and deployed revision.",
+        "- Use the candidate's stable `matched_source_id` only after verifying the exact source mapping.",
+        "- Submit the final decision, rationale, reviewer, decision ID, timezone-aware timestamp and source evidence through the P20 source review ledger.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--route-inventory", required=True)
@@ -203,6 +256,7 @@ def main() -> int:
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--backend-root", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--markdown-output", required=True)
     args = parser.parse_args()
     try:
         inventory = json.loads(Path(args.route_inventory).read_text(encoding="utf-8"))
@@ -211,6 +265,9 @@ def main() -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        markdown_output = Path(args.markdown_output)
+        markdown_output.parent.mkdir(parents=True, exist_ok=True)
+        markdown_output.write_text(render_markdown(report), encoding="utf-8")
         summary = report["summary"]
         print("JAVA_ROUTE_SOURCE_TRIAGE_OK " + " ".join(
             f"{key}={value}" for key, value in summary.items()
