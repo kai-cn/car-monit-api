@@ -326,6 +326,11 @@ class ReleaseReadinessTests(unittest.TestCase):
             }
             oracle_report["status"] = "IN_PROGRESS"
             oracle_report["candidate_catalog_sha256"] = live_evidence.canonical_sha256(candidate)
+            catalog["scenarios"] = [{
+                "behavior_id":"ROUTE-001","enabled":True,
+                "oracle_record":{"approved":True},
+                "assertions":{"status":200}
+            }]
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),
                 java_route_source_review=source_review,
