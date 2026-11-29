@@ -160,7 +160,7 @@ def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
         method_absolute_end = class_match.end() + match.end() + method_match.end()
         opening_brace = source.find("{", method_absolute_end)
         method_body = extract_method_body(source, opening_brace) if opening_brace >= 0 else ""
-        line_number = source[:class_match.end() + match.end() + method_match.start()].count("\\n") + 1
+        line_number = source[:class_match.end() + match.end() + method_match.start()].count("\n") + 1
         calls = dependency_calls(method_body, injected_fields)
         for method in mapping_methods(annotation, arguments):
             for method_path in mapping_paths(arguments):
