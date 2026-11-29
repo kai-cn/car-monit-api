@@ -151,13 +151,31 @@ def canonical(value: Any) -> Any:
     return str(value)
 
 
+class DigestAccumulator:
+    """以 HMAC 流式汇总记录，避免将原始业务数据写入证据文件。"""
+    def __init__(self, key: bytes, max_bytes: int = 64 * 1024 * 1024):
+        self._digest = hmac.new(key, digestmod=hashlib.sha256)
+        self._max_bytes = max_bytes
+        self.bytes = 0
+
+    def add(self, record: Any) -> None:
+        encoded = json.dumps(canonical(record), ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+        self.bytes += len(encoded) + 1
+        if self.bytes > self._max_bytes:
+            raise ValueError("snapshot exceeds the 64 MiB digest safety limit")
+        self._digest.update(encoded)
+        self._digest.update(b"\\n")
+
+    def hexdigest(self) -> str:
+        return self._digest.hexdigest()
+
+
 def keyed_digest(key: bytes, records: list[Any]) -> str:
-    digest = hmac.new(key, digestmod=hashlib.sha256)
+    accumulator = DigestAccumulator(key)
     for record in records:
-        digest.update(json.dumps(canonical(record), ensure_ascii=False, sort_keys=True,
-                                 separators=(",", ":")).encode("utf-8"))
-        digest.update(b"\n")
-    return digest.hexdigest()
+        accumulator.add(record)
+    return accumulator.hexdigest()
 
 
 def quote_identifier(identifier: str, dialect: str) -> str:
