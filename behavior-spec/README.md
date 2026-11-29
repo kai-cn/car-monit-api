@@ -462,19 +462,18 @@ P27 要求目标身份端点响应包含 `Cache-Control: no-store`。矩阵客�
 
 ## P28 后端部署身份端点源码基线
 
-P28 将 Java 源码扫描固定版本更新到后端 PR #26 的不可变提交 `e38e894f86f1d6a692d2483bc4f5b191f1f037f3`。该提交为当前已有 Java、Python、Go 三种服务增加了 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
+P28/P30 将 Java 源码扫描固定版本更新到后端 PR #27 的不可变提交 `6d47463ba5ea8d3afc1fd76cea3092ca99907ea5`。该提交在 Java、Python、Go、Rust、C++ 五种已有服务中实现 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
 
-此更新依赖 `kai-cn/car-monit-backend#26`。后端 PR 尚未合并前，不能把该版本视为 master 已发布实现；API PR 的 CI 仅验证该固定提交可被读取并参与静态源码扫描。
+此更新依赖 `kai-cn/car-monit-backend#26` 和 `#27`。后端 PR 尚未合并前，不能把该版本视为 master 已发布实现；API PR 的 CI 仅验证该固定提交可被读取并参与静态源码扫描。
 
 
 ## P29 语言实现覆盖度静态审计
 
-P29 新增 `adapters/runtime-build-identity-implementation-matrix.json` 和 `runner/audit_runtime_build_identity_implementations.py`。CI 会对固定 backend commit 逐语言检查已声明实现的源码文件和关键标记，防止文档声称支持、源码却不存在或缺少匿名路由/缓存控制/环境变量校验。
+P29/P30 新增 `adapters/runtime-build-identity-implementation-matrix.json` 和 `runner/audit_runtime_build_identity_implementations.py`。CI 会对固定 backend commit 逐语言检查已声明实现的源码文件和关键标记，防止文档声称支持、源码却不存在或缺少匿名路由/缓存控制/环境变量校验。
 
 当前源码状态按真实目录记录为：
 
-- Java、Python、Go：`IMPLEMENTED`，逐文件检查路由、匿名访问、环境标识、build ref 和 no-store 标记。
-- Rust、C++：`PENDING_IMPLEMENTATION`，源码存在，但尚未实现本端点。
+- Java、Python、Go、Rust、C++：`IMPLEMENTED`，逐文件检查路由、匿名访问、环境标识、build ref 和 no-store 标记。
 - Kotlin、C#：`SOURCE_NOT_PRESENT`，仓库中目前只有迁移文档，没有可供修改的服务源码。
 
 审计报告为 `runtime-build-identity-implementation-audit.json`，记录固定源码 revision、每种语言状态和检查计数。该报告不把 pending 或 source-not-present 计为已实现，也不会自动启用任何目标。
