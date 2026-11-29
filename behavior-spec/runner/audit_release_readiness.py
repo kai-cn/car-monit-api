@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from pathlib import Path
 from typing import Any
+
+LIVE_SPEC = importlib.util.spec_from_file_location(
+    "live_evidence", Path(__file__).resolve().parent / "live_evidence.py"
+)
+if LIVE_SPEC is None or LIVE_SPEC.loader is None:
+    raise RuntimeError("cannot load live evidence validation module")
+live_evidence_utils = importlib.util.module_from_spec(LIVE_SPEC)
+LIVE_SPEC.loader.exec_module(live_evidence_utils)
 
 SUPPORTED_LIFECYCLE_SYSTEMS = [
     "gaussdb", "postgresql", "mysql", "redis", "elasticsearch", "kafka"
@@ -24,12 +33,12 @@ def load_json(path: str) -> Any:
 def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  review_queue: dict[str, Any], historical_drafts: dict[str, Any],
                  historical_ledger: dict[str, Any], target_matrix: dict[str, Any],
-                 approved_catalog: dict[str, Any],
-                 collector_root: Path, live_evidence: dict[str, Any] | None = None) -> dict[str, Any]:
+                 approved_catalog: dict[str, Any], collector_root: Path,
+                 live_evidence_manifest: dict[str, Any] | None = None,
+                 live_evidence_approval: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
-    history_summary = historical_drafts.get("summary", {})
     targets = target_matrix.get("targets", [])
     enabled_targets = [
         item.get("variant") for item in targets
@@ -43,24 +52,32 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
         target: len(list((collector_root / target).glob("*.json")))
         for target in EXPECTED_TARGETS
     }
-    live = live_evidence or {}
-    live_runs = live.get("completed_matrix_runs", 0)
-    live_approved = (
-        live.get("approved") is True
-        and isinstance(live.get("environment_id"), str) and bool(live["environment_id"])
-        and isinstance(live.get("reviewer"), str) and bool(live["reviewer"])
-        and isinstance(live.get("decision_id"), str) and live["decision_id"].startswith("DEC-")
-        and isinstance(live.get("artifact_sha256"), str)
-        and len(live["artifact_sha256"]) == 64
-        and all(char in "0123456789abcdef" for char in live["artifact_sha256"])
-    )
-    if not isinstance(live_runs, int) or isinstance(live_runs, bool) or live_runs < 0:
-        raise ValueError("live evidence completed_matrix_runs must be a non-negative integer")
-    if not live_approved:
-        live_runs = 0
+
+    evidence_errors: list[str] = []
+    live_runs = 0
+    if live_evidence_manifest is not None or live_evidence_approval is not None:
+        evidence_errors = live_evidence_utils.validate_approval(
+            live_evidence_manifest, live_evidence_approval
+        )
+        expected_catalog_digest = live_evidence_utils.canonical_sha256(approved_catalog)
+        expected_behavior_ids = sorted(
+            item.get("behavior_id") for item in approved_catalog.get("scenarios", [])
+            if isinstance(item, dict) and item.get("enabled") is True
+        )
+        if isinstance(live_evidence_manifest, dict):
+            if live_evidence_manifest.get("approved_catalog_sha256") != expected_catalog_digest:
+                evidence_errors.append("approved catalog content does not match the live evidence manifest")
+            if live_evidence_manifest.get("enabled_behavior_ids") != expected_behavior_ids:
+                evidence_errors.append("enabled behavior IDs do not match the current approved catalog")
+        if not evidence_errors:
+            live_runs = 1
 
     blockers = []
-    source_gaps = route_summary.get("java_source_not_found", 0) + route_summary.get("ambiguous_matches", 0) + route_summary.get("template_shape_matches", 0)
+    source_gaps = (
+        route_summary.get("java_source_not_found", 0)
+        + route_summary.get("ambiguous_matches", 0)
+        + route_summary.get("template_shape_matches", 0)
+    )
     if source_gaps:
         blockers.append({
             "id": "JAVA_ROUTE_SOURCE_REVIEW",
@@ -115,10 +132,15 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "detail": "The approved catalog contains no enabled executable behavior scenarios."
         })
     if live_runs == 0:
+        detail = (
+            "No approved live isolated matrix evidence is registered."
+            if not evidence_errors else
+            "Live evidence is rejected: " + "; ".join(evidence_errors)
+        )
         blockers.append({
             "id": "LIVE_ISOLATED_MATRIX_EVIDENCE",
             "count": 0,
-            "detail": "No approved live isolated matrix evidence record with reviewer, decision ID and artifact SHA-256 has been registered."
+            "detail": detail
         })
     ready = not blockers
     return {
@@ -147,6 +169,7 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "Offline unit tests and local HTTP tests prove framework mechanics only.",
             "Static Java source traceability does not establish runtime behavior or approve an Oracle.",
             "Release readiness requires approved Oracle records, synthetic fixtures, at least two isolated implementations, side-effect manifests and retained live matrix evidence.",
+            "Live evidence must be generated from the complete matrix artifact set; maintainer approval is stored separately and bound to the canonical evidence SHA-256.",
             "Do not enable write scenarios or remote targets until the protected GitHub Environment and least-privilege secrets are reviewed."
         ]
     }
@@ -162,17 +185,22 @@ def main() -> int:
     parser.add_argument("--target-matrix", required=True)
     parser.add_argument("--approved-catalog", required=True)
     parser.add_argument("--collector-root", required=True)
-    parser.add_argument("--live-evidence")
+    parser.add_argument("--live-evidence-manifest")
+    parser.add_argument("--live-evidence-approval")
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args()
     try:
-        live = load_json(args.live_evidence) if args.live_evidence else None
+        if bool(args.live_evidence_manifest) != bool(args.live_evidence_approval):
+            raise ValueError("--live-evidence-manifest and --live-evidence-approval must be supplied together")
+        live_manifest = load_json(args.live_evidence_manifest) if args.live_evidence_manifest else None
+        live_approval = load_json(args.live_evidence_approval) if args.live_evidence_approval else None
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
-            load_json(args.historical_ledger), load_json(args.target_matrix), load_json(args.approved_catalog),
-            Path(args.collector_root), live
+            load_json(args.historical_ledger), load_json(args.target_matrix),
+            load_json(args.approved_catalog), Path(args.collector_root),
+            live_manifest, live_approval
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)

@@ -101,6 +101,15 @@ jobs:
 
       - name: Audit behavior benchmark release readiness
         run: |
+          LIVE_ARGS=()
+          LIVE_MANIFEST="behavior-spec/evidence/accepted/live-matrix-manifest.json"
+          LIVE_APPROVAL="behavior-spec/evidence/accepted/live-matrix-approval.json"
+          if [[ -f "$LIVE_MANIFEST" || -f "$LIVE_APPROVAL" ]]; then
+            test -f "$LIVE_MANIFEST" || { echo "Missing accepted live evidence manifest"; exit 2; }
+            test -f "$LIVE_APPROVAL" || { echo "Missing accepted live evidence approval"; exit 2; }
+            LIVE_ARGS+=(--live-evidence-manifest "$LIVE_MANIFEST"
+                        --live-evidence-approval "$LIVE_APPROVAL")
+          fi
           python behavior-spec/runner/audit_release_readiness.py \
             --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
@@ -110,7 +119,8 @@ jobs:
             --target-matrix behavior-spec/adapters/target-matrix.json \
             --approved-catalog behavior-spec/catalog/approved-catalog.json \
             --collector-root behavior-spec/fixtures/collectors \
-            --output artifacts/behavior-spec/release-readiness.json
+            --output artifacts/behavior-spec/release-readiness.json \
+            "${LIVE_ARGS[@]}"
 
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v

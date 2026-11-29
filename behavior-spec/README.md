@@ -280,3 +280,28 @@ python behavior-spec/runner/audit_release_readiness.py \
 ```
 
 `--require-ready` 在仍有任何发布阻塞项时返回非零。真实运行证据必须附带审批人、决策 ID、隔离环境 ID 和 SHA-256；单纯提供一个运行次数不能解除门禁。
+
+## P19 真实矩阵证据登记与审批绑定
+
+P19 新增三项工具：
+
+- runner/register_live_evidence.py：只从本次成功矩阵的 matrix-run.json、matrix-report.json 和每个目标的 probes/<variant>.json 生成清单。要求至少两个目标、全部有向比较无阻断且每个方向均有唯一配对、每个目标覆盖批准目录中的全部启用 behavior_id，并逐条核对 HTTP method、route template、repeat 次数、状态码、请求/响应 SHA-256 和稳定性样本；目标 build ref 与环境 ID 必须完整，响应正文预览或非空 body 均不允许进入已证明据。发布审计还会将清单中的批准目录摘要和启用 behavior ID 集合与当前 approved-catalog.json 复核，旧目录审批不能复用。
+- runner/live_evidence.py：校验清单规范摘要、源提交、环境、GitHub Actions 运行信息、批准目录摘要、场景 ID 集合、文件路径和目标覆盖；审批文件必须逐字绑定清单的 evidence_sha256。
+- runner/verify_live_evidence.py：对下载的 Actions artifact 逐一复算清单中的文件大小和 SHA-256，检测文件替换、丢失和路径逃逸。
+
+清单永远由登记器标记为 PENDING_REVIEW。运行器不能生成 approved=true，也不允许通过手填运行次数解除门禁。审核人下载 behavior-spec-isolated-evidence artifact 后，必须先运行：
+
+    python behavior-spec/runner/verify_live_evidence.py \
+      --manifest downloaded/live-evidence-manifest.json \
+      --artifact-root downloaded
+
+之后人工检查目标构建版本、运行来源、矩阵对比和副作用证据。只有在受保护默认分支的 PR 中，才可同时提交以下文件：
+
+- behavior-spec/evidence/accepted/live-matrix-manifest.json：从 Actions artifact 原样复制的清单。
+- behavior-spec/evidence/accepted/live-matrix-approval.json：包含批准状态、清单摘要、环境 ID、GitHub reviewer、DEC 决策 ID、带时区审批时间和 PR review URL 的独立审批声明。
+
+模板与完整操作步骤见 behavior-spec/evidence/README.md。离线 CI 在上述两份文件同时存在时才会向发布审计传入它们；若只提交其中一份，CI 会失败。P19 将 isolated workflow 的触发限制为 refs/heads/master，并从 GitHub Environment variables 读取每个目标的 BEHAVIOR_SPEC_<TARGET>_BUILD_REF，缺失或 unknown 时不会登记证据。
+
+信任边界：代码会校验审批声明字段、摘要引用、环境一致性和 review URL 形状，但不会调用 GitHub API 在线确认该 URL 对应的 Review 是否为 APPROVED。因此，仓库默认分支必须启用 PR review protection，隔离 Environment 必须配置 Required reviewers；不能把 JSON 中的 reviewer 字符串本身当作身份认证。证据包保留 14 天，过期前应将清单和审批文件归档到受控版本库/证据库。
+
+P19 不改变当前业务验收状态。当前七个目标仍默认禁用、Oracle 仍待人工审批、历史用例仍待晋级，没有真实隔离运行或经维护者批准的证据时，发布审计必须继续输出 NOT_READY。
