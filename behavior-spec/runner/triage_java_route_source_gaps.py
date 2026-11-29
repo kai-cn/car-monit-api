@@ -60,8 +60,37 @@ def _candidate_score(contract: dict[str, Any], candidate: dict[str, Any]) -> tup
     return round(score, 6), reasons
 
 
+def _source_evidence(source: dict[str, Any], backend_root: Path | None,
+                     repository: str, revision: str) -> dict[str, Any]:
+    """为候选源码生成固定提交的文件摘要和可审查永久链接。"""
+    relative = source.get("source_file")
+    line = source.get("source_line")
+    if backend_root is None:
+        return {
+            "source_file_sha256": None,
+            "source_permalink": None,
+            "source_evidence_status": "NOT_CAPTURED",
+        }
+    if (not isinstance(relative, str) or not relative or Path(relative).is_absolute()
+            or "\\" in relative or ".." in Path(relative).parts):
+        raise ValueError("candidate source_file must be a safe repository-relative path")
+    root = backend_root.resolve()
+    path = (root / relative).resolve()
+    if root not in path.parents or not path.is_file():
+        raise ValueError(f"candidate source file is missing under pinned backend root: {relative}")
+    if not isinstance(line, int) or isinstance(line, bool) or line < 1:
+        raise ValueError(f"candidate source line is invalid: {relative}")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    permalink = f"https://github.com/{repository}/blob/{revision}/{relative}#L{line}"
+    return {
+        "source_file_sha256": digest,
+        "source_permalink": permalink,
+        "source_evidence_status": "PINNED_FILE_VERIFIED",
+    }
+
+
 def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
-                 top_k: int = 5) -> dict[str, Any]:
+                 top_k: int = 5, backend_root: Path | None = None) -> dict[str, Any]:
     """输出排序候选，不改变来源审查状态，也不授予映射审批。"""
     if not isinstance(route_inventory, dict) or not isinstance(review_queue, dict):
         raise ValueError("route inventory and review queue must be JSON objects")
@@ -97,6 +126,10 @@ def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
                 "score": score,
                 "confidence": "HIGH" if score >= 0.80 else "MEDIUM" if score >= 0.60 else "LOW",
                 "matched_source_id": validate_java_route_source_ledger.source_id(source),
+                **_source_evidence(
+                    source, backend_root, route_inventory["source_repository"],
+                    route_inventory["source_revision"]
+                ),
                 "method": source.get("method"),
                 "path": source.get("path"),
                 "source_file": source.get("source_file"),
@@ -168,12 +201,13 @@ def main() -> int:
     parser.add_argument("--route-inventory", required=True)
     parser.add_argument("--review-queue", required=True)
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--backend-root", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     try:
         inventory = json.loads(Path(args.route_inventory).read_text(encoding="utf-8"))
         queue = json.loads(Path(args.review_queue).read_text(encoding="utf-8"))
-        report = build_report(inventory, queue, args.top_k)
+        report = build_report(inventory, queue, args.top_k, Path(args.backend_root))
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
