@@ -355,13 +355,22 @@ def kafka_snapshot(scope: dict[str, Any], digest_key: bytes) -> dict[str, Any]:
         records = []
         total_messages = 0
         total_offset = 0
-        for partition_id in sorted(topic.partitions):
+        partition_ids = sorted(topic.partitions)
+        for partition_id in partition_ids:
             low, high = consumer.get_watermark_offsets(
                 TopicPartition(scope["topic"], partition_id), timeout=10, cached=False
             )
             total_messages += high - low
             total_offset += high
             records.append([partition_id, low, high])
+        verification = []
+        for partition_id in partition_ids:
+            low, high = consumer.get_watermark_offsets(
+                TopicPartition(scope["topic"], partition_id), timeout=10, cached=False
+            )
+            verification.append([partition_id, low, high])
+        if records != verification:
+            raise RuntimeError("Kafka topic changed during watermark snapshot; retry when the fixture topic is quiescent")
         return {"partition_count": len(records), "message_count": total_messages,
                 "offset": total_offset, "digest": keyed_digest(digest_key, records)}
     except Exception as exc:
