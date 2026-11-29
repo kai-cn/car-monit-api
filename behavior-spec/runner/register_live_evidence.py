@@ -160,8 +160,10 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if artifact.get("mode") != "full" or artifact.get("error") is not None:
             raise ValueError(f"{variant}: probe artifact is incomplete or contains an execution error")
         build_ref = artifact.get("build_ref")
-        if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified", "latest", "none"}:
-            raise ValueError(f"{variant}: deployed build ref is missing or mutable")
+        if (not isinstance(build_ref, str)
+                or not (REVISION_RE.fullmatch(build_ref)
+                        or re.fullmatch(r"sha256:[0-9a-f]{64}", build_ref))):
+            raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or sha256 image digest")
         identity = artifact.get("build_identity")
         if (not isinstance(identity, dict) or identity.get("schema_version") != "1.0.0"
                 or identity.get("verified") is not True
