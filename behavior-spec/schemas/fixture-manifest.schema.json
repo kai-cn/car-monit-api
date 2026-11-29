@@ -80,6 +80,181 @@
     "teardown_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "lifecycle_adapters": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "mysql": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "postgresql": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "gaussdb": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "redis": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "elasticsearch": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "kafka": {
+          "type": "object",
+          "required": [
+            "setup",
+            "teardown",
+            "setup_sha256",
+            "teardown_sha256"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "teardown": {
+              "type": "string",
+              "minLength": 1
+            },
+            "setup_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "teardown_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,
@@ -102,7 +277,12 @@
         },
         "required": [
           "systems"
-        ]
+        ],
+        "not": {
+          "required": [
+            "lifecycle_adapters"
+          ]
+        }
       },
       "then": {
         "required": [
