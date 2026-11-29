@@ -387,6 +387,19 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P31 Oracle 人工审查材料包
+
+CI 新增 `runner/build_oracle_review_packet.py`，把 87 条 Oracle review queue 与固定 Java Service/Mapper trace、P20 来源审查报告按 method/path 关联，生成 `oracle-review-packet.md`。
+
+每条路由展示：
+- Java 路由精确匹配状态及 P20 来源审查状态；
+- Controller、方法名、固定提交的源码永久链接；
+- Controller 直接依赖调用；
+- Service 接口调用、实现查找状态和实现引用数量；
+- Oracle 审批阻断项和该路由必须完成的人工审查任务。
+
+该材料包只整理已有静态证据，不推断 HTTP 状态码、响应正文、分页、异常或副作用。它强制要求所有输入 Oracle 仍为 `approved=false`、所有场景仍为 `enabled=false`；发现已批准或已启用条目时生成失败。材料包用于维护者逐路由审阅，不会改变 Oracle 台账或发布门禁计数。
+
 ## P27 Java 路由来源缺口候选排序
 
 CI 新增 `runner/triage_java_route_source_gaps.py`，对 P20 中尚未精确匹配的 Java 路由来源审查项，按 HTTP method、路径序列相似度、路径词元覆盖率、Controller/方法名静态信息，生成最多 5 条候选提示。
