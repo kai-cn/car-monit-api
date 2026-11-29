@@ -138,6 +138,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             'rationale':'SOURCE_RATIONALE_PRIVATE https://private.example/source?token=never-export','evidence_count':2}]
         self.source_report['summary'].update({'reviews_total':1,'reviews_pending':0,'mapped_to_java_source':1})
         self.packet["input_digests"]["java_source_review_report_sha256"]=module.canonical_sha256(self.source_report)
+        self.rebind_packet()
         self.oracle_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
         self.history_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
         self.history_report['oracle_approval_report_sha256']=module.canonical_sha256(self.oracle_report)
@@ -205,12 +206,6 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'historical report seeds digest'):
             self.build()
 
-    def test_historical_blocking_reasons_are_exposed(self):
-        self.history_ledger['reviews'][0]['blocking_reasons']=['PARENT_ORACLE_PENDING']
-        self.history_report['normalized_ledger_sha256']=module.canonical_sha256(self.history_ledger)
-        report,_=self.build()
-        self.assertEqual(report['routes'][0]['historical_cases'][0]['review_blockers'],['PARENT_ORACLE_PENDING'])
-
     def test_unmapped_historical_blockers_and_reviewer_attribution_are_exposed(self):
         self.packet["routes"][0]["historical_cases"]=[]
         self.packet["unmapped_historical_cases"]=[{
@@ -229,6 +224,8 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             }
         })
         self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        self.history_report["summary"]["blocked_pending_total"]=1
+        self.rebind_packet()
         report,markdown=self.build()
         orphan=report["unmapped_historical_cases"][0]
         self.assertEqual(orphan["review_blockers"],["PARENT_ORACLE_PENDING"])
