@@ -42,6 +42,10 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
     """校验三阶段报告与台账摘要，再将真实决策覆盖到逐路由工作包。"""
     if packet.get("schema_version")!="1.0.0" or packet.get("packet_id")!="car-monit-api.behavior-review-packet":
         raise ValueError("behavior review packet identity is invalid")
+    packet_digest=packet.get("packet_sha256")
+    unsigned_packet={key:value for key,value in packet.items() if key!="packet_sha256"}
+    if not isinstance(packet_digest,str) or packet_digest!=canonical_sha256(unsigned_packet):
+        raise ValueError("behavior review packet digest is stale or invalid")
     validate_report_identity(source_report,"car-monit-api.java-route-source-review-report",packet,"Java source review")
     validate_report_identity(oracle_report,"car-monit-api.oracle-approval-report",packet,"Oracle approval")
     validate_report_identity(historical_report,"car-monit-api.historical-promotion-report",packet,"historical promotion")
@@ -117,6 +121,14 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
     history_counts={state:sum(item.get("decision")==state for item in history_by_id.values()) for state in ("PENDING","APPROVED","REJECTED")}
     if len(history_by_id)!=history_summary.get("draft_total") or history_counts["PENDING"]!=history_summary.get("pending_total") or history_counts["APPROVED"]!=history_summary.get("approved_total") or history_counts["REJECTED"]!=history_summary.get("rejected_total"):
         raise ValueError("historical promotion report counters do not match normalized ledger")
+    blocked_pending_count=sum(
+        item.get("decision")=="PENDING"
+        and isinstance(item.get("blocking_reasons"),list)
+        and bool(item.get("blocking_reasons"))
+        for item in history_by_id.values()
+    )
+    if history_summary.get("blocked_pending_total")!=blocked_pending_count:
+        raise ValueError("historical promotion report blocked pending count does not match normalized ledger blocking_reasons")
     oracle_candidate_ids={item.get("behavior_id") for item in oracle_candidate.get("scenarios",[]) if isinstance(item,dict)}
     if oracle_candidate_ids!={bid for bid,item in oracle_by_id.items() if item.get("decision")=="APPROVED"}:
         raise ValueError("Oracle candidate catalog IDs do not match approved ledger decisions")
@@ -166,7 +178,7 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
         "historical_pending":history_counts["PENDING"],"historical_approved":history_counts["APPROVED"],
         "historical_rejected":history_counts["REJECTED"],
         "historical_unmapped":len(orphan_results),
-        "historical_blocked_pending":history_summary.get("blocked_pending_total",0)
+        "historical_blocked_pending":blocked_pending_count
     }
     progress={
         "schema_version":"1.0.0","report_id":"car-monit-api.behavior-review-progress",

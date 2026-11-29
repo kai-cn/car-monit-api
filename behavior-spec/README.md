@@ -503,3 +503,5 @@ CI 输出：
 看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
 
 该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
+P26 在叠加人工决定前会重新计算 P23 工作包自身的 `packet_sha256`，并从历史规范化 ledger 的 `PENDING + non-empty blocking_reasons` 记录重新计算 `blocked_pending_total`；摘要与实际内容不一致时拒绝生成看板。
