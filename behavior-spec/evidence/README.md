@@ -92,3 +92,8 @@ approval.review_url 所指向的 PR 必须是实际提交 accepted manifest 与 
 - `behavior-spec/evidence/accepted/live-matrix-approval.json`
 
 PR changed-files 列表使用 100 条分页；缺文件、分页/API 错误、PR 未合并、head 文件缺失或内容不一致均拒绝。审批 review 仍必须是该 PR 当前 head 上最新的 APPROVED review，且 reviewer 不能是 PR 作者。不要用其他 PR 的 review URL 代替证据文件所在 PR 的审核记录。
+
+
+## P28 审批人必须是仓库关联成员
+
+GitHub review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。普通外部贡献者或无关联账号的 APPROVED review 不能通过证据审批验证。association 缺失也会拒绝；验证报告保留该字段以供审计。此校验只使用 review API 已返回的信息，不增加 GitHub Actions token 权限。

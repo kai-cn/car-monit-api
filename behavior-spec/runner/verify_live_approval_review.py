@@ -161,6 +161,11 @@ def verify_approval_review(
     if str(review.get("state", "")).upper() != "APPROVED":
         errors.append("referenced GitHub review is not APPROVED")
     actual_reviewer = (review.get("user") or {}).get("login")
+    reviewer_association = str(review.get("author_association", "")).upper()
+    if reviewer_association not in {"OWNER", "MEMBER", "COLLABORATOR"}:
+        errors.append(
+            "GitHub approval reviewer must have OWNER, MEMBER or COLLABORATOR association"
+        )
     if not isinstance(reviews, list):
         errors.append("GitHub pull request review history is not an array")
     else:
@@ -212,6 +217,7 @@ def verify_approval_review(
         "pull_number": pull_number,
         "review_id": review_id,
         "reviewer": actual_reviewer,
+        "reviewer_association": reviewer_association,
         "pull_request_author": pull_author,
         "base_branch": base.get("ref"),
         "default_branch": default_branch,
