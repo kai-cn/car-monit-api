@@ -50,6 +50,8 @@ jobs:
         run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
       - name: Verify historical case seeds are reproducible and sanitized
         run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
+      - name: Validate read-only side-effect collector manifest
+        run: python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.example.json --validate-only
       - name: Verify historical execution drafts are reproducible
         run: python behavior-spec/runner/materialize_historical_drafts.py --inventory behavior-spec/catalog/historical-case-seeds.json --output behavior-spec/catalog/historical-execution-drafts.json --check
       - name: Verify legacy read-only endpoint inventory
