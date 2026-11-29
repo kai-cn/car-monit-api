@@ -86,6 +86,64 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         errors=verifier.verify_live_approval_review(approval,fetch)
         self.assertTrue(any("predates" in item for item in errors))
 
+    def workflow_manifest(self):
+        return {
+            "source_revision":"d"*40,
+            "workflow":{
+                "repository":"kai-cn/car-monit-api",
+                "ref":"refs/heads/master",
+                "commit_sha":"d"*40,
+                "run_id":456,
+                "run_attempt":2
+            }
+        }
+
+    def workflow_run(self):
+        return {
+            "id":456,"run_attempt":2,
+            "status":"completed","conclusion":"success",
+            "head_sha":"d"*40,"head_branch":"master",
+            "event":"workflow_dispatch",
+            "path":".github/workflows/behavior-spec-isolated.yml@refs/heads/master",
+            "repository":{"full_name":"kai-cn/car-monit-api"},
+            "head_repository":{"full_name":"kai-cn/car-monit-api"}
+        }
+
+    def test_successful_master_isolated_workflow_run_is_accepted(self):
+        manifest=self.workflow_manifest()
+        run=self.workflow_run()
+        def fetch(path):
+            self.assertEqual(path,"/repos/kai-cn/car-monit-api/actions/runs/456/attempts/2")
+            return run
+        self.assertEqual(verifier.verify_live_workflow_run(manifest,fetch),[])
+
+    def test_failed_or_incomplete_workflow_run_is_rejected(self):
+        manifest=self.workflow_manifest()
+        run=dict(self.workflow_run(),conclusion="failure")
+        errors=verifier.verify_live_workflow_run(manifest,lambda _:run)
+        self.assertTrue(any("completed successfully" in item for item in errors))
+
+    def test_workflow_run_revision_must_match_manifest(self):
+        manifest=self.workflow_manifest()
+        run=dict(self.workflow_run(),head_sha="e"*40)
+        errors=verifier.verify_live_workflow_run(manifest,lambda _:run)
+        self.assertTrue(any("source revision" in item for item in errors))
+
+    def test_only_manual_isolated_workflow_on_master_is_accepted(self):
+        manifest=self.workflow_manifest()
+        run=dict(self.workflow_run(),event="push")
+        errors=verifier.verify_live_workflow_run(manifest,lambda _:run)
+        self.assertTrue(any("manually dispatched" in item for item in errors))
+        run=dict(self.workflow_run(),path=".github/workflows/behavior-spec.yml@refs/heads/master")
+        errors=verifier.verify_live_workflow_run(manifest,lambda _:run)
+        self.assertTrue(any("isolated behavior-spec workflow" in item for item in errors))
+
+    def test_workflow_run_repository_must_match(self):
+        manifest=self.workflow_manifest()
+        run=dict(self.workflow_run(),repository={"full_name":"attacker/fork"})
+        errors=verifier.verify_live_workflow_run(manifest,lambda _:run)
+        self.assertTrue(any("repository does not match" in item for item in errors))
+
     def test_review_url_must_be_exact_repository_review_anchor(self):
         approval=dict(self.approval,review_url="https://evil.example/kai-cn/car-monit-api/pull/42#pullrequestreview-123")
         def unexpected(_):
