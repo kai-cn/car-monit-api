@@ -474,6 +474,7 @@ P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 
 
 
 
+
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
 
 ## P25 将请求前预检绑定到真实运行证据
