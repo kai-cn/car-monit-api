@@ -175,7 +175,7 @@ GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_
 
 ## P7 显式 Fixture 生命周期执行
 
-Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器只支持单一数据库的普通 SQL Fixture（GaussDB、PostgreSQL、MySQL），要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证脚本路径和 SHA-256。Redis、Elasticsearch、Kafka 或多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
+Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持单一有状态系统：GaussDB、PostgreSQL、MySQL 使用普通 SQL Fixture；Redis、Elasticsearch 使用受限 JSON 操作计划。所有系统均要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证 setup/teardown 两份脚本路径、SHA-256 和资源配对。Kafka 或多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
 
 ```bash
 python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/<fixture>.json
@@ -206,3 +206,9 @@ python behavior-spec/runner/promote_historical_cases.py \
 ```
 
 当前 review ledger 为空，因此晋级数为 0；364 条历史用例仍需逐条审查、Fixture 化和 Oracle 审批。CI 会验证晋级流程和空 ledger，不会把草案自动变成可执行用例。
+
+### P9 Redis / Elasticsearch Fixture 生命周期适配
+
+Redis 生命周期仅支持带 TTL 的精确 SET 和精确 DELETE；key 必须以 `behavior_spec:<fixture_id>:` 开头，setup/teardown key 集合必须完全相同。Elasticsearch 生命周期仅支持创建 `behavior-spec-<fixture_id>` 索引、写入包含相同 `fixture_id` 的合成文档，并在 teardown 删除同一索引。两者都使用 JSON 声明式操作计划，不执行任意脚本或命令。
+
+Redis Environment Secret：`BEHAVIOR_SPEC_FIXTURE_REDIS_URL`；Elasticsearch Environment Secret：`BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL`。Kafka 生命周期仍未实现；不能将 Kafka watermark 只读采集器当作 topic 创建/删除能力。
