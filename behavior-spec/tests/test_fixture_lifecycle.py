@@ -78,7 +78,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             connection = MagicMock()
             cursor = MagicMock()
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]), patch.object(lifecycle, "_preflight_system"):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
             connect.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
@@ -94,7 +94,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             cursor = MagicMock()
             cursor.execute.side_effect = RuntimeError("synthetic failure")
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]), patch.object(lifecycle, "_preflight_system"):
                 with self.assertRaisesRegex(RuntimeError, "database lifecycle failed"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             connection.rollback.assert_called_once()
