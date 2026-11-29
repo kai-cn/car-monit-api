@@ -477,6 +477,7 @@ def main() -> int:
     parser.add_argument("--source-review-report", required=True)
     parser.add_argument("--ledger")
     parser.add_argument("--template-output", required=True)
+    parser.add_argument("--normalized-ledger-output", required=True)
     parser.add_argument("--candidate-catalog-output", required=True)
     parser.add_argument("--report-output", required=True)
     args = parser.parse_args()
@@ -496,6 +497,9 @@ def main() -> int:
         candidate, report, errors = validate_ledger(
             ledger, template, source_review, Path(__file__).resolve().parents[2]
         )
+        normalized_path = Path(args.normalized_ledger_output)
+        normalized_path.parent.mkdir(parents=True, exist_ok=True)
+        normalized_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         for path, value in (
             (Path(args.candidate_catalog_output), candidate),
             (Path(args.report_output), report),
