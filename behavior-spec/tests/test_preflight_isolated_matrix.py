@@ -67,6 +67,14 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
         self.assertTrue(any("duplicate base URLs" in item for item in report["errors"]))
         self.assertEqual(report["summary"]["distinct_target_urls"],1)
 
+    def test_equivalent_ipv6_literals_are_rejected_as_duplicate_targets(self):
+        self.environment["JAVA_URL"]="https://[::1]"
+        self.environment["GO_URL"]="https://[0:0:0:0:0:0:0:1]:443/"
+        report=self.build()
+        self.assertEqual(report["status"],"NOT_READY")
+        self.assertTrue(any("duplicate base URLs" in item for item in report["errors"]))
+        self.assertEqual(report["summary"]["distinct_target_urls"],1)
+
     def test_side_effect_preflight_requires_every_collector_reference(self):
         self.catalog["scenarios"][0]["assertions"]["side_effects"]=[{
             "system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}

@@ -66,6 +66,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "input_digests":{
                 "route_inventory_sha256":module.canonical_sha256(self.route_inventory),
                 "behavior_catalog_sha256":module.canonical_sha256(self.behavior_catalog),
+                "java_source_review_report_sha256":module.canonical_sha256(self.source_report),
                 "service_trace_sha256":module.canonical_sha256(self.service_trace),
                 "oracle_review_queue_sha256":module.canonical_sha256(self.oracle_queue),
                 "historical_drafts_sha256":module.canonical_sha256(self.drafts),
@@ -125,6 +126,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             'reviewer':'source-reviewer','decision_id':'DEC-SOURCE-001','reviewed_at':'2026-11-29T04:00:00+00:00',
             'rationale':'Verified gateway rewrite against pinned Java source.','evidence_count':2}]
         self.source_report['summary'].update({'reviews_total':1,'reviews_pending':0,'mapped_to_java_source':1})
+        self.packet["input_digests"]["java_source_review_report_sha256"]=module.canonical_sha256(self.source_report)
         self.oracle_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
         self.history_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
         self.history_report['oracle_approval_report_sha256']=module.canonical_sha256(self.oracle_report)
@@ -134,6 +136,11 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertEqual(attribution['decision_id'],'DEC-SOURCE-001')
         self.assertEqual(attribution['evidence_count'],2)
         self.assertIn('source-reviewer',markdown)
+
+    def test_source_review_report_digest_must_match_review_packet(self):
+        self.packet["input_digests"]["java_source_review_report_sha256"]="f"*64
+        with self.assertRaisesRegex(ValueError,"source review report digest does not match"):
+            self.build()
 
     def test_stale_oracle_source_review_binding_is_rejected(self):
         self.oracle_report["source_review_report_sha256"]="f"*64
