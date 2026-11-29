@@ -121,6 +121,7 @@ jobs:
             --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
             --source-review-queue artifacts/behavior-spec/java-route-source-review-queue.json \
+            --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
             --oracle-review-queue artifacts/behavior-spec/oracle-review-queue.json \
             --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
             --historical-seeds behavior-spec/catalog/historical-case-seeds.json \
