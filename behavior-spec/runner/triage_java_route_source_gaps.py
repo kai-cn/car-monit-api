@@ -246,7 +246,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "- Submit the final decision, rationale, reviewer, decision ID, timezone-aware timestamp and source evidence through the P20 source review ledger.",
         "",
     ])
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main() -> int:
