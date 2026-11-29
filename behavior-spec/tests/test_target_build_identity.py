@@ -115,6 +115,7 @@ class TargetBuildIdentityTests(unittest.TestCase):
                 raw=b" "*(8193)
                 self.send_response(200)
                 self.send_header("Content-Type","application/json")
+                self.send_header("Cache-Control","no-store")
                 self.send_header("Content-Length",str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
