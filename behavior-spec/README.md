@@ -469,3 +469,6 @@ PR 文件列表同样完整分页；超过 100 页、缺少任一文件、PR hea
 P28 要求 GitHub 指定 review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。仅仅能在公开仓库提交 review、但没有仓库成员/协作者关系的账号，不能作为真实矩阵证据的批准人。字段缺失或属于 `CONTRIBUTOR`、`FIRST_TIMER`、`NONE` 等其他类型时，在线验证失败关闭。验证报告记录审核人的 association，便于独立审计。
 
 该检查使用 review API 返回的审核提交时身份关联，不需要扩大 GitHub Actions token 权限或读取仓库管理设置。
+
+
+P28 的发布审计本身也会再次检查在线验证报告中的 `reviewer_association`，必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`；不能只依赖验证器前一步的状态字符串。即使报告声称 `VERIFIED`，若身份关联缺失或不受信任，`completed_live_matrix_runs` 仍计为 0。
