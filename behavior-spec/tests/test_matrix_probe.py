@@ -76,6 +76,26 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("GO_URL is not set" in item for item in summary["failures"]))
         send.assert_not_called()
 
+    def test_live_remote_targets_require_exact_protected_host_allowlist(self):
+        java={"variant":"java"}
+        go={"variant":"go"}
+        prepared=[
+            (java,"https://java-staging.example.com"),
+            (go,"https://go-staging.example.com:8443")
+        ]
+        allowed={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"java-staging.example.com,go-staging.example.com"}
+        self.assertEqual(matrix.validate_live_target_hosts(prepared,allowed),[])
+        self.assertTrue(any("BEHAVIOR_SPEC_ALLOWED_HOSTS is required" in item
+                            for item in matrix.validate_live_target_hosts(prepared,{})))
+        mismatch={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"java-staging.example.com"}
+        self.assertTrue(any("not present" in item
+                            for item in matrix.validate_live_target_hosts(prepared,mismatch)))
+        wildcard={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"*.example.com"}
+        self.assertTrue(any("invalid hostname" in item
+                            for item in matrix.validate_live_target_hosts(prepared,wildcard)))
+        loopback=[(java,"http://127.0.0.1:8080"),(go,"http://localhost:8081")]
+        self.assertEqual(matrix.validate_live_target_hosts(loopback,{}),[])
+
     def test_live_preflight_requires_environment_id_and_immutable_build_refs(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
         valid={
