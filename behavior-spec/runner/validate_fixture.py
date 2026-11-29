@@ -74,6 +74,8 @@ def validate_manifest(manifest: Any, repo_root: Path) -> list[str]:
         if not isinstance(adapters, dict):
             errors.append("lifecycle_adapters must be an object keyed by system")
         else:
+            if not adapters:
+                errors.append("lifecycle_adapters must not be empty")
             if set(adapters) != stateful_systems:
                 errors.append("lifecycle_adapters keys must exactly match stateful systems")
             if any(value is not None for value in (setup, teardown, setup_hash, teardown_hash)):
