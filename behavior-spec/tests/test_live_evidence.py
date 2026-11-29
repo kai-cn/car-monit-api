@@ -86,11 +86,29 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
 
     def build(self, root: Path, **kwargs):
         matrix_run, artifact_dir, matrix_run_path, matrix_report_path = self.build_inputs(root, **kwargs)
+        import hashlib
+        preflight = {
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.isolated-environment-preflight",
+            "status":"READY",
+            "source_revision":"c" * 40,
+            "workflow":{"repository":"kai-cn/car-monit-api","ref":"refs/heads/master","run_id":555,"run_attempt":1},
+            "catalog_sha256":"e" * 64,
+            "target_matrix_sha256":"d" * 64,
+            "environment_id_sha256":hashlib.sha256(b"behavior-spec-isolated").hexdigest(),
+            "summary":{"enabled_targets":2,"enabled_scenarios":1,"blockers":0},
+            "targets":[{"variant":"java"},{"variant":"python"}],
+            "errors":[]
+        }
+        preflight_path = root / "isolated-preflight-report.json"
+        self.write_json(preflight_path, preflight)
         return register.build_manifest(
             matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
             "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
             matrix_run_path, matrix_report_path, "e" * 64,
-            {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+            {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}},
+            preflight_report=preflight, preflight_report_path=preflight_path,
+            target_matrix_sha256="d" * 64
         )
 
     def test_registers_only_complete_matrix_as_pending_review(self):
@@ -100,7 +118,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             self.assertEqual(manifest["status"], "PENDING_REVIEW")
             self.assertEqual(manifest["matrix"]["target_count"], 2)
             self.assertEqual(manifest["matrix"]["scenario_count"], 1)
-            self.assertEqual(len(manifest["files"]), 5)
+            self.assertEqual(len(manifest["files"]), 6)
             self.assertEqual(live_evidence.validate_evidence_manifest(manifest), [])
 
     def test_rejects_non_master_or_untrusted_workflow_context(self):
