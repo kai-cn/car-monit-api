@@ -141,9 +141,13 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
         expected_path = {
             "matrix_run": "matrix-run.json",
             "matrix_report": "matrix-report.json",
+            "probe_summary": "probes/matrix-summary.json",
         }.get(role)
         if expected_path and relative_path != expected_path:
             errors.append(f"{where}.relative_path must equal {expected_path}")
+        if role == "target_probe" and isinstance(item.get("variant"), str):
+            if relative_path != f"probes/{item['variant']}.json":
+                errors.append(f"{where}.relative_path must match the target probe path")
         digest_value = item.get("sha256")
         if not isinstance(digest_value, str) or not SHA256_RE.fullmatch(digest_value):
             errors.append(f"{where}.sha256 must be a lowercase 64-character SHA-256")
@@ -164,14 +168,15 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
                 errors.append(f"{where}.build_ref must identify the deployed build")
             if item.get("endpoint_count") != scenario_count:
                 errors.append(f"{where}.endpoint_count must equal matrix.scenario_count")
-    if roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1:
-        errors.append("files must contain exactly one matrix_run and one matrix_report record")
+    if (roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1
+            or roles.count("probe_summary") != 1):
+        errors.append("files must contain exactly one matrix_run, matrix_report and probe_summary record")
     if sorted(file_variants) != sorted(variants):
         errors.append("target_probe files must exactly match matrix.variants")
-    if len(files) != len(variants) + 2:
-        errors.append("files must contain one probe per target plus matrix_run and matrix_report")
-    if "matrix_run" not in roles or "matrix_report" not in roles:
-        errors.append("matrix_run and matrix_report records are required")
+    if len(files) != len(variants) + 3:
+        errors.append("files must contain one probe per target plus matrix_run, matrix_report and probe_summary")
+    if any(role not in roles for role in ("matrix_run", "matrix_report", "probe_summary")):
+        errors.append("matrix_run, matrix_report and probe_summary records are required")
     return errors
 
 
