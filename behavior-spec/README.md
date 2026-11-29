@@ -387,6 +387,17 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P32 历史执行用例人工审查材料包
+
+CI 新增 `runner/build_historical_review_packet.py`，把 364 条历史执行草稿、脱敏种子、P22 规范化审核台账、P20 Java 来源审查、P21 Oracle 审批报告和固定源码 inventory 做 SHA-256 绑定，生成 `historical-review-packet.md`。
+
+当前历史用例分类：
+- 340 条 `FIXTURE_REQUIRED`：请求元数据可关联到 Golden Route，但原始查询值及其类型已丢弃，必须补充合成 typed values 和隔离 Fixture；
+- 6 条 `ROUTE_UNMAPPED`：尚不能关联到唯一 Golden Route；
+- 18 条 `METHOD_MISMATCH`：历史请求 method 与候选契约 method 不一致，不能晋级。
+
+材料包只显示 method/path、参数名称、是否曾有 body、未解决的 Fixture 字段、来源审查状态和阻断原因，不显示也不恢复原始请求值。每条历史用例仍须满足父级 Golden Route Oracle 已批准、来源裁决无阻断、合成场景与 Fixture 完整、审核人提供决策文档及证据；该工具不会自动批准或启用任何场景。
+
 ## P31 Oracle 人工审查材料包
 
 CI 新增 `runner/build_oracle_review_packet.py`，把 87 条 Oracle review queue 与固定 Java Service/Mapper trace、P20 来源审查报告按 method/path 关联，生成 `oracle-review-packet.md`。
