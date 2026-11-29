@@ -34,7 +34,8 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
         with patch.object(module,"load_matrix_probe",return_value=self.fake_matrix):
             return module.build_preflight(self.catalog,self.targets,self.environment,
                 kwargs.get("allow_remote",True),kwargs.get("allow_write",False),
-                kwargs.get("allow_write_repeat",False),kwargs.get("allow_response_preview",False))
+                kwargs.get("allow_write_repeat",False),kwargs.get("allow_response_preview",False),
+                "a"*40,"kai-cn/car-monit-api","refs/heads/master",555,1)
 
     def test_valid_two_target_configuration_is_ready_without_network_calls(self):
         report=self.build()
