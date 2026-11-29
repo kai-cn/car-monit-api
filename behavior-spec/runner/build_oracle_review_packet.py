@@ -47,6 +47,14 @@ def build_packet(queue: dict[str, Any], trace: dict[str, Any],
     review_by_route = {_route_key(item): item for item in source_reviews if isinstance(item, dict)}
     if len(trace_by_route) != len(trace_routes):
         raise ValueError("Java service trace contains invalid or duplicate route keys")
+    if len(review_by_route) != len(source_reviews):
+        raise ValueError("Java source review report contains invalid or duplicate route keys")
+    queue_keys = [_route_key(item) for item in queue_items if isinstance(item, dict)]
+    review_ids = [item.get("review_id") for item in queue_items if isinstance(item, dict)]
+    if len(queue_keys) != len(queue_items) or len(set(queue_keys)) != len(queue_keys):
+        raise ValueError("Oracle review queue contains invalid or duplicate routes")
+    if len(review_ids) != len(queue_items) or len(set(review_ids)) != len(review_ids):
+        raise ValueError("Oracle review queue contains invalid or duplicate review IDs")
 
     rows = []
     for index, item in enumerate(queue_items):
@@ -95,6 +103,11 @@ def build_packet(queue: dict[str, Any], trace: dict[str, Any],
             raise ValueError(f"{item.get('review_id')}: oracle_template is missing")
         if oracle_template.get("approved") is not False:
             raise ValueError(f"{item.get('review_id')}: review packet input must not contain an approved Oracle")
+        if item.get("review_status") != "PENDING":
+            raise ValueError(f"{item.get('review_id')}: Oracle review packet accepts PENDING items only")
+        scenario_template = item.get("scenario_template")
+        if not isinstance(scenario_template, dict) or scenario_template.get("enabled") is not False:
+            raise ValueError(f"{item.get('review_id')}: scenario template must remain disabled")
         rows.append({
             "review_id": item.get("review_id"),
             "method": key[0],
@@ -119,7 +132,7 @@ def build_packet(queue: dict[str, Any], trace: dict[str, Any],
         "routes_without_exact_java_source": sum(item["source_match_status"] != "EXACT_SOURCE_MATCH" for item in rows),
         "source_reviews_pending": sum(item["source_review_status"] == "PENDING" for item in rows),
         "routes_with_service_calls": sum(bool(item["service_call_traces"]) for item in rows),
-        "service_implementations_found": sum(item["service_implementations_found"] for item in rows),
+        "service_implementation_references": sum(item["service_implementations_found"] for item in rows),
         "oracle_approved": 0,
         "scenarios_enabled": 0,
     }
