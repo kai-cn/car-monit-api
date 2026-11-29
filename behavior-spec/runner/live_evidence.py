@@ -105,7 +105,7 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
     if not isinstance(files, list):
         errors.append("files must be an array")
         files = []
-    names: set[str] = set()
+    paths: set[str] = set()
     file_variants: list[str] = []
     roles: list[str] = []
     for index, item in enumerate(files):
@@ -116,10 +116,15 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
         name = item.get("name")
         if not isinstance(name, str) or name != name.rsplit("/", 1)[-1] or name in {"", ".", ".."}:
             errors.append(f"{where}.name must be a simple file name")
-        elif name in names:
-            errors.append(f"duplicate evidence file name: {name}")
+        relative_path = item.get("relative_path")
+        if (not isinstance(relative_path, str) or relative_path.startswith("/")
+                or "\\" in relative_path or ".." in relative_path.split("/")
+                or relative_path in {"", "."}):
+            errors.append(f"{where}.relative_path must be a safe relative artifact path")
+        elif relative_path in paths:
+            errors.append(f"duplicate evidence artifact path: {relative_path}")
         else:
-            names.add(name)
+            paths.add(relative_path)
         role = item.get("role")
         roles.append(role if isinstance(role, str) else "")
         digest_value = item.get("sha256")
@@ -179,3 +184,28 @@ def validate_approval(manifest: Any, approval: Any) -> list[str]:
             or "/pull/" not in review_url):
         errors.append("approval.review_url must point to a GitHub pull request review")
     return errors
+
+def verify_evidence_files(manifest: Any, artifact_root) -> list[str]:
+    """按清单逐个复核下载的矩阵产物文件字节和 SHA-256。"""
+    from pathlib import Path
+
+    errors = validate_evidence_manifest(manifest)
+    if errors:
+        return ["evidence manifest invalid: " + "; ".join(errors)]
+    root = Path(artifact_root).resolve()
+    for item in manifest["files"]:
+        candidate = (root / item["relative_path"]).resolve()
+        if root not in candidate.parents:
+            errors.append(f"artifact path escapes evidence root: {item['relative_path']}")
+            continue
+        try:
+            raw = candidate.read_bytes()
+        except OSError:
+            errors.append(f"evidence artifact is missing or unreadable: {item['relative_path']}")
+            continue
+        if len(raw) != item["size_bytes"]:
+            errors.append(f"evidence artifact size mismatch: {item['relative_path']}")
+        if hashlib.sha256(raw).hexdigest() != item["sha256"]:
+            errors.append(f"evidence artifact SHA-256 mismatch: {item['relative_path']}")
+    return errors
+
