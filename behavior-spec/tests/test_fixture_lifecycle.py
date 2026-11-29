@@ -48,7 +48,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
                 with self.assertRaisesRegex(ValueError, "does not exactly match"):
                     lifecycle.run_phase(value, "setup", root, "another-fixture", "ci-isolated")
-                connect_database.assert_not_called()
+                connect.assert_not_called()
 
     def test_requires_protected_environment_approval_secret(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,10 +78,10 @@ class FixtureLifecycleTests(unittest.TestCase):
             connection = MagicMock()
             cursor = MagicMock()
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
-            connect_database.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
+            connect.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
             self.assertEqual(cursor.execute.call_count, 2)
             connection.commit.assert_called_once()
             connection.close.assert_called_once()
@@ -94,7 +94,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             cursor = MagicMock()
             cursor.execute.side_effect = RuntimeError("synthetic failure")
             connection.cursor.return_value.__enter__.return_value = cursor
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]):
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]):
                 with self.assertRaisesRegex(RuntimeError, "database lifecycle failed"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             connection.rollback.assert_called_once()
