@@ -179,6 +179,14 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         ]
         self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"]["submitted_at"]="2026-11-29T02:00:00Z"
         self.approval["approved_at"]="2026-11-29T02:00:00+00:00"
+        self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/contents/behavior-spec/evidence/accepted/live-matrix-approval.json?ref="+"d"*40
+        ]={
+            "type":"file","encoding":"base64",
+            "content":base64.b64encode(
+                json.dumps(self.approval,ensure_ascii=False).encode("utf-8")
+            ).decode("ascii")
+        }
         report=self.verify()
         self.assertEqual(report["status"],"VERIFIED")
         self.assertEqual(report["review_id"],123)
@@ -230,7 +238,7 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
             "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19"
         ]["merged"]=False
         report=self.verify()
-        self.assertTrue(any("closed without merging" in item for item in report["errors"]))
+        self.assertTrue(any("must be closed and merged" in item for item in report["errors"]))
 
 
 if __name__ == "__main__":
