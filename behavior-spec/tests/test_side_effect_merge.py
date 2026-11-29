@@ -51,5 +51,10 @@ class SideEffectMergeTests(unittest.TestCase):
             module.merge(artifact(), data)
 
 
+    def test_accepts_gaussdb_snapshot(self):
+        data = snapshot(system="gaussdb")
+        result = module.merge(artifact(), data)
+        self.assertEqual(result["endpoints"][0]["side_effects"][0]["system"], "gaussdb")
+
 if __name__ == "__main__":
     unittest.main()
