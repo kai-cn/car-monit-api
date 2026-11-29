@@ -248,7 +248,9 @@ class HistoricalPromotionLedgerTests(unittest.TestCase):
         entry=dict(template["reviews"][0])
         scenario,review=self.approved_scenario_and_review()
         entry.update({"decision":"APPROVED","scenario":scenario,"review":review})
-        candidate,report,errors=self.validate({"reviews":[entry]},template,inputs)
+        ledger=dict(template)
+        ledger["reviews"]=[entry]
+        candidate,report,errors=self.validate(ledger,template,inputs)
         self.assertEqual(report["status"],"INVALID")
         self.assertEqual(candidate["scenarios"],[])
         self.assertTrue(any("parent Golden Route Oracle has not been approved" in item for item in errors))
