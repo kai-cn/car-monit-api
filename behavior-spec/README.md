@@ -470,3 +470,19 @@ P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 
 预检报告输出到 artifacts/behavior-spec/isolated-preflight-report.json。报告只记录 URL SHA-256、目标变体和授权状态，不保存 Base URL、Environment ID 原值、Collector Secret 或请求数据。任何预检错误都会以非零状态退出，阻止后续矩阵探针步骤执行。
 
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
+
+
+
+
+该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
+## P25 将请求前预检绑定到真实运行证据
+
+P25 将 P24 的 READY 预检结果纳入真实矩阵证据清单，避免预检报告与后续实际运行脱离。预检报告现在绑定固定源码提交、仓库/ref、Workflow Run ID/Attempt、approved catalog 摘要、target matrix 摘要和隔离 Environment ID 摘要。
+
+受保护工作流会将原始 target matrix 复制到 artifacts/behavior-spec/target-matrix.json。register_live_evidence.py 只有在预检状态为 READY、工作流身份/运行编号一致、approved catalog 与 target matrix 摘要一致、环境 ID 一致且目标/场景数量与完整矩阵结果一致时，才会生成 PENDING_REVIEW 证据清单。
+
+真实证据清单额外包含 isolated-preflight-report.json 和 target-matrix.json 两个文件记录及其字节 SHA-256。离线验收器会在下载证据后重新检查两个文件的字节摘要、target matrix 规范化摘要，以及预检报告中的 workflow/catalog/environment 绑定。任何替换、陈旧报告或不同 Workflow Run 的预检报告都会导致证据验证失败。
+
+这项绑定只证明运行前配置检查和后续矩阵证据来自同一次受保护工作流，不代表 Oracle 已获批准或行为差异已解决。真实证据清单仍为 PENDING_REVIEW，必须另行提交维护者审批。

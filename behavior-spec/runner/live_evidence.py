@@ -79,6 +79,31 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 errors.append(f"workflow.{field} must be a positive integer")
 
+    preflight = manifest.get("preflight")
+    if not isinstance(preflight, dict):
+        errors.append("preflight binding metadata is required")
+        preflight = {}
+    for field in ("report_sha256", "catalog_sha256", "target_matrix_sha256", "target_matrix_file_sha256", "environment_id_sha256"):
+        if not isinstance(preflight.get(field), str) or not SHA256_RE.fullmatch(preflight[field]):
+            errors.append(f"preflight.{field} must be a lowercase 64-character SHA-256")
+    if preflight.get("catalog_sha256") != manifest.get("approved_catalog_sha256"):
+        errors.append("preflight.catalog_sha256 must match approved_catalog_sha256")
+    if preflight.get("environment_id_sha256") != hashlib.sha256(
+            str(manifest.get("environment_id", "")).encode("utf-8")).hexdigest():
+        errors.append("preflight.environment_id_sha256 does not match evidence environment")
+    if preflight.get("source_revision") != manifest.get("source_revision"):
+        errors.append("preflight.source_revision must match evidence source_revision")
+    if not isinstance(preflight.get("workflow_run_id"), int) or isinstance(preflight.get("workflow_run_id"), bool):
+        errors.append("preflight.workflow_run_id must be an integer")
+    if not isinstance(preflight.get("workflow_run_attempt"), int) or isinstance(preflight.get("workflow_run_attempt"), bool):
+        errors.append("preflight.workflow_run_attempt must be an integer")
+    workflow_binding = manifest.get("workflow")
+    if isinstance(workflow_binding, dict):
+        if preflight.get("workflow_run_id") != workflow_binding.get("run_id"):
+            errors.append("preflight.workflow_run_id does not match workflow.run_id")
+        if preflight.get("workflow_run_attempt") != workflow_binding.get("run_attempt"):
+            errors.append("preflight.workflow_run_attempt does not match workflow.run_attempt")
+
     matrix = manifest.get("matrix")
     if not isinstance(matrix, dict):
         errors.append("matrix summary is required")
@@ -144,6 +169,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             "matrix_run": "matrix-run.json",
             "matrix_report": "matrix-report.json",
             "probe_summary": "probes/matrix-summary.json",
+            "preflight_report": "isolated-preflight-report.json",
+            "target_matrix": "target-matrix.json",
         }.get(role)
         if expected_path and relative_path != expected_path:
             errors.append(f"{where}.relative_path must equal {expected_path}")
@@ -171,13 +198,20 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             if item.get("endpoint_count") != scenario_count:
                 errors.append(f"{where}.endpoint_count must equal matrix.scenario_count")
     if (roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1
-            or roles.count("probe_summary") != 1):
-        errors.append("files must contain exactly one matrix_run, matrix_report and probe_summary record")
+            or roles.count("probe_summary") != 1 or roles.count("preflight_report") != 1
+            or roles.count("target_matrix") != 1):
+        errors.append("files must contain exactly one matrix_run, matrix_report, probe_summary, preflight_report and target_matrix record")
+    preflight_files = [item for item in files if isinstance(item, dict) and item.get("role") == "preflight_report"]
+    if len(preflight_files) == 1 and preflight.get("report_sha256") != preflight_files[0].get("sha256"):
+        errors.append("preflight.report_sha256 does not match the preflight report artifact")
+    target_matrix_files = [item for item in files if isinstance(item, dict) and item.get("role") == "target_matrix"]
+    if len(target_matrix_files) == 1 and preflight.get("target_matrix_file_sha256") != target_matrix_files[0].get("sha256"):
+        errors.append("preflight.target_matrix_file_sha256 does not match the target matrix artifact")
     if sorted(file_variants) != sorted(variants):
         errors.append("target_probe files must exactly match matrix.variants")
-    if len(files) != len(variants) + 3:
-        errors.append("files must contain one probe per target plus matrix_run, matrix_report and probe_summary")
-    if any(role not in roles for role in ("matrix_run", "matrix_report", "probe_summary")):
+    if len(files) != len(variants) + 5:
+        errors.append("files must contain one probe per target plus matrix_run, matrix_report, probe_summary, preflight_report and target_matrix")
+    if any(role not in roles for role in ("matrix_run", "matrix_report", "probe_summary", "preflight_report", "target_matrix")):
         errors.append("matrix_run, matrix_report and probe_summary records are required")
     return errors
 
@@ -233,5 +267,36 @@ def verify_evidence_files(manifest: Any, artifact_root) -> list[str]:
             errors.append(f"evidence artifact size mismatch: {item['relative_path']}")
         if hashlib.sha256(raw).hexdigest() != item["sha256"]:
             errors.append(f"evidence artifact SHA-256 mismatch: {item['relative_path']}")
+            continue
+        if item.get("role") in {"preflight_report", "target_matrix"}:
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeError, json.JSONDecodeError):
+                errors.append(f"evidence artifact is not valid UTF-8 JSON: {item['relative_path']}")
+                continue
+            if not isinstance(parsed, dict):
+                errors.append(f"evidence artifact must contain a JSON object: {item['relative_path']}")
+                continue
+            if item.get("role") == "target_matrix":
+                if canonical_sha256(parsed) != manifest["preflight"]["target_matrix_sha256"]:
+                    errors.append("target matrix canonical digest does not match preflight binding")
+            else:
+                preflight = manifest["preflight"]
+                workflow = manifest["workflow"]
+                if (parsed.get("schema_version") != "1.0.0"
+                        or parsed.get("report_id") != "car-monit-api.isolated-environment-preflight"
+                        or parsed.get("status") != "READY" or parsed.get("errors") != []
+                        or parsed.get("source_revision") != manifest.get("source_revision")
+                        or parsed.get("catalog_sha256") != preflight.get("catalog_sha256")
+                        or parsed.get("target_matrix_sha256") != preflight.get("target_matrix_sha256")
+                        or parsed.get("environment_id_sha256") != preflight.get("environment_id_sha256")):
+                    errors.append("preflight report content does not match manifest bindings")
+                preflight_workflow = parsed.get("workflow")
+                if (not isinstance(preflight_workflow, dict)
+                        or preflight_workflow.get("repository") != workflow.get("repository")
+                        or preflight_workflow.get("ref") != workflow.get("ref")
+                        or preflight_workflow.get("run_id") != workflow.get("run_id")
+                        or preflight_workflow.get("run_attempt") != workflow.get("run_attempt")):
+                    errors.append("preflight report workflow context does not match evidence manifest")
     return errors
 

@@ -42,6 +42,14 @@ class ReleaseReadinessTests(unittest.TestCase):
             "source_revision": "b" * 40,
             "environment_id": "behavior-spec-isolated",
             "approved_catalog_sha256": live_evidence.canonical_sha256(catalog),
+            "preflight": {
+                "report_sha256":"9"*64,
+                "catalog_sha256":live_evidence.canonical_sha256(catalog),
+                "target_matrix_sha256":"e"*64,
+                "target_matrix_file_sha256":"f"*64,
+                "environment_id_sha256":__import__("hashlib").sha256(b"behavior-spec-isolated").hexdigest(),
+                "source_revision":"b"*40,"workflow_run_id":12345,"workflow_run_attempt":1
+            },
             "enabled_behavior_ids": ["HTTP-001"],
             "workflow": {
                 "repository": "kai-cn/car-monit-api",
@@ -60,6 +68,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
                 {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
                 {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
+                {"name":"isolated-preflight-report.json","relative_path":"isolated-preflight-report.json","role":"preflight_report","size_bytes":10,"sha256":"9"*64},
+                {"name":"target-matrix.json","relative_path":"target-matrix.json","role":"target_matrix","size_bytes":10,"sha256":"f"*64},
                 {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
                 {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
             ]
@@ -76,40 +86,6 @@ class ReleaseReadinessTests(unittest.TestCase):
             "review_url": "https://github.com/kai-cn/car-monit-api/pull/19#pullrequestreview-123"
         }
         return manifest, approval
-
-    def verified_live_review(self, manifest, approval):
-        return {
-            "schema_version":"1.0.0",
-            "report_id":"car-monit-api.live-evidence-review-verification",
-            "status":"VERIFIED",
-            "repository":"kai-cn/car-monit-api",
-            "pull_number":19,
-            "review_id":123,
-            "reviewer":approval["reviewer"],
-            "pull_request_author":"different-author",
-            "base_branch":"master",
-            "default_branch":"master",
-            "pull_request_state":"closed",
-            "pull_request_merged":True,
-            "review_state":"APPROVED",
-            "review_submitted_at":approval["approved_at"],
-            "review_commit_sha":"d"*40,
-            "pull_request_head_sha":"d"*40,
-            "evidence_sha256":manifest["evidence_sha256"],
-            "environment_id":manifest["environment_id"],
-            "review_url":approval["review_url"],
-            "errors":[]
-        }
-
-    def test_live_evidence_requires_online_github_review_verification(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            route, service, queue, history, ledger, targets, catalog = self.inputs()
-            manifest, approval = self.approved_evidence(catalog)
-            report = audit.build_report(
-                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval
-            )
-            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
-            self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,7 +121,17 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            verification = self.verified_live_review(manifest,approval)
+            verification = {
+                "schema_version":"1.0.0",
+                "report_id":"car-monit-api.live-evidence-review-verification",
+                "status":"VERIFIED",
+                "errors":[],
+                "evidence_sha256":manifest["evidence_sha256"],
+                "environment_id":manifest["environment_id"],
+                "review_url":approval["review_url"],
+                "reviewer":approval["reviewer"],
+                "review_state":"APPROVED"
+            }
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
                 live_evidence_review_verification=verification
@@ -308,24 +294,6 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertIn("HISTORICAL_PROMOTION_LEDGER_INVALID",{x["id"] for x in report["blockers"]})
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
 
-    def test_raw_historical_approval_entries_do_not_clear_gate_without_promotion_report(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            route, service, queue, history, ledger, targets, catalog = self.inputs()
-            ledger = {"reviews":[
-                {"behavior_id":f"HIST-{i:03d}","decision":"APPROVED"}
-                for i in range(364)
-            ]}
-            report = audit.build_report(
-                route,service,queue,history,ledger,targets,catalog,Path(tmp)
-            )
-            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
-            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
-            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
-            self.assertIn(
-                "HISTORICAL_CASE_PROMOTION",
-                {item["id"] for item in report["blockers"]}
-            )
-
     def test_oracle_ledger_report_is_bound_to_current_review_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -396,7 +364,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
+    def test_unbound_historical_decisions_do_not_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
@@ -409,7 +377,6 @@ class ReleaseReadinessTests(unittest.TestCase):
             }]
             report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
-            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
             self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
             self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
 

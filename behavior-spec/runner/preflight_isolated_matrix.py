@@ -21,6 +21,10 @@ def load_matrix_probe():
 def sha256_text(value:str)->str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
+def canonical_sha256(value:Any)->str:
+    raw=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
 def is_loopback_host(hostname:str|None)->bool:
     """通过 IP 地址语义识别 loopback，兼容 IPv6 压缩/展开写法。"""
     if not hostname:
@@ -59,7 +63,8 @@ def canonicalize_base_url(value:str)->str:
 
 def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environment:dict[str,str],
                     allow_remote:bool,allow_write:bool,allow_write_repeat:bool,
-                    allow_response_preview:bool)->dict[str,Any]:
+                    allow_response_preview:bool,source_revision:str,repository:str,ref:str,
+                    workflow_run_id:int,workflow_run_attempt:int)->dict[str,Any]:
     """生成不含 URL、密钥或业务值的隔离环境预检报告。"""
     matrix=load_matrix_probe()
     errors=[]
@@ -72,6 +77,12 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
     enabled_scenarios=[item for item in catalog.get("scenarios",[]) if isinstance(item,dict) and item.get("enabled") is True] if isinstance(catalog,dict) else []
     if not enabled_scenarios:errors.append("approved catalog has no enabled scenarios")
     if len(enabled_targets)<2:errors.append("at least two isolated targets must be enabled")
+    if not re.fullmatch(r"[0-9a-f]{40}",source_revision):
+        errors.append("source revision must be a full lowercase commit SHA")
+    if repository!="kai-cn/car-monit-api" or ref!="refs/heads/master":
+        errors.append("preflight must run in the protected master workflow context")
+    if any(not isinstance(value,int) or isinstance(value,bool) or value<=0 for value in (workflow_run_id,workflow_run_attempt)):
+        errors.append("workflow run ID and attempt must be positive integers")
     environment_id=environment.get("BEHAVIOR_SPEC_ENVIRONMENT_ID","")
     if not ENVIRONMENT_ID_RE.fullmatch(environment_id):errors.append("BEHAVIOR_SPEC_ENVIRONMENT_ID is missing or invalid")
     target_records=[]
@@ -178,6 +189,10 @@ def build_preflight(catalog:dict[str,Any],target_config:dict[str,Any],environmen
     report={
         "schema_version":"1.0.0","report_id":"car-monit-api.isolated-environment-preflight",
         "status":"READY" if not errors else "NOT_READY",
+        "source_revision":source_revision,
+        "workflow":{"repository":repository,"ref":ref,"run_id":workflow_run_id,"run_attempt":workflow_run_attempt},
+        "catalog_sha256":canonical_sha256(catalog),
+        "target_matrix_sha256":canonical_sha256(target_config),
         "environment_id_sha256":sha256_text(environment_id) if environment_id else None,
         "summary":{"enabled_targets":len(enabled_targets),"enabled_scenarios":len(enabled_scenarios),
             "distinct_target_urls":len(set(canonical_urls)),"side_effect_scenarios":sum(
@@ -199,10 +214,16 @@ def main()->int:
     parser.add_argument("--output",required=True);parser.add_argument("--allow-remote",action="store_true")
     parser.add_argument("--allow-write",action="store_true");parser.add_argument("--allow-write-repeat",action="store_true")
     parser.add_argument("--allow-response-preview",action="store_true")
+    parser.add_argument("--source-revision",required=True)
+    parser.add_argument("--repository",required=True)
+    parser.add_argument("--ref",required=True)
+    parser.add_argument("--workflow-run-id",required=True,type=int)
+    parser.add_argument("--workflow-run-attempt",required=True,type=int)
     args=parser.parse_args()
     try:
         report=build_preflight(load_json(args.catalog),load_json(args.targets),dict(os.environ),
-            args.allow_remote,args.allow_write,args.allow_write_repeat,args.allow_response_preview)
+            args.allow_remote,args.allow_write,args.allow_write_repeat,args.allow_response_preview,
+            args.source_revision,args.repository,args.ref,args.workflow_run_id,args.workflow_run_attempt)
         output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
         output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print("ISOLATED_ENVIRONMENT_PREFLIGHT "+report["status"]+" "+" ".join(
