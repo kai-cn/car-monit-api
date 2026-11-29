@@ -36,7 +36,9 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  approved_catalog: dict[str, Any], collector_root: Path,
                  live_evidence_manifest: dict[str, Any] | None = None,
                  live_evidence_approval: dict[str, Any] | None = None,
-                 java_route_source_review: dict[str, Any] | None = None) -> dict[str, Any]:
+                 java_route_source_review: dict[str, Any] | None = None,
+                 behavior_catalog: dict[str, Any] | None = None,
+                 oracle_approval_report: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
@@ -72,6 +74,73 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                 evidence_errors.append("enabled behavior IDs do not match the current approved catalog")
         if not evidence_errors:
             live_runs = 1
+
+    oracle_ledger_errors: list[str] = []
+    oracle_ledger_status = "NOT_STARTED"
+    oracle_ledger_summary: dict[str, int] = {
+        "reviews_total": 0, "reviews_pending": 0,
+        "approved_scenarios": 0, "rejected_reviews": 0,
+    }
+    if oracle_approval_report is not None:
+        if not isinstance(oracle_approval_report, dict):
+            oracle_ledger_errors.append("Oracle approval report must be an object")
+        else:
+            if oracle_approval_report.get("schema_version") != "1.0.0":
+                oracle_ledger_errors.append("Oracle approval report schema is invalid")
+            if oracle_approval_report.get("report_id") != "car-monit-api.oracle-approval-report":
+                oracle_ledger_errors.append("Oracle approval report ID is invalid")
+            if oracle_approval_report.get("source_repository") != route_inventory.get("source_repository"):
+                oracle_ledger_errors.append("Oracle approval report source repository is invalid")
+            if oracle_approval_report.get("source_revision") != route_inventory.get("source_revision"):
+                oracle_ledger_errors.append("Oracle approval report source revision is stale")
+            expected_digests = {
+                "route_inventory_sha256": live_evidence_utils.canonical_sha256(route_inventory),
+                "service_trace_sha256": live_evidence_utils.canonical_sha256(service_trace),
+                "oracle_queue_sha256": live_evidence_utils.canonical_sha256(review_queue),
+            }
+            if behavior_catalog is not None:
+                expected_digests["behavior_catalog_sha256"] = live_evidence_utils.canonical_sha256(behavior_catalog)
+            if java_route_source_review is not None:
+                expected_digests["source_review_report_sha256"] = live_evidence_utils.canonical_sha256(java_route_source_review)
+            for field, expected_digest in expected_digests.items():
+                if oracle_approval_report.get(field) != expected_digest:
+                    oracle_ledger_errors.append(f"Oracle approval report {field} does not match current input")
+            raw_summary = oracle_approval_report.get("summary")
+            if not isinstance(raw_summary, dict):
+                oracle_ledger_errors.append("Oracle approval report summary is missing")
+            else:
+                for field in (
+                    "reviews_total", "reviews_pending", "approved_scenarios",
+                    "rejected_reviews", "candidate_scenarios",
+                ):
+                    value = raw_summary.get(field)
+                    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                        oracle_ledger_errors.append(f"Oracle approval report summary.{field} is invalid")
+                if not oracle_ledger_errors:
+                    oracle_ledger_summary = {
+                        field: raw_summary[field]
+                        for field in ("reviews_total", "reviews_pending", "approved_scenarios", "rejected_reviews")
+                    }
+                    expected_total = route_summary.get("contract_routes", review_summary.get("routes_total", 0))
+                    if raw_summary["reviews_total"] != expected_total:
+                        oracle_ledger_errors.append("Oracle approval report review total does not match route inventory")
+                    if raw_summary["reviews_pending"] + raw_summary["approved_scenarios"] + raw_summary["rejected_reviews"] != raw_summary["reviews_total"]:
+                        oracle_ledger_errors.append("Oracle approval report counters are inconsistent")
+                    if raw_summary["candidate_scenarios"] != raw_summary["approved_scenarios"]:
+                        oracle_ledger_errors.append("Oracle approval candidate count does not match approved decision count")
+                    expected_status = (
+                        "IN_PROGRESS" if raw_summary["reviews_pending"] else
+                        "REVIEWED_WITH_REJECTIONS" if raw_summary["rejected_reviews"] else
+                        "ALL_REVIEWED"
+                    )
+                    if oracle_approval_report.get("status") != expected_status:
+                        oracle_ledger_errors.append("Oracle approval report status does not match summary")
+            if oracle_approval_report.get("errors") not in ([], None):
+                oracle_ledger_errors.append("Oracle approval report contains validation errors")
+            if not oracle_ledger_errors:
+                oracle_ledger_status = oracle_approval_report["status"]
+            else:
+                oracle_ledger_status = "INVALID"
 
     blockers = []
     base_source_gaps = (
@@ -159,6 +228,12 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "count": 1,
             "detail": "; ".join(source_review_errors)
         })
+    if oracle_ledger_errors:
+        blockers.append({
+            "id": "ORACLE_APPROVAL_LEDGER_INVALID",
+            "count": 1,
+            "detail": "; ".join(oracle_ledger_errors)
+        })
     approved_oracle_count = sum(
         1 for item in approved_catalog.get("scenarios", [])
         if isinstance(item, dict) and isinstance(item.get("oracle_record"), dict)
@@ -234,6 +309,10 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "service_implementations_found": service_summary.get("service_implementations_found", 0),
             "mapper_xml_statement_matches": service_summary.get("mapper_xml_statement_matches", 0),
             "oracle_reviews_pending": pending_oracles,
+            "oracle_ledger_review_status": oracle_ledger_status,
+            "oracle_ledger_reviews_pending": oracle_ledger_summary["reviews_pending"],
+            "oracle_ledger_approved_scenarios": oracle_ledger_summary["approved_scenarios"],
+            "oracle_ledger_rejected_reviews": oracle_ledger_summary["rejected_reviews"],
             "historical_drafts_pending": pending_history,
             "enabled_targets": len(enabled_targets),
             "expected_targets": len(EXPECTED_TARGETS),
@@ -266,6 +345,8 @@ def main() -> int:
     parser.add_argument("--live-evidence-manifest")
     parser.add_argument("--live-evidence-approval")
     parser.add_argument("--java-route-source-review")
+    parser.add_argument("--behavior-catalog")
+    parser.add_argument("--oracle-approval-report")
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args()
@@ -275,12 +356,15 @@ def main() -> int:
         live_manifest = load_json(args.live_evidence_manifest) if args.live_evidence_manifest else None
         live_approval = load_json(args.live_evidence_approval) if args.live_evidence_approval else None
         route_source_review = load_json(args.java_route_source_review) if args.java_route_source_review else None
+        behavior_catalog = load_json(args.behavior_catalog) if args.behavior_catalog else None
+        oracle_approval_report = load_json(args.oracle_approval_report) if args.oracle_approval_report else None
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
             load_json(args.historical_ledger), load_json(args.target_matrix),
             load_json(args.approved_catalog), Path(args.collector_root),
-            live_manifest, live_approval, route_source_review
+            live_manifest, live_approval, route_source_review,
+            behavior_catalog, oracle_approval_report
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
