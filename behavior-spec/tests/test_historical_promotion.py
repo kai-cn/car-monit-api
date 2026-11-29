@@ -16,6 +16,15 @@ class HistoricalPromotionTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         fixture_dir = self.root / "behavior-spec" / "fixtures"
         fixture_dir.mkdir(parents=True)
+        (self.root / "behavior-spec" / "decisions").mkdir(parents=True)
+        (self.root / "behavior-spec" / "decisions" / "DEC-HIST-001.md").write_text(
+            "# Decision DEC-HIST-001\\n\\nSynthetic unit-test approval record.\\n", encoding="utf-8"
+        )
+        (self.root / "behavior-spec" / "runner").mkdir(parents=True)
+        self.original_compare_path = promotion.behavior_compare.__file__
+        promotion.behavior_compare.__file__ = str(
+            self.root / "behavior-spec" / "runner" / "behavior_compare.py"
+        )
         manifest = {
             "schema_version": "1.0.0", "fixture_id": "synthetic-history-v1",
             "environment": "unit-test", "systems": ["http"],
@@ -42,6 +51,7 @@ class HistoricalPromotionTests(unittest.TestCase):
         self.base = {"schema_version": "1.0.0", "catalog_id": "approved", "scenarios": []}
 
     def tearDown(self):
+        promotion.behavior_compare.__file__ = self.original_compare_path
         self.temp.cleanup()
 
     def scenario(self):
