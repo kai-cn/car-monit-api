@@ -291,7 +291,6 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
     namespace = required_env(scope["namespace_env"])
     query = {"term": {scope["namespace_field"]: namespace}}
     scroll_id = None
-    records = []
     try:
         count = int(client.count(index=index, body={"query": query})["count"])
         if count > max_records:
