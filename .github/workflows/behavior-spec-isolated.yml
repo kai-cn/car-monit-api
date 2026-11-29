@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install read-only side-effect collector dependencies
+        run: python -m pip install -r behavior-spec/requirements-adapters.txt
       - name: Validate isolated inputs
         run: |
           test -f behavior-spec/catalog/approved-catalog.json || { echo "Missing approved-catalog.json"; exit 2; }
