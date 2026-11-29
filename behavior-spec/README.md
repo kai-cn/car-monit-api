@@ -462,7 +462,7 @@ P27 要求目标身份端点响应包含 `Cache-Control: no-store`。矩阵客�
 
 ## P28 后端部署身份端点源码基线
 
-P28/P30 将 Java 源码扫描固定版本更新到后端 PR #28 的不可变提交 `605bc4b3151d99c01d06058e6520e2faca0600f3`。该提交在 Java、Python、Go、Rust、C++ 五种已有服务中实现 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
+P28/P30 将 Java 源码扫描固定版本更新到后端 PR #28 的不可变提交 `f7960bf4446479bf199cdad98c99070a1f2142ec`。该提交在 Java、Python、Go、Rust、C++ 五种已有服务中实现 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
 
 此更新依赖 `kai-cn/car-monit-backend#26` 和 `#27`。后端 PR 尚未合并前，不能把该版本视为 master 已发布实现；API PR 的 CI 仅验证该固定提交可被读取并参与静态源码扫描。
 
