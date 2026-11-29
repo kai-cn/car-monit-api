@@ -156,3 +156,19 @@ python behavior-spec/runner/merge_side_effects.py --artifact artifacts/java.json
 安全限制：默认最多 10,000 条，硬上限 100,000 条；Redis 快照最多 16 MiB，流式 HMAC 汇总最多 64 MiB。数据库列名必须是简单标识符，查询值使用参数绑定。ES `sort_field` 必须是可排序且在 Fixture 命名空间内唯一的字段。任何采集失败都应终止本轮，不得把缺失证据当作零值。
 
 当前 CI 只执行离线校验和单元测试，不连接真实 GaussDB、MySQL、Redis、ES 或 Kafka。真实连接器仍需在专用隔离环境完成连通性、权限、超时、快照一致性和故障恢复验收。
+
+## P6 跨语言矩阵集成副作用采集
+
+`matrix_probe.py` 已将 P5 的只读采集器接入目标矩阵。凡是已批准场景的 `assertions.side_effects` 非空，每个启用目标都必须在 `behavior-spec/fixtures/collectors/<variant>/<BEHAVIOR_ID>.json` 提供独立 manifest。Manifest 的 Fixture ID 必须与 Oracle 一致，system/scope 集合必须与场景断言完全一致。
+
+执行顺序：
+1. 预检所有目标 URL、场景、写权限、响应预览权限和 collector manifest；
+2. 检查所有 collector 环境变量；
+3. 对全部目标的数据源执行只读连通性预检；任何一个失败都在第一条 HTTP 请求前终止；
+4. 每个目标/场景分别执行 before → HTTP 场景 → after；
+5. 计算有符号计数差与 before/after HMAC 摘要，并写入该目标的 probe artifact；
+6. 现有全有向比较器同时比较业务响应和副作用 delta。
+
+GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_JSON` Secret 提供连接环境变量映射。该 JSON 只允许包含当前启用 manifest 实际引用的环境变量名和值；未引用键、缺失键、空值都会预检失败。值只保留在 Runner 进程内，不写入报告或 artifact。
+
+目标矩阵仍然七种语言全部禁用。启用带副作用断言的场景前，必须先为每个目标创建独立合成数据命名空间和 manifest。矩阵 Runner 不会自动运行 Fixture setup/teardown 脚本；写场景的隔离与重置仍由维护者在目标环境中准备。
