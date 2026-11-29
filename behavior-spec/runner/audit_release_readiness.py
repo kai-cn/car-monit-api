@@ -59,6 +59,16 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
         evidence_errors = live_evidence_utils.validate_approval(
             live_evidence_manifest, live_evidence_approval
         )
+        expected_catalog_digest = live_evidence_utils.canonical_sha256(approved_catalog)
+        expected_behavior_ids = sorted(
+            item.get("behavior_id") for item in approved_catalog.get("scenarios", [])
+            if isinstance(item, dict) and item.get("enabled") is True
+        )
+        if isinstance(live_evidence_manifest, dict):
+            if live_evidence_manifest.get("approved_catalog_sha256") != expected_catalog_digest:
+                evidence_errors.append("approved catalog content does not match the live evidence manifest")
+            if live_evidence_manifest.get("enabled_behavior_ids") != expected_behavior_ids:
+                evidence_errors.append("enabled behavior IDs do not match the current approved catalog")
         if not evidence_errors:
             live_runs = 1
 
