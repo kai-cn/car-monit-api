@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""采集隔离 Fixture 的脱敏数据源快照；只读访问，不执行 Fixture 或业务写操作。"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import re
+import sys
+import urllib.parse
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+SYSTEMS = {"gaussdb", "postgresql", "mysql", "redis", "elasticsearch", "kafka"}
+ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
+IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+COUNTERS = {
+    "count", "row_count", "key_count", "document_count", "message_count",
+    "bytes", "offset", "partition_count", "success_count", "failure_count",
+    "stream_length", "index_count",
+}
+
+
+def load_manifest(path: str) -> Any:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read collector manifest: {exc}") from exc
+
+
+def validate_manifest(manifest: Any) -> list[str]:
+    """只接受显式作用域和环境变量引用，拒绝任意 SQL、URL 与凭据字段。"""
+    errors: list[str] = []
+    if not isinstance(manifest, dict):
+        return ["manifest must be a JSON object"]
+    allowed = {"schema_version", "behavior_id", "fixture_id", "environment_id",
+               "digest_key_env", "max_records", "scopes"}
+    extra = set(manifest) - allowed
+    if extra:
+        errors.append("unsupported manifest fields: " + ", ".join(sorted(extra)))
+    if manifest.get("schema_version") != "1.0.0":
+        errors.append("schema_version must be 1.0.0")
+    if not isinstance(manifest.get("behavior_id"), str) or not re.fullmatch(r"[A-Z][A-Z0-9-]+", manifest["behavior_id"]):
+        errors.append("behavior_id is invalid")
+    for field in ("fixture_id", "environment_id"):
+        if not isinstance(manifest.get(field), str) or not manifest[field].strip():
+            errors.append(f"{field} must be a non-empty string")
+    key_env = manifest.get("digest_key_env")
+    if not isinstance(key_env, str) or not ENV_NAME.fullmatch(key_env):
+        errors.append("digest_key_env must be an environment variable name")
+    limit = manifest.get("max_records", 10000)
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100000:
+        errors.append("max_records must be between 1 and 100000")
+    scopes = manifest.get("scopes")
+    if not isinstance(scopes, list) or not scopes:
+        errors.append("scopes must be a non-empty array")
+        return errors
+    seen: set[tuple[str, str]] = set()
+    for index, scope in enumerate(scopes):
+        prefix = f"scopes[{index}]"
+        if not isinstance(scope, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        system, name = scope.get("system"), scope.get("scope")
+        if system not in SYSTEMS:
+            errors.append(f"{prefix}.system is unsupported")
+            continue
+        if not isinstance(name, str) or not name.strip():
+            errors.append(f"{prefix}.scope is required")
+        elif (system, name) in seen:
+            errors.append(f"{prefix} duplicates system/scope")
+        else:
+            seen.add((system, name))
+        common = {"system", "scope"}
+        if system in {"gaussdb", "postgresql", "mysql"}:
+            required = {"dsn_env", "table", "namespace_column", "namespace_env", "columns", "order_by"}
+            allowed_scope = common | required
+            for field in required - set(scope):
+                errors.append(f"{prefix}.{field} is required")
+            for field in ("dsn_env", "namespace_env"):
+                if field in scope and (not isinstance(scope[field], str) or not ENV_NAME.fullmatch(scope[field])):
+                    errors.append(f"{prefix}.{field} must be an environment variable name")
+            table = scope.get("table")
+            if isinstance(table, str):
+                parts = table.split(".")
+                if len(parts) not in {1, 2} or any(not IDENTIFIER.fullmatch(part) for part in parts):
+                    errors.append(f"{prefix}.table must be table or schema.table with simple identifiers")
+            for field in ("namespace_column",):
+                if field in scope and (not isinstance(scope[field], str) or not IDENTIFIER.fullmatch(scope[field])):
+                    errors.append(f"{prefix}.{field} must be a simple identifier")
+            columns = scope.get("columns")
+            if not isinstance(columns, list) or not columns or any(not isinstance(x, str) or not IDENTIFIER.fullmatch(x) for x in columns):
+                errors.append(f"{prefix}.columns must contain simple identifiers")
+            order_by = scope.get("order_by")
+            if not isinstance(order_by, list) or not order_by or any(not isinstance(x, str) or x not in (columns or []) for x in order_by):
+                errors.append(f"{prefix}.order_by must be a non-empty subset of columns")
+        elif system == "redis":
+            allowed_scope = common | {"url_env", "key_prefix_env"}
+            for field in ("url_env", "key_prefix_env"):
+                if not isinstance(scope.get(field), str) or not ENV_NAME.fullmatch(scope[field]):
+                    errors.append(f"{prefix}.{field} must be an environment variable name")
+        elif system == "elasticsearch":
+            allowed_scope = common | {"url_env", "index", "namespace_field", "namespace_env"}
+            for field in ("url_env", "namespace_env"):
+                if not isinstance(scope.get(field), str) or not ENV_NAME.fullmatch(scope[field]):
+                    errors.append(f"{prefix}.{field} must be an environment variable name")
+            for field in ("index", "namespace_field"):
+                if not isinstance(scope.get(field), str) or not IDENTIFIER.fullmatch(scope[field]):
+                    errors.append(f"{prefix}.{field} must be a simple identifier")
+        else:
+            allowed_scope = common | {"bootstrap_servers_env", "topic"}
+            if not isinstance(scope.get("bootstrap_servers_env"), str) or not ENV_NAME.fullmatch(scope["bootstrap_servers_env"]):
+                errors.append(f"{prefix}.bootstrap_servers_env must be an environment variable name")
+            if not isinstance(scope.get("topic"), str) or not scope["topic"].strip():
+                errors.append(f"{prefix}.topic is required")
+        extra_scope = set(scope) - allowed_scope
+        if extra_scope:
+            errors.append(f"{prefix} has unsupported fields: " + ", ".join(sorted(extra_scope)))
+    return errors
+
+
+def required_env(name: str) -> str:
+    if not ENV_NAME.fullmatch(name):
+        raise ValueError("invalid environment variable reference")
+    value = os.environ.get(name)
+    if not value:
+        raise ValueError(f"required environment variable is not set: {name}")
+    return value
+
+
+def canonical(value: Any) -> Any:
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return {"$decimal": str(value)}
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, bytes):
+        return {"$bytes_sha256": hashlib.sha256(value).hexdigest(), "$bytes_length": len(value)}
+    if isinstance(value, dict):
+        return {str(k): canonical(v) for k, v in sorted(value.items(), key=lambda item: str(item[0]))}
+    if isinstance(value, (list, tuple)):
+        return [canonical(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def keyed_digest(key: bytes, records: list[Any]) -> str:
+    digest = hmac.new(key, digestmod=hashlib.sha256)
+    for record in records:
+        digest.update(json.dumps(canonical(record), ensure_ascii=False, sort_keys=True,
+                                 separators=(",", ":")).encode("utf-8"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def quote_identifier(identifier: str, dialect: str) -> str:
+    if not IDENTIFIER.fullmatch(identifier):
+        raise ValueError("unsafe SQL identifier")
+    quote = "`" if dialect == "mysql" else '"'
+    return quote + identifier + quote
+
+
+def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
+                      max_records: int) -> dict[str, Any]:
+    dsn = required_env(scope["dsn_env"])
+    namespace = required_env(scope["namespace_env"])
+    dialect = "mysql" if system == "mysql" else "postgresql"
+    if system == "mysql":
+        try:
+            import pymysql
+        except ImportError:
+            raise RuntimeError("MySQL collector requires the optional PyMySQL adapter dependency") from None
+        parsed = urllib.parse.urlparse(dsn)
+        if parsed.scheme not in {"mysql", "mysql+pymysql"} or not parsed.hostname or not parsed.path.strip("/"):
+            raise ValueError("MySQL DSN must use mysql://user:password@host:port/database")
+        connection = pymysql.connect(host=parsed.hostname, port=parsed.port or 3306,
+            user=urllib.parse.unquote(parsed.username or ""), password=urllib.parse.unquote(parsed.password or ""),
+            database=parsed.path.lstrip("/"), connect_timeout=5, read_timeout=15,
+            write_timeout=5, autocommit=False)
+    else:
+        try:
+            import psycopg
+        except ImportError:
+            raise RuntimeError("GaussDB/PostgreSQL collector requires psycopg 3") from None
+        connection = psycopg.connect(dsn, connect_timeout=5)
+    try:
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SET TRANSACTION READ ONLY")
+            table_parts = scope["table"].split(".")
+            table = ".".join(quote_identifier(part, dialect) for part in table_parts)
+            namespace_column = quote_identifier(scope["namespace_column"], dialect)
+            columns = ", ".join(quote_identifier(item, dialect) for item in scope["columns"])
+            order = ", ".join(quote_identifier(item, dialect) for item in scope["order_by"])
+            predicate = f"{namespace_column} = %s"
+            cursor.execute(f"SELECT COUNT(*) FROM {table} WHERE {predicate}", (namespace,))
+            count = int(cursor.fetchone()[0])
+            if count > max_records:
+                raise ValueError(f"{system} scope exceeds max_records; narrow the synthetic namespace")
+            cursor.execute(f"SELECT {columns} FROM {table} WHERE {predicate} ORDER BY {order}", (namespace,))
+            rows = cursor.fetchmany(max_records + 1)
+            if len(rows) > max_records:
+                raise ValueError(f"{system} scope exceeded max_records while reading")
+            digest = keyed_digest(digest_key, [list(row) for row in rows])
+            return {"row_count": count, "digest": digest}
+        finally:
+            cursor.close()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise RuntimeError(f"{system} snapshot collection failed ({type(exc).__name__})") from None
+    finally:
+        try:
+            connection.rollback()
+        finally:
+            connection.close()
+
+
+def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -> dict[str, Any]:
+    try:
+        import redis
+    except ImportError:
+        raise RuntimeError("Redis collector requires redis-py") from None
+    client = redis.Redis.from_url(required_env(scope["url_env"]), socket_timeout=5)
+    prefix = required_env(scope["key_prefix_env"])
+    if not prefix.startswith("behavior_spec:") or "*" in prefix or "?" in prefix:
+        raise ValueError("Redis key prefix must be a dedicated behavior_spec: namespace")
+    records = []
+    total_bytes = 0
+    try:
+        keys = sorted(client.scan_iter(match=prefix + "*", count=500))
+        if len(keys) > max_records:
+            raise ValueError("Redis scope exceeds max_records; narrow the synthetic namespace")
+        for key in keys:
+            dumped = client.dump(key)
+            if dumped is None:
+                raise RuntimeError("Redis key expired during snapshot; retry with a stable fixture")
+            total_bytes += len(dumped)
+            if total_bytes > 16 * 1024 * 1024:
+                raise ValueError("Redis snapshot exceeds the 16 MiB safety limit")
+            records.append([key, dumped])
+        return {"key_count": len(records), "bytes": total_bytes,
+                "keys_digest": keyed_digest(digest_key, [row[0] for row in records]),
+                "digest": keyed_digest(digest_key, records)}
+    finally:
+        client.close()
+
+
+def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
+                           max_records: int) -> dict[str, Any]:
+    try:
+        from elasticsearch import Elasticsearch
+    except ImportError:
+        raise RuntimeError("Elasticsearch collector requires elasticsearch-py 7.x") from None
+    client = Elasticsearch([required_env(scope["url_env"])], request_timeout=10)
+    index = scope["index"]
+    namespace = required_env(scope["namespace_env"])
+    query = {"term": {scope["namespace_field"]: namespace}}
+    scroll_id = None
+    records = []
+    try:
+        count = int(client.count(index=index, body={"query": query})["count"])
+        if count > max_records:
+            raise ValueError("Elasticsearch scope exceeds max_records; narrow the synthetic namespace")
+        response = client.search(index=index, body={"query": query}, size=min(500, max_records),
+                                 scroll="1m", _source=True)
+        scroll_id = response.get("_scroll_id")
+        while True:
+            hits = response.get("hits", {}).get("hits", [])
+            if not hits:
+                break
+            for hit in hits:
+                records.append([hit.get("_id"), hit.get("_source")])
+            if len(records) > max_records:
+                raise ValueError("Elasticsearch scroll exceeded max_records")
+            response = client.scroll(scroll_id=scroll_id, scroll="1m")
+        return {"document_count": count, "digest": keyed_digest(digest_key, records)}
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise RuntimeError(f"Elasticsearch snapshot collection failed ({type(exc).__name__})") from None
+    finally:
+        if scroll_id:
+            try:
+                client.clear_scroll(scroll_id=scroll_id)
+            except Exception:
+                pass
+        client.close()
+
+
+def kafka_snapshot(scope: dict[str, Any], digest_key: bytes) -> dict[str, Any]:
+    try:
+        from confluent_kafka import Consumer, TopicPartition
+    except ImportError:
+        raise RuntimeError("Kafka collector requires confluent-kafka") from None
+    consumer = Consumer({
+        "bootstrap.servers": required_env(scope["bootstrap_servers_env"]),
+        "group.id": "behavior-spec-snapshot-" + re.sub(r"[^A-Za-z0-9_-]", "-", scope["scope"])[:80],
+        "enable.auto.commit": False,
+        "enable.auto.offset.store": False,
+        "enable.partition.eof": True,
+    })
+    try:
+        metadata = consumer.list_topics(scope["topic"], timeout=10)
+        topic = metadata.topics.get(scope["topic"])
+        if topic is None or topic.error is not None:
+            raise RuntimeError("Kafka topic metadata is unavailable")
+        records = []
+        total_messages = 0
+        total_offset = 0
+        for partition_id in sorted(topic.partitions):
+            low, high = consumer.get_watermark_offsets(
+                TopicPartition(scope["topic"], partition_id), timeout=10, cached=False
+            )
+            total_messages += high - low
+            total_offset += high
+            records.append([partition_id, low, high])
+        return {"partition_count": len(records), "message_count": total_messages,
+                "offset": total_offset, "digest": keyed_digest(digest_key, records)}
+    except Exception as exc:
+        raise RuntimeError(f"Kafka snapshot collection failed ({type(exc).__name__})") from None
+    finally:
+        consumer.close()
+
+
+def collect(manifest: dict[str, Any], phase: str) -> dict[str, Any]:
+    errors = validate_manifest(manifest)
+    if errors:
+        raise ValueError("; ".join(errors))
+    if phase not in {"before", "after"}:
+        raise ValueError("phase must be before or after")
+    digest_key = required_env(manifest["digest_key_env"]).encode("utf-8")
+    if len(digest_key) < 32:
+        raise ValueError("digest key must contain at least 32 UTF-8 bytes")
+    max_records = manifest.get("max_records", 10000)
+    items = []
+    for scope in manifest["scopes"]:
+        system = scope["system"]
+        if system in {"gaussdb", "postgresql", "mysql"}:
+            metrics = database_snapshot(scope, system, digest_key, max_records)
+        elif system == "redis":
+            metrics = redis_snapshot(scope, digest_key, max_records)
+        elif system == "elasticsearch":
+            metrics = elasticsearch_snapshot(scope, digest_key, max_records)
+        else:
+            metrics = kafka_snapshot(scope, digest_key)
+        items.append({"system": system, "scope": scope["scope"], "metrics": metrics})
+    return {
+        "schema_version": "1.0.0",
+        "phase": phase,
+        "behavior_id": manifest["behavior_id"],
+        "fixture_id": manifest["fixture_id"],
+        "environment_id": manifest["environment_id"],
+        "side_effects": items,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--phase", choices=("before", "after"), required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    try:
+        manifest = load_manifest(args.manifest)
+        result = collect(manifest, args.phase)
+        output = Path(args.out)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"SIDE_EFFECT_SNAPSHOT_OK phase={args.phase} scopes={len(result['side_effects'])}")
+        return 0
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError, RuntimeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
