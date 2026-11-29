@@ -136,6 +136,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             errors.append(f"duplicate evidence artifact path: {relative_path}")
         else:
             paths.add(relative_path)
+            if isinstance(name, str) and name != relative_path.rsplit("/", 1)[-1]:
+                errors.append(f"{where}.name must match the relative_path basename")
         role = item.get("role")
         roles.append(role if isinstance(role, str) else "")
         expected_path = {
