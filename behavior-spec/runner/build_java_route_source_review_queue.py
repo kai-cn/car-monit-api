@@ -94,14 +94,11 @@ def build_review_queue(route_inventory: dict[str, Any],
         if not isinstance(status, str):
             raise ValueError(f"route source_match_status must be a string: {method} {path}")
         observed_status_counts[status] = observed_status_counts.get(status, 0) + 1
-        if status == "EXACT_SOURCE_MATCH":
-            if len(route.get("java_sources", [])) != 1:
-                raise ValueError(f"exact route must have exactly one Java source: {method} {path}")
-            continue
-        if not isinstance(status, str) or status not in ALLOWED_UNMATCHED:
-            raise ValueError(f"unsupported source match status for {method} {path}: {status}")
+        route_sources = route.get("java_sources", [])
+        if not isinstance(route_sources, list):
+            raise ValueError(f"route java_sources must be an array: {method} {path}")
         candidates = []
-        for candidate in route.get("java_sources", []):
+        for candidate in route_sources:
             if not isinstance(candidate, dict):
                 raise ValueError(f"invalid Java candidate for {method} {path}")
             candidate_id = source_id(candidate)
@@ -111,6 +108,12 @@ def build_review_queue(route_inventory: dict[str, Any],
                 "source_id": candidate_id,
                 **source_identity(candidate),
             })
+        if status == "EXACT_SOURCE_MATCH":
+            if len(candidates) != 1:
+                raise ValueError(f"exact route must have exactly one Java source: {method} {path}")
+            continue
+        if status not in ALLOWED_UNMATCHED:
+            raise ValueError(f"unsupported source match status for {method} {path}: {status}")
         behavior_id = scenario["behavior_id"]
         review_items.append({
             "review_id": f"JAVA-SOURCE-{behavior_id}",
