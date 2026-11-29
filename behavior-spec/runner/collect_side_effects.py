@@ -351,7 +351,7 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
         client.close()
 
 
-def kafka_snapshot(scope: dict[str, Any], digest_key: bytes) -> dict[str, Any]:
+def kafka_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -> dict[str, Any]:
     """只读取 topic partition watermarks，不消费消息或提交消费位点。"""
     try:
         from confluent_kafka import Consumer, TopicPartition
@@ -373,6 +373,8 @@ def kafka_snapshot(scope: dict[str, Any], digest_key: bytes) -> dict[str, Any]:
         total_messages = 0
         total_offset = 0
         partition_ids = sorted(topic.partitions)
+        if len(partition_ids) > max_records:
+            raise ValueError("Kafka topic exceeds max_records partition limit")
         for partition_id in partition_ids:
             low, high = consumer.get_watermark_offsets(
                 TopicPartition(scope["topic"], partition_id), timeout=10, cached=False
@@ -416,7 +418,7 @@ def collect(manifest: dict[str, Any], phase: str) -> dict[str, Any]:
         elif system == "elasticsearch":
             metrics = elasticsearch_snapshot(scope, digest_key, max_records)
         else:
-            metrics = kafka_snapshot(scope, digest_key)
+            metrics = kafka_snapshot(scope, digest_key, max_records)
         items.append({"system": system, "scope": scope["scope"], "metrics": metrics})
     return {
         "schema_version": "1.0.0",
