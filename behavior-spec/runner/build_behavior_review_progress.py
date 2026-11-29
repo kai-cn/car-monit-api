@@ -71,8 +71,12 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
         raise ValueError("Oracle report queue digest does not match review packet")
     if oracle_report.get("behavior_catalog_sha256")!=digests.get("behavior_catalog_sha256"):
         raise ValueError("Oracle report behavior catalog digest does not match review packet")
+    if oracle_report.get("normalized_ledger_sha256")!=canonical_sha256(oracle_ledger):
+        raise ValueError("Oracle report normalized ledger digest is stale")
     if oracle_report.get("source_review_report_sha256")!=canonical_sha256(source_report):
         raise ValueError("Oracle report is not bound to the current Java source review report")
+    if historical_report.get("historical_seeds_sha256")!=digests.get("historical_seeds_sha256"):
+        raise ValueError("historical report seeds digest does not match review packet")
     if historical_report.get("historical_drafts_sha256")!=digests.get("historical_drafts_sha256"):
         raise ValueError("historical report drafts digest does not match review packet")
     if historical_report.get("route_inventory_sha256")!=digests.get("route_inventory_sha256"):
@@ -153,7 +157,7 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
             history_item=dict(history);decision=history_by_id.get(history_item.get("behavior_id"))
             if decision is None:raise ValueError("historical ledger is missing "+str(history_item.get("behavior_id")))
             history_item["promotion_state"]=decision.get("decision")
-            history_item["review_blockers"]=decision.get("blockers",[])
+            history_item["review_blockers"]=decision.get("blocking_reasons",[])
             history_item["review_attribution"]=decision_metadata(decision,"review")
             item["historical_cases"].append(history_item)
         route_results.append(item)
