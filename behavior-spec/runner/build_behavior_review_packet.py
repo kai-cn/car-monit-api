@@ -93,8 +93,18 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
             "service_trace":trace,"oracle_review_id":oracle.get("review_id"),"oracle_review_state":oracle.get("review_status"),
             "oracle_approval_blockers":oracle.get("approval_blockers",[]),"required_review":oracle.get("required_review",[]),
             "historical_cases":history_by_route.get(key,[])})
-    unknown=sorted(f"{m} {p}" for m,p in history_by_route if (m,p) not in routes)
-    if unknown:raise ValueError("historical drafts reference routes outside Golden inventory: "+", ".join(unknown))
+    orphan_history=[]
+    for key,items in history_by_route.items():
+        if key not in routes:
+            for item in items:
+                orphan_history.append({
+                    **item,
+                    "unmatched_method":key[0],
+                    "unmatched_path":key[1],
+                    "mapping_state":"UNMAPPED_OR_METHOD_MISMATCH",
+                    "promotion_state":"BLOCKED_PENDING_ROUTE_REVIEW"
+                })
+    orphan_history.sort(key=lambda item:item["behavior_id"])
     digests={"route_inventory_sha256":canonical_sha256(route_inventory),"behavior_catalog_sha256":canonical_sha256(behavior_catalog),"service_trace_sha256":canonical_sha256(service_trace),
         "java_source_review_queue_sha256":canonical_sha256(source_queue),"oracle_review_queue_sha256":canonical_sha256(oracle_queue),
         "historical_drafts_sha256":canonical_sha256(historical_drafts),"historical_seeds_sha256":canonical_sha256(historical_seeds)}
@@ -103,8 +113,9 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
             "golden_routes":len(packet_routes),"java_source_exact_matches":sum(x["java_source_match_status"]=="EXACT_SOURCE_MATCH" for x in packet_routes),
             "java_source_reviews_pending":sum(x["java_source_review_state"]=="PENDING" for x in packet_routes),
             "oracle_reviews_pending":sum(x["oracle_review_state"]=="PENDING" for x in packet_routes),
-            "historical_cases":len(scenarios),"historical_routes_represented":len(history_by_route)},
-        "routes":packet_routes,"policy":[
+            "historical_cases":len(scenarios),"historical_routes_represented":sum(1 for key in history_by_route if key in routes),
+            "historical_cases_without_golden_route":len(orphan_history)},
+        "routes":packet_routes,"unmapped_historical_cases":orphan_history,"policy":[
             "本工作包是人工审查导航索引，不是行为 Oracle，也不是审批记录。",
             "源码精确匹配只证明路由映射，不证明响应、异常、权限、事务或副作用行为。",
             "历史请求和响应的业务值不会从历史记录恢复；仅保留方法、路由模板和参数名称等结构信息。",
@@ -126,6 +137,12 @@ def render_markdown(packet:dict[str,Any])->str:
         "|---|---|---|---|---|---:|"]
     for x in packet["routes"]:
         lines.append(f"| {x['behavior_id']} | {x['method']} {x['path']} | {x['java_source_match_status']} | {x['java_source_review_state']} | {x['oracle_review_state']} | {len(x['historical_cases'])} |")
+    if packet["unmapped_historical_cases"]:
+        lines.extend(["","## 无法严格映射的历史用例","",
+            "| Historical ID | Method / Path | Route review | Mapping state |",
+            "|---|---|---|---|"])
+        for item in packet["unmapped_historical_cases"]:
+            lines.append(f"| {item['behavior_id']} | {item['unmatched_method']} {item['unmatched_path']} | {item['route_review']} | {item['mapping_state']} |")
     lines.extend(["","## 证据摘要","",json.dumps(packet["input_digests"],ensure_ascii=False,indent=2,sort_keys=True),
         "","## 禁止事项","",
         "- 不得根据静态调用图猜测 HTTP 状态码、响应字段、排序、分页或异常语义。",
