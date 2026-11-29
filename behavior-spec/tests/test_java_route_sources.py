@@ -22,10 +22,13 @@ class JavaRouteSourceImporterTests(unittest.TestCase):
 @RestController
 @RequestMapping("/base/items")
 public class ItemController {
+    @Autowired
+    private ItemService itemService;
+
     // @GetMapping("/not-a-route")
     @PreAuthorize("@ss.hasPermi('items:list')")
     @GetMapping(value = "/list", produces = "application/json")
-    public TableDataInfo list(ItemQuery query) { return null; }
+    public TableDataInfo list(ItemQuery query) { return itemService.selectItems(query); }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public AjaxResult get(@PathVariable("id") String id) { return null; }
@@ -47,6 +50,9 @@ public class ItemController {
             list_route = result["routes"][0]["java_sources"][0]
             self.assertTrue(list_route["preauthorize_annotation_present"])
             self.assertEqual(list_route["method_name"], "list")
+            self.assertEqual(list_route["source_line"], 11)
+            self.assertEqual(list_route["injected_dependencies"][0]["field_name"], "itemService")
+            self.assertEqual(list_route["direct_dependency_calls"][0]["method_name"], "selectItems")
             self.assertEqual(result["routes"][1]["source_match_status"],
                              "TEMPLATE_MATCH_PARAMETER_NAMES_DIFFER")
 
