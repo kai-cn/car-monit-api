@@ -132,7 +132,7 @@ class MatrixProbeTests(unittest.TestCase):
         }
         class Response:
             status=200
-            headers={"Content-Type":"application/json; charset=utf-8"}
+            headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
             def __enter__(self): return self
             def __exit__(self,*args): return False
             def read(self,limit): return json.dumps(payload).encode("utf-8")
@@ -155,6 +155,23 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertIsNone(opener.request.get_header("Authorization"))
         self.assertEqual(opener.timeout,3)
 
+    def test_runtime_identity_endpoint_must_disable_caching(self):
+        payload={
+            "schema_version":"1.0.0","environment_id":"isolated-staging-01",
+            "variant":"java","build_ref":"a"*40
+        }
+        class Response:
+            status=200
+            headers={"Content-Type":"application/json","Cache-Control":"public, max-age=60"}
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return json.dumps(payload).encode("utf-8")
+        class Opener:
+            def open(self,request,timeout): return Response()
+        with patch.object(matrix.urllib.request,"build_opener",return_value=Opener()):
+            with self.assertRaisesRegex(ValueError,"Cache-Control: no-store"):
+                matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
+
     def test_runtime_identity_mismatch_and_redirect_fail_closed(self):
         payload={
             "schema_version":"1.0.0","environment_id":"wrong-environment",
@@ -162,7 +179,7 @@ class MatrixProbeTests(unittest.TestCase):
         }
         class Response:
             status=200
-            headers={"Content-Type":"application/json"}
+            headers={"Content-Type":"application/json","Cache-Control":"no-store"}
             def __enter__(self): return self
             def __exit__(self,*args): return False
             def read(self,limit): return json.dumps(payload).encode("utf-8")
