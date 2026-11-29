@@ -56,14 +56,20 @@ def build_review_queue(route_inventory: dict[str, Any],
         raise ValueError("route inventory and behavior catalog must contain routes arrays")
 
     scenarios_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    behavior_ids: set[str] = set()
     for item in scenarios:
         if not isinstance(item, dict):
             raise ValueError("behavior catalog scenario must be an object")
-        key = (item.get("method"), item.get("path"))
+        method, path = item.get("method"), item.get("path")
+        if not isinstance(method, str) or not isinstance(path, str):
+            raise ValueError("behavior catalog scenario requires method and path strings")
+        key = (method, path)
         if key in scenarios_by_key:
             raise ValueError(f"behavior catalog contains duplicate route {key[0]} {key[1]}")
-        if not isinstance(item.get("behavior_id"), str) or not item["behavior_id"]:
-            raise ValueError("behavior catalog scenario requires behavior_id")
+        behavior_id = item.get("behavior_id")
+        if not isinstance(behavior_id, str) or not behavior_id or behavior_id in behavior_ids:
+            raise ValueError("behavior catalog behavior_id is missing or duplicated")
+        behavior_ids.add(behavior_id)
         scenarios_by_key[key] = item
 
     known_source_ids = {source_id(item) for item in java_routes if isinstance(item, dict)}
@@ -72,6 +78,7 @@ def build_review_queue(route_inventory: dict[str, Any],
 
     review_items: list[dict[str, Any]] = []
     seen_routes: set[tuple[str, str]] = set()
+    observed_status_counts: dict[str, int] = {}
     for route in routes:
         if not isinstance(route, dict):
             raise ValueError("route inventory entry must be an object")
@@ -84,9 +91,12 @@ def build_review_queue(route_inventory: dict[str, Any],
         if scenario is None:
             raise ValueError(f"behavior catalog is missing contract route {method} {path}")
         status = route.get("source_match_status")
+        observed_status_counts[status] = observed_status_counts.get(status, 0) + 1
         if status == "EXACT_SOURCE_MATCH":
+            if len(route.get("java_sources", [])) != 1:
+                raise ValueError(f"exact route must have exactly one Java source: {method} {path}")
             continue
-        if status not in ALLOWED_UNMATCHED:
+        if not isinstance(status, str) or status not in ALLOWED_UNMATCHED:
             raise ValueError(f"unsupported source match status for {method} {path}: {status}")
         candidates = []
         for candidate in route.get("java_sources", []):
@@ -118,9 +128,26 @@ def build_review_queue(route_inventory: dict[str, Any],
             "reviewed_at": None,
         })
 
+    inventory_summary = route_inventory.get("summary")
+    if not isinstance(inventory_summary, dict):
+        raise ValueError("route inventory summary is required")
+    exact_count = observed_status_counts.get("EXACT_SOURCE_MATCH", 0)
+    expected_summary = {
+        "contract_routes": len(routes),
+        "java_routes_discovered": len(java_routes),
+        "exact_source_matches": exact_count,
+        "template_shape_matches": observed_status_counts.get("TEMPLATE_MATCH_PARAMETER_NAMES_DIFFER", 0),
+        "ambiguous_matches": (
+            observed_status_counts.get("AMBIGUOUS_SOURCE_MATCH", 0)
+            + observed_status_counts.get("AMBIGUOUS_TEMPLATE_MATCH", 0)
+        ),
+        "java_source_not_found": observed_status_counts.get("JAVA_SOURCE_NOT_FOUND", 0),
+    }
+    for field, expected_value in expected_summary.items():
+        if inventory_summary.get(field) != expected_value:
+            raise ValueError(f"route inventory summary.{field} does not match its route entries")
     inventory_digest = canonical_sha256(route_inventory)
     catalog_digest = canonical_sha256(behavior_catalog)
-    exact_count = sum(1 for item in routes if item.get("source_match_status") == "EXACT_SOURCE_MATCH")
     expected_review_count = len(routes) - exact_count
     if len(review_items) != expected_review_count:
         raise ValueError("not every non-exact contract route was added to the review queue")
