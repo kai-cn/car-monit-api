@@ -17,6 +17,10 @@ import behavior_compare
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
+BUILD_REF_RE = re.compile(
+    r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64}|sha256:[0-9a-fA-F]{64}|"
+    r"[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64})$"
+)
 
 
 def load_json(path: Path) -> Any:
@@ -160,8 +164,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if artifact.get("mode") != "full" or artifact.get("error") is not None:
             raise ValueError(f"{variant}: probe artifact is incomplete or contains an execution error")
         build_ref = artifact.get("build_ref")
-        if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified"}:
-            raise ValueError(f"{variant}: deployed build ref is missing")
+        if not isinstance(build_ref, str) or not BUILD_REF_RE.fullmatch(build_ref):
+            raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or SHA-256 digest")
         identity = artifact.get("deployment_identity")
         if not isinstance(identity, dict) or set(identity) != {
             "schema_version", "status", "environment_id", "variant", "build_ref", "identity_sha256"
