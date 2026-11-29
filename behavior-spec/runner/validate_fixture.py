@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a synthetic fixture manifest and optional setup/teardown script hashes.
-
-This validator never executes fixture scripts or connects to any datastore.
-"""
+"""校验合成 Fixture manifest、生命周期脚本路径及 SHA-256；本模块不执行脚本，也不连接数据源。"""
 from __future__ import annotations
 
 import argparse
