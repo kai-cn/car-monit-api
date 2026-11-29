@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from live_evidence import canonical_sha256, validate_evidence_manifest
+import behavior_compare
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -39,7 +40,8 @@ def file_record(path: Path, role: str, **metadata: Any) -> dict[str, Any]:
 def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revision: str,
                    environment_id: str, repository: str, ref: str,
                    workflow_run_id: int, workflow_run_attempt: int,
-                   matrix_run_path: Path, matrix_report_path: Path) -> dict[str, Any]:
+                   matrix_run_path: Path, matrix_report_path: Path,
+                   approved_catalog_sha256: str, expected_behavior_ids: set[str]) -> dict[str, Any]:
     if not REVISION_RE.fullmatch(source_revision):
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
@@ -50,6 +52,10 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
            for value in (workflow_run_id, workflow_run_attempt)):
         raise ValueError("workflow run ID and attempt must be positive integers")
 
+    if not SHA256_RE.fullmatch(approved_catalog_sha256):
+        raise ValueError("approved catalog SHA-256 is invalid")
+    if not expected_behavior_ids:
+        raise ValueError("approved catalog contains no enabled behavior scenarios")
     if matrix_run.get("schema_version") != "1.0.0" or matrix_run.get("probe_complete") is not True:
         raise ValueError("matrix run is not a completed schema 1.0.0 probe")
     probe = matrix_run.get("probe_summary")
@@ -70,6 +76,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("matrix target_count must be at least two")
     if not isinstance(results, list) or len(results) != target_count:
         raise ValueError("matrix target results do not match target_count")
+    if len(expected_behavior_ids) != scenario_count:
+        raise ValueError("matrix scenario_count does not match enabled approved catalog scenarios")
     if comparison.get("variant_count") != target_count:
         raise ValueError("comparison variant_count does not match matrix target_count")
     if comparison.get("pair_count") != target_count * (target_count - 1):
@@ -132,6 +140,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                 raise ValueError(f"{variant}/{behavior_id}: endpoint is unstable or has an execution error")
             if endpoint.get("body_preview_captured") is True or "body_preview" in endpoint:
                 raise ValueError(f"{variant}/{behavior_id}: response body preview is not eligible for attested evidence")
+        if behavior_ids != expected_behavior_ids:
+            raise ValueError(f"{variant}: behavior IDs do not exactly match enabled approved catalog scenarios")
         if len(behavior_ids) != scenario_count:
             raise ValueError(f"{variant}: behavior coverage is incomplete")
         behavior_sets.append(behavior_ids)
@@ -156,6 +166,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         "created_at": datetime.now(timezone.utc).isoformat(),
         "source_revision": source_revision,
         "environment_id": environment_id,
+        "approved_catalog_sha256": approved_catalog_sha256,
+        "enabled_behavior_ids": sorted(expected_behavior_ids),
         "workflow": {
             "repository": repository,
             "ref": ref,
@@ -183,6 +195,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", required=True)
     parser.add_argument("--matrix-run", required=True)
     parser.add_argument("--matrix-report", required=True)
     parser.add_argument("--artifact-dir", required=True)
@@ -195,6 +208,16 @@ def main() -> int:
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     try:
+        catalog_path = Path(args.catalog)
+        catalog = load_json(catalog_path)
+        catalog_errors = behavior_compare.validate_catalog(catalog)
+        if catalog_errors:
+            raise ValueError("approved catalog is invalid: " + "; ".join(catalog_errors))
+        expected_behavior_ids = {
+            item["behavior_id"] for item in catalog.get("scenarios", [])
+            if isinstance(item, dict) and item.get("enabled") is True
+        }
+        catalog_sha256 = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
         matrix_run_path = Path(args.matrix_run)
         matrix_report_path = Path(args.matrix_report)
         comparison_file = load_json(matrix_report_path)
@@ -204,7 +227,7 @@ def main() -> int:
         manifest = build_manifest(
             matrix_run, Path(args.artifact_dir), args.source_revision, args.environment_id,
             args.repository, args.ref, args.workflow_run_id, args.workflow_run_attempt,
-            matrix_run_path, matrix_report_path
+            matrix_run_path, matrix_report_path, catalog_sha256, expected_behavior_ids
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
