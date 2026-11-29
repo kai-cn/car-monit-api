@@ -104,7 +104,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             value = self.fixture(root)
             (root / value["setup"]).write_text("DROP DATABASE production;", encoding="utf-8")
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect") as connect:
-                with self.assertRaisesRegex(ValueError, "SHA-256 changed"):
+                with self.assertRaisesRegex(ValueError, "setup_sha256 does not match"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
 
