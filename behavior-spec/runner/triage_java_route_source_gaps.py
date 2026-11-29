@@ -11,6 +11,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
+import validate_java_route_source_ledger
+
 STATUSES = {"JAVA_SOURCE_NOT_FOUND", "TEMPLATE_SHAPE_MATCH", "AMBIGUOUS_MATCH"}
 
 
@@ -94,6 +96,7 @@ def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
             candidates.append({
                 "score": score,
                 "confidence": "HIGH" if score >= 0.80 else "MEDIUM" if score >= 0.60 else "LOW",
+                "matched_source_id": validate_java_route_source_ledger.source_id(source),
                 "method": source.get("method"),
                 "path": source.get("path"),
                 "source_file": source.get("source_file"),
