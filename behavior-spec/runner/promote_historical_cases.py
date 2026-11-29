@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Promote only explicitly reviewed historical drafts into the approved catalog.
+"""仅将维护者明确审查的历史草案晋级到批准目录；不恢复或猜测历史请求值。
 
-Historical request values are never recovered or synthesized. A promotion entry
-must provide a complete synthetic scenario, approved Oracle record, and validated
-fixture manifest. Unmapped routes and method mismatches cannot be promoted.
+每条晋级记录必须提供完整合成场景、已批准 Oracle 和通过校验的 Fixture
+manifest。路由未映射或 HTTP 方法不一致的草案不能直接晋级。
 """
 from __future__ import annotations
 
