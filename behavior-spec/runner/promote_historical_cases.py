@@ -70,11 +70,27 @@ def validate_promotion(draft: dict[str, Any], scenario: Any, repo_root: Path) ->
     if scenario.get("method") != template.get("method") or scenario.get("path") != template.get("path"):
         errors.append(prefix + "method/path must match the reviewed historical route template")
     path_names = set(PLACEHOLDER.findall(template.get("path", "")))
-    if set(scenario.get("path_params", {})) != path_names:
+    try:
+        actual_path_names = _request_binding_names(scenario.get("path_params", {}), "path_params", bid)
+    except ValueError as exc:
+        errors.append(str(exc))
+        actual_path_names = set()
+    if actual_path_names != path_names:
         errors.append(prefix + "path_params must exactly bind route placeholders")
     query_names = set(template.get("query", {}))
-    if set(scenario.get("query", {})) != query_names:
+    try:
+        actual_query_names = _request_binding_names(scenario.get("query", {}), "query", bid)
+    except ValueError as exc:
+        errors.append(str(exc))
+        actual_query_names = set()
+    if actual_query_names != query_names:
         errors.append(prefix + "query parameter names must match the historical request metadata")
+    for key, value in scenario.get("query", {}).items() if isinstance(scenario.get("query"), dict) else []:
+        valid_scalar = isinstance(value, (str, int, float, bool)) or value is None
+        valid_array = isinstance(value, list) and all(isinstance(item, (str, int, float, bool)) or item is None for item in value)
+        valid_env = isinstance(value, dict) and set(value) == {"$env"} and isinstance(value["$env"], str) and ENV_REF.fullmatch(value["$env"])
+        if not (valid_scalar or valid_array or valid_env):
+            errors.append(prefix + f"query.{key} must be a scalar, scalar array, or environment reference")
     if template.get("body_present_in_history") is True and "body" not in scenario:
         errors.append(prefix + "historical body presence requires a reviewed synthetic body")
     if "body" in scenario:
