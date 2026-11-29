@@ -170,14 +170,20 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
             matched_id = item.get("matched_source_id")
             if not isinstance(matched_id, str) or matched_id not in source_by_id:
                 errors.append(f"{where}.matched_source_id must reference a Java route in the pinned inventory")
-            if not any(isinstance(ref, dict) and ref.get("type") in {"GATEWAY_REWRITE", "SOURCE_REVIEW"}
-                       for ref in evidence):
+            if not any(
+                isinstance(ref, dict) and isinstance(ref.get("type"), str)
+                and ref.get("type") in {"GATEWAY_REWRITE", "SOURCE_REVIEW"}
+                for ref in evidence
+            ):
                 errors.append(f"{where}: source mapping requires gateway or source review evidence")
         elif decision == "CONFIRMED_NOT_IMPLEMENTED":
             if not (item.get("matched_source_id") is None or item.get("matched_source_id") == ""):
                 errors.append(f"{where}: confirmed-not-implemented decision must not name a Java source")
-            if not any(isinstance(ref, dict) and ref.get("type") in {"CONTRACT_DECISION", "IMPLEMENTATION_SCOPE", "REMOVAL_DECISION"}
-                       for ref in evidence):
+            if not any(
+                isinstance(ref, dict) and isinstance(ref.get("type"), str)
+                and ref.get("type") in {"CONTRACT_DECISION", "IMPLEMENTATION_SCOPE", "REMOVAL_DECISION"}
+                for ref in evidence
+            ):
                 errors.append(f"{where}: absence confirmation requires a scope or contract decision reference")
 
     # 未提交的条目保留为 PENDING，允许维护者分批审查。
