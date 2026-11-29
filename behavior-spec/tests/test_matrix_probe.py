@@ -211,7 +211,7 @@ class MatrixProbeTests(unittest.TestCase):
             }
             out=Path(temp)/"artifacts"
             with patch.object(matrix,"REPO_ROOT",repo_root), patch.object(matrix,"COLLECTOR_ROOT",collector_root):
-                with patch.dict(os.environ,env):
+                with patch.dict(os.environ,env,clear=True):
                     with patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect):
                         with patch.object(matrix.scenario_probe,"run_scenario",side_effect=fake_probe):
                             summary=matrix.run_matrix(self.catalog([scenario]),targets,str(out))
