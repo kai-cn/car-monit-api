@@ -8,6 +8,7 @@
 
 - live-evidence-manifest.json
 - matrix-run.json / matrix-report.json
+- probes/matrix-summary.json
 - probes/<variant>.json
 
 登记器只有在以下条件全部满足时才生成清单：本次矩阵完整结束、至少两个目标、所有有向目标比较均无阻断、全部目标覆盖批准目录中的同一组启用场景、每个响应均有稳定样本、构建版本和环境 ID 完整。任何响应正文预览都会导致拒绝登记。
