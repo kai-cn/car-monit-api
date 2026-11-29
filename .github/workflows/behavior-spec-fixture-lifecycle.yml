@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install isolated lifecycle dependencies
-        run: python -m pip install -r behavior-spec/requirements-adapters.txt
+        run: python -m pip install -r behavior-spec/requirements-lifecycle.txt
       - name: Validate operator inputs
         env:
           FIXTURE_ID: ${{ inputs.fixture_id }}
