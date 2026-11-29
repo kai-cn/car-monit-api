@@ -88,6 +88,7 @@ jobs:
                 --ref "$GITHUB_REF" --workflow-run-id "$GITHUB_RUN_ID"
                 --workflow-run-attempt "$GITHUB_RUN_ATTEMPT")
           python behavior-spec/runner/preflight_isolated_matrix.py "${ARGS[@]}"
+          cp behavior-spec/adapters/target-matrix.json artifacts/behavior-spec/target-matrix.json
       - name: Run isolated cross-language matrix
         env:
           BEHAVIOR_SPEC_JAVA_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_JAVA_BASE_URL }}
@@ -135,7 +136,7 @@ jobs:
             --workflow-run-id "$GITHUB_RUN_ID" \
             --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" \
             --preflight-report artifacts/behavior-spec/isolated-preflight-report.json \
-            --target-matrix behavior-spec/adapters/target-matrix.json \
+            --target-matrix artifacts/behavior-spec/target-matrix.json \
             --output artifacts/behavior-spec/live-evidence-manifest.json
       - name: Upload behavior matrix evidence
         if: always()
