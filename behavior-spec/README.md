@@ -381,6 +381,7 @@ CI 产生三个文件：
       --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
       --ledger behavior-spec/catalog/oracle-approval-ledger.json \
       --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
       --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
       --report-output artifacts/behavior-spec/oracle-approval-report.json
 
@@ -486,3 +487,21 @@ P25 将 P24 的 READY 预检结果纳入真实矩阵证据清单，避免预检�
 真实证据清单额外包含 isolated-preflight-report.json 和 target-matrix.json 两个文件记录及其字节 SHA-256。离线验收器会在下载证据后重新检查两个文件的字节摘要、target matrix 规范化摘要，以及预检报告中的 workflow/catalog/environment 绑定。任何替换、陈旧报告或不同 Workflow Run 的预检报告都会导致证据验证失败。
 
 这项绑定只证明运行前配置检查和后续矩阵证据来自同一次受保护工作流，不代表 Oracle 已获批准或行为差异已解决。真实证据清单仍为 PENDING_REVIEW，必须另行提交维护者审批。
+
+
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
+
+
+## P26 跨阶段人工审查进度看板
+
+P26 为 Oracle 审批管理器增加规范化 ledger 输出，并新增 runner/build_behavior_review_progress.py，将 P20 Java 来源裁决、P21 Oracle 审批和 P22 历史晋级三个阶段的实际台账状态叠加到 P23 审查工作包。
+
+CI 输出：
+- artifacts/behavior-spec/behavior-review-progress.json：逐条 Golden Route 的来源裁决状态、Oracle 决策、挂接历史用例决策，以及未映射历史用例的独立状态。
+- artifacts/behavior-spec/behavior-review-progress.md：供维护者查看的状态总览和逐路由清单。
+
+看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
+
+该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
+P26 在叠加人工决定前会重新计算 P23 工作包自身的 `packet_sha256`，并从历史规范化 ledger 的 `PENDING + non-empty blocking_reasons` 记录重新计算 `blocked_pending_total`；摘要与实际内容不一致时拒绝生成看板。

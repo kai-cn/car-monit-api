@@ -138,6 +138,7 @@ jobs:
             --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
             --ledger behavior-spec/catalog/oracle-approval-ledger.json \
             --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+            --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
             --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
             --report-output artifacts/behavior-spec/oracle-approval-report.json
       - name: Validate hash-bound historical promotion ledger
@@ -155,6 +156,19 @@ jobs:
             --normalized-ledger-output artifacts/behavior-spec/historical-review-ledger.normalized.json \
             --candidate-catalog-output artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
             --report-output artifacts/behavior-spec/historical-promotion-report.json
+      - name: Build cross-stage behavior review progress dashboard
+        run: |
+          python behavior-spec/runner/build_behavior_review_progress.py \
+            --review-packet artifacts/behavior-spec/behavior-review-packet.json \
+            --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
+            --oracle-approval-report artifacts/behavior-spec/oracle-approval-report.json \
+            --oracle-ledger artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
+            --oracle-candidate artifacts/behavior-spec/approved-catalog.candidate.json \
+            --historical-promotion-report artifacts/behavior-spec/historical-promotion-report.json \
+            --historical-ledger artifacts/behavior-spec/historical-review-ledger.normalized.json \
+            --historical-candidate artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
+            --json-output artifacts/behavior-spec/behavior-review-progress.json \
+            --markdown-output artifacts/behavior-spec/behavior-review-progress.md
       - name: Audit behavior benchmark release readiness
         run: |
           LIVE_ARGS=()
