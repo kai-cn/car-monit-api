@@ -505,3 +505,6 @@ P25 的完整 SHA / digest 只能证明 GitHub Environment 中声明的 build re
 每个目标探针 artifact 保存 `deployment_identity.status=VERIFIED`、环境、变体、build ref 和 identity SHA-256。证据登记器会重新核对这些字段及摘要；发布清单也保存每个目标的 identity digest。只手工填写 GitHub Environment build ref、而目标服务实际版本不匹配时，不能登记真实运行证据。
 
 所有目标实现必须提供该端点，且不得把凭据、token、用户数据或其他 Secret 放入身份响应。当前仓库没有启用真实目标，P30 的离线测试只模拟身份端点；在七个语言目标尚未实现该协议并通过隔离环境核验前，发布状态继续为 NOT_READY。
+
+
+P30 还要求所有非 loopback 远端目标使用 HTTPS；即使同时启用 CLI 与 target 的远端 opt-in，HTTP 远端地址也会在任何网络请求前被拒绝。仅本机 loopback 集成测试允许 HTTP。
