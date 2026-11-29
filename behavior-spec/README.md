@@ -224,3 +224,13 @@ GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。�
 对数据库 + Redis + ES + Kafka 的业务行为场景，Fixture manifest 使用 lifecycle_adapters 为每个有状态系统声明独立脚本和 SHA-256。执行器在任何数据变更前完成全部系统的脚本/哈希/资源配对与连接预检；setup 顺序遵循 systems 数组，teardown 反向执行。若中途失败，可能存在部分资源已创建/清理，执行器会要求人工检查，不做未经验证的自动回滚。
 
 多系统示例和执行边界见 `behavior-spec/fixtures/README.md`。
+
+## P12 Java Controller 路由源码追溯
+
+新增 `runner/import_java_route_sources.py`，CI 会 checkout 固定提交的 `kai-cn/car-monit-backend`（revision 见 `catalog/java-source-revision.json`），从真实 Spring Controller 注解提取 class-level / method-level 路由映射，并与 87 条 C++ golden route contract 对照。结果作为 GitHub Actions artifact `behavior-spec-java-route-source-inventory` 上传，保留 14 天。
+
+追溯结果区分精确源码匹配、仅模板形状匹配（路径参数名称不同）、歧义匹配和 Java 源码未找到，并记录 Controller 类、方法、映射注解、源码相对路径以及 `@PreAuthorize` / `@Transactional` 注解是否出现。
+
+重要限制：静态注解存在不等于运行时一定生效；`@PreAuthorize` / `@Transactional` 仅记录源码注解，不证明代理、过滤器、调用路径或运行时配置实际生效。该清单不是业务 Oracle，不自动批准任何场景，也不推断响应码、响应体或副作用。网关重写、Servlet context path、动态路由和运行时配置仍需另行验证。
+
+更新 Java 源码基线时，必须显式修改 `catalog/java-source-revision.json` 与 workflow checkout SHA，并在 PR 中审查路由追溯差异。
