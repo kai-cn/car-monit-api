@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run the same approved behavior catalog against a configured language matrix.
 
-Targets are URLs supplied through environment variables. No shell commands are
-executed. Writes and remote targets remain opt-in and are additionally controlled
-per target. This runner never resets fixtures or collects datastore side effects.
+Targets and collector connections are supplied through environment variables.
+No shell commands or fixture lifecycle scripts are executed. Writes and remote
+targets remain opt-in. Declared side-effect scopes are collected read-only before
+and after each scenario.
 """
 from __future__ import annotations
 
@@ -239,8 +240,6 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             if side_effect_rules:
                 try:
                     manifest = load_collector_manifest(target, scenario)
-                    # Verify all configured data sources before the first HTTP request.
-                    collect_side_effects.collect(manifest, "before")
                     prepared_collectors[(variant, behavior_id)] = manifest
                 except Exception as exc:
                     failures.append(f"{variant}/{behavior_id}: side-effect preflight failed ({type(exc).__name__})")
@@ -248,24 +247,25 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
     required_collector_envs: set[str] = set()
     for manifest in prepared_collectors.values():
         required_collector_envs.update(collect_side_effects.environment_references(manifest))
-    try:
-        secret_values = load_collector_secret_values(required_collector_envs)
-        missing = sorted(name for name in required_collector_envs
-                         if not os.environ.get(name) and name not in secret_values)
-        if missing:
-            failures.append("missing collector environment variables: " + ", ".join(missing))
-        else:
-            # Secrets are held only in this runner process and are never written to artifacts.
-            for name, value in secret_values.items():
-                os.environ.setdefault(name, value)
-            # Probe every configured data source before the first HTTP request.
-            for (variant, behavior_id), manifest in prepared_collectors.items():
-                try:
-                    collect_side_effects.collect(manifest, "before")
-                except Exception as exc:
-                    failures.append(f"{variant}/{behavior_id}: side-effect connection preflight failed ({type(exc).__name__})")
-    except ValueError as exc:
-        failures.append(f"collector secret preflight failed: {exc}")
+    if prepared_collectors and not failures:
+        try:
+            secret_values = load_collector_secret_values(required_collector_envs)
+            missing = sorted(name for name in required_collector_envs
+                             if not os.environ.get(name) and name not in secret_values)
+            if missing:
+                failures.append("missing collector environment variables: " + ", ".join(missing))
+            else:
+                # Secrets are held only in this runner process and are never written to artifacts.
+                for name, value in secret_values.items():
+                    os.environ.setdefault(name, value)
+                # Probe every configured data source before the first HTTP request.
+                for (variant, behavior_id), manifest in prepared_collectors.items():
+                    try:
+                        collect_side_effects.collect(manifest, "before")
+                    except Exception as exc:
+                        failures.append(f"{variant}/{behavior_id}: side-effect connection preflight failed ({type(exc).__name__})")
+        except ValueError as exc:
+            failures.append(f"collector secret preflight failed: {exc}")
 
     if failures:
         summary = {
