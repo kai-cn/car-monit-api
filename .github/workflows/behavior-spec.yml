@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   offline-contract:
@@ -162,8 +163,14 @@ jobs:
           if [[ -f "$LIVE_MANIFEST" || -f "$LIVE_APPROVAL" ]]; then
             test -f "$LIVE_MANIFEST" || { echo "Missing accepted live evidence manifest"; exit 2; }
             test -f "$LIVE_APPROVAL" || { echo "Missing accepted live evidence approval"; exit 2; }
+            REVIEW_VERIFICATION="artifacts/behavior-spec/live-evidence-review-verification.json"
+            python behavior-spec/runner/verify_live_approval_review.py \
+              --manifest "$LIVE_MANIFEST" \
+              --approval "$LIVE_APPROVAL" \
+              --output "$REVIEW_VERIFICATION"
             LIVE_ARGS+=(--live-evidence-manifest "$LIVE_MANIFEST"
-                        --live-evidence-approval "$LIVE_APPROVAL")
+                        --live-evidence-approval "$LIVE_APPROVAL"
+                        --live-evidence-review-verification "$REVIEW_VERIFICATION")
           fi
           python behavior-spec/runner/audit_release_readiness.py \
             --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
@@ -183,6 +190,8 @@ jobs:
             --historical-candidate-catalog artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
             --output artifacts/behavior-spec/release-readiness.json \
             "${LIVE_ARGS[@]}"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v

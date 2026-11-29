@@ -77,6 +77,40 @@ class ReleaseReadinessTests(unittest.TestCase):
         }
         return manifest, approval
 
+    def verified_live_review(self, manifest, approval):
+        return {
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.live-evidence-review-verification",
+            "status":"VERIFIED",
+            "repository":"kai-cn/car-monit-api",
+            "pull_number":19,
+            "review_id":123,
+            "reviewer":approval["reviewer"],
+            "pull_request_author":"different-author",
+            "base_branch":"master",
+            "default_branch":"master",
+            "pull_request_state":"closed",
+            "pull_request_merged":True,
+            "review_state":"APPROVED",
+            "review_submitted_at":approval["approved_at"],
+            "review_commit_sha":"d"*40,
+            "pull_request_head_sha":"d"*40,
+            "evidence_sha256":manifest["evidence_sha256"],
+            "environment_id":manifest["environment_id"],
+            "review_url":approval["review_url"],
+            "errors":[]
+        }
+
+    def test_live_evidence_requires_online_github_review_verification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            manifest, approval = self.approved_evidence(catalog)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval
+            )
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
+            self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
+
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -111,7 +145,11 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
+            verification = self.verified_live_review(manifest,approval)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
+                live_evidence_review_verification=verification
+            )
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],1)
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
@@ -270,6 +308,24 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertIn("HISTORICAL_PROMOTION_LEDGER_INVALID",{x["id"] for x in report["blockers"]})
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
 
+    def test_raw_historical_approval_entries_do_not_clear_gate_without_promotion_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            ledger = {"reviews":[
+                {"behavior_id":f"HIST-{i:03d}","decision":"APPROVED"}
+                for i in range(364)
+            ]}
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp)
+            )
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
+            self.assertIn(
+                "HISTORICAL_CASE_PROMOTION",
+                {item["id"] for item in report["blockers"]}
+            )
+
     def test_oracle_ledger_report_is_bound_to_current_review_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -340,7 +396,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_approved_ledgers_reduce_pending_counts(self):
+    def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
@@ -352,7 +408,9 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "oracle_record":{"approved":True}
             }]
             report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
-            self.assertEqual(report["summary"]["historical_drafts_pending"],362)
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
             self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
 
 
