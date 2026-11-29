@@ -142,8 +142,10 @@ def verify_approval_review(
             for path in sorted(expected_paths.intersection(changed_paths)):
                 try:
                     content_record = get_json(f"{api_root}/contents/{path}?ref={pull_head}")
-                    if not isinstance(content_record, dict) or content_record.get("encoding") != "base64":
-                        raise ValueError("GitHub contents API did not return base64 file content")
+                    if (not isinstance(content_record, dict)
+                            or content_record.get("type") != "file"
+                            or content_record.get("encoding") != "base64"):
+                        raise ValueError("GitHub contents API did not return a regular base64 file")
                     encoded = content_record.get("content")
                     if not isinstance(encoded, str):
                         raise ValueError("GitHub contents API file content is missing")
