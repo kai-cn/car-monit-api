@@ -173,7 +173,7 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
 def render_markdown(packet:dict[str,Any])->str:
     s=packet["summary"];lines=["# 行为基准人工审查工作包","",f"- Java 仓库：{packet['source_repository']}",
         f"- 固定源码提交：{packet['source_revision']}",f"- Golden Routes：{s['golden_routes']}",
-        f"- 来源裁决待审：{s['java_source_reviews_pending']}",f"- Oracle 待审：{s['oracle_reviews_pending']}",
+        f"- 来源裁决待审：{s['java_source_reviews_pending']}",f"- Oracle 队列待处理：{s['oracle_queue_items_pending']}",
         f"- 历史用例：{s['historical_cases']}",
         f"- 无法严格映射的历史用例：{s['historical_cases_without_golden_route']}","","## 审查顺序","",
         "1. 先完成非精确 Java 路由来源裁决；无法确认时保持 PENDING，确认不存在时明确记录实现缺口。",
