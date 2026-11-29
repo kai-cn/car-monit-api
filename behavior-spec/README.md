@@ -430,3 +430,21 @@ P23 新增 `runner/verify_live_approval_review.py`，补齐 P19 证据审批仅�
 在线核验生成 `live-evidence-review-verification.json`。发布审计再次校验报告的 evidence SHA-256、environment ID、review URL、reviewer 和 APPROVED 状态必须与当前证据文件一致。CI 使用 `pull-requests: read` 权限，不需要写权限或额外 PAT。
 
 离线单元测试使用模拟 GitHub API 响应覆盖有效批准、自审、非 APPROVED 状态、reviewer 不匹配、旧 head SHA、错误 base 分支、时间不一致和未合并 PR。测试不会伪造真实线上审批，也不会改变真实矩阵证据的人工复核要求。
+
+
+
+## P23 人工审查工作包
+
+P23 新增 runner/build_behavior_review_packet.py，将固定 Java 源码快照、Golden Route 契约、Controller/Service/Mapper 静态追溯、Java 路由来源裁决队列、Oracle 审批队列和历史用例草稿整理为一份可分派的人工审查工作包。
+
+CI 生成：
+- artifacts/behavior-spec/behavior-review-packet.json：机器可读的逐路由审查索引，包含来源候选、Service 调用追溯、Oracle 阻断项、历史用例关联和六类输入摘要。
+- artifacts/behavior-spec/behavior-review-packet.md：按 Golden Route 汇总的审查清单和审查顺序。
+
+工作包按 method/path 关联源码路由与历史用例，并从语言无关 behavior catalog 获取稳定 behavior_id；不会假设 Java 路由扫描结果自带 Golden Route ID。非精确源码映射必须存在独立来源裁决条目；历史用例必须与历史 seed 的 case ID、method 和 path 一致。严格匹配到 Golden Route 的历史用例会挂接到对应路由；不在 Golden Route 中的路径或方法不匹配样本会进入独立的 unmapped_historical_cases 清单，标记为 BLOCKED_PENDING_ROUTE_REVIEW，不会被强行归并或丢弃。
+
+工作包中的 EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW 明确表示精确路径匹配仍不代表行为 Oracle 已批准。所有输入均以规范化 SHA-256 记录；工作包不写入历史请求/响应值、环境凭据或任何推测的业务预期。审查人仍须通过 P20/P21/P22 独立台账提交证据和决策，不能直接修改活动批准目录。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+**Oracle 队列状态不是审批决定。** P23 工作包只展示 Oracle review queue 中的排队状态（`oracle_queue_state`），并将实际审批标记为 `NOT_EVALUATED`；工作包生成时尚未执行 P21 ledger 校验。经 P21 校验的 `APPROVED/REJECTED/PENDING` 决定由 P26 进度看板从规范化 ledger 读取，不能用队列中的默认 `PENDING` 替代。
