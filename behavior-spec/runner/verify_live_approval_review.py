@@ -58,7 +58,7 @@ def github_get(url: str, token: str | None) -> dict[str, Any]:
 def verify_approval_review(
     manifest: Any,
     approval: Any,
-    get_json: Callable[[str], dict[str, Any]],
+    get_json: Callable[[str], Any],
 ) -> dict[str, Any]:
     errors: list[str] = []
     if not isinstance(manifest, dict) or not isinstance(approval, dict):
@@ -80,6 +80,7 @@ def verify_approval_review(
     api_root = f"https://api.github.com/repos/{review_repo}"
     try:
         review = get_json(f"{api_root}/pulls/{pull_number}/reviews/{review_id}")
+        reviews = get_json(f"{api_root}/pulls/{pull_number}/reviews")
         pull = get_json(f"{api_root}/pulls/{pull_number}")
         repo_info = get_json(f"{api_root}")
     except (ValueError, OSError) as exc:
@@ -94,6 +95,18 @@ def verify_approval_review(
     if str(review.get("state", "")).upper() != "APPROVED":
         errors.append("referenced GitHub review is not APPROVED")
     actual_reviewer = (review.get("user") or {}).get("login")
+    if not isinstance(reviews, list):
+        errors.append("GitHub pull request review history is not an array")
+    else:
+        reviewer_history = [
+            item for item in reviews
+            if isinstance(item, dict) and (item.get("user") or {}).get("login") == actual_reviewer
+        ]
+        reviewer_history.sort(key=lambda item: item.get("submitted_at") or "")
+        if not reviewer_history or reviewer_history[-1].get("id") != review_id:
+            errors.append("referenced approval is not the latest submitted review by this reviewer")
+        elif str(reviewer_history[-1].get("state", "")).upper() != "APPROVED":
+            errors.append("latest review by the evidence approver is not APPROVED")
     if actual_reviewer != approval.get("reviewer"):
         errors.append("GitHub review author does not match approval.reviewer")
     pull_author = (pull.get("user") or {}).get("login")
