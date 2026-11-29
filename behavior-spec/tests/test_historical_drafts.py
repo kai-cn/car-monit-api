@@ -75,7 +75,9 @@ class HistoricalDraftTests(unittest.TestCase):
 
     def test_no_historical_value_can_leak_from_seed(self):
         secret = "PRIVATE-PLATE-AND-TOKEN"
-        seed = self.seed(query_parameter_names=[secret], historical_case_id=secret)
+        seed = self.seed()
+        seed["params"] = {"plateNo": secret}
+        seed["body"] = {"token": secret}
         encoded = json.dumps(drafts.build_drafts({"cases": [seed]}))
         self.assertNotIn(secret, encoded)
 
