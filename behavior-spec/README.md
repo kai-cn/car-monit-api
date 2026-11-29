@@ -381,6 +381,7 @@ CI 产生三个文件：
       --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
       --ledger behavior-spec/catalog/oracle-approval-ledger.json \
       --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
       --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
       --report-output artifacts/behavior-spec/oracle-approval-report.json
 
