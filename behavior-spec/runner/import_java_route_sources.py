@@ -153,6 +153,10 @@ def build_inventory(contract: dict[str, Any], backend_root: Path, source_revisio
             "method": method, "path": path, "contract_kind": endpoint.get("kind"),
             "source_match_status": status, "java_sources": matches
         })
+    missing_examples = [
+        {"method": item["method"], "path": item["path"]}
+        for item in results if item["source_match_status"] == "JAVA_SOURCE_NOT_FOUND"
+    ][:20]
     return {
         "schema_version": "1.0.0",
         "inventory_id": "car-monit-api.java-route-source-traceability",
@@ -166,6 +170,7 @@ def build_inventory(contract: dict[str, Any], backend_root: Path, source_revisio
             "ambiguous_matches": ambiguous_count, "java_source_not_found": missing_count
         },
         "routes": results,
+        "java_source_not_found_examples": missing_examples,
         "java_routes": sorted(java_routes, key=lambda item: (item["method"], item["path"], item["source_file"], item["method_name"])),
         "limitations": [
             "静态注解扫描仅建立 Controller 路由来源追溯，不代表运行时路由一定启用。",
@@ -191,6 +196,9 @@ def main() -> int:
         output.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         summary = inventory["summary"]
         print("JAVA_ROUTE_SOURCE_INVENTORY_OK " + " ".join(f"{key}={value}" for key, value in summary.items()))
+        missing = inventory["java_source_not_found_examples"]
+        if missing:
+            print("JAVA_ROUTE_SOURCE_NOT_FOUND_SAMPLE " + json.dumps(missing, ensure_ascii=False))
         return 0
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
