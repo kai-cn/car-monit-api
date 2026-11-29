@@ -28,6 +28,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/checkout@v4
+        with:
+          repository: kai-cn/car-monit-backend
+          ref: 1e82128bfe74d5d5259d82176d0209e05c73cb0b
+          path: car-monit-backend
+          persist-credentials: false
       - name: Validate behavior catalog
         run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
       - name: Validate approved-catalog template
@@ -49,6 +55,15 @@ jobs:
         run: python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/synthetic-health-v1.json --repo-root .
       - name: Verify route catalog is reproducible
         run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
+
+      - name: Build Java Controller source traceability inventory
+        run: |
+          mkdir -p artifacts/behavior-spec
+          python behavior-spec/runner/import_java_route_sources.py \
+            --backend-root car-monit-backend \
+            --contract car-monit-api-cpp/contracts/endpoints.golden.json \
+            --source-revision 1e82128bfe74d5d5259d82176d0209e05c73cb0b \
+            --output artifacts/behavior-spec/java-route-source-inventory.json
       - name: Verify historical case seeds are reproducible and sanitized
         run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
       - name: Validate read-only side-effect collector manifest
@@ -72,3 +87,12 @@ jobs:
         run: python -m py_compile behavior-spec/runner/*.py scripts/v3/ops/parity/parity_probe.py
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
+
+      - name: Upload Java route source traceability evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: behavior-spec-java-route-source-inventory
+          path: artifacts/behavior-spec/java-route-source-inventory.json
+          if-no-files-found: warn
+          retention-days: 14
