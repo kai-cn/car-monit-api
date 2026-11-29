@@ -81,7 +81,7 @@ class MatrixProbeTests(unittest.TestCase):
         valid={
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"sha256:"+"a"*64,
-            "BEHAVIOR_SPEC_GO_BUILD_REF":"release-2026.11.29"
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
         self.assertEqual(matrix.validate_live_environment(targets,valid),[])
         missing=dict(valid)
@@ -100,7 +100,7 @@ class MatrixProbeTests(unittest.TestCase):
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
-            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29"
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
         with patch.dict(os.environ,env,clear=True):
             with patch.object(matrix.scenario_probe,"run_scenario") as send:
@@ -114,8 +114,8 @@ class MatrixProbeTests(unittest.TestCase):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
-            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29",
-            "BEHAVIOR_SPEC_GO_BUILD_REF":"go-build-2026.11.29"
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
         with patch.dict(os.environ,env,clear=True):
             with patch.object(matrix.scenario_probe,"run_scenario") as send:
@@ -130,8 +130,8 @@ class MatrixProbeTests(unittest.TestCase):
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
-            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29",
-            "BEHAVIOR_SPEC_GO_BUILD_REF":"go-build-2026.11.29"
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
         def verify(base_url,variant,build_ref,environment_id,timeout=10):
             if variant=="go":
@@ -285,8 +285,8 @@ class MatrixProbeTests(unittest.TestCase):
             env={
                 "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
                 "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
-                "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-unit-build",
-                "BEHAVIOR_SPEC_GO_BUILD_REF":"go-unit-build",
+                "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                 "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                 "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://fixture.invalid/db",
                 "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
@@ -352,8 +352,8 @@ class MatrixProbeTests(unittest.TestCase):
                     "JAVA_URL": base_url,
                     "GO_URL": base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e",
-                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "java-local-build",
-                    "BEHAVIOR_SPEC_GO_BUILD_REF": "go-local-build"
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 }, clear=True):
                     with patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity):
                         summary = matrix.run_matrix(
@@ -449,8 +449,8 @@ class MatrixProbeTests(unittest.TestCase):
                 env = {
                     "JAVA_URL":base_url,"GO_URL":base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
-                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-fixture-build",
-                    "BEHAVIOR_SPEC_GO_BUILD_REF":"go-fixture-build",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"cccccccccccccccccccccccccccccccccccccccc",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF":"dddddddddddddddddddddddddddddddddddddddd",
                     "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                     "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db",
                     "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
