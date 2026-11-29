@@ -94,12 +94,13 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("invalid hostname" in item
                             for item in matrix.validate_live_target_hosts(prepared,wildcard)))
         loopback=[(java,"http://127.0.0.1:8080"),(go,"http://localhost:8081")]
-        self.assertEqual(matrix.validate_live_target_hosts(loopback,{}),[])
+        self.assertEqual(matrix.validate_live_target_hosts(loopback,{"BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true"}),[])
 
     def test_live_preflight_requires_environment_id_and_immutable_build_refs(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
         valid={
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"sha256:"+"a"*64,
             "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
@@ -123,6 +124,7 @@ class MatrixProbeTests(unittest.TestCase):
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
         with patch.dict(os.environ,env,clear=True):
@@ -153,6 +155,7 @@ class MatrixProbeTests(unittest.TestCase):
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
@@ -308,6 +311,7 @@ class MatrixProbeTests(unittest.TestCase):
             env={
                 "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
                 "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
                 "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                 "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
@@ -375,6 +379,7 @@ class MatrixProbeTests(unittest.TestCase):
                     "JAVA_URL": base_url,
                     "GO_URL": base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e",
+                    "BEHAVIOR_SPEC_ALLOW_LOOPBACK": "true",
                     "BEHAVIOR_SPEC_JAVA_BUILD_REF": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                     "BEHAVIOR_SPEC_GO_BUILD_REF": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 }, clear=True):
@@ -472,6 +477,7 @@ class MatrixProbeTests(unittest.TestCase):
                 env = {
                     "JAVA_URL":base_url,"GO_URL":base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
                     "BEHAVIOR_SPEC_JAVA_BUILD_REF":"cccccccccccccccccccccccccccccccccccccccc",
                     "BEHAVIOR_SPEC_GO_BUILD_REF":"dddddddddddddddddddddddddddddddddddddddd",
                     "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
