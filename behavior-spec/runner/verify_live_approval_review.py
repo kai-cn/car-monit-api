@@ -7,7 +7,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
@@ -80,7 +80,20 @@ def verify_approval_review(
     api_root = f"https://api.github.com/repos/{review_repo}"
     try:
         review = get_json(f"{api_root}/pulls/{pull_number}/reviews/{review_id}")
-        reviews = get_json(f"{api_root}/pulls/{pull_number}/reviews")
+        reviews: list[dict[str, Any]] = []
+        page = 1
+        while page <= 100:
+            page_reviews = get_json(
+                f"{api_root}/pulls/{pull_number}/reviews?per_page=100&page={page}"
+            )
+            if not isinstance(page_reviews, list):
+                raise ValueError("GitHub pull request review history is not an array")
+            reviews.extend(item for item in page_reviews if isinstance(item, dict))
+            if len(page_reviews) < 100:
+                break
+            page += 1
+        else:
+            raise ValueError("GitHub pull request review history exceeds the 100-page safety limit")
         pull = get_json(f"{api_root}/pulls/{pull_number}")
         repo_info = get_json(f"{api_root}")
     except (ValueError, OSError) as exc:
@@ -102,7 +115,10 @@ def verify_approval_review(
             item for item in reviews
             if isinstance(item, dict) and (item.get("user") or {}).get("login") == actual_reviewer
         ]
-        reviewer_history.sort(key=lambda item: item.get("submitted_at") or "")
+        reviewer_history.sort(
+            key=lambda item: _timestamp(item.get("submitted_at"))
+            or datetime.min.replace(tzinfo=timezone.utc)
+        )
         if not reviewer_history or reviewer_history[-1].get("id") != review_id:
             errors.append("referenced approval is not the latest submitted review by this reviewer")
         elif str(reviewer_history[-1].get("state", "")).upper() != "APPROVED":
