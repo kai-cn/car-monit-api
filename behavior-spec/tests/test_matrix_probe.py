@@ -290,5 +290,104 @@ class MatrixProbeTests(unittest.TestCase):
             thread.join(timeout=3)
 
 
+    def test_local_http_matrix_collects_and_compares_side_effect_deltas(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = b'{"ok":true}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base_url = f"http://127.0.0.1:{server.server_port}"
+            targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
+            for target in targets:
+                target["side_effect_manifest_dir"] = (
+                    "behavior-spec/fixtures/collectors/" + target["variant"]
+                )
+            scenario = self.scenario()
+            scenario["assertions"] = {
+                "status": 200,
+                "body_mode": "observe",
+                "side_effects": [{
+                    "system":"gaussdb","scope":"db:synthetic",
+                    "expected_delta":{"row_count":1}
+                }]
+            }
+            scenario["comparison"] = {"mode":"status_only","ignore_json_paths":[]}
+            scenario["capture_body_preview"] = False
+            with tempfile.TemporaryDirectory() as temp:
+                repo_root = Path(temp)
+                collector_root = repo_root / "behavior-spec" / "fixtures" / "collectors"
+                for target in targets:
+                    directory = collector_root / target["variant"]
+                    directory.mkdir(parents=True)
+                    manifest = {
+                        "schema_version":"1.0.0",
+                        "behavior_id":"HTTP-MATRIX-001",
+                        "fixture_id":"synthetic-health-v1",
+                        "environment_id":"ci-isolated",
+                        "digest_key_env":"BEHAVIOR_SPEC_DIGEST_KEY",
+                        "scopes":[{
+                            "system":"gaussdb","scope":"db:synthetic",
+                            "dsn_env":"BEHAVIOR_SPEC_GAUSSDB_DSN",
+                            "table":"public.synthetic_fixture",
+                            "namespace_column":"fixture_id",
+                            "namespace_env":"BEHAVIOR_SPEC_FIXTURE_ID",
+                            "columns":["id"],"order_by":["id"]
+                        }]
+                    }
+                    (directory / "HTTP-MATRIX-001.json").write_text(
+                        json.dumps(manifest), encoding="utf-8"
+                    )
+                def fake_collect(manifest, phase):
+                    return {
+                        "schema_version":"1.0.0","phase":phase,
+                        "behavior_id":manifest["behavior_id"],
+                        "fixture_id":manifest["fixture_id"],
+                        "environment_id":manifest["environment_id"],
+                        "side_effects":[{
+                            "system":"gaussdb","scope":"db:synthetic",
+                            "metrics":{
+                                "row_count":0 if phase=="before" else 1,
+                                "digest":"a"*64 if phase=="before" else "b"*64
+                            }
+                        }]
+                    }
+                env = {
+                    "JAVA_URL":base_url,"GO_URL":base_url,
+                    "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                    "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
+                    "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db",
+                    "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
+                }
+                output = repo_root / "artifacts"
+                with patch.object(matrix,"REPO_ROOT",repo_root), \
+                     patch.object(matrix,"COLLECTOR_ROOT",collector_root), \
+                     patch.object(matrix.collect_side_effects,"collect",side_effect=fake_collect), \
+                     patch.dict(os.environ,env,clear=True):
+                    summary = matrix.run_matrix(self.catalog([scenario]),targets,str(output),timeout=3)
+                self.assertTrue(summary["complete"],summary["failures"])
+                for variant in ("java","go"):
+                    artifact=json.loads((output/f"{variant}.json").read_text(encoding="utf-8"))
+                    evidence=artifact["endpoints"][0]["side_effects"][0]
+                    self.assertEqual(evidence["system"],"gaussdb")
+                    self.assertEqual(evidence["delta"]["row_count"],1)
+                    self.assertEqual(evidence["delta"]["before_digest"],"a"*64)
+                    self.assertEqual(evidence["delta"]["after_digest"],"b"*64)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+
+
 if __name__ == "__main__":
     unittest.main()
