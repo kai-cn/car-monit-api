@@ -387,6 +387,17 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P33 在线证据门禁静态回归测试
+
+新增 workflow safety tests，固定检查：
+- 离线工作流只授予 Actions、Contents、Pull Requests 的只读权限；
+- accepted manifest 或 approval 任一文件出现时，GitHub Review/Actions run 在线核验步骤不能被条件表达式跳过；
+- 手动隔离工作流必须绑定 `behavior-spec-isolated` Environment；
+- 七个语言目标默认全部禁用，远端、写入、重复写和响应预览开关全部关闭；
+- 在线核验器只访问固定 GitHub API 主机和本仓库，不接受用户提供的 API URL。
+
+这些测试不读取任何 Secret 值，也不触发真实隔离工作流或业务请求。
+
 ## P32 历史执行用例人工审查材料包
 
 CI 新增 `runner/build_historical_review_packet.py`，把 364 条历史执行草稿、脱敏种子、P22 规范化审核台账、P20 Java 来源审查、P21 Oracle 审批报告和固定源码 inventory 做 SHA-256 绑定，生成 `historical-review-packet.md`。
