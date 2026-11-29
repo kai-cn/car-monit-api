@@ -125,6 +125,42 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             self.assertEqual(len(manifest["files"]), 7)
             self.assertEqual(live_evidence.validate_evidence_manifest(manifest), [])
 
+    def test_archived_target_matrix_canonical_digest_is_rechecked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            manifest=self.build(root)
+            matrix_path=root/"target-matrix.json"
+            matrix=json.loads(matrix_path.read_text(encoding="utf-8"))
+            matrix["targets"][0]["enabled"]=False
+            self.write_json(matrix_path,matrix)
+            record=next(item for item in manifest["files"] if item["role"]=="target_matrix")
+            import hashlib
+            raw=matrix_path.read_bytes()
+            record["size_bytes"]=len(raw)
+            record["sha256"]=hashlib.sha256(raw).hexdigest()
+            manifest["preflight"]["target_matrix_file_sha256"]=record["sha256"]
+            manifest["evidence_sha256"]=live_evidence.canonical_sha256(manifest)
+            errors=live_evidence.verify_evidence_files(manifest,root)
+            self.assertTrue(any("target matrix canonical digest" in item for item in errors))
+
+    def test_archived_preflight_workflow_binding_is_rechecked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            manifest=self.build(root)
+            preflight_path=root/"isolated-preflight-report.json"
+            preflight=json.loads(preflight_path.read_text(encoding="utf-8"))
+            preflight["workflow"]["run_id"]=556
+            self.write_json(preflight_path,preflight)
+            record=next(item for item in manifest["files"] if item["role"]=="preflight_report")
+            import hashlib
+            raw=preflight_path.read_bytes()
+            record["size_bytes"]=len(raw)
+            record["sha256"]=hashlib.sha256(raw).hexdigest()
+            manifest["preflight"]["report_sha256"]=record["sha256"]
+            manifest["evidence_sha256"]=live_evidence.canonical_sha256(manifest)
+            errors=live_evidence.verify_evidence_files(manifest,root)
+            self.assertTrue(any("workflow context" in item for item in errors))
+
     def test_rejects_non_master_or_untrusted_workflow_context(self):
         with tempfile.TemporaryDirectory() as tmp:
             matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(Path(tmp))
