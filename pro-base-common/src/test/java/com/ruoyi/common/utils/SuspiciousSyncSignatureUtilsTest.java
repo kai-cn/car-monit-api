@@ -16,7 +16,7 @@ class SuspiciousSyncSignatureUtilsTest
     private static final String SECRET = "0123456789abcdef0123456789abcdef";
     private static final long TIMESTAMP = 1730000000000L;
     private static final String REQUEST_ID = "123e4567-e89b-12d3-a456-426614174000";
-    private static final String PAYLOAD = "[{\\"trailUuid\\":\\"T-1\\",\\"enterTime\\":1730000000000}]";
+    private static final String PAYLOAD = "[{\"trailUuid\":\"T-1\",\"enterTime\":1730000000000}]";
 
     @Test
     void signatureIsAcceptedForIdenticalCanonicalRequest() throws GeneralSecurityException
