@@ -157,11 +157,13 @@ class MatrixProbeTests(unittest.TestCase):
         with patch.object(matrix.urllib.request,"build_opener",return_value=Opener()):
             with self.assertRaisesRegex(ValueError,"environment_id"):
                 matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
-        with patch.object(matrix.urllib.request,"build_opener",return_value=Opener()) as build:
-            build.return_value.open.side_effect=matrix.urllib.error.HTTPError(
-                "https://java.example.invalid/.well-known/behavior-spec/identity",
-                302,"redirect",{},None
-            )
+        class RedirectOpener:
+            def open(self,request,timeout):
+                raise matrix.urllib.error.HTTPError(
+                    "https://java.example.invalid/.well-known/behavior-spec/identity",
+                    302,"redirect",{},None
+                )
+        with patch.object(matrix.urllib.request,"build_opener",return_value=RedirectOpener()):
             with self.assertRaisesRegex(ValueError,"deployment identity request failed"):
                 matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
 
