@@ -387,6 +387,16 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P27 Java 路由来源缺口候选排序
+
+CI 新增 `runner/triage_java_route_source_gaps.py`，对 P20 中尚未精确匹配的 Java 路由来源审查项，按 HTTP method、路径序列相似度、路径词元覆盖率、Controller/方法名静态信息，生成最多 5 条候选提示。
+
+输出 `java-route-source-triage.json`，每条提示包含候选源码文件、Controller、方法名、源码行、映射注解、评分分解和 HIGH/MEDIUM/LOW 置信度。它只使用固定提交的静态 inventory，不读取或复制源码正文。
+
+**该报告绝不自动映射或批准路由。** 所有条目仍保持 `PENDING`，`approved_mappings=0`，`decision_effect=NONE_SUGGESTIONS_ONLY`。即使候选评分很高，仍须人工检查类级/方法级注解、网关重写、参数语义、权限和实际部署版本，并按 P20 提交带证据的来源审查台账。
+
+本阶段的目的是减少人工检索成本，而不是把模糊匹配升级为事实。候选排序变化不会减少 46 条来源缺口，也不会改变发布就绪度。
+
 ## P25 真实矩阵审批 Review 在线核验
 
 `runner/verify_live_approval_review.py` 在离线发布审计前，通过只读 GitHub API 验证 `live-matrix-approval.json` 引用的真实 Review，而不再只相信 JSON 中填写的 reviewer 字符串。
