@@ -71,6 +71,26 @@ def build_ledger_template(route_inventory: dict[str, Any],
         raise ValueError("Java route source review report does not match route inventory")
     if source_review_report.get("behavior_catalog_sha256") != canonical_sha256(behavior_catalog):
         raise ValueError("Java route source review report does not match behavior catalog")
+    if (source_review_report.get("schema_version") != "1.0.0"
+            or source_review_report.get("report_id") != "car-monit-api.java-route-source-review-report"
+            or source_review_report.get("source_repository") != repository
+            or source_review_report.get("errors") not in ([], None)):
+        raise ValueError("Java route source review report is invalid")
+    source_summary = source_review_report.get("summary")
+    if not isinstance(source_summary, dict):
+        raise ValueError("Java route source review report summary is missing")
+    for field in (
+        "reviews_total", "reviews_pending", "mapped_to_java_source",
+        "confirmed_not_implemented", "source_mapping_gaps_remaining",
+    ):
+        value = source_summary.get(field)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            raise ValueError(f"Java route source review report summary.{field} is invalid")
+    if (source_summary["reviews_pending"] + source_summary["mapped_to_java_source"]
+            + source_summary["confirmed_not_implemented"] != source_summary["reviews_total"]
+            or source_summary["source_mapping_gaps_remaining"]
+            != source_summary["reviews_pending"] + source_summary["confirmed_not_implemented"]):
+        raise ValueError("Java route source review report summary counters are inconsistent")
 
     route_entries = route_inventory.get("routes")
     trace_entries = service_trace.get("routes")
@@ -113,12 +133,34 @@ def build_ledger_template(route_inventory: dict[str, Any],
         raise ValueError("behavior catalog must cover exactly the Golden Route inventory")
 
     source_status_by_behavior: dict[str, str] = {}
+    expected_source_review_ids = {
+        scenario_by_key[(item.get("method"), item.get("path"))]["behavior_id"]
+        for item in route_entries
+        if isinstance(item, dict)
+        and item.get("source_match_status") != "EXACT_SOURCE_MATCH"
+        and (item.get("method"), item.get("path")) in scenario_by_key
+    }
     for item in source_reviews:
         if not isinstance(item, dict) or not isinstance(item.get("behavior_id"), str):
             raise ValueError("Java source review entries are invalid")
         if item["behavior_id"] in source_status_by_behavior:
             raise ValueError("duplicate Java route source review entry")
+        if item.get("review_status") not in {
+            "PENDING", "MAPPED_TO_JAVA_SOURCE", "CONFIRMED_NOT_IMPLEMENTED"
+        }:
+            raise ValueError("Java route source review status is invalid")
         source_status_by_behavior[item["behavior_id"]] = item.get("review_status", "PENDING")
+    if set(source_status_by_behavior) != expected_source_review_ids:
+        raise ValueError("Java route source review report does not cover the current non-exact route set")
+    status_expected = (
+        "IN_PROGRESS" if source_summary["reviews_pending"] else
+        "REVIEWED_WITH_IMPLEMENTATION_GAPS" if source_summary["confirmed_not_implemented"] else
+        "REVIEWED"
+    )
+    if (source_review_report.get("status") != status_expected
+            or source_summary["reviews_total"] != len(expected_source_review_ids)
+            or len(source_reviews) != len(expected_source_review_ids)):
+        raise ValueError("Java route source review report status/counts do not match review entries")
 
     entries = []
     for index, key in enumerate(sorted(route_by_key), start=1):
