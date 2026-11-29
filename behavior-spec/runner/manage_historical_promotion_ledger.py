@@ -142,10 +142,30 @@ def build_ledger_template(drafts: dict[str, Any], seeds: dict[str, Any],
     source_reviews = source_review_report.get("reviews")
     if not isinstance(source_summary, dict) or not isinstance(source_reviews, list):
         raise ValueError("Java source review report summary or reviews are invalid")
+    source_statuses = {"PENDING", "MAPPED_TO_JAVA_SOURCE", "CONFIRMED_NOT_IMPLEMENTED"}
+    behavior_by_id = {
+        item.get("behavior_id"): item for item in behavior_catalog.get("scenarios", [])
+        if isinstance(item, dict) and isinstance(item.get("behavior_id"), str)
+    }
+    seen_source_behaviors: set[str] = set()
+    for index, item in enumerate(source_reviews):
+        if not isinstance(item, dict):
+            raise ValueError(f"Java source review entry {index} must be an object")
+        behavior_id = item.get("behavior_id")
+        if not isinstance(behavior_id, str) or behavior_id not in behavior_by_id:
+            raise ValueError(f"Java source review entry {index} references an unknown behavior ID")
+        if behavior_id in seen_source_behaviors:
+            raise ValueError(f"duplicate Java source review behavior ID: {behavior_id}")
+        seen_source_behaviors.add(behavior_id)
+        behavior = behavior_by_id[behavior_id]
+        if (item.get("method"), item.get("path")) != (behavior.get("method"), behavior.get("path")):
+            raise ValueError(f"Java source review entry {index} method/path does not match behavior catalog")
+        if item.get("review_status") not in source_statuses:
+            raise ValueError(f"Java source review entry {index} has an invalid review_status")
     source_counts = {
-        "PENDING": sum(isinstance(item, dict) and item.get("review_status") == "PENDING" for item in source_reviews),
-        "MAPPED_TO_JAVA_SOURCE": sum(isinstance(item, dict) and item.get("review_status") == "MAPPED_TO_JAVA_SOURCE" for item in source_reviews),
-        "CONFIRMED_NOT_IMPLEMENTED": sum(isinstance(item, dict) and item.get("review_status") == "CONFIRMED_NOT_IMPLEMENTED" for item in source_reviews),
+        "PENDING": sum(item.get("review_status") == "PENDING" for item in source_reviews),
+        "MAPPED_TO_JAVA_SOURCE": sum(item.get("review_status") == "MAPPED_TO_JAVA_SOURCE" for item in source_reviews),
+        "CONFIRMED_NOT_IMPLEMENTED": sum(item.get("review_status") == "CONFIRMED_NOT_IMPLEMENTED" for item in source_reviews),
     }
     if (source_counts["PENDING"] != source_summary.get("reviews_pending")
             or source_counts["MAPPED_TO_JAVA_SOURCE"] != source_summary.get("mapped_to_java_source")
