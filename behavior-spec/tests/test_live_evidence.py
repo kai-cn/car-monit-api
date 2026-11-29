@@ -25,6 +25,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
         digest = "a" * 64
         return {
             "behavior_id": behavior_id,
+            "method": "GET",
+            "endpoint": "/v1/ping",
             "request_sha256": "b" * 64,
             "status": 200,
             "sha256_full": digest,
@@ -81,7 +83,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
         return register.build_manifest(
             matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
             "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
-            matrix_run_path, matrix_report_path, "e" * 64, {"HTTP-001"}
+            matrix_run_path, matrix_report_path, "e" * 64,
+            {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
         )
 
     def test_registers_only_complete_matrix_as_pending_review(self):
@@ -101,7 +104,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 register.build_manifest(
                     matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
                     "kai-cn/car-monit-api", "refs/heads/feature", 555, 1,
-                    matrix_path, report_path, "e" * 64, {"HTTP-001"}
+                    matrix_path, report_path, "e" * 64,
+                    {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
                 )
 
     def test_rejects_blocking_comparison(self):
