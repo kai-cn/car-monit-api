@@ -234,3 +234,9 @@ GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。�
 重要限制：静态注解存在不等于运行时一定生效；`@PreAuthorize` / `@Transactional` 仅记录源码注解，不证明代理、过滤器、调用路径或运行时配置实际生效。该清单不是业务 Oracle，不自动批准任何场景，也不推断响应码、响应体或副作用。网关重写、Servlet context path、动态路由和运行时配置仍需另行验证。
 
 更新 Java 源码基线时，必须显式修改 `catalog/java-source-revision.json` 与 workflow checkout SHA，并在 PR 中审查路由追溯差异。
+
+## P13 Java Controller 到直接依赖调用追溯
+
+在 P12 路由映射基础上，静态扫描器进一步记录 Controller 的字段注入依赖、方法源码行号，以及 Controller 方法体内对这些依赖的直接调用（field + method）。例如可定位某个 GET 路由直接调用哪个 Service/API Client/Redis helper 方法，为后续 Service/Mapper/外部系统副作用审查建立导航线索。
+
+该调用清单仅是词法级直接调用，不做跨方法调用图、不推断 Service 内部实现、不把方法名映射为数据库写操作，也不证明事务/权限代理生效。所有业务副作用仍需继续追踪 Service、Mapper XML、配置、事务边界和测试证据。
