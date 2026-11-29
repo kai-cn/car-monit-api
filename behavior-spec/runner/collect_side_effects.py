@@ -207,7 +207,7 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
             raise ValueError("MySQL DSN must use mysql://user:password@host:port/database")
         connection = pymysql.connect(host=parsed.hostname, port=parsed.port or 3306,
             user=urllib.parse.unquote(parsed.username or ""), password=urllib.parse.unquote(parsed.password or ""),
-            database=parsed.path.lstrip("/"), connect_timeout=5, read_timeout=15,
+            database=urllib.parse.unquote(parsed.path.lstrip("/")), connect_timeout=5, read_timeout=15,
             write_timeout=5, autocommit=False)
     else:
         try:
@@ -438,6 +438,10 @@ def main() -> int:
         return 0
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, RuntimeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:
+        # 第三方客户端异常可能包含连接细节；仅记录异常类型，避免把凭据写入 CI 日志。
+        print(f"ERROR: side-effect collection failed ({type(exc).__name__})", file=sys.stderr)
         return 2
 
 
