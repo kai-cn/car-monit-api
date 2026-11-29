@@ -176,6 +176,7 @@
                     "enum": [
                       "mysql",
                       "postgresql",
+                      "gaussdb",
                       "redis",
                       "elasticsearch",
                       "kafka"
