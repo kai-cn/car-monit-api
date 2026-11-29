@@ -81,6 +81,13 @@ jobs:
             --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
             --output artifacts/behavior-spec/java-route-source-review-queue.json \
             --ledger-template-output artifacts/behavior-spec/java-route-source-review-ledger.template.json
+      - name: Rank Java route source review candidates (suggestions only)
+        run: |
+          python behavior-spec/runner/triage_java_route_source_gaps.py \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --review-queue artifacts/behavior-spec/java-route-source-review-queue.json \
+            --top-k 5 \
+            --output artifacts/behavior-spec/java-route-source-triage.json
       - name: Validate Java route source review ledger
         run: |
           python behavior-spec/runner/validate_java_route_source_ledger.py \
