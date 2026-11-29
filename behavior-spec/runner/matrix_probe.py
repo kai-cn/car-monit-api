@@ -175,6 +175,9 @@ def verify_target_identity(base_url: str, variant: str, environment_id: str,
             content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
             if content_type != "application/json":
                 raise ValueError("deployment identity endpoint must return application/json")
+            cache_control = response.headers.get("Cache-Control", "").lower()
+            if "no-store" not in {part.strip() for part in cache_control.split(",")}:
+                raise ValueError("deployment identity endpoint must return Cache-Control: no-store")
             raw = response.read(4097)
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ValueError(f"deployment identity request failed ({type(exc).__name__})") from None
