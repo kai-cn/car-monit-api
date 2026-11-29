@@ -15,7 +15,7 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         self.backend_root = Path(self.temp.name)
         source_path = self.backend_root / "src" / "FwqjcxxController.java"
         source_path.parent.mkdir(parents=True)
-        source_path.write_text("@GetMapping(\\"/list\\")\\npublic Object list() { return null; }\\n", encoding="utf-8")
+        source_path.write_text('@GetMapping("/list")\npublic Object list() { return null; }\n', encoding="utf-8")
         self.addCleanup(self.temp.cleanup)
         self.revision="a"*40
         self.inventory={
@@ -78,8 +78,8 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
             triage.build_report(self.inventory,queue)
 
     def test_candidate_order_is_deterministic(self):
-        first=triage.build_report(self.inventory,self.queue)
-        second=triage.build_report(self.inventory,self.queue)
+        first=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
+        second=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         self.assertEqual(first,second)
 
     def test_candidate_is_bound_to_pinned_file_hash_and_permalink(self):
