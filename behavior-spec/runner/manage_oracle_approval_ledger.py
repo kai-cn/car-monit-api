@@ -53,6 +53,16 @@ def build_ledger_template(route_inventory: dict[str, Any],
                           behavior_catalog: dict[str, Any],
                           source_review_report: dict[str, Any]) -> dict[str, Any]:
     """为每条 Golden Route 建立待审批 Oracle 记录，不预填预期业务值。"""
+    if route_inventory.get("schema_version") != "1.0.0":
+        raise ValueError("route inventory schema_version must be 1.0.0")
+    if service_trace.get("schema_version") != "1.0.0":
+        raise ValueError("service trace schema_version must be 1.0.0")
+    if (oracle_queue.get("schema_version") != "1.0.0"
+            or oracle_queue.get("queue_id") != "car-monit-api.behavior-oracle-review-queue"):
+        raise ValueError("Oracle review queue schema or identity is invalid")
+    if (not isinstance(behavior_catalog.get("schema_version"), str)
+            or not re.fullmatch(r"\d+\.\d+\.\d+", behavior_catalog["schema_version"])):
+        raise ValueError("behavior catalog schema_version is invalid")
     revision = route_inventory.get("source_revision")
     repository = route_inventory.get("source_repository")
     if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
@@ -132,6 +142,15 @@ def build_ledger_template(route_inventory: dict[str, Any],
         raise ValueError("route, trace or Oracle queue contains duplicate or invalid entries")
     if set(route_by_key) != set(trace_by_key) or set(route_by_key) != set(queue_by_key):
         raise ValueError("route inventory, service trace and Oracle review queue must cover the same routes")
+    for key, route in route_by_key.items():
+        trace_route = trace_by_key[key]
+        queue_route = queue_by_key[key]
+        if trace_route.get("source_match_status") != route.get("source_match_status"):
+            raise ValueError(f"service trace source status differs from route inventory for {key}")
+        if queue_route.get("source_match_status") != route.get("source_match_status"):
+            raise ValueError(f"Oracle queue source status differs from route inventory for {key}")
+        if not isinstance(queue_route.get("review_id"), str) or not queue_route["review_id"]:
+            raise ValueError(f"Oracle queue review ID is missing for {key}")
     if set(route_by_key) != set(scenario_by_key):
         raise ValueError("behavior catalog must cover exactly the Golden Route inventory")
 
