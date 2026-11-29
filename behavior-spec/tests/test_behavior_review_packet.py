@@ -76,11 +76,16 @@ class BehaviorReviewPacketTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"does not match its draft"):
             self.build()
 
-    def test_history_cannot_reference_unknown_golden_route(self):
+    def test_history_outside_golden_routes_is_preserved_as_blocked_orphan(self):
         self.drafts["scenarios"][0]["request_template"]["path"]="/api/other"
         self.seeds["cases"][0]["path"]="/api/other"
-        with self.assertRaisesRegex(ValueError,"outside Golden inventory"):
-            self.build()
+        packet,markdown=self.build()
+        self.assertEqual(packet["summary"]["historical_cases_without_golden_route"],1)
+        orphan=packet["unmapped_historical_cases"][0]
+        self.assertEqual(orphan["behavior_id"],"HIST-001")
+        self.assertEqual(orphan["mapping_state"],"UNMAPPED_OR_METHOD_MISMATCH")
+        self.assertEqual(orphan["promotion_state"],"BLOCKED_PENDING_ROUTE_REVIEW")
+        self.assertIn("无法严格映射的历史用例",markdown)
 
     def test_behavior_catalog_must_cover_exact_route_set(self):
         self.catalog["scenarios"]=[]
