@@ -38,7 +38,7 @@ def decision_metadata(entry:dict[str,Any],record_field:str|None=None)->dict[str,
         "decision_id":record.get("decision_id",entry.get("decision_id")),
         "reviewed_at":record.get("reviewed_at",record.get("approved_at",entry.get("reviewed_at",entry.get("approved_at")))),
         "rationale":record.get("rationale",entry.get("rationale")),
-        "evidence_count":len(evidence) if isinstance(evidence,list) else 0,
+        "evidence_count":record.get("evidence_count",entry.get("evidence_count",len(evidence) if isinstance(evidence,list) else 0)),
         "rejection_reason":entry.get("rejection_reason")
     }
 
