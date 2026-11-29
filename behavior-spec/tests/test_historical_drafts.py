@@ -73,6 +73,14 @@ class HistoricalDraftTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate seed_id"):
             drafts.build_drafts({"cases": [self.seed(), self.seed()]})
 
+    def test_query_names_that_normalize_to_same_environment_name_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "collide after environment-variable normalization"):
+            drafts.build_drafts({"cases": [self.seed(query_parameter_names=["page-size", "page_size"])]})
+
+    def test_invalid_path_placeholder_names_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "simple identifiers"):
+            drafts.build_drafts({"cases": [self.seed(path="/base/items/{item-id}/detail")]})
+
     def test_no_historical_value_can_leak_from_seed(self):
         secret = "PRIVATE-PLATE-AND-TOKEN"
         seed = self.seed()
