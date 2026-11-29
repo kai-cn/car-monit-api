@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Run an approved SQL fixture lifecycle phase against a dedicated isolated database.
-
-This command is intentionally separate from the behavior matrix. It never runs as
-part of an HTTP probe and requires three independent confirmations: a protected
-environment secret, an exact fixture-id CLI confirmation, and an environment-id
-match. Only PostgreSQL/GaussDB and MySQL are supported; other systems fail closed.
-"""
+"""在受保护的隔离环境中执行经审批的合成 Fixture 生命周期。"""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -24,16 +20,23 @@ assert SPEC and SPEC.loader
 SPEC.loader.exec_module(validator)
 
 SYSTEM_ENV = {
-    "gaussdb": ("BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN", "psycopg"),
-    "postgresql": ("BEHAVIOR_SPEC_FIXTURE_POSTGRESQL_DSN", "psycopg"),
-    "mysql": ("BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN", "pymysql"),
+    "gaussdb": "BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN",
+    "postgresql": "BEHAVIOR_SPEC_FIXTURE_POSTGRESQL_DSN",
+    "mysql": "BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN",
+    "redis": "BEHAVIOR_SPEC_FIXTURE_REDIS_URL",
+    "elasticsearch": "BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL",
 }
+DB_SYSTEMS = {"gaussdb", "postgresql", "mysql"}
+JSON_SYSTEMS = {"redis", "elasticsearch"}
+SAFE_DOC_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
 def load_sql_statements(script: Path) -> list[str]:
-    """Split ordinary SQL statements; reject client directives and empty scripts."""
+    """解析普通 SQL 语句；拒绝依赖交互式客户端的指令。"""
     content = script.read_text(encoding="utf-8")
     if not content.strip():
         raise ValueError("fixture lifecycle SQL script is empty")
-    if re.search(r"(?im)^\\(?:connect|include|i|copy)\\b|^\\s*DELIMITER\\s+", content):
+    if re.search(r"(?im)^\\\\(?:connect|include|i|copy)\\\\b|^\\s*DELIMITER\\s+", content):
         raise ValueError("psql/mysql client directives are not supported")
     try:
         import sqlparse
@@ -45,7 +48,61 @@ def load_sql_statements(script: Path) -> list[str]:
     return statements
 
 
-def connect(system: str, dsn: str):
+def load_json_plan(script: Path, system: str, fixture_id: str) -> dict[str, Any]:
+    """加载受限 JSON 操作计划；不执行脚本代码或任意命令。"""
+    try:
+        plan = json.loads(script.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise ValueError("cannot read valid JSON fixture operation plan") from None
+    if not isinstance(plan, dict) or set(plan) != {"schema_version", "system", "operations"}:
+        raise ValueError("fixture operation plan has unsupported fields")
+    if plan["schema_version"] != "1.0.0" or plan["system"] != system or not isinstance(plan["operations"], list):
+        raise ValueError("fixture operation plan version/system/operations is invalid")
+    operations = plan["operations"]
+    if not operations:
+        raise ValueError("fixture operation plan must contain operations")
+    if system == "redis":
+        prefix = f"behavior_spec:{fixture_id}:"
+        for item in operations:
+            if not isinstance(item, dict):
+                raise ValueError("Redis operation must be an object")
+            if item.get("op") == "set":
+                if set(item) != {"op", "key", "value", "ttl_seconds"}:
+                    raise ValueError("Redis set operation has unsupported fields")
+                if not isinstance(item["key"], str) or not item["key"].startswith(prefix):
+                    raise ValueError("Redis keys must stay inside the exact Fixture namespace")
+                if not isinstance(item["value"], str) or not isinstance(item["ttl_seconds"], int) or isinstance(item["ttl_seconds"], bool) or item["ttl_seconds"] <= 0:
+                    raise ValueError("Redis set requires a string value and positive TTL")
+            elif item.get("op") == "delete":
+                if set(item) != {"op", "key"} or not isinstance(item.get("key"), str) or not item["key"].startswith(prefix):
+                    raise ValueError("Redis delete must target an exact key in the Fixture namespace")
+            else:
+                raise ValueError("unsupported Redis lifecycle operation")
+    elif system == "elasticsearch":
+        expected_index = f"behavior-spec-{fixture_id}"
+        for item in operations:
+            if not isinstance(item, dict):
+                raise ValueError("Elasticsearch operation must be an object")
+            if item.get("op") == "create_index":
+                if set(item) != {"op", "index"} or item["index"] != expected_index:
+                    raise ValueError("Elasticsearch create_index must target the exact Fixture index")
+            elif item.get("op") == "index_document":
+                if set(item) != {"op", "index", "doc_id", "document"} or item["index"] != expected_index:
+                    raise ValueError("Elasticsearch index_document must target the exact Fixture index")
+                if not isinstance(item["doc_id"], str) or not SAFE_DOC_ID.fullmatch(item["doc_id"]):
+                    raise ValueError("Elasticsearch doc_id is invalid")
+                if not isinstance(item["document"], dict) or item["document"].get("fixture_id") != fixture_id:
+                    raise ValueError("Elasticsearch document must carry the exact fixture_id")
+            elif item.get("op") == "delete_index":
+                if set(item) != {"op", "index"} or item["index"] != expected_index:
+                    raise ValueError("Elasticsearch delete_index must target the exact Fixture index")
+            else:
+                raise ValueError("unsupported Elasticsearch lifecycle operation")
+    return plan
+
+
+def connect_database(system: str, dsn: str):
+    """连接专用数据库；调用方负责事务和连接关闭。"""
     if system in ("gaussdb", "postgresql"):
         import psycopg
         return psycopg.connect(dsn, connect_timeout=10)
@@ -61,11 +118,95 @@ def connect(system: str, dsn: str):
             database=parsed.path.lstrip("/"), connect_timeout=10,
             charset="utf8mb4", autocommit=False,
         )
-    raise ValueError("unsupported fixture lifecycle database system")
+    raise ValueError("unsupported database lifecycle system")
+
+
+def _verified_script(manifest: dict[str, Any], phase: str, repo_root: Path) -> Path:
+    field = "setup" if phase == "setup" else "teardown"
+    script = validator.safe_script_path(manifest.get(field), repo_root, field)
+    expected_suffix = ".sql" if manifest["systems"] and next((x for x in manifest["systems"] if x != "http"), "") in DB_SYSTEMS else ".json"
+    if script.suffix.lower() != expected_suffix:
+        raise ValueError(f"{field} must reference a {expected_suffix} file for this lifecycle adapter")
+    expected_hash = manifest.get(field + "_sha256")
+    if hashlib.sha256(script.read_bytes()).hexdigest() != expected_hash:
+        raise ValueError(f"{field} script SHA-256 does not match the manifest")
+    return script
+
+
+def _validate_plan_pair(system: str, setup: dict[str, Any], teardown: dict[str, Any]) -> None:
+    """确保 setup 创建的资源与 teardown 清理的资源集合完全一致。"""
+    if system == "redis":
+        created = [item["key"] for item in setup["operations"] if item["op"] == "set"]
+        deleted = [item["key"] for item in teardown["operations"] if item["op"] == "delete"]
+        if len(created) != len(set(created)) or len(deleted) != len(set(deleted)) or set(created) != set(deleted):
+            raise ValueError("Redis setup keys and teardown keys must match exactly without duplicates")
+    elif system == "elasticsearch":
+        creates = [item["index"] for item in setup["operations"] if item["op"] == "create_index"]
+        deletes = [item["index"] for item in teardown["operations"] if item["op"] == "delete_index"]
+        if creates != [f"behavior-spec-{setup['operations'][0].get('index', '').removeprefix('behavior-spec-')}"] or len(deletes) != 1 or deletes[0] != creates[0]:
+            raise ValueError("Elasticsearch setup must create exactly the index that teardown deletes")
+        if setup["operations"][0].get("op") != "create_index":
+            raise ValueError("Elasticsearch setup must create its index before indexing documents")
+        if not any(item["op"] == "index_document" for item in setup["operations"]):
+            raise ValueError("Elasticsearch setup must index at least one synthetic document")
+
+
+def _run_database(system: str, dsn: str, script: Path) -> int:
+    statements = load_sql_statements(script)
+    connection = connect_database(system, dsn)
+    try:
+        with connection.cursor() as cursor:
+            for statement in statements:
+                cursor.execute(statement)
+        connection.commit()
+    except Exception as exc:
+        try:
+            connection.rollback()
+        finally:
+            connection.close()
+        raise RuntimeError(f"database lifecycle failed ({type(exc).__name__}); details suppressed") from None
+    else:
+        connection.close()
+    return len(statements)
+
+
+def _run_redis(dsn: str, plan: dict[str, Any], phase: str) -> int:
+    import redis
+    client = redis.Redis.from_url(dsn, socket_connect_timeout=10, socket_timeout=10)
+    try:
+        client.ping()
+        for item in plan["operations"]:
+            if phase == "setup":
+                client.set(item["key"], item["value"], ex=item["ttl_seconds"])
+            else:
+                if client.delete(item["key"]) != 1:
+                    raise RuntimeError("Redis teardown did not delete exactly one Fixture key")
+    finally:
+        client.close()
+    return len(plan["operations"])
+
+
+def _run_elasticsearch(dsn: str, plan: dict[str, Any], phase: str) -> int:
+    from elasticsearch import Elasticsearch
+    client = Elasticsearch([dsn], request_timeout=10, max_retries=0, retry_on_timeout=False)
+    try:
+        if not client.ping():
+            raise RuntimeError("Elasticsearch health preflight failed")
+        for item in plan["operations"]:
+            if phase == "setup" and item["op"] == "create_index":
+                client.indices.create(index=item["index"])
+            elif phase == "setup" and item["op"] == "index_document":
+                client.index(index=item["index"], id=item["doc_id"], body=item["document"], refresh=True)
+            elif phase == "teardown":
+                client.indices.delete(index=item["index"])
+    finally:
+        client.close()
+    return len(plan["operations"])
 
 
 def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
               confirm_fixture_id: str, expected_environment: str) -> int:
+    """验证全部门禁和 setup/teardown 资源配对后，再连接单一隔离数据源。"""
     errors = validator.validate_manifest(manifest, repo_root)
     if errors:
         raise ValueError("invalid fixture manifest: " + "; ".join(errors))
@@ -79,37 +220,22 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
         raise ValueError("protected lifecycle approval secret must equal the exact fixture_id")
     systems = [item for item in manifest["systems"] if item != "http"]
     if len(systems) != 1 or systems[0] not in SYSTEM_ENV:
-        raise ValueError("lifecycle execution supports exactly one database system: gaussdb, postgresql, or mysql")
+        raise ValueError("lifecycle supports exactly one system: gaussdb, postgresql, mysql, redis, or elasticsearch")
     system = systems[0]
-    env_name, _driver = SYSTEM_ENV[system]
+    env_name = SYSTEM_ENV[system]
     dsn = os.environ.get(env_name)
     if not dsn:
-        raise ValueError(f"missing dedicated database connection secret: {env_name}")
-    script_field = "setup" if phase == "setup" else "teardown"
-    script = validator.safe_script_path(manifest.get(script_field), repo_root, script_field)
-    if script.suffix.lower() != ".sql":
-        raise ValueError(f"{script_field} must reference a .sql file")
-    expected_hash = manifest.get(script_field + "_sha256")
-    import hashlib
-    actual_hash = hashlib.sha256(script.read_bytes()).hexdigest()
-    if actual_hash != expected_hash:
-        raise ValueError(f"{script_field} script SHA-256 changed after manifest validation")
-    statements = load_sql_statements(script)
-    connection = connect(system, dsn)
-    try:
-        with connection.cursor() as cursor:
-            for statement in statements:
-                cursor.execute(statement)
-        connection.commit()
-    except Exception as exc:
-        try:
-            connection.rollback()
-        finally:
-            connection.close()
-        raise RuntimeError(f"database lifecycle failed ({type(exc).__name__}); details suppressed to protect credentials") from None
+        raise ValueError(f"missing dedicated connection secret: {env_name}")
+    setup_path = _verified_script(manifest, "setup", repo_root)
+    teardown_path = _verified_script(manifest, "teardown", repo_root)
+    if system in DB_SYSTEMS:
+        count = _run_database(system, dsn, setup_path if phase == "setup" else teardown_path)
     else:
-        connection.close()
-    print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} statements={len(statements)}")
+        setup_plan = load_json_plan(setup_path, system, manifest["fixture_id"])
+        teardown_plan = load_json_plan(teardown_path, system, manifest["fixture_id"])
+        _validate_plan_pair(system, setup_plan, teardown_plan)
+        count = _run_redis(dsn, setup_plan if phase == "setup" else teardown_plan, phase) if system == "redis" else _run_elasticsearch(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
+    print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} operations={count}")
     return 0
 
 
@@ -128,6 +254,7 @@ def main() -> int:
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}; details suppressed to protect credentials", file=sys.stderr)
         return 2
+
 
 
 if __name__ == "__main__":
