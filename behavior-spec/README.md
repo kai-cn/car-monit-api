@@ -387,6 +387,17 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P24 Oracle 批准目录激活绑定
+
+Oracle 审批报告中的 `approved_scenarios` 只代表已形成候选，不代表场景已经进入实际执行目录。发布审计现在要求：
+
+- 必须提供通过当前 route inventory、service trace、review queue、behavior catalog、来源审查报告摘要校验的 Oracle approval report；
+- 必须提供由 Oracle 审批器生成、只包含已验证启用场景的 candidate catalog；
+- 活动 `approved-catalog.json` 中所有 `enabled=true` 场景，必须与候选目录中的场景 ID 集合和完整场景内容完全一致；
+- 只有候选目录已被精确激活后，才计入已批准 Oracle 数量。候选未激活、活动目录被手工修改、只复制部分场景或仅保留相同 ID 但修改断言，都会继续阻断发布。
+
+该校验允许活动目录保留禁用的模板条目，但不会允许任何未绑定候选的启用场景绕过审批链。缺少 Oracle 报告时，原始目录中的 `oracle_record.approved=true` 不会独立减少待审数量。
+
 ## P23 发布门禁 fail-closed 加固
 
 发布审计不再从历史台账的 `decision=APPROVED` 字段直接计算批准数量。只有历史晋级器生成、并绑定当前 seeds、drafts、路由清单、行为目录、Java 来源审查、Oracle 审批、父级候选目录、规范化台账和合并候选目录 SHA-256 的 promotion report，才能计入已批准历史场景。
