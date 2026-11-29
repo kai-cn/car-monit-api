@@ -179,9 +179,7 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
                        for ref in evidence):
                 errors.append(f"{where}: absence confirmation requires a scope or contract decision reference")
 
-    missing = sorted(set(expected) - set(observed))
-    if missing:
-        errors.append(f"ledger is missing {len(missing)} required review entries")
+    # 未提交的条目保留为 PENDING，允许维护者分批审查。
     unknown_or_duplicate = len(entries) != len(observed)
     if unknown_or_duplicate:
         errors.append("ledger contains unknown or duplicate review entries")
@@ -191,7 +189,7 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
     for review_id, queue_item in expected.items():
         entry = observed.get(review_id)
         decision = entry.get("decision") if entry else "PENDING"
-        valid_entry = entry is not None and not any(review_id in error or error.startswith("ledger.") for error in errors)
+        valid_entry = entry is not None and not errors
         if decision == "PENDING" or not valid_entry:
             pending += 1
             status = "PENDING"
@@ -269,7 +267,22 @@ def main() -> int:
                 "source_revision": queue.get("source_revision"),
                 "route_inventory_sha256": queue.get("route_inventory_sha256"),
                 "behavior_catalog_sha256": queue.get("behavior_catalog_sha256"),
-                "reviews": [],
+                "reviews": [
+                    {
+                        "review_id": item["review_id"],
+                        "behavior_id": item["behavior_id"],
+                        "method": item["method"],
+                        "path": item["path"],
+                        "decision": "PENDING",
+                        "matched_source_id": None,
+                        "rationale": None,
+                        "evidence": [],
+                        "reviewer": None,
+                        "decision_id": None,
+                        "reviewed_at": None,
+                    }
+                    for item in queue.get("review_items", [])
+                ],
             }
         else:
             ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
