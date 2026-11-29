@@ -110,7 +110,7 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_only_complete_hash_bound_approval_is_counted(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            manifest, approval = self.approved_evidence()
+            manifest, approval = self.approved_evidence(catalog)
             report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],1)
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
