@@ -173,6 +173,103 @@ class ReleaseReadinessTests(unittest.TestCase):
             "errors":[]
         }
 
+    def historical_promotion_report(self, route, service, queue, drafts, seeds, catalog,
+                                     source_review, oracle_report, oracle_candidate, ledger,
+                                     combined_candidate):
+        return {
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.historical-promotion-report",
+            "status":"IN_PROGRESS",
+            "source_repository":route["source_repository"],
+            "source_revision":route["source_revision"],
+            "historical_seeds_sha256":live_evidence.canonical_sha256(seeds),
+            "historical_drafts_sha256":live_evidence.canonical_sha256(drafts),
+            "route_inventory_sha256":live_evidence.canonical_sha256(route),
+            "behavior_catalog_sha256":live_evidence.canonical_sha256(catalog),
+            "source_review_report_sha256":live_evidence.canonical_sha256(source_review),
+            "oracle_approval_report_sha256":live_evidence.canonical_sha256(oracle_report),
+            "oracle_candidate_catalog_sha256":live_evidence.canonical_sha256(oracle_candidate),
+            "normalized_ledger_sha256":live_evidence.canonical_sha256(ledger),
+            "candidate_catalog_sha256":live_evidence.canonical_sha256(combined_candidate),
+            "summary":{
+                "draft_total":len(drafts["scenarios"]),
+                "pending_total":len(drafts["scenarios"]),
+                "approved_total":0,
+                "rejected_total":0,
+                "blocked_pending_total":len(drafts["scenarios"]),
+                "candidate_scenarios":len(combined_candidate["scenarios"])
+            },
+            "errors":[]
+        }
+
+    def test_historical_promotion_report_is_bound_to_all_current_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, old_ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            seeds={"schema_version":"1.0.0","source_case_count":364,"cases":[]}
+            normalized_ledger={"schema_version":"1.0.0","reviews":[
+                {"review_id":f"HISTORICAL-HIST-{i:03d}","decision":"PENDING"} for i in range(364)
+            ]}
+            parent={"schema_version":"1.0.0","catalog_id":"parent","scenarios":[
+                {"behavior_id":"ROUTE-001","enabled":True}
+            ]}
+            combined={"schema_version":"1.0.0","catalog_id":"combined","scenarios":list(parent["scenarios"])}
+            oracle_report=self.oracle_approval_report(route,service,queue,catalog,source_review)
+            oracle_report["summary"]={
+                "reviews_total":87,"reviews_pending":86,"approved_scenarios":1,
+                "rejected_reviews":0,"candidate_scenarios":1
+            }
+            oracle_report["candidate_catalog_sha256"]=live_evidence.canonical_sha256(parent)
+            oracle_report["status"]="IN_PROGRESS"
+            report_data=self.historical_promotion_report(
+                route,service,queue,history,seeds,catalog,source_review,
+                oracle_report,parent,normalized_ledger,combined
+            )
+            report=audit.build_report(
+                route,service,queue,history,normalized_ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,
+                behavior_catalog=catalog,
+                oracle_approval_report=oracle_report,
+                oracle_candidate_catalog=parent,
+                historical_seeds=seeds,
+                historical_promotion_report=report_data,
+                historical_candidate_catalog=combined
+            )
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"IN_PROGRESS")
+            self.assertEqual(report["summary"]["historical_ledger_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertNotIn("HISTORICAL_PROMOTION_LEDGER_INVALID",{x["id"] for x in report["blockers"]})
+
+    def test_stale_historical_ledger_report_blocks_release_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, old_ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            seeds={"schema_version":"1.0.0","source_case_count":364,"cases":[]}
+            normalized_ledger={"schema_version":"1.0.0","reviews":[]}
+            parent={"schema_version":"1.0.0","catalog_id":"parent","scenarios":[]}
+            combined=dict(parent)
+            oracle_report=self.oracle_approval_report(route,service,queue,catalog,source_review)
+            oracle_report["candidate_catalog_sha256"]=live_evidence.canonical_sha256(parent)
+            oracle_report["summary"]={
+                "reviews_total":87,"reviews_pending":87,"approved_scenarios":0,
+                "rejected_reviews":0,"candidate_scenarios":0
+            }
+            report_data=self.historical_promotion_report(
+                route,service,queue,history,seeds,catalog,source_review,
+                oracle_report,parent,normalized_ledger,combined
+            )
+            report_data["historical_drafts_sha256"]="f"*64
+            report=audit.build_report(
+                route,service,queue,history,normalized_ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,behavior_catalog=catalog,
+                oracle_approval_report=oracle_report,oracle_candidate_catalog=parent,
+                historical_seeds=seeds,historical_promotion_report=report_data,
+                historical_candidate_catalog=combined
+            )
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"INVALID")
+            self.assertIn("HISTORICAL_PROMOTION_LEDGER_INVALID",{x["id"] for x in report["blockers"]})
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+
     def test_oracle_ledger_report_is_bound_to_current_review_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
