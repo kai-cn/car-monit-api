@@ -147,6 +147,8 @@ jobs:
             --approved-catalog behavior-spec/catalog/approved-catalog.json \
             --collector-root behavior-spec/fixtures/collectors \
             --java-route-source-review artifacts/behavior-spec/java-route-source-review-report.json \
+            --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+            --oracle-approval-report artifacts/behavior-spec/oracle-approval-report.json \
             --output artifacts/behavior-spec/release-readiness.json \
             "${LIVE_ARGS[@]}"
 
