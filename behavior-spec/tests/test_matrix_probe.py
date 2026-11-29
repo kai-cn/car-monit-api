@@ -144,13 +144,14 @@ class MatrixProbeTests(unittest.TestCase):
         opener=Opener()
         with patch.object(matrix.urllib.request,"build_opener",return_value=opener):
             result=matrix.verify_target_identity(
-                "https://java.example.invalid","java","isolated-staging-01","a"*40,timeout=3
+                "https://java.example.invalid/api/v1","java","isolated-staging-01","a"*40,timeout=3
             )
         self.assertEqual(result["status"],"VERIFIED")
         self.assertEqual(result["identity_sha256"],matrix.hashlib.sha256(
             json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
         ).hexdigest())
         self.assertEqual(opener.request.get_method(),"GET")
+        self.assertEqual(opener.request.full_url,"https://java.example.invalid/.well-known/behavior-spec/identity")
         self.assertIsNone(opener.request.get_header("Authorization"))
         self.assertEqual(opener.timeout,3)
 
