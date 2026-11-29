@@ -508,3 +508,10 @@ P25 的完整 SHA / digest 只能证明 GitHub Environment 中声明的 build re
 
 
 P30 还要求所有非 loopback 远端目标使用 HTTPS；即使同时启用 CLI 与 target 的远端 opt-in，HTTP 远端地址也会在任何网络请求前被拒绝。仅本机 loopback 集成测试允许 HTTP。
+
+
+## P31 语言无关部署身份 JSON Schema
+
+P30 的部署身份协议现固化为 `behavior-spec/schemas/deployment-identity.schema.json`。它是七个目标变体（Java、Python、Go、C++、Rust、Kotlin、C#）共用的唯一字段/格式契约：严格四字段、禁止额外属性、环境 ID 正则、变体枚举以及不可变 build-ref 格式。运行器从该 schema 读取环境 ID 和 build-ref 校验规则，并核对 schema 变体枚举与 `target-matrix.json` 完全一致；新增或移除语言目标时，必须同步更新 schema 并通过契约测试。
+
+目标服务实现可用各自语言的类型系统实现同一 schema，但不能自行扩展响应字段或放宽 build-ref 格式。Kotlin 和 C# 目前只有迁移规格文档，没有服务源码，因此尚无可运行的端点实现；它们继续保持 disabled。
