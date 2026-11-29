@@ -305,3 +305,40 @@ P19 新增三项工具：
 信任边界：代码会校验审批声明字段、摘要引用、环境一致性和 review URL 形状，但不会调用 GitHub API 在线确认该 URL 对应的 Review 是否为 APPROVED。因此，仓库默认分支必须启用 PR review protection，隔离 Environment 必须配置 Required reviewers；不能把 JSON 中的 reviewer 字符串本身当作身份认证。证据包保留 14 天，过期前应将清单和审批文件归档到受控版本库/证据库。
 
 P19 不改变当前业务验收状态。当前七个目标仍默认禁用、Oracle 仍待人工审批、历史用例仍待晋级，没有真实隔离运行或经维护者批准的证据时，发布审计必须继续输出 NOT_READY。
+
+## P20 Java 路由源码来源人工裁决
+
+P20 新增 \`build_java_route_source_review_queue.py\` 和 \`validate_java_route_source_ledger.py\`。每次 CI 从固定 Java 源码提交生成 route inventory 后，会自动生成：
+
+- \`java-route-source-review-queue.json\`：只包含非 \`EXACT_SOURCE_MATCH\` 的路由，带有 behavior ID、HTTP method/path、原始匹配状态和静态扫描能提供的候选源码。
+- \`java-route-source-review-ledger.template.json\`：一条路由一条记录，所有 decision 初始为 \`PENDING\`，审批字段均为空。
+- \`java-route-source-review-report.json\`：按当前台账输出 pending / mapped / confirmed-not-implemented 统计；仓库尚无台账时，缺省全部保留为 pending。
+
+CI 默认读取 \`behavior-spec/catalog/java-route-source-review-ledger.json\`。维护者可从 Actions artifact 下载 ledger template，在评审后复制为该路径并提交 PR。台账绑定 \`source_revision\`、完整 route inventory SHA-256 和 behavior catalog SHA-256；Java 源码更新、路由清单变化或行为目录变化后，旧台账将失效，必须重新审查。
+
+允许的人工裁决：
+
+- \`MAPPED_TO_JAVA_SOURCE\`：必须引用本次固定 \`java_routes\` 中真实存在的 \`matched_source_id\`，提交至少一条 \`GATEWAY_REWRITE\` 或 \`SOURCE_REVIEW\` 证据、说明映射关系，并填写 GitHub reviewer、\`DEC-SOURCE-*\` 决策 ID 和带时区时间。
+- \`CONFIRMED_NOT_IMPLEMENTED\`：必须提交 \`CONTRACT_DECISION\`、\`IMPLEMENTATION_SCOPE\` 或 \`REMOVAL_DECISION\` 证据，明确说明为什么 Java 实现中不存在该路由。
+- \`PENDING\`：保留未决；允许分批审查，未提交的条目也继续按 pending 计数。
+
+证据引用需提供 HTTPS URL、对应文件/记录 SHA-256 和说明。人工选择来源并不表示源码扫描器已经证明语义等价；审核人必须验证网关重写、参数语义、控制器调用路径及实际部署版本。
+
+**重要：** \`CONFIRMED_NOT_IMPLEMENTED\` 只代表“缺失已经被确认”，不代表缺失可接受。它仍计入 \`java_route_source_gaps\` 并触发 \`JAVA_ROUTE_CONFIRMED_ABSENT\` 阻断。即使全部路由来源完成裁决，仍须单独完成 Oracle、Fixture、副作用和跨语言真实矩阵审核。来源裁决不会批准 Oracle，也不会修改或启用行为场景。
+
+本地复核示例：
+
+    python behavior-spec/runner/build_java_route_source_review_queue.py \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --output artifacts/behavior-spec/java-route-source-review-queue.json \
+      --ledger-template-output artifacts/behavior-spec/java-route-source-review-ledger.template.json
+
+    python behavior-spec/runner/validate_java_route_source_ledger.py \
+      --queue artifacts/behavior-spec/java-route-source-review-queue.json \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --ledger behavior-spec/catalog/java-route-source-review-ledger.json \
+      --output artifacts/behavior-spec/java-route-source-review-report.json
+
+尚无人工台账时，validator 会成功输出 \`IN_PROGRESS\` 和完整 pending 数，不会自动产生审批。传入 \`--require-complete\` 才会在仍有未决条目时返回非零；CI 通过 readiness blocker 持续阻止将其误判为 READY。
