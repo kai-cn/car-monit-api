@@ -175,7 +175,7 @@ GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_
 
 ## P7 显式 Fixture 生命周期执行
 
-Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持单一有状态系统：GaussDB、PostgreSQL、MySQL 使用普通 SQL Fixture；Redis、Elasticsearch 使用受限 JSON 操作计划。所有系统均要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证 setup/teardown 两份脚本路径、SHA-256 和资源配对。Kafka 或多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
+Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持单一有状态系统：GaussDB、PostgreSQL、MySQL 使用普通 SQL Fixture；Redis、Elasticsearch、Kafka 使用受限 JSON 操作计划。所有系统均要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证 setup/teardown 两份脚本路径、SHA-256 和资源配对。多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
 
 ```bash
 python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/<fixture>.json
@@ -211,4 +211,10 @@ python behavior-spec/runner/promote_historical_cases.py \
 
 Redis 生命周期仅支持带 TTL 的精确 SET 和精确 DELETE；key 必须以 `behavior_spec:<fixture_id>:` 开头，setup/teardown key 集合必须完全相同。Elasticsearch 生命周期仅支持创建 `behavior-spec-<fixture_id>` 索引、写入包含相同 `fixture_id` 的合成文档，并在 teardown 删除同一索引。两者都使用 JSON 声明式操作计划，不执行任意脚本或命令。
 
-Redis Environment Secret：`BEHAVIOR_SPEC_FIXTURE_REDIS_URL`；Elasticsearch Environment Secret：`BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL`。Kafka 生命周期仍未实现；不能将 Kafka watermark 只读采集器当作 topic 创建/删除能力。
+Redis Environment Secret：`BEHAVIOR_SPEC_FIXTURE_REDIS_URL`；Elasticsearch Environment Secret：`BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL`。Kafka 生命周期仅创建专属 topic、投递携带 fixture_id 的合成消息并删除同一 topic；不消费消息、不提交 offset。
+
+### P10 Kafka Fixture 生命周期
+
+Kafka JSON 操作计划只允许创建 `behavior-spec-<fixture_id>` topic、投递 key 处于 `behavior-spec:<fixture_id>:` 命名空间且 value 携带同一 fixture_id 的合成消息，并删除该 topic。setup 与 teardown topic 必须完全一致；分区数限制为 1–16，副本数限制为 1–3。执行器只生产合成消息，不创建 Consumer、不读取消息、不提交 offset。
+
+GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。真实 Kafka 集群仍需专用 ACL，至少将 topic 创建/写入/删除权限限制在该 Fixture topic；禁止使用共享或生产 topic。

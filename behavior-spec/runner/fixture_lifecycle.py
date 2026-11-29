@@ -25,6 +25,7 @@ SYSTEM_ENV = {
     "mysql": "BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN",
     "redis": "BEHAVIOR_SPEC_FIXTURE_REDIS_URL",
     "elasticsearch": "BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL",
+    "kafka": "BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS",
 }
 DB_SYSTEMS = {"gaussdb", "postgresql", "mysql"}
 SAFE_DOC_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
@@ -97,6 +98,30 @@ def load_json_plan(script: Path, system: str, fixture_id: str) -> dict[str, Any]
                     raise ValueError("Elasticsearch delete_index must target the exact Fixture index")
             else:
                 raise ValueError("unsupported Elasticsearch lifecycle operation")
+    elif system == "kafka":
+        expected_topic = f"behavior-spec-{fixture_id}"
+        for item in operations:
+            if not isinstance(item, dict):
+                raise ValueError("Kafka operation must be an object")
+            if item.get("op") == "create_topic":
+                if set(item) != {"op", "topic", "partitions", "replication_factor"} or item["topic"] != expected_topic:
+                    raise ValueError("Kafka create_topic must target the exact Fixture topic")
+                if not isinstance(item["partitions"], int) or isinstance(item["partitions"], bool) or not 1 <= item["partitions"] <= 16:
+                    raise ValueError("Kafka partitions must be between 1 and 16")
+                if not isinstance(item["replication_factor"], int) or isinstance(item["replication_factor"], bool) or not 1 <= item["replication_factor"] <= 3:
+                    raise ValueError("Kafka replication_factor must be between 1 and 3")
+            elif item.get("op") == "produce":
+                if set(item) != {"op", "topic", "key", "value"} or item["topic"] != expected_topic:
+                    raise ValueError("Kafka produce must target the exact Fixture topic")
+                if not isinstance(item["key"], str) or not item["key"].startswith(f"behavior-spec:{fixture_id}:"):
+                    raise ValueError("Kafka message key must stay inside the exact Fixture namespace")
+                if not isinstance(item["value"], dict) or item["value"].get("fixture_id") != fixture_id:
+                    raise ValueError("Kafka message value must be a synthetic object carrying fixture_id")
+            elif item.get("op") == "delete_topic":
+                if set(item) != {"op", "topic"} or item["topic"] != expected_topic:
+                    raise ValueError("Kafka delete_topic must target the exact Fixture topic")
+            else:
+                raise ValueError("unsupported Kafka lifecycle operation")
     return plan
 
 
@@ -148,6 +173,15 @@ def _validate_plan_pair(system: str, setup: dict[str, Any], teardown: dict[str, 
             raise ValueError("Elasticsearch setup must create its index before indexing documents")
         if not any(item["op"] == "index_document" for item in setup["operations"]):
             raise ValueError("Elasticsearch setup must index at least one synthetic document")
+    elif system == "kafka":
+        created = [item["topic"] for item in setup["operations"] if item["op"] == "create_topic"]
+        deleted = [item["topic"] for item in teardown["operations"] if item["op"] == "delete_topic"]
+        if len(created) != 1 or len(deleted) != 1 or created[0] != deleted[0]:
+            raise ValueError("Kafka setup must create exactly the topic that teardown deletes")
+        if setup["operations"][0]["op"] != "create_topic" or any(item["op"] != "produce" for item in setup["operations"][1:]):
+            raise ValueError("Kafka setup must create one topic before producing synthetic messages")
+        if not any(item["op"] == "produce" for item in setup["operations"]):
+            raise ValueError("Kafka setup must produce at least one synthetic message")
 
 
 def _run_database(system: str, dsn: str, script: Path) -> int:
@@ -203,6 +237,34 @@ def _run_elasticsearch(dsn: str, plan: dict[str, Any], phase: str) -> int:
     return len(plan["operations"])
 
 
+def _run_kafka(bootstrap_servers: str, plan: dict[str, Any], phase: str) -> int:
+    """仅创建/投递合成消息或删除专属 topic；不消费消息、不提交 offset。"""
+    from confluent_kafka import Producer
+    from confluent_kafka.admin import AdminClient, NewTopic
+    admin = AdminClient({"bootstrap.servers": bootstrap_servers})
+    admin.list_topics(timeout=10)
+    if phase == "setup":
+        create = plan["operations"][0]
+        topic = NewTopic(create["topic"], num_partitions=create["partitions"],
+                         replication_factor=create["replication_factor"])
+        admin.create_topics([topic], request_timeout=15)[create["topic"]].result(timeout=20)
+        producer = Producer({"bootstrap.servers": bootstrap_servers})
+        delivery_errors = []
+        for item in plan["operations"][1:]:
+            producer.produce(
+                item["topic"], key=item["key"].encode("utf-8"),
+                value=json.dumps(item["value"], ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+                on_delivery=lambda error, message: delivery_errors.append(error) if error else None
+            )
+        remaining = producer.flush(15)
+        if remaining or delivery_errors:
+            raise RuntimeError("Kafka synthetic message delivery was incomplete")
+    else:
+        topic = plan["operations"][0]["topic"]
+        admin.delete_topics([topic], operation_timeout=15)[topic].result(timeout=20)
+    return len(plan["operations"])
+
+
 def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
               confirm_fixture_id: str, expected_environment: str) -> int:
     """验证全部门禁和 setup/teardown 资源配对后，再连接单一隔离数据源。"""
@@ -219,7 +281,7 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
         raise ValueError("protected lifecycle approval secret must equal the exact fixture_id")
     systems = [item for item in manifest["systems"] if item != "http"]
     if len(systems) != 1 or systems[0] not in SYSTEM_ENV:
-        raise ValueError("lifecycle supports exactly one system: gaussdb, postgresql, mysql, redis, or elasticsearch")
+        raise ValueError("lifecycle supports exactly one system: gaussdb, postgresql, mysql, redis, elasticsearch, or kafka")
     system = systems[0]
     env_name = SYSTEM_ENV[system]
     dsn = os.environ.get(env_name)
@@ -237,12 +299,18 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
             if any(item["op"] != "set" for item in setup_plan["operations"]) or any(item["op"] != "delete" for item in teardown_plan["operations"]):
                 raise ValueError("Redis setup must contain only set operations and teardown only delete operations")
             count = _run_redis(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
-        else:
+        elif system == "elasticsearch":
             if setup_plan["operations"][0]["op"] != "create_index" or any(item["op"] != "index_document" for item in setup_plan["operations"][1:]):
                 raise ValueError("Elasticsearch setup must create one index before indexing documents")
             if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_index":
                 raise ValueError("Elasticsearch teardown must contain exactly one delete_index operation")
             count = _run_elasticsearch(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
+        else:
+            if setup_plan["operations"][0]["op"] != "create_topic" or any(item["op"] != "produce" for item in setup_plan["operations"][1:]):
+                raise ValueError("Kafka setup must create one topic before producing messages")
+            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_topic":
+                raise ValueError("Kafka teardown must contain exactly one delete_topic operation")
+            count = _run_kafka(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
     print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} operations={count}")
     return 0
 
