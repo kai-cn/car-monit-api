@@ -13,6 +13,8 @@
 
 登记器只有在以下条件全部满足时才生成清单：本次矩阵完整结束、至少两个目标、所有有向目标比较均无阻断、全部目标覆盖批准目录中的同一组启用场景、每个响应均有稳定样本、构建版本和环境 ID 完整。任何响应正文预览都会导致拒绝登记。
 
+P24 将环境 ID 与部署 build ref 检查前移到矩阵请求前。隔离 Environment 必须为每个启用目标配置对应的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF`，并设置 `BEHAVIOR_SPEC_ENVIRONMENT_ID`；不得使用 `latest`、`unknown` 或 `unspecified`。任一标识缺失时，矩阵会在发送第一条 HTTP 请求前失败。
+
 清单固定为 PENDING_REVIEW，包含所有产物的字节数和 SHA-256、批准目录的 SHA-256、源代码提交、GitHub Actions run ID / attempt、环境 ID 和场景集合。登记器不会创建审批记录，也不会把运行次数当作审批。
 
 ## 独立复核

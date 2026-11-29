@@ -68,6 +68,55 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("GO_URL is not set" in item for item in summary["failures"]))
         send.assert_not_called()
 
+    def test_live_preflight_requires_environment_id_and_immutable_build_refs(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        valid={
+            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"sha256:"+"a"*64,
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"release-2026.11.29"
+        }
+        self.assertEqual(matrix.validate_live_environment(targets,valid),[])
+        missing=dict(valid)
+        del missing["BEHAVIOR_SPEC_GO_BUILD_REF"]
+        errors=matrix.validate_live_environment(targets,missing)
+        self.assertTrue(any("BEHAVIOR_SPEC_GO_BUILD_REF is not set" in item for item in errors))
+        invalid=dict(valid,BEHAVIOR_SPEC_ENVIRONMENT_ID=" ")
+        self.assertTrue(any("valid non-secret environment identifier" in item
+                            for item in matrix.validate_live_environment(targets,invalid)))
+        mutable=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="latest")
+        self.assertTrue(any("immutable build" in item
+                            for item in matrix.validate_live_environment(targets,mutable)))
+
+    def test_missing_deployment_build_ref_blocks_all_http_requests(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        env={
+            "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
+            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29"
+        }
+        with patch.dict(os.environ,env,clear=True):
+            with patch.object(matrix.scenario_probe,"run_scenario") as send:
+                summary=matrix.run_matrix(self.catalog([self.scenario()]),targets,tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("BEHAVIOR_SPEC_GO_BUILD_REF is not set" in item
+                            for item in summary["failures"]))
+        send.assert_not_called()
+
+    def test_partial_live_environment_configuration_fails_closed(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        env={
+            "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-build-2026.11.29",
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"go-build-2026.11.29"
+        }
+        with patch.dict(os.environ,env,clear=True):
+            with patch.object(matrix.scenario_probe,"run_scenario") as send:
+                summary=matrix.run_matrix(self.catalog([self.scenario()]),targets,tempfile.mkdtemp())
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("BEHAVIOR_SPEC_ENVIRONMENT_ID is not set" in item
+                            for item in summary["failures"]))
+        send.assert_not_called()
+
     def test_write_requires_cli_and_target_opt_in(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
         scenario = self.scenario("POST")
@@ -207,6 +256,8 @@ class MatrixProbeTests(unittest.TestCase):
             env={
                 "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
                 "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-unit-build",
+                "BEHAVIOR_SPEC_GO_BUILD_REF":"go-unit-build",
                 "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                 "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://fixture.invalid/db",
                 "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
@@ -270,7 +321,9 @@ class MatrixProbeTests(unittest.TestCase):
                 with patch.dict(os.environ, {
                     "JAVA_URL": base_url,
                     "GO_URL": base_url,
-                    "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e"
+                    "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "java-local-build",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF": "go-local-build"
                 }, clear=True):
                     summary = matrix.run_matrix(
                         self.catalog([scenario]), targets, output, timeout=3
@@ -365,6 +418,8 @@ class MatrixProbeTests(unittest.TestCase):
                 env = {
                     "JAVA_URL":base_url,"GO_URL":base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-fixture-build",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF":"go-fixture-build",
                     "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                     "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db",
                     "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"

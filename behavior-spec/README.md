@@ -424,3 +424,16 @@ P23 新增 `runner/verify_live_approval_review.py`，补齐 P19 证据审批仅�
 在线核验生成 `live-evidence-review-verification.json`。发布审计再次校验报告的 evidence SHA-256、environment ID、review URL、reviewer 和 APPROVED 状态必须与当前证据文件一致。CI 使用 `pull-requests: read` 权限，不需要写权限或额外 PAT。
 
 离线单元测试使用模拟 GitHub API 响应覆盖有效批准、自审、非 APPROVED 状态、reviewer 不匹配、旧 head SHA、错误 base 分支、时间不一致和未合并 PR。测试不会伪造真实线上审批，也不会改变真实矩阵证据的人工复核要求。
+
+
+## P24 隔离矩阵请求前的部署身份预检
+
+P24 将隔离环境身份检查前移到 `matrix_probe.run_matrix` 的全量预检阶段，确保首次 HTTP 请求发出前，所有启用目标都已提供部署构建标识。只要运行环境开始注入任一 live identity 变量，预检就会要求：
+
+- `BEHAVIOR_SPEC_ENVIRONMENT_ID` 存在且符合非敏感环境标识格式；
+- 每个启用目标的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 均存在；
+- build ref 不能是 `unknown`、`unspecified`、`latest` 或 `none`，且必须符合受限标识格式。
+
+这些值只用于证明本次矩阵测量针对哪个隔离环境和部署版本，不会将 base URL、凭据或 Secret 写入报告。任何一个目标缺失构建标识或环境 ID 无效时，矩阵在发出第一条 HTTP 请求前整体失败。离线单元测试未注入 live identity 变量时仍可使用本地 loopback 模拟服务。
+
+这修复了此前一个时序问题：旧流程可能先对目标发送请求，随后才在证据登记阶段发现 build ref 缺失并拒绝登记。P24 把该检查移动到请求前，避免无法形成可审计版本身份的无效运行。
