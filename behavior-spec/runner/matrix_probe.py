@@ -154,6 +154,11 @@ def validate_live_target_hosts(
         parsed = urllib.parse.urlparse(base_url)
         host = (parsed.hostname or "").lower()
         if host in {"localhost", "127.0.0.1", "::1"}:
+            if values.get("BEHAVIOR_SPEC_ALLOW_LOOPBACK") == "true":
+                continue
+            errors.append(
+                f"{variant}: loopback targets require explicit local-test opt-in"
+            )
             continue
         if not allowed_hosts:
             errors.append(
