@@ -63,7 +63,7 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         self.assertEqual(report["summary"]["approved_mappings"],0)
         self.assertEqual(item["top_candidates"][0]["method_name"],"list")
         self.assertRegex(item["top_candidates"][0]["matched_source_id"],r"^[0-9a-f]{64}$")
-        self.assertEqual(item["top_candidates"][0]["confidence"],"HIGH")
+        self.assertEqual(item["top_candidates"][0]["similarity_band"],"HIGH_SIMILARITY")
         self.assertTrue(item["top_candidates"][0]["reasons"])
 
     def test_http_method_mismatch_is_not_suggested(self):
