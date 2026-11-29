@@ -235,10 +235,9 @@ def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -
     records = []
     total_bytes = 0
     try:
-        keys = sorted(client.scan_iter(match=prefix + "*", count=500))
-        if len(keys) > max_records:
-            raise ValueError("Redis scope exceeds max_records; narrow the synthetic namespace")
-        for key in keys:
+        for key in client.scan_iter(match=prefix + "*", count=500):
+            if len(records) >= max_records:
+                raise ValueError("Redis scope exceeds max_records; narrow the synthetic namespace")
             dumped = client.dump(key)
             if dumped is None:
                 raise RuntimeError("Redis key expired during snapshot; retry with a stable fixture")
@@ -246,6 +245,7 @@ def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -
             if total_bytes > 16 * 1024 * 1024:
                 raise ValueError("Redis snapshot exceeds the 16 MiB safety limit")
             records.append([key, dumped])
+        records.sort(key=lambda item: item[0])
         return {"key_count": len(records), "bytes": total_bytes,
                 "keys_digest": keyed_digest(digest_key, [row[0] for row in records]),
                 "digest": keyed_digest(digest_key, records)}
