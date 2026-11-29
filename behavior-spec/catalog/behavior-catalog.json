@@ -1,47 +1,1835 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "catalog_id": "car-monit-api.behavior",
-  "description": "Initial bootstrap catalog. Scenarios remain UNRESOLVED until their expected behavior is reviewed and approved.",
+  "description": "87 route scenarios generated from the checked-in golden route contract. All are intentionally disabled until oracle and safe fixture review.",
+  "source_contract": "car-monit-api-cpp/contracts/endpoints.golden.json",
   "scenarios": [
     {
-      "behavior_id": "HTTP-ROUTE-404-001",
-      "domain": "http-routing",
-      "title": "Unknown route returns a not-found response",
-      "description": "Observe the behavior of a request to a deliberately nonexistent path. Confirm status and response contract independently before changing the oracle.",
+      "behavior_id": "ROUTE-001",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/carTrackQueryByCarNo",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
       "method": "GET",
-      "path": "/__behavior_spec__/route-that-must-not-exist",
-      "risk": "low",
+      "path": "/api/v1/large/carTrackQueryByCarNo",
+      "risk": "medium",
       "source": "UNRESOLVED",
       "assertions": {
         "status": null,
         "body_mode": "observe"
       },
       "comparison": {
-        "mode": "semantic",
+        "mode": "observe",
         "ignore_json_paths": []
       },
       "enabled": false,
-      "disabled_reason": "No approved oracle or isolated target environment has been attached yet."
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
     },
     {
-      "behavior_id": "HTTP-HEALTH-001",
-      "domain": "http-diagnostics",
-      "title": "Health endpoint responds",
-      "description": "Observe the documented health route. This scenario is disabled until the target base URL and health response semantics are confirmed for every implementation.",
+      "behavior_id": "ROUTE-002",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/export/status/{taskId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
       "method": "GET",
-      "path": "/health",
-      "risk": "low",
+      "path": "/api/v1/large/export/status/{taskId}",
+      "risk": "medium",
       "source": "UNRESOLVED",
       "assertions": {
         "status": null,
         "body_mode": "observe"
       },
       "comparison": {
-        "mode": "semantic",
+        "mode": "observe",
         "ignore_json_paths": []
       },
       "enabled": false,
-      "disabled_reason": "Health endpoint availability and response body are not yet a cross-implementation approved contract."
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-003",
+      "domain": "large-api",
+      "title": "POST /api/v1/large/export/submit",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/api/v1/large/export/submit",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-004",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/fee",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/large/fee",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-005",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/snapshot",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/large/snapshot",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-006",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/stats/group",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/large/stats/group",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-007",
+      "domain": "large-api",
+      "title": "POST /api/v1/large/sync/full",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/api/v1/large/sync/full",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-008",
+      "domain": "large-api",
+      "title": "POST /api/v1/large/sync/incremental",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/api/v1/large/sync/incremental",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-009",
+      "domain": "large-api",
+      "title": "POST /api/v1/large/sync/repair",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/api/v1/large/sync/repair",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-010",
+      "domain": "large-api",
+      "title": "GET /api/v1/large/trail",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/large/trail",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-011",
+      "domain": "unified-api",
+      "title": "GET /api/v1/unified/export/status/{taskId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/unified/export/status/{taskId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-012",
+      "domain": "unified-api",
+      "title": "POST /api/v1/unified/{ds}/export/submit",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/api/v1/unified/{ds}/export/submit",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-013",
+      "domain": "unified-api",
+      "title": "GET /api/v1/unified/{ds}/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/api/v1/unified/{ds}/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-014",
+      "domain": "base-data",
+      "title": "GET /base/feeGantry/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feeGantry/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-015",
+      "domain": "base-data",
+      "title": "GET /base/feeGantry/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=raw_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feeGantry/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "raw_entity"
+    },
+    {
+      "behavior_id": "ROUTE-016",
+      "domain": "base-data",
+      "title": "GET /base/feeStationEnter/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feeStationEnter/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-017",
+      "domain": "base-data",
+      "title": "GET /base/feeStationEnter/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feeStationEnter/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-018",
+      "domain": "base-data",
+      "title": "GET /base/feerecords/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feerecords/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-019",
+      "domain": "base-data",
+      "title": "GET /base/feerecords/listToExport",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feerecords/listToExport",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-020",
+      "domain": "base-data",
+      "title": "GET /base/feerecords/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=raw_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feerecords/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "raw_entity"
+    },
+    {
+      "behavior_id": "ROUTE-021",
+      "domain": "base-data",
+      "title": "GET /base/feestationexit/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feestationexit/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-022",
+      "domain": "base-data",
+      "title": "GET /base/feestationexit/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/feestationexit/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-023",
+      "domain": "base-data",
+      "title": "GET /base/fwqjcxx/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/fwqjcxx/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-024",
+      "domain": "base-data",
+      "title": "GET /base/fwqjcxx/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/fwqjcxx/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-025",
+      "domain": "base-data",
+      "title": "GET /base/fwqjcxx/{agentPk}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/fwqjcxx/{agentPk}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-026",
+      "domain": "base-data",
+      "title": "GET /base/gantry/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/gantry/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-027",
+      "domain": "base-data",
+      "title": "GET /base/gantry/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/gantry/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-028",
+      "domain": "base-data",
+      "title": "GET /base/gantry/{id}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/gantry/{id}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-029",
+      "domain": "base-data",
+      "title": "GET /base/gantryIp/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/gantryIp/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-030",
+      "domain": "base-data",
+      "title": "GET /base/gantryIp/{id}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/gantryIp/{id}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-031",
+      "domain": "base-data",
+      "title": "GET /base/org/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/org/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-032",
+      "domain": "base-data",
+      "title": "GET /base/org/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/org/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-033",
+      "domain": "base-data",
+      "title": "GET /base/org/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/org/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-034",
+      "domain": "base-data",
+      "title": "GET /base/provcapture/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/provcapture/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-035",
+      "domain": "base-data",
+      "title": "GET /base/provcapture/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/provcapture/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-036",
+      "domain": "base-data",
+      "title": "GET /base/section/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/section/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-037",
+      "domain": "base-data",
+      "title": "GET /base/section/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/section/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-038",
+      "domain": "base-data",
+      "title": "GET /base/section/{id}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/section/{id}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-039",
+      "domain": "base-data",
+      "title": "GET /base/sfsjcxx/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfsjcxx/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-040",
+      "domain": "base-data",
+      "title": "GET /base/sfsjcxx/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfsjcxx/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-041",
+      "domain": "base-data",
+      "title": "GET /base/sfsjcxx/{agentPk}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfsjcxx/{agentPk}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-042",
+      "domain": "base-data",
+      "title": "GET /base/sfzjcxx/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfzjcxx/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-043",
+      "domain": "base-data",
+      "title": "GET /base/sfzjcxx/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfzjcxx/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-044",
+      "domain": "base-data",
+      "title": "GET /base/sfzjcxx/{agentPk}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sfzjcxx/{agentPk}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-045",
+      "domain": "base-data",
+      "title": "GET /base/snapshotflow/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/snapshotflow/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-046",
+      "domain": "base-data",
+      "title": "GET /base/snapshotflow/listToExport",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/snapshotflow/listToExport",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-047",
+      "domain": "base-data",
+      "title": "GET /base/snapshotflow/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=raw_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/snapshotflow/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "raw_entity"
+    },
+    {
+      "behavior_id": "ROUTE-048",
+      "domain": "base-data",
+      "title": "GET /base/stationcapture/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/stationcapture/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-049",
+      "domain": "base-data",
+      "title": "GET /base/stationcapture/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/stationcapture/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-050",
+      "domain": "system-utility",
+      "title": "GET /base/sysutil/carTrackQueryByCarNo",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutil/carTrackQueryByCarNo",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-051",
+      "domain": "system-utility",
+      "title": "GET /base/sysutil/carTrackQueryByTime",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutil/carTrackQueryByTime",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-052",
+      "domain": "system-utility",
+      "title": "POST /base/sysutil/changeTrailInfo",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "POST",
+      "path": "/base/sysutil/changeTrailInfo",
+      "risk": "high",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Write-capable route is inventoried only; requires isolated data, explicit approval and side-effect assertions.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-053",
+      "domain": "system-utility",
+      "title": "GET /base/sysutil/getByTrailBo",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutil/getByTrailBo",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-054",
+      "domain": "system-utility",
+      "title": "GET /base/sysutil/saveRedis",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutil/saveRedis",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-055",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/separateSnapshotFlowTimeList",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/separateSnapshotFlowTimeList",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-056",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncBaseInfo",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncBaseInfo",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-057",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncCurrentTrack",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncCurrentTrack",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-058",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncHistroyTrack",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncHistroyTrack",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-059",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncOdsSzdnGantry",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncOdsSzdnGantry",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-060",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar1",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar1",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-061",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar10",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar10",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-062",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar2",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar2",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-063",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar3",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar3",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-064",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar4",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar4",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-065",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar5",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar5",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-066",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar6",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar6",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-067",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar7",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar7",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-068",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar8",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar8",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-069",
+      "domain": "system-utility",
+      "title": "GET /base/sysutilTest/syncSuspiciousCar9",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/sysutilTest/syncSuspiciousCar9",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-070",
+      "domain": "base-data",
+      "title": "GET /base/toll/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/toll/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-071",
+      "domain": "base-data",
+      "title": "GET /base/toll/listAll",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/toll/listAll",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-072",
+      "domain": "base-data",
+      "title": "GET /base/toll/{id}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/toll/{id}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-073",
+      "domain": "base-data",
+      "title": "GET /base/tollStationIp/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/tollStationIp/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-074",
+      "domain": "base-data",
+      "title": "GET /base/tollStationIp/{id}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/tollStationIp/{id}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-075",
+      "domain": "base-data",
+      "title": "GET /base/trailtracks/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/trailtracks/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-076",
+      "domain": "base-data",
+      "title": "GET /base/trailtracks/{uuid}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/trailtracks/{uuid}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-077",
+      "domain": "base-data",
+      "title": "GET /base/vehicleweight/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/vehicleweight/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-078",
+      "domain": "base-data",
+      "title": "GET /base/vehicleweight/map",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/vehicleweight/map",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-079",
+      "domain": "base-data",
+      "title": "GET /base/vehicleweight/{dataSource}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/base/vehicleweight/{dataSource}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-080",
+      "domain": "diagnostics",
+      "title": "GET /health",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=diagnostic). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/health",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "diagnostic"
+    },
+    {
+      "behavior_id": "ROUTE-081",
+      "domain": "base-data",
+      "title": "GET /manager/fwqclls/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/manager/fwqclls/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-082",
+      "domain": "base-data",
+      "title": "GET /manager/fwqclls/{bigId}",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax_entity). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/manager/fwqclls/{bigId}",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax_entity"
+    },
+    {
+      "behavior_id": "ROUTE-083",
+      "domain": "diagnostics",
+      "title": "GET /metrics",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=diagnostic). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/metrics",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "diagnostic"
+    },
+    {
+      "behavior_id": "ROUTE-084",
+      "domain": "progressive-api",
+      "title": "GET /progressive/feerecords/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/progressive/feerecords/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-085",
+      "domain": "progressive-api",
+      "title": "GET /progressive/scale-level",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=ajax). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/progressive/scale-level",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "ajax"
+    },
+    {
+      "behavior_id": "ROUTE-086",
+      "domain": "progressive-api",
+      "title": "GET /progressive/snapshotflow/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/progressive/snapshotflow/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
+    },
+    {
+      "behavior_id": "ROUTE-087",
+      "domain": "progressive-api",
+      "title": "GET /progressive/trailfitting/list",
+      "description": "Route-contract scenario imported from car-monit-api-cpp/contracts/endpoints.golden.json (kind=table). This is route inventory, not an approved behavior oracle.",
+      "method": "GET",
+      "path": "/progressive/trailfitting/list",
+      "risk": "medium",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Read-only route is inventoried; enable only after safe fixture, auth and expected behavior are reviewed.",
+      "contract_kind": "table"
     }
   ]
 }

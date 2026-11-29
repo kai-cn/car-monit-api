@@ -1,0 +1,88 @@
+name: behavior-spec-isolated
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_write:
+        description: "Allow scenarios using POST/PUT/PATCH/DELETE when the target manifest also opts in"
+        required: true
+        type: boolean
+        default: false
+      allow_write_repeat:
+        description: "Allow repeat-safe writes when the target manifest also opts in"
+        required: true
+        type: boolean
+        default: false
+      allow_response_preview:
+        description: "Allow bounded response previews only for synthetic fixture data"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-matrix:
+    runs-on: ubuntu-latest
+    environment: behavior-spec-isolated
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate isolated inputs
+        run: |
+          test -f behavior-spec/catalog/approved-catalog.json || { echo "Missing approved-catalog.json"; exit 2; }
+          test -f behavior-spec/adapters/target-matrix.json || { echo "Missing target-matrix.json"; exit 2; }
+          python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/approved-catalog.json
+          python - <<'PY'
+          import importlib.util, json
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("matrix_probe", "behavior-spec/runner/matrix_probe.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          approved = json.loads(Path("behavior-spec/catalog/approved-catalog.json").read_text(encoding="utf-8"))
+          enabled_scenarios = [item for item in approved.get("scenarios", []) if item.get("enabled") is True]
+          if not enabled_scenarios:
+              raise SystemExit("No maintainer-approved enabled scenarios; refusing an empty live run.")
+          config = json.loads(Path("behavior-spec/adapters/target-matrix.json").read_text(encoding="utf-8"))
+          errors = module.validate_targets(config)
+          if errors:
+              raise SystemExit("; ".join(errors))
+          enabled = [item for item in config["targets"] if item["enabled"]]
+          if len(enabled) < 2:
+              raise SystemExit("Enable at least two isolated targets in target-matrix.json before dispatch.")
+          PY
+      - name: Run isolated cross-language matrix
+        env:
+          BEHAVIOR_SPEC_JAVA_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_JAVA_BASE_URL }}
+          BEHAVIOR_SPEC_PYTHON_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_PYTHON_BASE_URL }}
+          BEHAVIOR_SPEC_GO_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_GO_BASE_URL }}
+          BEHAVIOR_SPEC_CPP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CPP_BASE_URL }}
+          BEHAVIOR_SPEC_RUST_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_RUST_BASE_URL }}
+          BEHAVIOR_SPEC_KOTLIN_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_KOTLIN_BASE_URL }}
+          BEHAVIOR_SPEC_CSHARP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CSHARP_BASE_URL }}
+          BEHAVIOR_SPEC_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}
+        run: |
+          ARGS=(--catalog behavior-spec/catalog/approved-catalog.json
+                --targets behavior-spec/adapters/target-matrix.json
+                --out-dir artifacts/behavior-spec --allow-remote)
+          if [ "${{ inputs.allow_write }}" = "true" ]; then ARGS+=(--allow-write); fi
+          if [ "${{ inputs.allow_response_preview }}" = "true" ]; then ARGS+=(--allow-response-preview); fi
+          if [ "${{ inputs.allow_write_repeat }}" = "true" ]; then
+            if [ "${{ inputs.allow_write }}" != "true" ]; then
+              echo "allow_write_repeat requires allow_write=true"; exit 2
+            fi
+            ARGS+=(--allow-write-repeat)
+          fi
+          python behavior-spec/runner/run_matrix.py "${ARGS[@]}"
+      - name: Upload behavior matrix evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: behavior-spec-isolated-evidence
+          path: artifacts/behavior-spec/
+          if-no-files-found: warn
+          retention-days: 14

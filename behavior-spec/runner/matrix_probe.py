@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Run the same approved behavior catalog against a configured language matrix.
+
+Targets are URLs supplied through environment variables. No shell commands are
+executed. Writes and remote targets remain opt-in and are additionally controlled
+per target. This runner never resets fixtures or collects datastore side effects.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("scenario_probe", ROOT / "scenario_probe.py")
+scenario_probe = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(scenario_probe)
+COMPARE_SPEC = importlib.util.spec_from_file_location("behavior_compare", ROOT / "behavior_compare.py")
+behavior_compare = importlib.util.module_from_spec(COMPARE_SPEC)
+assert COMPARE_SPEC and COMPARE_SPEC.loader
+COMPARE_SPEC.loader.exec_module(behavior_compare)
+
+VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
+ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def load_json(path: str) -> Any:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read JSON {path}: {exc}") from exc
+
+
+def validate_targets(config: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(config, dict) or config.get("schema_version") != "1.0.0":
+        return ["target matrix must be an object with schema_version=1.0.0"]
+    allowed_top = {"schema_version", "description", "targets"}
+    if set(config) - allowed_top:
+        errors.append("target matrix contains unsupported top-level fields")
+    targets = config.get("targets")
+    if not isinstance(targets, list) or not targets:
+        return errors + ["targets must be a non-empty array"]
+    seen: set[str] = set()
+    for index, target in enumerate(targets):
+        where = f"targets[{index}]"
+        if not isinstance(target, dict):
+            errors.append(f"{where} must be an object")
+            continue
+        allowed_target = {"variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"}
+        for unknown in sorted(set(target) - allowed_target):
+            errors.append(f"{where} contains unsupported field: {unknown}")
+        for required in ("variant", "base_url_env", "enabled", "allow_remote", "allow_write", "allow_write_repeat", "allow_response_preview"):
+            if required not in target:
+                errors.append(f"{where} missing {required}")
+        variant = target.get("variant")
+        if not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant):
+            errors.append(f"{where}.variant is invalid")
+        elif variant in seen:
+            errors.append(f"duplicate target variant: {variant}")
+        else:
+            seen.add(variant)
+        env_name = target.get("base_url_env")
+        if not isinstance(env_name, str) or not ENV_RE.fullmatch(env_name):
+            errors.append(f"{where}.base_url_env must be an uppercase environment variable name")
+        if not isinstance(target.get("enabled"), bool):
+            errors.append(f"{where}.enabled must be boolean")
+        for field in ("allow_write", "allow_remote", "allow_write_repeat"):
+            if field in target and not isinstance(target[field], bool):
+                errors.append(f"{where}.{field} must be boolean")
+    return errors
+
+
+def validate_base_url(value: str, allow_remote: bool) -> None:
+    parsed = urllib.parse.urlparse(value)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("target base URL must be an absolute http(s) URL")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("target base URL must not contain credentials, query or fragment")
+    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} and not allow_remote:
+        raise ValueError("remote target refused; enable target.allow_remote and pass --allow-remote")
+
+
+def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: str,
+               allow_remote: bool = False, allow_write: bool = False,
+               allow_write_repeat: bool = False, allow_response_preview: bool = False,
+               timeout: float = 20, body_limit: int = 6000) -> dict[str, Any]:
+    catalog_errors = behavior_compare.validate_catalog(catalog)
+    if catalog_errors:
+        raise ValueError("invalid behavior catalog: " + "; ".join(catalog_errors))
+    target_errors = validate_targets({"schema_version": "1.0.0", "targets": targets})
+    if target_errors:
+        raise ValueError("invalid target matrix: " + "; ".join(target_errors))
+    if timeout <= 0 or body_limit <= 0:
+        raise ValueError("timeout and body_limit must be positive")
+
+    enabled_scenarios = [s for s in catalog.get("scenarios", []) if s.get("enabled") is True]
+    if not enabled_scenarios:
+        raise ValueError("catalog has zero enabled scenarios; refusing an empty green run")
+    active_targets = [t for t in targets if t.get("enabled") is True]
+    if len(active_targets) < 2:
+        raise ValueError("at least two enabled targets are required for cross-language parity")
+
+    output = Path(out_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    failures: list[str] = []
+    prepared_targets: list[tuple[dict[str, Any], str]] = []
+
+    # Preflight every target and every scenario before sending the first request.
+    # This prevents partial runs when a later implementation lacks a URL, secret,
+    # permission or valid request definition.
+    for target in active_targets:
+        variant = target["variant"]
+        env_name = target["base_url_env"]
+        base_url = os.environ.get(env_name)
+        if not base_url:
+            failures.append(f"{variant}: required environment variable {env_name} is not set")
+            continue
+        try:
+            validate_base_url(base_url, allow_remote and target.get("allow_remote") is True)
+            prepared_targets.append((target, base_url))
+        except ValueError as exc:
+            failures.append(f"{variant}: {exc}")
+
+    for target in active_targets:
+        variant = target["variant"]
+        for scenario in enabled_scenarios:
+            behavior_id = scenario.get("behavior_id", "<missing-id>")
+            method = scenario.get("method")
+            try:
+                expanded = scenario_probe.expand_env(scenario)
+                scenario_errors = scenario_probe.validate_scenario(expanded)
+                if scenario_errors:
+                    failures.append(f"{variant}/{behavior_id}: " + "; ".join(scenario_errors))
+            except (ValueError, TypeError) as exc:
+                failures.append(f"{variant}/{behavior_id}: invalid scenario inputs: {exc}")
+            if method in WRITE_METHODS and not (allow_write and target.get("allow_write") is True):
+                failures.append(f"{variant}/{behavior_id}: write scenario requires both CLI and target opt-in")
+            repeat = scenario.get("repeat", 3 if method in {"GET", "HEAD", "OPTIONS"} else 1)
+            if method in WRITE_METHODS and repeat > 1 and not (
+                allow_write_repeat and target.get("allow_write_repeat") is True
+                and scenario.get("repeat_safe") is True
+            ):
+                failures.append(f"{variant}/{behavior_id}: repeated write requires scenario repeat_safe, target allow_write_repeat=true and --allow-write-repeat")
+            if scenario.get("capture_body_preview") is True and not (
+                allow_response_preview and target.get("allow_response_preview") is True
+            ):
+                failures.append(f"{variant}/{behavior_id}: response preview requires --allow-response-preview and target allow_response_preview=true")
+
+    if failures:
+        summary = {
+            "schema_version": "1.0.0", "scenario_count": len(enabled_scenarios),
+            "target_count": len(active_targets), "results": [], "failures": failures,
+            "complete": False,
+        }
+        (output / "matrix-summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        return summary
+
+    results: list[dict[str, Any]] = []
+    for target, base_url in prepared_targets:
+        variant = target["variant"]
+        endpoints: list[dict[str, Any]] = []
+        for scenario in enabled_scenarios:
+            behavior_id = scenario.get("behavior_id", "<missing-id>")
+            try:
+                probe = scenario_probe.run_scenario(
+                    scenario, base_url, variant, timeout=timeout, body_limit=body_limit,
+                    capture_body_preview=scenario.get("capture_body_preview") is True
+                )
+                endpoints.extend(probe["endpoints"])
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                failures.append(f"{variant}/{behavior_id}: {type(exc).__name__}: {exc}")
+        artifact = {
+            "schema_version": "1.0.0", "variant": variant,
+            "build_ref": os.environ.get(f"BEHAVIOR_SPEC_{variant.upper()}_BUILD_REF", "unknown"),
+            "environment_id": os.environ.get("BEHAVIOR_SPEC_ENVIRONMENT_ID", "unspecified"),
+            "mode": "full", "endpoint_count": len(endpoints),
+            "error": None if not failures else "matrix run has failures; see matrix-summary.json",
+            "endpoints": endpoints,
+        }
+        artifact_path = output / f"{variant}.json"
+        artifact_path.write_text(json.dumps(artifact, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        results.append({"variant": variant, "artifact": str(artifact_path), "scenario_count": len(endpoints)})
+
+    summary = {
+        "schema_version": "1.0.0", "scenario_count": len(enabled_scenarios),
+        "target_count": len(active_targets), "results": results, "failures": failures,
+        "complete": not failures and len(results) == len(active_targets),
+    }
+    (output / "matrix-summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", required=True)
+    parser.add_argument("--targets", required=True)
+    parser.add_argument("--out-dir", required=True)
+    parser.add_argument("--allow-remote", action="store_true")
+    parser.add_argument("--allow-write", action="store_true")
+    parser.add_argument("--allow-write-repeat", action="store_true")
+    parser.add_argument("--allow-response-preview", action="store_true")
+    parser.add_argument("--timeout", type=float, default=20)
+    parser.add_argument("--body-limit", type=int, default=6000)
+    args = parser.parse_args()
+    try:
+        catalog, config = load_json(args.catalog), load_json(args.targets)
+        catalog_errors = behavior_compare.validate_catalog(catalog)
+        if catalog_errors:
+            raise ValueError("invalid behavior catalog: " + "; ".join(catalog_errors))
+        config_errors = validate_targets(config)
+        if config_errors:
+            raise ValueError("; ".join(config_errors))
+        if not isinstance(catalog, dict) or not isinstance(catalog.get("scenarios"), list):
+            raise ValueError("catalog must contain a scenarios array")
+        if args.timeout <= 0 or args.body_limit <= 0:
+            raise ValueError("--timeout and --body-limit must be positive")
+        summary = run_matrix(catalog, config["targets"], args.out_dir, args.allow_remote,
+                             args.allow_write, args.allow_write_repeat, args.allow_response_preview,
+                             args.timeout, args.body_limit)
+        print(f"MATRIX_PROBE targets={summary['target_count']} scenarios={summary['scenario_count']} complete={summary['complete']} failures={len(summary['failures'])}")
+        return 0 if summary["complete"] else 1
+    except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

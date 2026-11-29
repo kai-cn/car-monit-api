@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Template only. Configure base URLs as environment variables and explicitly enable at least two isolated targets before running matrix_probe.py.",
+  "targets": [
+    {
+      "variant": "java",
+      "base_url_env": "BEHAVIOR_SPEC_JAVA_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "python",
+      "base_url_env": "BEHAVIOR_SPEC_PYTHON_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "go",
+      "base_url_env": "BEHAVIOR_SPEC_GO_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "cpp",
+      "base_url_env": "BEHAVIOR_SPEC_CPP_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "rust",
+      "base_url_env": "BEHAVIOR_SPEC_RUST_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "kotlin",
+      "base_url_env": "BEHAVIOR_SPEC_KOTLIN_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    },
+    {
+      "variant": "csharp",
+      "base_url_env": "BEHAVIOR_SPEC_CSHARP_BASE_URL",
+      "enabled": false,
+      "allow_remote": false,
+      "allow_write": false,
+      "allow_write_repeat": false,
+      "allow_response_preview": false
+    }
+  ]
+}

@@ -4,11 +4,14 @@ on:
   pull_request:
     paths:
       - "behavior-spec/**"
+      - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
+      - ".github/workflows/behavior-spec-isolated.yml"
   push:
     branches: [master]
     paths:
       - "behavior-spec/**"
+      - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
   workflow_dispatch:
 
@@ -18,7 +21,7 @@ permissions:
 jobs:
   offline-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,5 +29,32 @@ jobs:
           python-version: "3.11"
       - name: Validate behavior catalog
         run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/behavior-catalog.json
+      - name: Validate approved-catalog template
+        run: python behavior-spec/runner/behavior_compare.py validate --catalog behavior-spec/catalog/approved-catalog.json
+      - name: Validate isolated target matrix
+        run: |
+          python - <<'PY'
+          import importlib.util, json
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("matrix_probe", "behavior-spec/runner/matrix_probe.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          config = json.loads(Path("behavior-spec/adapters/target-matrix.json").read_text(encoding="utf-8"))
+          errors = module.validate_targets(config)
+          if errors:
+              raise SystemExit("; ".join(errors))
+          PY
+      - name: Validate synthetic fixture manifest
+        run: python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/synthetic-health-v1.json --repo-root .
+      - name: Verify route catalog is reproducible
+        run: python behavior-spec/runner/import_routes.py --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/behavior-catalog.json --check
+      - name: Verify historical case seeds are reproducible and sanitized
+        run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
+      - name: Verify legacy read-only endpoint inventory
+        run: python behavior-spec/runner/import_readonly_endpoints.py --endpoints scripts/v3/ops/parity/endpoints/api-read-only.txt --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/read-only-endpoint-seeds.json --check
+      - name: Publish catalog coverage summary
+        run: python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out behavior-spec-coverage.json --md-out behavior-spec-coverage.md
+      - name: Compile all benchmark Python sources
+        run: python -m py_compile behavior-spec/runner/*.py scripts/v3/ops/parity/parity_probe.py
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v

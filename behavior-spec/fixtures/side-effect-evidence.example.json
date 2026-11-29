@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "side_effects": [
+    {
+      "behavior_id": "EXAMPLE-SYNC-001",
+      "system": "postgresql",
+      "scope": "behavior-spec-synthetic-namespace",
+      "before": {
+        "row_count": 0,
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "after": {
+        "row_count": 1,
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "delta": {
+        "count": 1,
+        "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    }
+  ]
+}

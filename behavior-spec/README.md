@@ -1,76 +1,107 @@
 # 语言无关行为测试基准（Behavior Spec）
 
-本目录是跨语言黑盒行为基准的唯一规范入口。它不替代既有的路由黄金文件、HTTP 探针和历史对拍报告，而是在它们之上增加稳定的场景 ID、行为来源、逐场景比较策略和可审计判定。
+本目录是跨语言黑盒行为基准的规范入口。基准分为路由契约、行为场景、Oracle、Fixture、环境适配器和可审计判定。路由存在不代表行为已验证。
 
-## 本次落地范围（P0）
+## 已落地资产
 
-- 定义场景清单格式及行为来源枚举。
-- 提供离线比较器：读取现有 `parity_probe.py` 产生的 JSON 采集文件，不启动服务、不访问数据库、不发送请求。
-- 比较规则必须按场景显式声明；禁止全局忽略 `timestamp`、`id`、`total` 等字段。
-- 对缺失端点、HTTP 状态差异、响应体差异、探针不稳定分别给出判定；`NONDET` 不是通过。
-- 提供无网络、无外部依赖的单元测试及 PR 校验工作流。
+- `catalog/behavior-catalog.json`：从 C++ golden contract 导入的 87 条路由场景，全部显式标记为 `UNRESOLVED` 且禁用。
+- `catalog/historical-case-seeds.json`：从 Go 历史对拍导入的 364 条脱敏场景种子，只保留 case ID、方法、路由模板、参数名和请求体类型。
+- `catalog/read-only-endpoint-seeds.json`：将 52 条现有只读探针路径映射到 52 个唯一 GET 路由模板，不保留具体路径 ID。
+- `schemas/`：场景、采集信封和副作用证据契约（JSON Schema Draft 2020-12）。
+- `runner/behavior_compare.py`：离线比较器、目录校验和覆盖率报告。
+- `runner/import_routes.py` / `import_historical_cases.py` / `import_readonly_endpoints.py`：可重复的路由、历史 case 与只读探针导入器。
+- `runner/scenario_probe.py`：声明式 HTTP 场景采集器，支持 query/body/headers/路径参数和环境变量秘密引用。
+- `runner/matrix_probe.py`：对多个语言实现运行同一批准场景集，生成每实现一个 artifact。
+- `runner/matrix_compare.py`：对语言矩阵执行双向成对比较，不把 Java 隐式设为正确 Oracle。
+- `catalog/approved-catalog.json`：待批准场景目录，当前仅包含一个禁用的 HTTP 404 status-only 候选场景；未获 owner 审批前不会执行。
+- `adapters/target-matrix.json`：隔离目标配置，七个实现默认全部禁用。
+- `runner/merge_side_effects.py`：校验并合并隔离环境适配器产生的脱敏 DB/Redis/ES/Kafka 摘要。
+- `runner/validate_fixture.py`：校验合成 fixture 清单、生产数据禁用标志、生命周期脚本路径与 SHA-256；只校验不执行脚本。
+- `adapters/target-matrix.example.json`：Java、Python、Go、C++、Rust、Kotlin、C# 的目标环境变量模板。
+- `tests/`：比较器、导入器、探针、副作用合并和矩阵执行测试。
 
-## 目录
+## P2 跨语言矩阵
 
-- `catalog/behavior-catalog.json`：行为场景清单。
-- `schemas/behavior-catalog.schema.json`：清单 JSON Schema（Draft 2020-12）。
-- `runner/behavior_compare.py`：离线采集结果比较器。
-- `tests/test_behavior_compare.py`：标准库单元测试。
-
-## 场景清单约定
-
-每个场景必须有稳定且不可复用的 `behavior_id`、业务域、行为描述、HTTP 方法/路径、风险级别、行为来源和断言。行为来源只能是：
-
-- `JAVA_OBSERVED`：当前 Java 生产实现的实测行为，仅表示观察事实，不自动等于产品正确性。
-- `PRODUCT_SPEC`：经确认的产品/接口规范。
-- `FIXED_EXPECTATION`：由确定性规则推导的固定预期。
-- `SECURITY_POLICY`：安全策略要求。
-- `UNRESOLVED`：尚未裁决；允许采集证据，不允许作为通过基线。
-
-比较规则使用 `ignore_json_paths`，且只对当前场景生效。只有在确认字段确属非业务波动后才可加入；忽略规则必须在 PR 中说明理由。默认比较 HTTP 状态码、响应体结构和值。数组默认保序。
-
-## 使用
+`adapters/target-matrix.json` 已提交，七个目标默认全部禁用；为至少两个隔离目标设置 URL 环境变量并将对应 target 的 `enabled` 改为 `true`。`catalog/approved-catalog.json` 当前只有一个 HTTP 404 status-only 候选场景，仍为 `UNRESOLVED` 且禁用；维护者必须补齐 `oracle_record`、`fixture_ref` 和决策记录并审批后才能启用。`catalog/behavior-catalog.json` 的 87 条路由清单仍全部禁用，不是已批准的行为预期。配置文件不包含主机、端口、凭据或生产环境假设。
 
 ```bash
-# 校验场景清单
-python behavior-spec/runner/behavior_compare.py validate \
-  --catalog behavior-spec/catalog/behavior-catalog.json
+export BEHAVIOR_SPEC_JAVA_BASE_URL=http://127.0.0.1:9902
+export BEHAVIOR_SPEC_GO_BASE_URL=http://127.0.0.1:9903
 
-# 比较两个由 parity_probe.py 生成的采集文件
-python behavior-spec/runner/behavior_compare.py compare \
-  --catalog behavior-spec/catalog/behavior-catalog.json \
-  --baseline artifacts/java.json \
-  --candidate artifacts/go.json \
-  --json-out artifacts/behavior-diff.json \
-  --md-out artifacts/behavior-diff.md
+# 仅运行 catalog 中 enabled=true 且 Oracle 已批准的场景
+python behavior-spec/runner/matrix_probe.py \
+  --catalog behavior-spec/catalog/approved-catalog.json \
+  --targets behavior-spec/adapters/target-matrix.json \
+  --out-dir behavior-spec/artifacts/matrix
+
+# 一键采集并完成全有向对拍（失败时不会比较不完整 artifact）
+python behavior-spec/runner/run_matrix.py --catalog behavior-spec/catalog/approved-catalog.json --targets behavior-spec/adapters/target-matrix.json --out-dir behavior-spec/artifacts/matrix-run
+
+# 或单独对所有实现做双向成对比较，便于发现非 Java 参考端之间的差异
+python behavior-spec/runner/matrix_compare.py \
+  --catalog behavior-spec/catalog/approved-catalog.json \
+  --artifact java=behavior-spec/artifacts/matrix/java.json \
+  --artifact go=behavior-spec/artifacts/matrix/go.json \
+  --json-out behavior-spec/artifacts/matrix/report.json \
+  --md-out behavior-spec/artifacts/matrix/report.md
 ```
 
-比较器只消费采集文件，不执行 HTTP 请求。现有探针仍负责采集；建议先用 `--mode full --check-stability` 生成证据。比较器不会将 NONDET、UNRESOLVED 或缺失场景当作 PASS。
+安全开关：
 
-## Verdict
+- 默认只允许 loopback URL；远端隔离环境需同时设置目标 `allow_remote=true` 并显式传 `--allow-remote`。
+- 写方法需同时设置目标 `allow_write=true` 并显式传 `--allow-write`。
+- 重复写还需同时设置目标 `allow_write_repeat=true`、场景 `repeat_safe=true`，并显式传 `--allow-write-repeat`。
+- 语义比较或 JSONPath 响应断言需要响应预览；必须同时设置场景 `capture_body_preview=true`、目标 `allow_response_preview=true`，并显式传 `--allow-response-preview`。只允许合成测试数据开启。
+- 不执行 shell 命令、不自动重置数据库、不清理 Redis/ES/Kafka、不猜测启动参数。
+- URL 不允许携带用户名、密码、query 或 fragment；凭据只能通过环境变量 header/body/path 参数注入。
+- 探针只记录请求指纹，不保存请求参数值、请求体或请求头；默认不保存响应正文，只记录完整 SHA-256/字节数。精确比较可只依赖哈希。
 
-| Verdict | 含义 | 严格门禁 |
-| --- | --- | --- |
-| `PASS_EXACT` | 状态码及原始响应体完全一致 | 通过 |
-| `PASS_SEMANTIC` | 状态码一致，按本场景显式规则规范化后相等 | 通过 |
-| `DIFF_STATUS` | HTTP 状态码不同 | 失败 |
-| `DIFF_BODY` | 响应体不一致 | 失败 |
-| `MISSING_ROUTE` | 基线或候选采集缺少场景 | 失败 |
-| `NONDET` | 任一侧探针重复采集不稳定 | 不通过，需复测/归因 |
-| `UNRESOLVED` | 场景行为来源尚未裁决 | 不通过 |
-| `INVALID_ENV` | 采集文件缺失或结构无效 | 失败 |
+## P3 隔离环境执行（手动 GitHub Actions）
 
-## 安全边界
+工作流 `.github/workflows/behavior-spec-isolated.yml` 仅支持手动触发，执行前必须在仓库中准备：
 
-- PR 默认只运行本目录的离线校验和单元测试。
-- 不在 PR 中自动调用写接口、同步接口、导出提交接口或生产环境。
-- 真实服务对拍必须使用隔离环境、专用测试账号、可重置数据集；写场景另行审批。
-- 不得把真实车辆标识、个人信息、凭据、Token 或生产响应原文提交到仓库。
-- 目前本目录尚未包含业务场景的已裁决预期；初始 catalog 明确标记为 `UNRESOLVED`，不得将它误读为已完成业务基准。
+1. `behavior-spec/catalog/approved-catalog.json`：只包含已裁决、已批准且具有完整请求参数/Fixture/Oracle 的场景。
+2. `behavior-spec/adapters/target-matrix.json`：从示例模板复制，启用至少两个目标，并按目标设置 `allow_remote` / `allow_write`。
+3. GitHub Environment `behavior-spec-isolated`：建议配置 Required reviewers、部署分支限制和最小权限。
+4. 在该 Environment 中配置对应的 `BEHAVIOR_SPEC_<LANG>_BASE_URL` Secrets；只为启用的实现配置 URL。不要把凭据放入 JSON 文件。
+5. 配置 Environment Variable `BEHAVIOR_SPEC_ENVIRONMENT_ID`，用于将证据关联到隔离环境。
 
-## 与现有资产的关系
+仓库内仅提供一个禁用的 status-only 404 候选场景和全禁用的七语言目标矩阵；手动运行前必须先批准至少一个场景、启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
 
-- 路由事实继续以 `car-monit-api-cpp/contracts/endpoints.golden.json` 为路由契约来源之一。
-- 既有探针 `scripts/v3/ops/parity/parity_probe.py` 负责采集。
-- 本比较器取代“全局字段黑名单”式的宽松比较，不修改既有探针和历史报告。
-- 现有 `scripts/v3/ops/parity/endpoints/api-read-only.txt` 仍是只读采集端点集；场景化时逐步映射到本目录稳定 ID。
+工作流上传 JSON/Markdown 证据，保留 14 天。当前候选场景未启用且目标矩阵默认七个实现全部禁用；如果没有批准并启用场景、至少启用两个隔离目标，手动工作流会在预检阶段安全失败，不会向任何服务发请求。
+
+## 现有仓库资产接入关系
+
+| 源资产 | 规模 | 处理方式 |
+| --- | ---: | --- |
+| `car-monit-api-cpp/contracts/endpoints.golden.json` | 87 路由 | 导入路由场景，不推断响应预期 |
+| `car-monit-api-go/docs/parity-2026-11-02/tools/cases.json` | 364 历史 case | 导入脱敏元数据种子，待 fixture 化 |
+| `scripts/v3/ops/parity/endpoints/api-read-only.txt` | 52 路径 | 52/52 映射到唯一 GET 路由模板，具体 ID 不进入新基准 |
+| `scripts/v3/ops/parity/endpoints/api-full.txt` | 约 80 路径 | 仅隔离环境使用 |
+| `scripts/v3/ops/parity/parity_probe.py` | 现有探针 | 既有进程探针；行为场景另用声明式 HTTP 探针 |
+| `scripts/v3/ops/parity/parity_compare.py` | 历史比较器 | 保留历史报告；新基准不使用全局 VOLATILE 黑名单 |
+
+## 比较器判定原则
+
+- 采集文件必须是 `--mode full`，每个场景必须有显式且可验证的稳定性样本；reachability 文件不能作为行为对拍输入。
+- 使用 `behavior_id` 优先匹配；兼容旧探针时使用 HTTP method + 路由模板匹配，路由歧义不能通过。
+- 先检查批准的预期状态码、响应头和 JSONPath 字段，再比较实现之间的状态码；两端同为 500 也不能通过预期 200 的场景。
+- 精确比较使用完整 SHA-256 与字节数；语义比较只允许场景级 JSONPath 忽略规则。Status-only 场景只比较已批准的 HTTP 状态码，不读取或保存响应正文。
+- `PASS_STATUS` 表示状态码契约通过；它不表示响应正文、响应头或副作用已经验证。
+- 响应体截断、稳定性缺失、传输错误、空场景和未批准 Oracle 都不能通过。
+- `assertions.side_effects` 对 MySQL/PostgreSQL/Redis/Elasticsearch/Kafka 的 before/after/delta 摘要做跨实现对拍；只允许计数、聚合值和 SHA-256 摘要，不允许原始业务键、文档或消息正文。
+- Matrix compare 运行所有有序实现对，不默认把 Java 作为唯一基线；产品 Oracle 对每个实现独立生效。
+
+## Oracle 治理
+
+`JAVA_OBSERVED` 只表示 Java 当前行为的观察事实，不自动代表正确行为。每个 enabled 场景必须附带 `oracle_record`、指向 `behavior-spec/fixtures/` 下版本化合成 fixture 的 `fixture_ref`，并引用 `behavior-spec/decisions/DEC-*.md` 决策记录；批准前必须记录来源、证据、预期、数据 fixture、风险和审查人。产品规则、安全要求与 Java 现状冲突时，以经审批的 `PRODUCT_SPEC` / `SECURITY_POLICY` 为准，禁止为了“对齐”而复制已知缺陷。
+
+## 安全边界与当前状态
+
+- 写操作、同步任务、导出提交、Redis/ES/Kafka 副作用测试，只能在专用隔离环境中执行。
+- PR 工作流只运行本地校验、Python 单元测试和静态编译，不自动调用业务 API。
+- 历史 case 导入器只保存参数名与类型元数据，禁止复制真实参数值、响应正文、车辆标识、车牌、IP、Token 或凭据。
+- `NONDET` 不是自动通过；至少 3 次采样用于发现不稳定，仍需按数据集、排序、时钟和异步任务归因。
+- 364 条历史种子中 358 条可映射到路由模板，18 条方法与契约不一致，6 条未映射；这些情况需要单独归因。
+- 87 条路由和 364 条历史种子目前均未获 Oracle 批准，不应宣称已有 451 条可执行生产级行为用例。
+- 真实响应/副作用基线仍需可访问的隔离服务、可重置数据库和专用账号。本地/PR CI 不会伪造采集结果，也不会启用尚未裁决的场景。

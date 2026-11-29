@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "synthetic-health-v1",
+  "environment": "unit-test",
+  "systems": ["http"],
+  "namespace": "behavior-spec-synthetic-health",
+  "setup": null,
+  "teardown": null,
+  "replay_safe": true,
+  "concurrency_safe": true,
+  "contains_production_data": false,
+  "owner": "behavior-spec-tests",
+  "notes": "Offline unit-test manifest only; this is not a production service fixture or an approved health endpoint contract."
+}

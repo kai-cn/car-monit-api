@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "car-monit-api.approved-catalog-template",
+  "description": "Template only. The status-only 404 candidate is disabled pending maintainer review and an approved Oracle record.",
+  "scenarios": [
+    {
+      "behavior_id": "HTTP-ROUTE-404-001",
+      "domain": "http-routing",
+      "title": "Unknown route returns HTTP 404",
+      "description": "A request to a deliberately nonexistent path must return HTTP 404. This uses a status-only oracle so implementation-specific error envelopes and response bodies are not stored.",
+      "method": "GET",
+      "path": "/__behavior_spec__/reserved-not-found",
+      "risk": "low",
+      "source": "UNRESOLVED",
+      "assertions": {
+        "status": null,
+        "body_mode": "observe"
+      },
+      "comparison": {
+        "mode": "observe",
+        "ignore_json_paths": []
+      },
+      "enabled": false,
+      "disabled_reason": "Candidate based on generic HTTP semantics; not yet approved by the repository maintainer. Add oracle_record, fixture_ref and decision record before enabling."
+    }
+  ]
+}

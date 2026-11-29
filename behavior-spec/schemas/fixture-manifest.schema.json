@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kai-cn/car-monit-api/blob/master/behavior-spec/schemas/fixture-manifest.schema.json",
+  "title": "Behavior fixture manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "environment",
+    "systems",
+    "namespace",
+    "replay_safe",
+    "concurrency_safe",
+    "contains_production_data",
+    "owner"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "fixture_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "http",
+          "mysql",
+          "postgresql",
+          "redis",
+          "elasticsearch",
+          "kafka"
+        ]
+      }
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "setup": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "teardown": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "replay_safe": {
+      "type": "boolean"
+    },
+    "concurrency_safe": {
+      "type": "boolean"
+    },
+    "contains_production_data": {
+      "const": false
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    },
+    "setup_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "teardown_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "systems": {
+            "contains": {
+              "enum": [
+                "mysql",
+                "postgresql",
+                "redis",
+                "elasticsearch",
+                "kafka"
+              ]
+            }
+          }
+        },
+        "required": [
+          "systems"
+        ]
+      },
+      "then": {
+        "required": [
+          "setup",
+          "teardown",
+          "setup_sha256",
+          "teardown_sha256"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "behavior_id": "EXAMPLE-HEALTH-001",
+  "method": "GET",
+  "path": "/health",
+  "query": {},
+  "headers": {
+    "Accept": "application/json"
+  },
+  "body": null,
+  "repeat": 3
+}
