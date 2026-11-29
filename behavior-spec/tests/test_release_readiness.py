@@ -60,8 +60,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
                 {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
                 {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
-                {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
-                {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
+                {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","identity_sha256":"1"*64,"endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
+                {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","identity_sha256":"2"*64,"endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
             ]
         }
         manifest["evidence_sha256"] = live_evidence.canonical_sha256(manifest)
