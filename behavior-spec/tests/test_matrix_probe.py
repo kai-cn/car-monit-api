@@ -125,6 +125,29 @@ class MatrixProbeTests(unittest.TestCase):
         errors=matrix.validate_live_environment(targets,env)
         self.assertTrue(any("full Git commit SHA" in item and "mutable tag" in item for item in errors))
 
+    def test_runtime_identity_schema_is_the_language_neutral_target_contract(self):
+        schema=matrix.IDENTITY_SCHEMA
+        target_matrix=json.loads(
+            (matrix.REPO_ROOT/"behavior-spec"/"adapters"/"target-matrix.json").read_text(encoding="utf-8")
+        )
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(
+            schema["required"],
+            ["schema_version","environment_id","variant","build_ref"]
+        )
+        self.assertEqual(
+            schema["properties"]["variant"]["enum"],
+            [target["variant"] for target in target_matrix["targets"]]
+        )
+        self.assertEqual(
+            matrix.ENVIRONMENT_ID_RE.pattern,
+            schema["properties"]["environment_id"]["pattern"]
+        )
+        self.assertEqual(
+            [item.pattern for item in matrix._BUILD_REF_PATTERNS],
+            [item["pattern"] for item in schema["properties"]["build_ref"]["oneOf"]]
+        )
+
     def test_runtime_identity_endpoint_must_match_pinned_environment_and_build(self):
         payload={
             "schema_version":"1.0.0","environment_id":"isolated-staging-01",
