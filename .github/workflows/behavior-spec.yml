@@ -88,7 +88,8 @@ jobs:
             --review-queue artifacts/behavior-spec/java-route-source-review-queue.json \
             --top-k 5 \
             --backend-root car-monit-backend \
-            --output artifacts/behavior-spec/java-route-source-triage.json
+            --output artifacts/behavior-spec/java-route-source-triage.json \
+            --markdown-output artifacts/behavior-spec/java-route-source-triage.md
       - name: Validate Java route source review ledger
         run: |
           python behavior-spec/runner/validate_java_route_source_ledger.py \
