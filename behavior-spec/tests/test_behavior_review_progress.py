@@ -94,6 +94,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
 
     def test_oracle_report_counters_must_match_normalized_ledger(self):
         self.oracle_report["summary"]["reviews_pending"]=0
+        self.history_report["oracle_approval_report_sha256"]=module.canonical_sha256(self.oracle_report)
         with self.assertRaisesRegex(ValueError,"counters do not match"):
             self.build()
 
