@@ -321,7 +321,9 @@ class MatrixProbeTests(unittest.TestCase):
                 with patch.dict(os.environ, {
                     "JAVA_URL": base_url,
                     "GO_URL": base_url,
-                    "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e"
+                    "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "java-local-build",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF": "go-local-build"
                 }, clear=True):
                     summary = matrix.run_matrix(
                         self.catalog([scenario]), targets, output, timeout=3
@@ -416,6 +418,8 @@ class MatrixProbeTests(unittest.TestCase):
                 env = {
                     "JAVA_URL":base_url,"GO_URL":base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"java-fixture-build",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF":"go-fixture-build",
                     "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                     "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db",
                     "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
