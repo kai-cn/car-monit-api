@@ -76,6 +76,14 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("GO_URL is not set" in item for item in summary["failures"]))
         send.assert_not_called()
 
+    def test_remote_targets_require_https_even_when_explicitly_opted_in(self):
+        with self.assertRaisesRegex(ValueError,"must use HTTPS"):
+            matrix.validate_base_url("http://staging.example.com",True)
+        matrix.validate_base_url("https://staging.example.com",True)
+        matrix.validate_base_url("http://127.0.0.1:8080",False)
+        with self.assertRaisesRegex(ValueError,"remote target refused"):
+            matrix.validate_base_url("https://staging.example.com",False)
+
     def test_live_remote_targets_require_exact_protected_host_allowlist(self):
         java={"variant":"java"}
         go={"variant":"go"}
