@@ -124,7 +124,7 @@ class HistoricalReviewPacketTests(unittest.TestCase):
 
     def test_markdown_packet_discloses_route_and_fixture_blockers(self):
         rendered=packet_builder.render_markdown(self.build())
-        self.assertIn("Original request values and response bodies were not recovered",rendered)
+        self.assertIn("original request values and response bodies were discarded",rendered)
         self.assertIn("HIST-001",rendered)
         self.assertIn("FIXTURE_REQUIRED",rendered)
         self.assertIn("ROUTE_UNMAPPED",rendered)
