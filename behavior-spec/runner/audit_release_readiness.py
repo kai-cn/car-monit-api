@@ -259,11 +259,10 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "detail": "Behavior Oracle records remain pending maintainer approval."
         })
     historical_total = len(historical_drafts.get("scenarios", []))
-    approved_history = sum(
-        1 for item in historical_ledger.get("reviews", [])
-        if isinstance(item, dict) and item.get("decision") == "APPROVED"
-    )
-    pending_history = max(0, historical_total - approved_history)
+    # 原始台账中的 decision 字段不能独立解除门禁；只有经过晋级器完整校验、
+    # 并与当前所有输入摘要绑定的 promotion report 才能计入批准数量。
+    approved_history = 0
+    pending_history = historical_total
     historical_report_errors: list[str] = []
     historical_report_status = "NOT_STARTED"
     historical_report_summary = {
