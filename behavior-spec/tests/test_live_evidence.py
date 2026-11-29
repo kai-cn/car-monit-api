@@ -116,7 +116,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 register.build_manifest(
                     matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
                     "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
-                    matrix_path, report_path, "e" * 64, {"HTTP-001"}
+                    matrix_path, report_path, "e" * 64,
+                    {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
                 )
 
 
@@ -142,7 +143,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 register.build_manifest(
                     matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
                     "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
-                    matrix_path, report_path, "e" * 64, {"HTTP-001"}
+                    matrix_path, report_path, "e" * 64,
+                    {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
                 )
 
     def test_rejects_response_preview_and_cross_target_coverage_gap(self):
@@ -150,7 +152,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "body preview"):
                 self.build(Path(tmp), preview=True)
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError, "same behavior ID set"):
+            with self.assertRaisesRegex(ValueError, "not enabled in the approved catalog"):
                 self.build(Path(tmp), mismatch=True)
 
 
