@@ -37,7 +37,7 @@ def read_source(path: Path) -> str:
 
 
 def find_method(source: str, method_name: str) -> dict[str, Any] | None:
-    pattern = re.compile(METHOD_PREFIX + re.escape(method_name) + r"\s*\(")
+        + re.escape(method_name) + r"['\"])[^>]*>",
     match = pattern.search(source)
     if not match:
         return None
@@ -82,7 +82,7 @@ def build_xml_index(backend_root: Path) -> dict[str, list[tuple[Path, str]]]:
             xml = xml_path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             continue
-        namespace_match = re.search(r"<mapper\\b[^>]*\\bnamespace\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", xml)
+        namespace_match = re.search(r"<mapper\b[^>]*\bnamespace\s*=\s*['\"]([^'\"]+)['\"]", xml)
         if namespace_match:
             index.setdefault(namespace_match.group(1), []).append((xml_path, xml))
     return index
@@ -98,8 +98,8 @@ def mapper_xml_evidence(mapper_path: Path | None, mapper_type: str,
     namespace = f"{package.group(1)}.{mapper_type}" if package else mapper_type
     matches = []
     statement_pattern = re.compile(
-        r"<(select|insert|update|delete)\\b(?=[^>]*\\bid\\s*=\\s*['\\\"]"
-        + re.escape(method_name) + r"['\\\"])[^>]*>",
+        r"<(select|insert|update|delete)\b(?=[^>]*\bid\s*=\s*['\"]"
+        + re.escape(method_name) + r"['\"])[^>]*>",
         re.I | re.S
     )
     for xml_path, xml in xml_index.get(namespace, []):
