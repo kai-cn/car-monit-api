@@ -232,6 +232,25 @@ class OracleApprovalLedgerTests(unittest.TestCase):
         self.assertEqual(report["status"],"INVALID")
         self.assertTrue(any("requires an approved Java route source mapping" in item for item in errors))
 
+    def test_template_rejects_stale_or_inconsistent_source_review_report(self):
+        inventory, trace, queue, catalog, source_report = self.inputs(
+            "TEMPLATE_MATCH_PARAMETER_NAMES_DIFFER","PENDING"
+        )
+        source_report["summary"]["reviews_pending"] = 0
+        with self.assertRaisesRegex(ValueError, "counters do not match"):
+            manager.build_ledger_template(inventory,trace,queue,catalog,source_report)
+
+        inventory, trace, queue, catalog, source_report = self.inputs()
+        source_report["source_repository"] = "other/backend"
+        with self.assertRaisesRegex(ValueError, "source review report is invalid"):
+            manager.build_ledger_template(inventory,trace,queue,catalog,source_report)
+
+    def test_template_rejects_mismatched_service_trace_route_status(self):
+        inventory, trace, queue, catalog, source_report = self.inputs()
+        trace["routes"][0]["source_match_status"] = "JAVA_SOURCE_NOT_FOUND"
+        with self.assertRaisesRegex(ValueError, "service trace source status differs"):
+            manager.build_ledger_template(inventory,trace,queue,catalog,source_report)
+
     def test_rejected_oracle_is_not_promoted(self):
         ledger = dict(self.template)
         entry = dict(self.template["reviews"][0])
