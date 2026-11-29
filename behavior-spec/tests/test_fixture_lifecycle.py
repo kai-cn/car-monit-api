@@ -204,5 +204,65 @@ class FixtureLifecycleTests(unittest.TestCase):
             client.close.assert_called_once()
 
 
+    def test_kafka_lifecycle_creates_topic_and_produces_only_synthetic_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            topic = "behavior-spec-synthetic-db-v1"
+            setup = {"schema_version":"1.0.0","system":"kafka","operations":[
+                {"op":"create_topic","topic":topic,"partitions":1,"replication_factor":1},
+                {"op":"produce","topic":topic,"key":"behavior-spec:synthetic-db-v1:record-1",
+                 "value":{"fixture_id":"synthetic-db-v1","status":"synthetic"}}
+            ]}
+            teardown = {"schema_version":"1.0.0","system":"kafka","operations":[
+                {"op":"delete_topic","topic":topic}
+            ]}
+            value = self.json_fixture(root, "kafka", setup, teardown)
+            future = MagicMock()
+            admin = MagicMock()
+            admin.create_topics.return_value = {topic: future}
+            producer = MagicMock()
+            producer.flush.return_value = 0
+            kafka_module = SimpleNamespace(Producer=MagicMock(return_value=producer))
+            admin_module = SimpleNamespace(
+                AdminClient=MagicMock(return_value=admin),
+                NewTopic=MagicMock(return_value="new-topic-spec")
+            )
+            env = {
+                "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":value["fixture_id"],
+                "BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS":"kafka.synthetic.invalid:9092"
+            }
+            with patch.dict(os.environ, env, clear=True), patch.dict(sys.modules, {
+                "confluent_kafka":kafka_module, "confluent_kafka.admin":admin_module
+            }):
+                result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+            self.assertEqual(result, 0)
+            admin.create_topics.assert_called_once()
+            producer.produce.assert_called_once()
+            producer.flush.assert_called_once_with(15)
+
+    def test_kafka_setup_and_teardown_must_target_same_exact_topic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            setup = {"schema_version":"1.0.0","system":"kafka","operations":[
+                {"op":"create_topic","topic":"behavior-spec-synthetic-db-v1","partitions":1,"replication_factor":1},
+                {"op":"produce","topic":"behavior-spec-synthetic-db-v1","key":"behavior-spec:synthetic-db-v1:one",
+                 "value":{"fixture_id":"synthetic-db-v1"}}
+            ]}
+            teardown = {"schema_version":"1.0.0","system":"kafka","operations":[
+                {"op":"delete_topic","topic":"behavior-spec-another-fixture"}
+            ]}
+            value = self.json_fixture(root, "kafka", setup, teardown)
+            env = {
+                "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":value["fixture_id"],
+                "BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS":"kafka.synthetic.invalid:9092"
+            }
+            with patch.dict(os.environ, env, clear=True), patch.object(lifecycle, "_run_kafka") as run:
+                with self.assertRaisesRegex(ValueError, "exact Fixture topic"):
+                    lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+                run.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
