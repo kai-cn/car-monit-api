@@ -77,6 +77,40 @@ class ReleaseReadinessTests(unittest.TestCase):
         }
         return manifest, approval
 
+    def verified_live_review(self, manifest, approval):
+        return {
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.live-evidence-review-verification",
+            "status":"VERIFIED",
+            "repository":"kai-cn/car-monit-api",
+            "pull_number":19,
+            "review_id":123,
+            "reviewer":approval["reviewer"],
+            "pull_request_author":"different-author",
+            "base_branch":"master",
+            "default_branch":"master",
+            "pull_request_state":"closed",
+            "pull_request_merged":True,
+            "review_state":"APPROVED",
+            "review_submitted_at":approval["approved_at"],
+            "review_commit_sha":"d"*40,
+            "pull_request_head_sha":"d"*40,
+            "evidence_sha256":manifest["evidence_sha256"],
+            "environment_id":manifest["environment_id"],
+            "review_url":approval["review_url"],
+            "errors":[]
+        }
+
+    def test_live_evidence_requires_online_github_review_verification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            manifest, approval = self.approved_evidence(catalog)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval
+            )
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
+            self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
+
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -111,7 +145,11 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
+            verification = self.verified_live_review(manifest,approval)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
+                live_evidence_review_verification=verification
+            )
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],1)
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
