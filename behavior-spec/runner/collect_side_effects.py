@@ -70,8 +70,8 @@ def validate_manifest(manifest: Any) -> list[str]:
         if system not in SYSTEMS:
             errors.append(f"{prefix}.system is unsupported")
             continue
-        if not isinstance(name, str) or not name.strip():
-            errors.append(f"{prefix}.scope is required")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", name):
+            errors.append(f"{prefix}.scope must be a stable non-secret label")
         elif (system, name) in seen:
             errors.append(f"{prefix} duplicates system/scope")
         else:
@@ -187,6 +187,7 @@ def quote_identifier(identifier: str, dialect: str) -> str:
 
 def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
                       max_records: int) -> dict[str, Any]:
+    """在只读可重复读事务中，仅采集 Fixture 命名空间内的显式列投影。"""
     dsn = required_env(scope["dsn_env"])
     namespace = required_env(scope["namespace_env"])
     dialect = "mysql" if system == "mysql" else "postgresql"
@@ -211,7 +212,7 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
     try:
         cursor = connection.cursor()
         try:
-            cursor.execute("SET TRANSACTION READ ONLY")
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             table_parts = scope["table"].split(".")
             table = ".".join(quote_identifier(part, dialect) for part in table_parts)
             namespace_column = quote_identifier(scope["namespace_column"], dialect)
@@ -251,6 +252,7 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
 
 
 def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -> dict[str, Any]:
+    """只读取专属前缀下的序列化摘要，不输出 Redis key 或 value。"""
     try:
         import redis
     except ImportError:
@@ -282,6 +284,7 @@ def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -
 
 def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
                            max_records: int) -> dict[str, Any]:
+    """按 Fixture 命名空间和稳定排序字段读取 ES 文档并计算 HMAC。"""
     try:
         from elasticsearch import Elasticsearch
     except ImportError:
@@ -328,6 +331,7 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
 
 
 def kafka_snapshot(scope: dict[str, Any], digest_key: bytes) -> dict[str, Any]:
+    """只读取 topic partition watermarks，不消费消息或提交消费位点。"""
     try:
         from confluent_kafka import Consumer, TopicPartition
     except ImportError:
@@ -397,11 +401,20 @@ def collect(manifest: dict[str, Any], phase: str) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
-    parser.add_argument("--phase", choices=("before", "after"), required=True)
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--phase", choices=("before", "after"))
+    parser.add_argument("--out")
+    parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
     try:
         manifest = load_manifest(args.manifest)
+        errors = validate_manifest(manifest)
+        if errors:
+            raise ValueError("; ".join(errors))
+        if args.validate_only:
+            print(f"COLLECTOR_MANIFEST_OK scopes={len(manifest['scopes'])}")
+            return 0
+        if not args.phase or not args.out:
+            raise ValueError("--phase and --out are required unless --validate-only is used")
         result = collect(manifest, args.phase)
         output = Path(args.out)
         output.parent.mkdir(parents=True, exist_ok=True)
