@@ -186,7 +186,10 @@ def validate_base_url(value: str, allow_remote: bool) -> None:
         raise ValueError("target base URL must be an absolute http(s) URL")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("target base URL must not contain credentials, query or fragment")
-    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} and not allow_remote:
+    is_loopback = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not is_loopback and parsed.scheme != "https":
+        raise ValueError("remote target base URL must use HTTPS")
+    if not is_loopback and not allow_remote:
         raise ValueError("remote target refused; enable target.allow_remote and pass --allow-remote")
 
 
