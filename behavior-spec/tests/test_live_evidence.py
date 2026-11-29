@@ -73,6 +73,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
         matrix_report_path = root / "matrix-report.json"
         self.write_json(matrix_run_path, matrix_run)
         self.write_json(matrix_report_path, comparison)
+        self.write_json(artifact_dir / "matrix-summary.json", matrix_run["probe_summary"])
         return matrix_run, artifact_dir, matrix_run_path, matrix_report_path
 
     def build(self, root: Path, **kwargs):
@@ -90,7 +91,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             self.assertEqual(manifest["status"], "PENDING_REVIEW")
             self.assertEqual(manifest["matrix"]["target_count"], 2)
             self.assertEqual(manifest["matrix"]["scenario_count"], 1)
-            self.assertEqual(len(manifest["files"]), 4)
+            self.assertEqual(len(manifest["files"]), 5)
             self.assertEqual(live_evidence.validate_evidence_manifest(manifest), [])
 
     def test_rejects_non_master_or_untrusted_workflow_context(self):
