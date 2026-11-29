@@ -75,13 +75,17 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                 evidence_errors.append("GitHub live evidence review verification identity is invalid")
             if verification.get("status") != "VERIFIED" or verification.get("errors") not in ([], None):
                 evidence_errors.append("GitHub live evidence review is not verified")
-            if verification.get("evidence_sha256") != live_evidence_manifest.get("evidence_sha256"):
+            manifest_digest = live_evidence_manifest.get("evidence_sha256") if isinstance(live_evidence_manifest, dict) else None
+            environment_id = live_evidence_manifest.get("environment_id") if isinstance(live_evidence_manifest, dict) else None
+            approval_url = live_evidence_approval.get("review_url") if isinstance(live_evidence_approval, dict) else None
+            approval_reviewer = live_evidence_approval.get("reviewer") if isinstance(live_evidence_approval, dict) else None
+            if verification.get("evidence_sha256") != manifest_digest:
                 evidence_errors.append("GitHub review verification does not match live evidence digest")
-            if verification.get("environment_id") != live_evidence_manifest.get("environment_id"):
+            if verification.get("environment_id") != environment_id:
                 evidence_errors.append("GitHub review verification does not match evidence environment")
-            if verification.get("review_url") != live_evidence_approval.get("review_url"):
+            if verification.get("review_url") != approval_url:
                 evidence_errors.append("GitHub review verification does not match approval review URL")
-            if verification.get("reviewer") != live_evidence_approval.get("reviewer"):
+            if verification.get("reviewer") != approval_reviewer:
                 evidence_errors.append("GitHub review verification does not match approval reviewer")
             if verification.get("review_state") != "APPROVED":
                 evidence_errors.append("GitHub review verification does not confirm APPROVED state")
