@@ -28,17 +28,20 @@ class ReleaseReadinessTests(unittest.TestCase):
             {"scenarios":[{"behavior_id":f"HIST-{i:03d}"} for i in range(364)]},
             {"reviews":[]},
             {"targets":[{"variant":name,"enabled":False} for name in audit.EXPECTED_TARGETS]},
-            {"scenarios":[]}
+            {"scenarios":[{
+                "behavior_id":"HTTP-001","enabled":True,
+                "oracle_record":{"approved":True}
+            }]}
         )
 
-    def approved_evidence(self):
+    def approved_evidence(self, catalog):
         manifest = {
             "schema_version": "1.0.0",
             "status": "PENDING_REVIEW",
             "created_at": "2026-11-29T02:00:00+00:00",
             "source_revision": "b" * 40,
             "environment_id": "behavior-spec-isolated",
-            "approved_catalog_sha256": "e" * 64,
+            "approved_catalog_sha256": live_evidence.canonical_sha256(catalog),
             "enabled_behavior_ids": ["HTTP-001"],
             "workflow": {
                 "repository": "kai-cn/car-monit-api",
@@ -94,7 +97,7 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_unapproved_or_unbound_live_evidence_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            manifest, approval = self.approved_evidence()
+            manifest, approval = self.approved_evidence(catalog)
             approval["approved"] = False
             report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
@@ -113,10 +116,22 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
     def test_tampered_manifest_digest_is_rejected(self):
-        manifest, approval = self.approved_evidence()
+        manifest, approval = self.approved_evidence(self.inputs()[-1])
         manifest["matrix"]["blocking_count"] = 1
         errors = live_evidence.validate_approval(manifest, approval)
         self.assertTrue(any("canonical evidence manifest" in item for item in errors))
+
+    def test_approval_for_old_catalog_is_not_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            manifest, approval = self.approved_evidence(catalog)
+            catalog["scenarios"][0]["title"] = "Changed after evidence run"
+            report = audit.build_report(
+                route, service, queue, history, ledger, targets, catalog, Path(tmp), manifest, approval
+            )
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"], 0)
+            blocker = next(item for item in report["blockers"] if item["id"] == "LIVE_ISOLATED_MATRIX_EVIDENCE")
+            self.assertIn("approved catalog content", blocker["detail"])
 
     def test_approved_ledgers_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
