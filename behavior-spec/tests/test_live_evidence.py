@@ -112,6 +112,17 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                     "kai-cn/car-monit-api", "refs/heads/master", 555, 1, matrix_path, report_path
                 )
 
+
+
+    def test_downloaded_artifact_hashes_are_rechecked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self.build(root)
+            self.assertEqual(live_evidence.verify_evidence_files(manifest, root), [])
+            (root / "probes" / "java.json").write_text("tampered", encoding="utf-8")
+            errors = live_evidence.verify_evidence_files(manifest, root)
+            self.assertTrue(any("SHA-256 mismatch" in item for item in errors))
+
     def test_rejects_response_preview_and_cross_target_coverage_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "body preview"):
