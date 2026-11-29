@@ -515,3 +515,8 @@ P30 还要求所有非 loopback 远端目标使用 HTTPS；即使同时启用 CL
 P30 的部署身份协议现固化为 `behavior-spec/schemas/deployment-identity.schema.json`。它是七个目标变体（Java、Python、Go、C++、Rust、Kotlin、C#）共用的唯一字段/格式契约：严格四字段、禁止额外属性、环境 ID 正则、变体枚举以及不可变 build-ref 格式。矩阵预检器、真实证据登记器和证据清单验证器都从该 schema 读取环境 ID 与 build-ref 校验规则，并核对 schema 变体枚举与 `target-matrix.json` 完全一致；新增或移除语言目标时，必须同步更新 schema 并通过契约测试。
 
 目标服务实现可用各自语言的类型系统实现同一 schema，但不能自行扩展响应字段或放宽 build-ref 格式。Kotlin 和 C# 目前只有迁移规格文档，没有服务源码，因此尚无可运行的端点实现；它们继续保持 disabled。
+
+
+### 后端配套实现 PR
+
+`car-monit-backend` 中已有的五种语言实现分别通过独立 PR 补充同一身份端点：Java [#29](https://github.com/kai-cn/car-monit-backend/pull/29)、Go [#30](https://github.com/kai-cn/car-monit-backend/pull/30)、Python [#31](https://github.com/kai-cn/car-monit-backend/pull/31)、Rust [#32](https://github.com/kai-cn/car-monit-backend/pull/32)、C++ [#33](https://github.com/kai-cn/car-monit-backend/pull/33)。Kotlin/C# 暂无服务源码，其迁移规格通过 [#34](https://github.com/kai-cn/car-monit-backend/pull/34) 增加强制契约。上述 PR 均须独立完成 CI 和维护者审阅后再按仓库流程合并；尚未合并不代表已部署。
