@@ -125,7 +125,7 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
             if item.get(field) != queue_item.get(field):
                 errors.append(f"{where}.{field} does not match the review queue")
         decision = item.get("decision")
-        if decision not in DECISIONS:
+        if not isinstance(decision, str) or decision not in DECISIONS:
             errors.append(f"{where}.decision is invalid")
             continue
         if decision == "PENDING":
@@ -155,7 +155,8 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
             if not isinstance(reference, dict):
                 errors.append(f"{evidence_where} must be an object")
                 continue
-            if reference.get("type") not in EVIDENCE_TYPES:
+            evidence_type = reference.get("type")
+            if not isinstance(evidence_type, str) or evidence_type not in EVIDENCE_TYPES:
                 errors.append(f"{evidence_where}.type is invalid")
             uri = reference.get("reference")
             if not isinstance(uri, str) or not uri.startswith("https://"):
@@ -173,7 +174,7 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
                        for ref in evidence):
                 errors.append(f"{where}: source mapping requires gateway or source review evidence")
         elif decision == "CONFIRMED_NOT_IMPLEMENTED":
-            if item.get("matched_source_id") not in (None, ""):
+            if not (item.get("matched_source_id") is None or item.get("matched_source_id") == ""):
                 errors.append(f"{where}: confirmed-not-implemented decision must not name a Java source")
             if not any(isinstance(ref, dict) and ref.get("type") in {"CONTRACT_DECISION", "IMPLEMENTATION_SCOPE", "REMOVAL_DECISION"}
                        for ref in evidence):
