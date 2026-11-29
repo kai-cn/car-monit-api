@@ -95,7 +95,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.oracle_ledger["reviews"][0].update({
             "decision":"REJECTED",
             "approval":{"reviewer":"reviewer-1","decision_id":"DEC-ORACLE-001",
-                "approved_at":"2026-11-29T10:00:00+00:00",
+                "approved_at":"2026-11-29T10:00:00+00:00","evidence_count":999,
                 "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/spec","sha256":"a"*64}]}
         })
         self.oracle_report["summary"].update({"reviews_pending":0,"rejected_reviews":1})
@@ -104,7 +104,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "decision":"REJECTED",
             "review":{"reviewer":"reviewer-2","decision_id":"DEC-HIST-001",
                 "reviewed_at":"2026-11-29T10:01:00+00:00",
-                "rationale":"The historical behavior could not be corroborated.",
+                "rationale":"The historical behavior could not be corroborated.","evidence_count":999,
                 "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/history","sha256":"b"*64}]}
         })
         self.history_report["summary"].update({"pending_total":0,"rejected_total":1,"blocked_pending_total":0})

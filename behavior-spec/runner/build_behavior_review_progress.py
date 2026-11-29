@@ -32,13 +32,18 @@ def index_reviews(ledger:dict[str,Any],label:str)->dict[str,dict[str,Any]]:
 def decision_metadata(entry:dict[str,Any],record_field:str|None=None)->dict[str,Any]:
     record=entry.get(record_field) if record_field else None
     if not isinstance(record,dict):record={}
-    evidence=record.get("evidence",entry.get("evidence",[]))
+    if record_field:
+        evidence=record.get("evidence",[])
+        evidence_count=len(evidence) if isinstance(evidence,list) else 0
+    else:
+        # Java source-review report is already validated and exposes its evidence count.
+        evidence_count=entry.get("evidence_count",0)
     return {
         "reviewer":record.get("reviewer",entry.get("reviewer")),
         "decision_id":record.get("decision_id",entry.get("decision_id")),
         "reviewed_at":record.get("reviewed_at",record.get("approved_at",entry.get("reviewed_at",entry.get("approved_at")))),
         "rationale":record.get("rationale",entry.get("rationale")),
-        "evidence_count":record.get("evidence_count",entry.get("evidence_count",len(evidence) if isinstance(evidence,list) else 0)),
+        "evidence_count":evidence_count,
         "rejection_reason":entry.get("rejection_reason")
     }
 
