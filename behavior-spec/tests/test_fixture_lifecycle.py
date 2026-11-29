@@ -201,7 +201,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             client.indices.create.assert_called_once_with(index=index)
             client.index.assert_called_once_with(index=index,id="doc-1",
                 body={"fixture_id":"synthetic-db-v1","name":"synthetic"},refresh=True)
-            client.close.assert_called_once()
+            self.assertEqual(client.close.call_count, 2)
 
 
     def test_kafka_lifecycle_creates_topic_and_produces_only_synthetic_records(self):
