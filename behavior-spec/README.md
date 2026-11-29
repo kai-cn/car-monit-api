@@ -472,3 +472,12 @@ P28 要求 GitHub 指定 review 的 `author_association` 必须为 `OWNER`、`ME
 
 
 P28 的发布审计本身也会再次检查在线验证报告中的 `reviewer_association`，必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`；不能只依赖验证器前一步的状态字符串。即使报告声称 `VERIFIED`，若身份关联缺失或不受信任，`completed_live_matrix_runs` 仍计为 0。
+
+
+## P29 避免证据 PR 的审批验证死锁
+
+P27 要求审批引用的 PR 已经合并，才能把真实矩阵证据计入发布就绪度。如果在普通 `pull_request` 检查中对同一个尚未合并的证据 PR 执行该验证，就会形成循环依赖：PR 必须先通过 CI 才能合并，但验证器又要求 PR 已经合并。P29 修复该时序问题。
+
+当 accepted manifest/approval 出现在 PR 分支时，CI 仍要求两份文件同时存在，但会跳过在线审批核验，也不会把它们传入发布审计；因此该 PR 检查不能把尚未合并的证据计为 live run。只有当工作流运行于 `refs/heads/master`（证据 PR 合并后的默认分支执行）时，CI 才在线核验 GitHub review、PR 合并状态及 PR head 中的证据文件内容，并将核验结果交给发布审计。
+
+P29 增加工作流结构回归测试，防止未来修改重新引入 pre-merge deadlock。真实证据的最终验证仍必须发生在默认分支，且所有 Oracle、Fixture、目标矩阵及真实运行门槛仍独立生效。

@@ -126,6 +126,17 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
             self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
+    def test_workflow_defers_live_approval_lookup_until_default_branch_after_merge(self):
+        workflow = (ROOT.parent / ".github" / "workflows" / "behavior-spec.yml").read_text(encoding="utf-8")
+        audit_start = workflow.index("      - name: Audit behavior benchmark release readiness")
+        audit_end = workflow.index("      - name: Run offline unit tests",audit_start)
+        audit_step = workflow[audit_start:audit_end]
+        guard = 'if [[ "$GITHUB_REF" == "refs/heads/master" ]]; then'
+        self.assertIn(guard,audit_step)
+        self.assertLess(audit_step.index(guard),audit_step.index("verify_live_approval_review.py"))
+        self.assertIn("Deferring accepted live-evidence verification until the evidence PR is merged into master",audit_step)
+        self.assertIn('LIVE_ARGS+=(--live-evidence-manifest "$LIVE_MANIFEST"',audit_step)
+
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
