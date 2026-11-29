@@ -96,9 +96,13 @@ def validate_manifest(manifest: Any) -> list[str]:
             columns = scope.get("columns")
             if not isinstance(columns, list) or not columns or any(not isinstance(x, str) or not IDENTIFIER.fullmatch(x) for x in columns):
                 errors.append(f"{prefix}.columns must contain simple identifiers")
+            if isinstance(columns, list) and all(isinstance(x, str) for x in columns) and len(set(columns)) != len(columns):
+                errors.append(f"{prefix}.columns must not contain duplicates")
             order_by = scope.get("order_by")
             if not isinstance(order_by, list) or not order_by or any(not isinstance(x, str) or x not in (columns or []) for x in order_by):
                 errors.append(f"{prefix}.order_by must be a non-empty subset of columns")
+            elif len(set(order_by)) != len(order_by):
+                errors.append(f"{prefix}.order_by must not contain duplicates")
         elif system == "redis":
             allowed_scope = common | {"url_env", "key_prefix_env"}
             for field in ("url_env", "key_prefix_env"):
