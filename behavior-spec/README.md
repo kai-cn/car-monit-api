@@ -342,3 +342,46 @@ CI 默认读取 \`behavior-spec/catalog/java-route-source-review-ledger.json\`�
       --output artifacts/behavior-spec/java-route-source-review-report.json
 
 尚无人工台账时，validator 会成功输出 \`IN_PROGRESS\` 和完整 pending 数，不会自动产生审批。传入 \`--require-complete\` 才会在仍有未决条目时返回非零；CI 通过 readiness blocker 持续阻止将其误判为 READY。
+
+## P21 行为 Oracle 独立审批台账
+
+P21 新增 \`runner/manage_oracle_approval_ledger.py\`。它把源码追溯队列转换成逐路由的 Oracle 审批台账模板，并只将完整通过审核的场景输出到单独的候选批准目录。模板绑定以下五份当前基线：
+
+- 固定 Java 源码提交和 route inventory SHA-256；
+- Service/Mapper trace SHA-256；
+- Oracle review queue SHA-256；
+- 行为目录 SHA-256；
+- P20 Java route source review report SHA-256。
+
+生成的 \`oracle-approval-ledger.template.json\` 为每条路由创建一条 \`PENDING\` 记录，不会补写状态码、响应体、排序、分页、异常或副作用等预期业务值。维护者完成审查后，可将模板复制为 \`behavior-spec/catalog/oracle-approval-ledger.json\` 并通过 PR 提交修改。
+
+Oracle 条目只允许三种状态：
+
+- \`PENDING\`：尚无可验证的完整 Oracle，不产生候选执行场景。
+- \`APPROVED\`：必须提交完整且启用的场景、非 \`UNRESOLVED\` 来源、明确的 HTTP 断言/比较策略、合法合成 Fixture、已创建的 \`DEC-ORACLE-*\` 决策文档、维护者身份、带时区批准时间、理由及带 SHA-256 的证据引用。
+- \`REJECTED\`：必须记录拒绝理由和审核人，不产生执行场景。
+
+对于 \`JAVA_OBSERVED\` 来源，若路由不是静态精确匹配，还必须在 P20 台账中先被裁决为 \`MAPPED_TO_JAVA_SOURCE\`。确认 Java 中不存在的路由不能用 Java Oracle 批准。即便 Oracle 条目批准，Fixture 也必须由独立 Fixture 校验器验证，完整场景必须通过 \`behavior_compare.validate_catalog\`。
+
+CI 产生三个文件：
+
+- \`oracle-approval-ledger.template.json\`：可供维护者编辑的全路由待审模板。
+- \`oracle-approval-report.json\`：当前批准/拒绝/待审统计，并绑定本次所有输入摘要。
+- \`approved-catalog.candidate.json\`：仅包含完全通过验证的显式批准场景；任何一项验证错误时，候选场景列表整体清空。
+
+**候选批准目录不会自动成为执行目录。** 维护者仍需通过独立 PR 将审核后的场景提交到 \`behavior-spec/catalog/approved-catalog.json\`，经分支保护和 reviewer 审查后才可用于执行。P21 不会修改目标矩阵 enabled 开关，不会触发真实目标请求，也不会自动创建或伪造 Oracle 审批。
+
+本地检查命令：
+
+    python behavior-spec/runner/manage_oracle_approval_ledger.py \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+      --oracle-queue artifacts/behavior-spec/oracle-review-queue.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
+      --ledger behavior-spec/catalog/oracle-approval-ledger.json \
+      --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+      --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
+      --report-output artifacts/behavior-spec/oracle-approval-report.json
+
+缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
