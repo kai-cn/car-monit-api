@@ -416,7 +416,7 @@ CI 生成：
 - artifacts/behavior-spec/behavior-review-packet.json：机器可读的逐路由审查索引，包含来源候选、Service 调用追溯、Oracle 阻断项、历史用例关联和六类输入摘要。
 - artifacts/behavior-spec/behavior-review-packet.md：按 Golden Route 汇总的审查清单和审查顺序。
 
-工作包按 method/path 关联源码路由与历史用例，并从语言无关 behavior catalog 获取稳定 behavior_id；不会假设 Java 路由扫描结果自带 Golden Route ID。非精确源码映射必须存在独立来源裁决条目；历史用例必须与历史 seed 的 case ID、method 和 path 一致，且必须落在 Golden Route 清单内。
+工作包按 method/path 关联源码路由与历史用例，并从语言无关 behavior catalog 获取稳定 behavior_id；不会假设 Java 路由扫描结果自带 Golden Route ID。非精确源码映射必须存在独立来源裁决条目；历史用例必须与历史 seed 的 case ID、method 和 path 一致。严格匹配到 Golden Route 的历史用例会挂接到对应路由；不在 Golden Route 中的路径或方法不匹配样本会进入独立的 unmapped_historical_cases 清单，标记为 BLOCKED_PENDING_ROUTE_REVIEW，不会被强行归并或丢弃。
 
 工作包中的 EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW 明确表示精确路径匹配仍不代表行为 Oracle 已批准。所有输入均以规范化 SHA-256 记录；工作包不写入历史请求/响应值、环境凭据或任何推测的业务预期。审查人仍须通过 P20/P21/P22 独立台账提交证据和决策，不能直接修改活动批准目录。
 
