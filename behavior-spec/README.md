@@ -481,6 +481,6 @@ P29/P30 新增 `adapters/runtime-build-identity-implementation-matrix.json` 和 
 
 ## P32 真实隔离目标主机白名单
 
-P32 在矩阵预检中新增 `BEHAVIOR_SPEC_ALLOWED_HOSTS` 精确主机白名单。只要运行真实隔离矩阵，所有非 loopback 目标 URL 的 hostname 必须与受保护 GitHub Environment Variable 中的一个 DNS 主机名完全一致；不支持通配符，不允许把未授权主机或生产域名误填进目标配置。缺少白名单、目标主机不匹配或列表格式非法时，在发送任何构建身份探测或业务请求前整体失败。loopback 仅用于本地集成测试。
+P32 在矩阵预检中新增 `BEHAVIOR_SPEC_ALLOWED_HOSTS` 精确主机白名单。只要运行真实隔离矩阵，所有非 loopback 目标 URL 的 hostname 必须与受保护 GitHub Environment Variable 中的一个 DNS 主机名完全一致；不支持通配符，不允许把未授权主机或生产域名误填进目标配置。缺少白名单、目标主机不匹配或列表格式非法时，在发送任何构建身份探测或业务请求前整体失败。loopback 默认也会被拒绝；仅本地测试显式设置 `BEHAVIOR_SPEC_ALLOW_LOOPBACK=true` 时放行，隔离 GitHub workflow 不设置该变量。
 
 隔离工作流从 protected Environment 读取 `vars.BEHAVIOR_SPEC_ALLOWED_HOSTS` 并传给矩阵运行器。白名单不是 Secret，不写入报告；日志只显示哪个语言目标未通过，不打印目标 URL、认证信息或白名单内容。
