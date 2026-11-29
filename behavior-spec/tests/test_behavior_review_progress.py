@@ -58,7 +58,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "normalized_ledger_sha256":module.canonical_sha256(self.history_ledger),
             "candidate_catalog_sha256":module.canonical_sha256(self.history_candidate),
             "summary":{"draft_total":1,"pending_total":1,"approved_total":0,"rejected_total":0,
-                "blocked_pending_total":1,"candidate_scenarios":0}
+                "blocked_pending_total":0,"candidate_scenarios":0}
         }
         self.packet={
             "schema_version":"1.0.0","packet_id":"car-monit-api.behavior-review-packet",
@@ -77,6 +77,11 @@ class BehaviorReviewProgressTests(unittest.TestCase):
                 "oracle_review_state":"PENDING","historical_cases":[{"behavior_id":"HIST-001","route_review":"FIXTURE_REQUIRED"}]}],
             "unmapped_historical_cases":[]
         }
+        self.rebind_packet()
+
+    def rebind_packet(self):
+        unsigned={key:value for key,value in self.packet.items() if key!="packet_sha256"}
+        self.packet["packet_sha256"]=module.canonical_sha256(unsigned)
 
     def build(self):
         return module.build_progress(self.packet,self.source_report,self.oracle_report,self.oracle_ledger,
@@ -147,7 +152,18 @@ class BehaviorReviewProgressTests(unittest.TestCase):
 
     def test_source_review_report_digest_must_match_review_packet(self):
         self.packet["input_digests"]["java_source_review_report_sha256"]="f"*64
+        self.rebind_packet()
         with self.assertRaisesRegex(ValueError,"source review report digest does not match"):
+            self.build()
+
+    def test_tampered_review_packet_content_is_rejected_by_packet_digest(self):
+        self.packet["routes"][0]["path"]="/api/tampered"
+        with self.assertRaisesRegex(ValueError,"packet digest is stale"):
+            self.build()
+
+    def test_stale_blocked_pending_count_is_rejected(self):
+        self.history_report["summary"]["blocked_pending_total"]=999
+        with self.assertRaisesRegex(ValueError,"blocked pending count does not match"):
             self.build()
 
     def test_stale_oracle_source_review_binding_is_rejected(self):
@@ -175,6 +191,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
     def test_historical_blocking_reasons_are_exposed(self):
         self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
         self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        self.history_report["summary"]["blocked_pending_total"]=1
         report,_=self.build()
         self.assertEqual(report["routes"][0]["historical_cases"][0]["review_blockers"],["PARENT_ORACLE_PENDING"])
 
@@ -229,6 +246,8 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         }]
         self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
         self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        self.history_report["summary"]["blocked_pending_total"]=1
+        self.rebind_packet()
         report,_=self.build()
         self.assertEqual(report["unmapped_historical_cases"][0]["review_blockers"],
                          ["PARENT_ORACLE_PENDING"])
