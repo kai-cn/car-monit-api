@@ -124,7 +124,7 @@ def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
                 continue
             candidates.append({
                 "score": score,
-                "confidence": "HIGH" if score >= 0.80 else "MEDIUM" if score >= 0.60 else "LOW",
+                "similarity_band": "HIGH_SIMILARITY" if score >= 0.80 else "MEDIUM_SIMILARITY" if score >= 0.60 else "LOW_SIMILARITY",
                 "matched_source_id": validate_java_route_source_ledger.source_id(source),
                 **_source_evidence(
                     source, backend_root, route_inventory["source_repository"],
@@ -169,8 +169,8 @@ def build_report(route_inventory: dict[str, Any], review_queue: dict[str, Any],
         "review_items": len(results),
         "items_with_candidates": sum(item["candidate_count"] > 0 for item in results),
         "items_without_candidates": sum(item["candidate_count"] == 0 for item in results),
-        "high_confidence_top_candidate": sum(
-            bool(item["top_candidates"]) and item["top_candidates"][0]["confidence"] == "HIGH"
+        "high_similarity_top_candidate": sum(
+            bool(item["top_candidates"]) and item["top_candidates"][0]["similarity_band"] == "HIGH_SIMILARITY"
             for item in results
         ),
         "ambiguous_top_candidates": sum(item["top_candidates_ambiguous"] for item in results),
@@ -206,7 +206,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Pinned backend revision: `{report['source_revision']}`",
         f"- Review items: {summary['review_items']}",
         f"- Items with candidates: {summary['items_with_candidates']}",
-        f"- High-confidence top candidates: {summary['high_confidence_top_candidate']}",
+        f"- High-similarity top candidates: {summary['high_similarity_top_candidate']}",
         f"- Ambiguous top candidates: {summary['ambiguous_top_candidates']}",
         f"- Approved mappings: {summary['approved_mappings']}",
         "",
@@ -226,7 +226,7 @@ def render_markdown(report: dict[str, Any]) -> str:
                 f"{candidate.get('source_file')}:{candidate.get('source_line')}"
             )
             candidate_route = f"{candidate['method']} {candidate['path']}"
-            score = f"{candidate['score']:.3f} {candidate['confidence']}"
+            score = f"{candidate['score']:.3f} {candidate['similarity_band']}",
         else:
             candidate_route = "No static candidate"
             source_link = "—"
