@@ -59,6 +59,19 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertFalse(summary["complete"])
         self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
 
+    def test_remote_target_requires_https_even_with_explicit_opt_in(self):
+        with patch.dict(os.environ,{"JAVA_URL":"http://java.example.invalid","GO_URL":"https://go.example.invalid"}):
+            with patch.object(matrix.scenario_probe,"run_scenario") as send:
+                summary=matrix.run_matrix(
+                    self.catalog([self.scenario()]),
+                    [dict(self.target("java","JAVA_URL"),allow_remote=True),
+                     dict(self.target("go","GO_URL"),allow_remote=True)],
+                    tempfile.mkdtemp(),allow_remote=True
+                )
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("remote target must use HTTPS" in item for item in summary["failures"]))
+        send.assert_not_called()
+
     def test_missing_later_target_url_prevents_all_requests(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
         with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1"}, clear=True):
