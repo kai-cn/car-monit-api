@@ -285,7 +285,7 @@ python behavior-spec/runner/audit_release_readiness.py \
 
 P19 新增三项工具：
 
-- runner/register_live_evidence.py：只从本次成功矩阵的 matrix-run.json、matrix-report.json 和每个目标的 probes/<variant>.json 生成清单。要求至少两个目标、全部有向比较无阻断、每个目标覆盖批准目录中的全部启用 behavior_id、响应样本稳定、HTTP 状态和请求/响应 SHA-256 有效、目标 build ref 与环境 ID 完整；响应正文预览不允许进入已证明据。
+- runner/register_live_evidence.py：只从本次成功矩阵的 matrix-run.json、matrix-report.json 和每个目标的 probes/<variant>.json 生成清单。要求至少两个目标、全部有向比较无阻断且每个方向均有唯一配对、每个目标覆盖批准目录中的全部启用 behavior_id，并逐条核对 HTTP method、route template、repeat 次数、状态码、请求/响应 SHA-256 和稳定性样本；目标 build ref 与环境 ID 必须完整，响应正文预览或非空 body 均不允许进入已证明据。发布审计还会将清单中的批准目录摘要和启用 behavior ID 集合与当前 approved-catalog.json 复核，旧目录审批不能复用。
 - runner/live_evidence.py：校验清单规范摘要、源提交、环境、GitHub Actions 运行信息、批准目录摘要、场景 ID 集合、文件路径和目标覆盖；审批文件必须逐字绑定清单的 evidence_sha256。
 - runner/verify_live_evidence.py：对下载的 Actions artifact 逐一复算清单中的文件大小和 SHA-256，检测文件替换、丢失和路径逃逸。
 
