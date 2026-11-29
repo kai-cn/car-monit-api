@@ -71,6 +71,10 @@ def verify_approval_review(
     review_repo = f"{match.group('owner')}/{match.group('repo')}"
     if review_repo.lower() != str(repository).lower():
         errors.append("review URL repository does not match evidence workflow repository")
+        return {
+            "schema_version": "1.0.0", "status": "INVALID",
+            "repository": review_repo, "errors": errors,
+        }
     pull_number = int(match.group("number"))
     review_id = int(match.group("review_id"))
     api_root = f"https://api.github.com/repos/{review_repo}"
