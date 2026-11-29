@@ -133,6 +133,13 @@ jobs:
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
             --output artifacts/behavior-spec/oracle-review-queue.json
 
+      - name: Build source-grounded Oracle review packet
+        run: |
+          python behavior-spec/runner/build_oracle_review_packet.py \
+            --oracle-queue artifacts/behavior-spec/oracle-review-queue.json \
+            --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+            --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
+            --markdown-output artifacts/behavior-spec/oracle-review-packet.md
       - name: Validate evidence-bound Oracle approval ledger
         run: |
           python behavior-spec/runner/manage_oracle_approval_ledger.py \
