@@ -1,0 +1,69 @@
+name: behavior-spec-fixture-lifecycle
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Fixture lifecycle phase"
+        required: true
+        type: choice
+        options:
+          - setup
+          - teardown
+      fixture_id:
+        description: "Exact fixture_id from the reviewed manifest"
+        required: true
+        type: string
+      manifest_path:
+        description: "Reviewed manifest path under behavior-spec/fixtures/"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-lifecycle:
+    runs-on: ubuntu-latest
+    environment: behavior-spec-fixture-lifecycle
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install isolated lifecycle dependencies
+        run: python -m pip install -r behavior-spec/requirements-adapters.txt
+      - name: Validate operator inputs
+        env:
+          FIXTURE_ID: ${{ inputs.fixture_id }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          case "$MANIFEST_PATH" in
+            behavior-spec/fixtures/*.json) ;;
+            *) echo "Manifest must be a JSON file under behavior-spec/fixtures/"; exit 2 ;;
+          esac
+          test -f "$MANIFEST_PATH"
+          python behavior-spec/runner/validate_fixture.py --manifest "$MANIFEST_PATH"
+          python - "$MANIFEST_PATH" "$FIXTURE_ID" <<'PY'
+          import json, sys
+          manifest = json.load(open(sys.argv[1], encoding="utf-8"))
+          if manifest.get("fixture_id") != sys.argv[2]:
+              raise SystemExit("Input fixture_id does not match the reviewed manifest")
+          PY
+      - name: Execute explicitly approved lifecycle phase
+        env:
+          BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID }}
+          BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE: ${{ secrets.BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE }}
+          BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN: ${{ secrets.BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN }}
+          BEHAVIOR_SPEC_FIXTURE_POSTGRESQL_DSN: ${{ secrets.BEHAVIOR_SPEC_FIXTURE_POSTGRESQL_DSN }}
+          BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN: ${{ secrets.BEHAVIOR_SPEC_FIXTURE_MYSQL_DSN }}
+          PHASE: ${{ inputs.phase }}
+          FIXTURE_ID: ${{ inputs.fixture_id }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          python behavior-spec/runner/fixture_lifecycle.py \
+            --manifest "$MANIFEST_PATH" \
+            --phase "$PHASE" \
+            --confirm-fixture-id "$FIXTURE_ID" \
+            --expected-environment "$BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID"
