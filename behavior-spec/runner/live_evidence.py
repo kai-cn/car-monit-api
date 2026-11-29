@@ -6,12 +6,22 @@ import hashlib
 import json
 import re
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+IDENTITY_SCHEMA_PATH = Path(__file__).resolve().parents[2] / "behavior-spec" / "schemas" / "deployment-identity.schema.json"
+IDENTITY_SCHEMA = json.loads(IDENTITY_SCHEMA_PATH.read_text(encoding="utf-8"))
+IDENTITY_VARIANTS = tuple(IDENTITY_SCHEMA["properties"]["variant"]["enum"])
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-ENVIRONMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+BUILD_REF_RE = re.compile(
+    "^(?:" + "|".join(
+        pattern["pattern"][1:-1]
+        for pattern in IDENTITY_SCHEMA["properties"]["build_ref"]["oneOf"]
+    ) + ")$"
+)
+ENVIRONMENT_RE = re.compile(IDENTITY_SCHEMA["properties"]["environment_id"]["pattern"])
 GITHUB_LOGIN_RE = re.compile(r"^[A-Za-z0-9-]{1,39}$")
 DECISION_RE = re.compile(r"^DEC-[A-Z0-9][A-Z0-9-]{2,63}$")
 
@@ -158,16 +168,19 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             errors.append(f"{where}.size_bytes must be a positive integer")
         if role == "target_probe":
             variant = item.get("variant")
-            if not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant):
-                errors.append(f"{where}.variant is invalid")
+            if (not isinstance(variant, str) or not VARIANT_RE.fullmatch(variant)
+                    or variant not in IDENTITY_VARIANTS):
+                errors.append(f"{where}.variant is invalid or not declared in the deployment identity schema")
             else:
                 file_variants.append(variant)
                 if name != f"{variant}.json":
                     errors.append(f"{where}.name must match the target variant")
             if item.get("environment_id") != manifest.get("environment_id"):
                 errors.append(f"{where}.environment_id does not match the evidence environment")
-            if not isinstance(item.get("build_ref"), str) or item.get("build_ref") in {"", "unknown", "unspecified"}:
-                errors.append(f"{where}.build_ref must identify the deployed build")
+            if not isinstance(item.get("build_ref"), str) or not BUILD_REF_RE.fullmatch(item.get("build_ref", "")):
+                errors.append(f"{where}.build_ref must be a full Git commit SHA or SHA-256 digest")
+            if not isinstance(item.get("identity_sha256"), str) or not SHA256_RE.fullmatch(item.get("identity_sha256", "")):
+                errors.append(f"{where}.identity_sha256 must bind the runtime deployment identity")
             if item.get("endpoint_count") != scenario_count:
                 errors.append(f"{where}.endpoint_count must equal matrix.scenario_count")
     if (roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1

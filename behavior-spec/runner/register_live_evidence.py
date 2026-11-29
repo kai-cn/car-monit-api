@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from live_evidence import canonical_sha256, validate_evidence_manifest
+from live_evidence import BUILD_REF_RE, ENVIRONMENT_RE, canonical_sha256, validate_evidence_manifest
 import behavior_compare
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -47,7 +47,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
         raise ValueError("live evidence can only be registered for kai-cn/car-monit-api on refs/heads/master")
-    if not environment_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", environment_id):
+    if not environment_id or not ENVIRONMENT_RE.fullmatch(environment_id):
         raise ValueError("isolated environment ID is missing or invalid")
     if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0
            for value in (workflow_run_id, workflow_run_attempt)):
@@ -160,8 +160,26 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if artifact.get("mode") != "full" or artifact.get("error") is not None:
             raise ValueError(f"{variant}: probe artifact is incomplete or contains an execution error")
         build_ref = artifact.get("build_ref")
-        if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified"}:
-            raise ValueError(f"{variant}: deployed build ref is missing")
+        if not isinstance(build_ref, str) or not BUILD_REF_RE.fullmatch(build_ref):
+            raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or SHA-256 digest")
+        identity = artifact.get("deployment_identity")
+        if not isinstance(identity, dict) or set(identity) != {
+            "schema_version", "status", "environment_id", "variant", "build_ref", "identity_sha256"
+        }:
+            raise ValueError(f"{variant}: verified deployment identity evidence is missing or malformed")
+        identity_payload = {
+            "schema_version": identity.get("schema_version"),
+            "environment_id": identity.get("environment_id"),
+            "variant": identity.get("variant"),
+            "build_ref": identity.get("build_ref"),
+        }
+        if (identity.get("schema_version") != "1.0.0"
+                or identity.get("status") != "VERIFIED"
+                or identity.get("environment_id") != environment_id
+                or identity.get("variant") != variant
+                or identity.get("build_ref") != build_ref
+                or identity.get("identity_sha256") != canonical_sha256(identity_payload)):
+            raise ValueError(f"{variant}: deployment identity does not match target artifact or its digest")
         endpoints = artifact.get("endpoints")
         if (not isinstance(endpoints, list) or len(endpoints) != scenario_count
                 or artifact.get("endpoint_count") != scenario_count):
@@ -218,7 +236,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         target_files.append(file_record(
             artifact_path, "target_probe", relative_path=f"probes/{variant}.json",
             variant=variant, environment_id=environment_id,
-            build_ref=build_ref, endpoint_count=len(endpoints)
+            build_ref=build_ref, identity_sha256=identity["identity_sha256"],
+            endpoint_count=len(endpoints)
         ))
 
     if any(values != behavior_sets[0] for values in behavior_sets[1:]):

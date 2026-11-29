@@ -59,6 +59,19 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertFalse(summary["complete"])
         self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
 
+    def test_remote_target_requires_https_even_with_explicit_opt_in(self):
+        with patch.dict(os.environ,{"JAVA_URL":"http://java.example.invalid","GO_URL":"https://go.example.invalid"}):
+            with patch.object(matrix.scenario_probe,"run_scenario") as send:
+                summary=matrix.run_matrix(
+                    self.catalog([self.scenario()]),
+                    [dict(self.target("java","JAVA_URL"),allow_remote=True),
+                     dict(self.target("go","GO_URL"),allow_remote=True)],
+                    tempfile.mkdtemp(),allow_remote=True
+                )
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("remote target must use HTTPS" in item for item in summary["failures"]))
+        send.assert_not_called()
+
     def test_missing_later_target_url_prevents_all_requests(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
         with patch.dict(os.environ, {"JAVA_URL": "http://127.0.0.1"}, clear=True):
@@ -111,6 +124,157 @@ class MatrixProbeTests(unittest.TestCase):
         }
         errors=matrix.validate_live_environment(targets,env)
         self.assertTrue(any("full Git commit SHA" in item and "mutable tag" in item for item in errors))
+
+    def test_runtime_identity_schema_is_the_language_neutral_target_contract(self):
+        schema=matrix.IDENTITY_SCHEMA
+        target_matrix=json.loads(
+            (matrix.REPO_ROOT/"behavior-spec"/"adapters"/"target-matrix.json").read_text(encoding="utf-8")
+        )
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(
+            schema["required"],
+            ["schema_version","environment_id","variant","build_ref"]
+        )
+        self.assertEqual(
+            schema["properties"]["variant"]["enum"],
+            [target["variant"] for target in target_matrix["targets"]]
+        )
+        self.assertEqual(
+            matrix.ENVIRONMENT_ID_RE.pattern,
+            schema["properties"]["environment_id"]["pattern"]
+        )
+        self.assertEqual(
+            [item.pattern for item in matrix._BUILD_REF_PATTERNS],
+            [item["pattern"] for item in schema["properties"]["build_ref"]["oneOf"]]
+        )
+
+    def test_runtime_identity_endpoint_must_match_pinned_environment_and_build(self):
+        payload={
+            "schema_version":"1.0.0","environment_id":"isolated-staging-01",
+            "variant":"java","build_ref":"a"*40
+        }
+        class Response:
+            status=200
+            headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return json.dumps(payload).encode("utf-8")
+        class Opener:
+            def open(self,request,timeout):
+                self.request=request
+                self.timeout=timeout
+                return Response()
+        opener=Opener()
+        with patch.object(matrix.urllib.request,"build_opener",return_value=opener):
+            result=matrix.verify_target_identity(
+                "https://java.example.invalid/api/v1","java","isolated-staging-01","a"*40,timeout=3
+            )
+        self.assertEqual(result["status"],"VERIFIED")
+        self.assertEqual(result["identity_sha256"],matrix.hashlib.sha256(
+            json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+        ).hexdigest())
+        self.assertEqual(opener.request.get_method(),"GET")
+        self.assertEqual(opener.request.full_url,"https://java.example.invalid/.well-known/behavior-spec/identity")
+        self.assertIsNone(opener.request.get_header("Authorization"))
+        self.assertEqual(opener.timeout,3)
+
+    def test_runtime_identity_endpoint_must_disable_caching(self):
+        payload={
+            "schema_version":"1.0.0","environment_id":"isolated-staging-01",
+            "variant":"java","build_ref":"a"*40
+        }
+        class Response:
+            status=200
+            headers={"Content-Type":"application/json","Cache-Control":"public, max-age=60"}
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return json.dumps(payload).encode("utf-8")
+        class Opener:
+            def open(self,request,timeout): return Response()
+        with patch.object(matrix.urllib.request,"build_opener",return_value=Opener()):
+            with self.assertRaisesRegex(ValueError,"Cache-Control: no-store"):
+                matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
+
+    def test_runtime_identity_mismatch_and_redirect_fail_closed(self):
+        payload={
+            "schema_version":"1.0.0","environment_id":"wrong-environment",
+            "variant":"java","build_ref":"a"*40
+        }
+        class Response:
+            status=200
+            headers={"Content-Type":"application/json","Cache-Control":"no-store"}
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,limit): return json.dumps(payload).encode("utf-8")
+        class Opener:
+            def open(self,request,timeout): return Response()
+        with patch.object(matrix.urllib.request,"build_opener",return_value=Opener()):
+            with self.assertRaisesRegex(ValueError,"environment_id"):
+                matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
+        class RedirectOpener:
+            def open(self,request,timeout):
+                raise matrix.urllib.error.HTTPError(
+                    "https://java.example.invalid/.well-known/behavior-spec/identity",
+                    302,"redirect",{},None
+                )
+        with patch.object(matrix.urllib.request,"build_opener",return_value=RedirectOpener()):
+            with self.assertRaisesRegex(ValueError,"deployment identity request failed"):
+                matrix.verify_target_identity("https://java.example.invalid","java","isolated-staging-01","a"*40)
+
+    def test_runtime_identity_mismatch_prevents_all_behavior_requests(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        for target in targets:
+            target["allow_remote"]=True
+        env={
+            "JAVA_URL":"https://java.example.invalid","GO_URL":"https://go.example.invalid",
+            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"a"*40,
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"b"*40
+        }
+        def identity(base_url,variant,environment_id,build_ref,timeout):
+            if variant=="go":
+                raise ValueError("deployment identity build_ref does not match")
+            return {"schema_version":"1.0.0","status":"VERIFIED",
+                    "environment_id":environment_id,"variant":variant,
+                    "build_ref":build_ref,"identity_sha256":"c"*64}
+        with patch.dict(os.environ,env,clear=True), \
+             patch.object(matrix,"verify_target_identity",side_effect=identity), \
+             patch.object(matrix.scenario_probe,"run_scenario") as send:
+            summary=matrix.run_matrix(
+                self.catalog([self.scenario()]),targets,tempfile.mkdtemp(),allow_remote=True
+            )
+        self.assertFalse(summary["complete"])
+        self.assertTrue(any("deployment identity preflight failed" in item for item in summary["failures"]))
+        send.assert_not_called()
+
+    def test_verified_runtime_identity_is_written_to_target_probe_artifact(self):
+        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
+        for target in targets:
+            target["allow_remote"]=True
+        env={
+            "JAVA_URL":"https://java.example.invalid","GO_URL":"https://go.example.invalid",
+            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"a"*40,
+            "BEHAVIOR_SPEC_GO_BUILD_REF":"b"*40
+        }
+        def identity(base_url,variant,environment_id,build_ref,timeout):
+            return {"schema_version":"1.0.0","status":"VERIFIED",
+                    "environment_id":environment_id,"variant":variant,
+                    "build_ref":build_ref,"identity_sha256":"c"*64}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ,env,clear=True), \
+             patch.object(matrix,"verify_target_identity",side_effect=identity), \
+             patch.object(matrix.scenario_probe,"run_scenario",return_value={
+                 "endpoints":[{"behavior_id":"HTTP-MATRIX-001","method":"GET","endpoint":"/health"}]
+             }):
+            summary=matrix.run_matrix(
+                self.catalog([self.scenario()]),targets,tmp,allow_remote=True
+            )
+            self.assertTrue(summary["complete"],summary["failures"])
+            for variant in ("java","go"):
+                artifact=json.loads((Path(tmp)/f"{variant}.json").read_text(encoding="utf-8"))
+                self.assertEqual(artifact["deployment_identity"]["status"],"VERIFIED")
+                self.assertEqual(artifact["deployment_identity"]["build_ref"],env[f"BEHAVIOR_SPEC_{variant.upper()}_BUILD_REF"])
 
     def test_missing_deployment_build_ref_blocks_all_http_requests(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]

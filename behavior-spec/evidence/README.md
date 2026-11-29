@@ -97,3 +97,23 @@ PR changed-files 列表使用 100 条分页；缺文件、分页/API 错误、PR
 ## P28 审批人必须是仓库关联成员
 
 GitHub review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。普通外部贡献者或无关联账号的 APPROVED review 不能通过证据审批验证。association 缺失也会拒绝；验证报告保留该字段以供审计。此校验只使用 review API 已返回的信息，不增加 GitHub Actions token 权限。
+
+
+## P30 目标服务身份端点契约
+
+每个远端目标必须在业务场景执行前提供只读端点：
+
+    GET /.well-known/behavior-spec/identity
+
+响应为 `application/json`，大小最多 4096 字节，且字段必须严格等于：
+
+    {
+      "schema_version": "1.0.0",
+      "environment_id": "behavior-spec-isolated",
+      "variant": "java",
+      "build_ref": "<full Git commit SHA or SHA-256 digest>"
+    }
+
+不得返回额外字段。环境 ID、变体名、build ref 必须与 GitHub Environment 和该目标的受保护 build-ref 变量完全一致。身份核验不携带 Authorization，不跟随重定向，不保存响应正文；仅保存规范化身份对象的 SHA-256。所有目标身份必须全部通过后，才允许发出第一条业务请求或采集业务副作用。
+
+目标探针 artifact 必须包含已验证的 `deployment_identity` 对象；证据登记器会重新核对状态、环境、变体、build ref 和摘要，并把摘要纳入 accepted manifest。缺少身份端点或版本不匹配时不得登记矩阵证据。离线测试的模拟身份响应不代表真实服务已实现此契约。
