@@ -90,4 +90,4 @@ evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策
       --require-ready
 
 
-P32 要求远端隔离目标额外配置非 Secret GitHub Environment Variable `BEHAVIOR_SPEC_ALLOWED_HOSTS`，值为逗号分隔的精确 DNS 主机名列表，不允许通配符。所有非 loopback 的目标 URL 主机必须与列表中的一项完全匹配；缺少列表、目标主机不匹配或列表格式非法时，在发送构建身份探测请求和业务请求前整体失败。loopback 地址仅供本地集成测试使用。该规则用于避免误将生产域名或未授权服务地址填入隔离矩阵。
+P32 要求远端隔离目标额外配置非 Secret GitHub Environment Variable `BEHAVIOR_SPEC_ALLOWED_HOSTS`，值为逗号分隔的精确 DNS 主机名列表，不允许通配符。所有非 loopback 的目标 URL 主机必须与列表中的一项完全匹配；缺少列表、目标主机不匹配或列表格式非法时，在发送构建身份探测请求和业务请求前整体失败。loopback 地址默认也会被拒绝；只有本地集成测试显式设置 `BEHAVIOR_SPEC_ALLOW_LOOPBACK=true` 才能使用。隔离 GitHub workflow 不设置该变量。该规则用于避免误将生产域名或未授权服务地址填入隔离矩阵。
