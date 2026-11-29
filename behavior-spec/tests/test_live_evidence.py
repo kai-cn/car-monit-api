@@ -61,7 +61,13 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 "artifact": f"artifacts/behavior-spec/probes/{variant}.json",
                 "scenario_count": 1
             })
-        comparison = {"variant_count": 2, "pair_count": 2, "blocking_count": 0, "pairs": []}
+        comparison = {
+            "variant_count": 2, "pair_count": 2, "blocking_count": 0,
+            "pairs": [
+                {"baseline":"java","candidate":"python","scenario_count":1,"blocking_count":0},
+                {"baseline":"python","candidate":"java","scenario_count":1,"blocking_count":0}
+            ]
+        }
         matrix_run = {
             "schema_version": "1.0.0",
             "probe_complete": True,
