@@ -447,6 +447,10 @@ CI 生成：
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
+**Oracle 队列状态不是审批决定。** P23 工作包只展示 Oracle review queue 中的排队状态（`oracle_queue_state`），并将实际审批标记为 `NOT_EVALUATED`；工作包生成时尚未执行 P21 ledger 校验。经 P21 校验的 `APPROVED/REJECTED/PENDING` 决定由 P26 进度看板从规范化 ledger 读取，不能用队列中的默认 `PENDING` 替代。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
@@ -465,6 +469,7 @@ P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 
 预检报告输出到 artifacts/behavior-spec/isolated-preflight-report.json。报告只记录 URL SHA-256、目标变体和授权状态，不保存 Base URL、Environment ID 原值、Collector Secret 或请求数据。任何预检错误都会以非零状态退出，阻止后续矩阵探针步骤执行。
 
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
 
 
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
