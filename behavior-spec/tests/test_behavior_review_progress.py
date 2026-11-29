@@ -87,6 +87,34 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertIn("Oracle 待审/批准/拒绝：1 / 0 / 0",markdown)
         self.assertIn("progress_sha256",report)
 
+    def test_reviewer_attribution_is_exposed_without_copying_evidence_values(self):
+        self.oracle_ledger["reviews"][0].update({
+            "decision":"REJECTED",
+            "approval":{"reviewer":"reviewer-1","decision_id":"DEC-ORACLE-001",
+                "approved_at":"2026-11-29T10:00:00+00:00",
+                "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/spec","sha256":"a"*64}]}
+        })
+        self.oracle_report["summary"].update({"reviews_pending":0,"rejected_reviews":1})
+        self.history_ledger["reviews"][0].update({
+            "decision":"REJECTED",
+            "review":{"reviewer":"reviewer-2","decision_id":"DEC-HIST-001",
+                "reviewed_at":"2026-11-29T10:01:00+00:00",
+                "rationale":"The historical behavior could not be corroborated.",
+                "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/history","sha256":"b"*64}]}
+        })
+        self.history_report["summary"].update({"pending_total":0,"rejected_total":1,"blocked_pending_total":0})
+        self.history_report["oracle_approval_report_sha256"]=module.canonical_sha256(self.oracle_report)
+        self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        report,markdown=self.build()
+        route=report["routes"][0]
+        self.assertEqual(route["oracle_review"]["reviewer"],"reviewer-1")
+        self.assertEqual(route["oracle_review"]["evidence_count"],1)
+        history=route["historical_cases"][0]["review_attribution"]
+        self.assertEqual(history["reviewer"],"reviewer-2")
+        self.assertEqual(history["evidence_count"],1)
+        self.assertNotIn("example.test",str(report))
+        self.assertIn("reviewer-1",markdown)
+
     def test_stale_oracle_source_review_binding_is_rejected(self):
         self.oracle_report["source_review_report_sha256"]="f"*64
         with self.assertRaisesRegex(ValueError,"current Java source review report"):
