@@ -50,6 +50,12 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 "variant": variant,
                 "build_ref": f"build-{variant}-sha",
                 "environment_id": "behavior-spec-isolated",
+                "build_identity": {
+                    "schema_version":"1.0.0","verified":True,
+                    "path":"/.well-known/behavior-spec-build","http_status":200,
+                    "variant":variant,"build_ref":f"build-{variant}-sha",
+                    "environment_id":"behavior-spec-isolated","identity_sha256":"a"*64
+                },
                 "mode": "full",
                 "endpoint_count": 1,
                 "error": None,

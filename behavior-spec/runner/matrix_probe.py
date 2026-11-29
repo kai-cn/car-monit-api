@@ -39,6 +39,12 @@ MERGE_SPEC = importlib.util.spec_from_file_location("merge_side_effects", ROOT /
 merge_side_effects = importlib.util.module_from_spec(MERGE_SPEC)
 assert MERGE_SPEC and MERGE_SPEC.loader
 MERGE_SPEC.loader.exec_module(merge_side_effects)
+BUILD_IDENTITY_SPEC = importlib.util.spec_from_file_location(
+    "verify_target_build_identity", ROOT / "verify_target_build_identity.py"
+)
+build_identity = importlib.util.module_from_spec(BUILD_IDENTITY_SPEC)
+assert BUILD_IDENTITY_SPEC and BUILD_IDENTITY_SPEC.loader
+BUILD_IDENTITY_SPEC.loader.exec_module(build_identity)
 
 REPO_ROOT = ROOT.parents[1]
 COLLECTOR_ROOT = (REPO_ROOT / "behavior-spec" / "fixtures" / "collectors").resolve()
@@ -224,6 +230,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
     failures: list[str] = validate_live_environment(targets)
     prepared_targets: list[tuple[dict[str, Any], str]] = []
     prepared_collectors: dict[tuple[str, str], dict[str, Any]] = {}
+    build_attestations: dict[str, dict[str, Any]] = {}
 
     # Preflight every target and every scenario before sending the first request.
     # This prevents partial runs when a later implementation lacks a URL, secret,
@@ -240,6 +247,23 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             prepared_targets.append((target, base_url))
         except ValueError as exc:
             failures.append(f"{variant}: {exc}")
+
+    live_identity_configured = (
+        "BEHAVIOR_SPEC_ENVIRONMENT_ID" in os.environ
+        or any(f"BEHAVIOR_SPEC_{item['variant'].upper()}_BUILD_REF" in os.environ
+               for item in active_targets)
+    )
+    if live_identity_configured and not failures:
+        environment_id = os.environ["BEHAVIOR_SPEC_ENVIRONMENT_ID"]
+        for target, base_url in prepared_targets:
+            variant = target["variant"]
+            build_ref = os.environ[f"BEHAVIOR_SPEC_{variant.upper()}_BUILD_REF"]
+            try:
+                build_attestations[variant] = build_identity.verify_target_build_identity(
+                    base_url, variant, build_ref, environment_id, timeout=min(timeout, 10)
+                )
+            except ValueError as exc:
+                failures.append(f"{variant}: deployed build identity preflight failed: {exc}")
 
     for target in active_targets:
         variant = target["variant"]
@@ -334,6 +358,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             "schema_version": "1.0.0", "variant": variant,
             "build_ref": os.environ.get(f"BEHAVIOR_SPEC_{variant.upper()}_BUILD_REF", "unknown"),
             "environment_id": os.environ.get("BEHAVIOR_SPEC_ENVIRONMENT_ID", "unspecified"),
+            "build_identity": build_attestations.get(variant),
             "mode": "full", "endpoint_count": len(endpoints),
             "error": None if not failures else "matrix run has failures; see matrix-summary.json",
             "endpoints": endpoints,
