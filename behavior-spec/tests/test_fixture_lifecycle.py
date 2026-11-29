@@ -67,7 +67,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             value = self.fixture(root)
             value["systems"] = ["gaussdb", "redis"]
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
-                with self.assertRaisesRegex(ValueError, "supports exactly one system"):
+                with self.assertRaisesRegex(ValueError, "multi-system fixtures require lifecycle_adapters"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
 
@@ -95,7 +95,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             cursor.execute.side_effect = RuntimeError("synthetic failure")
             connection.cursor.return_value.__enter__.return_value = cursor
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database", return_value=connection), patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)"]), patch.object(lifecycle, "_preflight_system"):
-                with self.assertRaisesRegex(RuntimeError, "database lifecycle failed"):
+                with self.assertRaisesRegex(RuntimeError, "multi-system Fixture setup failed"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             connection.rollback.assert_called_once()
             connection.close.assert_called_once()
@@ -152,7 +152,7 @@ class FixtureLifecycleTests(unittest.TestCase):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
             client.set.assert_called_once_with(key, "synthetic-value", ex=300)
-            client.close.assert_called_once()
+            self.assertEqual(client.close.call_count, 2)
 
     def test_redis_teardown_must_match_exact_setup_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
