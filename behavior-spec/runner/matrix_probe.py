@@ -146,11 +146,27 @@ def load_collector_manifest(target: dict[str, Any], scenario: dict[str, Any]) ->
     actual = {(item["system"], item["scope"]) for item in manifest["scopes"]}
     if expected != actual:
         raise ValueError("collector manifest scopes do not exactly match scenario side_effect assertions")
-    missing = sorted(name for name in collect_side_effects.environment_references(manifest)
-                     if not os.environ.get(name))
-    if missing:
-        raise ValueError("missing collector environment variables: " + ", ".join(missing))
     return manifest
+
+
+def load_collector_secret_values(required_names: set[str]) -> dict[str, str]:
+    """Load only environment values referenced by enabled scenarios from one GitHub secret."""
+    raw = os.environ.get("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON")
+    if not raw:
+        return {}
+    try:
+        values = json.loads(raw)
+    except json.JSONDecodeError:
+        raise ValueError("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON must contain a JSON object") from None
+    if not isinstance(values, dict):
+        raise ValueError("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON must contain a JSON object")
+    for name, value in values.items():
+        if not isinstance(name, str) or not ENV_RE.fullmatch(name) or not isinstance(value, str) or not value:
+            raise ValueError("collector secret map contains an invalid name or empty value")
+    unused = sorted(set(values) - required_names)
+    if unused:
+        raise ValueError("collector secret map contains unreferenced names: " + ", ".join(unused))
+    return values
 
 
 def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: str,
@@ -228,6 +244,28 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                     prepared_collectors[(variant, behavior_id)] = manifest
                 except Exception as exc:
                     failures.append(f"{variant}/{behavior_id}: side-effect preflight failed ({type(exc).__name__})")
+
+    required_collector_envs: set[str] = set()
+    for manifest in prepared_collectors.values():
+        required_collector_envs.update(collect_side_effects.environment_references(manifest))
+    try:
+        secret_values = load_collector_secret_values(required_collector_envs)
+        missing = sorted(name for name in required_collector_envs
+                         if not os.environ.get(name) and name not in secret_values)
+        if missing:
+            failures.append("missing collector environment variables: " + ", ".join(missing))
+        else:
+            # Secrets are held only in this runner process and are never written to artifacts.
+            for name, value in secret_values.items():
+                os.environ.setdefault(name, value)
+            # Probe every configured data source before the first HTTP request.
+            for (variant, behavior_id), manifest in prepared_collectors.items():
+                try:
+                    collect_side_effects.collect(manifest, "before")
+                except Exception as exc:
+                    failures.append(f"{variant}/{behavior_id}: side-effect connection preflight failed ({type(exc).__name__})")
+    except ValueError as exc:
+        failures.append(f"collector secret preflight failed: {exc}")
 
     if failures:
         summary = {
