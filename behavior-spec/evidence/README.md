@@ -15,6 +15,22 @@
 
 P24 将环境 ID 与部署 build ref 检查前移到矩阵请求前。隔离 Environment 必须为每个启用目标配置对应的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF`，并设置 `BEHAVIOR_SPEC_ENVIRONMENT_ID`；不得使用 `latest`、`unknown` 或 `unspecified`。任一标识缺失时，矩阵会在发送第一条 HTTP 请求前失败。
 
+P25 进一步要求每个启用目标实现只读部署身份端点：
+
+    GET /.well-known/behavior-spec-build
+    Content-Type: application/json
+
+    {
+      "schema_version": "1.0.0",
+      "variant": "java",
+      "build_ref": "<不可变提交 SHA 或镜像 digest>",
+      "environment_id": "<隔离环境 ID>"
+    }
+
+响应必须恰好包含上述四个字段，HTTP 状态为 200，不允许重定向，响应体最大 8192 字节。返回的 variant、build_ref 和 environment_id 必须与本次矩阵配置完全一致。该端点不得返回 token、连接串、主机名或其他部署机密。矩阵在运行任何业务场景前逐目标核验该端点；任一目标版本不匹配，整次矩阵不发送业务请求。产物仅保存身份字段和规范化 SHA-256，不保存端点原始响应正文。
+
+在部署双方实现此端点前，不应启用对应目标，也不能把 Environment Variables 中声明的 build ref 误当作服务端实际部署版本的证明。
+
 清单固定为 PENDING_REVIEW，包含所有产物的字节数和 SHA-256、批准目录的 SHA-256、源代码提交、GitHub Actions run ID / attempt、环境 ID 和场景集合。登记器不会创建审批记录，也不会把运行次数当作审批。
 
 ## 独立复核
