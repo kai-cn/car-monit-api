@@ -52,6 +52,15 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
         errors.append("source_revision must be a full 40-character commit SHA")
     if not isinstance(manifest.get("environment_id"), str) or not ENVIRONMENT_RE.fullmatch(manifest["environment_id"]):
         errors.append("environment_id is missing or invalid")
+    if not isinstance(manifest.get("approved_catalog_sha256"), str) or not SHA256_RE.fullmatch(manifest["approved_catalog_sha256"]):
+        errors.append("approved_catalog_sha256 must be a lowercase 64-character SHA-256")
+    behavior_ids = manifest.get("enabled_behavior_ids")
+    if (not isinstance(behavior_ids, list)
+            or any(not isinstance(item, str) or not re.fullmatch(r"[A-Z][A-Z0-9-]+", item) for item in behavior_ids)):
+        errors.append("enabled_behavior_ids must be an array of valid behavior IDs")
+        behavior_ids = []
+    if len(behavior_ids) != len(set(behavior_ids)):
+        errors.append("enabled_behavior_ids must not contain duplicates")
     if not _aware_timestamp(manifest.get("created_at")):
         errors.append("created_at must be an ISO-8601 timestamp with timezone")
 
@@ -82,6 +91,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
     target_count = matrix.get("target_count", 0)
     if isinstance(scenario_count, int) and scenario_count < 1:
         errors.append("matrix.scenario_count must be positive")
+    if isinstance(scenario_count, int) and not isinstance(scenario_count, bool) and len(behavior_ids) != scenario_count:
+        errors.append("enabled_behavior_ids length must equal matrix.scenario_count")
     if isinstance(target_count, int) and target_count < 2:
         errors.append("matrix.target_count must be at least two")
     if matrix.get("completed_matrix_runs") != 1:
