@@ -74,16 +74,16 @@ def build_packet(drafts: dict[str, Any], seeds: dict[str, Any], ledger: dict[str
         review = ledger_by_id.get(behavior_id)
         if seed is None or review is None:
             raise ValueError(f"{behavior_id}: seed or ledger review is missing")
+        request = draft.get("request_template")
+        if not isinstance(request, dict):
+            raise ValueError(f"{behavior_id}: request_template is missing")
         if (draft.get("historical_case_id") != seed.get("historical_case_id")
-                or draft.get("method") != seed.get("method")
-                or draft.get("path") != seed.get("path")):
+                or request.get("method") != seed.get("method")
+                or request.get("path") != seed.get("path")):
             raise ValueError(f"{behavior_id}: historical seed and draft metadata differ")
         decision = review.get("decision")
         if decision not in DECISIONS:
             raise ValueError(f"{behavior_id}: historical review decision is invalid")
-        request = draft.get("request_template")
-        if not isinstance(request, dict):
-            raise ValueError(f"{behavior_id}: request_template is missing")
         rows.append({
             "behavior_id": behavior_id,
             "historical_case_id": draft.get("historical_case_id"),
