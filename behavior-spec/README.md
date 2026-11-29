@@ -439,7 +439,19 @@ P24 将隔离环境身份检查前移到 `matrix_probe.run_matrix` 的全量预�
 这修复了此前一个时序问题：旧流程可能先对目标发送请求，随后才在证据登记阶段发现 build ref 缺失并拒绝登记。P24 把该检查移动到请求前，避免无法形成可审计版本身份的无效运行。
 
 
-## P25 远端请求必须绑定不可变部署身份
+## P25 目标服务运行时部署版本证明
+
+P24 的 build ref 来自 GitHub Environment Variables，只能说明本次工作流声明了哪个版本，不能证明服务端实际运行的就是该版本。P25 新增 `runner/verify_target_build_identity.py`，在任何业务场景请求前，对每个启用目标调用只读端点 `GET /.well-known/behavior-spec-build`。
+
+服务端必须返回严格的 JSON 对象，且只包含 `schema_version`、`variant`、`build_ref`、`environment_id` 四个字段。HTTP 状态必须为 200，Content-Type 必须是 application/json；拒绝重定向、非 JSON、超 8192 字节、额外字段、目标语言不匹配、环境 ID 不匹配或 build ref 不匹配。原始响应正文不会写入产物，只保存经过核验的身份字段和规范化 SHA-256。
+
+矩阵运行器会在所有目标的身份核验完成后才进入业务场景执行阶段。任何目标核验失败，矩阵整体失败且不发送业务场景请求。证据登记器也会再次检查每个目标产物中的 `build_identity.verified`、目标 variant、build ref、environment ID 和摘要；没有服务端运行时证明的旧式声明不能登记为真实矩阵证据。
+
+部署实现需要提供该只读端点后，才能安全启用对应语言目标。当前目标矩阵仍为七个目标全部禁用；P25 不会创建虚假的服务端版本响应，也不会声称已完成部署验证。
+
+
+
+### 不可变 build ref 要求
 
 P25 修正 P24 的身份预检边界：远端执行（CLI 使用 `--allow-remote`）即使完全没有注入任何 identity 变量，也必须在发出首个 HTTP 请求前提供环境 ID 和每个启用目标的 build ref。不能再把“所有 identity 变量都缺失”误判为离线本地测试而跳过检查。
 

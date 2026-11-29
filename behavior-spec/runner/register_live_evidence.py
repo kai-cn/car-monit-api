@@ -160,8 +160,17 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if artifact.get("mode") != "full" or artifact.get("error") is not None:
             raise ValueError(f"{variant}: probe artifact is incomplete or contains an execution error")
         build_ref = artifact.get("build_ref")
-        if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified"}:
-            raise ValueError(f"{variant}: deployed build ref is missing")
+        if not isinstance(build_ref, str) or build_ref in {"", "unknown", "unspecified", "latest", "none"}:
+            raise ValueError(f"{variant}: deployed build ref is missing or mutable")
+        identity = artifact.get("build_identity")
+        if (not isinstance(identity, dict) or identity.get("schema_version") != "1.0.0"
+                or identity.get("verified") is not True
+                or identity.get("variant") != variant
+                or identity.get("build_ref") != build_ref
+                or identity.get("environment_id") != environment_id
+                or not isinstance(identity.get("identity_sha256"), str)
+                or not SHA256_RE.fullmatch(identity.get("identity_sha256", ""))):
+            raise ValueError(f"{variant}: runtime build identity attestation is missing or inconsistent")
         endpoints = artifact.get("endpoints")
         if (not isinstance(endpoints, list) or len(endpoints) != scenario_count
                 or artifact.get("endpoint_count") != scenario_count):
