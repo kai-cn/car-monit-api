@@ -42,7 +42,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  oracle_candidate_catalog: dict[str, Any] | None = None,
                  historical_seeds: dict[str, Any] | None = None,
                  historical_promotion_report: dict[str, Any] | None = None,
-                 historical_candidate_catalog: dict[str, Any] | None = None) -> dict[str, Any]:
+                 historical_candidate_catalog: dict[str, Any] | None = None,
+                 live_evidence_review_verification: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
@@ -66,6 +67,24 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
         evidence_errors = live_evidence_utils.validate_approval(
             live_evidence_manifest, live_evidence_approval
         )
+        verification = live_evidence_review_verification
+        if not isinstance(verification, dict):
+            evidence_errors.append("GitHub live evidence review verification is required")
+        else:
+            if verification.get("schema_version") != "1.0.0" or verification.get("report_id") != "car-monit-api.live-evidence-review-verification":
+                evidence_errors.append("GitHub live evidence review verification identity is invalid")
+            if verification.get("status") != "VERIFIED" or verification.get("errors") not in ([], None):
+                evidence_errors.append("GitHub live evidence review is not verified")
+            if verification.get("evidence_sha256") != live_evidence_manifest.get("evidence_sha256"):
+                evidence_errors.append("GitHub review verification does not match live evidence digest")
+            if verification.get("environment_id") != live_evidence_manifest.get("environment_id"):
+                evidence_errors.append("GitHub review verification does not match evidence environment")
+            if verification.get("review_url") != live_evidence_approval.get("review_url"):
+                evidence_errors.append("GitHub review verification does not match approval review URL")
+            if verification.get("reviewer") != live_evidence_approval.get("reviewer"):
+                evidence_errors.append("GitHub review verification does not match approval reviewer")
+            if verification.get("review_state") != "APPROVED":
+                evidence_errors.append("GitHub review verification does not confirm APPROVED state")
         expected_catalog_digest = live_evidence_utils.canonical_sha256(approved_catalog)
         expected_behavior_ids = sorted(
             item.get("behavior_id") for item in approved_catalog.get("scenarios", [])
@@ -467,6 +486,7 @@ def main() -> int:
     parser.add_argument("--collector-root", required=True)
     parser.add_argument("--live-evidence-manifest")
     parser.add_argument("--live-evidence-approval")
+    parser.add_argument("--live-evidence-review-verification")
     parser.add_argument("--java-route-source-review")
     parser.add_argument("--behavior-catalog")
     parser.add_argument("--oracle-approval-report")
@@ -482,6 +502,7 @@ def main() -> int:
             raise ValueError("--live-evidence-manifest and --live-evidence-approval must be supplied together")
         live_manifest = load_json(args.live_evidence_manifest) if args.live_evidence_manifest else None
         live_approval = load_json(args.live_evidence_approval) if args.live_evidence_approval else None
+        live_review_verification = load_json(args.live_evidence_review_verification) if args.live_evidence_review_verification else None
         route_source_review = load_json(args.java_route_source_review) if args.java_route_source_review else None
         behavior_catalog = load_json(args.behavior_catalog) if args.behavior_catalog else None
         oracle_approval_report = load_json(args.oracle_approval_report) if args.oracle_approval_report else None
@@ -496,7 +517,8 @@ def main() -> int:
             load_json(args.approved_catalog), Path(args.collector_root),
             live_manifest, live_approval, route_source_review,
             behavior_catalog, oracle_approval_report, oracle_candidate_catalog,
-            historical_seeds, historical_promotion_report, historical_candidate_catalog
+            historical_seeds, historical_promotion_report, historical_candidate_catalog,
+            live_review_verification
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
