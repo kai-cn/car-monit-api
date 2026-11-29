@@ -18,7 +18,7 @@ import live_evidence
 class ReleaseReadinessTests(unittest.TestCase):
     def inputs(self):
         return (
-            {"source_revision":"a"*40,"summary":{
+            {"source_repository":"kai-cn/car-monit-backend","source_revision":"a"*40,"summary":{
                 "contract_routes":87,"java_routes_discovered":484,
                 "exact_source_matches":41,"template_shape_matches":0,
                 "ambiguous_matches":0,"java_source_not_found":46
