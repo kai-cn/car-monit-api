@@ -145,17 +145,93 @@ def connect_database(system: str, dsn: str):
     raise ValueError("unsupported database lifecycle system")
 
 
-def _verified_script(manifest: dict[str, Any], phase: str, repo_root: Path) -> Path:
+def _verified_script(manifest: dict[str, Any], system: str, phase: str, repo_root: Path) -> Path:
+    """按系统选择脚本并在连接前验证路径、扩展名和哈希。"""
     field = "setup" if phase == "setup" else "teardown"
-    script = validator.safe_script_path(manifest.get(field), repo_root, field)
-    expected_suffix = ".sql" if manifest["systems"] and next((x for x in manifest["systems"] if x != "http"), "") in DB_SYSTEMS else ".json"
+    adapters = manifest.get("lifecycle_adapters")
+    config = adapters[system] if isinstance(adapters, dict) else manifest
+    script = validator.safe_script_path(config.get(field), repo_root, f"{system}.{field}")
+    expected_suffix = ".sql" if system in DB_SYSTEMS else ".json"
     if script.suffix.lower() != expected_suffix:
-        raise ValueError(f"{field} must reference a {expected_suffix} file for this lifecycle adapter")
-    expected_hash = manifest.get(field + "_sha256")
+        raise ValueError(f"{system}.{field} must reference a {expected_suffix} file")
+    expected_hash = config.get(field + "_sha256")
     if hashlib.sha256(script.read_bytes()).hexdigest() != expected_hash:
-        raise ValueError(f"{field} script SHA-256 does not match the manifest")
+        raise ValueError(f"{system}.{field} script SHA-256 does not match the manifest")
     return script
 
+
+def _prepare_system(manifest: dict[str, Any], system: str, repo_root: Path) -> dict[str, Any]:
+    """解析并校验该系统的 setup/teardown 全部计划，不建立网络连接。"""
+    setup_path = _verified_script(manifest, system, "setup", repo_root)
+    teardown_path = _verified_script(manifest, system, "teardown", repo_root)
+    prepared = {"setup_path": setup_path, "teardown_path": teardown_path}
+    if system in DB_SYSTEMS:
+        prepared["setup_statements"] = load_sql_statements(setup_path)
+        prepared["teardown_statements"] = load_sql_statements(teardown_path)
+    else:
+        setup_plan = load_json_plan(setup_path, system, manifest["fixture_id"])
+        teardown_plan = load_json_plan(teardown_path, system, manifest["fixture_id"])
+        _validate_plan_pair(system, setup_plan, teardown_plan)
+        if system == "redis":
+            if any(item["op"] != "set" for item in setup_plan["operations"]) or any(item["op"] != "delete" for item in teardown_plan["operations"]):
+                raise ValueError("Redis setup must contain only set operations and teardown only delete operations")
+        elif system == "elasticsearch":
+            if setup_plan["operations"][0]["op"] != "create_index" or any(item["op"] != "index_document" for item in setup_plan["operations"][1:]):
+                raise ValueError("Elasticsearch setup must create one index before indexing documents")
+            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_index":
+                raise ValueError("Elasticsearch teardown must contain exactly one delete_index operation")
+        elif system == "kafka":
+            if setup_plan["operations"][0]["op"] != "create_topic" or any(item["op"] != "produce" for item in setup_plan["operations"][1:]):
+                raise ValueError("Kafka setup must create one topic before producing messages")
+            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_topic":
+                raise ValueError("Kafka teardown must contain exactly one delete_topic operation")
+        prepared["setup_plan"] = setup_plan
+        prepared["teardown_plan"] = teardown_plan
+    return prepared
+
+
+def _preflight_system(system: str, dsn: str) -> None:
+    """在任何 Fixture 变更前验证每个系统的连接可用性。"""
+    if system in DB_SYSTEMS:
+        connection = connect_database(system, dsn)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+            connection.rollback()
+        finally:
+            connection.close()
+    elif system == "redis":
+        import redis
+        client = redis.Redis.from_url(dsn, socket_connect_timeout=10, socket_timeout=10)
+        try:
+            client.ping()
+        finally:
+            client.close()
+    elif system == "elasticsearch":
+        from elasticsearch import Elasticsearch
+        client = Elasticsearch([dsn], request_timeout=10, max_retries=0, retry_on_timeout=False)
+        try:
+            if not client.ping():
+                raise RuntimeError("Elasticsearch health preflight failed")
+        finally:
+            client.close()
+    elif system == "kafka":
+        from confluent_kafka.admin import AdminClient
+        admin = AdminClient({"bootstrap.servers": dsn})
+        admin.list_topics(timeout=10)
+
+
+def _execute_system(system: str, dsn: str, prepared: dict[str, Any], phase: str) -> int:
+    if system in DB_SYSTEMS:
+        return _run_database(system, dsn, prepared["setup_path"] if phase == "setup" else prepared["teardown_path"])
+    plan = prepared["setup_plan"] if phase == "setup" else prepared["teardown_plan"]
+    if system == "redis":
+        return _run_redis(dsn, plan, phase)
+    if system == "elasticsearch":
+        return _run_elasticsearch(dsn, plan, phase)
+    if system == "kafka":
+        return _run_kafka(dsn, plan, phase)
+    raise ValueError("unsupported fixture lifecycle system")
 
 def _validate_plan_pair(system: str, setup: dict[str, Any], teardown: dict[str, Any]) -> None:
     """确保 setup 创建的资源与 teardown 清理的资源集合完全一致。"""
@@ -267,7 +343,7 @@ def _run_kafka(bootstrap_servers: str, plan: dict[str, Any], phase: str) -> int:
 
 def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
               confirm_fixture_id: str, expected_environment: str) -> int:
-    """验证全部门禁和 setup/teardown 资源配对后，再连接单一隔离数据源。"""
+    """先全量预检所有系统，再按依赖顺序执行 Fixture 生命周期。"""
     errors = validator.validate_manifest(manifest, repo_root)
     if errors:
         raise ValueError("invalid fixture manifest: " + "; ".join(errors))
@@ -280,38 +356,42 @@ def run_phase(manifest: dict[str, Any], phase: str, repo_root: Path,
     if os.environ.get("BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE") != manifest["fixture_id"]:
         raise ValueError("protected lifecycle approval secret must equal the exact fixture_id")
     systems = [item for item in manifest["systems"] if item != "http"]
-    if len(systems) != 1 or systems[0] not in SYSTEM_ENV:
-        raise ValueError("lifecycle supports exactly one system: gaussdb, postgresql, mysql, redis, elasticsearch, or kafka")
-    system = systems[0]
-    env_name = SYSTEM_ENV[system]
-    dsn = os.environ.get(env_name)
-    if not dsn:
-        raise ValueError(f"missing dedicated connection secret: {env_name}")
-    setup_path = _verified_script(manifest, "setup", repo_root)
-    teardown_path = _verified_script(manifest, "teardown", repo_root)
-    if system in DB_SYSTEMS:
-        count = _run_database(system, dsn, setup_path if phase == "setup" else teardown_path)
-    else:
-        setup_plan = load_json_plan(setup_path, system, manifest["fixture_id"])
-        teardown_plan = load_json_plan(teardown_path, system, manifest["fixture_id"])
-        _validate_plan_pair(system, setup_plan, teardown_plan)
-        if system == "redis":
-            if any(item["op"] != "set" for item in setup_plan["operations"]) or any(item["op"] != "delete" for item in teardown_plan["operations"]):
-                raise ValueError("Redis setup must contain only set operations and teardown only delete operations")
-            count = _run_redis(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
-        elif system == "elasticsearch":
-            if setup_plan["operations"][0]["op"] != "create_index" or any(item["op"] != "index_document" for item in setup_plan["operations"][1:]):
-                raise ValueError("Elasticsearch setup must create one index before indexing documents")
-            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_index":
-                raise ValueError("Elasticsearch teardown must contain exactly one delete_index operation")
-            count = _run_elasticsearch(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
-        else:
-            if setup_plan["operations"][0]["op"] != "create_topic" or any(item["op"] != "produce" for item in setup_plan["operations"][1:]):
-                raise ValueError("Kafka setup must create one topic before producing messages")
-            if len(teardown_plan["operations"]) != 1 or teardown_plan["operations"][0]["op"] != "delete_topic":
-                raise ValueError("Kafka teardown must contain exactly one delete_topic operation")
-            count = _run_kafka(dsn, setup_plan if phase == "setup" else teardown_plan, phase)
-    print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} operations={count}")
+    if not systems or any(system not in SYSTEM_ENV for system in systems):
+        raise ValueError("fixture must declare one or more supported stateful systems")
+    if len(systems) > 1 and not isinstance(manifest.get("lifecycle_adapters"), dict):
+        raise ValueError("multi-system fixtures require per-system lifecycle_adapters")
+    if isinstance(manifest.get("lifecycle_adapters"), dict):
+        if set(manifest["lifecycle_adapters"]) != set(systems):
+            raise ValueError("lifecycle_adapters must exactly match declared stateful systems")
+
+    dsns: dict[str, str] = {}
+    prepared: dict[str, dict[str, Any]] = {}
+    # All scripts, hashes, resource scopes and credentials are checked before connecting.
+    for system in systems:
+        env_name = SYSTEM_ENV[system]
+        dsn = os.environ.get(env_name)
+        if not dsn:
+            raise ValueError(f"missing dedicated connection secret: {env_name}")
+        dsns[system] = dsn
+        prepared[system] = _prepare_system(manifest, system, repo_root)
+
+    # All systems must be reachable before the first create/delete/produce operation.
+    for system in systems:
+        _preflight_system(system, dsns[system])
+
+    ordered_systems = systems if phase == "setup" else list(reversed(systems))
+    completed: list[str] = []
+    for system in ordered_systems:
+        try:
+            count = _execute_system(system, dsns[system], prepared[system], phase)
+        except Exception:
+            raise RuntimeError(
+                f"multi-system Fixture {phase} failed at {system}; completed systems={','.join(completed) or 'none'}; "
+                "the namespace may be partially changed and requires explicit operator inspection"
+            ) from None
+        completed.append(system)
+        print(f"FIXTURE_LIFECYCLE_SYSTEM_OK fixture_id={manifest['fixture_id']} phase={phase} system={system} operations={count}")
+    print(f"FIXTURE_LIFECYCLE_OK fixture_id={manifest['fixture_id']} phase={phase} systems={len(systems)}")
     return 0
 
 
