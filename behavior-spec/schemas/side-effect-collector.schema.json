@@ -137,7 +137,8 @@
               "url_env",
               "index",
               "namespace_field",
-              "namespace_env"
+              "namespace_env",
+              "sort_field"
             ],
             "properties": {
               "system": {
@@ -162,6 +163,10 @@
               "namespace_env": {
                 "type": "string",
                 "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "sort_field": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
               }
             },
             "additionalProperties": false
