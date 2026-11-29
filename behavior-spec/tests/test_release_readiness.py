@@ -86,6 +86,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             "pull_number":19,
             "review_id":123,
             "reviewer":approval["reviewer"],
+            "reviewer_association":"COLLABORATOR",
             "pull_request_author":"different-author",
             "base_branch":"master",
             "default_branch":"master",
@@ -100,6 +101,20 @@ class ReleaseReadinessTests(unittest.TestCase):
             "review_url":approval["review_url"],
             "errors":[]
         }
+
+    def test_release_audit_rejects_untrusted_reviewer_association(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            manifest, approval = self.approved_evidence(catalog)
+            verification = self.verified_live_review(manifest,approval)
+            verification["reviewer_association"]="CONTRIBUTOR"
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
+                live_evidence_review_verification=verification
+            )
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
+            blocker = next(item for item in report["blockers"] if item["id"]=="LIVE_ISOLATED_MATRIX_EVIDENCE")
+            self.assertIn("trusted repository-associated reviewer",blocker["detail"])
 
     def test_live_evidence_requires_online_github_review_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
