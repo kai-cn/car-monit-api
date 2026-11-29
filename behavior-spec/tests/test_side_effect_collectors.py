@@ -48,6 +48,7 @@ class CollectorManifestTests(unittest.TestCase):
                     "url_env": "BEHAVIOR_SPEC_ES_URL",
                     "index": "snapshot_flow",
                     "namespace_field": "fixture_id",
+                    "sort_field": "fixture_record_id",
                     "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID",
                 },
                 {
