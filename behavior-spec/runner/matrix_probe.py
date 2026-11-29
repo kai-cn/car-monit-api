@@ -46,11 +46,18 @@ MERGE_SPEC.loader.exec_module(merge_side_effects)
 REPO_ROOT = ROOT.parents[1]
 COLLECTOR_ROOT = (REPO_ROOT / "behavior-spec" / "fixtures" / "collectors").resolve()
 
+IDENTITY_SCHEMA_PATH = REPO_ROOT / "behavior-spec" / "schemas" / "deployment-identity.schema.json"
+IDENTITY_SCHEMA = json.loads(IDENTITY_SCHEMA_PATH.read_text(encoding="utf-8"))
+IDENTITY_REQUIRED_FIELDS = tuple(IDENTITY_SCHEMA["required"])
+IDENTITY_VARIANTS = tuple(IDENTITY_SCHEMA["properties"]["variant"]["enum"])
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+ENVIRONMENT_ID_RE = re.compile(IDENTITY_SCHEMA["properties"]["environment_id"]["pattern"])
+_BUILD_REF_PATTERNS = tuple(
+    re.compile(item["pattern"])
+    for item in IDENTITY_SCHEMA["properties"]["build_ref"]["oneOf"]
+)
 BUILD_REF_RE = re.compile(
-    r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64}|sha256:[0-9a-fA-F]{64}|"
-    r"[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64})$"
+    "^(?:" + "|".join(pattern.pattern[1:-1] for pattern in _BUILD_REF_PATTERNS) + ")$"
 )
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -187,11 +194,15 @@ def verify_target_identity(base_url: str, variant: str, environment_id: str,
         payload = json.loads(raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError):
         raise ValueError("deployment identity response is not valid UTF-8 JSON") from None
-    expected_keys = {"schema_version", "environment_id", "variant", "build_ref"}
-    if not isinstance(payload, dict) or set(payload) != expected_keys:
+    expected_keys = set(IDENTITY_REQUIRED_FIELDS)
+    if (IDENTITY_SCHEMA.get("additionalProperties") is not False
+            or not isinstance(payload, dict) or set(payload) != expected_keys):
         raise ValueError("deployment identity response must contain exactly the four contract fields")
-    if payload.get("schema_version") != "1.0.0":
-        raise ValueError("deployment identity schema_version must be 1.0.0")
+    expected_schema_version = IDENTITY_SCHEMA["properties"]["schema_version"]["const"]
+    if payload.get("schema_version") != expected_schema_version:
+        raise ValueError(f"deployment identity schema_version must be {expected_schema_version}")
+    if payload.get("variant") not in IDENTITY_VARIANTS:
+        raise ValueError("deployment identity variant is not in the language-neutral schema")
     if payload.get("environment_id") != environment_id:
         raise ValueError("deployment identity environment_id does not match the protected environment")
     if payload.get("variant") != variant:
