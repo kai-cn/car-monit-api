@@ -56,7 +56,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             value = self.fixture(root)
             env = self.env()
             env["BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE"] = "wrong-fixture"
-            with patch.dict(os.environ, env, clear=True), patch.object(lifecycle, "connect") as connect:
+            with patch.dict(os.environ, env, clear=True), patch.object(lifecycle, "connect_database") as connect:
                 with self.assertRaisesRegex(ValueError, "approval secret"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
@@ -66,7 +66,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             root = Path(tmp)
             value = self.fixture(root)
             value["systems"] = ["gaussdb", "redis"]
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect") as connect:
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
                 with self.assertRaisesRegex(ValueError, "supports exactly one system"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
@@ -106,7 +106,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             root = Path(tmp)
             value = self.fixture(root)
             (root / value["setup"]).write_text("DROP DATABASE production;", encoding="utf-8")
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect") as connect:
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
                 with self.assertRaisesRegex(ValueError, "setup_sha256 does not match"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
