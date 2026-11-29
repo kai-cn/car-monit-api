@@ -202,16 +202,18 @@ def render_markdown(progress:dict[str,Any])->str:
         f"- Java 来源已映射：{s['java_source_mapped']}",f"- Java 确认缺失：{s['java_source_confirmed_absent']}",
         f"- Oracle 待审/批准/拒绝：{s['oracle_pending']} / {s['oracle_approved']} / {s['oracle_rejected']}",
         f"- 历史待审/批准/拒绝：{s['historical_pending']} / {s['historical_approved']} / {s['historical_rejected']}",
-        f"- 历史未映射：{s['historical_unmapped']}","","| Behavior ID | Route | Java source | Source reviewer | Oracle | Oracle reviewer | Historical cases |",
+        f"- 历史未映射：{s['historical_unmapped']}","","| Behavior ID | Route | Java source | Source reviewer | Oracle | Oracle reviewer | Historical cases / reviewers |",
         "|---|---|---|---|---|---|---:|"]
     for route in progress["routes"]:
         source_review=route.get("java_source_review") or {}
         oracle_review=route.get("oracle_review") or {}
-        lines.append(f"| {route['behavior_id']} | {route['method']} {route['path']} | {route['java_source_review_state']} | {source_review.get('reviewer') or '-'} | {route['oracle_decision']} | {oracle_review.get('reviewer') or '-'} | {len(route['historical_cases'])} |")
+        history_attribution=", ".join("{}: {}".format(item['behavior_id'],(item.get('review_attribution') or {}).get('reviewer') or '-') for item in route['historical_cases']) or "-"
+        lines.append(f"| {route['behavior_id']} | {route['method']} {route['path']} | {route['java_source_review_state']} | {source_review.get('reviewer') or '-'} | {route['oracle_decision']} | {oracle_review.get('reviewer') or '-'} | {history_attribution} |")
     if progress["unmapped_historical_cases"]:
-        lines.extend(["","## 未映射历史用例","","| Historical ID | Route | Route review | Decision |","|---|---|---|---|"])
+        lines.extend(["","## 未映射历史用例","","| Historical ID | Route | Route review | Decision | Reviewer |","|---|---|---|---|---|"])
         for item in progress["unmapped_historical_cases"]:
-            lines.append(f"| {item['behavior_id']} | {item['unmatched_method']} {item['unmatched_path']} | {item['route_review']} | {item['promotion_state']} |")
+            reviewer=(item.get('review_attribution') or {}).get('reviewer') or '-'
+            lines.append(f"| {item['behavior_id']} | {item['unmatched_method']} {item['unmatched_path']} | {item['route_review']} | {item['promotion_state']} | {reviewer} |")
     lines.extend(["","## 审批原则","","- PENDING 不代表默认批准。",
         "- Java 来源已映射不代表 Oracle 已批准。",
         "- 候选目录不会自动成为活动执行目录。",
