@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -62,6 +63,12 @@ class CollectorManifestTests(unittest.TestCase):
 
     def test_manifest_accepts_explicit_isolated_system_scopes(self):
         self.assertEqual(collector.validate_manifest(self.base()), [])
+
+    def test_checked_in_example_matches_manifest_validator(self):
+        manifest = json.loads((ROOT / "fixtures" / "side-effect-collector.example.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "schemas" / "side-effect-collector.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(collector.validate_manifest(manifest), [])
 
     def test_manifest_rejects_arbitrary_sql_and_secret_literals(self):
         value = self.base()
