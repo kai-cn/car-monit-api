@@ -48,7 +48,8 @@
       "url_env": "BEHAVIOR_SPEC_ES_URL",
       "index": "snapshot_flow",
       "namespace_field": "fixture_id",
-      "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID"
+      "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID",
+      "sort_field": "fixture_record_id"
     },
     {
       "system": "kafka",
