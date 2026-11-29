@@ -143,6 +143,26 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         self.assertEqual(report["status"],"VERIFIED")
         self.assertEqual(report["review_id"],123)
 
+    def test_reviewer_history_is_sorted_by_instant_not_timestamp_text(self):
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"]=[
+            {
+                "id":124,"state":"CHANGES_REQUESTED",
+                "user":{"login":"maintainer-1"},
+                "submitted_at":"2026-11-29T03:00:00+02:00",
+                "commit_id":"d"*40
+            },
+            {
+                "id":123,"state":"APPROVED",
+                "user":{"login":"maintainer-1"},
+                "submitted_at":"2026-11-29T02:00:00+00:00",
+                "commit_id":"d"*40
+            }
+        ]
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"]["submitted_at"]="2026-11-29T02:00:00Z"
+        report=self.verify()
+        self.assertEqual(report["status"],"VERIFIED")
+        self.assertEqual(report["review_id"],123)
+
     def test_rejects_non_array_review_page(self):
         self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"]={"message":"rate limited"}
         report=self.verify()
