@@ -1,0 +1,125 @@
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+RUNNER = ROOT / "runner"
+sys.path.insert(0, str(RUNNER))
+SPEC = importlib.util.spec_from_file_location(
+    "register_live_evidence", RUNNER / "register_live_evidence.py"
+)
+register = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(register)
+import live_evidence
+
+
+class RegisterLiveEvidenceTests(unittest.TestCase):
+    def write_json(self, path: Path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def endpoint(self, behavior_id="HTTP-001", preview=False):
+        digest = "a" * 64
+        return {
+            "behavior_id": behavior_id,
+            "request_sha256": "b" * 64,
+            "status": 200,
+            "sha256_full": digest,
+            "error": None,
+            "stable": True,
+            "body_preview_captured": preview,
+            "stability_samples": [
+                {"status": 200, "sha256_full": digest, "error": None},
+                {"status": 200, "sha256_full": digest, "error": None},
+                {"status": 200, "sha256_full": digest, "error": None}
+            ]
+        }
+
+    def build_inputs(self, root: Path, mismatch=False, preview=False):
+        artifact_dir = root / "probes"
+        results = []
+        for variant in ("java", "python"):
+            endpoint = self.endpoint("HTTP-001" if not mismatch or variant == "java" else "HTTP-002", preview)
+            artifact = {
+                "schema_version": "1.0.0",
+                "variant": variant,
+                "build_ref": f"build-{variant}-sha",
+                "environment_id": "behavior-spec-isolated",
+                "mode": "full",
+                "endpoint_count": 1,
+                "error": None,
+                "endpoints": [endpoint]
+            }
+            self.write_json(artifact_dir / f"{variant}.json", artifact)
+            results.append({
+                "variant": variant,
+                "artifact": f"artifacts/behavior-spec/probes/{variant}.json",
+                "scenario_count": 1
+            })
+        comparison = {"variant_count": 2, "pair_count": 2, "blocking_count": 0, "pairs": []}
+        matrix_run = {
+            "schema_version": "1.0.0",
+            "probe_complete": True,
+            "probe_summary": {
+                "complete": True, "failures": [], "scenario_count": 1,
+                "target_count": 2, "results": results
+            },
+            "comparison": comparison
+        }
+        matrix_run_path = root / "matrix-run.json"
+        matrix_report_path = root / "matrix-report.json"
+        self.write_json(matrix_run_path, matrix_run)
+        self.write_json(matrix_report_path, comparison)
+        return matrix_run, artifact_dir, matrix_run_path, matrix_report_path
+
+    def build(self, root: Path, **kwargs):
+        matrix_run, artifact_dir, matrix_run_path, matrix_report_path = self.build_inputs(root, **kwargs)
+        return register.build_manifest(
+            matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
+            "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
+            matrix_run_path, matrix_report_path
+        )
+
+    def test_registers_only_complete_matrix_as_pending_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self.build(root)
+            self.assertEqual(manifest["status"], "PENDING_REVIEW")
+            self.assertEqual(manifest["matrix"]["target_count"], 2)
+            self.assertEqual(manifest["matrix"]["scenario_count"], 1)
+            self.assertEqual(len(manifest["files"]), 4)
+            self.assertEqual(live_evidence.validate_evidence_manifest(manifest), [])
+
+    def test_rejects_non_master_or_untrusted_workflow_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(Path(tmp))
+            with self.assertRaisesRegex(ValueError, "refs/heads/master"):
+                register.build_manifest(
+                    matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
+                    "kai-cn/car-monit-api", "refs/heads/feature", 555, 1, matrix_path, report_path
+                )
+
+    def test_rejects_blocking_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(Path(tmp))
+            matrix_run["comparison"]["blocking_count"] = 1
+            with self.assertRaisesRegex(ValueError, "blocking verdicts"):
+                register.build_manifest(
+                    matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
+                    "kai-cn/car-monit-api", "refs/heads/master", 555, 1, matrix_path, report_path
+                )
+
+    def test_rejects_response_preview_and_cross_target_coverage_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "body preview"):
+                self.build(Path(tmp), preview=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "same behavior ID set"):
+                self.build(Path(tmp), mismatch=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
