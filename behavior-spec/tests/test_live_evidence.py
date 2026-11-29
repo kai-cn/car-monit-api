@@ -137,6 +137,42 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             errors = live_evidence.verify_evidence_files(manifest, root)
             self.assertTrue(any("SHA-256 mismatch" in item for item in errors))
 
+    def test_rejects_probe_method_or_route_changed_from_approved_catalog(self):
+        for field, value, message in (
+            ("method", "POST", "HTTP method does not match"),
+            ("endpoint", "/v1/other", "route template does not match")
+        ):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(root)
+                artifact_path = artifact_dir / "java.json"
+                artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+                artifact["endpoints"][0][field] = value
+                artifact_path.write_text(json.dumps(artifact), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, message):
+                    register.build_manifest(
+                        matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
+                        "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
+                        matrix_path, report_path, "e" * 64,
+                        {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+                    )
+
+    def test_rejects_insufficient_stability_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(root)
+            artifact_path = artifact_dir / "java.json"
+            artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+            artifact["endpoints"][0]["stability_samples"].pop()
+            artifact_path.write_text(json.dumps(artifact), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "sample count does not match"):
+                register.build_manifest(
+                    matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
+                    "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
+                    matrix_path, report_path, "e" * 64,
+                    {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+                )
+
     def test_rejects_nonempty_body_even_when_preview_flag_is_false(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
