@@ -91,6 +91,9 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
         )
         if not isinstance(java_route_source_review, dict):
             source_review_errors.append("Java route source review report must be an object")
+        elif not isinstance(source_review_summary, dict):
+            source_review_errors.append("Java route source review report summary must be an object")
+            source_review_summary = {}
         else:
             if java_route_source_review.get("schema_version") != "1.0.0":
                 source_review_errors.append("Java route source review report schema is invalid")
