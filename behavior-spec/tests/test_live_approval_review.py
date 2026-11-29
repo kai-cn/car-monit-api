@@ -1,4 +1,6 @@
+import base64
 import importlib.util
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -29,6 +31,17 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
             "approved_at":"2026-11-29T03:00:00+00:00",
             "review_url":"https://github.com/kai-cn/car-monit-api/pull/19#pullrequestreview-123"
         }
+        self.evidence_files = {
+            "behavior-spec/evidence/accepted/live-matrix-manifest.json": self.manifest,
+            "behavior-spec/evidence/accepted/live-matrix-approval.json": self.approval
+        }
+        def encoded(value):
+            return {
+                "type":"file","encoding":"base64",
+                "content":base64.b64encode(
+                    json.dumps(value,ensure_ascii=False).encode("utf-8")
+                ).decode("ascii")
+            }
         self.responses = {
             "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123": {
                 "id":123,"state":"APPROVED",
@@ -50,12 +63,18 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
             },
             "https://api.github.com/repos/kai-cn/car-monit-api": {
                 "default_branch":"master"
-            }
+            },
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/files?per_page=100&page=1": [
+                {"filename":"behavior-spec/evidence/accepted/live-matrix-manifest.json"},
+                {"filename":"behavior-spec/evidence/accepted/live-matrix-approval.json"}
+            ],
+            "https://api.github.com/repos/kai-cn/car-monit-api/contents/behavior-spec/evidence/accepted/live-matrix-manifest.json?ref="+"d"*40: encoded(self.manifest),
+            "https://api.github.com/repos/kai-cn/car-monit-api/contents/behavior-spec/evidence/accepted/live-matrix-approval.json?ref="+"d"*40: encoded(self.approval)
         }
 
     def verify(self):
         return verifier.verify_approval_review(
-            self.manifest,self.approval,lambda url:self.responses[url]
+            self.manifest,self.approval,lambda url:self.responses[url],self.evidence_files
         )
 
     def test_accepts_exact_approved_review_on_current_default_branch_pr(self):
@@ -160,6 +179,14 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         ]
         self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"]["submitted_at"]="2026-11-29T02:00:00Z"
         self.approval["approved_at"]="2026-11-29T02:00:00+00:00"
+        self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/contents/behavior-spec/evidence/accepted/live-matrix-approval.json?ref="+"d"*40
+        ]={
+            "type":"file","encoding":"base64",
+            "content":base64.b64encode(
+                json.dumps(self.approval,ensure_ascii=False).encode("utf-8")
+            ).decode("ascii")
+        }
         report=self.verify()
         self.assertEqual(report["status"],"VERIFIED")
         self.assertEqual(report["review_id"],123)
@@ -170,12 +197,48 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         self.assertEqual(report["status"],"INVALID")
         self.assertTrue(any("not an array" in item for item in report["errors"]))
 
+    def test_rejects_approval_pr_that_did_not_change_both_accepted_evidence_files(self):
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/files?per_page=100&page=1"]=[
+            {"filename":"behavior-spec/evidence/accepted/live-matrix-manifest.json"}
+        ]
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("does not change accepted evidence files" in item for item in report["errors"]))
+
+    def test_rejects_accepted_file_content_that_differs_from_reviewed_pr_head(self):
+        self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/contents/behavior-spec/evidence/accepted/live-matrix-manifest.json?ref="+"d"*40
+        ]={
+            "type":"file","encoding":"base64",
+            "content":base64.b64encode(b'{"evidence_sha256":"tampered"}').decode("ascii")
+        }
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("does not match accepted file" in item for item in report["errors"]))
+
+    def test_rejects_open_pr_even_when_review_is_approved(self):
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19"]["state"]="open"
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19"]["merged"]=False
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("must be closed and merged" in item for item in report["errors"]))
+
+    def test_changed_evidence_files_are_paginated(self):
+        first=[{"filename":f"docs/other-{i}.md"} for i in range(100)]
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/files?per_page=100&page=1"]=first
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/files?per_page=100&page=2"]=[
+            {"filename":"behavior-spec/evidence/accepted/live-matrix-manifest.json"},
+            {"filename":"behavior-spec/evidence/accepted/live-matrix-approval.json"}
+        ]
+        report=self.verify()
+        self.assertEqual(report["status"],"VERIFIED")
+
     def test_rejects_closed_unmerged_pull_request(self):
         self.responses[
             "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19"
         ]["merged"]=False
         report=self.verify()
-        self.assertTrue(any("closed without merging" in item for item in report["errors"]))
+        self.assertTrue(any("must be closed and merged" in item for item in report["errors"]))
 
 
 if __name__ == "__main__":

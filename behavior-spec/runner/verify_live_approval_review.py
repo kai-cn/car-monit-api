@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -12,6 +13,9 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+MANIFEST_PATH = "behavior-spec/evidence/accepted/live-matrix-manifest.json"
+APPROVAL_PATH = "behavior-spec/evidence/accepted/live-matrix-approval.json"
 
 REVIEW_URL = re.compile(
     r"^https://github\.com/(?P<owner>[A-Za-z0-9_.-]+)/(?P<repo>[A-Za-z0-9_.-]+)/"
@@ -59,6 +63,7 @@ def verify_approval_review(
     manifest: Any,
     approval: Any,
     get_json: Callable[[str], Any],
+    evidence_files: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     errors: list[str] = []
     if not isinstance(manifest, dict) or not isinstance(approval, dict):
@@ -96,12 +101,60 @@ def verify_approval_review(
             raise ValueError("GitHub pull request review history exceeds the 100-page safety limit")
         pull = get_json(f"{api_root}/pulls/{pull_number}")
         repo_info = get_json(f"{api_root}")
+        pull_files: list[dict[str, Any]] = []
+        page = 1
+        while page <= 100:
+            page_files = get_json(
+                f"{api_root}/pulls/{pull_number}/files?per_page=100&page={page}"
+            )
+            if not isinstance(page_files, list):
+                raise ValueError("GitHub pull request changed-file list is not an array")
+            pull_files.extend(item for item in page_files if isinstance(item, dict))
+            if len(page_files) < 100:
+                break
+            page += 1
+        else:
+            raise ValueError("GitHub pull request changed-file list exceeds the 100-page safety limit")
     except (ValueError, OSError) as exc:
         return {
             "schema_version": "1.0.0", "status": "INVALID",
             "repository": review_repo, "pull_number": pull_number, "review_id": review_id,
             "errors": [str(exc)],
         }
+
+    if pull.get("state") != "closed" or pull.get("merged") is not True:
+        errors.append("evidence approval pull request must be closed and merged into the default branch")
+    expected_paths = {MANIFEST_PATH, APPROVAL_PATH}
+    if not isinstance(evidence_files, dict) or set(evidence_files) != expected_paths:
+        errors.append("both accepted evidence files must be supplied for pull-request content verification")
+    else:
+        changed_paths = {
+            item.get("filename") for item in pull_files
+            if isinstance(item.get("filename"), str)
+        }
+        missing_paths = sorted(expected_paths - changed_paths)
+        if missing_paths:
+            errors.append("reviewed pull request does not change accepted evidence files: " + ", ".join(missing_paths))
+        pull_head = (pull.get("head") or {}).get("sha")
+        if not isinstance(pull_head, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", pull_head):
+            errors.append("reviewed pull request head SHA is invalid")
+        else:
+            for path in sorted(expected_paths.intersection(changed_paths)):
+                try:
+                    content_record = get_json(f"{api_root}/contents/{path}?ref={pull_head}")
+                    if (not isinstance(content_record, dict)
+                            or content_record.get("type") != "file"
+                            or content_record.get("encoding") != "base64"):
+                        raise ValueError("GitHub contents API did not return a regular base64 file")
+                    encoded = content_record.get("content")
+                    if not isinstance(encoded, str):
+                        raise ValueError("GitHub contents API file content is missing")
+                    raw = base64.b64decode("".join(encoded.split()), validate=True)
+                    actual_content = json.loads(raw.decode("utf-8"))
+                    if actual_content != evidence_files[path]:
+                        errors.append(f"reviewed pull request content does not match accepted file: {path}")
+                except (ValueError, UnicodeError, json.JSONDecodeError) as exc:
+                    errors.append(f"cannot verify reviewed evidence file {path}: {type(exc).__name__}")
 
     if review.get("id") != review_id:
         errors.append("GitHub review ID does not match review_url")
@@ -134,8 +187,6 @@ def verify_approval_review(
         errors.append("reviewed pull request targets a different repository")
     if base.get("ref") != default_branch:
         errors.append("evidence approval pull request must target the repository default branch")
-    if pull.get("state") == "closed" and pull.get("merged") is not True:
-        errors.append("evidence approval pull request was closed without merging")
     if pull.get("state") not in {"open", "closed"}:
         errors.append("evidence approval pull request state is invalid")
     review_commit = review.get("commit_id")
@@ -188,8 +239,11 @@ def main() -> int:
         manifest = load_json(args.manifest)
         approval = load_json(args.approval)
         token = os.environ.get(args.token_env)
+        if Path(args.manifest).as_posix() != MANIFEST_PATH or Path(args.approval).as_posix() != APPROVAL_PATH:
+            raise ValueError("manifest and approval must be the accepted evidence files under behavior-spec/evidence/accepted/")
         report = verify_approval_review(
-            manifest, approval, lambda url: github_get(url, token)
+            manifest, approval, lambda url: github_get(url, token),
+            {MANIFEST_PATH: manifest, APPROVAL_PATH: approval}
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
