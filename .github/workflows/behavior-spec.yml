@@ -85,6 +85,13 @@ jobs:
         run: python behavior-spec/runner/behavior_compare.py coverage --catalog behavior-spec/catalog/behavior-catalog.json --json-out behavior-spec-coverage.json --md-out behavior-spec-coverage.md
       - name: Compile all benchmark Python sources
         run: python -m py_compile behavior-spec/runner/*.py scripts/v3/ops/parity/parity_probe.py
+      - name: Build Java Service and Mapper call trace
+        run: |
+          python behavior-spec/runner/trace_java_service_calls.py \
+            --backend-root car-monit-backend \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --output artifacts/behavior-spec/java-service-mapper-trace.json
+
       - name: Run offline unit tests
         run: python -m unittest discover -s behavior-spec/tests -v
 
@@ -93,6 +100,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: behavior-spec-java-route-source-inventory
-          path: artifacts/behavior-spec/java-route-source-inventory.json
+          path: artifacts/behavior-spec/*.json
           if-no-files-found: warn
           retention-days: 14
