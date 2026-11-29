@@ -83,7 +83,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
             self.assertEqual(report["readiness"],"NOT_READY")
             self.assertEqual(report["summary"]["java_route_source_gaps"],46)
-            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
             self.assertEqual(report["summary"]["enabled_targets"],0)
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
