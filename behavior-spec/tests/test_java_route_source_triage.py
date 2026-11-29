@@ -53,6 +53,7 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
         self.assertEqual(item["decision_effect"],"NONE_SUGGESTIONS_ONLY")
         self.assertEqual(report["summary"]["approved_mappings"],0)
         self.assertEqual(item["top_candidates"][0]["method_name"],"list")
+        self.assertRegex(item["top_candidates"][0]["matched_source_id"],r"^[0-9a-f]{64}$")
         self.assertEqual(item["top_candidates"][0]["confidence"],"HIGH")
         self.assertTrue(item["top_candidates"][0]["reasons"])
 
