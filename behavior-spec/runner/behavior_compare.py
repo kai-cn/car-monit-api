@@ -343,12 +343,12 @@ def route_regex(template: str) -> re.Pattern[str]:
 
 
 
-def validate_side_effect_metric_map(metrics: Any, where: str) -> None:
+def validate_side_effect_metric_map(metrics: Any, where: str, allow_negative: bool = False) -> None:
     allowed = {"count", "row_count", "key_count", "document_count", "message_count",
                "bytes", "digest", "sha256", "keys_digest", "documents_digest",
                "messages_digest", "watermark", "offset", "partition_count",
                "success_count", "failure_count", "exists", "stream_length",
-               "index_count", "min_timestamp", "max_timestamp"}
+               "index_count", "min_timestamp", "max_timestamp", "before_digest", "after_digest"}
     if not isinstance(metrics, dict):
         raise ValueError(f"{where} must be an aggregate metrics object")
     for key, value in metrics.items():
@@ -357,12 +357,12 @@ def validate_side_effect_metric_map(metrics: Any, where: str) -> None:
         if key in {"count", "row_count", "key_count", "document_count", "message_count",
                    "bytes", "offset", "partition_count", "success_count", "failure_count",
                    "stream_length", "index_count"}:
-            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            if not isinstance(value, int) or isinstance(value, bool) or (value < 0 and not allow_negative):
                 raise ValueError(f"{where}.{key} must be a non-negative integer")
         elif key == "exists":
             if not isinstance(value, bool):
                 raise ValueError(f"{where}.exists must be boolean")
-        elif key in {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest"}:
+        elif key in {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest", "before_digest", "after_digest"}:
             if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
                 raise ValueError(f"{where}.{key} must be a SHA-256 digest")
         elif key in {"watermark", "min_timestamp", "max_timestamp"}:
@@ -402,7 +402,7 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
                     or not all(key in evidence for key in ("before", "after", "delta"))):
                 raise ValueError(f"{label}: endpoints[{i}].side_effects[{side_index}] is malformed")
             for phase in ("before", "after", "delta"):
-                validate_side_effect_metric_map(evidence[phase], f"{label}: endpoints[{i}].side_effects[{side_index}].{phase}")
+                validate_side_effect_metric_map(evidence[phase], f"{label}: endpoints[{i}].side_effects[{side_index}].{phase}", allow_negative=(phase == "delta"))
         rows.append(row)
     return rows
 
