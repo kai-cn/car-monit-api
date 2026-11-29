@@ -7,6 +7,7 @@ on:
       - "scripts/v3/ops/parity/parity_probe.py"
       - ".github/workflows/behavior-spec.yml"
       - ".github/workflows/behavior-spec-isolated.yml"
+      - ".github/workflows/behavior-spec-fixture-lifecycle.yml"
   push:
     branches: [master]
     paths:
