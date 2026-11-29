@@ -256,3 +256,27 @@ CI 将 P12 路由源码清单与 P14 Service/Mapper 追溯结果汇总为 `oracl
 该队列所有条目均为 `PENDING`、Oracle `approved=false`、Scenario `enabled=false`。不会自动生成 HTTP 期望状态码、响应体、分页排序、异常语义或副作用断言。源码匹配缺失、Service 实现不完整等情况会成为显式审批阻塞项。
 
 维护者应逐条补齐：合成请求参数与 Fixture、产品规范/源码/历史对拍等证据、隔离环境响应证据、副作用 before/after 证据、决策 ID、Reviewer 和带时区审批时间。只有经过人工裁决的完整条目，才能通过 P8 晋级器写入可执行目录。
+
+## P18 发布就绪度门禁
+
+CI 汇总 Java 路由来源追溯、Service/Mapper 静态调用链、Oracle 审查队列、历史草案、目标矩阵、批准目录和 target-specific collector manifest，生成 `release-readiness.json`。当前预期状态为 `NOT_READY`，这不会让离线 CI 失败；它会作为明确的发布阻塞报告上传。
+
+阻塞项包括：Java 路由来源缺口、Oracle 待审批、历史用例待晋级、可执行批准场景为空、启用目标不足两个、启用目标缺少专属副作用 manifest，以及缺少经 Reviewer/Decision ID/Artifact SHA-256 批准的真实隔离矩阵运行证据。
+
+本地检查：
+
+```bash
+python behavior-spec/runner/audit_release_readiness.py \
+  --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+  --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+  --review-queue artifacts/behavior-spec/oracle-review-queue.json \
+  --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+  --historical-ledger behavior-spec/catalog/historical-review-ledger.json \
+  --target-matrix behavior-spec/adapters/target-matrix.json \
+  --approved-catalog behavior-spec/catalog/approved-catalog.json \
+  --collector-root behavior-spec/fixtures/collectors \
+  --output artifacts/behavior-spec/release-readiness.json \
+  --require-ready
+```
+
+`--require-ready` 在仍有任何发布阻塞项时返回非零。真实运行证据必须附带审批人、决策 ID、隔离环境 ID 和 SHA-256；单纯提供一个运行次数不能解除门禁。
