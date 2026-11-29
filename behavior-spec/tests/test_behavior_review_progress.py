@@ -96,6 +96,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "decision":"REJECTED",
             "approval":{"reviewer":"reviewer-1","decision_id":"DEC-ORACLE-001",
                 "approved_at":"2026-11-29T10:00:00+00:00","evidence_count":999,
+                "rationale":"ORACLE_RATIONALE_PRIVATE https://private.example/oracle?token=do-not-export",
                 "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/spec","sha256":"a"*64}]}
         })
         self.oracle_report["summary"].update({"reviews_pending":0,"rejected_reviews":1})
@@ -104,7 +105,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "decision":"REJECTED",
             "review":{"reviewer":"reviewer-2","decision_id":"DEC-HIST-001",
                 "reviewed_at":"2026-11-29T10:01:00+00:00",
-                "rationale":"The historical behavior could not be corroborated.","evidence_count":999,
+                "rationale":"HISTORY_RATIONALE_PRIVATE request_body=classified https://private.example/history", "evidence_count":999,
                 "evidence":[{"type":"PRODUCT_SPEC","reference":"https://example.test/history","sha256":"b"*64}]}
         })
         self.history_report["summary"].update({"pending_total":0,"rejected_total":1,"blocked_pending_total":0})
@@ -114,17 +115,22 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         route=report["routes"][0]
         self.assertEqual(route["oracle_review"]["reviewer"],"reviewer-1")
         self.assertEqual(route["oracle_review"]["evidence_count"],1)
+        self.assertTrue(route["oracle_review"]["rationale_provided"])
         history=route["historical_cases"][0]["review_attribution"]
         self.assertEqual(history["reviewer"],"reviewer-2")
         self.assertEqual(history["evidence_count"],1)
+        self.assertTrue(history["rationale_provided"])
         self.assertNotIn("example.test",str(report))
+        self.assertNotIn("PRIVATE",str(report)+" "+markdown)
+        self.assertNotIn("classified",str(report)+" "+markdown)
+        self.assertNotIn("private.example",str(report)+" "+markdown)
         self.assertIn("reviewer-1",markdown)
         self.assertIn("reviewer-2",markdown)
 
     def test_java_source_reviewer_attribution_is_read_from_validated_report(self):
         self.source_report['reviews']=[{'behavior_id':'ROUTE-001','review_status':'MAPPED_TO_JAVA_SOURCE',
             'reviewer':'source-reviewer','decision_id':'DEC-SOURCE-001','reviewed_at':'2026-11-29T04:00:00+00:00',
-            'rationale':'Verified gateway rewrite against pinned Java source.','evidence_count':2}]
+            'rationale':'SOURCE_RATIONALE_PRIVATE https://private.example/source?token=never-export','evidence_count':2}]
         self.source_report['summary'].update({'reviews_total':1,'reviews_pending':0,'mapped_to_java_source':1})
         self.packet["input_digests"]["java_source_review_report_sha256"]=module.canonical_sha256(self.source_report)
         self.oracle_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
@@ -135,6 +141,8 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertEqual(attribution['reviewer'],'source-reviewer')
         self.assertEqual(attribution['decision_id'],'DEC-SOURCE-001')
         self.assertEqual(attribution['evidence_count'],2)
+        self.assertTrue(attribution['rationale_provided'])
+        self.assertNotIn("SOURCE_RATIONALE_PRIVATE",str(report)+" "+markdown)
         self.assertIn('source-reviewer',markdown)
 
     def test_source_review_report_digest_must_match_review_packet(self):

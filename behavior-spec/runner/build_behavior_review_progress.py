@@ -38,13 +38,16 @@ def decision_metadata(entry:dict[str,Any],record_field:str|None=None)->dict[str,
     else:
         # Java source-review report is already validated and exposes its evidence count.
         evidence_count=entry.get("evidence_count",0)
+    rationale=record.get("rationale",entry.get("rationale"))
+    rejection_reason=record.get("rejection_reason",entry.get("rejection_reason"))
     return {
         "reviewer":record.get("reviewer",entry.get("reviewer")),
         "decision_id":record.get("decision_id",entry.get("decision_id")),
         "reviewed_at":record.get("reviewed_at",record.get("approved_at",entry.get("reviewed_at",entry.get("approved_at")))),
-        "rationale":record.get("rationale",entry.get("rationale")),
-        "evidence_count":evidence_count,
-        "rejection_reason":entry.get("rejection_reason")
+        # Never export free-form reviewer text: it may contain evidence URLs or business/request data.
+        "rationale_provided":isinstance(rationale,str) and bool(rationale.strip()),
+        "rejection_reason_provided":isinstance(rejection_reason,str) and bool(rejection_reason.strip()),
+        "evidence_count":evidence_count
     }
 
 def validate_report_identity(report:dict[str,Any],report_id:str,packet:dict[str,Any],label:str)->None:
