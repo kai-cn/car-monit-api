@@ -55,6 +55,15 @@ jobs:
         run: python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.example.json --validate-only
       - name: Verify historical execution drafts are reproducible
         run: python behavior-spec/runner/materialize_historical_drafts.py --inventory behavior-spec/catalog/historical-case-seeds.json --output behavior-spec/catalog/historical-execution-drafts.json --check
+
+      - name: Validate evidence-gated historical promotions
+        run: |
+          python behavior-spec/runner/promote_historical_cases.py \
+            --drafts behavior-spec/catalog/historical-execution-drafts.json \
+            --ledger behavior-spec/catalog/historical-review-ledger.json \
+            --base-catalog behavior-spec/catalog/approved-catalog.json \
+            --output /tmp/historical-promoted-catalog.json \
+            --report /tmp/historical-promotion-report.json
       - name: Verify legacy read-only endpoint inventory
         run: python behavior-spec/runner/import_readonly_endpoints.py --endpoints scripts/v3/ops/parity/endpoints/api-read-only.txt --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/read-only-endpoint-seeds.json --check
       - name: Publish catalog coverage summary
