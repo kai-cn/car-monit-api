@@ -112,6 +112,20 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
         self.assertEqual(report["status"],"READY")
         self.assertTrue(report["summary"]["collector_environment_valid"])
 
+    def test_weak_process_digest_key_overrides_strong_collector_json_value(self):
+        self.catalog["scenarios"][0]["assertions"]["side_effects"]=[{
+            "system":"gaussdb","scope":"db:synthetic","expected_delta":{"row_count":1}
+        }]
+        manifest={"required_environment":["DIGEST_KEY","DB_DSN"],
+                  "digest_key_env":"DIGEST_KEY"}
+        self.fake_matrix.load_collector_manifest=lambda target,scenario:manifest
+        self.environment["DIGEST_KEY"]="short"
+        self.environment["BEHAVIOR_SPEC_COLLECTOR_ENV_JSON"]='{"DIGEST_KEY":"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk","DB_DSN":"postgresql://isolated"}'
+        report=self.build()
+        self.assertEqual(report["status"],"NOT_READY")
+        self.assertTrue(any("DIGEST_KEY" in item and "at least 32 UTF-8 bytes" in item
+                            for item in report["errors"]))
+
     def test_remote_http_url_is_rejected(self):
         self.environment["GO_URL"]="http://go.example.test"
         report=self.build()
