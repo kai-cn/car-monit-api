@@ -446,3 +446,5 @@ CI 生成：
 工作包中的 EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW 明确表示精确路径匹配仍不代表行为 Oracle 已批准。所有输入均以规范化 SHA-256 记录；工作包不写入历史请求/响应值、环境凭据或任何推测的业务预期。审查人仍须通过 P20/P21/P22 独立台账提交证据和决策，不能直接修改活动批准目录。
 
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+**Oracle 队列状态不是审批决定。** P23 工作包只展示 Oracle review queue 中的排队状态（`oracle_queue_state`），并将实际审批标记为 `NOT_EVALUATED`；工作包生成时尚未执行 P21 ledger 校验。经 P21 校验的 `APPROVED/REJECTED/PENDING` 决定由 P26 进度看板从规范化 ledger 读取，不能用队列中的默认 `PENDING` 替代。

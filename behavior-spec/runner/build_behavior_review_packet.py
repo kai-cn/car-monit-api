@@ -135,7 +135,7 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
             "java_source_review_id":source.get("review_id") if source else None,"java_source_review_state":source_state,
             "java_source_review_decision":source_report_items[behavior_id].get("review_status") if source else None,
             "java_source_candidates":source.get("candidate_java_sources",[]) if source else route.get("java_sources",[]),
-            "service_trace":trace,"oracle_review_id":oracle.get("review_id"),"oracle_review_state":oracle.get("review_status"),
+            "service_trace":trace,"oracle_review_id":oracle.get("review_id"),"oracle_queue_state":oracle.get("review_status","PENDING"),"oracle_decision_state":"NOT_EVALUATED",
             "oracle_approval_blockers":oracle.get("approval_blockers",[]),"required_review":oracle.get("required_review",[]),
             "historical_cases":history_by_route.get(key,[])})
     orphan_history=[]
@@ -158,7 +158,7 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
         "source_revision":revision,"input_digests":digests,"summary":{
             "golden_routes":len(packet_routes),"java_source_exact_matches":sum(x["java_source_match_status"]=="EXACT_SOURCE_MATCH" for x in packet_routes),
             "java_source_reviews_pending":sum(x["java_source_review_state"]=="PENDING" for x in packet_routes),
-            "oracle_reviews_pending":sum(x["oracle_review_state"]=="PENDING" for x in packet_routes),
+            "oracle_queue_items_pending":sum(x["oracle_queue_state"]=="PENDING" for x in packet_routes),
             "historical_cases":len(scenarios),"historical_routes_represented":sum(1 for key in history_by_route if key in routes),
             "historical_cases_without_golden_route":len(orphan_history)},
         "routes":packet_routes,"unmapped_historical_cases":orphan_history,"policy":[
@@ -180,10 +180,10 @@ def render_markdown(packet:dict[str,Any])->str:
         "2. 对每条 Golden Route 审查权限、Service/Mapper/外部依赖、事务、异常和副作用边界。",
         "3. 使用隔离环境和合成 Fixture 采集行为证据，再签署 Oracle 审批。",
         "4. 历史用例只能在父级路由来源和 Oracle 前置条件满足后，以合成请求/断言重新定义并独立审批。","",
-        "## 路由审查清单","","| Behavior ID | Method / Path | Java source | Source review | Oracle review | Historical cases |",
+        "## 路由审查清单","","| Behavior ID | Method / Path | Java source | Source review | Oracle queue | Historical cases |",
         "|---|---|---|---|---|---:|"]
     for x in packet["routes"]:
-        lines.append(f"| {x['behavior_id']} | {x['method']} {x['path']} | {x['java_source_match_status']} | {x['java_source_review_state']} | {x['oracle_review_state']} | {len(x['historical_cases'])} |")
+        lines.append(f"| {x['behavior_id']} | {x['method']} {x['path']} | {x['java_source_match_status']} | {x['java_source_review_state']} | {x['oracle_queue_state']} | {len(x['historical_cases'])} |")
     if packet["unmapped_historical_cases"]:
         lines.extend(["","## 无法严格映射的历史用例","",
             "| Historical ID | Method / Path | Route review | Mapping state |",
