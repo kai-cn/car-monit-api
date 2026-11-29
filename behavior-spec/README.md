@@ -271,6 +271,7 @@ python behavior-spec/runner/audit_release_readiness.py \
   --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
   --review-queue artifacts/behavior-spec/oracle-review-queue.json \
   --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+  --historical-ledger behavior-spec/catalog/historical-review-ledger.json \
   --target-matrix behavior-spec/adapters/target-matrix.json \
   --approved-catalog behavior-spec/catalog/approved-catalog.json \
   --collector-root behavior-spec/fixtures/collectors \
