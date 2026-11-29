@@ -1,0 +1,67 @@
+# 真实矩阵证据审批登记
+
+本目录保存经过复核的真实隔离矩阵运行清单及其独立审批记录。它不是运行配置，也不保存服务地址、凭据、请求正文或原始业务数据。
+
+## 证据生成
+
+仅由受保护的 behavior-spec-isolated GitHub Environment 工作流在 master 分支运行后生成。工作流上传 behavior-spec-isolated-evidence artifact，内含：
+
+- live-evidence-manifest.json
+- matrix-run.json / matrix-report.json
+- probes/<variant>.json
+
+登记器只有在以下条件全部满足时才生成清单：本次矩阵完整结束、至少两个目标、所有有向目标比较均无阻断、全部目标覆盖批准目录中的同一组启用场景、每个响应均有稳定样本、构建版本和环境 ID 完整。任何响应正文预览都会导致拒绝登记。
+
+清单固定为 PENDING_REVIEW，包含所有产物的字节数和 SHA-256、批准目录的 SHA-256、源代码提交、GitHub Actions run ID / attempt、环境 ID 和场景集合。登记器不会创建审批记录，也不会把运行次数当作审批。
+
+## 独立复核
+
+下载 behavior-spec-isolated-evidence artifact 并解压到本地目录，例如 downloaded/。先复核清单和文件字节：
+
+    python behavior-spec/runner/verify_live_evidence.py \
+      --manifest downloaded/live-evidence-manifest.json \
+      --artifact-root downloaded
+
+应检查目标构建版本、工作流来源、批准场景集合、矩阵对比报告、HTTP 结果及副作用前后证据。出现任何 SHA-256 或大小不匹配时，整份证据包无效，不得审批。
+
+## 审批登记
+
+审核人必须通过受保护默认分支上的 PR 提交两份文件：
+
+- behavior-spec/evidence/accepted/live-matrix-manifest.json：从本次 Actions artifact 原样复制，不得编辑。
+- behavior-spec/evidence/accepted/live-matrix-approval.json：针对该清单的独立审批声明。
+
+审批 JSON 格式：
+
+    {
+      "schema_version": "1.0.0",
+      "approved": true,
+      "evidence_sha256": "<manifest.evidence_sha256>",
+      "environment_id": "<manifest.environment_id>",
+      "reviewer": "<实际 GitHub 登录名>",
+      "decision_id": "DEC-LIVE-2026-001",
+      "approved_at": "2026-11-29T12:00:00+09:00",
+      "review_url": "https://github.com/kai-cn/car-monit-api/pull/<PR号>#pullrequestreview-<ReviewID>"
+    }
+
+evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策 ID、审核人、带时区时间和 GitHub PR review URL 均为必填。不要使用示例中的占位值。
+
+默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。仓库代码校验审批记录的结构、引用关系和时间格式，但不会通过 GitHub API 在线验证 review URL 对应的审核状态，因此分支保护与 Environment 审批是信任边界，不能省略。禁止审核人自行批准自己提交的证据。
+
+批准目录当前没有预置证据。缺少任意一份文件时，发布就绪度仍为 NOT_READY。每次替换已接受证据时，必须同步替换对应 manifest 和 approval，并重新审查，不得沿用旧 approval。
+
+完整发布门禁示例：
+
+    python behavior-spec/runner/audit_release_readiness.py \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+      --review-queue artifacts/behavior-spec/oracle-review-queue.json \
+      --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+      --historical-ledger behavior-spec/catalog/historical-review-ledger.json \
+      --target-matrix behavior-spec/adapters/target-matrix.json \
+      --approved-catalog behavior-spec/catalog/approved-catalog.json \
+      --collector-root behavior-spec/fixtures/collectors \
+      --live-evidence-manifest behavior-spec/evidence/accepted/live-matrix-manifest.json \
+      --live-evidence-approval behavior-spec/evidence/accepted/live-matrix-approval.json \
+      --output artifacts/behavior-spec/release-readiness.json \
+      --require-ready
