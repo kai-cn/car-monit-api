@@ -36,7 +36,7 @@ def _timestamp(value: Any) -> datetime | None:
     return parsed if parsed.tzinfo is not None and parsed.utcoffset() is not None else None
 
 
-def github_get(url: str, token: str | None) -> dict[str, Any]:
+def github_get(url: str, token: str | None) -> Any:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -50,8 +50,8 @@ def github_get(url: str, token: str | None) -> dict[str, Any]:
             payload = json.loads(response.read().decode("utf-8"))
     except (HTTPError, URLError, TimeoutError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"GitHub API request failed: {type(exc).__name__}") from None
-    if not isinstance(payload, dict):
-        raise ValueError("GitHub API returned a non-object response")
+    if not isinstance(payload, (dict, list)):
+        raise ValueError("GitHub API returned an unsupported response")
     return payload
 
 
