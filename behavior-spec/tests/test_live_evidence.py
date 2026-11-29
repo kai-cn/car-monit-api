@@ -149,6 +149,32 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                         {"HTTP-001":{"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
                     )
 
+    def test_registration_rejects_mutable_build_tag_even_with_matching_identity_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            matrix_run,artifact_dir,matrix_path,report_path=self.build_inputs(root)
+            artifact_path=artifact_dir/"java.json"
+            artifact=json.loads(artifact_path.read_text(encoding="utf-8"))
+            artifact["build_ref"]="release-2026.11.29"
+            identity_payload={
+                "schema_version":"1.0.0",
+                "environment_id":"behavior-spec-isolated",
+                "variant":"java",
+                "build_ref":"release-2026.11.29"
+            }
+            artifact["deployment_identity"]={
+                **identity_payload,"status":"VERIFIED",
+                "identity_sha256":live_evidence.canonical_sha256(identity_payload)
+            }
+            artifact_path.write_text(json.dumps(artifact),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"full Git commit SHA or SHA-256 digest"):
+                register.build_manifest(
+                    matrix_run,artifact_dir,"c"*40,"behavior-spec-isolated",
+                    "kai-cn/car-monit-api","refs/heads/master",555,1,
+                    matrix_path,report_path,"e"*64,
+                    {"HTTP-001":{"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+                )
+
     def test_rejects_blocking_comparison(self):
         with tempfile.TemporaryDirectory() as tmp:
             matrix_run, artifact_dir, matrix_path, report_path = self.build_inputs(Path(tmp))
