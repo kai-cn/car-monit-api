@@ -39,6 +39,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "behavior_catalog_sha256":module.canonical_sha256(self.behavior_catalog),
             "source_review_report_sha256":module.canonical_sha256(self.source_report),
             "candidate_catalog_sha256":module.canonical_sha256(self.oracle_candidate),
+            "normalized_ledger_sha256":module.canonical_sha256(self.oracle_ledger),
             "summary":{"reviews_total":1,"reviews_pending":1,"approved_scenarios":0,"rejected_reviews":0,"candidate_scenarios":0}
         }
         self.history_ledger={"schema_version":"1.0.0","ledger_id":"car-monit-api.historical-review-ledger",
@@ -48,6 +49,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "schema_version":"1.0.0","report_id":"car-monit-api.historical-promotion-report",
             "source_repository":self.repository,"source_revision":self.revision,
             "historical_drafts_sha256":module.canonical_sha256(self.drafts),
+            "historical_seeds_sha256":module.canonical_sha256({"cases":[{"seed_id":"HIST-001"}]}),
             "route_inventory_sha256":module.canonical_sha256(self.route_inventory),
             "behavior_catalog_sha256":module.canonical_sha256(self.behavior_catalog),
             "source_review_report_sha256":module.canonical_sha256(self.source_report),
@@ -66,7 +68,8 @@ class BehaviorReviewProgressTests(unittest.TestCase):
                 "behavior_catalog_sha256":module.canonical_sha256(self.behavior_catalog),
                 "service_trace_sha256":module.canonical_sha256(self.service_trace),
                 "oracle_review_queue_sha256":module.canonical_sha256(self.oracle_queue),
-                "historical_drafts_sha256":module.canonical_sha256(self.drafts)
+                "historical_drafts_sha256":module.canonical_sha256(self.drafts),
+                "historical_seeds_sha256":module.canonical_sha256({"cases":[{"seed_id":"HIST-001"}]})
             },
             "routes":[{"behavior_id":"ROUTE-001","method":"GET","path":"/api/items",
                 "java_source_match_status":"EXACT_SOURCE_MATCH","java_source_review_state":"EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW",
@@ -137,9 +140,26 @@ class BehaviorReviewProgressTests(unittest.TestCase):
 
     def test_oracle_report_counters_must_match_normalized_ledger(self):
         self.oracle_report["summary"]["reviews_pending"]=0
+        self.oracle_report["normalized_ledger_sha256"]=module.canonical_sha256(self.oracle_ledger)
         self.history_report["oracle_approval_report_sha256"]=module.canonical_sha256(self.oracle_report)
         with self.assertRaisesRegex(ValueError,"counters do not match"):
             self.build()
+
+    def test_oracle_ledger_decision_changes_are_rejected_even_when_counts_match(self):
+        self.oracle_ledger['reviews'][0]['decision']='REJECTED'
+        with self.assertRaisesRegex(ValueError,'Oracle report normalized ledger digest is stale'):
+            self.build()
+
+    def test_historical_seed_inventory_digest_must_match_packet(self):
+        self.history_report['historical_seeds_sha256']='f'*64
+        with self.assertRaisesRegex(ValueError,'historical report seeds digest'):
+            self.build()
+
+    def test_historical_blocking_reasons_are_exposed(self):
+        self.history_ledger['reviews'][0]['blocking_reasons']=['PARENT_ORACLE_PENDING']
+        self.history_report['normalized_ledger_sha256']=module.canonical_sha256(self.history_ledger)
+        report,_=self.build()
+        self.assertEqual(report['routes'][0]['historical_cases'][0]['review_blockers'],['PARENT_ORACLE_PENDING'])
 
     def test_historical_candidate_ids_must_match_approved_decisions(self):
         self.history_ledger["reviews"][0]["decision"]="APPROVED"
