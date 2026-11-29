@@ -10,6 +10,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,8 +38,10 @@ class SuspiciousSyncRequestFactoryTest
         assertEquals("trail-1", JSON.parseArray(request.getPayload(), TrailInfo.class).get(0).getTrailUuid());
         assertTrue(SuspiciousSyncSignatureUtils.verify(
                 SECRET, TIMESTAMP, REQUEST_ID, request.getPayload(), request.getSignature()));
-        assertNull(request.getSignatureKey());
-        assertNull(request.getTrailInfoList());
+        assertThrows(NoSuchFieldException.class,
+                () -> SuspiciousCarVO.class.getDeclaredField("signatureKey"));
+        assertThrows(NoSuchFieldException.class,
+                () -> SuspiciousCarVO.class.getDeclaredField("trailInfoList"));
     }
 
     @Test
