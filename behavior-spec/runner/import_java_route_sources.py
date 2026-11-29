@@ -17,7 +17,7 @@ METHOD_RE = re.compile(r"\b(?:public|protected)\s+(?:static\s+)?[\w.$<>, ?\[\]]+
 STRING_RE = re.compile(r'"([^"\\]*(?:\\.[^"\\]*)*)"')
 INJECTED_FIELD_RE = re.compile(
     r"(?:(?:@Autowired|@Resource|@Inject)(?:\([^)]*\))?\s*)+"
-    r"(?:private|protected|public)\\s+([A-Za-z0-9_.$<>?, ]+)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*;"
+    r"(?:private|protected|public)\s+([A-Za-z0-9_.$<>?, ]+)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
 )
 
 
