@@ -142,7 +142,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             if endpoint.get("stable") is not True or endpoint.get("error") is not None:
                 raise ValueError(f"{variant}/{behavior_id}: endpoint is unstable or has an execution error")
             if (endpoint.get("body_preview_captured") is not False
-                    or endpoint.get("body") not in {"", None}
+                    or endpoint.get("body") not in ("", None)
                     or "body_preview" in endpoint):
                 raise ValueError(f"{variant}/{behavior_id}: response body preview is not eligible for attested evidence")
         if behavior_ids != expected_behavior_ids:
@@ -224,7 +224,7 @@ def main() -> int:
             item["behavior_id"] for item in catalog.get("scenarios", [])
             if isinstance(item, dict) and item.get("enabled") is True
         }
-        catalog_sha256 = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
+        catalog_sha256 = canonical_sha256(catalog)
         matrix_run_path = Path(args.matrix_run)
         matrix_report_path = Path(args.matrix_report)
         comparison_file = load_json(matrix_report_path)
