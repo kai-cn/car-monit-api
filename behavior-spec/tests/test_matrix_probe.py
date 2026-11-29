@@ -84,7 +84,7 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("valid non-secret environment identifier" in item
                             for item in matrix.validate_live_environment(targets,invalid)))
         mutable=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="latest")
-        self.assertTrue(any("immutable build" in item
+        self.assertTrue(any("full Git commit SHA" in item and "mutable tag" in item
                             for item in matrix.validate_live_environment(targets,mutable)))
 
     def test_remote_execution_requires_identity_even_when_all_identity_variables_are_absent(self):
