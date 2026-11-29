@@ -146,6 +146,22 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             self.build()
 
     def test_oracle_ledger_decision_changes_are_rejected_even_when_counts_match(self):
+        self.oracle_ledger["reviews"][0]["decision"]="REJECTED"
+        with self.assertRaisesRegex(ValueError,"Oracle report normalized ledger digest is stale"):
+            self.build()
+
+    def test_historical_seed_inventory_digest_must_match_packet(self):
+        self.history_report["historical_seeds_sha256"]="f"*64
+        with self.assertRaisesRegex(ValueError,"historical report seeds digest"):
+            self.build()
+
+    def test_historical_blocking_reasons_are_exposed(self):
+        self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
+        self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        report,_=self.build()
+        self.assertEqual(report["routes"][0]["historical_cases"][0]["review_blockers"],["PARENT_ORACLE_PENDING"])
+
+    def test_oracle_ledger_decision_changes_are_rejected_even_when_counts_match(self):
         self.oracle_ledger['reviews'][0]['decision']='REJECTED'
         with self.assertRaisesRegex(ValueError,'Oracle report normalized ledger digest is stale'):
             self.build()

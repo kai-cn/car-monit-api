@@ -388,6 +388,12 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P23 发布门禁 fail-closed 加固
+
+发布审计不再从历史台账的 `decision=APPROVED` 字段直接计算批准数量。只有历史晋级器生成、并绑定当前 seeds、drafts、路由清单、行为目录、Java 来源审查、Oracle 审批、父级候选目录、规范化台账和合并候选目录 SHA-256 的 promotion report，才能计入已批准历史场景。
+
+因此，即使有人手工把台账中的所有条目改为 `APPROVED`，但没有通过晋级器校验并生成匹配当前输入的报告，发布审计仍将 364 条草案全部视为待审。此规则同样适用于本地直接运行发布审计，避免绕开 CI 工作流后出现不同的门禁语义。
+
 ## P22 历史执行用例证据绑定晋级台账
 
 P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 364 条执行草稿建立逐条人工审查台账。历史请求/响应原始值没有在仓库中恢复；所有草稿继续保持 `DRAFT_NOT_EXECUTABLE`，不得作为 Golden Oracle 直接运行。
@@ -409,6 +415,25 @@ CI 会先执行 P21 Oracle ledger，再生成历史台账模板、规范化台�
 当前默认台账没有人工批准：364 条仍为 pending，候选历史场景为 0。P22 不会伪造审核、不恢复历史业务值、不启用执行目标，也不会连接真实服务或数据存储。
 
 
+## P23 真实矩阵证据审批的 GitHub 在线核验
+
+P23 新增 `runner/verify_live_approval_review.py`，补齐 P19 证据审批仅校验 JSON 字段和 review URL 形状、未核验 GitHub 实际审核记录的信任缺口。只有当 accepted manifest 与 approval 两份文件同时存在时，CI 才会运行在线核验；默认无证据状态不需要网络请求。
+
+验证器通过只读 GitHub API 读取 approval.review_url 指向的具体 PR review、PR 和仓库默认分支信息，核对：
+
+- review ID 与 URL 中的 ID 完全一致，review 状态必须为 `APPROVED`；
+- GitHub review 实际作者必须等于 approval.reviewer，且不能是 PR 作者；
+- PR 必须以仓库默认分支为 base，目标仓库必须是 manifest 指定仓库；
+- review 的 commit SHA 必须等于 PR 当前 head SHA，避免沿用旧提交上的批准；
+- approval.approved_at 必须与 GitHub review.submitted_at 表示同一时刻；
+- PR 若已关闭必须已经合并；API 请求失败或任何身份/状态不匹配均 fail closed。
+
+在线核验生成 `live-evidence-review-verification.json`。发布审计再次校验报告的 evidence SHA-256、environment ID、review URL、reviewer 和 APPROVED 状态必须与当前证据文件一致。CI 使用 `pull-requests: read` 权限，不需要写权限或额外 PAT。
+
+离线单元测试使用模拟 GitHub API 响应覆盖有效批准、自审、非 APPROVED 状态、reviewer 不匹配、旧 head SHA、错误 base 分支、时间不一致和未合并 PR。测试不会伪造真实线上审批，也不会改变真实矩阵证据的人工复核要求。
+
+
+
 ## P23 人工审查工作包
 
 P23 新增 runner/build_behavior_review_packet.py，将固定 Java 源码快照、Golden Route 契约、Controller/Service/Mapper 静态追溯、Java 路由来源裁决队列、Oracle 审批队列和历史用例草稿整理为一份可分派的人工审查工作包。
@@ -424,6 +449,7 @@ CI 生成：
 P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
 
 
+
 ## P24 隔离环境请求前预检
 
 P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 behavior-spec-isolated 工作流。它在 run_matrix 发出任何 HTTP 请求之前检查：
@@ -436,7 +462,6 @@ P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 
 预检报告输出到 artifacts/behavior-spec/isolated-preflight-report.json。报告只记录 URL SHA-256、目标变体和授权状态，不保存 Base URL、Environment ID 原值、Collector Secret 或请求数据。任何预检错误都会以非零状态退出，阻止后续矩阵探针步骤执行。
 
 该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
-
 
 ## P25 将请求前预检绑定到真实运行证据
 
@@ -460,6 +485,7 @@ CI 输出：
 看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
 
 该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
 
 
 ## P27 审查人和决策归属

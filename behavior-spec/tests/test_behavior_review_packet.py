@@ -27,6 +27,13 @@ class BehaviorReviewPacketTests(unittest.TestCase):
             "source_repository":self.inventory["source_repository"],"source_revision":self.inventory["source_revision"],
             "route_inventory_sha256":module.canonical_sha256(self.inventory),
             "behavior_catalog_sha256":module.canonical_sha256(self.catalog),"review_items":[]}
+        self.source_report={
+            "schema_version":"1.0.0","report_id":"car-monit-api.java-route-source-review-report",
+            "source_repository":self.inventory["source_repository"],"source_revision":self.inventory["source_revision"],
+            "route_inventory_sha256":module.canonical_sha256(self.inventory),
+            "behavior_catalog_sha256":module.canonical_sha256(self.catalog),
+            "status":"REVIEWED","summary":{"reviews_total":0,"reviews_pending":0,
+                "mapped_to_java_source":0,"confirmed_not_implemented":0},"reviews":[],"errors":[]}
         self.oracle_queue={"schema_version":"1.0.0","queue_id":"car-monit-api.behavior-oracle-review-queue",
             "source_repository":self.inventory["source_repository"],"source_revision":self.inventory["source_revision"],
             "oracle_review_queue":[{"review_id":"ORACLE-REVIEW-001","method":"GET","path":"/api/items",
@@ -42,7 +49,7 @@ class BehaviorReviewPacketTests(unittest.TestCase):
         ]}
 
     def build(self):
-        return module.build_review_packet(self.inventory,self.catalog,self.trace,self.source_queue,
+        return module.build_review_packet(self.inventory,self.catalog,self.trace,self.source_queue,self.source_report,
             self.oracle_queue,self.drafts,self.seeds)
 
     def test_packet_joins_route_source_oracle_and_history(self):
@@ -82,6 +89,40 @@ class BehaviorReviewPacketTests(unittest.TestCase):
     def test_source_review_and_oracle_queues_must_pin_same_revision(self):
         self.oracle_queue["source_revision"]="b"*40
         with self.assertRaisesRegex(ValueError,"pinned Java source revision"):
+            self.build()
+
+    def test_validated_source_decisions_replace_permanently_pending_queue_state(self):
+        self.inventory["routes"][0]["source_match_status"]="JAVA_SOURCE_NOT_FOUND"
+        self.inventory["routes"][0]["java_sources"]=[]
+        self.source_queue["route_inventory_sha256"]=module.canonical_sha256(self.inventory)
+        self.source_queue["review_items"]=[{
+            "review_id":"JAVA-SOURCE-ROUTE-001","behavior_id":"ROUTE-001",
+            "method":"GET","path":"/api/items","source_match_status":"JAVA_SOURCE_NOT_FOUND",
+            "review_status":"PENDING","candidate_java_sources":[]
+        }]
+        self.source_report.update({
+            "status":"REVIEWED_WITH_IMPLEMENTATION_GAPS",
+            "summary":{"reviews_total":1,"reviews_pending":0,
+                "mapped_to_java_source":0,"confirmed_not_implemented":1},
+            "reviews":[{"review_id":"JAVA-SOURCE-ROUTE-001","behavior_id":"ROUTE-001",
+                "method":"GET","path":"/api/items","source_match_status":"JAVA_SOURCE_NOT_FOUND",
+                "review_status":"CONFIRMED_NOT_IMPLEMENTED"}]
+        })
+        packet,markdown=self.build()
+        self.assertEqual(packet["routes"][0]["java_source_review_state"],"CONFIRMED_NOT_IMPLEMENTED")
+        self.assertEqual(packet["routes"][0]["java_source_review_decision"],"CONFIRMED_NOT_IMPLEMENTED")
+        self.assertEqual(packet["summary"]["java_source_reviews_pending"],0)
+
+    def test_source_report_must_match_queue_review_ids_and_catalog_digest(self):
+        self.source_report["reviews"]=[{"behavior_id":"STALE-BEHAVIOR","method":"GET",
+            "path":"/api/items","source_match_status":"EXACT_SOURCE_MATCH","review_status":"PENDING"}]
+        self.source_report["summary"].update({"reviews_total":1,"reviews_pending":1})
+        with self.assertRaisesRegex(ValueError,"review IDs do not match"):
+            self.build()
+        self.source_report["reviews"]=[]
+        self.source_report["summary"].update({"reviews_total":0,"reviews_pending":0})
+        self.source_report["behavior_catalog_sha256"]="f"*64
+        with self.assertRaisesRegex(ValueError,"stale for the behavior catalog"):
             self.build()
 
     def test_historical_seed_route_must_match_draft(self):

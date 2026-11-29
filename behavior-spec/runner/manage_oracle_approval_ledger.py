@@ -450,6 +450,7 @@ def validate_ledger(ledger: Any, template: dict[str, Any],
         "behavior_catalog_sha256": template["behavior_catalog_sha256"],
         "source_review_report_sha256": template["source_review_report_sha256"],
         "candidate_catalog_sha256": canonical_sha256(candidate),
+        "normalized_ledger_sha256": canonical_sha256(ledger),
         "summary": {
             "reviews_total": len(expected_entries),
             "reviews_pending": pending,
