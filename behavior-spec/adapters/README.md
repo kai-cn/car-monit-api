@@ -1,6 +1,6 @@
 # Language adapters
 
-所有实现（Java、Python、Go、C++、Rust、Kotlin、C#）只负责启动目标程序、注入隔离配置、准备 fixture、执行场景和采集副作用证据。场景 ID、输入、Oracle 和 Verdict 由本目录统一定义。
+所有实现（Java、Python、Go、C++、Rust、Kotlin、C#）只负责启动目标程序、注入隔离配置、准备 fixture 和执行场景；统一 matrix runner 负责 HTTP 行为采集与副作用证据采集。场景 ID、输入、Oracle 和 Verdict 由本目录统一定义。
 
 适配器输出统一 JSON envelope：
 - `variant`、`build_ref`、`environment_id`；
