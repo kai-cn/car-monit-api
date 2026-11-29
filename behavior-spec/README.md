@@ -387,6 +387,12 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P23 发布门禁 fail-closed 加固
+
+发布审计不再从历史台账的 `decision=APPROVED` 字段直接计算批准数量。只有历史晋级器生成、并绑定当前 seeds、drafts、路由清单、行为目录、Java 来源审查、Oracle 审批、父级候选目录、规范化台账和合并候选目录 SHA-256 的 promotion report，才能计入已批准历史场景。
+
+因此，即使有人手工把台账中的所有条目改为 `APPROVED`，但没有通过晋级器校验并生成匹配当前输入的报告，发布审计仍将 364 条草案全部视为待审。此规则同样适用于本地直接运行发布审计，避免绕开 CI 工作流后出现不同的门禁语义。
+
 ## P22 历史执行用例证据绑定晋级台账
 
 P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 364 条执行草稿建立逐条人工审查台账。历史请求/响应原始值没有在仓库中恢复；所有草稿继续保持 `DRAFT_NOT_EXECUTABLE`，不得作为 Golden Oracle 直接运行。
