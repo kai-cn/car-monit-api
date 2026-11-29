@@ -47,7 +47,7 @@
 
 evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策 ID、审核人、带时区时间和 GitHub PR review URL 均为必填。不要使用示例中的占位值。
 
-默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。P25 起，离线 CI 会使用只读 `GITHUB_TOKEN` 在线查询 review URL 对应的 GitHub Review 和 PR：必须是 `APPROVED`、审核人必须与声明一致、审核人不得是 PR 作者、PR 必须已合并，且 Review 必须针对该 PR 当前 head commit。审批声明时间不得早于 Review 提交时间。API 不可用、Review 不存在、状态不符或 PR head 已变化时一律 fail closed。该校验不能替代默认分支保护和隔离 Environment Required reviewers；禁止审核人自行批准自己提交的证据。
+默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。P25/P26 起，离线 CI 会使用只读 `GITHUB_TOKEN` 在线查询 review URL 对应的 GitHub Review 和 PR，并查询 manifest 所引用的 Actions run attempt：Review 必须是 `APPROVED`、审核人必须与声明一致、审核人不得是 PR 作者、PR 必须已合并，且 Review 必须针对该 PR 当前 head commit；审批声明时间不得早于 Review 提交时间。Actions run 必须成功完成、来自 master 上手动触发的 `behavior-spec-isolated.yml`，并且 head SHA 必须与 manifest source revision 一致。API 不可用、Review 不存在、状态不符、PR head 已变化或运行来源不符时一律 fail closed。该校验不能替代默认分支保护和隔离 Environment Required reviewers；禁止审核人自行批准自己提交的证据。
 
 批准目录当前没有预置证据。缺少任意一份文件时，发布就绪度仍为 NOT_READY。每次替换已接受证据时，必须同步替换对应 manifest 和 approval，并重新审查，不得沿用旧 approval。
 
