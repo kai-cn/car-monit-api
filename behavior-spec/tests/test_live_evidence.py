@@ -80,7 +80,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
         return register.build_manifest(
             matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
             "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
-            matrix_run_path, matrix_report_path
+            matrix_run_path, matrix_report_path, "e" * 64, {"HTTP-001"}
         )
 
     def test_registers_only_complete_matrix_as_pending_review(self):
@@ -99,7 +99,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "refs/heads/master"):
                 register.build_manifest(
                     matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
-                    "kai-cn/car-monit-api", "refs/heads/feature", 555, 1, matrix_path, report_path
+                    "kai-cn/car-monit-api", "refs/heads/feature", 555, 1,
+                    matrix_path, report_path, "e" * 64, {"HTTP-001"}
                 )
 
     def test_rejects_blocking_comparison(self):
@@ -109,7 +110,8 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "blocking verdicts"):
                 register.build_manifest(
                     matrix_run, artifact_dir, "c" * 40, "behavior-spec-isolated",
-                    "kai-cn/car-monit-api", "refs/heads/master", 555, 1, matrix_path, report_path
+                    "kai-cn/car-monit-api", "refs/heads/master", 555, 1,
+                    matrix_path, report_path, "e" * 64, {"HTTP-001"}
                 )
 
 
