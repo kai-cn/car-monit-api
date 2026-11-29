@@ -79,6 +79,31 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 errors.append(f"workflow.{field} must be a positive integer")
 
+    preflight = manifest.get("preflight")
+    if not isinstance(preflight, dict):
+        errors.append("preflight binding metadata is required")
+        preflight = {}
+    for field in ("report_sha256", "catalog_sha256", "target_matrix_sha256", "environment_id_sha256"):
+        if not isinstance(preflight.get(field), str) or not SHA256_RE.fullmatch(preflight[field]):
+            errors.append(f"preflight.{field} must be a lowercase 64-character SHA-256")
+    if preflight.get("catalog_sha256") != manifest.get("approved_catalog_sha256"):
+        errors.append("preflight.catalog_sha256 must match approved_catalog_sha256")
+    if preflight.get("environment_id_sha256") != hashlib.sha256(
+            str(manifest.get("environment_id", "")).encode("utf-8")).hexdigest():
+        errors.append("preflight.environment_id_sha256 does not match evidence environment")
+    if preflight.get("source_revision") != manifest.get("source_revision"):
+        errors.append("preflight.source_revision must match evidence source_revision")
+    if not isinstance(preflight.get("workflow_run_id"), int) or isinstance(preflight.get("workflow_run_id"), bool):
+        errors.append("preflight.workflow_run_id must be an integer")
+    if not isinstance(preflight.get("workflow_run_attempt"), int) or isinstance(preflight.get("workflow_run_attempt"), bool):
+        errors.append("preflight.workflow_run_attempt must be an integer")
+    workflow_binding = manifest.get("workflow")
+    if isinstance(workflow_binding, dict):
+        if preflight.get("workflow_run_id") != workflow_binding.get("run_id"):
+            errors.append("preflight.workflow_run_id does not match workflow.run_id")
+        if preflight.get("workflow_run_attempt") != workflow_binding.get("run_attempt"):
+            errors.append("preflight.workflow_run_attempt does not match workflow.run_attempt")
+
     matrix = manifest.get("matrix")
     if not isinstance(matrix, dict):
         errors.append("matrix summary is required")
@@ -144,6 +169,7 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             "matrix_run": "matrix-run.json",
             "matrix_report": "matrix-report.json",
             "probe_summary": "probes/matrix-summary.json",
+            "preflight_report": "isolated-preflight-report.json",
         }.get(role)
         if expected_path and relative_path != expected_path:
             errors.append(f"{where}.relative_path must equal {expected_path}")
@@ -171,13 +197,16 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             if item.get("endpoint_count") != scenario_count:
                 errors.append(f"{where}.endpoint_count must equal matrix.scenario_count")
     if (roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1
-            or roles.count("probe_summary") != 1):
-        errors.append("files must contain exactly one matrix_run, matrix_report and probe_summary record")
+            or roles.count("probe_summary") != 1 or roles.count("preflight_report") != 1):
+        errors.append("files must contain exactly one matrix_run, matrix_report, probe_summary and preflight_report record")
+    preflight_files = [item for item in files if isinstance(item, dict) and item.get("role") == "preflight_report"]
+    if len(preflight_files) == 1 and preflight.get("report_sha256") != preflight_files[0].get("sha256"):
+        errors.append("preflight.report_sha256 does not match the preflight report artifact")
     if sorted(file_variants) != sorted(variants):
         errors.append("target_probe files must exactly match matrix.variants")
-    if len(files) != len(variants) + 3:
-        errors.append("files must contain one probe per target plus matrix_run, matrix_report and probe_summary")
-    if any(role not in roles for role in ("matrix_run", "matrix_report", "probe_summary")):
+    if len(files) != len(variants) + 4:
+        errors.append("files must contain one probe per target plus matrix_run, matrix_report, probe_summary and preflight_report")
+    if any(role not in roles for role in ("matrix_run", "matrix_report", "probe_summary", "preflight_report")):
         errors.append("matrix_run, matrix_report and probe_summary records are required")
     return errors
 
