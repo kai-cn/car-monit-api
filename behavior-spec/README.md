@@ -406,3 +406,18 @@ P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 3
 CI 会先执行 P21 Oracle ledger，再生成历史台账模板、规范化台账、候选目录和 `historical-promotion-report.json`，最后将报告摘要与所有输入摘要重新绑定到发布就绪度审计。台账、报告或候选目录任一陈旧/不一致都会触发 `HISTORICAL_PROMOTION_LEDGER_INVALID`。
 
 当前默认台账没有人工批准：364 条仍为 pending，候选历史场景为 0。P22 不会伪造审核、不恢复历史业务值、不启用执行目标，也不会连接真实服务或数据存储。
+
+
+## P23 人工审查工作包
+
+P23 新增 runner/build_behavior_review_packet.py，将固定 Java 源码快照、Golden Route 契约、Controller/Service/Mapper 静态追溯、Java 路由来源裁决队列、Oracle 审批队列和历史用例草稿整理为一份可分派的人工审查工作包。
+
+CI 生成：
+- artifacts/behavior-spec/behavior-review-packet.json：机器可读的逐路由审查索引，包含来源候选、Service 调用追溯、Oracle 阻断项、历史用例关联和六类输入摘要。
+- artifacts/behavior-spec/behavior-review-packet.md：按 Golden Route 汇总的审查清单和审查顺序。
+
+工作包按 method/path 关联源码路由与历史用例，并从语言无关 behavior catalog 获取稳定 behavior_id；不会假设 Java 路由扫描结果自带 Golden Route ID。非精确源码映射必须存在独立来源裁决条目；历史用例必须与历史 seed 的 case ID、method 和 path 一致，且必须落在 Golden Route 清单内。
+
+工作包中的 EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW 明确表示精确路径匹配仍不代表行为 Oracle 已批准。所有输入均以规范化 SHA-256 记录；工作包不写入历史请求/响应值、环境凭据或任何推测的业务预期。审查人仍须通过 P20/P21/P22 独立台账提交证据和决策，不能直接修改活动批准目录。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
