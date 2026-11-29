@@ -165,7 +165,7 @@ class DigestAccumulator:
         if self.bytes > self._max_bytes:
             raise ValueError("snapshot exceeds the 64 MiB digest safety limit")
         self._digest.update(encoded)
-        self._digest.update(b"\\n")
+        self._digest.update(b"\n")
 
     def hexdigest(self) -> str:
         return self._digest.hexdigest()
