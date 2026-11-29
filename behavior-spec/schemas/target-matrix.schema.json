@@ -52,6 +52,10 @@
           "allow_response_preview": {
             "type": "boolean",
             "default": false
+          },
+          "side_effect_manifest_dir": {
+            "type": "string",
+            "pattern": "^behavior-spec/fixtures/collectors/[a-z][a-z0-9_-]{0,31}$"
           }
         },
         "additionalProperties": false
