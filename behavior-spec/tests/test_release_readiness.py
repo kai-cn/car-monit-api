@@ -358,7 +358,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_approved_ledgers_reduce_pending_counts(self):
+    def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
@@ -370,7 +370,9 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "oracle_record":{"approved":True}
             }]
             report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
-            self.assertEqual(report["summary"]["historical_drafts_pending"],362)
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
             self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
 
 
