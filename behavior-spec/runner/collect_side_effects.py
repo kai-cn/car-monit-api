@@ -105,11 +105,11 @@ def validate_manifest(manifest: Any) -> list[str]:
                 if not isinstance(scope.get(field), str) or not ENV_NAME.fullmatch(scope[field]):
                     errors.append(f"{prefix}.{field} must be an environment variable name")
         elif system == "elasticsearch":
-            allowed_scope = common | {"url_env", "index", "namespace_field", "namespace_env"}
+            allowed_scope = common | {"url_env", "index", "namespace_field", "namespace_env", "sort_field"}
             for field in ("url_env", "namespace_env"):
                 if not isinstance(scope.get(field), str) or not ENV_NAME.fullmatch(scope[field]):
                     errors.append(f"{prefix}.{field} must be an environment variable name")
-            for field in ("index", "namespace_field"):
+            for field in ("index", "namespace_field", "sort_field"):
                 if not isinstance(scope.get(field), str) or not IDENTIFIER.fullmatch(scope[field]):
                     errors.append(f"{prefix}.{field} must be a simple identifier")
         else:
@@ -205,11 +205,20 @@ def database_snapshot(scope: dict[str, Any], system: str, digest_key: bytes,
             if count > max_records:
                 raise ValueError(f"{system} scope exceeds max_records; narrow the synthetic namespace")
             cursor.execute(f"SELECT {columns} FROM {table} WHERE {predicate} ORDER BY {order}", (namespace,))
-            rows = cursor.fetchmany(max_records + 1)
-            if len(rows) > max_records:
-                raise ValueError(f"{system} scope exceeded max_records while reading")
-            digest = keyed_digest(digest_key, [list(row) for row in rows])
-            return {"row_count": count, "digest": digest}
+            accumulator = DigestAccumulator(digest_key)
+            read_count = 0
+            while True:
+                rows = cursor.fetchmany(500)
+                if not rows:
+                    break
+                read_count += len(rows)
+                if read_count > max_records:
+                    raise ValueError(f"{system} scope exceeded max_records while reading")
+                for row in rows:
+                    accumulator.add(list(row))
+            if read_count != count:
+                raise RuntimeError(f"{system} row count changed during read-only snapshot")
+            return {"row_count": count, "digest": accumulator.hexdigest()}
         finally:
             cursor.close()
     except ValueError:
@@ -269,19 +278,25 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
         count = int(client.count(index=index, body={"query": query})["count"])
         if count > max_records:
             raise ValueError("Elasticsearch scope exceeds max_records; narrow the synthetic namespace")
-        response = client.search(index=index, body={"query": query}, size=min(500, max_records),
-                                 scroll="1m", _source=True)
+        response = client.search(index=index, body={"query": query,
+            "sort": [{scope["sort_field"]: "asc"}]}, size=min(500, max_records),
+            scroll="1m", _source=True)
         scroll_id = response.get("_scroll_id")
+        accumulator = DigestAccumulator(digest_key)
+        read_count = 0
         while True:
             hits = response.get("hits", {}).get("hits", [])
             if not hits:
                 break
             for hit in hits:
-                records.append([hit.get("_id"), hit.get("_source")])
-            if len(records) > max_records:
-                raise ValueError("Elasticsearch scroll exceeded max_records")
+                read_count += 1
+                if read_count > max_records:
+                    raise ValueError("Elasticsearch scroll exceeded max_records")
+                accumulator.add([hit.get("_id"), hit.get("_source")])
             response = client.scroll(scroll_id=scroll_id, scroll="1m")
-        return {"document_count": count, "digest": keyed_digest(digest_key, records)}
+        if read_count != count:
+            raise RuntimeError("Elasticsearch document count changed during snapshot")
+        return {"document_count": count, "digest": accumulator.hexdigest()}
     except ValueError:
         raise
     except Exception as exc:
