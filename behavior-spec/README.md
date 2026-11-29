@@ -481,3 +481,27 @@ P27 要求审批引用的 PR 已经合并，才能把真实矩阵证据计入发
 当 accepted manifest/approval 出现在 PR 分支时，CI 仍要求两份文件同时存在，但会跳过在线审批核验，也不会把它们传入发布审计；因此该 PR 检查不能把尚未合并的证据计为 live run。只有当工作流运行于 `refs/heads/master`（证据 PR 合并后的默认分支执行）时，CI 才在线核验 GitHub review、PR 合并状态及 PR head 中的证据文件内容，并将核验结果交给发布审计。
 
 P29 增加工作流结构回归测试，防止未来修改重新引入 pre-merge deadlock。真实证据的最终验证仍必须发生在默认分支，且所有 Oracle、Fixture、目标矩阵及真实运行门槛仍独立生效。
+
+
+## P30 远端目标运行时部署身份握手
+
+P25 的完整 SHA / digest 只能证明 GitHub Environment 中声明的 build ref 格式不可变，不能证明目标服务实际上运行的就是该构建。P30 在任何业务行为请求和副作用采集之前，要求每个启用目标响应只读身份端点：
+
+`GET /.well-known/behavior-spec/identity`
+
+响应必须为不超过 4096 字节的 `application/json`，且只能包含以下四个字段：
+
+```json
+{
+  "schema_version": "1.0.0",
+  "environment_id": "behavior-spec-isolated",
+  "variant": "java",
+  "build_ref": "<完整 Git commit SHA 或 SHA-256 digest>"
+}
+```
+
+`environment_id`、`variant` 和 `build_ref` 必须分别与受保护 GitHub Environment、当前目标变体和固定的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 完全相等。重定向、非 JSON、额外字段、过大响应、环境/变体/构建版本不匹配或请求失败都会在首个业务场景请求前阻断整个矩阵。身份请求不携带认证头，不记录响应正文，只将规范化身份对象的 SHA-256 摘要写入目标探针证据。
+
+每个目标探针 artifact 保存 `deployment_identity.status=VERIFIED`、环境、变体、build ref 和 identity SHA-256。证据登记器会重新核对这些字段及摘要；发布清单也保存每个目标的 identity digest。只手工填写 GitHub Environment build ref、而目标服务实际版本不匹配时，不能登记真实运行证据。
+
+所有目标实现必须提供该端点，且不得把凭据、token、用户数据或其他 Secret 放入身份响应。当前仓库没有启用真实目标，P30 的离线测试只模拟身份端点；在七个语言目标尚未实现该协议并通过隔离环境核验前，发布状态继续为 NOT_READY。
