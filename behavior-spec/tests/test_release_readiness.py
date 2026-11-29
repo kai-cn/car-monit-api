@@ -121,7 +121,21 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
+            verification = {
+                "schema_version":"1.0.0",
+                "report_id":"car-monit-api.live-evidence-review-verification",
+                "status":"VERIFIED",
+                "errors":[],
+                "evidence_sha256":manifest["evidence_sha256"],
+                "environment_id":manifest["environment_id"],
+                "review_url":approval["review_url"],
+                "reviewer":approval["reviewer"],
+                "review_state":"APPROVED"
+            }
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
+                live_evidence_review_verification=verification
+            )
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],1)
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
@@ -350,7 +364,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_approved_ledgers_reduce_pending_counts(self):
+    def test_unbound_historical_decisions_do_not_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
@@ -362,7 +376,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "oracle_record":{"approved":True}
             }]
             report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
-            self.assertEqual(report["summary"]["historical_drafts_pending"],362)
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
             self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
 
 
