@@ -45,7 +45,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                    expected_scenarios: dict[str, dict[str, Any]],
                    preflight_report: dict[str, Any] | None = None,
                    preflight_report_path: Path | None = None,
-                   target_matrix_sha256: str | None = None) -> dict[str, Any]:
+                   target_matrix_sha256: str | None = None,
+                   target_matrix_path: Path | None = None) -> dict[str, Any]:
     if not REVISION_RE.fullmatch(source_revision):
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
@@ -227,7 +228,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
     if any(values != behavior_sets[0] for values in behavior_sets[1:]):
         raise ValueError("target artifacts do not contain the same behavior ID set")
 
-    if not isinstance(preflight_report, dict) or preflight_report_path is None or target_matrix_sha256 is None:
+    if (not isinstance(preflight_report, dict) or preflight_report_path is None
+            or target_matrix_sha256 is None or target_matrix_path is None):
         raise ValueError("a validated isolated preflight report and target matrix digest are required")
     if preflight_report.get("schema_version") != "1.0.0" or preflight_report.get("report_id") != "car-monit-api.isolated-environment-preflight":
         raise ValueError("isolated preflight report identity is invalid")
@@ -245,6 +247,8 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("isolated preflight report catalog digest does not match approved catalog")
     if preflight_report.get("target_matrix_sha256") != target_matrix_sha256:
         raise ValueError("isolated preflight report target matrix digest does not match current matrix")
+    if not target_matrix_path.is_file() or canonical_sha256(load_json(target_matrix_path)) != target_matrix_sha256:
+        raise ValueError("target matrix artifact does not match preflight digest")
     environment_digest = hashlib.sha256(environment_id.encode("utf-8")).hexdigest()
     if preflight_report.get("environment_id_sha256") != environment_digest:
         raise ValueError("isolated preflight report environment ID does not match")
@@ -269,6 +273,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         file_record(artifact_dir / "matrix-summary.json", "probe_summary",
                     relative_path="probes/matrix-summary.json"),
         file_record(preflight_report_path, "preflight_report", relative_path="isolated-preflight-report.json"),
+        file_record(target_matrix_path, "target_matrix", relative_path="target-matrix.json"),
         *target_files,
     ]
     manifest: dict[str, Any] = {
@@ -282,6 +287,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
             "report_sha256": next(item["sha256"] for item in files if item["role"] == "preflight_report"),
             "catalog_sha256": preflight_report["catalog_sha256"],
             "target_matrix_sha256": preflight_report["target_matrix_sha256"],
+            "target_matrix_file_sha256": next(item["sha256"] for item in files if item["role"] == "target_matrix"),
             "environment_id_sha256": preflight_report["environment_id_sha256"],
             "source_revision": preflight_report["source_revision"],
             "workflow_run_id": workflow_run_id,
