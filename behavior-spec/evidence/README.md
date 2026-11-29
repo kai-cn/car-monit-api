@@ -82,3 +82,13 @@ build ref 必须是完整 Git commit SHA（40 或 64 位十六进制）、`sha25
 ## P26 审批历史分页
 
 在线核验器读取 PR review 历史时使用 GitHub API 的 100 条分页，逐页读取到最后一页，不能仅依据第一页判断某位审核人的最新决定。超过 100 页、分页响应不是数组或 API 请求异常时整份审批验证失败。reviewer 最新一条审核的排序依据为解析后的带时区时间点，避免不同 UTC offset 的时间字符串按字典序排序产生错误。
+
+
+## P27 审批 PR 必须包含并合并 accepted 证据
+
+approval.review_url 所指向的 PR 必须是实际提交 accepted manifest 与 approval 的 PR，而不是任意一个已批准 PR。CI 会确认该 PR 已合并到仓库默认分支、changed-files 同时包含以下两项，并通过 GitHub Contents API 读取该 PR 当前 head commit 的内容，与本次审计加载的 JSON 对象逐项比较：
+
+- `behavior-spec/evidence/accepted/live-matrix-manifest.json`
+- `behavior-spec/evidence/accepted/live-matrix-approval.json`
+
+PR changed-files 列表使用 100 条分页；缺文件、分页/API 错误、PR 未合并、head 文件缺失或内容不一致均拒绝。审批 review 仍必须是该 PR 当前 head 上最新的 APPROVED review，且 reviewer 不能是 PR 作者。不要用其他 PR 的 review URL 代替证据文件所在 PR 的审核记录。
