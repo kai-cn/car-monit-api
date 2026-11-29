@@ -11,6 +11,10 @@ from typing import Any
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
+BUILD_REF_RE = re.compile(
+    r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64}|sha256:[0-9a-fA-F]{64}|"
+    r"[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64})$"
+)
 ENVIRONMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 GITHUB_LOGIN_RE = re.compile(r"^[A-Za-z0-9-]{1,39}$")
 DECISION_RE = re.compile(r"^DEC-[A-Z0-9][A-Z0-9-]{2,63}$")
@@ -166,8 +170,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
                     errors.append(f"{where}.name must match the target variant")
             if item.get("environment_id") != manifest.get("environment_id"):
                 errors.append(f"{where}.environment_id does not match the evidence environment")
-            if not isinstance(item.get("build_ref"), str) or item.get("build_ref") in {"", "unknown", "unspecified"}:
-                errors.append(f"{where}.build_ref must identify the deployed build")
+            if not isinstance(item.get("build_ref"), str) or not BUILD_REF_RE.fullmatch(item.get("build_ref", "")):
+                errors.append(f"{where}.build_ref must be a full Git commit SHA or SHA-256 digest")
             if not isinstance(item.get("identity_sha256"), str) or not SHA256_RE.fullmatch(item.get("identity_sha256", "")):
                 errors.append(f"{where}.identity_sha256 must bind the runtime deployment identity")
             if item.get("endpoint_count") != scenario_count:
