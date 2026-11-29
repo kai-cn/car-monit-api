@@ -92,8 +92,11 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("valid non-secret environment identifier" in item
                             for item in matrix.validate_live_environment(targets,invalid)))
         mutable=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="latest")
-        self.assertTrue(any("immutable build" in item
+        self.assertTrue(any("full Git commit SHA or sha256 image digest" in item
                             for item in matrix.validate_live_environment(targets,mutable)))
+        movable_tag=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="release-2026.11.29")
+        self.assertTrue(any("full Git commit SHA or sha256 image digest" in item
+                            for item in matrix.validate_live_environment(targets,movable_tag)))
 
     def test_missing_deployment_build_ref_blocks_all_http_requests(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
