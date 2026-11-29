@@ -359,6 +359,7 @@ def main() -> int:
             preflight_report=load_json(Path(args.preflight_report)),
             preflight_report_path=Path(args.preflight_report),
             target_matrix_sha256=canonical_sha256(load_json(Path(args.target_matrix))),
+            target_matrix_path=Path(args.target_matrix),
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
