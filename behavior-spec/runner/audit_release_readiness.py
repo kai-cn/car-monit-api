@@ -35,7 +35,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  historical_ledger: dict[str, Any], target_matrix: dict[str, Any],
                  approved_catalog: dict[str, Any], collector_root: Path,
                  live_evidence_manifest: dict[str, Any] | None = None,
-                 live_evidence_approval: dict[str, Any] | None = None) -> dict[str, Any]:
+                 live_evidence_approval: dict[str, Any] | None = None,
+                 java_route_source_review: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
@@ -73,16 +74,85 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             live_runs = 1
 
     blockers = []
-    source_gaps = (
+    base_source_gaps = (
         route_summary.get("java_source_not_found", 0)
         + route_summary.get("ambiguous_matches", 0)
         + route_summary.get("template_shape_matches", 0)
     )
-    if source_gaps:
+    source_review_pending = base_source_gaps
+    source_confirmed_absent = 0
+    source_review_status = "NOT_STARTED"
+    source_review_errors: list[str] = []
+    source_gaps = base_source_gaps
+    if java_route_source_review is not None:
+        source_review_summary = (
+            java_route_source_review.get("summary", {})
+            if isinstance(java_route_source_review, dict) else {}
+        )
+        if not isinstance(java_route_source_review, dict):
+            source_review_errors.append("Java route source review report must be an object")
+        else:
+            if java_route_source_review.get("schema_version") != "1.0.0":
+                source_review_errors.append("Java route source review report schema is invalid")
+            if java_route_source_review.get("report_id") != "car-monit-api.java-route-source-review-report":
+                source_review_errors.append("Java route source review report ID is invalid")
+            if java_route_source_review.get("source_revision") != route_inventory.get("source_revision"):
+                source_review_errors.append("Java route source review report source revision is stale")
+            expected_inventory_digest = live_evidence_utils.canonical_sha256(route_inventory)
+            if java_route_source_review.get("route_inventory_sha256") != expected_inventory_digest:
+                source_review_errors.append("Java route source review report does not match route inventory content")
+            integer_fields = (
+                "reviews_total", "reviews_pending", "mapped_to_java_source",
+                "confirmed_not_implemented", "source_mapping_gaps_remaining",
+            )
+            for field in integer_fields:
+                value = source_review_summary.get(field)
+                if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                    source_review_errors.append(f"Java route source review summary.{field} is invalid")
+            if not source_review_errors:
+                source_review_pending = source_review_summary["reviews_pending"]
+                source_confirmed_absent = source_review_summary["confirmed_not_implemented"]
+                source_gaps = source_review_summary["source_mapping_gaps_remaining"]
+                total_reviewed = (
+                    source_review_pending + source_review_summary["mapped_to_java_source"]
+                    + source_confirmed_absent
+                )
+                if source_review_summary["reviews_total"] != base_source_gaps or total_reviewed != base_source_gaps:
+                    source_review_errors.append("Java route source review counts do not match the source inventory")
+                if source_gaps != source_review_pending + source_confirmed_absent:
+                    source_review_errors.append("Java route source review remaining-gap count is inconsistent")
+                source_review_status = java_route_source_review.get("status", "INVALID")
+                expected_status = (
+                    "IN_PROGRESS" if source_review_pending else
+                    "REVIEWED_WITH_IMPLEMENTATION_GAPS" if source_confirmed_absent else
+                    "REVIEWED"
+                )
+                if source_review_status != expected_status:
+                    source_review_errors.append("Java route source review status does not match its summary")
+            if java_route_source_review.get("errors") not in ([], None):
+                source_review_errors.append("Java route source review report contains validation errors")
+        if source_review_errors:
+            source_review_status = "INVALID"
+            source_review_pending = base_source_gaps
+            source_confirmed_absent = 0
+            source_gaps = base_source_gaps
+    if source_review_pending:
         blockers.append({
             "id": "JAVA_ROUTE_SOURCE_REVIEW",
-            "count": source_gaps,
-            "detail": "Golden route contracts still require Java source mapping review."
+            "count": source_review_pending,
+            "detail": "Java route source mapping decisions remain pending."
+        })
+    if source_confirmed_absent:
+        blockers.append({
+            "id": "JAVA_ROUTE_CONFIRMED_ABSENT",
+            "count": source_confirmed_absent,
+            "detail": "Reviewed routes are confirmed absent from the Java implementation; this remains a migration behavior gap."
+        })
+    if source_review_errors:
+        blockers.append({
+            "id": "JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID",
+            "count": 1,
+            "detail": "; ".join(source_review_errors)
         })
     approved_oracle_count = sum(
         1 for item in approved_catalog.get("scenarios", [])
@@ -153,6 +223,9 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "java_routes_discovered": route_summary.get("java_routes_discovered", 0),
             "exact_java_route_matches": route_summary.get("exact_source_matches", 0),
             "java_route_source_gaps": source_gaps,
+            "java_route_source_reviews_pending": source_review_pending,
+            "java_routes_confirmed_absent": source_confirmed_absent,
+            "java_route_source_review_status": source_review_status,
             "service_implementations_found": service_summary.get("service_implementations_found", 0),
             "mapper_xml_statement_matches": service_summary.get("mapper_xml_statement_matches", 0),
             "oracle_reviews_pending": pending_oracles,
@@ -187,6 +260,7 @@ def main() -> int:
     parser.add_argument("--collector-root", required=True)
     parser.add_argument("--live-evidence-manifest")
     parser.add_argument("--live-evidence-approval")
+    parser.add_argument("--java-route-source-review")
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args()
@@ -195,12 +269,13 @@ def main() -> int:
             raise ValueError("--live-evidence-manifest and --live-evidence-approval must be supplied together")
         live_manifest = load_json(args.live_evidence_manifest) if args.live_evidence_manifest else None
         live_approval = load_json(args.live_evidence_approval) if args.live_evidence_approval else None
+        route_source_review = load_json(args.java_route_source_review) if args.java_route_source_review else None
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
             load_json(args.historical_ledger), load_json(args.target_matrix),
             load_json(args.approved_catalog), Path(args.collector_root),
-            live_manifest, live_approval
+            live_manifest, live_approval, route_source_review
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
