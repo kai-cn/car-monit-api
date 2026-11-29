@@ -25,7 +25,8 @@ class BehaviorReviewPacketTests(unittest.TestCase):
             ]}
         self.source_queue={"schema_version":"1.0.0","queue_id":"car-monit-api.java-route-source-review-queue",
             "source_repository":self.inventory["source_repository"],"source_revision":self.inventory["source_revision"],
-            "route_inventory_sha256":module.canonical_sha256(self.inventory),"review_items":[]}
+            "route_inventory_sha256":module.canonical_sha256(self.inventory),
+            "behavior_catalog_sha256":module.canonical_sha256(self.catalog),"review_items":[]}
         self.oracle_queue={"schema_version":"1.0.0","queue_id":"car-monit-api.behavior-oracle-review-queue",
             "source_repository":self.inventory["source_repository"],"source_revision":self.inventory["source_revision"],
             "oracle_review_queue":[{"review_id":"ORACLE-REVIEW-001","method":"GET","path":"/api/items",
@@ -58,6 +59,18 @@ class BehaviorReviewPacketTests(unittest.TestCase):
     def test_stale_source_queue_digest_is_rejected(self):
         self.source_queue["route_inventory_sha256"]="f"*64
         with self.assertRaisesRegex(ValueError,"stale"):
+            self.build()
+
+    def test_stale_behavior_catalog_digest_is_rejected(self):
+        self.source_queue["behavior_catalog_sha256"]="f"*64
+        with self.assertRaisesRegex(ValueError,"stale for the behavior catalog"):
+            self.build()
+
+    def test_oracle_and_service_route_sets_must_match_inventory(self):
+        self.oracle_queue["oracle_review_queue"].append({
+            "review_id":"ORACLE-REVIEW-EXTRA","method":"GET","path":"/api/extra","review_status":"PENDING"
+        })
+        with self.assertRaisesRegex(ValueError,"Oracle review queue route set"):
             self.build()
 
     def test_non_exact_route_requires_source_review_entry(self):
