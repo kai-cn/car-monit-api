@@ -385,3 +385,24 @@ CI 产生三个文件：
       --report-output artifacts/behavior-spec/oracle-approval-report.json
 
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
+
+
+## P22 历史执行用例证据绑定晋级台账
+
+P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 364 条执行草稿建立逐条人工审查台账。历史请求/响应原始值没有在仓库中恢复；所有草稿继续保持 `DRAFT_NOT_EXECUTABLE`，不得作为 Golden Oracle 直接运行。
+
+历史台账绑定以下输入的规范化 SHA-256：
+
+- 历史种子清单和历史执行草稿；
+- 固定 Java 源码提交对应的 Golden Route inventory；
+- 语言无关 behavior catalog；
+- P20 Java route source review report；
+- P21 Oracle approval report 和父级 Oracle candidate catalog。
+
+历史 ID（`HIST-*`）不会直接用于查询 Golden Route 来源裁决。工具按 HTTP method/path 将历史用例关联到父级 Golden Route，再读取该路由的 Java 来源裁决和 Oracle 批准状态。只有父级 Golden Route Oracle 已批准、历史路由匹配、来源裁决无阻断，并且维护者提供完整合成场景、隔离 Fixture、`DEC-HIST-*` 决策文档、带时区时间、审核理由和带 SHA-256 的证据引用，历史用例才可能进入候选目录。
+
+台账允许 `PENDING`、`APPROVED` 和 `REJECTED`。待审和拒绝条目都不会生成可执行场景；`ROUTE_UNMAPPED`、`METHOD_MISMATCH`、父级 Oracle 未批准以及 Java 来源裁决未完成的条目不能批准晋级。候选结果只写入独立的 `approved-catalog.with-historical.candidate.json`，不会覆盖活动批准目录。
+
+CI 会先执行 P21 Oracle ledger，再生成历史台账模板、规范化台账、候选目录和 `historical-promotion-report.json`，最后将报告摘要与所有输入摘要重新绑定到发布就绪度审计。台账、报告或候选目录任一陈旧/不一致都会触发 `HISTORICAL_PROMOTION_LEDGER_INVALID`。
+
+当前默认台账没有人工批准：364 条仍为 pending，候选历史场景为 0。P22 不会伪造审核、不恢复历史业务值、不启用执行目标，也不会连接真实服务或数据存储。

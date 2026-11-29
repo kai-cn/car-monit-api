@@ -449,6 +449,7 @@ def validate_ledger(ledger: Any, template: dict[str, Any],
         "oracle_queue_sha256": template["oracle_queue_sha256"],
         "behavior_catalog_sha256": template["behavior_catalog_sha256"],
         "source_review_report_sha256": template["source_review_report_sha256"],
+        "candidate_catalog_sha256": canonical_sha256(candidate),
         "summary": {
             "reviews_total": len(expected_entries),
             "reviews_pending": pending,

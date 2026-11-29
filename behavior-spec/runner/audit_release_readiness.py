@@ -38,7 +38,11 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  live_evidence_approval: dict[str, Any] | None = None,
                  java_route_source_review: dict[str, Any] | None = None,
                  behavior_catalog: dict[str, Any] | None = None,
-                 oracle_approval_report: dict[str, Any] | None = None) -> dict[str, Any]:
+                 oracle_approval_report: dict[str, Any] | None = None,
+                 oracle_candidate_catalog: dict[str, Any] | None = None,
+                 historical_seeds: dict[str, Any] | None = None,
+                 historical_promotion_report: dict[str, Any] | None = None,
+                 historical_candidate_catalog: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
     review_summary = review_queue.get("summary", {})
@@ -100,6 +104,13 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             }
             if behavior_catalog is not None:
                 expected_digests["behavior_catalog_sha256"] = live_evidence_utils.canonical_sha256(behavior_catalog)
+            if oracle_candidate_catalog is not None:
+                expected_digests["candidate_catalog_sha256"] = live_evidence_utils.canonical_sha256(oracle_candidate_catalog)
+                candidate_scenarios = oracle_candidate_catalog.get("scenarios")
+                if not isinstance(candidate_scenarios, list):
+                    oracle_ledger_errors.append("Oracle candidate catalog scenarios must be an array")
+                elif any(not isinstance(item, dict) or item.get("enabled") is not True for item in candidate_scenarios):
+                    oracle_ledger_errors.append("Oracle candidate catalog may contain only enabled validated scenarios")
             if java_route_source_review is not None:
                 expected_digests["source_review_report_sha256"] = live_evidence_utils.canonical_sha256(java_route_source_review)
             for field, expected_digest in expected_digests.items():
@@ -253,11 +264,118 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
         if isinstance(item, dict) and item.get("decision") == "APPROVED"
     )
     pending_history = max(0, historical_total - approved_history)
+    historical_report_errors: list[str] = []
+    historical_report_status = "NOT_STARTED"
+    historical_report_summary = {
+        "draft_total": historical_total, "pending_total": pending_history,
+        "approved_total": approved_history, "rejected_total": 0,
+        "blocked_pending_total": pending_history, "candidate_scenarios": 0,
+    }
+    if historical_promotion_report is not None:
+        report = historical_promotion_report
+        if not isinstance(report, dict):
+            historical_report_errors.append("historical promotion report must be an object")
+        else:
+            if report.get("schema_version") != "1.0.0" or report.get("report_id") != "car-monit-api.historical-promotion-report":
+                historical_report_errors.append("historical promotion report schema or report ID is invalid")
+            if report.get("source_repository") != route_inventory.get("source_repository"):
+                historical_report_errors.append("historical promotion report source repository is invalid")
+            if report.get("source_revision") != route_inventory.get("source_revision"):
+                historical_report_errors.append("historical promotion report source revision is stale")
+            expected_history_hashes = {
+                "historical_drafts_sha256": live_evidence_utils.canonical_sha256(historical_drafts),
+                "route_inventory_sha256": live_evidence_utils.canonical_sha256(route_inventory),
+                "normalized_ledger_sha256": live_evidence_utils.canonical_sha256(historical_ledger),
+            }
+            if historical_seeds is not None:
+                expected_history_hashes["historical_seeds_sha256"] = live_evidence_utils.canonical_sha256(historical_seeds)
+            if behavior_catalog is not None:
+                expected_history_hashes["behavior_catalog_sha256"] = live_evidence_utils.canonical_sha256(behavior_catalog)
+            if java_route_source_review is not None:
+                expected_history_hashes["source_review_report_sha256"] = live_evidence_utils.canonical_sha256(java_route_source_review)
+            if oracle_approval_report is not None:
+                expected_history_hashes["oracle_approval_report_sha256"] = live_evidence_utils.canonical_sha256(oracle_approval_report)
+            if oracle_candidate_catalog is not None:
+                expected_history_hashes["oracle_candidate_catalog_sha256"] = live_evidence_utils.canonical_sha256(oracle_candidate_catalog)
+            for field, digest in expected_history_hashes.items():
+                if report.get(field) != digest:
+                    historical_report_errors.append(f"historical promotion report {field} does not match current input")
+            if historical_candidate_catalog is not None:
+                if not isinstance(historical_candidate_catalog, dict):
+                    historical_report_errors.append("historical candidate catalog must be an object")
+                elif report.get("candidate_catalog_sha256") != live_evidence_utils.canonical_sha256(historical_candidate_catalog):
+                    historical_report_errors.append("historical candidate catalog content does not match report digest")
+                candidate_scenarios = historical_candidate_catalog.get("scenarios", [])
+                if not isinstance(candidate_scenarios, list):
+                    historical_report_errors.append("historical candidate catalog scenarios must be an array")
+                elif any(not isinstance(item, dict) or item.get("enabled") is not True for item in candidate_scenarios):
+                    historical_report_errors.append("historical candidate catalog must contain only enabled scenarios")
+                base_ids = {
+                    item.get("behavior_id") for item in (oracle_candidate_catalog or {}).get("scenarios", [])
+                    if isinstance(item, dict)
+                }
+                candidate_ids = {
+                    item.get("behavior_id") for item in candidate_scenarios
+                    if isinstance(item, dict)
+                }
+                if not base_ids.issubset(candidate_ids):
+                    historical_report_errors.append("historical candidate catalog dropped parent Oracle scenarios")
+            raw_summary = report.get("summary")
+            if not isinstance(raw_summary, dict):
+                historical_report_errors.append("historical promotion report summary is missing")
+            else:
+                for field in (
+                    "draft_total", "pending_total", "approved_total",
+                    "rejected_total", "blocked_pending_total", "candidate_scenarios",
+                ):
+                    value = raw_summary.get(field)
+                    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                        historical_report_errors.append(f"historical promotion report summary.{field} is invalid")
+                if not historical_report_errors:
+                    historical_report_summary = {
+                        field: raw_summary[field] for field in (
+                            "draft_total", "pending_total", "approved_total",
+                            "rejected_total", "blocked_pending_total", "candidate_scenarios",
+                        )
+                    }
+                    if raw_summary["draft_total"] != historical_total:
+                        historical_report_errors.append("historical promotion report draft total does not match drafts")
+                    if raw_summary["pending_total"] + raw_summary["approved_total"] + raw_summary["rejected_total"] != historical_total:
+                        historical_report_errors.append("historical promotion report counters are inconsistent")
+                    if raw_summary["blocked_pending_total"] > raw_summary["pending_total"]:
+                        historical_report_errors.append("historical blocked pending count exceeds pending total")
+                    if historical_candidate_catalog is not None and raw_summary["candidate_scenarios"] != len(historical_candidate_catalog.get("scenarios", [])):
+                        historical_report_errors.append("historical candidate count does not match candidate catalog")
+                    parent_candidate_count = len((oracle_candidate_catalog or {}).get("scenarios", []))
+                    if raw_summary["candidate_scenarios"] != parent_candidate_count + raw_summary["approved_total"]:
+                        historical_report_errors.append("historical candidate total does not equal parent Oracles plus promoted history")
+                    expected_status = (
+                        "IN_PROGRESS" if raw_summary["pending_total"] else
+                        "REVIEWED_WITH_REJECTIONS" if raw_summary["rejected_total"] else "ALL_REVIEWED"
+                    )
+                    if report.get("status") != expected_status:
+                        historical_report_errors.append("historical promotion report status does not match summary")
+            if report.get("errors") not in ([], None):
+                historical_report_errors.append("historical promotion report contains validation errors")
+            if not historical_report_errors:
+                historical_report_status = report["status"]
+                pending_history = historical_report_summary["pending_total"]
+                approved_history = historical_report_summary["approved_total"]
+            else:
+                historical_report_status = "INVALID"
+                pending_history = historical_total
+                approved_history = 0
     if pending_history:
         blockers.append({
             "id": "HISTORICAL_CASE_PROMOTION",
             "count": pending_history,
             "detail": "Historical drafts have not been converted into approved synthetic executable scenarios."
+        })
+    if historical_report_errors:
+        blockers.append({
+            "id": "HISTORICAL_PROMOTION_LEDGER_INVALID",
+            "count": 1,
+            "detail": "; ".join(historical_report_errors)
         })
     if len(enabled_targets) < 2:
         blockers.append({
@@ -314,6 +432,11 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "oracle_ledger_approved_scenarios": oracle_ledger_summary["approved_scenarios"],
             "oracle_ledger_rejected_reviews": oracle_ledger_summary["rejected_reviews"],
             "historical_drafts_pending": pending_history,
+            "historical_ledger_review_status": historical_report_status,
+            "historical_ledger_pending": historical_report_summary["pending_total"] if not historical_report_errors else historical_total,
+            "historical_ledger_approved": historical_report_summary["approved_total"] if not historical_report_errors else 0,
+            "historical_ledger_rejected": historical_report_summary["rejected_total"] if not historical_report_errors else 0,
+            "historical_ledger_blocked_pending": historical_report_summary["blocked_pending_total"] if not historical_report_errors else historical_total,
             "enabled_targets": len(enabled_targets),
             "expected_targets": len(EXPECTED_TARGETS),
             "enabled_approved_scenarios": len(enabled_scenarios),
@@ -347,6 +470,10 @@ def main() -> int:
     parser.add_argument("--java-route-source-review")
     parser.add_argument("--behavior-catalog")
     parser.add_argument("--oracle-approval-report")
+    parser.add_argument("--oracle-candidate-catalog")
+    parser.add_argument("--historical-seeds")
+    parser.add_argument("--historical-promotion-report")
+    parser.add_argument("--historical-candidate-catalog")
     parser.add_argument("--output", required=True)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args()
@@ -358,13 +485,18 @@ def main() -> int:
         route_source_review = load_json(args.java_route_source_review) if args.java_route_source_review else None
         behavior_catalog = load_json(args.behavior_catalog) if args.behavior_catalog else None
         oracle_approval_report = load_json(args.oracle_approval_report) if args.oracle_approval_report else None
+        oracle_candidate_catalog = load_json(args.oracle_candidate_catalog) if args.oracle_candidate_catalog else None
+        historical_seeds = load_json(args.historical_seeds) if args.historical_seeds else None
+        historical_promotion_report = load_json(args.historical_promotion_report) if args.historical_promotion_report else None
+        historical_candidate_catalog = load_json(args.historical_candidate_catalog) if args.historical_candidate_catalog else None
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
             load_json(args.historical_ledger), load_json(args.target_matrix),
             load_json(args.approved_catalog), Path(args.collector_root),
             live_manifest, live_approval, route_source_review,
-            behavior_catalog, oracle_approval_report
+            behavior_catalog, oracle_approval_report, oracle_candidate_catalog,
+            historical_seeds, historical_promotion_report, historical_candidate_catalog
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
