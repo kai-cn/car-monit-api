@@ -174,7 +174,7 @@ class ReadOnlyCollectorClientTests(unittest.TestCase):
             holder["consumer"] = FakeConsumer(config)
             return holder["consumer"]
         fake_module = types.SimpleNamespace(Consumer=create_consumer, TopicPartition=FakeTopicPartition)
-        scope = {"bootstrap_servers_env":"BEHAVIOR_SPEC_TEST_KAFKA","topic":"behavior-spec.synthetic"}
+        scope = {"scope":"kafka:fixture-topic","bootstrap_servers_env":"BEHAVIOR_SPEC_TEST_KAFKA","topic":"behavior-spec.synthetic"}
         with patch.dict(os.environ, self.env), patch.dict(sys.modules, {"confluent_kafka": fake_module}):
             result = collector.kafka_snapshot(scope, b"k" * 32, 100)
         consumer = holder["consumer"]
