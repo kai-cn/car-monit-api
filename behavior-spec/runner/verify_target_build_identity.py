@@ -41,7 +41,12 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
     url = base_url.rstrip("/") + IDENTITY_PATH
     request = urllib.request.Request(
         url,
-        headers={"Accept": "application/json", "User-Agent": "car-monit-api-behavior-spec/1.0"},
+        headers={
+            "Accept": "application/json",
+            "Cache-Control": "no-cache, no-store",
+            "Pragma": "no-cache",
+            "User-Agent": "car-monit-api-behavior-spec/1.0",
+        },
         method="GET",
     )
     try:
@@ -49,10 +54,13 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
         with opener.open(request, timeout=timeout) as response:
             status = response.status
             content_type = response.headers.get("Content-Type", "")
+            cache_control = response.headers.get("Cache-Control", "").lower()
             if status != 200:
                 raise ValueError(f"build identity endpoint returned HTTP {status}")
             if "application/json" not in content_type.lower():
                 raise ValueError("build identity endpoint must return application/json")
+            if "no-store" not in {item.strip() for item in cache_control.split(",")}:
+                raise ValueError("build identity endpoint must return Cache-Control: no-store")
             raw = response.read(8193)
     except urllib.error.HTTPError as exc:
         raise ValueError(f"build identity endpoint returned HTTP {exc.code}") from None
