@@ -66,6 +66,7 @@ class BehaviorReviewProgressTests(unittest.TestCase):
             "input_digests":{
                 "route_inventory_sha256":module.canonical_sha256(self.route_inventory),
                 "behavior_catalog_sha256":module.canonical_sha256(self.behavior_catalog),
+                "java_source_review_report_sha256":module.canonical_sha256(self.source_report),
                 "service_trace_sha256":module.canonical_sha256(self.service_trace),
                 "oracle_review_queue_sha256":module.canonical_sha256(self.oracle_queue),
                 "historical_drafts_sha256":module.canonical_sha256(self.drafts),
@@ -89,6 +90,11 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertEqual(report["routes"][0]["historical_cases"][0]["promotion_state"],"PENDING")
         self.assertIn("Oracle 待审/批准/拒绝：1 / 0 / 0",markdown)
         self.assertIn("progress_sha256",report)
+
+    def test_source_review_report_digest_must_match_review_packet(self):
+        self.packet["input_digests"]["java_source_review_report_sha256"]="f"*64
+        with self.assertRaisesRegex(ValueError,"source review report digest does not match"):
+            self.build()
 
     def test_stale_oracle_source_review_binding_is_rejected(self):
         self.oracle_report["source_review_report_sha256"]="f"*64

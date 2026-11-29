@@ -46,6 +46,8 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
     validate_report_identity(oracle_report,"car-monit-api.oracle-approval-report",packet,"Oracle approval")
     validate_report_identity(historical_report,"car-monit-api.historical-promotion-report",packet,"historical promotion")
     digests=packet.get("input_digests",{})
+    if digests.get("java_source_review_report_sha256")!=canonical_sha256(source_report):
+        raise ValueError("Java source review report digest does not match review packet")
     if source_report.get("route_inventory_sha256")!=digests.get("route_inventory_sha256"):
         raise ValueError("Java source report route inventory digest does not match review packet")
     if source_report.get("behavior_catalog_sha256")!=digests.get("behavior_catalog_sha256"):
