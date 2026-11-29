@@ -52,19 +52,36 @@
     },
     {
       "variant": "rust",
-      "status": "PENDING_IMPLEMENTATION",
+      "status": "IMPLEMENTED",
       "source_files": [
+        "car-monit-rust/src/api/build_identity.rs",
+        "car-monit-rust/src/auth/security.rs",
         "car-monit-rust/src/lib.rs"
       ],
-      "required_markers": []
+      "required_markers": [
+        "car-monit-rust/src/api/build_identity.rs|/.well-known/behavior-spec-build",
+        "car-monit-rust/src/api/build_identity.rs|Cache-Control",
+        "car-monit-rust/src/api/build_identity.rs|no-store",
+        "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_BUILD_REF",
+        "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_ENVIRONMENT_ID",
+        "car-monit-rust/src/auth/security.rs|/.well-known/behavior-spec-build",
+        "car-monit-rust/src/lib.rs|api::build_identity::handler"
+      ]
     },
     {
       "variant": "cpp",
-      "status": "PENDING_IMPLEMENTATION",
+      "status": "IMPLEMENTED",
       "source_files": [
         "car-monit-cpp/src/cm/main.cpp"
       ],
-      "required_markers": []
+      "required_markers": [
+        "car-monit-cpp/src/cm/main.cpp|/.well-known/behavior-spec-build",
+        "car-monit-cpp/src/cm/main.cpp|Cache-Control",
+        "car-monit-cpp/src/cm/main.cpp|no-store",
+        "car-monit-cpp/src/cm/main.cpp|BEHAVIOR_SPEC_BUILD_REF",
+        "car-monit-cpp/src/cm/main.cpp|BEHAVIOR_SPEC_ENVIRONMENT_ID",
+        "car-monit-cpp/src/cm/main.cpp|.permitAll()"
+      ]
     },
     {
       "variant": "kotlin",
