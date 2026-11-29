@@ -177,6 +177,30 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         report,_=self.build()
         self.assertEqual(report['routes'][0]['historical_cases'][0]['review_blockers'],['PARENT_ORACLE_PENDING'])
 
+    def test_unmapped_historical_blockers_and_reviewer_attribution_are_exposed(self):
+        self.packet["routes"][0]["historical_cases"]=[]
+        self.packet["unmapped_historical_cases"]=[{
+            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH"
+        }]
+        self.history_ledger["reviews"][0].update({
+            "blocking_reasons":["PARENT_ORACLE_PENDING"],
+            "review":{
+                "reviewer":"history-reviewer",
+                "decision_id":"DEC-HIST-ORPHAN-001",
+                "reviewed_at":"2026-11-29T11:00:00+00:00",
+                "rationale":"Historical case remains blocked pending parent Oracle approval.",
+                "evidence":[{"type":"ROUTE_TRACE","reference":"https://example.test/trace","sha256":"c"*64}]
+            }
+        })
+        self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        report,markdown=self.build()
+        orphan=report["unmapped_historical_cases"][0]
+        self.assertEqual(orphan["review_blockers"],["PARENT_ORACLE_PENDING"])
+        self.assertEqual(orphan["review_attribution"]["reviewer"],"history-reviewer")
+        self.assertEqual(orphan["review_attribution"]["evidence_count"],1)
+        self.assertNotIn("example.test",str(report))
+        self.assertIn("history-reviewer",markdown)
+
     def test_historical_candidate_ids_must_match_approved_decisions(self):
         self.history_ledger["reviews"][0]["decision"]="APPROVED"
         self.history_report["summary"].update({"pending_total":0,"approved_total":1,"blocked_pending_total":0,"candidate_scenarios":1})
