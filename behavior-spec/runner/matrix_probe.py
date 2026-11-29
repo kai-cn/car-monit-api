@@ -259,7 +259,8 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             else:
                 # Secrets are held only in this runner process and are never written to artifacts.
                 for name, value in secret_values.items():
-                    os.environ.setdefault(name, value)
+                    if not os.environ.get(name):
+                        os.environ[name] = value
                 # Probe every configured data source before the first HTTP request.
                 for (variant, behavior_id), manifest in prepared_collectors.items():
                     try:
