@@ -1,0 +1,39 @@
+name: suspicious-sync-security
+
+on:
+  pull_request:
+  push:
+    branches:
+      - security/suspicious-sync-hmac
+
+permissions:
+  contents: read
+
+jobs:
+  sender-hmac-contract:
+    name: API sender HMAC contract tests (JDK 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Run shared-signature and sender-envelope tests
+        run: >-
+          mvn -B -ntp
+          -pl pro-business-api -am
+          -Dtest=SuspiciousSyncSignatureUtilsTest,SuspiciousSyncRequestFactoryTest
+          -Dsurefire.failIfNoSpecifiedTests=false
+          test
+
+      - name: Run all tests in the affected Java modules
+        run: mvn -B -ntp -pl pro-business-api -am test
