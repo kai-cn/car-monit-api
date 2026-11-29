@@ -275,9 +275,13 @@ def redis_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -
     if not prefix.startswith("behavior_spec:") or "*" in prefix or "?" in prefix:
         raise ValueError("Redis key prefix must be a dedicated behavior_spec: namespace")
     records = []
+    seen_keys = set()
     total_bytes = 0
     try:
         for key in client.scan_iter(match=prefix + "*", count=500):
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
             if len(records) >= max_records:
                 raise ValueError("Redis scope exceeds max_records; narrow the synthetic namespace")
             dumped = client.dump(key)
@@ -335,6 +339,7 @@ def elasticsearch_snapshot(scope: dict[str, Any], digest_key: bytes,
                 seen_sort_values.add(sort_key)
                 accumulator.add([sort_values[0], hit.get("_id"), hit.get("_source")])
             response = client.scroll(scroll_id=scroll_id, scroll="1m")
+            scroll_id = response.get("_scroll_id", scroll_id)
         if read_count != count:
             raise RuntimeError("Elasticsearch document count changed during snapshot")
         return {"document_count": count, "digest": accumulator.hexdigest()}
