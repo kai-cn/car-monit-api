@@ -15,6 +15,11 @@ PACKAGE_RE = re.compile(r"(?m)^\s*package\s+([A-Za-z0-9_.]+)\s*;")
 MAPPING_RE = re.compile(r"@(GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping)\s*(?:\((.*?)\))?", re.S)
 METHOD_RE = re.compile(r"\b(?:public|protected)\s+(?:static\s+)?[\w.$<>, ?\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 STRING_RE = re.compile(r'"([^"\\]*(?:\\.[^"\\]*)*)"')
+INJECTED_FIELD_RE = re.compile(
+    r"(?:(?:@Autowired|@Resource|@Inject)(?:\\([^)]*\\))?\\s*)+"
+    r"(?:private|protected|public)\\s+([A-Za-z0-9_.$<>?, ]+)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*;"
+)
+
 
 
 def strip_comments(source: str) -> str:
@@ -63,6 +68,56 @@ def route_shape(path: str) -> str:
     return re.sub(r"\{[^/{}]+\}", "{}", path)
 
 
+def extract_method_body(source: str, opening_brace: int) -> str:
+    """按括号深度提取方法体，并跳过字符串中的花括号。"""
+    depth = 0
+    in_string = False
+    in_char = False
+    escaped = False
+    for index in range(opening_brace, len(source)):
+        char = source[index]
+        if escaped:
+            escaped = False
+            continue
+        if (in_string or in_char) and char == "\\\\":
+            escaped = True
+            continue
+        if not in_char and char == '"' and not in_string:
+            in_string = True
+            continue
+        if not in_char and char == '"' and in_string:
+            in_string = False
+            continue
+        if not in_string and char == "'" and not in_char:
+            in_char = True
+            continue
+        if not in_string and char == "'" and in_char:
+            in_char = False
+            continue
+        if in_string or in_char:
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening_brace + 1:index]
+    return ""
+
+
+def dependency_calls(body: str, injected_fields: dict[str, str]) -> list[dict[str, str]]:
+    """提取 Controller 方法体中对注入依赖的直接调用，不推断传递调用。"""
+    calls: list[dict[str, str]] = []
+    for field_name, field_type in sorted(injected_fields.items()):
+        for match in re.finditer(r"\\b" + re.escape(field_name) + r"\\s*\\.\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\(", body):
+            calls.append({
+                "field_name": field_name,
+                "field_type": field_type.strip(),
+                "method_name": match.group(1)
+            })
+    return calls
+
+
 def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
     try:
         raw = path.read_text(encoding="utf-8")
@@ -84,6 +139,10 @@ def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
     package_match = PACKAGE_RE.search(source)
     package = package_match.group(1) if package_match else ""
     relative = path.relative_to(backend_root).as_posix()
+    injected_fields = {
+        match.group(2): match.group(1).strip()
+        for match in INJECTED_FIELD_RE.finditer(source)
+    }
     routes: list[dict[str, Any]] = []
     body = source[class_match.end():]
     for match in MAPPING_RE.finditer(body):
@@ -98,6 +157,11 @@ def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
         annotation_context = body[previous_method_end:match.end() + method_match.start()]
         protected = "@PreAuthorize" in annotation_context
         transactional = "@Transactional" in annotation_context or "@Transactional" in prefix
+        method_absolute_end = class_match.end() + match.end() + method_match.end()
+        opening_brace = source.find("{", method_absolute_end)
+        method_body = extract_method_body(source, opening_brace) if opening_brace >= 0 else ""
+        line_number = source[:class_match.end() + match.end() + method_match.start()].count("\\n") + 1
+        calls = dependency_calls(method_body, injected_fields)
         for method in mapping_methods(annotation, arguments):
             for method_path in mapping_paths(arguments):
                 routes.append({
@@ -107,6 +171,12 @@ def parse_controller(path: Path, backend_root: Path) -> list[dict[str, Any]]:
                     "package": package,
                     "controller": class_name,
                     "method_name": method_name,
+                    "source_line": line_number,
+                    "injected_dependencies": [
+                        {"field_name": name, "field_type": field_type}
+                        for name, field_type in sorted(injected_fields.items())
+                    ],
+                    "direct_dependency_calls": calls,
                     "mapping_annotation": annotation,
                     "preauthorize_annotation_present": protected,
                     "transactional_annotation_present": transactional
