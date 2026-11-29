@@ -141,7 +141,9 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                     raise ValueError(f"{variant}/{behavior_id}: stability samples are inconsistent")
             if endpoint.get("stable") is not True or endpoint.get("error") is not None:
                 raise ValueError(f"{variant}/{behavior_id}: endpoint is unstable or has an execution error")
-            if endpoint.get("body_preview_captured") is True or "body_preview" in endpoint:
+            if (endpoint.get("body_preview_captured") is not False
+                    or endpoint.get("body") not in {"", None}
+                    or "body_preview" in endpoint):
                 raise ValueError(f"{variant}/{behavior_id}: response body preview is not eligible for attested evidence")
         if behavior_ids != expected_behavior_ids:
             raise ValueError(f"{variant}: behavior IDs do not exactly match enabled approved catalog scenarios")
