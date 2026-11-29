@@ -65,6 +65,7 @@ jobs:
           BEHAVIOR_SPEC_KOTLIN_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_KOTLIN_BASE_URL }}
           BEHAVIOR_SPEC_CSHARP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CSHARP_BASE_URL }}
           BEHAVIOR_SPEC_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}
+          BEHAVIOR_SPEC_COLLECTOR_ENV_JSON: ${{ secrets.BEHAVIOR_SPEC_COLLECTOR_ENV_JSON }}
         run: |
           ARGS=(--catalog behavior-spec/catalog/approved-catalog.json
                 --targets behavior-spec/adapters/target-matrix.json
