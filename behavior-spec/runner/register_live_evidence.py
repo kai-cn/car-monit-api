@@ -5,22 +5,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from live_evidence import canonical_sha256, validate_evidence_manifest
+from live_evidence import BUILD_REF_RE, ENVIRONMENT_RE, canonical_sha256, validate_evidence_manifest
 import behavior_compare
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-BUILD_REF_RE = re.compile(
-    r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64}|sha256:[0-9a-fA-F]{64}|"
-    r"[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64})$"
-)
 
 
 def load_json(path: Path) -> Any:
@@ -51,7 +46,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
         raise ValueError("live evidence can only be registered for kai-cn/car-monit-api on refs/heads/master")
-    if not environment_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", environment_id):
+    if not environment_id or not ENVIRONMENT_RE.fullmatch(environment_id):
         raise ValueError("isolated environment ID is missing or invalid")
     if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0
            for value in (workflow_run_id, workflow_run_attempt)):
