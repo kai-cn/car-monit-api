@@ -448,3 +448,8 @@ P24 的 build ref 来自 GitHub Environment Variables，只能说明本次工作
 矩阵运行器会在所有目标的身份核验完成后才进入业务场景执行阶段。任何目标核验失败，矩阵整体失败且不发送业务场景请求。证据登记器也会再次检查每个目标产物中的 `build_identity.verified`、目标 variant、build ref、environment ID 和摘要；没有服务端运行时证明的旧式声明不能登记为真实矩阵证据。
 
 部署实现需要提供该只读端点后，才能安全启用对应语言目标。当前目标矩阵仍为七个目标全部禁用；P25 不会创建虚假的服务端版本响应，也不会声称已完成部署验证。
+
+
+## P26 部署版本标识必须是不可变摘要
+
+P26 收紧 P24/P25 的 build ref 格式。目标矩阵 Environment Variables 与服务端身份端点现在只接受完整 40/64 位小写 Git commit SHA，或 `sha256:<64 位小写十六进制>` 镜像 digest。普通版本号、分支名、release tag、`latest`、`unknown` 和 `unspecified` 一律拒绝，因为这些引用可能在不同时间解析到不同构建。矩阵请求前预检、服务端身份端点核验和证据登记三处使用同一规则，避免某一层接受可变标签。
