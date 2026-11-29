@@ -171,7 +171,7 @@ def validate_catalog(catalog: Any) -> list[str]:
                         continue
                     system, scope, expected_delta = (side_assertion.get("system"), side_assertion.get("scope"),
                                                      side_assertion.get("expected_delta"))
-                    if not isinstance(system, str) or system not in {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}:
+                    if not isinstance(system, str) or system not in {"mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"}:
                         errors.append(f"{prefix}.assertions.side_effects[{side_index}].system is invalid")
                     if not isinstance(scope, str) or not scope:
                         errors.append(f"{prefix}.assertions.side_effects[{side_index}].scope is required")
@@ -397,7 +397,7 @@ def index_probe(artifact: Any, label: str) -> list[dict[str, Any]]:
         for side_index, evidence in enumerate(side_effects):
             if (not isinstance(evidence, dict)
                     or not isinstance(evidence.get("system"), str)
-                    or evidence.get("system") not in {"mysql", "postgresql", "redis", "elasticsearch", "kafka"}
+                    or evidence.get("system") not in {"mysql", "postgresql", "gaussdb", "redis", "elasticsearch", "kafka"}
                     or not isinstance(evidence.get("scope"), str) or not evidence.get("scope")
                     or not all(key in evidence for key in ("before", "after", "delta"))):
                 raise ValueError(f"{label}: endpoints[{i}].side_effects[{side_index}] is malformed")
