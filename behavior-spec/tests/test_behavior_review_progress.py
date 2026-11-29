@@ -121,7 +121,9 @@ class BehaviorReviewProgressTests(unittest.TestCase):
     def test_unmapped_historical_blocking_reasons_are_exposed(self):
         self.packet["routes"][0]["historical_cases"]=[]
         self.packet["unmapped_historical_cases"]=[{
-            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH"
+            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH",
+            "unmatched_method":"GET","unmatched_path":"/api/unmapped",
+            "route_review":"FIXTURE_REQUIRED"
         }]
         self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
         self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)

@@ -96,6 +96,8 @@ class BehaviorReviewPacketTests(unittest.TestCase):
         self.inventory["routes"][0]["source_match_status"]="JAVA_SOURCE_NOT_FOUND"
         self.inventory["routes"][0]["java_sources"]=[]
         self.source_queue["route_inventory_sha256"]=module.canonical_sha256(self.inventory)
+        # The validated report is also pinned to the exact mutated route inventory.
+        self.source_report["route_inventory_sha256"]=module.canonical_sha256(self.inventory)
         self.source_queue["review_items"]=[{
             "review_id":"JAVA-SOURCE-ROUTE-001","behavior_id":"ROUTE-001",
             "method":"GET","path":"/api/items","source_match_status":"JAVA_SOURCE_NOT_FOUND",
