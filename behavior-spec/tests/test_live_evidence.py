@@ -87,6 +87,10 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
     def build(self, root: Path, **kwargs):
         matrix_run, artifact_dir, matrix_run_path, matrix_report_path = self.build_inputs(root, **kwargs)
         import hashlib
+        target_matrix = {"schema_version":"1.0.0","targets":[{"variant":"java"},{"variant":"python"}]}
+        target_matrix_path = root / "target-matrix.json"
+        self.write_json(target_matrix_path, target_matrix)
+        target_matrix_digest = register.canonical_sha256(target_matrix)
         preflight = {
             "schema_version":"1.0.0",
             "report_id":"car-monit-api.isolated-environment-preflight",
@@ -94,7 +98,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             "source_revision":"c" * 40,
             "workflow":{"repository":"kai-cn/car-monit-api","ref":"refs/heads/master","run_id":555,"run_attempt":1},
             "catalog_sha256":"e" * 64,
-            "target_matrix_sha256":"d" * 64,
+            "target_matrix_sha256":target_matrix_digest,
             "environment_id_sha256":hashlib.sha256(b"behavior-spec-isolated").hexdigest(),
             "summary":{"enabled_targets":2,"enabled_scenarios":1,"blockers":0},
             "targets":[{"variant":"java"},{"variant":"python"}],
@@ -108,7 +112,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             matrix_run_path, matrix_report_path, "e" * 64,
             {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}},
             preflight_report=preflight, preflight_report_path=preflight_path,
-            target_matrix_sha256="d" * 64
+            target_matrix_sha256=target_matrix_digest,target_matrix_path=target_matrix_path
         )
 
     def test_registers_only_complete_matrix_as_pending_review(self):
@@ -118,7 +122,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
             self.assertEqual(manifest["status"], "PENDING_REVIEW")
             self.assertEqual(manifest["matrix"]["target_count"], 2)
             self.assertEqual(manifest["matrix"]["scenario_count"], 1)
-            self.assertEqual(len(manifest["files"]), 6)
+            self.assertEqual(len(manifest["files"]), 7)
             self.assertEqual(live_evidence.validate_evidence_manifest(manifest), [])
 
     def test_rejects_non_master_or_untrusted_workflow_context(self):
