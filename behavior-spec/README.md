@@ -240,3 +240,11 @@ GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。�
 在 P12 路由映射基础上，静态扫描器进一步记录 Controller 的字段注入依赖、方法源码行号，以及 Controller 方法体内对这些依赖的直接调用（field + method）。例如可定位某个 GET 路由直接调用哪个 Service/API Client/Redis helper 方法，为后续 Service/Mapper/外部系统副作用审查建立导航线索。
 
 该调用清单仅是词法级直接调用，不做跨方法调用图、不推断 Service 内部实现、不把方法名映射为数据库写操作，也不证明事务/权限代理生效。所有业务副作用仍需继续追踪 Service、Mapper XML、配置、事务边界和测试证据。
+
+## P14 Service / Mapper / 外部依赖调用追溯
+
+CI 在 P13 Controller 直接依赖清单上，继续追踪 Controller -> Service interface -> 实现类 -> 实现方法内的直接依赖调用，并尝试把 Mapper interface 方法映射到 MyBatis XML 的 select/insert/update/delete statement ID。结果与路由清单一起作为 `behavior-spec-java-route-source-inventory` artifact 上传。
+
+输出可用于定位：某个 Controller endpoint 调用了哪个 Service 方法、该方法由哪个实现类承接、实现方法直接调用哪些 Mapper/Redis/Kafka/HTTP Client，以及 Mapper XML 中是否存在对应 statement。实现类标注的 `@Transactional` 也只记录源码注解存在。
+
+边界：这不是完整调用图；不解析继承的默认实现、动态代理、反射、异步事件、MyBatis Provider、XML 动态 SQL 的最终语句，也不证明某个调用在实际请求中执行。`select/insert/update/delete` 标签只说明 XML 声明类型，不能替代数据库 before/after 证据。Redis/Kafka/HTTP 依赖类型只用于导航，不自动形成副作用 Oracle。
