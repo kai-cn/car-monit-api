@@ -36,7 +36,7 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
                 "submitted_at":"2026-11-29T03:00:00Z",
                 "commit_id":"d"*40
             },
-            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews": [{
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1": [{
                 "id":123,"state":"APPROVED",
                 "user":{"login":"maintainer-1"},
                 "submitted_at":"2026-11-29T03:00:00Z",
@@ -75,7 +75,7 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
 
     def test_rejects_superseded_approval_by_same_reviewer(self):
         self.responses[
-            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews"
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"
         ].append({
             "id":124,"state":"CHANGES_REQUESTED",
             "user":{"login":"maintainer-1"},
@@ -120,6 +120,55 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         report=self.verify()
         self.assertEqual(report["status"],"INVALID")
         self.assertTrue(any("repository does not match" in item for item in report["errors"]))
+
+    def test_review_history_pagination_finds_latest_reviewer_decision(self):
+        first_page=[
+            {
+                "id":1000+i,"state":"COMMENTED",
+                "user":{"login":f"reviewer-{i}"},
+                "submitted_at":f"2026-11-29T02:{i%60:02d}:00Z",
+                "commit_id":"d"*40
+            }
+            for i in range(100)
+        ]
+        second_page=[{
+            "id":123,"state":"APPROVED",
+            "user":{"login":"maintainer-1"},
+            "submitted_at":"2026-11-29T03:00:00Z",
+            "commit_id":"d"*40
+        }]
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"]=first_page
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=2"]=second_page
+        report=self.verify()
+        self.assertEqual(report["status"],"VERIFIED")
+        self.assertEqual(report["review_id"],123)
+
+    def test_reviewer_history_is_sorted_by_instant_not_timestamp_text(self):
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"]=[
+            {
+                "id":124,"state":"CHANGES_REQUESTED",
+                "user":{"login":"maintainer-1"},
+                "submitted_at":"2026-11-29T03:00:00+02:00",
+                "commit_id":"d"*40
+            },
+            {
+                "id":123,"state":"APPROVED",
+                "user":{"login":"maintainer-1"},
+                "submitted_at":"2026-11-29T02:00:00+00:00",
+                "commit_id":"d"*40
+            }
+        ]
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"]["submitted_at"]="2026-11-29T02:00:00Z"
+        self.approval["approved_at"]="2026-11-29T02:00:00+00:00"
+        report=self.verify()
+        self.assertEqual(report["status"],"VERIFIED")
+        self.assertEqual(report["review_id"],123)
+
+    def test_rejects_non_array_review_page(self):
+        self.responses["https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews?per_page=100&page=1"]={"message":"rate limited"}
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("not an array" in item for item in report["errors"]))
 
     def test_rejects_closed_unmerged_pull_request(self):
         self.responses[
