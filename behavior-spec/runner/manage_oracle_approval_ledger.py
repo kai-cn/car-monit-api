@@ -101,14 +101,17 @@ def build_ledger_template(route_inventory: dict[str, Any],
         raise ValueError("all inventories and review reports must contain arrays")
 
     scenario_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    behavior_ids: set[str] = set()
     for scenario in scenarios:
         if not isinstance(scenario, dict):
             raise ValueError("behavior catalog scenario must be an object")
         key = (scenario.get("method"), scenario.get("path"))
         if key in scenario_by_key:
             raise ValueError(f"duplicate behavior catalog route: {key}")
-        if not isinstance(scenario.get("behavior_id"), str):
-            raise ValueError("behavior catalog scenario requires behavior_id")
+        behavior_id = scenario.get("behavior_id")
+        if not isinstance(behavior_id, str) or not behavior_id or behavior_id in behavior_ids:
+            raise ValueError("behavior catalog behavior_id is missing or duplicated")
+        behavior_ids.add(behavior_id)
         scenario_by_key[key] = scenario
 
     route_by_key = {
@@ -152,6 +155,15 @@ def build_ledger_template(route_inventory: dict[str, Any],
         source_status_by_behavior[item["behavior_id"]] = item.get("review_status", "PENDING")
     if set(source_status_by_behavior) != expected_source_review_ids:
         raise ValueError("Java route source review report does not cover the current non-exact route set")
+    observed_source_counts = {
+        "PENDING": sum(value == "PENDING" for value in source_status_by_behavior.values()),
+        "MAPPED_TO_JAVA_SOURCE": sum(value == "MAPPED_TO_JAVA_SOURCE" for value in source_status_by_behavior.values()),
+        "CONFIRMED_NOT_IMPLEMENTED": sum(value == "CONFIRMED_NOT_IMPLEMENTED" for value in source_status_by_behavior.values()),
+    }
+    if (observed_source_counts["PENDING"] != source_summary["reviews_pending"]
+            or observed_source_counts["MAPPED_TO_JAVA_SOURCE"] != source_summary["mapped_to_java_source"]
+            or observed_source_counts["CONFIRMED_NOT_IMPLEMENTED"] != source_summary["confirmed_not_implemented"]):
+        raise ValueError("Java route source review report counters do not match its review entries")
     status_expected = (
         "IN_PROGRESS" if source_summary["reviews_pending"] else
         "REVIEWED_WITH_IMPLEMENTATION_GAPS" if source_summary["confirmed_not_implemented"] else
