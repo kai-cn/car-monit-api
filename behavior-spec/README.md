@@ -520,3 +520,10 @@ P30 的部署身份协议现固化为 `behavior-spec/schemas/deployment-identity
 ### 后端配套实现 PR
 
 `car-monit-backend` 中已有的五种语言实现分别通过独立 PR 补充同一身份端点：Java [#29](https://github.com/kai-cn/car-monit-backend/pull/29)、Go [#30](https://github.com/kai-cn/car-monit-backend/pull/30)、Python [#31](https://github.com/kai-cn/car-monit-backend/pull/31)、Rust [#32](https://github.com/kai-cn/car-monit-backend/pull/32)、C++ [#33](https://github.com/kai-cn/car-monit-backend/pull/33)。Kotlin/C# 暂无服务源码，其迁移规格通过 [#34](https://github.com/kai-cn/car-monit-backend/pull/34) 增加强制契约。上述 PR 均须独立完成 CI 和维护者审阅后再按仓库流程合并；尚未合并不代表已部署。
+
+
+### P30 build-ref 信任边界补充
+
+`BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 是受保护运行器环境中的预期版本，不是服务端身份端点的运行时输入。每个目标服务必须从构建阶段嵌入的元数据读取自身 revision，并在工作树不干净或缺少元数据时拒绝启用身份端点；严禁直接回显同名运行时环境变量。Python 镜像构建必须传入 `--build-arg BEHAVIOR_SPEC_PYTHON_BUILD_REF=<git rev-parse HEAD>`，Go 构建必须保留 Go VCS build info，Rust 通过 `build.rs` 嵌入，C++ 由 CMake 生成头文件，Java 通过 Maven Git 元数据插件生成 `git.properties`。运行器再将服务自报的嵌入 revision 与受保护预期 SHA 精确比较。
+
+该握手证明构建产物内嵌的源码 revision 与受保护预期值一致，不等同于签名供应链证明；如需证明构建来源和产物完整性，还需叠加签名构建证明（如 SLSA provenance）。
