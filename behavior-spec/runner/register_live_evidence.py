@@ -169,7 +169,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                 or identity.get("build_ref") != build_ref
                 or identity.get("environment_id") != environment_id
                 or not isinstance(identity.get("identity_sha256"), str)
-                or not SHA256_RE.fullmatch(identity.get("identity_sha256", "")):
+                or not SHA256_RE.fullmatch(identity.get("identity_sha256", ""))):
             raise ValueError(f"{variant}: runtime build identity attestation is missing or inconsistent")
         endpoints = artifact.get("endpoints")
         if (not isinstance(endpoints, list) or len(endpoints) != scenario_count
