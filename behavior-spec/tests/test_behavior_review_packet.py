@@ -83,6 +83,7 @@ class BehaviorReviewPacketTests(unittest.TestCase):
     def test_non_exact_route_requires_source_review_entry(self):
         self.inventory["routes"][0]["source_match_status"]="JAVA_SOURCE_NOT_FOUND"
         self.source_queue["route_inventory_sha256"]=module.canonical_sha256(self.inventory)
+        self.source_report["route_inventory_sha256"]=module.canonical_sha256(self.inventory)
         with self.assertRaisesRegex(ValueError,"no source review item"):
             self.build()
 
@@ -144,6 +145,7 @@ class BehaviorReviewPacketTests(unittest.TestCase):
     def test_behavior_catalog_must_cover_exact_route_set(self):
         self.catalog["scenarios"]=[]
         self.source_queue["behavior_catalog_sha256"]=module.canonical_sha256(self.catalog)
+        self.source_report["behavior_catalog_sha256"]=module.canonical_sha256(self.catalog)
         with self.assertRaisesRegex(ValueError,"route sets differ"):
             self.build()
 
