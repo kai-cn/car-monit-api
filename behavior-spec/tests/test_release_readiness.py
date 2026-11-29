@@ -42,6 +42,14 @@ class ReleaseReadinessTests(unittest.TestCase):
             "source_revision": "b" * 40,
             "environment_id": "behavior-spec-isolated",
             "approved_catalog_sha256": live_evidence.canonical_sha256(catalog),
+            "preflight": {
+                "report_sha256":"9"*64,
+                "catalog_sha256":live_evidence.canonical_sha256(catalog),
+                "target_matrix_sha256":"e"*64,
+                "target_matrix_file_sha256":"f"*64,
+                "environment_id_sha256":__import__("hashlib").sha256(b"behavior-spec-isolated").hexdigest(),
+                "source_revision":"b"*40,"workflow_run_id":12345,"workflow_run_attempt":1
+            },
             "enabled_behavior_ids": ["HTTP-001"],
             "workflow": {
                 "repository": "kai-cn/car-monit-api",
@@ -60,6 +68,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
                 {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
                 {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
+                {"name":"isolated-preflight-report.json","relative_path":"isolated-preflight-report.json","role":"preflight_report","size_bytes":10,"sha256":"9"*64},
+                {"name":"target-matrix.json","relative_path":"target-matrix.json","role":"target_matrix","size_bytes":10,"sha256":"f"*64},
                 {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
                 {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
             ]
