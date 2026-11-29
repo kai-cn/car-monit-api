@@ -36,6 +36,12 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
                 "submitted_at":"2026-11-29T03:00:00Z",
                 "commit_id":"d"*40
             },
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews": [{
+                "id":123,"state":"APPROVED",
+                "user":{"login":"maintainer-1"},
+                "submitted_at":"2026-11-29T03:00:00Z",
+                "commit_id":"d"*40
+            }],
             "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19": {
                 "state":"closed","merged":True,
                 "user":{"login":"pull-author"},
@@ -66,6 +72,18 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         report=self.verify()
         self.assertEqual(report["status"],"INVALID")
         self.assertTrue(any("current pull-request head" in item for item in report["errors"]))
+
+    def test_rejects_superseded_approval_by_same_reviewer(self):
+        self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews"
+        ].append({
+            "id":124,"state":"CHANGES_REQUESTED",
+            "user":{"login":"maintainer-1"},
+            "submitted_at":"2026-11-29T03:01:00Z",
+            "commit_id":"d"*40
+        })
+        report=self.verify()
+        self.assertTrue(any("not the latest submitted review" in item for item in report["errors"]))
 
     def test_rejects_self_approval(self):
         self.responses[
