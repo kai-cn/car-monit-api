@@ -158,6 +158,31 @@ class JavaRouteSourceReviewTests(unittest.TestCase):
         self.assertTrue(any("GitHub login" in item for item in errors))
         self.assertTrue(any("timezone" in item for item in errors))
 
+    def test_malformed_types_are_rejected_without_crashing(self):
+        inventory, catalog, queue, ledger = self.fixture()
+        ledger["reviews"][0]["decision"] = ["MAPPED_TO_JAVA_SOURCE"]
+        report, errors = ledger_validator.validate_ledger(queue, inventory, catalog, ledger)
+        self.assertEqual(report["status"], "INVALID")
+        self.assertTrue(any("decision is invalid" in item for item in errors))
+
+        inventory, catalog, queue, ledger = self.fixture()
+        entry = self.approved_decision(ledger["reviews"][0], inventory)
+        entry["evidence"][0]["type"] = ["GATEWAY_REWRITE"]
+        report, errors = ledger_validator.validate_ledger(queue, inventory, catalog, ledger)
+        self.assertEqual(report["status"], "INVALID")
+        self.assertTrue(any("evidence[0].type is invalid" in item for item in errors))
+
+    def test_review_queue_rejects_tampered_inventory_summary_and_candidates(self):
+        inventory, catalog, queue, ledger = self.fixture()
+        inventory["summary"]["java_routes_discovered"] = 999
+        with self.assertRaisesRegex(ValueError, "summary.java_routes_discovered"):
+            queue_builder.build_review_queue(inventory, catalog)
+
+        inventory, catalog, queue, ledger = self.fixture()
+        inventory["routes"][1]["java_sources"] = [{"method":"GET","path":"/evil"}]
+        with self.assertRaisesRegex(ValueError, "candidate source is not present"):
+            queue_builder.build_review_queue(inventory, catalog)
+
     def test_duplicate_review_entries_are_rejected(self):
         inventory, catalog, queue, ledger = self.fixture()
         ledger["reviews"].append(dict(ledger["reviews"][0]))
