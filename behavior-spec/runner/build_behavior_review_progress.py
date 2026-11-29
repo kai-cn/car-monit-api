@@ -29,6 +29,27 @@ def index_reviews(ledger:dict[str,Any],label:str)->dict[str,dict[str,Any]]:
         result[bid]=item
     return result
 
+def decision_metadata(entry:dict[str,Any],record_field:str|None=None)->dict[str,Any]:
+    record=entry.get(record_field) if record_field else None
+    if not isinstance(record,dict):record={}
+    if record_field:
+        evidence=record.get("evidence",[])
+        evidence_count=len(evidence) if isinstance(evidence,list) else 0
+    else:
+        # Java source-review report is already validated and exposes its evidence count.
+        evidence_count=entry.get("evidence_count",0)
+    rationale=record.get("rationale",entry.get("rationale"))
+    rejection_reason=record.get("rejection_reason",entry.get("rejection_reason"))
+    return {
+        "reviewer":record.get("reviewer",entry.get("reviewer")),
+        "decision_id":record.get("decision_id",entry.get("decision_id")),
+        "reviewed_at":record.get("reviewed_at",record.get("approved_at",entry.get("reviewed_at",entry.get("approved_at")))),
+        # Never export free-form reviewer text: it may contain evidence URLs or business/request data.
+        "rationale_provided":isinstance(rationale,str) and bool(rationale.strip()),
+        "rejection_reason_provided":isinstance(rejection_reason,str) and bool(rejection_reason.strip()),
+        "evidence_count":evidence_count
+    }
+
 def validate_report_identity(report:dict[str,Any],report_id:str,packet:dict[str,Any],label:str)->None:
     if report.get("schema_version")!="1.0.0" or report.get("report_id")!=report_id:
         raise ValueError(f"{label} report identity is invalid")
@@ -149,14 +170,17 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
             "EXACT_SOURCE_MATCH" if item.get("java_source_match_status")=="EXACT_SOURCE_MATCH"
             else source.get("review_status","PENDING") if source else "MISSING_REVIEW"
         )
+        item["java_source_review"]=decision_metadata(source) if source else None
         item["oracle_decision"]=oracle.get("decision")
         item["oracle_review_state"]=oracle.get("decision")
+        item["oracle_review"]=decision_metadata(oracle,"approval")
         item["historical_cases"]=[]
         for history in route.get("historical_cases",[]):
             history_item=dict(history);decision=history_by_id.get(history_item.get("behavior_id"))
             if decision is None:raise ValueError("historical ledger is missing "+str(history_item.get("behavior_id")))
             history_item["promotion_state"]=decision.get("decision")
             history_item["review_blockers"]=decision.get("blocking_reasons",[])
+            history_item["review_attribution"]=decision_metadata(decision,"review")
             item["historical_cases"].append(history_item)
         route_results.append(item)
     orphan_results=[]
@@ -165,6 +189,7 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
         if decision is None:raise ValueError("historical ledger is missing orphan "+str(item.get("behavior_id")))
         item["promotion_state"]=decision.get("decision")
         item["review_blockers"]=decision.get("blocking_reasons",[])
+        item["review_attribution"]=decision_metadata(decision,"review")
         orphan_results.append(item)
     if len(history_by_id)!=sum(len(item.get("historical_cases",[])) for item in route_results)+len(orphan_results):
         raise ValueError("review packet does not represent every historical ledger entry")
@@ -203,14 +228,18 @@ def render_markdown(progress:dict[str,Any])->str:
         f"- Java 来源已映射：{s['java_source_mapped']}",f"- Java 确认缺失：{s['java_source_confirmed_absent']}",
         f"- Oracle 待审/批准/拒绝：{s['oracle_pending']} / {s['oracle_approved']} / {s['oracle_rejected']}",
         f"- 历史待审/批准/拒绝：{s['historical_pending']} / {s['historical_approved']} / {s['historical_rejected']}",
-        f"- 历史未映射：{s['historical_unmapped']}","","| Behavior ID | Route | Java source | Oracle | Historical cases |",
-        "|---|---|---|---|---:|"]
+        f"- 历史未映射：{s['historical_unmapped']}","","| Behavior ID | Route | Java source | Source reviewer | Oracle | Oracle reviewer | Historical cases / reviewers |",
+        "|---|---|---|---|---|---|---:|"]
     for route in progress["routes"]:
-        lines.append(f"| {route['behavior_id']} | {route['method']} {route['path']} | {route['java_source_review_state']} | {route['oracle_decision']} | {len(route['historical_cases'])} |")
+        source_review=route.get("java_source_review") or {}
+        oracle_review=route.get("oracle_review") or {}
+        history_attribution=", ".join("{}: {}".format(item['behavior_id'],(item.get('review_attribution') or {}).get('reviewer') or '-') for item in route['historical_cases']) or "-"
+        lines.append(f"| {route['behavior_id']} | {route['method']} {route['path']} | {route['java_source_review_state']} | {source_review.get('reviewer') or '-'} | {route['oracle_decision']} | {oracle_review.get('reviewer') or '-'} | {history_attribution} |")
     if progress["unmapped_historical_cases"]:
-        lines.extend(["","## 未映射历史用例","","| Historical ID | Route | Route review | Decision |","|---|---|---|---|"])
+        lines.extend(["","## 未映射历史用例","","| Historical ID | Route | Route review | Decision | Reviewer |","|---|---|---|---|---|"])
         for item in progress["unmapped_historical_cases"]:
-            lines.append(f"| {item['behavior_id']} | {item['unmatched_method']} {item['unmatched_path']} | {item['route_review']} | {item['promotion_state']} |")
+            reviewer=(item.get('review_attribution') or {}).get('reviewer') or '-'
+            lines.append(f"| {item['behavior_id']} | {item['unmatched_method']} {item['unmatched_path']} | {item['route_review']} | {item['promotion_state']} | {reviewer} |")
     lines.extend(["","## 审批原则","","- PENDING 不代表默认批准。",
         "- Java 来源已映射不代表 Oracle 已批准。",
         "- 候选目录不会自动成为活动执行目录。",
