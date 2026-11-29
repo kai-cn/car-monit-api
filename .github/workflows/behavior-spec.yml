@@ -114,6 +114,18 @@ jobs:
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
             --output artifacts/behavior-spec/oracle-review-queue.json
 
+      - name: Build consolidated behavior review packet
+        run: |
+          python behavior-spec/runner/build_behavior_review_packet.py \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+            --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+            --source-review-queue artifacts/behavior-spec/java-route-source-review-queue.json \
+            --oracle-review-queue artifacts/behavior-spec/oracle-review-queue.json \
+            --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+            --historical-seeds behavior-spec/catalog/historical-case-seeds.json \
+            --json-output artifacts/behavior-spec/behavior-review-packet.json \
+            --markdown-output artifacts/behavior-spec/behavior-review-packet.md
       - name: Validate evidence-bound Oracle approval ledger
         run: |
           python behavior-spec/runner/manage_oracle_approval_ledger.py \
@@ -179,6 +191,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: behavior-spec-java-route-source-inventory
-          path: artifacts/behavior-spec/*.json
+          path: |
+            artifacts/behavior-spec/*.json
+            artifacts/behavior-spec/*.md
           if-no-files-found: warn
           retention-days: 14
