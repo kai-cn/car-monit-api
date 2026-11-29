@@ -46,6 +46,7 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
             "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123": {
                 "id":123,"state":"APPROVED",
                 "user":{"login":"maintainer-1"},
+                "author_association":"COLLABORATOR",
                 "submitted_at":"2026-11-29T03:00:00Z",
                 "commit_id":"d"*40
             },
@@ -83,6 +84,22 @@ class LiveApprovalReviewVerificationTests(unittest.TestCase):
         self.assertEqual(report["review_id"],123)
         self.assertEqual(report["reviewer"],"maintainer-1")
         self.assertEqual(report["errors"],[])
+
+    def test_rejects_approval_from_unassociated_github_user(self):
+        self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"
+        ]["author_association"]="CONTRIBUTOR"
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("OWNER, MEMBER or COLLABORATOR" in item for item in report["errors"]))
+
+    def test_rejects_missing_reviewer_association(self):
+        del self.responses[
+            "https://api.github.com/repos/kai-cn/car-monit-api/pulls/19/reviews/123"
+        ]["author_association"]
+        report=self.verify()
+        self.assertEqual(report["status"],"INVALID")
+        self.assertTrue(any("OWNER, MEMBER or COLLABORATOR" in item for item in report["errors"]))
 
     def test_rejects_review_not_attached_to_current_head(self):
         self.responses[
