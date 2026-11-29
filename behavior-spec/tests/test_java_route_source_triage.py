@@ -85,11 +85,11 @@ class JavaRouteSourceTriageTests(unittest.TestCase):
     def test_markdown_packet_has_reviewable_links_and_explicit_pending_policy(self):
         report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
         rendered=triage.render_markdown(report)
-        self.assertIn("\\n| Review | Contract route | Candidate Java route |",rendered)
+        self.assertIn("\n| Review | Contract route | Candidate Java route |",rendered)
         self.assertIn("PENDING",rendered)
         self.assertIn("suggestions-only review aid",rendered)
         self.assertIn("https://github.com/kai-cn/car-monit-backend/blob/",rendered)
-        self.assertNotIn("\\\\n",rendered)
+        self.assertNotIn("\\n",rendered)
 
     def test_candidate_is_bound_to_pinned_file_hash_and_permalink(self):
         report=triage.build_report(self.inventory,self.queue,backend_root=self.backend_root)
