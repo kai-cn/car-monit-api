@@ -64,6 +64,21 @@ jobs:
             --contract car-monit-api-cpp/contracts/endpoints.golden.json \
             --source-revision 1e82128bfe74d5d5259d82176d0209e05c73cb0b \
             --output artifacts/behavior-spec/java-route-source-inventory.json
+      - name: Build evidence-only Java route source review queue
+        run: |
+          python behavior-spec/runner/build_java_route_source_review_queue.py \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+            --output artifacts/behavior-spec/java-route-source-review-queue.json \
+            --ledger-template-output artifacts/behavior-spec/java-route-source-review-ledger.template.json
+      - name: Validate Java route source review ledger
+        run: |
+          python behavior-spec/runner/validate_java_route_source_ledger.py \
+            --queue artifacts/behavior-spec/java-route-source-review-queue.json \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+            --ledger behavior-spec/catalog/java-route-source-review-ledger.json \
+            --output artifacts/behavior-spec/java-route-source-review-report.json
       - name: Verify historical case seeds are reproducible and sanitized
         run: python behavior-spec/runner/import_historical_cases.py --cases car-monit-api-go/docs/parity-2026-11-02/tools/cases.json --contract car-monit-api-cpp/contracts/endpoints.golden.json --output behavior-spec/catalog/historical-case-seeds.json --check
       - name: Validate read-only side-effect collector manifest
@@ -119,6 +134,7 @@ jobs:
             --target-matrix behavior-spec/adapters/target-matrix.json \
             --approved-catalog behavior-spec/catalog/approved-catalog.json \
             --collector-root behavior-spec/fixtures/collectors \
+            --java-route-source-review artifacts/behavior-spec/java-route-source-review-report.json \
             --output artifacts/behavior-spec/release-readiness.json \
             "${LIVE_ARGS[@]}"
 

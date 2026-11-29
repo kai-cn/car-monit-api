@@ -18,7 +18,7 @@ import live_evidence
 class ReleaseReadinessTests(unittest.TestCase):
     def inputs(self):
         return (
-            {"source_revision":"a"*40,"summary":{
+            {"source_repository":"kai-cn/car-monit-backend","source_revision":"a"*40,"summary":{
                 "contract_routes":87,"java_routes_discovered":484,
                 "exact_source_matches":41,"template_shape_matches":0,
                 "ambiguous_matches":0,"java_source_not_found":46
@@ -132,6 +132,65 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["completed_live_matrix_runs"], 0)
             blocker = next(item for item in report["blockers"] if item["id"] == "LIVE_ISOLATED_MATRIX_EVIDENCE")
             self.assertIn("approved catalog content", blocker["detail"])
+
+    def source_review_report(self, route_inventory, pending=0, mapped=46, absent=0, status="REVIEWED"):
+        return {
+            "schema_version": "1.0.0",
+            "report_id": "car-monit-api.java-route-source-review-report",
+            "status": status,
+            "source_repository": "kai-cn/car-monit-backend",
+            "source_revision": route_inventory["source_revision"],
+            "route_inventory_sha256": live_evidence.canonical_sha256(route_inventory),
+            "behavior_catalog_sha256": "b" * 64,
+            "summary": {
+                "reviews_total": 46,
+                "reviews_pending": pending,
+                "mapped_to_java_source": mapped,
+                "confirmed_not_implemented": absent,
+                "source_mapping_gaps_remaining": pending + absent
+            },
+            "reviews": [],
+            "errors": []
+        }
+
+    def test_completed_java_source_review_clears_only_source_mapping_blocker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            report = audit.build_report(
+                route, service, queue, history, ledger, targets, catalog, Path(tmp),
+                java_route_source_review=source_review
+            )
+            self.assertEqual(report["summary"]["java_route_source_gaps"], 0)
+            self.assertEqual(report["summary"]["java_route_source_reviews_pending"], 0)
+            self.assertNotIn("JAVA_ROUTE_SOURCE_REVIEW", {item["id"] for item in report["blockers"]})
+            self.assertEqual(report["readiness"], "NOT_READY")
+
+    def test_confirmed_missing_java_routes_remain_release_blockers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(
+                route, pending=0, mapped=45, absent=1, status="REVIEWED_WITH_IMPLEMENTATION_GAPS"
+            )
+            report = audit.build_report(
+                route, service, queue, history, ledger, targets, catalog, Path(tmp),
+                java_route_source_review=source_review
+            )
+            self.assertEqual(report["summary"]["java_routes_confirmed_absent"], 1)
+            self.assertIn("JAVA_ROUTE_CONFIRMED_ABSENT", {item["id"] for item in report["blockers"]})
+
+    def test_stale_java_source_review_report_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            source_review = self.source_review_report(route)
+            source_review["route_inventory_sha256"] = "f" * 64
+            report = audit.build_report(
+                route, service, queue, history, ledger, targets, catalog, Path(tmp),
+                java_route_source_review=source_review
+            )
+            self.assertEqual(report["summary"]["java_route_source_review_status"], "INVALID")
+            self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
+            self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
     def test_approved_ledgers_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
