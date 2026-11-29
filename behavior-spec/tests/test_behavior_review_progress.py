@@ -114,6 +114,21 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         self.assertEqual(history["evidence_count"],1)
         self.assertNotIn("example.test",str(report))
         self.assertIn("reviewer-1",markdown)
+        self.assertIn("reviewer-2",markdown)
+
+    def test_java_source_reviewer_attribution_is_read_from_validated_report(self):
+        self.source_report['reviews']=[{'behavior_id':'ROUTE-001','review_status':'MAPPED_TO_JAVA_SOURCE',
+            'reviewer':'source-reviewer','decision_id':'DEC-SOURCE-001','reviewed_at':'2026-11-29T04:00:00+00:00',
+            'rationale':'Verified gateway rewrite against pinned Java source.','evidence_count':2}]
+        self.source_report['summary'].update({'reviews_total':1,'reviews_pending':0,'mapped_to_java_source':1})
+        self.oracle_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
+        self.history_report['source_review_report_sha256']=module.canonical_sha256(self.source_report)
+        report,markdown=self.build()
+        attribution=report['routes'][0]['java_source_review']
+        self.assertEqual(attribution['reviewer'],'source-reviewer')
+        self.assertEqual(attribution['decision_id'],'DEC-SOURCE-001')
+        self.assertEqual(attribution['evidence_count'],2)
+        self.assertIn('source-reviewer',markdown)
 
     def test_stale_oracle_source_review_binding_is_rejected(self):
         self.oracle_report["source_review_report_sha256"]="f"*64
