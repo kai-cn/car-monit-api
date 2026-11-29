@@ -60,6 +60,31 @@ jobs:
           if len(enabled) < 2:
               raise SystemExit("Enable at least two isolated targets in target-matrix.json before dispatch.")
           PY
+      - name: Preflight protected isolated environment before HTTP requests
+        env:
+          BEHAVIOR_SPEC_JAVA_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_JAVA_BASE_URL }}
+          BEHAVIOR_SPEC_PYTHON_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_PYTHON_BASE_URL }}
+          BEHAVIOR_SPEC_GO_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_GO_BASE_URL }}
+          BEHAVIOR_SPEC_CPP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CPP_BASE_URL }}
+          BEHAVIOR_SPEC_RUST_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_RUST_BASE_URL }}
+          BEHAVIOR_SPEC_KOTLIN_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_KOTLIN_BASE_URL }}
+          BEHAVIOR_SPEC_CSHARP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CSHARP_BASE_URL }}
+          BEHAVIOR_SPEC_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}
+          BEHAVIOR_SPEC_COLLECTOR_ENV_JSON: ${{ secrets.BEHAVIOR_SPEC_COLLECTOR_ENV_JSON }}
+        run: |
+          ARGS=(--catalog behavior-spec/catalog/approved-catalog.json
+                --targets behavior-spec/adapters/target-matrix.json
+                --output artifacts/behavior-spec/isolated-preflight-report.json
+                --allow-remote)
+          if [ "${{ inputs.allow_write }}" = "true" ]; then ARGS+=(--allow-write); fi
+          if [ "${{ inputs.allow_response_preview }}" = "true" ]; then ARGS+=(--allow-response-preview); fi
+          if [ "${{ inputs.allow_write_repeat }}" = "true" ]; then
+            if [ "${{ inputs.allow_write }}" != "true" ]; then
+              echo "allow_write_repeat requires allow_write=true"; exit 2
+            fi
+            ARGS+=(--allow-write-repeat)
+          fi
+          python behavior-spec/runner/preflight_isolated_matrix.py "${ARGS[@]}"
       - name: Run isolated cross-language matrix
         env:
           BEHAVIOR_SPEC_JAVA_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_JAVA_BASE_URL }}
