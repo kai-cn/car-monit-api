@@ -53,7 +53,7 @@ public class ItemController {
     def test_reports_missing_and_ambiguous_java_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             backend = Path(tmp)
-            root = backend / "ruoyi-admin/src/main/java/com/example"
+            root = backend / "ruoyi-admin/src/main/java/com/ruoyi/web/controller/com/example"
             root.mkdir(parents=True)
             for name in ("FirstController", "SecondController"):
                 (root / f"{name}.java").write_text(
@@ -77,7 +77,7 @@ public class {name} {{
     def test_request_mapping_without_method_is_not_guessed_as_get(self):
         with tempfile.TemporaryDirectory() as tmp:
             backend = Path(tmp)
-            root = backend / "ruoyi-admin/src/main/java/com/example"
+            root = backend / "ruoyi-admin/src/main/java/com/ruoyi/web/controller/com/example"
             root.mkdir(parents=True)
             (root / "AnyController.java").write_text(
                 """package com.example;
