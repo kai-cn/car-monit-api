@@ -127,6 +127,12 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
             paths.add(relative_path)
         role = item.get("role")
         roles.append(role if isinstance(role, str) else "")
+        expected_path = {
+            "matrix_run": "matrix-run.json",
+            "matrix_report": "matrix-report.json",
+        }.get(role)
+        if expected_path and relative_path != expected_path:
+            errors.append(f"{where}.relative_path must equal {expected_path}")
         digest_value = item.get("sha256")
         if not isinstance(digest_value, str) or not SHA256_RE.fullmatch(digest_value):
             errors.append(f"{where}.sha256 must be a lowercase 64-character SHA-256")
@@ -153,6 +159,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
         errors.append("target_probe files must exactly match matrix.variants")
     if len(files) != len(variants) + 2:
         errors.append("files must contain one probe per target plus matrix_run and matrix_report")
+    if "matrix_run" not in roles or "matrix_report" not in roles:
+        errors.append("matrix_run and matrix_report records are required")
     return errors
 
 
