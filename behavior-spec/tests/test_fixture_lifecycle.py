@@ -1,6 +1,9 @@
 import hashlib
 import importlib.util
 import os
+import json
+import sys
+from types import SimpleNamespace
 import tempfile
 import unittest
 from pathlib import Path
@@ -42,10 +45,10 @@ class FixtureLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             value = self.fixture(root)
-            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect") as connect:
+            with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect_database") as connect:
                 with self.assertRaisesRegex(ValueError, "does not exactly match"):
                     lifecycle.run_phase(value, "setup", root, "another-fixture", "ci-isolated")
-                connect.assert_not_called()
+                connect_database.assert_not_called()
 
     def test_requires_protected_environment_approval_secret(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,7 +67,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             value = self.fixture(root)
             value["systems"] = ["gaussdb", "redis"]
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect") as connect:
-                with self.assertRaisesRegex(ValueError, "exactly one database system"):
+                with self.assertRaisesRegex(ValueError, "supports exactly one system"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
 
@@ -78,7 +81,7 @@ class FixtureLifecycleTests(unittest.TestCase):
             with patch.dict(os.environ, self.env(), clear=True), patch.object(lifecycle, "connect", return_value=connection) as connect, patch.object(lifecycle, "load_sql_statements", return_value=["CREATE TABLE synthetic_fixture (id INTEGER)", "INSERT INTO synthetic_fixture VALUES (1)"]):
                 result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
             self.assertEqual(result, 0)
-            connect.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
+            connect_database.assert_called_once_with("gaussdb", self.env()["BEHAVIOR_SPEC_FIXTURE_GAUSSDB_DSN"])
             self.assertEqual(cursor.execute.call_count, 2)
             connection.commit.assert_called_once()
             connection.close.assert_called_once()
@@ -107,6 +110,98 @@ class FixtureLifecycleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "setup_sha256 does not match"):
                     lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
                 connect.assert_not_called()
+
+
+    def json_fixture(self, root, system, setup_plan, teardown_plan):
+        fixture_dir = root / "behavior-spec" / "fixtures"
+        fixture_dir.mkdir(parents=True, exist_ok=True)
+        setup = fixture_dir / "setup.json"
+        teardown = fixture_dir / "teardown.json"
+        setup.write_text(json.dumps(setup_plan), encoding="utf-8")
+        teardown.write_text(json.dumps(teardown_plan), encoding="utf-8")
+        return {
+            "schema_version": "1.0.0", "fixture_id": "synthetic-db-v1",
+            "environment": "ci-isolated", "systems": [system],
+            "namespace": "behavior_spec_synthetic_db", "setup": "behavior-spec/fixtures/setup.json",
+            "teardown": "behavior-spec/fixtures/teardown.json",
+            "setup_sha256": hashlib.sha256(setup.read_bytes()).hexdigest(),
+            "teardown_sha256": hashlib.sha256(teardown.read_bytes()).hexdigest(),
+            "replay_safe": True, "concurrency_safe": False,
+            "contains_production_data": False, "owner": "tests"
+        }
+
+    def test_redis_lifecycle_is_namespace_scoped_and_setup_teardown_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            key = "behavior_spec:synthetic-db-v1:vehicle:1"
+            setup = {"schema_version":"1.0.0","system":"redis","operations":[
+                {"op":"set","key":key,"value":"synthetic-value","ttl_seconds":300}
+            ]}
+            teardown = {"schema_version":"1.0.0","system":"redis","operations":[
+                {"op":"delete","key":key}
+            ]}
+            value = self.json_fixture(root, "redis", setup, teardown)
+            client = MagicMock()
+            redis_module = SimpleNamespace(Redis=SimpleNamespace(from_url=MagicMock(return_value=client)))
+            env = {
+                "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":value["fixture_id"],
+                "BEHAVIOR_SPEC_FIXTURE_REDIS_URL":"redis://synthetic.invalid:6379/0"
+            }
+            with patch.dict(os.environ, env, clear=True), patch.dict(sys.modules, {"redis":redis_module}):
+                result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+            self.assertEqual(result, 0)
+            client.set.assert_called_once_with(key, "synthetic-value", ex=300)
+            client.close.assert_called_once()
+
+    def test_redis_teardown_must_match_exact_setup_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            setup = {"schema_version":"1.0.0","system":"redis","operations":[
+                {"op":"set","key":"behavior_spec:synthetic-db-v1:a","value":"x","ttl_seconds":60}
+            ]}
+            teardown = {"schema_version":"1.0.0","system":"redis","operations":[
+                {"op":"delete","key":"behavior_spec:synthetic-db-v1:b"}
+            ]}
+            value = self.json_fixture(root, "redis", setup, teardown)
+            env = {
+                "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":value["fixture_id"],
+                "BEHAVIOR_SPEC_FIXTURE_REDIS_URL":"redis://synthetic.invalid:6379/0"
+            }
+            with patch.dict(os.environ, env, clear=True), patch.object(lifecycle, "_run_redis") as run:
+                with self.assertRaisesRegex(ValueError, "must match exactly"):
+                    lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+                run.assert_not_called()
+
+    def test_elasticsearch_lifecycle_uses_exact_fixture_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index = "behavior-spec-synthetic-db-v1"
+            setup = {"schema_version":"1.0.0","system":"elasticsearch","operations":[
+                {"op":"create_index","index":index},
+                {"op":"index_document","index":index,"doc_id":"doc-1",
+                 "document":{"fixture_id":"synthetic-db-v1","name":"synthetic"}}
+            ]}
+            teardown = {"schema_version":"1.0.0","system":"elasticsearch","operations":[
+                {"op":"delete_index","index":index}
+            ]}
+            value = self.json_fixture(root, "elasticsearch", setup, teardown)
+            client = MagicMock()
+            client.ping.return_value = True
+            es_module = SimpleNamespace(Elasticsearch=MagicMock(return_value=client))
+            env = {
+                "BEHAVIOR_SPEC_FIXTURE_ENVIRONMENT_ID":"ci-isolated",
+                "BEHAVIOR_SPEC_ALLOW_FIXTURE_LIFECYCLE":value["fixture_id"],
+                "BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL":"http://synthetic.invalid:9200"
+            }
+            with patch.dict(os.environ, env, clear=True), patch.dict(sys.modules, {"elasticsearch":es_module}):
+                result = lifecycle.run_phase(value, "setup", root, value["fixture_id"], "ci-isolated")
+            self.assertEqual(result, 0)
+            client.indices.create.assert_called_once_with(index=index)
+            client.index.assert_called_once_with(index=index,id="doc-1",
+                body={"fixture_id":"synthetic-db-v1","name":"synthetic"},refresh=True)
+            client.close.assert_called_once()
 
 
 if __name__ == "__main__":
