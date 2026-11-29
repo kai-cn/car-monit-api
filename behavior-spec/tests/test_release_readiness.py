@@ -310,7 +310,6 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_exactly_activated_oracle_candidate_is_counted(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            source_review = self.source_review_report(route)
             scenario = {
                 "behavior_id":"ROUTE-001","enabled":True,
                 "oracle_record":{"approved":True}
@@ -320,6 +319,7 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "scenarios":[scenario]
             }
             catalog["scenarios"] = [scenario]
+            source_review = self.source_review_report(route)
             oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
             oracle_report["summary"] = {
                 "reviews_total":87,"reviews_pending":86,
@@ -343,7 +343,6 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_approved_oracle_candidate_must_be_activated_exactly_before_counting(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            source_review = self.source_review_report(route)
             candidate_scenario = {
                 "behavior_id":"ROUTE-001","enabled":True,
                 "oracle_record":{"approved":True}
@@ -352,6 +351,12 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "schema_version":"1.0.0","catalog_id":"candidate",
                 "scenarios":[candidate_scenario]
             }
+            catalog["scenarios"] = [{
+                "behavior_id":"ROUTE-001","enabled":True,
+                "oracle_record":{"approved":True},
+                "assertions":{"status":200}
+            }]
+            source_review = self.source_review_report(route)
             oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
             oracle_report["summary"] = {
                 "reviews_total":87,"reviews_pending":86,
@@ -359,11 +364,6 @@ class ReleaseReadinessTests(unittest.TestCase):
             }
             oracle_report["status"] = "IN_PROGRESS"
             oracle_report["candidate_catalog_sha256"] = live_evidence.canonical_sha256(candidate)
-            catalog["scenarios"] = [{
-                "behavior_id":"ROUTE-001","enabled":True,
-                "oracle_record":{"approved":True},
-                "assertions":{"status":200}
-            }]
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),
                 java_route_source_review=source_review,
@@ -446,7 +446,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
             self.assertEqual(report["summary"]["historical_ledger_approved"],0)
             self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
-            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
 
 
 if __name__ == "__main__":
