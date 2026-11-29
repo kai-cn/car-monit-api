@@ -164,6 +164,10 @@ jobs:
             --java-route-source-review artifacts/behavior-spec/java-route-source-review-report.json \
             --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
             --oracle-approval-report artifacts/behavior-spec/oracle-approval-report.json \
+            --oracle-candidate-catalog artifacts/behavior-spec/approved-catalog.candidate.json \
+            --historical-seeds behavior-spec/catalog/historical-case-seeds.json \
+            --historical-promotion-report artifacts/behavior-spec/historical-promotion-report.json \
+            --historical-candidate-catalog artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
             --output artifacts/behavior-spec/release-readiness.json \
             "${LIVE_ARGS[@]}"
 
