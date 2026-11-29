@@ -1,14 +1,18 @@
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
+RUNNER = ROOT / "runner"
+sys.path.insert(0, str(RUNNER))
 SPEC = importlib.util.spec_from_file_location(
-    "audit_release_readiness", ROOT / "runner" / "audit_release_readiness.py"
+    "audit_release_readiness", RUNNER / "audit_release_readiness.py"
 )
 audit = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(audit)
+import live_evidence
 
 
 class ReleaseReadinessTests(unittest.TestCase):
@@ -27,6 +31,46 @@ class ReleaseReadinessTests(unittest.TestCase):
             {"scenarios":[]}
         )
 
+    def approved_evidence(self):
+        manifest = {
+            "schema_version": "1.0.0",
+            "status": "PENDING_REVIEW",
+            "created_at": "2026-11-29T02:00:00+00:00",
+            "source_revision": "b" * 40,
+            "environment_id": "behavior-spec-isolated",
+            "workflow": {
+                "repository": "kai-cn/car-monit-api",
+                "ref": "refs/heads/master",
+                "commit_sha": "b" * 40,
+                "run_id": 12345,
+                "run_attempt": 1,
+                "run_url": "https://github.com/kai-cn/car-monit-api/actions/runs/12345"
+            },
+            "matrix": {
+                "scenario_count": 1, "target_count": 2, "pair_count": 2,
+                "blocking_count": 0, "completed_matrix_runs": 1,
+                "variants": ["java", "python"]
+            },
+            "files": [
+                {"name":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
+                {"name":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
+                {"name":"java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
+                {"name":"python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
+            ]
+        }
+        manifest["evidence_sha256"] = live_evidence.canonical_sha256(manifest)
+        approval = {
+            "schema_version": "1.0.0",
+            "approved": True,
+            "evidence_sha256": manifest["evidence_sha256"],
+            "environment_id": "behavior-spec-isolated",
+            "reviewer": "maintainer-1",
+            "decision_id": "DEC-LIVE-001",
+            "approved_at": "2026-11-29T03:00:00+00:00",
+            "review_url": "https://github.com/kai-cn/car-monit-api/pull/19#pullrequestreview-123"
+        }
+        return manifest, approval
+
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -44,27 +88,32 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertIn("TARGET_ENVIRONMENTS",blocker_ids)
             self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",blocker_ids)
 
-    def test_unapproved_live_evidence_does_not_clear_live_gate(self):
+    def test_unapproved_or_unbound_live_evidence_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            live={"completed_matrix_runs":10,"approved":False}
-            report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),live)
+            manifest, approval = self.approved_evidence()
+            approval["approved"] = False
+            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
             self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
+            approval["approved"] = True
+            approval["evidence_sha256"] = "f" * 64
+            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
 
-    def test_only_complete_approved_live_evidence_is_counted(self):
+    def test_only_complete_hash_bound_approval_is_counted(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
-            live={
-                "completed_matrix_runs":2,"approved":True,
-                "environment_id":"behavior-spec-isolated",
-                "reviewer":"maintainer","decision_id":"DEC-LIVE-001",
-                "artifact_sha256":"a"*64
-            }
-            report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),live)
-            self.assertEqual(report["summary"]["completed_live_matrix_runs"],2)
+            manifest, approval = self.approved_evidence()
+            report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval)
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],1)
             self.assertNotIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
 
+    def test_tampered_manifest_digest_is_rejected(self):
+        manifest, approval = self.approved_evidence()
+        manifest["matrix"]["blocking_count"] = 1
+        errors = live_evidence.validate_approval(manifest, approval)
+        self.assertTrue(any("canonical evidence manifest" in item for item in errors))
 
     def test_approved_ledgers_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
