@@ -60,7 +60,7 @@
       ],
       "required_markers": [
         "car-monit-rust/src/lib.rs|/.well-known/behavior-spec-build",
-        "car-monit-rust/src/api/build_identity.rs|Cache-Control",
+        "car-monit-rust/src/api/build_identity.rs|header::CACHE_CONTROL",
         "car-monit-rust/src/api/build_identity.rs|no-store",
         "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_BUILD_REF",
         "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_ENVIRONMENT_ID",
