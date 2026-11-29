@@ -38,6 +38,8 @@ class ReleaseReadinessTests(unittest.TestCase):
             "created_at": "2026-11-29T02:00:00+00:00",
             "source_revision": "b" * 40,
             "environment_id": "behavior-spec-isolated",
+            "approved_catalog_sha256": "e" * 64,
+            "enabled_behavior_ids": ["HTTP-001"],
             "workflow": {
                 "repository": "kai-cn/car-monit-api",
                 "ref": "refs/heads/master",
