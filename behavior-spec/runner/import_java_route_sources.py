@@ -16,7 +16,7 @@ MAPPING_RE = re.compile(r"@(GetMapping|PostMapping|PutMapping|DeleteMapping|Patc
 METHOD_RE = re.compile(r"\b(?:public|protected)\s+(?:static\s+)?[\w.$<>, ?\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 STRING_RE = re.compile(r'"([^"\\]*(?:\\.[^"\\]*)*)"')
 INJECTED_FIELD_RE = re.compile(
-    r"(?:(?:@Autowired|@Resource|@Inject)(?:\\([^)]*\\))?\\s*)+"
+    r"(?:(?:@Autowired|@Resource|@Inject)(?:\([^)]*\))?\s*)+"
     r"(?:private|protected|public)\\s+([A-Za-z0-9_.$<>?, ]+)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*;"
 )
 
@@ -79,7 +79,7 @@ def extract_method_body(source: str, opening_brace: int) -> str:
         if escaped:
             escaped = False
             continue
-        if (in_string or in_char) and char == "\\\\":
+        if (in_string or in_char) and char == "\\":
             escaped = True
             continue
         if not in_char and char == '"' and not in_string:
@@ -109,7 +109,7 @@ def dependency_calls(body: str, injected_fields: dict[str, str]) -> list[dict[st
     """提取 Controller 方法体中对注入依赖的直接调用，不推断传递调用。"""
     calls: list[dict[str, str]] = []
     for field_name, field_type in sorted(injected_fields.items()):
-        for match in re.finditer(r"\\b" + re.escape(field_name) + r"\\s*\\.\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\(", body):
+        for match in re.finditer(r"\b" + re.escape(field_name) + r"\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(", body):
             calls.append({
                 "field_name": field_name,
                 "field_type": field_type.strip(),
