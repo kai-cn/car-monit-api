@@ -265,6 +265,9 @@ def main() -> int:
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        markdown_output = Path(args.markdown_output)
+        markdown_output.parent.mkdir(parents=True, exist_ok=True)
+        markdown_output.write_text(render_markdown(report), encoding="utf-8")
         summary = report["summary"]
         print("JAVA_ROUTE_SOURCE_TRIAGE_OK " + " ".join(
             f"{key}={value}" for key, value in summary.items()
