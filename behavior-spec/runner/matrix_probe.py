@@ -51,7 +51,7 @@ COLLECTOR_ROOT = (REPO_ROOT / "behavior-spec" / "fixtures" / "collectors").resol
 
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-BUILD_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
+BUILD_REF_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -131,10 +131,8 @@ def validate_live_environment(targets: list[dict[str, Any]],
         value = values.get(name, "")
         if not value:
             errors.append(f"required deployment build reference {name} is not set")
-        elif value.lower() in {"unknown", "unspecified", "latest", "none"}:
-            errors.append(f"deployment build reference {name} must identify an immutable build")
         elif not BUILD_REF_RE.fullmatch(value):
-            errors.append(f"deployment build reference {name} contains unsupported characters")
+            errors.append(f"deployment build reference {name} must be a full Git commit SHA or sha256 image digest")
     return errors
 
 
