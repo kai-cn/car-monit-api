@@ -403,6 +403,17 @@ def kafka_snapshot(scope: dict[str, Any], digest_key: bytes, max_records: int) -
         consumer.close()
 
 
+def environment_references(manifest: dict[str, Any]) -> set[str]:
+    """列出本次采集必需的环境变量名；只用于预检，不读取或返回变量值。"""
+    references = {manifest["digest_key_env"]}
+    for scope in manifest["scopes"]:
+        for field in ("dsn_env", "namespace_env", "url_env", "key_prefix_env", "bootstrap_servers_env"):
+            value = scope.get(field)
+            if value is not None:
+                references.add(value)
+    return references
+
+
 def collect(manifest: dict[str, Any], phase: str) -> dict[str, Any]:
     errors = validate_manifest(manifest)
     if errors:
