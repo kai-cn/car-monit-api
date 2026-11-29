@@ -102,7 +102,7 @@ class IsolatedMatrixPreflightTests(unittest.TestCase):
         self.environment["BEHAVIOR_SPEC_COLLECTOR_ENV_JSON"]='{"DIGEST_KEY":"'+("k"*32)+'","DB_DSN":"dsn"}'
         report=self.build()
         self.assertEqual(report["status"],"READY")
-        self.assertTrue(report["summary"]["collector_environment_valid"))
+        self.assertTrue(report["summary"]["collector_environment_valid"])
 
     def test_remote_http_url_is_rejected(self):
         self.environment["GO_URL"]="http://go.example.test"
