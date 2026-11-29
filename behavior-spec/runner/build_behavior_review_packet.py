@@ -27,7 +27,7 @@ def unique_by(items:Any,fields:tuple[str,...],label:str)->dict[tuple[Any,...],di
         result[key]=item
     return result
 
-def build_review_packet(route_inventory:dict[str,Any],service_trace:dict[str,Any],source_queue:dict[str,Any],oracle_queue:dict[str,Any],historical_drafts:dict[str,Any],historical_seeds:dict[str,Any])->tuple[dict[str,Any],str]:
+def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,Any],service_trace:dict[str,Any],source_queue:dict[str,Any],oracle_queue:dict[str,Any],historical_drafts:dict[str,Any],historical_seeds:dict[str,Any])->tuple[dict[str,Any],str]:
     """把来源裁决、Oracle 审查和历史草稿整理为可分派的证据索引。"""
     if route_inventory.get("schema_version")!="1.0.0":raise ValueError("route inventory schema_version must be 1.0.0")
     revision,repository=route_inventory.get("source_revision"),route_inventory.get("source_repository")
@@ -39,6 +39,9 @@ def build_review_packet(route_inventory:dict[str,Any],service_trace:dict[str,Any
     if oracle_queue.get("queue_id")!="car-monit-api.behavior-oracle-review-queue":raise ValueError("Oracle review queue identity is invalid")
     if source_queue.get("route_inventory_sha256")!=canonical_sha256(route_inventory):raise ValueError("Java source review queue is stale for the route inventory")
     routes=unique_by(route_inventory.get("routes"),("method","path"),"route inventory routes")
+    behavior_routes=unique_by(behavior_catalog.get("scenarios"),("method","path"),"behavior catalog scenarios")
+    if set(routes)!=set(behavior_routes):
+        raise ValueError("Java route inventory and behavior catalog route sets differ")
     traces=unique_by(service_trace.get("routes"),("method","path"),"service trace routes")
     oracle_items=unique_by(oracle_queue.get("oracle_review_queue"),("method","path"),"Oracle review queue")
     source_items=source_queue.get("review_items")
@@ -77,12 +80,13 @@ def build_review_packet(route_inventory:dict[str,Any],service_trace:dict[str,Any
     for key,route in routes.items():
         trace,oracle=traces.get(key),oracle_items.get(key)
         if trace is None or oracle is None:raise ValueError(f"route {key[0]} {key[1]} is missing service trace or Oracle review item")
-        source=source_by_behavior.get(route.get("behavior_id"))
+        behavior_id=behavior_routes[key].get("behavior_id")
+        source=source_by_behavior.get(behavior_id)
         if route.get("source_match_status")=="EXACT_SOURCE_MATCH":source_state="EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW"
         elif source is None:raise ValueError(f"non-exact route {key[0]} {key[1]} has no source review item")
         else:source_state=source.get("review_status","PENDING")
         packet_routes.append({
-            "behavior_id":route.get("behavior_id"),"method":key[0],"path":key[1],"contract_kind":route.get("contract_kind"),
+            "behavior_id":behavior_id,"method":key[0],"path":key[1],"contract_kind":route.get("contract_kind"),
             "java_source_match_status":route.get("source_match_status"),
             "java_source_review_id":source.get("review_id") if source else None,"java_source_review_state":source_state,
             "java_source_candidates":source.get("candidate_java_sources",[]) if source else route.get("java_sources",[]),
@@ -91,7 +95,7 @@ def build_review_packet(route_inventory:dict[str,Any],service_trace:dict[str,Any
             "historical_cases":history_by_route.get(key,[])})
     unknown=sorted(f"{m} {p}" for m,p in history_by_route if (m,p) not in routes)
     if unknown:raise ValueError("historical drafts reference routes outside Golden inventory: "+", ".join(unknown))
-    digests={"route_inventory_sha256":canonical_sha256(route_inventory),"service_trace_sha256":canonical_sha256(service_trace),
+    digests={"route_inventory_sha256":canonical_sha256(route_inventory),"behavior_catalog_sha256":canonical_sha256(behavior_catalog),"service_trace_sha256":canonical_sha256(service_trace),
         "java_source_review_queue_sha256":canonical_sha256(source_queue),"oracle_review_queue_sha256":canonical_sha256(oracle_queue),
         "historical_drafts_sha256":canonical_sha256(historical_drafts),"historical_seeds_sha256":canonical_sha256(historical_seeds)}
     packet={"schema_version":"1.0.0","packet_id":"car-monit-api.behavior-review-packet","source_repository":repository,
@@ -132,11 +136,11 @@ def render_markdown(packet:dict[str,Any])->str:
 
 def main()->int:
     parser=argparse.ArgumentParser(description=__doc__)
-    for name in ("route-inventory","service-trace","source-review-queue","oracle-review-queue","historical-drafts","historical-seeds","json-output","markdown-output"):
+    for name in ("route-inventory","behavior-catalog","service-trace","source-review-queue","oracle-review-queue","historical-drafts","historical-seeds","json-output","markdown-output"):
         parser.add_argument("--"+name,required=True)
     a=parser.parse_args()
     try:
-        packet,md=build_review_packet(load_json(a.route_inventory),load_json(a.service_trace),load_json(a.source_review_queue),
+        packet,md=build_review_packet(load_json(a.route_inventory),load_json(a.behavior_catalog),load_json(a.service_trace),load_json(a.source_review_queue),
             load_json(a.oracle_review_queue),load_json(a.historical_drafts),load_json(a.historical_seeds))
         for filename,value in ((a.json_output,json.dumps(packet,ensure_ascii=False,indent=2)+"\n"),(a.markdown_output,md)):
             path=Path(filename);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(value,encoding="utf-8")
