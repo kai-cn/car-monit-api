@@ -172,3 +172,37 @@ python behavior-spec/runner/merge_side_effects.py --artifact artifacts/java.json
 GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_JSON` Secret 提供连接环境变量映射。该 JSON 只允许包含当前启用 manifest 实际引用的环境变量名和值；未引用键、缺失键、空值都会预检失败。值只保留在 Runner 进程内，不写入报告或 artifact。
 
 目标矩阵仍然七种语言全部禁用。启用带副作用断言的场景前，必须先为每个目标创建独立合成数据命名空间和 manifest。矩阵 Runner 不会自动运行 Fixture setup/teardown 脚本；写场景的隔离与重置仍由维护者在目标环境中准备。
+
+## P7 显式 Fixture 生命周期执行
+
+Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器只支持单一数据库的普通 SQL Fixture（GaussDB、PostgreSQL、MySQL），要求精确 fixture ID、受保护 Environment Secret、Environment ID 匹配，并在连接前验证脚本路径和 SHA-256。Redis、Elasticsearch、Kafka 或多数据源 Fixture 暂不支持自动生命周期执行，必须 fail closed。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
+
+```bash
+python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/<fixture>.json
+python behavior-spec/runner/fixture_lifecycle.py --manifest behavior-spec/fixtures/<fixture>.json --phase setup --confirm-fixture-id <fixture_id> --expected-environment <environment_id>
+```
+
+不要在普通 PR、矩阵运行器或本地开发脚本中自动执行 teardown。teardown 后仍须通过只读采集验证命名空间无残留。
+
+## P8 历史用例证据门禁晋级
+
+新增 `runner/promote_historical_cases.py` 和 `catalog/historical-review-ledger.json`。历史草案只能通过维护者显式填写 review ledger 晋级；工具不会恢复或猜测历史请求值。每条 APPROVED 记录必须提供完整合成场景、非 UNRESOLVED Oracle、决策 ID、带时区审批时间、Fixture manifest 和一致的 fixture_id。
+
+晋级前会检查：
+- 仅允许 `FIXTURE_REQUIRED` 草案；`ROUTE_UNMAPPED` 与 `METHOD_MISMATCH` 永远不能直接晋级，必须先修正路由/方法证据并重新生成草案；
+- HTTP method/path 与历史路由模板一致，路径占位符和 Query 参数名称与种子一致；
+- 所有路径参数和 Query 值由维护者提供合成值或环境变量引用，历史值不会回填；
+- 历史请求体存在时，必须提供类型明确的合成 body；
+- Oracle 必须明确批准且其 fixture_id 与已校验的 Fixture manifest 一致；
+- 结果目录通过现有 `behavior_compare.validate_catalog` 全量校验，行为 ID 不得与既有目录冲突。
+
+```bash
+python behavior-spec/runner/promote_historical_cases.py \
+  --drafts behavior-spec/catalog/historical-execution-drafts.json \
+  --ledger behavior-spec/catalog/historical-review-ledger.json \
+  --base-catalog behavior-spec/catalog/approved-catalog.json \
+  --output artifacts/historical-promoted-catalog.json \
+  --report artifacts/historical-promotion-report.json
+```
+
+当前 review ledger 为空，因此晋级数为 0；364 条历史用例仍需逐条审查、Fixture 化和 Oracle 审批。CI 会验证晋级流程和空 ledger，不会把草案自动变成可执行用例。
