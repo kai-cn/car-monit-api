@@ -126,6 +126,25 @@ jobs:
             --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
             --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
             --report-output artifacts/behavior-spec/oracle-approval-report.json
+      - name: Validate hash-bound historical promotion ledger
+        run: |
+          python behavior-spec/runner/manage_historical_promotion_ledger.py \
+            --drafts behavior-spec/catalog/historical-execution-drafts.json \
+            --seeds behavior-spec/catalog/historical-case-seeds.json \
+            --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+            --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+            --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
+            --oracle-approval-report artifacts/behavior-spec/oracle-approval-report.json \
+            --oracle-candidate-catalog artifacts/behavior-spec/approved-catalog.candidate.json \
+            --historical-seeds behavior-spec/catalog/historical-case-seeds.json \
+            --historical-promotion-report artifacts/behavior-spec/historical-promotion-report.json \
+            --historical-candidate-catalog artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
+            --oracle-candidate-catalog artifacts/behavior-spec/approved-catalog.candidate.json \
+            --ledger behavior-spec/catalog/historical-review-ledger.json \
+            --template-output artifacts/behavior-spec/historical-promotion-ledger.template.json \
+            --normalized-ledger-output artifacts/behavior-spec/historical-review-ledger.normalized.json \
+            --candidate-catalog-output artifacts/behavior-spec/approved-catalog.with-historical.candidate.json \
+            --report-output artifacts/behavior-spec/historical-promotion-report.json
       - name: Audit behavior benchmark release readiness
         run: |
           LIVE_ARGS=()
@@ -142,7 +161,7 @@ jobs:
             --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
             --review-queue artifacts/behavior-spec/oracle-review-queue.json \
             --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
-            --historical-ledger behavior-spec/catalog/historical-review-ledger.json \
+            --historical-ledger artifacts/behavior-spec/historical-review-ledger.normalized.json \
             --target-matrix behavior-spec/adapters/target-matrix.json \
             --approved-catalog behavior-spec/catalog/approved-catalog.json \
             --collector-root behavior-spec/fixtures/collectors \
