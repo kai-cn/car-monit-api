@@ -150,7 +150,7 @@ def build_progress(packet:dict[str,Any],source_report:dict[str,Any],oracle_repor
         item=dict(orphan);decision=history_by_id.get(item.get("behavior_id"))
         if decision is None:raise ValueError("historical ledger is missing orphan "+str(item.get("behavior_id")))
         item["promotion_state"]=decision.get("decision")
-        item["review_blockers"]=decision.get("blockers",[])
+        item["review_blockers"]=decision.get("blocking_reasons",[])
         orphan_results.append(item)
     if len(history_by_id)!=sum(len(item.get("historical_cases",[])) for item in route_results)+len(orphan_results):
         raise ValueError("review packet does not represent every historical ledger entry")

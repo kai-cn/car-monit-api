@@ -118,6 +118,17 @@ class BehaviorReviewProgressTests(unittest.TestCase):
         report,_=self.build()
         self.assertEqual(report["routes"][0]["historical_cases"][0]["review_blockers"],["PARENT_ORACLE_PENDING"])
 
+    def test_unmapped_historical_blocking_reasons_are_exposed(self):
+        self.packet["routes"][0]["historical_cases"]=[]
+        self.packet["unmapped_historical_cases"]=[{
+            "behavior_id":"HIST-001","mapping_state":"UNMAPPED_OR_METHOD_MISMATCH"
+        }]
+        self.history_ledger["reviews"][0]["blocking_reasons"]=["PARENT_ORACLE_PENDING"]
+        self.history_report["normalized_ledger_sha256"]=module.canonical_sha256(self.history_ledger)
+        report,_=self.build()
+        self.assertEqual(report["unmapped_historical_cases"][0]["review_blockers"],
+                         ["PARENT_ORACLE_PENDING"])
+
     def test_historical_candidate_ids_must_match_approved_decisions(self):
         self.history_ledger["reviews"][0]["decision"]="APPROVED"
         self.history_report["summary"].update({"pending_total":0,"approved_total":1,"blocked_pending_total":0,"candidate_scenarios":1})
