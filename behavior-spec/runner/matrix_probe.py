@@ -154,7 +154,11 @@ def verify_target_identity(base_url: str, variant: str, environment_id: str,
         raise ValueError("expected environment ID is invalid")
     if not BUILD_REF_RE.fullmatch(build_ref):
         raise ValueError("expected build ref must be a full Git commit SHA or SHA-256 content digest")
-    endpoint = base_url.rstrip("/") + "/.well-known/behavior-spec/identity"
+    parsed_base = urllib.parse.urlparse(base_url)
+    endpoint = urllib.parse.urlunparse((
+        parsed_base.scheme, parsed_base.netloc,
+        "/.well-known/behavior-spec/identity", "", "", ""
+    ))
     request = urllib.request.Request(
         endpoint,
         headers={
