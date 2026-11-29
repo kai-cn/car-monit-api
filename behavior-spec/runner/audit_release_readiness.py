@@ -23,7 +23,8 @@ def load_json(path: str) -> Any:
 
 def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                  review_queue: dict[str, Any], historical_drafts: dict[str, Any],
-                 target_matrix: dict[str, Any], approved_catalog: dict[str, Any],
+                 historical_ledger: dict[str, Any], target_matrix: dict[str, Any],
+                 approved_catalog: dict[str, Any],
                  collector_root: Path, live_evidence: dict[str, Any] | None = None) -> dict[str, Any]:
     route_summary = route_inventory.get("summary", {})
     service_summary = service_trace.get("summary", {})
@@ -66,14 +67,25 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "count": source_gaps,
             "detail": "Golden route contracts still require Java source mapping review."
         })
-    pending_oracles = review_summary.get("pending_total", review_summary.get("routes_total", 0))
+    approved_oracle_count = sum(
+        1 for item in approved_catalog.get("scenarios", [])
+        if isinstance(item, dict) and isinstance(item.get("oracle_record"), dict)
+        and item["oracle_record"].get("approved") is True
+    )
+    route_total = route_summary.get("contract_routes", review_summary.get("routes_total", 0))
+    pending_oracles = max(0, route_total - approved_oracle_count)
     if pending_oracles:
         blockers.append({
             "id": "ORACLE_APPROVAL",
             "count": pending_oracles,
             "detail": "Behavior Oracle records remain pending maintainer approval."
         })
-    pending_history = len(historical_drafts.get("scenarios", []))
+    historical_total = len(historical_drafts.get("scenarios", []))
+    approved_history = sum(
+        1 for item in historical_ledger.get("reviews", [])
+        if isinstance(item, dict) and item.get("decision") == "APPROVED"
+    )
+    pending_history = max(0, historical_total - approved_history)
     if pending_history:
         blockers.append({
             "id": "HISTORICAL_CASE_PROMOTION",
@@ -146,6 +158,7 @@ def main() -> int:
     parser.add_argument("--service-trace", required=True)
     parser.add_argument("--review-queue", required=True)
     parser.add_argument("--historical-drafts", required=True)
+    parser.add_argument("--historical-ledger", required=True)
     parser.add_argument("--target-matrix", required=True)
     parser.add_argument("--approved-catalog", required=True)
     parser.add_argument("--collector-root", required=True)
@@ -158,7 +171,7 @@ def main() -> int:
         report = build_report(
             load_json(args.route_inventory), load_json(args.service_trace),
             load_json(args.review_queue), load_json(args.historical_drafts),
-            load_json(args.target_matrix), load_json(args.approved_catalog),
+            load_json(args.historical_ledger), load_json(args.target_matrix), load_json(args.approved_catalog),
             Path(args.collector_root), live
         )
         output = Path(args.output)
