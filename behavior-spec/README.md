@@ -391,7 +391,7 @@ CI 产生三个文件：
 
 CI 新增 `runner/triage_java_route_source_gaps.py`，对 P20 中尚未精确匹配的 Java 路由来源审查项，按 HTTP method、路径序列相似度、路径词元覆盖率、Controller/方法名静态信息，生成最多 5 条候选提示。
 
-输出 `java-route-source-triage.json`，每条提示包含候选源码文件、Controller、方法名、源码行、映射注解、评分分解和 HIGH_SIMILARITY/MEDIUM_SIMILARITY/LOW_SIMILARITY 相似度分档（不是映射置信度）。它只使用固定提交的静态 inventory，不读取或复制源码正文。
+输出机器可读的 `java-route-source-triage.json` 和人工审查用的 `java-route-source-triage.md`。每条提示包含可用于 P20 台账的稳定 `matched_source_id`、候选源码文件 SHA-256、固定 Java 提交的 GitHub 永久链接、Controller、方法名、源码行、映射注解、评分分解和 HIGH_SIMILARITY/MEDIUM_SIMILARITY/LOW_SIMILARITY 相似度分档（不是映射置信度）。生成器会在固定 backend checkout 中验证候选文件存在，并对路径越界或文件缺失 fail closed；不会读取或复制源码正文。
 
 **该报告绝不自动映射或批准路由。** 所有条目仍保持 `PENDING`，`approved_mappings=0`，`decision_effect=NONE_SUGGESTIONS_ONLY`。即使候选评分很高，仍须人工检查类级/方法级注解、网关重写、参数语义、权限和实际部署版本，并按 P20 提交带证据的来源审查台账。
 
