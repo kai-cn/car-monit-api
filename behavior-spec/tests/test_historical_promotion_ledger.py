@@ -149,14 +149,23 @@ class HistoricalPromotionLedgerTests(unittest.TestCase):
         })
         if not parent_approved:
             parent["scenarios"]=[]
+        oracle_pending=0 if parent_approved else 1
         oracle_report={
+            "schema_version":"1.0.0",
+            "report_id":"car-monit-api.oracle-approval-report",
+            "source_repository":inventory["source_repository"],
+            "status":"ALL_REVIEWED" if parent_approved else "IN_PROGRESS",
             "source_revision":revision,
             "route_inventory_sha256":manager.canonical_sha256(inventory),
             "behavior_catalog_sha256":manager.canonical_sha256(behavior),
             "source_review_report_sha256":manager.canonical_sha256(source_report),
             "candidate_catalog_sha256":manager.canonical_sha256(parent),
             "errors":[],
-            "summary":{"candidate_scenarios":len(parent["scenarios"])}
+            "summary":{
+                "reviews_total":1,"reviews_pending":oracle_pending,
+                "approved_scenarios":len(parent["scenarios"]),
+                "rejected_reviews":0,"candidate_scenarios":len(parent["scenarios"])
+            }
         }
         return ({
             "schema_version":"1.0.0","status":"DRAFT_NOT_EXECUTABLE",
