@@ -91,6 +91,8 @@ def build_review_queue(route_inventory: dict[str, Any],
         if scenario is None:
             raise ValueError(f"behavior catalog is missing contract route {method} {path}")
         status = route.get("source_match_status")
+        if not isinstance(status, str):
+            raise ValueError(f"route source_match_status must be a string: {method} {path}")
         observed_status_counts[status] = observed_status_counts.get(status, 0) + 1
         if status == "EXACT_SOURCE_MATCH":
             if len(route.get("java_sources", [])) != 1:
