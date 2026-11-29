@@ -168,6 +168,8 @@ def validate_evidence_manifest(manifest: Any) -> list[str]:
                 errors.append(f"{where}.environment_id does not match the evidence environment")
             if not isinstance(item.get("build_ref"), str) or item.get("build_ref") in {"", "unknown", "unspecified"}:
                 errors.append(f"{where}.build_ref must identify the deployed build")
+            if not isinstance(item.get("identity_sha256"), str) or not SHA256_RE.fullmatch(item.get("identity_sha256", "")):
+                errors.append(f"{where}.identity_sha256 must bind the runtime deployment identity")
             if item.get("endpoint_count") != scenario_count:
                 errors.append(f"{where}.endpoint_count must equal matrix.scenario_count")
     if (roles.count("matrix_run") != 1 or roles.count("matrix_report") != 1
