@@ -27,7 +27,6 @@ SYSTEM_ENV = {
     "elasticsearch": "BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL",
 }
 DB_SYSTEMS = {"gaussdb", "postgresql", "mysql"}
-JSON_SYSTEMS = {"redis", "elasticsearch"}
 SAFE_DOC_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
@@ -36,7 +35,7 @@ def load_sql_statements(script: Path) -> list[str]:
     content = script.read_text(encoding="utf-8")
     if not content.strip():
         raise ValueError("fixture lifecycle SQL script is empty")
-    if re.search(r"(?im)^\\\\(?:connect|include|i|copy)\\\\b|^\\s*DELIMITER\\s+", content):
+    if re.search(r"(?im)^\\(?:connect|include|i|copy)\b|^\s*DELIMITER\s+", content):
         raise ValueError("psql/mysql client directives are not supported")
     try:
         import sqlparse
@@ -143,7 +142,7 @@ def _validate_plan_pair(system: str, setup: dict[str, Any], teardown: dict[str, 
     elif system == "elasticsearch":
         creates = [item["index"] for item in setup["operations"] if item["op"] == "create_index"]
         deletes = [item["index"] for item in teardown["operations"] if item["op"] == "delete_index"]
-        if creates != [f"behavior-spec-{setup['operations'][0].get('index', '').removeprefix('behavior-spec-')}"] or len(deletes) != 1 or deletes[0] != creates[0]:
+        if len(creates) != 1 or len(deletes) != 1 or deletes[0] != creates[0]:
             raise ValueError("Elasticsearch setup must create exactly the index that teardown deletes")
         if setup["operations"][0].get("op") != "create_index":
             raise ValueError("Elasticsearch setup must create its index before indexing documents")
