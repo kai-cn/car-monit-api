@@ -267,5 +267,36 @@ def verify_evidence_files(manifest: Any, artifact_root) -> list[str]:
             errors.append(f"evidence artifact size mismatch: {item['relative_path']}")
         if hashlib.sha256(raw).hexdigest() != item["sha256"]:
             errors.append(f"evidence artifact SHA-256 mismatch: {item['relative_path']}")
+            continue
+        if item.get("role") in {"preflight_report", "target_matrix"}:
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeError, json.JSONDecodeError):
+                errors.append(f"evidence artifact is not valid UTF-8 JSON: {item['relative_path']}")
+                continue
+            if not isinstance(parsed, dict):
+                errors.append(f"evidence artifact must contain a JSON object: {item['relative_path']}")
+                continue
+            if item.get("role") == "target_matrix":
+                if canonical_sha256(parsed) != manifest["preflight"]["target_matrix_sha256"]:
+                    errors.append("target matrix canonical digest does not match preflight binding")
+            else:
+                preflight = manifest["preflight"]
+                workflow = manifest["workflow"]
+                if (parsed.get("schema_version") != "1.0.0"
+                        or parsed.get("report_id") != "car-monit-api.isolated-environment-preflight"
+                        or parsed.get("status") != "READY" or parsed.get("errors") != []
+                        or parsed.get("source_revision") != manifest.get("source_revision")
+                        or parsed.get("catalog_sha256") != preflight.get("catalog_sha256")
+                        or parsed.get("target_matrix_sha256") != preflight.get("target_matrix_sha256")
+                        or parsed.get("environment_id_sha256") != preflight.get("environment_id_sha256")):
+                    errors.append("preflight report content does not match manifest bindings")
+                preflight_workflow = parsed.get("workflow")
+                if (not isinstance(preflight_workflow, dict)
+                        or preflight_workflow.get("repository") != workflow.get("repository")
+                        or preflight_workflow.get("ref") != workflow.get("ref")
+                        or preflight_workflow.get("run_id") != workflow.get("run_id")
+                        or preflight_workflow.get("run_attempt") != workflow.get("run_attempt")):
+                    errors.append("preflight report workflow context does not match evidence manifest")
     return errors
 
