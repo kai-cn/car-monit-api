@@ -223,7 +223,7 @@ def _preflight_system(system: str, dsn: str) -> None:
 
 def _execute_system(system: str, dsn: str, prepared: dict[str, Any], phase: str) -> int:
     if system in DB_SYSTEMS:
-        return _run_database(system, dsn, prepared["setup_path"] if phase == "setup" else prepared["teardown_path"])
+        return _run_database(system, dsn, prepared["setup_statements"] if phase == "setup" else prepared["teardown_statements"])
     plan = prepared["setup_plan"] if phase == "setup" else prepared["teardown_plan"]
     if system == "redis":
         return _run_redis(dsn, plan, phase)
@@ -260,8 +260,8 @@ def _validate_plan_pair(system: str, setup: dict[str, Any], teardown: dict[str, 
             raise ValueError("Kafka setup must produce at least one synthetic message")
 
 
-def _run_database(system: str, dsn: str, script: Path) -> int:
-    statements = load_sql_statements(script)
+def _run_database(system: str, dsn: str, statements: list[str]) -> int:
+    """执行预检阶段已解析并校验哈希的 SQL 语句，避免连接后重新读取脚本。"""
     connection = connect_database(system, dsn)
     try:
         with connection.cursor() as cursor:
