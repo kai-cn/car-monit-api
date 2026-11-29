@@ -38,18 +38,26 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
     if source_queue.get("queue_id")!="car-monit-api.java-route-source-review-queue":raise ValueError("Java source review queue identity is invalid")
     if oracle_queue.get("queue_id")!="car-monit-api.behavior-oracle-review-queue":raise ValueError("Oracle review queue identity is invalid")
     if source_queue.get("route_inventory_sha256")!=canonical_sha256(route_inventory):raise ValueError("Java source review queue is stale for the route inventory")
+    if source_queue.get("behavior_catalog_sha256")!=canonical_sha256(behavior_catalog):raise ValueError("Java source review queue is stale for the behavior catalog")
     routes=unique_by(route_inventory.get("routes"),("method","path"),"route inventory routes")
     behavior_routes=unique_by(behavior_catalog.get("scenarios"),("method","path"),"behavior catalog scenarios")
     if set(routes)!=set(behavior_routes):
         raise ValueError("Java route inventory and behavior catalog route sets differ")
     traces=unique_by(service_trace.get("routes"),("method","path"),"service trace routes")
     oracle_items=unique_by(oracle_queue.get("oracle_review_queue"),("method","path"),"Oracle review queue")
+    if set(traces)!=set(routes):raise ValueError("service trace route set does not match Java route inventory")
+    if set(oracle_items)!=set(routes):raise ValueError("Oracle review queue route set does not match Java route inventory")
     source_items=source_queue.get("review_items")
     if not isinstance(source_items,list):raise ValueError("Java source review queue review_items must be an array")
     source_by_behavior={}
     for index,item in enumerate(source_items):
         if not isinstance(item,dict) or not isinstance(item.get("behavior_id"),str):raise ValueError(f"source review item {index} is invalid")
         if item["behavior_id"] in source_by_behavior:raise ValueError("Java source review queue contains duplicate behavior IDs")
+        behavior_key=next((key for key,value in behavior_routes.items() if value.get("behavior_id")==item["behavior_id"]),None)
+        if behavior_key is None or (item.get("method"),item.get("path"))!=behavior_key:
+            raise ValueError("Java source review item does not match behavior catalog method/path")
+        if routes[behavior_key].get("source_match_status")=="EXACT_SOURCE_MATCH":
+            raise ValueError("Java source review queue must not include exact-match routes")
         source_by_behavior[item["behavior_id"]]=item
     scenarios,seeds=historical_drafts.get("scenarios"),historical_seeds.get("cases")
     if not isinstance(scenarios,list) or not isinstance(seeds,list):raise ValueError("historical drafts and seeds must contain scenarios/cases arrays")
@@ -68,6 +76,7 @@ def build_review_packet(route_inventory:dict[str,Any],behavior_catalog:dict[str,
         method,path=template.get("method"),template.get("path")
         seed=seed_by_case.get(draft.get("historical_case_id"))
         if seed is None:raise ValueError(f"{bid} has no matching historical seed")
+        if seed.get("seed_id")!=bid:raise ValueError(f"{bid} historical seed ID does not match its draft")
         if (seed.get("method"),seed.get("path"))!=(method,path):raise ValueError(f"{bid} historical seed route does not match its draft")
         history_by_route.setdefault((method,path),[]).append({
             "behavior_id":bid,"historical_case_id":draft.get("historical_case_id"),"route_review":draft.get("route_review"),
