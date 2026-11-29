@@ -15,7 +15,7 @@ class JavaRouteSourceImporterTests(unittest.TestCase):
     def test_maps_class_and_method_annotations_and_parameter_name_differences(self):
         with tempfile.TemporaryDirectory() as tmp:
             backend = Path(tmp)
-            controller = backend / "ruoyi-admin/src/main/java/com/example/ItemController.java"
+            controller = backend / "ruoyi-admin/src/main/java/com/ruoyi/web/controller/com/example/ItemController.java"
             controller.parent.mkdir(parents=True)
             controller.write_text(
                 """package com.example;
