@@ -114,9 +114,11 @@ class MatrixProbeTests(unittest.TestCase):
         target = self.target("java", "JAVA_URL")
         target["allow_remote"] = 1
         target["token"] = "must-not-be-stored"
+        target["side_effect_manifest_dir"] = "../secrets"
         errors = matrix.validate_targets({"schema_version":"1.0.0","targets":[target]})
         self.assertTrue(any("unsupported field: token" in item for item in errors))
         self.assertTrue(any("allow_remote must be boolean" in item for item in errors))
+        self.assertTrue(any("side_effect_manifest_dir" in item for item in errors))
 
     def test_response_preview_requires_target_and_cli_opt_in(self):
         targets = [self.target("java", "JAVA_URL"), self.target("go", "GO_URL")]
@@ -222,6 +224,21 @@ class MatrixProbeTests(unittest.TestCase):
                 self.assertEqual(evidence["delta"]["row_count"],1)
                 self.assertEqual(evidence["delta"]["before_digest"],"a"*64)
                 self.assertEqual(evidence["delta"]["after_digest"],"b"*64)
+
+
+    def test_collector_secret_map_rejects_unreferenced_names(self):
+        with patch.dict(os.environ, {
+            "BEHAVIOR_SPEC_COLLECTOR_ENV_JSON": json.dumps({"UNUSED_SECRET":"not-for-this-run"})
+        }, clear=True):
+            with self.assertRaisesRegex(ValueError, "unreferenced names"):
+                matrix.load_collector_secret_values({"BEHAVIOR_SPEC_GAUSSDB_DSN"})
+
+    def test_collector_secret_map_accepts_only_referenced_names(self):
+        with patch.dict(os.environ, {
+            "BEHAVIOR_SPEC_COLLECTOR_ENV_JSON": json.dumps({"BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db"})
+        }, clear=True):
+            values = matrix.load_collector_secret_values({"BEHAVIOR_SPEC_GAUSSDB_DSN"})
+        self.assertEqual(set(values), {"BEHAVIOR_SPEC_GAUSSDB_DSN"})
 
 
 if __name__ == "__main__":
