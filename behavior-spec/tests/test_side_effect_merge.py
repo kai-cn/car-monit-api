@@ -56,5 +56,14 @@ class SideEffectMergeTests(unittest.TestCase):
         result = module.merge(artifact(), data)
         self.assertEqual(result["endpoints"][0]["side_effects"][0]["system"], "gaussdb")
 
+    def test_signed_counter_delta_and_state_digests_are_valid(self):
+        data = snapshot()
+        item = data["side_effects"][0]
+        item["before"] = {"row_count": 2, "digest": "a" * 64}
+        item["after"] = {"row_count": 1, "digest": "b" * 64}
+        item["delta"] = {"row_count": -1, "before_digest": "a" * 64, "after_digest": "b" * 64}
+        result = module.merge(artifact(), data)
+        self.assertEqual(result["endpoints"][0]["side_effects"][0]["delta"]["row_count"], -1)
+
 if __name__ == "__main__":
     unittest.main()

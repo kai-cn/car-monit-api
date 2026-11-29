@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "behavior_id": "API-SYNC-EXAMPLE-001",
+  "fixture_id": "synthetic-sync-v1",
+  "environment_id": "isolated-local",
+  "digest_key_env": "BEHAVIOR_SPEC_DIGEST_KEY",
+  "max_records": 10000,
+  "scopes": [
+    {
+      "system": "gaussdb",
+      "scope": "db:vehicle-fixture",
+      "dsn_env": "BEHAVIOR_SPEC_GAUSSDB_DSN",
+      "table": "behavior_spec.vehicle_fixture",
+      "namespace_column": "fixture_id",
+      "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID",
+      "columns": [
+        "id",
+        "status"
+      ],
+      "order_by": [
+        "id"
+      ]
+    },
+    {
+      "system": "mysql",
+      "scope": "mysql:dictionary-fixture",
+      "dsn_env": "BEHAVIOR_SPEC_MYSQL_DSN",
+      "table": "behavior_spec.dictionary_fixture",
+      "namespace_column": "fixture_id",
+      "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID",
+      "columns": [
+        "id",
+        "dict_value"
+      ],
+      "order_by": [
+        "id"
+      ]
+    },
+    {
+      "system": "redis",
+      "scope": "redis:fixture-prefix",
+      "url_env": "BEHAVIOR_SPEC_REDIS_URL",
+      "key_prefix_env": "BEHAVIOR_SPEC_REDIS_PREFIX"
+    },
+    {
+      "system": "elasticsearch",
+      "scope": "es:snapshot-fixture",
+      "url_env": "BEHAVIOR_SPEC_ES_URL",
+      "index": "snapshot_flow",
+      "namespace_field": "fixture_id",
+      "namespace_env": "BEHAVIOR_SPEC_FIXTURE_ID",
+      "sort_field": "fixture_record_id"
+    },
+    {
+      "system": "kafka",
+      "scope": "kafka:fixture-topic",
+      "bootstrap_servers_env": "BEHAVIOR_SPEC_KAFKA_BOOTSTRAP",
+      "topic": "behavior-spec.synthetic"
+    }
+  ]
+}

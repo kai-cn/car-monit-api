@@ -123,3 +123,36 @@ python behavior-spec/runner/materialize_historical_drafts.py --inventory behavio
 ```
 
 草案中的环境变量仅是命名占位符。维护者仍需为每个场景建立类型明确的合成参数、隔离 Fixture、清理策略、Oracle 和决策记录；不得将生产参数或历史抓包值回填。
+
+## P5 只读副作用采集器
+
+已增加 `runner/collect_side_effects.py` 和 `runner/combine_side_effect_snapshots.py`。采集器按 `schemas/side-effect-collector.schema.json` 中的显式 scope 读取隔离 Fixture，并只输出聚合计数与 HMAC 摘要；它不执行 Fixture 脚本、不调用业务写接口，也不输出原始行、Redis key、ES 文档或 Kafka 消息。
+
+支持的读取方式：
+- GaussDB/PostgreSQL：使用 psycopg 3，事务设为 READ ONLY；仅查询 manifest 声明的列，并以命名空间参数过滤。
+- MySQL：使用可选 PyMySQL 驱动，事务设为 READ ONLY；不支持任意 SQL 字段。
+- Redis：使用 SCAN 限定 `behavior_spec:` 专属前缀，DUMP 仅在内存中参与 HMAC，不保存 key/value。
+- Elasticsearch 7.x：按 namespace term 查询并滚动读取；必须提供 Fixture 内唯一且稳定的 `sort_field`，仅输出文档数和 HMAC。
+- Kafka：读取 topic 元数据及 partition low/high watermark，不消费消息、不提交 offset。
+
+安装隔离 Runner 的可选依赖：
+
+```bash
+python -m pip install -r behavior-spec/requirements-adapters.txt
+```
+
+从 `fixtures/side-effect-collector.example.json` 复制并按合成 Fixture 修改 scope。连接串、命名空间值和摘要密钥只通过环境变量注入；`BEHAVIOR_SPEC_DIGEST_KEY` 至少 32 字节，所有语言实现必须使用相同的隔离密钥，才能比较 HMAC 摘要。
+
+```bash
+python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.json --phase before --out artifacts/before.json
+# 在隔离环境执行已批准的 HTTP 场景，并保存 scenario_probe artifact
+python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.json --phase after --out artifacts/after.json
+python behavior-spec/runner/combine_side_effect_snapshots.py --before artifacts/before.json --after artifacts/after.json --out artifacts/combined-side-effects.json
+python behavior-spec/runner/merge_side_effects.py --artifact artifacts/java.json --snapshot artifacts/combined-side-effects.json --out artifacts/java-with-side-effects.json
+```
+
+每个语言目标都必须独立执行 before → 场景 → after；不可复用另一目标的快照。`combine_side_effect_snapshots.py` 要求 before/after 的 behavior、fixture、environment 和 scope 集合完全一致，计算有符号计数差，并把前后 HMAC 摘要加入 delta，防止只看数量相等而忽略内容不同。
+
+安全限制：默认最多 10,000 条，硬上限 100,000 条；Redis 快照最多 16 MiB，流式 HMAC 汇总最多 64 MiB。数据库列名必须是简单标识符，查询值使用参数绑定。ES `sort_field` 必须是可排序且在 Fixture 命名空间内唯一的字段。任何采集失败都应终止本轮，不得把缺失证据当作零值。
+
+当前 CI 只执行离线校验和单元测试，不连接真实 GaussDB、MySQL、Redis、ES 或 Kafka。真实连接器仍需在专用隔离环境完成连通性、权限、超时、快照一致性和故障恢复验收。
