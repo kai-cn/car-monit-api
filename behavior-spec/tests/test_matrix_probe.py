@@ -68,7 +68,7 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("remote target refused" in item for item in summary["failures"]))
 
     def test_remote_target_requires_https_even_with_explicit_opt_in(self):
-        with patch.dict(os.environ,{"JAVA_URL":"http://java.example.invalid","GO_URL":"https://go.example.invalid"}):
+        with patch.dict(os.environ,{"JAVA_URL":"http://java.example.invalid","GO_URL":"https://go.example.invalid","BEHAVIOR_SPEC_ALLOWED_HOSTS":"java.example.invalid,go.example.invalid"}):
             with patch.object(matrix.scenario_probe,"run_scenario") as send:
                 summary=matrix.run_matrix(
                     self.catalog([self.scenario()]),
@@ -246,6 +246,7 @@ class MatrixProbeTests(unittest.TestCase):
             target["allow_remote"]=True
         env={
             "JAVA_URL":"https://java.example.invalid","GO_URL":"https://go.example.invalid",
+            "BEHAVIOR_SPEC_ALLOWED_HOSTS":"java.example.invalid,go.example.invalid",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"a"*40,
             "BEHAVIOR_SPEC_GO_BUILD_REF":"b"*40
@@ -272,6 +273,7 @@ class MatrixProbeTests(unittest.TestCase):
             target["allow_remote"]=True
         env={
             "JAVA_URL":"https://java.example.invalid","GO_URL":"https://go.example.invalid",
+            "BEHAVIOR_SPEC_ALLOWED_HOSTS":"java.example.invalid,go.example.invalid",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"a"*40,
             "BEHAVIOR_SPEC_GO_BUILD_REF":"b"*40

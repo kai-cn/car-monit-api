@@ -167,9 +167,9 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if (not isinstance(build_ref, str)
                 or not (REVISION_RE.fullmatch(build_ref)
                         or re.fullmatch(r"sha256:[0-9a-f]{64}", build_ref))):
-            raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or sha256 image digest")
+            raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or SHA-256 digest")
         build_identity = artifact.get("build_identity")
-        if (not isinstance(identity, dict) or build_identity.get("schema_version") != "1.0.0"
+        if (not isinstance(build_identity, dict) or build_identity.get("schema_version") != "1.0.0"
                 or build_identity.get("verified") is not True
                 or build_identity.get("variant") != variant
                 or build_identity.get("build_ref") != build_ref
@@ -181,7 +181,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         if not isinstance(build_ref, str) or not BUILD_REF_RE.fullmatch(build_ref):
             raise ValueError(f"{variant}: deployed build ref must be a full Git commit SHA or SHA-256 digest")
         deployment_identity = artifact.get("deployment_identity")
-        if not isinstance(identity, dict) or set(identity) != {
+        if not isinstance(deployment_identity, dict) or set(deployment_identity) != {
             "schema_version", "status", "environment_id", "variant", "build_ref", "identity_sha256"
         }:
             raise ValueError(f"{variant}: verified deployment identity evidence is missing or malformed")

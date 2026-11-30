@@ -518,7 +518,6 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
     def test_unbound_historical_decisions_do_not_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
