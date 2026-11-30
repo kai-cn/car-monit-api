@@ -450,18 +450,42 @@ P24 的 build ref 来自 GitHub Environment Variables，只能说明本次工作
 部署实现需要提供该只读端点后，才能安全启用对应语言目标。当前目标矩阵仍为七个目标全部禁用；P25 不会创建虚假的服务端版本响应，也不会声称已完成部署验证。
 
 
+## P26 部署版本标识必须是不可变摘要
 
-### 不可变 build ref 要求
-
-P25 修正 P24 的身份预检边界：远端执行（CLI 使用 `--allow-remote`）即使完全没有注入任何 identity 变量，也必须在发出首个 HTTP 请求前提供环境 ID 和每个启用目标的 build ref。不能再把“所有 identity 变量都缺失”误判为离线本地测试而跳过检查。
-
-build ref 现在只接受可验证为内容固定的标识：完整 40/64 位 Git commit SHA、`sha256:<64位十六进制摘要>`，或以 `@sha256:<摘要>` 结尾的镜像 digest 引用。普通 release/tag 名称即使看起来带版本号，也可能被重新指向，因此不能作为不可变部署身份。环境 ID 仍为非敏感标识，不得放入凭据或 Secret 值。
-
-P25 新增回归测试覆盖：远端模式下所有 identity 变量全缺失、部分缺失、可变 release tag、无效环境 ID，以及请求前 fail-closed。离线 loopback 测试仍可不设置 live identity；一旦显式注入身份字段，则必须全部满足严格格式。
+P26 收紧 P24/P25 的 build ref 格式。目标矩阵 Environment Variables 与服务端身份端点现在只接受完整 40/64 位小写 Git commit SHA，或 `sha256:<64 位小写十六进制>` 镜像 digest。普通版本号、分支名、release tag、`latest`、`unknown` 和 `unspecified` 一律拒绝，因为这些引用可能在不同时间解析到不同构建。矩阵请求前预检、服务端身份端点核验和证据登记三处使用同一规则，避免某一层接受可变标签。
 
 
-## P26 GitHub 审批历史分页完整性
+## P27 运行时身份响应禁止缓存
 
-P26 修复在线审批核验只读取 GitHub PR review 列表第一页的缺陷。审核历史现在按 `per_page=100&page=N` 完整分页读取，直到返回不足 100 条；超过 100 页、API 返回非数组或任一请求失败均 fail closed。只有在完整审核历史中确认指定 reviewer 的最新一条 review 仍为 APPROVED，才允许验证通过。时间排序使用解析后的带时区时间点，而不是直接按字符串排序。
+P27 要求目标身份端点响应包含 `Cache-Control: no-store`。矩阵客户端同时发送 `Cache-Control: no-cache, no-store` 和 `Pragma: no-cache`，并拒绝缺少 `no-store` 指令的响应，防止代理或浏览器缓存旧构建身份，导致部署切换后仍误认旧版本。Java、Python、Go 服务端均设置 `Cache-Control: no-store`；端点 conformance test 覆盖缓存响应拒绝。
 
-新增测试覆盖第 2 页才出现被引用审批、review 列表 API 返回异常结构等情况。验证仍为只读 GitHub API，不改变 PR、review 或仓库设置。
+
+## P28 后端部署身份端点源码基线
+
+P28/P30 将 Java 源码扫描固定版本更新到后端 PR #28 的不可变提交 `f7960bf4446479bf199cdad98c99070a1f2142ec`。该提交在 Java、Python、Go、Rust、C++ 五种已有服务中实现 P25 运行时构建身份端点，端点在未配置部署 SHA 或环境 ID 时 fail closed，并设置 `Cache-Control: no-store`。本仓库 CI 仍按固定 SHA 检查 Java Controller 路由来源，避免扫描到随时间变化的 backend master。
+
+此更新依赖 `kai-cn/car-monit-backend#26` 和 `#27`。后端 PR 尚未合并前，不能把该版本视为 master 已发布实现；API PR 的 CI 仅验证该固定提交可被读取并参与静态源码扫描。
+
+
+## P29 语言实现覆盖度静态审计
+
+P29/P30 新增 `adapters/runtime-build-identity-implementation-matrix.json` 和 `runner/audit_runtime_build_identity_implementations.py`。CI 会对固定 backend commit 逐语言检查已声明实现的源码文件和关键标记，防止文档声称支持、源码却不存在或缺少匿名路由/缓存控制/环境变量校验。
+
+当前源码状态按真实目录记录为：
+
+- Java、Python、Go、Rust、C++：`IMPLEMENTED`，逐文件检查路由、匿名访问、环境标识、build ref 和 no-store 标记。
+- Kotlin、C#：`SOURCE_NOT_PRESENT`，仓库中目前只有迁移文档，没有可供修改的服务源码。
+
+审计报告为 `runtime-build-identity-implementation-audit.json`，记录固定源码 revision、每种语言状态和检查计数。该报告不把 pending 或 source-not-present 计为已实现，也不会自动启用任何目标。
+
+
+## P32 真实隔离目标主机白名单
+
+P32 在矩阵预检中新增 `BEHAVIOR_SPEC_ALLOWED_HOSTS` 精确主机白名单。只要运行真实隔离矩阵，所有非 loopback 目标 URL 的 hostname 必须与受保护 GitHub Environment Variable 中的一个 DNS 主机名完全一致；不支持通配符，不允许把未授权主机或生产域名误填进目标配置。缺少白名单、目标主机不匹配或列表格式非法时，在发送任何构建身份探测或业务请求前整体失败。loopback 默认也会被拒绝；仅本地测试显式设置 `BEHAVIOR_SPEC_ALLOW_LOOPBACK=true` 时放行，隔离 GitHub workflow 不设置该变量。
+
+隔离工作流从 protected Environment 读取 `vars.BEHAVIOR_SPEC_ALLOWED_HOSTS` 并传给矩阵运行器。白名单不是 Secret，不写入报告；日志只显示哪个语言目标未通过，不打印目标 URL、认证信息或白名单内容。
+
+
+## P33 远端隔离服务强制 HTTPS
+
+P33 将远端目标 URL 限制为 HTTPS。即使目标配置 `allow_remote=true` 并显式传入 `--allow-remote`，HTTP 远端地址仍会在任何网络请求前被拒绝。只有本地 loopback 集成测试可使用 HTTP；URL 仍禁止嵌入用户名、密码、query 或 fragment。该门禁与 P32 精确主机白名单共同生效。

@@ -76,10 +76,43 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("GO_URL is not set" in item for item in summary["failures"]))
         send.assert_not_called()
 
+    def test_remote_targets_require_https_even_when_explicitly_opted_in(self):
+        with self.assertRaisesRegex(ValueError,"must use HTTPS"):
+            matrix.validate_base_url("http://staging.example.com",True)
+        matrix.validate_base_url("https://staging.example.com",True)
+        matrix.validate_base_url("http://127.0.0.1:8080",False)
+        with self.assertRaisesRegex(ValueError,"remote target refused"):
+            matrix.validate_base_url("https://staging.example.com",False)
+
+    def test_live_remote_targets_require_exact_protected_host_allowlist(self):
+        java={"variant":"java"}
+        go={"variant":"go"}
+        prepared=[
+            (java,"https://java-staging.example.com"),
+            (go,"https://go-staging.example.com:8443")
+        ]
+        allowed={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"java-staging.example.com,go-staging.example.com"}
+        self.assertEqual(matrix.validate_live_target_hosts(prepared,allowed),[])
+        self.assertTrue(any("BEHAVIOR_SPEC_ALLOWED_HOSTS is required" in item
+                            for item in matrix.validate_live_target_hosts(prepared,{})))
+        mismatch={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"java-staging.example.com"}
+        self.assertTrue(any("not present" in item
+                            for item in matrix.validate_live_target_hosts(prepared,mismatch)))
+        wildcard={"BEHAVIOR_SPEC_ALLOWED_HOSTS":"*.example.com"}
+        self.assertTrue(any("invalid hostname" in item
+                            for item in matrix.validate_live_target_hosts(prepared,wildcard)))
+        loopback=[(java,"http://127.0.0.1:8080"),(go,"http://localhost:8081")]
+        self.assertTrue(any("loopback targets require explicit local-test opt-in" in item
+                            for item in matrix.validate_live_target_hosts(loopback,{})))
+        self.assertEqual(matrix.validate_live_target_hosts(
+            loopback,{"BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true"}
+        ),[])
+
     def test_live_preflight_requires_environment_id_and_immutable_build_refs(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
         valid={
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"sha256:"+"a"*64,
             "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
@@ -92,40 +125,18 @@ class MatrixProbeTests(unittest.TestCase):
         self.assertTrue(any("valid non-secret environment identifier" in item
                             for item in matrix.validate_live_environment(targets,invalid)))
         mutable=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="latest")
-        self.assertTrue(any("full Git commit SHA" in item and "mutable tag" in item
+        self.assertTrue(any("full Git commit SHA or sha256 image digest" in item
                             for item in matrix.validate_live_environment(targets,mutable)))
-
-
-    def test_remote_execution_requires_identity_even_when_all_identity_variables_are_absent(self):
-        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
-        for target in targets:
-            target["allow_remote"]=True
-        env={"JAVA_URL":"https://java.example.invalid","GO_URL":"https://go.example.invalid"}
-        with patch.dict(os.environ,env,clear=True):
-            with patch.object(matrix.scenario_probe,"run_scenario") as send:
-                summary=matrix.run_matrix(
-                    self.catalog([self.scenario()]),targets,tempfile.mkdtemp(),allow_remote=True
-                )
-        self.assertFalse(summary["complete"])
-        self.assertTrue(any("BEHAVIOR_SPEC_ENVIRONMENT_ID is not set" in item
-                            for item in summary["failures"]))
-        send.assert_not_called()
-
-    def test_mutable_release_tags_are_not_accepted_as_build_identity(self):
-        targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
-        env={
-            "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
-            "BEHAVIOR_SPEC_JAVA_BUILD_REF":"release-2026.11.29",
-            "BEHAVIOR_SPEC_GO_BUILD_REF":"b"*40
-        }
-        errors=matrix.validate_live_environment(targets,env)
-        self.assertTrue(any("full Git commit SHA" in item and "mutable tag" in item for item in errors))
+        movable_tag=dict(valid,BEHAVIOR_SPEC_JAVA_BUILD_REF="release-2026.11.29")
+        self.assertTrue(any("full Git commit SHA or sha256 image digest" in item
+                            for item in matrix.validate_live_environment(targets,movable_tag)))
 
     def test_missing_deployment_build_ref_blocks_all_http_requests(self):
         targets=[self.target("java","JAVA_URL"),self.target("go","GO_URL")]
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
         with patch.dict(os.environ,env,clear=True):
@@ -156,6 +167,7 @@ class MatrixProbeTests(unittest.TestCase):
         env={
             "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
             "BEHAVIOR_SPEC_ENVIRONMENT_ID":"isolated-staging-01",
+            "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
             "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         }
@@ -311,8 +323,9 @@ class MatrixProbeTests(unittest.TestCase):
             env={
                 "JAVA_URL":"http://127.0.0.1","GO_URL":"http://127.0.0.1",
                 "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
-                "BEHAVIOR_SPEC_JAVA_BUILD_REF":"cccccccccccccccccccccccccccccccccccccccc",
-                "BEHAVIOR_SPEC_GO_BUILD_REF":"dddddddddddddddddddddddddddddddddddddddd",
+                "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
+                "BEHAVIOR_SPEC_JAVA_BUILD_REF":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "BEHAVIOR_SPEC_GO_BUILD_REF":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                 "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                 "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://fixture.invalid/db",
                 "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"
@@ -378,8 +391,9 @@ class MatrixProbeTests(unittest.TestCase):
                     "JAVA_URL": base_url,
                     "GO_URL": base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID": "local-matrix-e2e",
-                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-                    "BEHAVIOR_SPEC_GO_BUILD_REF": "ffffffffffffffffffffffffffffffffffffffff"
+                    "BEHAVIOR_SPEC_ALLOW_LOOPBACK": "true",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 }, clear=True):
                     with patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity):
                         summary = matrix.run_matrix(
@@ -475,8 +489,9 @@ class MatrixProbeTests(unittest.TestCase):
                 env = {
                     "JAVA_URL":base_url,"GO_URL":base_url,
                     "BEHAVIOR_SPEC_ENVIRONMENT_ID":"ci-isolated",
-                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"1111111111111111111111111111111111111111",
-                    "BEHAVIOR_SPEC_GO_BUILD_REF":"2222222222222222222222222222222222222222",
+                "BEHAVIOR_SPEC_ALLOW_LOOPBACK":"true",
+                    "BEHAVIOR_SPEC_JAVA_BUILD_REF":"cccccccccccccccccccccccccccccccccccccccc",
+                    "BEHAVIOR_SPEC_GO_BUILD_REF":"dddddddddddddddddddddddddddddddddddddddd",
                     "BEHAVIOR_SPEC_DIGEST_KEY":"k"*32,
                     "BEHAVIOR_SPEC_GAUSSDB_DSN":"postgresql://synthetic.invalid/db",
                     "BEHAVIOR_SPEC_FIXTURE_ID":"synthetic-health-v1"

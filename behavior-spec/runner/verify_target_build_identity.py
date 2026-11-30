@@ -12,7 +12,7 @@ from typing import Any
 
 IDENTITY_PATH = "/.well-known/behavior-spec-build"
 ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-BUILD_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$")
+BUILD_REF_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -31,10 +31,8 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
     """核验目标返回的部署标识与隔离环境声明完全一致。"""
     if not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", variant):
         raise ValueError("target variant is invalid")
-    if not BUILD_REF_RE.fullmatch(expected_build_ref or "") or expected_build_ref.lower() in {
-        "unknown", "unspecified", "latest", "none"
-    }:
-        raise ValueError("expected deployment build reference is invalid")
+    if not isinstance(expected_build_ref, str) or not BUILD_REF_RE.fullmatch(expected_build_ref):
+        raise ValueError("expected deployment build reference must be a full Git commit SHA or sha256 image digest")
     if not ENVIRONMENT_ID_RE.fullmatch(environment_id or ""):
         raise ValueError("expected environment ID is invalid")
     parsed = urllib.parse.urlparse(base_url)
@@ -43,7 +41,12 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
     url = base_url.rstrip("/") + IDENTITY_PATH
     request = urllib.request.Request(
         url,
-        headers={"Accept": "application/json", "User-Agent": "car-monit-api-behavior-spec/1.0"},
+        headers={
+            "Accept": "application/json",
+            "Cache-Control": "no-cache, no-store",
+            "Pragma": "no-cache",
+            "User-Agent": "car-monit-api-behavior-spec/1.0",
+        },
         method="GET",
     )
     try:
@@ -51,10 +54,13 @@ def verify_target_build_identity(base_url: str, variant: str, expected_build_ref
         with opener.open(request, timeout=timeout) as response:
             status = response.status
             content_type = response.headers.get("Content-Type", "")
+            cache_control = response.headers.get("Cache-Control", "").lower()
             if status != 200:
                 raise ValueError(f"build identity endpoint returned HTTP {status}")
             if "application/json" not in content_type.lower():
                 raise ValueError("build identity endpoint must return application/json")
+            if "no-store" not in {item.strip() for item in cache_control.split(",")}:
+                raise ValueError("build identity endpoint must return Cache-Control: no-store")
             raw = response.read(8193)
     except urllib.error.HTTPError as exc:
         raise ValueError(f"build identity endpoint returned HTTP {exc.code}") from None

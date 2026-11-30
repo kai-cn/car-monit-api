@@ -7,7 +7,7 @@ from verify_target_build_identity import verify_target_build_identity
 
 
 class TargetBuildIdentityTests(unittest.TestCase):
-    def server(self, payload, status=200, content_type="application/json", redirect=None):
+    def server(self, payload, status=200, content_type="application/json", redirect=None, cache_control="no-store"):
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 if redirect:
@@ -18,6 +18,8 @@ class TargetBuildIdentityTests(unittest.TestCase):
                 raw=json.dumps(payload).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type",content_type)
+                if cache_control is not None:
+                    self.send_header("Cache-Control",cache_control)
                 self.send_header("Content-Length",str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
@@ -52,6 +54,22 @@ class TargetBuildIdentityTests(unittest.TestCase):
             self.assertEqual(report["environment_id"],"isolated-staging-01")
             self.assertEqual(len(report["identity_sha256"]),64)
             self.assertNotIn("response_body",report)
+        finally:
+            server.shutdown();server.server_close();thread.join(timeout=3)
+
+    def test_rejects_mutable_build_tags_as_expected_identity(self):
+        server,thread,url=self.server(self.payload())
+        try:
+            with self.assertRaisesRegex(ValueError,"full Git commit SHA or sha256 image digest"):
+                verify_target_build_identity(url,"java","release-2026.11.29","isolated-staging-01",timeout=3)
+        finally:
+            server.shutdown();server.server_close();thread.join(timeout=3)
+
+    def test_rejects_cacheable_runtime_identity_responses(self):
+        server,thread,url=self.server(self.payload(),cache_control="public, max-age=300")
+        try:
+            with self.assertRaisesRegex(ValueError,"Cache-Control: no-store"):
+                self.verify(url)
         finally:
             server.shutdown();server.server_close();thread.join(timeout=3)
 
@@ -97,6 +115,7 @@ class TargetBuildIdentityTests(unittest.TestCase):
                 raw=b" "*(8193)
                 self.send_response(200)
                 self.send_header("Content-Type","application/json")
+                self.send_header("Cache-Control","no-store")
                 self.send_header("Content-Length",str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)

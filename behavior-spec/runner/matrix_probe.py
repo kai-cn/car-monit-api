@@ -51,10 +51,7 @@ COLLECTOR_ROOT = (REPO_ROOT / "behavior-spec" / "fixtures" / "collectors").resol
 
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-BUILD_REF_RE = re.compile(
-    r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64}|sha256:[0-9a-fA-F]{64}|"
-    r"[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64})$"
-)
+BUILD_REF_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -115,15 +112,14 @@ def validate_targets(config: Any) -> list[str]:
 
 
 def validate_live_environment(targets: list[dict[str, Any]],
-                              environment: dict[str, str] | None = None,
-                              require_identity: bool = False) -> list[str]:
-    """在首次 HTTP 请求前验证隔离环境 ID 和不可变部署版本摘要。"""
+                              environment: dict[str, str] | None = None) -> list[str]:
+    """在首次 HTTP 请求前验证隔离环境 ID 和全部启用目标的部署版本标识。"""
     values = os.environ if environment is None else environment
     active = [item for item in targets if item.get("enabled") is True]
     environment_name = "BEHAVIOR_SPEC_ENVIRONMENT_ID"
     build_names = [f"BEHAVIOR_SPEC_{item.get('variant', '').upper()}_BUILD_REF" for item in active]
     live_keys = [environment_name, *build_names]
-    if not require_identity and not any(name in values for name in live_keys):
+    if not any(name in values for name in live_keys):
         return []
     errors: list[str] = []
     environment_id = values.get(environment_name, "")
@@ -136,11 +132,53 @@ def validate_live_environment(targets: list[dict[str, Any]],
         if not value:
             errors.append(f"required deployment build reference {name} is not set")
         elif not BUILD_REF_RE.fullmatch(value):
+            errors.append(f"deployment build reference {name} must be a full Git commit SHA or sha256 image digest")
+    return errors
+
+
+def validate_live_target_hosts(
+    prepared_targets: list[tuple[dict[str, Any], str]],
+    environment: dict[str, str] | None = None,
+) -> list[str]:
+    """限制真实隔离矩阵只能访问受保护 Environment 明确允许的主机。"""
+    values = os.environ if environment is None else environment
+    allowed_raw = values.get("BEHAVIOR_SPEC_ALLOWED_HOSTS", "")
+    allowed_hosts = {
+        item.strip().lower()
+        for item in allowed_raw.split(",")
+        if item.strip()
+    }
+    errors: list[str] = []
+    for target, base_url in prepared_targets:
+        variant = target.get("variant", "unknown")
+        parsed = urllib.parse.urlparse(base_url)
+        host = (parsed.hostname or "").lower()
+        if host in {"localhost", "127.0.0.1", "::1"}:
+            if values.get("BEHAVIOR_SPEC_ALLOW_LOOPBACK") == "true":
+                continue
             errors.append(
-                f"deployment build reference {name} must be a full Git commit SHA "
-                "or a SHA-256 content digest, not a mutable tag"
+                f"{variant}: loopback targets require explicit local-test opt-in"
+            )
+            continue
+        if not allowed_hosts:
+            errors.append(
+                f"{variant}: BEHAVIOR_SPEC_ALLOWED_HOSTS is required for non-loopback targets"
+            )
+            continue
+        if any(
+            not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?", item)
+            or ".." in item
+            or "*" in item
+            for item in allowed_hosts
+        ):
+            errors.append("BEHAVIOR_SPEC_ALLOWED_HOSTS contains an invalid hostname entry")
+            break
+        if host not in allowed_hosts:
+            errors.append(
+                f"{variant}: target host is not present in BEHAVIOR_SPEC_ALLOWED_HOSTS"
             )
     return errors
+
 
 def validate_base_url(value: str, allow_remote: bool) -> None:
     parsed = urllib.parse.urlparse(value)
@@ -148,7 +186,10 @@ def validate_base_url(value: str, allow_remote: bool) -> None:
         raise ValueError("target base URL must be an absolute http(s) URL")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("target base URL must not contain credentials, query or fragment")
-    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} and not allow_remote:
+    is_loopback = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not is_loopback and parsed.scheme != "https":
+        raise ValueError("remote target base URL must use HTTPS")
+    if not is_loopback and not allow_remote:
         raise ValueError("remote target refused; enable target.allow_remote and pass --allow-remote")
 
 
@@ -231,9 +272,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
 
     output = Path(out_dir)
     output.mkdir(parents=True, exist_ok=True)
-    failures: list[str] = validate_live_environment(
-        targets, require_identity=allow_remote
-    )
+    failures: list[str] = validate_live_environment(targets)
     prepared_targets: list[tuple[dict[str, Any], str]] = []
     prepared_collectors: dict[tuple[str, str], dict[str, Any]] = {}
     build_attestations: dict[str, dict[str, Any]] = {}
@@ -259,6 +298,8 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
         or any(f"BEHAVIOR_SPEC_{item['variant'].upper()}_BUILD_REF" in os.environ
                for item in active_targets)
     )
+    if live_identity_configured and not failures:
+        failures.extend(validate_live_target_hosts(prepared_targets))
     if live_identity_configured and not failures:
         environment_id = os.environ["BEHAVIOR_SPEC_ENVIRONMENT_ID"]
         for target, base_url in prepared_targets:

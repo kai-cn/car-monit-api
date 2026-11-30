@@ -27,7 +27,9 @@ P25 进一步要求每个启用目标实现只读部署身份端点：
       "environment_id": "<隔离环境 ID>"
     }
 
-响应必须恰好包含上述四个字段，HTTP 状态为 200，不允许重定向，响应体最大 8192 字节。返回的 variant、build_ref 和 environment_id 必须与本次矩阵配置完全一致。该端点不得返回 token、连接串、主机名或其他部署机密。矩阵在运行任何业务场景前逐目标核验该端点；任一目标版本不匹配，整次矩阵不发送业务请求。产物仅保存身份字段和规范化 SHA-256，不保存端点原始响应正文。
+响应必须恰好包含上述四个字段，HTTP 状态为 200，必须设置 `Cache-Control: no-store`，不允许重定向，响应体最大 8192 字节。客户端发送 `Cache-Control: no-cache, no-store` 和 `Pragma: no-cache`，并拒绝可缓存响应。返回的 variant、build_ref 和 environment_id 必须与本次矩阵配置完全一致。该端点不得返回 token、连接串、主机名或其他部署机密。矩阵在运行任何业务场景前逐目标核验该端点；任一目标版本不匹配，整次矩阵不发送业务请求。产物仅保存身份字段和规范化 SHA-256，不保存端点原始响应正文。
+
+build ref 的合法格式进一步收紧为完整 40/64 位小写 Git commit SHA 或 `sha256:<64 位小写十六进制>` 镜像 digest；普通 release tag、分支名和 `latest` 均不视为不可变部署身份。
 
 在部署双方实现此端点前，不应启用对应目标，也不能把 Environment Variables 中声明的 build ref 误当作服务端实际部署版本的证明。
 
@@ -88,14 +90,7 @@ evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策
       --require-ready
 
 
-
-### 不可变 build ref 要求
-
-远端矩阵运行必须同时设置 `BEHAVIOR_SPEC_ENVIRONMENT_ID` 和所有启用目标的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF`。即使所有身份变量都未设置，只要以 `--allow-remote` 运行，预检也会失败并阻止 HTTP 请求。
-
-build ref 必须是完整 Git commit SHA（40 或 64 位十六进制）、`sha256:<64位十六进制摘要>`，或镜像 digest 形式 `<镜像路径>@sha256:<64位十六进制摘要>`。普通 tag（例如 `release-2026.11.29`）不是不可变身份，不能用于登记可审计运行证据。不得将任何凭据、token 或 Secret 内容写入环境 ID 或 build ref。
+P32 要求远端隔离目标额外配置非 Secret GitHub Environment Variable `BEHAVIOR_SPEC_ALLOWED_HOSTS`，值为逗号分隔的精确 DNS 主机名列表，不允许通配符。所有非 loopback 的目标 URL 主机必须与列表中的一项完全匹配；缺少列表、目标主机不匹配或列表格式非法时，在发送构建身份探测请求和业务请求前整体失败。loopback 地址默认也会被拒绝；只有本地集成测试显式设置 `BEHAVIOR_SPEC_ALLOW_LOOPBACK=true` 才能使用。隔离 GitHub workflow 不设置该变量。该规则用于避免误将生产域名或未授权服务地址填入隔离矩阵。
 
 
-## P26 审批历史分页
-
-在线核验器读取 PR review 历史时使用 GitHub API 的 100 条分页，逐页读取到最后一页，不能仅依据第一页判断某位审核人的最新决定。超过 100 页、分页响应不是数组或 API 请求异常时整份审批验证失败。reviewer 最新一条审核的排序依据为解析后的带时区时间点，避免不同 UTC offset 的时间字符串按字典序排序产生错误。
+P33 规定所有非 loopback 远端目标必须使用 HTTPS，即使 target 已显式设置 `allow_remote=true` 且工作流传入 `--allow-remote` 也不能例外。HTTP 仅允许本地 loopback 测试地址。目标 URL 仍不得包含用户名、密码、query 或 fragment。
