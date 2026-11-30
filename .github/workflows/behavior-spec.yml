@@ -30,14 +30,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Verify accepted live evidence approval through GitHub API
-        if: ${{ hashFiles('behavior-spec/evidence/accepted/live-matrix-manifest.json') != '' || hashFiles('behavior-spec/evidence/accepted/live-matrix-approval.json') != '' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python behavior-spec/runner/verify_live_approval_review.py \
-            --manifest behavior-spec/evidence/accepted/live-matrix-manifest.json \
-            --approval behavior-spec/evidence/accepted/live-matrix-approval.json
       - uses: actions/checkout@v4
         with:
           repository: kai-cn/car-monit-backend

@@ -146,6 +146,14 @@ class ReleaseReadinessTests(unittest.TestCase):
         self.assertLess(audit_step.index(guard),audit_step.index("verify_live_approval_review.py"))
         self.assertIn("Deferring accepted live-evidence verification until the evidence PR is merged into master",audit_step)
         self.assertIn('LIVE_ARGS+=(--live-evidence-manifest "$LIVE_MANIFEST"',audit_step)
+        self.assertNotIn("      - name: Verify accepted live evidence approval through GitHub API",workflow)
+    def test_isolated_preflight_receives_protected_host_allowlist(self):
+        workflow = (ROOT.parent / ".github" / "workflows" / "behavior-spec-isolated.yml").read_text(encoding="utf-8")
+        preflight_start = workflow.index("      - name: Preflight protected isolated environment before HTTP requests")
+        preflight_end = workflow.index("      - name: Run isolated cross-language matrix",preflight_start)
+        preflight_step = workflow[preflight_start:preflight_end]
+        self.assertIn("BEHAVIOR_SPEC_ALLOWED_HOSTS: ${{ vars.BEHAVIOR_SPEC_ALLOWED_HOSTS }}",preflight_step)
+        self.assertIn("preflight_isolated_matrix.py",preflight_step)
 
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
