@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<title>湘W35975 轨迹还原</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2d3d;background:#f5f7fa}
+header{padding:18px 26px;background:#0f2744;color:#fff}
+header h1{margin:0;font-size:20px} header p{margin:6px 0 0;color:#b8c7d9;font-size:13px}
+.cards{display:flex;gap:16px;padding:18px 26px}
+.card{background:#fff;border-radius:10px;padding:14px 18px;box-shadow:0 2px 10px rgba(15,39,68,.08);min-width:120px}
+.card b{display:block;font-size:22px;margin-top:6px;color:#0f2744}
+.wrap{padding:0 26px 26px}
+.panel{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(15,39,68,.08);margin-bottom:16px}
+.panel h2{margin:0;padding:12px 16px;font-size:14px;border-bottom:1px solid #edf1f5;background:#fafcff}
+#map{height:520px}
+svg{display:block;width:100%;height:auto;background:linear-gradient(180deg,#eef5ff,#f8fbff)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 10px;border-bottom:1px solid #edf1f5;text-align:left}
+th{background:#fafcff;color:#5b6b7f}
+</style></head><body>
+<header><h1>车辆轨迹还原 · 湘W35975</h1>
+<p>轨迹 ID e6b457c28ea3345cbfb1d5a91c8a7950 · 点位 24 · 状态 1</p></header>
+<div class="cards">
+<div class="card">轨迹点<b>24</b></div>
+<div class="card">总里程<b>306.0 km</b></div>
+<div class="card">时长<b>238 min</b></div>
+<div class="card">平均速度<b>77 km/h</b></div>
+</div>
+<div class="wrap">
+<div class="panel"><h2>交互地图（Leaflet / OpenStreetMap）</h2><div id="map"></div></div>
+<div class="panel"><h2>离线路线预览（无网络也可查看）</h2>
+<svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg">
+<polyline points="61.1,480.0 54.0,438.0 54.0,438.0 44.2,399.4 44.2,399.4 49.8,358.0 49.8,358.0 40.0,319.4 40.0,319.4 58.5,246.4 58.5,246.4 197.8,186.8 197.8,186.8 301.9,163.0 301.9,163.0 419.4,136.8 419.4,136.8 520.2,113.6 520.2,113.6 637.6,87.3 637.6,87.3 741.8,63.5 741.8,63.5 860.0,40.0" fill="none" stroke="#e74c3c" stroke-width="4"
+ stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="61.1" cy="480.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="68.1" y="473.0" font-size="11" fill="#1f2d3d">1</text>
+<circle cx="54.0" cy="438.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="61.0" y="431.0" font-size="11" fill="#1f2d3d">2</text>
+<circle cx="54.0" cy="438.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="61.0" y="431.0" font-size="11" fill="#1f2d3d">3</text>
+<circle cx="44.2" cy="399.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="51.2" y="392.4" font-size="11" fill="#1f2d3d">4</text>
+<circle cx="44.2" cy="399.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="51.2" y="392.4" font-size="11" fill="#1f2d3d">5</text>
+<circle cx="49.8" cy="358.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="56.8" y="351.0" font-size="11" fill="#1f2d3d">6</text>
+<circle cx="49.8" cy="358.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="56.8" y="351.0" font-size="11" fill="#1f2d3d">7</text>
+<circle cx="40.0" cy="319.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="47.0" y="312.4" font-size="11" fill="#1f2d3d">8</text>
+<circle cx="40.0" cy="319.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="47.0" y="312.4" font-size="11" fill="#1f2d3d">9</text>
+<circle cx="58.5" cy="246.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="65.5" y="239.4" font-size="11" fill="#1f2d3d">10</text>
+<circle cx="58.5" cy="246.4" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="65.5" y="239.4" font-size="11" fill="#1f2d3d">11</text>
+<circle cx="197.8" cy="186.8" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="204.8" y="179.8" font-size="11" fill="#1f2d3d">12</text>
+<circle cx="197.8" cy="186.8" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="204.8" y="179.8" font-size="11" fill="#1f2d3d">13</text>
+<circle cx="301.9" cy="163.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="308.9" y="156.0" font-size="11" fill="#1f2d3d">14</text>
+<circle cx="301.9" cy="163.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="308.9" y="156.0" font-size="11" fill="#1f2d3d">15</text>
+<circle cx="419.4" cy="136.8" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="426.4" y="129.8" font-size="11" fill="#1f2d3d">16</text>
+<circle cx="419.4" cy="136.8" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="426.4" y="129.8" font-size="11" fill="#1f2d3d">17</text>
+<circle cx="520.2" cy="113.6" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="527.2" y="106.6" font-size="11" fill="#1f2d3d">18</text>
+<circle cx="520.2" cy="113.6" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="527.2" y="106.6" font-size="11" fill="#1f2d3d">19</text>
+<circle cx="637.6" cy="87.3" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="644.6" y="80.3" font-size="11" fill="#1f2d3d">20</text>
+<circle cx="637.6" cy="87.3" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="644.6" y="80.3" font-size="11" fill="#1f2d3d">21</text>
+<circle cx="741.8" cy="63.5" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="748.8" y="56.5" font-size="11" fill="#1f2d3d">22</text>
+<circle cx="741.8" cy="63.5" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="748.8" y="56.5" font-size="11" fill="#1f2d3d">23</text>
+<circle cx="860.0" cy="40.0" r="5" fill="#e74c3c" stroke="#fff" stroke-width="2"/><text x="867.0" y="33.0" font-size="11" fill="#1f2d3d">24</text>
+</svg></div>
+<div class="panel"><h2>轨迹点明细</h2>
+<table><thead><tr><th>#</th><th>时间</th><th>类型</th><th>设施</th><th>经纬度</th></tr></thead>
+<tbody><tr><td>1</td><td>2026-11-30T16:42:51.000+08:00</td><td>ZdTrails:FeeStationEnter</td><td>T0025</td><td>114.947000,25.823000</td></tr>
+<tr><td>2</td><td>2026-11-30T17:02:44.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G45000042</td><td>114.934502,26.025151</td></tr>
+<tr><td>3</td><td>2026-11-30T17:02:46.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G45000042</td><td>114.934502,26.025151</td></tr>
+<tr><td>4</td><td>2026-11-30T17:17:54.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G45000041</td><td>114.916992,26.210796</td></tr>
+<tr><td>5</td><td>2026-11-30T17:17:56.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G45000041</td><td>114.916992,26.210796</td></tr>
+<tr><td>6</td><td>2026-11-30T17:34:10.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G45000040</td><td>114.927008,26.410204</td></tr>
+<tr><td>7</td><td>2026-11-30T17:34:12.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G45000040</td><td>114.927008,26.410204</td></tr>
+<tr><td>8</td><td>2026-11-30T17:49:20.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G45000039</td><td>114.909498,26.595849</td></tr>
+<tr><td>9</td><td>2026-11-30T17:49:22.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G45000039</td><td>114.909498,26.595849</td></tr>
+<tr><td>10</td><td>2026-11-30T18:20:32.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G45000038</td><td>114.942500,26.947500</td></tr>
+<tr><td>11</td><td>2026-11-30T18:20:34.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G45000038</td><td>114.942500,26.947500</td></tr>
+<tr><td>12</td><td>2026-11-30T18:54:31.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000069</td><td>115.190614,27.234164</td></tr>
+<tr><td>13</td><td>2026-11-30T18:54:33.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000069</td><td>115.190614,27.234164</td></tr>
+<tr><td>14</td><td>2026-11-30T19:10:52.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000068</td><td>115.376031,27.348730</td></tr>
+<tr><td>15</td><td>2026-11-30T19:10:54.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000068</td><td>115.376031,27.348730</td></tr>
+<tr><td>16</td><td>2026-11-30T19:29:10.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000067</td><td>115.585228,27.475185</td></tr>
+<tr><td>17</td><td>2026-11-30T19:29:12.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000067</td><td>115.585228,27.475185</td></tr>
+<tr><td>18</td><td>2026-11-30T19:45:00.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000066</td><td>115.764772,27.586815</td></tr>
+<tr><td>19</td><td>2026-11-30T19:45:02.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000066</td><td>115.764772,27.586815</td></tr>
+<tr><td>20</td><td>2026-11-30T20:03:16.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000065</td><td>115.973969,27.713270</td></tr>
+<tr><td>21</td><td>2026-11-30T20:03:18.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000065</td><td>115.973969,27.713270</td></tr>
+<tr><td>22</td><td>2026-11-30T20:19:34.000+08:00</td><td>ZdTrails:FeeRecord</td><td>G46000064</td><td>116.159386,27.827836</td></tr>
+<tr><td>23</td><td>2026-11-30T20:19:36.000+08:00</td><td>ZdTrails:GantryCapture</td><td>G46000064</td><td>116.159386,27.827836</td></tr>
+<tr><td>24</td><td>2026-11-30T20:40:30.000+08:00</td><td>ZdTrails:FeeStationExit</td><td>T0017</td><td>116.370000,27.941000</td></tr></tbody></table></div>
+</div>
+<script>
+var map=L.map('map');
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,
+ attribution:'&copy; OpenStreetMap'}).addTo(map);
+var line=L.polyline([[25.823000,114.947000],[26.025151,114.934502],[26.025151,114.934502],[26.210796,114.916992],[26.210796,114.916992],[26.410204,114.927008],[26.410204,114.927008],[26.595849,114.909498],[26.595849,114.909498],[26.947500,114.942500],[26.947500,114.942500],[27.234164,115.190614],[27.234164,115.190614],[27.348730,115.376031],[27.348730,115.376031],[27.475185,115.585228],[27.475185,115.585228],[27.586815,115.764772],[27.586815,115.764772],[27.713270,115.973969],[27.713270,115.973969],[27.827836,116.159386],[27.827836,116.159386],[27.941000,116.370000]],{color:'#e74c3c',weight:5}).addTo(map);
+L.circleMarker([25.823000,114.947000],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>1. ZdTrails:FeeStationEnter</b><br/>2026-11-30T16:42:51.000+08:00<br/>T0025');
+L.circleMarker([26.025151,114.934502],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>2. ZdTrails:FeeRecord</b><br/>2026-11-30T17:02:44.000+08:00<br/>G45000042');
+L.circleMarker([26.025151,114.934502],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>3. ZdTrails:GantryCapture</b><br/>2026-11-30T17:02:46.000+08:00<br/>G45000042');
+L.circleMarker([26.210796,114.916992],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>4. ZdTrails:FeeRecord</b><br/>2026-11-30T17:17:54.000+08:00<br/>G45000041');
+L.circleMarker([26.210796,114.916992],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>5. ZdTrails:GantryCapture</b><br/>2026-11-30T17:17:56.000+08:00<br/>G45000041');
+L.circleMarker([26.410204,114.927008],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>6. ZdTrails:FeeRecord</b><br/>2026-11-30T17:34:10.000+08:00<br/>G45000040');
+L.circleMarker([26.410204,114.927008],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>7. ZdTrails:GantryCapture</b><br/>2026-11-30T17:34:12.000+08:00<br/>G45000040');
+L.circleMarker([26.595849,114.909498],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>8. ZdTrails:FeeRecord</b><br/>2026-11-30T17:49:20.000+08:00<br/>G45000039');
+L.circleMarker([26.595849,114.909498],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>9. ZdTrails:GantryCapture</b><br/>2026-11-30T17:49:22.000+08:00<br/>G45000039');
+L.circleMarker([26.947500,114.942500],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>10. ZdTrails:FeeRecord</b><br/>2026-11-30T18:20:32.000+08:00<br/>G45000038');
+L.circleMarker([26.947500,114.942500],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>11. ZdTrails:GantryCapture</b><br/>2026-11-30T18:20:34.000+08:00<br/>G45000038');
+L.circleMarker([27.234164,115.190614],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>12. ZdTrails:FeeRecord</b><br/>2026-11-30T18:54:31.000+08:00<br/>G46000069');
+L.circleMarker([27.234164,115.190614],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>13. ZdTrails:GantryCapture</b><br/>2026-11-30T18:54:33.000+08:00<br/>G46000069');
+L.circleMarker([27.348730,115.376031],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>14. ZdTrails:FeeRecord</b><br/>2026-11-30T19:10:52.000+08:00<br/>G46000068');
+L.circleMarker([27.348730,115.376031],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>15. ZdTrails:GantryCapture</b><br/>2026-11-30T19:10:54.000+08:00<br/>G46000068');
+L.circleMarker([27.475185,115.585228],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>16. ZdTrails:FeeRecord</b><br/>2026-11-30T19:29:10.000+08:00<br/>G46000067');
+L.circleMarker([27.475185,115.585228],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>17. ZdTrails:GantryCapture</b><br/>2026-11-30T19:29:12.000+08:00<br/>G46000067');
+L.circleMarker([27.586815,115.764772],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>18. ZdTrails:FeeRecord</b><br/>2026-11-30T19:45:00.000+08:00<br/>G46000066');
+L.circleMarker([27.586815,115.764772],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>19. ZdTrails:GantryCapture</b><br/>2026-11-30T19:45:02.000+08:00<br/>G46000066');
+L.circleMarker([27.713270,115.973969],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>20. ZdTrails:FeeRecord</b><br/>2026-11-30T20:03:16.000+08:00<br/>G46000065');
+L.circleMarker([27.713270,115.973969],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>21. ZdTrails:GantryCapture</b><br/>2026-11-30T20:03:18.000+08:00<br/>G46000065');
+L.circleMarker([27.827836,116.159386],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>22. ZdTrails:FeeRecord</b><br/>2026-11-30T20:19:34.000+08:00<br/>G46000064');
+L.circleMarker([27.827836,116.159386],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>23. ZdTrails:GantryCapture</b><br/>2026-11-30T20:19:36.000+08:00<br/>G46000064');
+L.circleMarker([27.941000,116.370000],{radius:6,color:'#fff',weight:2,fillColor:'#e74c3c',fillOpacity:1}).addTo(map).bindPopup('<b>24. ZdTrails:FeeStationExit</b><br/>2026-11-30T20:40:30.000+08:00<br/>T0017');
+map.fitBounds(line.getBounds(),{padding:[30,30]});
+</script></body></html>

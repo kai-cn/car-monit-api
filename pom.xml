@@ -45,6 +45,7 @@
     <modules>
         <module>pro-base-common</module>
         <module>pro-business-api</module>
+        <module>iot-simulator</module>
     </modules>
 
     <dependencyManagement>
@@ -90,6 +91,12 @@
             <dependency>
                 <groupId>org.apache.flink</groupId>
                 <artifactId>flink-runtime_2.11</artifactId>
+                <version>${flink.version}</version>
+            </dependency>
+            <!-- RocksDB 状态后端：30 天 keyed state 必须持久化到 RocksDB -->
+            <dependency>
+                <groupId>org.apache.flink</groupId>
+                <artifactId>flink-statebackend-rocksdb_2.11</artifactId>
                 <version>${flink.version}</version>
             </dependency>
 
