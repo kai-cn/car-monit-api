@@ -31,7 +31,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mysql-connector-java.version>8.0.27</mysql-connector-java.version>
         <dynamic-datasource-spring-boot-starter.version>3.4.0</dynamic-datasource-spring-boot-starter.version>
-        <spring-kafka.version>2.5.15.RELEASE</spring-kafka.version>
+        <!-- 与 Spring Boot 2.7.18 匹配；2.5.15 缺 RetryTopicConfiguration 会导致启动失败 -->
+        <spring-kafka.version>2.8.11</spring-kafka.version>
         <!-- RocketMQ版本 -->
         <rocketmq.version>2.2.3</rocketmq.version>
         <!-- RabbitMQ版本 -->
