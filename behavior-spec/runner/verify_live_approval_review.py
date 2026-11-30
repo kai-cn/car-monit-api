@@ -11,6 +11,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+
+import live_evidence
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -234,6 +236,53 @@ def verify_approval_review(
     }
 
 
+
+def verify_live_workflow_run(
+    manifest: Any, fetch_json: Callable[[str], dict[str, Any]]
+) -> list[str]:
+    """核验清单引用的隔离工作流确实在 master 上成功完成。"""
+    if not isinstance(manifest, dict):
+        return ["live evidence manifest must be a JSON object"]
+    workflow = manifest.get("workflow")
+    if not isinstance(workflow, dict):
+        return ["live evidence manifest workflow metadata is missing"]
+    run_id = workflow.get("run_id")
+    attempt = workflow.get("run_attempt")
+    if (not isinstance(run_id, int) or isinstance(run_id, bool) or run_id <= 0
+            or not isinstance(attempt, int) or isinstance(attempt, bool) or attempt <= 0):
+        return ["live evidence workflow run_id and run_attempt must be positive integers"]
+    path = f"/repos/kai-cn/car-monit-api/actions/runs/{run_id}/attempts/{attempt}"
+    try:
+        run = fetch_json(path)
+    except (OSError, ValueError, HTTPError, URLError) as exc:
+        return [f"GitHub Actions run verification failed: {type(exc).__name__}"]
+    if not isinstance(run, dict):
+        return ["GitHub Actions run API response is invalid"]
+
+    errors: list[str] = []
+    if run.get("id") != run_id or run.get("run_attempt") != attempt:
+        errors.append("GitHub Actions run ID or attempt does not match evidence manifest")
+    if run.get("status") != "completed" or run.get("conclusion") != "success":
+        errors.append("referenced GitHub Actions run must be completed successfully")
+    if run.get("head_sha") != manifest.get("source_revision"):
+        errors.append("GitHub Actions run head SHA does not match evidence source revision")
+    if run.get("head_branch") != "master" or workflow.get("ref") != "refs/heads/master":
+        errors.append("live evidence must originate from the master branch")
+    if run.get("event") != "workflow_dispatch":
+        errors.append("live evidence must originate from a manually dispatched isolated workflow")
+    run_path = run.get("path")
+    if (not isinstance(run_path, str)
+            or not run_path.startswith(".github/workflows/behavior-spec-isolated.yml@")):
+        errors.append("GitHub Actions run is not the isolated behavior-spec workflow")
+    repository = run.get("repository")
+    if not isinstance(repository, dict) or repository.get("full_name") != "kai-cn/car-monit-api":
+        errors.append("GitHub Actions run repository does not match the benchmark repository")
+    head_repository = run.get("head_repository")
+    if not isinstance(head_repository, dict) or head_repository.get("full_name") != "kai-cn/car-monit-api":
+        errors.append("GitHub Actions run head repository does not match the benchmark repository")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
@@ -245,12 +294,22 @@ def main() -> int:
         manifest = load_json(args.manifest)
         approval = load_json(args.approval)
         token = os.environ.get(args.token_env)
+        if not token:
+            raise ValueError(f"required GitHub API token environment variable is missing: {args.token_env}")
+        manifest_errors = live_evidence.validate_evidence_manifest(manifest)
+        if manifest_errors:
+            raise ValueError("live evidence manifest invalid: " + "; ".join(manifest_errors))
         if Path(args.manifest).as_posix() != MANIFEST_PATH or Path(args.approval).as_posix() != APPROVAL_PATH:
             raise ValueError("manifest and approval must be the accepted evidence files under behavior-spec/evidence/accepted/")
         report = verify_approval_review(
             manifest, approval, lambda url: github_get(url, token),
             {MANIFEST_PATH: manifest, APPROVAL_PATH: approval}
         )
+        workflow_errors = verify_live_workflow_run(
+            manifest, lambda path: github_get("https://api.github.com" + path, token)
+        )
+        report["errors"].extend(workflow_errors)
+        report["status"] = "VERIFIED" if not report["errors"] else "INVALID"
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

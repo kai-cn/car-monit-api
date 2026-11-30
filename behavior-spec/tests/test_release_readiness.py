@@ -143,7 +143,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             report = audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
             self.assertEqual(report["readiness"],"NOT_READY")
             self.assertEqual(report["summary"]["java_route_source_gaps"],46)
-            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
             self.assertEqual(report["summary"]["enabled_targets"],0)
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
@@ -334,21 +334,112 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertIn("HISTORICAL_PROMOTION_LEDGER_INVALID",{x["id"] for x in report["blockers"]})
             self.assertEqual(report["summary"]["historical_drafts_pending"],364)
 
+    def test_raw_historical_approval_entries_do_not_clear_gate_without_promotion_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            ledger = {"reviews":[
+                {"behavior_id":f"HIST-{i:03d}","decision":"APPROVED"}
+                for i in range(364)
+            ]}
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp)
+            )
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
+            self.assertIn(
+                "HISTORICAL_CASE_PROMOTION",
+                {item["id"] for item in report["blockers"]}
+            )
+
     def test_oracle_ledger_report_is_bound_to_current_review_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             source_review = self.source_review_report(route)
             oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
+            candidate = {"schema_version":"1.0.0","catalog_id":"candidate","scenarios":[]}
+            oracle_report["candidate_catalog_sha256"] = live_evidence.canonical_sha256(candidate)
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),
                 java_route_source_review=source_review,
                 behavior_catalog=catalog,
-                oracle_approval_report=oracle_report
+                oracle_approval_report=oracle_report,
+                oracle_candidate_catalog=candidate
             )
             self.assertEqual(report["summary"]["oracle_ledger_review_status"],"IN_PROGRESS")
             self.assertEqual(report["summary"]["oracle_ledger_reviews_pending"],87)
-            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
             self.assertNotIn("ORACLE_APPROVAL_LEDGER_INVALID",{item["id"] for item in report["blockers"]})
+
+    def test_exactly_activated_oracle_candidate_is_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            scenario = {
+                "behavior_id":"ROUTE-001","enabled":True,
+                "oracle_record":{"approved":True}
+            }
+            candidate = {
+                "schema_version":"1.0.0","catalog_id":"candidate",
+                "scenarios":[scenario]
+            }
+            catalog["scenarios"] = [scenario]
+            source_review = self.source_review_report(route)
+            oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
+            oracle_report["summary"] = {
+                "reviews_total":87,"reviews_pending":86,
+                "approved_scenarios":1,"rejected_reviews":0,"candidate_scenarios":1
+            }
+            oracle_report["status"] = "IN_PROGRESS"
+            oracle_report["candidate_catalog_sha256"] = live_evidence.canonical_sha256(candidate)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,
+                behavior_catalog=catalog,
+                oracle_approval_report=oracle_report,
+                oracle_candidate_catalog=candidate
+            )
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertNotIn(
+                "APPROVED_CATALOG_ORACLE_BINDING",
+                {item["id"] for item in report["blockers"]}
+            )
+
+    def test_approved_oracle_candidate_must_be_activated_exactly_before_counting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            candidate_scenario = {
+                "behavior_id":"ROUTE-001","enabled":True,
+                "oracle_record":{"approved":True}
+            }
+            candidate = {
+                "schema_version":"1.0.0","catalog_id":"candidate",
+                "scenarios":[candidate_scenario]
+            }
+            catalog["scenarios"] = [{
+                "behavior_id":"ROUTE-001","enabled":True,
+                "oracle_record":{"approved":True},
+                "assertions":{"status":200}
+            }]
+            source_review = self.source_review_report(route)
+            oracle_report = self.oracle_approval_report(route,service,queue,catalog,source_review)
+            oracle_report["summary"] = {
+                "reviews_total":87,"reviews_pending":86,
+                "approved_scenarios":1,"rejected_reviews":0,"candidate_scenarios":1
+            }
+            oracle_report["status"] = "IN_PROGRESS"
+            oracle_report["candidate_catalog_sha256"] = live_evidence.canonical_sha256(candidate)
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),
+                java_route_source_review=source_review,
+                behavior_catalog=catalog,
+                oracle_approval_report=oracle_report,
+                oracle_candidate_catalog=candidate
+            )
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
+            self.assertIn(
+                "APPROVED_CATALOG_ORACLE_BINDING",
+                {item["id"] for item in report["blockers"]}
+            )
 
     def test_stale_oracle_ledger_report_blocks_readiness(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -404,7 +495,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual(report["summary"]["java_route_source_gaps"], 46)
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
-    def test_approved_ledgers_reduce_pending_counts(self):
+    def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
@@ -416,8 +507,10 @@ class ReleaseReadinessTests(unittest.TestCase):
                 "oracle_record":{"approved":True}
             }]
             report=audit.build_report(route,service,queue,history,ledger,targets,catalog,Path(tmp))
-            self.assertEqual(report["summary"]["historical_drafts_pending"],362)
-            self.assertEqual(report["summary"]["oracle_reviews_pending"],86)
+            self.assertEqual(report["summary"]["historical_drafts_pending"],364)
+            self.assertEqual(report["summary"]["historical_ledger_approved"],0)
+            self.assertEqual(report["summary"]["historical_ledger_review_status"],"NOT_STARTED")
+            self.assertEqual(report["summary"]["oracle_reviews_pending"],87)
 
 
 if __name__ == "__main__":

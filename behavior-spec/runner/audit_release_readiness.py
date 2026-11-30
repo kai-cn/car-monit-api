@@ -106,6 +106,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
 
     oracle_ledger_errors: list[str] = []
     oracle_ledger_status = "NOT_STARTED"
+    if oracle_approval_report is None:
+        oracle_ledger_errors.append("Oracle approval report is missing")
     oracle_ledger_summary: dict[str, int] = {
         "reviews_total": 0, "reviews_pending": 0,
         "approved_scenarios": 0, "rejected_reviews": 0,
@@ -270,12 +272,51 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "count": 1,
             "detail": "; ".join(oracle_ledger_errors)
         })
-    approved_oracle_count = sum(
-        1 for item in approved_catalog.get("scenarios", [])
-        if isinstance(item, dict) and isinstance(item.get("oracle_record"), dict)
-        and item["oracle_record"].get("approved") is True
-    )
     route_total = route_summary.get("contract_routes", review_summary.get("routes_total", 0))
+    approved_oracle_count = 0
+    activated_oracle_errors: list[str] = []
+    if oracle_approval_report is None:
+        activated_oracle_errors.append("Oracle approval report is required to count approved scenarios")
+    elif not oracle_ledger_errors:
+        if oracle_candidate_catalog is None:
+            activated_oracle_errors.append("validated Oracle candidate catalog is required")
+        else:
+            candidate_scenarios = oracle_candidate_catalog.get("scenarios", [])
+            active_scenarios = [
+                item for item in approved_catalog.get("scenarios", [])
+                if isinstance(item, dict) and item.get("enabled") is True
+            ]
+            candidate_by_id = {
+                item.get("behavior_id"): item for item in candidate_scenarios
+                if isinstance(item, dict)
+            } if isinstance(candidate_scenarios, list) else {}
+            active_by_id = {
+                item.get("behavior_id"): item for item in active_scenarios
+                if isinstance(item, dict)
+            }
+            if len(candidate_by_id) != len(candidate_scenarios):
+                activated_oracle_errors.append("Oracle candidate catalog contains duplicate or invalid behavior IDs")
+            if len(active_by_id) != len(active_scenarios):
+                activated_oracle_errors.append("active approved catalog contains duplicate or invalid behavior IDs")
+            if set(candidate_by_id) != set(active_by_id):
+                activated_oracle_errors.append("active approved catalog enabled scenarios do not match the validated Oracle candidate catalog")
+            elif not activated_oracle_errors:
+                candidate_digest = live_evidence_utils.canonical_sha256({
+                    "scenarios": sorted(candidate_scenarios, key=lambda item: item["behavior_id"])
+                })
+                active_digest = live_evidence_utils.canonical_sha256({
+                    "scenarios": sorted(active_scenarios, key=lambda item: item["behavior_id"])
+                })
+                if active_digest != candidate_digest:
+                    activated_oracle_errors.append("active approved catalog scenario content differs from the validated Oracle candidate catalog")
+                else:
+                    approved_oracle_count = len(candidate_by_id)
+    if activated_oracle_errors:
+        blockers.append({
+            "id": "APPROVED_CATALOG_ORACLE_BINDING",
+            "count": 1,
+            "detail": "; ".join(activated_oracle_errors)
+        })
     pending_oracles = max(0, route_total - approved_oracle_count)
     if pending_oracles:
         blockers.append({
@@ -284,11 +325,10 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
             "detail": "Behavior Oracle records remain pending maintainer approval."
         })
     historical_total = len(historical_drafts.get("scenarios", []))
-    approved_history = sum(
-        1 for item in historical_ledger.get("reviews", [])
-        if isinstance(item, dict) and item.get("decision") == "APPROVED"
-    )
-    pending_history = max(0, historical_total - approved_history)
+    # 原始台账中的 decision 字段不能独立解除门禁；只有经过晋级器完整校验、
+    # 并与当前所有输入摘要绑定的 promotion report 才能计入批准数量。
+    approved_history = 0
+    pending_history = historical_total
     historical_report_errors: list[str] = []
     historical_report_status = "NOT_STARTED"
     historical_report_summary = {

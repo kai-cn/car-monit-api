@@ -67,7 +67,7 @@ build ref 的合法格式进一步收紧为完整 40/64 位小写 Git commit SHA
 
 evidence_sha256 必须逐字等于清单摘要；环境 ID 必须一致；决策 ID、审核人、带时区时间和 GitHub PR review URL 均为必填。不要使用示例中的占位值。
 
-默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。P23 新增 `runner/verify_live_approval_review.py`，CI 会使用只读 `GITHUB_TOKEN` 查询该 PR 和指定 review 的 GitHub API 记录。验证器要求 review ID 与 URL 一致、状态为 `APPROVED`、reviewer 与审批声明一致、审核人不是 PR 作者、PR 目标为仓库默认分支、review 对应当前 PR head commit，且 `approved_at` 与 GitHub `submitted_at` 表示同一时刻。PR 已关闭时必须是 merged 状态；仍开放的 PR 只有在当前 head 已有有效批准时才通过。API 不可用或字段不匹配时一律 fail closed。发布审计还会校验在线验证报告与当前 manifest、approval 的摘要、环境、review URL 和 reviewer 一致。
+默认分支必须启用分支保护，并要求独立维护者批准 PR；behavior-spec-isolated GitHub Environment 必须配置 Required reviewers。只读 GITHUB_TOKEN 验证器会分页查询 GitHub Review 历史，要求 review ID/URL 一致、状态为 APPROVED、审核人与声明一致且具有 OWNER/MEMBER/COLLABORATOR 仓库关联、审核人不是 PR 作者、该审核人最新一次提交的 review 仍为 APPROVED、PR 必须合并到默认分支，Review 必须针对当前 PR head commit，且 approved_at 必须与 GitHub submitted_at 精确一致。验证器还会读取 PR 文件列表及其 head 中的 manifest/approval 内容，确认与已接收证据逐字节语义一致。P25/P26 起还会校验 manifest 引用的 Actions run attempt：必须成功完成、来自 master 上手动触发的 behavior-spec-isolated.yml，run head SHA 与 manifest source revision 一致，repository 与 head_repository 均为本仓库。在线 API、Review、PR 内容或 workflow run 任何一项不可用或不匹配时一律 fail closed；该校验不替代默认分支保护和隔离 Environment Required reviewers。
 
 分支保护与 Environment Required reviewers 仍是必要的独立控制，不能省略。禁止审核人自行批准自己提交的证据。
 

@@ -387,6 +387,82 @@ CI 产生三个文件：
 缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
 
 
+## P33 在线证据门禁静态回归测试
+
+新增 workflow safety tests，固定检查：
+- 离线工作流只授予 Actions、Contents、Pull Requests 的只读权限；
+- accepted manifest 或 approval 任一文件出现时，GitHub Review/Actions run 在线核验步骤不能被条件表达式跳过；
+- 手动隔离工作流必须绑定 `behavior-spec-isolated` Environment；
+- 七个语言目标默认全部禁用，远端、写入、重复写和响应预览开关全部关闭；
+- 在线核验器只访问固定 GitHub API 主机和本仓库，不接受用户提供的 API URL。
+
+这些测试不读取任何 Secret 值，也不触发真实隔离工作流或业务请求。
+
+## P32 历史执行用例人工审查材料包
+
+CI 新增 `runner/build_historical_review_packet.py`，把 364 条历史执行草稿、脱敏种子、P22 规范化审核台账、P20 Java 来源审查、P21 Oracle 审批报告和固定源码 inventory 做 SHA-256 绑定，生成 `historical-review-packet.md`。
+
+当前历史用例分类：
+- 340 条 `FIXTURE_REQUIRED`：请求元数据可关联到 Golden Route，但原始查询值及其类型已丢弃，必须补充合成 typed values 和隔离 Fixture；
+- 6 条 `ROUTE_UNMAPPED`：尚不能关联到唯一 Golden Route；
+- 18 条 `METHOD_MISMATCH`：历史请求 method 与候选契约 method 不一致，不能晋级。
+
+材料包只显示 method/path、参数名称、是否曾有 body、未解决的 Fixture 字段、来源审查状态和阻断原因，不显示也不恢复原始请求值。每条历史用例仍须满足父级 Golden Route Oracle 已批准、来源裁决无阻断、合成场景与 Fixture 完整、审核人提供决策文档及证据；该工具不会自动批准或启用任何场景。
+
+## P31 Oracle 人工审查材料包
+
+CI 新增 `runner/build_oracle_review_packet.py`，把 87 条 Oracle review queue 与固定 Java Service/Mapper trace、P20 来源审查报告按 method/path 关联，生成 `oracle-review-packet.md`。
+
+每条路由展示：
+- Java 路由精确匹配状态及 P20 来源审查状态；
+- Controller、方法名、固定提交的源码永久链接；
+- Controller 直接依赖调用；
+- Service 接口调用、实现查找状态和实现引用数量；
+- Oracle 审批阻断项和该路由必须完成的人工审查任务。
+
+该材料包只整理已有静态证据，不推断 HTTP 状态码、响应正文、分页、异常或副作用。它强制要求所有输入 Oracle 仍为 `approved=false`、所有场景仍为 `enabled=false`；发现已批准或已启用条目时生成失败。材料包用于维护者逐路由审阅，不会改变 Oracle 台账或发布门禁计数。
+
+## P27 Java 路由来源缺口候选排序
+
+CI 新增 `runner/triage_java_route_source_gaps.py`，对 P20 中尚未精确匹配的 Java 路由来源审查项，按 HTTP method、路径序列相似度、路径词元覆盖率、Controller/方法名静态信息，生成最多 5 条候选提示。
+
+输出机器可读的 `java-route-source-triage.json` 和人工审查用的 `java-route-source-triage.md`。每条提示包含可用于 P20 台账的稳定 `matched_source_id`、候选源码文件 SHA-256、固定 Java 提交的 GitHub 永久链接、Controller、方法名、源码行、映射注解、评分分解和 HIGH_SIMILARITY/MEDIUM_SIMILARITY/LOW_SIMILARITY 相似度分档（不是映射置信度）。生成器会在固定 backend checkout 中验证候选文件存在，并对路径越界或文件缺失 fail closed；不会读取或复制源码正文。
+
+**该报告绝不自动映射或批准路由。** 所有条目仍保持 `PENDING`，`approved_mappings=0`，`decision_effect=NONE_SUGGESTIONS_ONLY`。即使候选评分很高，仍须人工检查类级/方法级注解、网关重写、参数语义、权限和实际部署版本，并按 P20 提交带证据的来源审查台账。
+
+本阶段的目的是减少人工检索成本，而不是把模糊匹配升级为事实。候选排序变化不会减少 46 条来源缺口，也不会改变发布就绪度。
+
+## P25 真实矩阵审批 Review 在线核验
+
+`runner/verify_live_approval_review.py` 在离线发布审计前，通过只读 GitHub API 验证 `live-matrix-approval.json` 引用的真实 Review，而不再只相信 JSON 中填写的 reviewer 字符串。
+
+核验条件：
+- Review URL 必须精确指向本仓库的 `/pull/<number>#pullrequestreview-<id>`；
+- GitHub API 返回的 Review ID、canonical URL、审核人和 `APPROVED` 状态必须与声明一致；
+- Review 必须针对该 PR 当前 head commit，避免旧 commit 的批准在 PR 更新后继续有效；
+- PR 必须已合并，且审核人不能是 PR 作者；
+- 审批声明时间必须带时区，且不得早于 GitHub Review 的提交时间；
+- manifest 引用的 Actions run/attempt 必须通过 API 证明已成功完成，来自 `master` 上手动触发的 `behavior-spec-isolated.yml`，且 run head SHA 与 manifest source revision 完全一致。
+
+CI 仅在仓库出现任一 accepted live evidence 文件时执行该在线核验，并通过 `GITHUB_TOKEN` 的 `pull-requests: read` 权限访问固定的 `api.github.com` 主机。缺少 Token、API 请求失败、Review 不存在或状态不符都会失败关闭。离线单元测试使用模拟 API 响应，不会访问 GitHub。
+
+## P24 Oracle 批准目录激活绑定
+
+Oracle 审批报告中的 `approved_scenarios` 只代表已形成候选，不代表场景已经进入实际执行目录。发布审计现在要求：
+
+- 必须提供通过当前 route inventory、service trace、review queue、behavior catalog、来源审查报告摘要校验的 Oracle approval report；
+- 必须提供由 Oracle 审批器生成、只包含已验证启用场景的 candidate catalog；
+- 活动 `approved-catalog.json` 中所有 `enabled=true` 场景，必须与候选目录中的场景 ID 集合和完整场景内容完全一致；
+- 只有候选目录已被精确激活后，才计入已批准 Oracle 数量。候选未激活、活动目录被手工修改、只复制部分场景或仅保留相同 ID 但修改断言，都会继续阻断发布。
+
+该校验允许活动目录保留禁用的模板条目，但不会允许任何未绑定候选的启用场景绕过审批链。缺少 Oracle 报告时，原始目录中的 `oracle_record.approved=true` 不会独立减少待审数量。
+
+## P23 发布门禁 fail-closed 加固
+
+发布审计不再从历史台账的 `decision=APPROVED` 字段直接计算批准数量。只有历史晋级器生成、并绑定当前 seeds、drafts、路由清单、行为目录、Java 来源审查、Oracle 审批、父级候选目录、规范化台账和合并候选目录 SHA-256 的 promotion report，才能计入已批准历史场景。
+
+因此，即使有人手工把台账中的所有条目改为 `APPROVED`，但没有通过晋级器校验并生成匹配当前输入的报告，发布审计仍将 364 条草案全部视为待审。此规则同样适用于本地直接运行发布审计，避免绕开 CI 工作流后出现不同的门禁语义。
+
 ## P22 历史执行用例证据绑定晋级台账
 
 P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 364 条执行草稿建立逐条人工审查台账。历史请求/响应原始值没有在仓库中恢复；所有草稿继续保持 `DRAFT_NOT_EXECUTABLE`，不得作为 Golden Oracle 直接运行。

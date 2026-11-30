@@ -294,6 +294,22 @@ class HistoricalPromotionLedgerTests(unittest.TestCase):
                 self.assertEqual(report["status"],"INVALID")
                 self.assertEqual(candidate["scenarios"],[])
 
+    def test_unknown_source_review_status_is_rejected_even_when_counters_match(self):
+        inputs=list(self.make_inputs(route_status="TEMPLATE_SHAPE_MATCH"))
+        source_report=dict(inputs[4])
+        source_report["reviews"]=[dict(source_report["reviews"][0],review_status="UNRECOGNIZED")]
+        inputs[4]=source_report
+        with self.assertRaisesRegex(ValueError,"invalid review_status"):
+            manager.build_ledger_template(*inputs)
+
+    def test_source_review_route_must_match_behavior_contract(self):
+        inputs=list(self.make_inputs(route_status="TEMPLATE_SHAPE_MATCH"))
+        source_report=dict(inputs[4])
+        source_report["reviews"]=[dict(source_report["reviews"][0],path="/api/other")]
+        inputs[4]=source_report
+        with self.assertRaisesRegex(ValueError,"method/path does not match behavior catalog"):
+            manager.build_ledger_template(*inputs)
+
     def test_stale_oracle_candidate_hash_and_source_report_are_rejected(self):
         drafts,seeds,inventory,behavior,source_report,oracle_report,parent=self.inputs
         stale=dict(oracle_report);stale["candidate_catalog_sha256"]="f"*64
