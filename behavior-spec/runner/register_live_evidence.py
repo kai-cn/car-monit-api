@@ -254,7 +254,7 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         target_files.append(file_record(
             artifact_path, "target_probe", relative_path=f"probes/{variant}.json",
             variant=variant, environment_id=environment_id,
-            build_ref=build_ref, identity_sha256=identity["identity_sha256"],
+            build_ref=build_ref, identity_sha256=build_identity["identity_sha256"],
             endpoint_count=len(endpoints)
         ))
 

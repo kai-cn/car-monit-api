@@ -184,17 +184,7 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            verification = {
-                "schema_version":"1.0.0",
-                "report_id":"car-monit-api.live-evidence-review-verification",
-                "status":"VERIFIED",
-                "errors":[],
-                "evidence_sha256":manifest["evidence_sha256"],
-                "environment_id":manifest["environment_id"],
-                "review_url":approval["review_url"],
-                "reviewer":approval["reviewer"],
-                "review_state":"APPROVED"
-            }
+            verification = self.verified_live_review(manifest, approval)
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
                 live_evidence_review_verification=verification

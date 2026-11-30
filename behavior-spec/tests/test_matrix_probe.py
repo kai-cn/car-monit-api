@@ -77,7 +77,7 @@ class MatrixProbeTests(unittest.TestCase):
                     tempfile.mkdtemp(),allow_remote=True
                 )
         self.assertFalse(summary["complete"])
-        self.assertTrue(any("remote target must use HTTPS" in item for item in summary["failures"]))
+        self.assertTrue(any("remote target base URL must use HTTPS" in item for item in summary["failures"]))
         send.assert_not_called()
 
     def test_missing_later_target_url_prevents_all_requests(self):
@@ -258,6 +258,7 @@ class MatrixProbeTests(unittest.TestCase):
                     "environment_id":environment_id,"variant":variant,
                     "build_ref":build_ref,"identity_sha256":"c"*64}
         with patch.dict(os.environ,env,clear=True), \
+             patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity), \
              patch.object(matrix,"verify_target_identity",side_effect=identity), \
              patch.object(matrix.scenario_probe,"run_scenario") as send:
             summary=matrix.run_matrix(
@@ -284,6 +285,7 @@ class MatrixProbeTests(unittest.TestCase):
                     "build_ref":build_ref,"identity_sha256":"c"*64}
         with tempfile.TemporaryDirectory() as tmp, \
              patch.dict(os.environ,env,clear=True), \
+             patch.object(matrix.build_identity,"verify_target_build_identity",side_effect=self.fake_build_identity), \
              patch.object(matrix,"verify_target_identity",side_effect=identity), \
              patch.object(matrix.scenario_probe,"run_scenario",return_value={
                  "endpoints":[{"behavior_id":"HTTP-MATRIX-001","method":"GET","endpoint":"/health"}]
