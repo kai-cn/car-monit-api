@@ -9,12 +9,15 @@ and after each scenario.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -49,9 +52,19 @@ BUILD_IDENTITY_SPEC.loader.exec_module(build_identity)
 REPO_ROOT = ROOT.parents[1]
 COLLECTOR_ROOT = (REPO_ROOT / "behavior-spec" / "fixtures" / "collectors").resolve()
 
+IDENTITY_SCHEMA_PATH = REPO_ROOT / "behavior-spec" / "schemas" / "deployment-identity.schema.json"
+IDENTITY_SCHEMA = json.loads(IDENTITY_SCHEMA_PATH.read_text(encoding="utf-8"))
+IDENTITY_REQUIRED_FIELDS = tuple(IDENTITY_SCHEMA["required"])
+IDENTITY_VARIANTS = tuple(IDENTITY_SCHEMA["properties"]["variant"]["enum"])
 VARIANT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
-ENVIRONMENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-BUILD_REF_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64}|sha256:[0-9a-f]{64})$")
+ENVIRONMENT_ID_RE = re.compile(IDENTITY_SCHEMA["properties"]["environment_id"]["pattern"])
+_BUILD_REF_PATTERNS = tuple(
+    re.compile(item["pattern"])
+    for item in IDENTITY_SCHEMA["properties"]["build_ref"]["oneOf"]
+)
+BUILD_REF_RE = re.compile(
+    "^(?:" + "|".join(pattern.pattern[1:-1] for pattern in _BUILD_REF_PATTERNS) + ")$"
+)
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -180,6 +193,81 @@ def validate_live_target_hosts(
     return errors
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """拒绝身份端点重定向，避免把部署核验请求转发到其他主机。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def verify_target_identity(base_url: str, variant: str, environment_id: str,
+                           build_ref: str, timeout: float = 20) -> dict[str, Any]:
+    """读取目标自报的部署身份，并与受保护环境声明逐字段核对。"""
+    if not ENVIRONMENT_ID_RE.fullmatch(environment_id):
+        raise ValueError("expected environment ID is invalid")
+    if not BUILD_REF_RE.fullmatch(build_ref):
+        raise ValueError("expected build ref must be a full Git commit SHA or SHA-256 content digest")
+    parsed_base = urllib.parse.urlparse(base_url)
+    endpoint = urllib.parse.urlunparse((
+        parsed_base.scheme, parsed_base.netloc,
+        "/.well-known/behavior-spec/identity", "", "", ""
+    ))
+    request = urllib.request.Request(
+        endpoint,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "car-monit-api-behavior-spec-identity-check",
+        },
+        method="GET",
+    )
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            if response.status != 200:
+                raise ValueError("deployment identity endpoint must return HTTP 200")
+            content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                raise ValueError("deployment identity endpoint must return application/json")
+            cache_control = response.headers.get("Cache-Control", "").lower()
+            if "no-store" not in {part.strip() for part in cache_control.split(",")}:
+                raise ValueError("deployment identity endpoint must return Cache-Control: no-store")
+            raw = response.read(4097)
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ValueError(f"deployment identity request failed ({type(exc).__name__})") from None
+    if len(raw) > 4096:
+        raise ValueError("deployment identity response exceeds 4096 bytes")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError):
+        raise ValueError("deployment identity response is not valid UTF-8 JSON") from None
+    expected_keys = set(IDENTITY_REQUIRED_FIELDS)
+    if (IDENTITY_SCHEMA.get("additionalProperties") is not False
+            or not isinstance(payload, dict) or set(payload) != expected_keys):
+        raise ValueError("deployment identity response must contain exactly the four contract fields")
+    expected_schema_version = IDENTITY_SCHEMA["properties"]["schema_version"]["const"]
+    if payload.get("schema_version") != expected_schema_version:
+        raise ValueError(f"deployment identity schema_version must be {expected_schema_version}")
+    if payload.get("variant") not in IDENTITY_VARIANTS:
+        raise ValueError("deployment identity variant is not in the language-neutral schema")
+    if payload.get("environment_id") != environment_id:
+        raise ValueError("deployment identity environment_id does not match the protected environment")
+    if payload.get("variant") != variant:
+        raise ValueError("deployment identity variant does not match the target")
+    if payload.get("build_ref") != build_ref:
+        raise ValueError("deployment identity build_ref does not match the pinned build")
+    if not isinstance(payload.get("build_ref"), str) or not BUILD_REF_RE.fullmatch(payload["build_ref"]):
+        raise ValueError("deployment identity build_ref is not an immutable commit or digest")
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "schema_version": "1.0.0",
+        "status": "VERIFIED",
+        "environment_id": environment_id,
+        "variant": variant,
+        "build_ref": build_ref,
+        "identity_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+
+
 def validate_base_url(value: str, allow_remote: bool) -> None:
     parsed = urllib.parse.urlparse(value)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -191,6 +279,8 @@ def validate_base_url(value: str, allow_remote: bool) -> None:
         raise ValueError("remote target base URL must use HTTPS")
     if not is_loopback and not allow_remote:
         raise ValueError("remote target refused; enable target.allow_remote and pass --allow-remote")
+    if not is_loopback and parsed.scheme != "https":
+        raise ValueError("remote target must use HTTPS for authenticated deployment identity and evidence")
 
 
 def load_collector_manifest(target: dict[str, Any], scenario: dict[str, Any]) -> dict[str, Any]:
@@ -346,6 +436,19 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
                 except Exception as exc:
                     failures.append(f"{variant}/{behavior_id}: side-effect manifest preflight failed ({type(exc).__name__})")
 
+    deployment_identities: dict[str, dict[str, Any]] = {}
+    if allow_remote and not failures:
+        environment_id = os.environ.get("BEHAVIOR_SPEC_ENVIRONMENT_ID", "")
+        for target, base_url in prepared_targets:
+            variant = target["variant"]
+            build_ref = os.environ.get(f"BEHAVIOR_SPEC_{variant.upper()}_BUILD_REF", "")
+            try:
+                deployment_identities[variant] = verify_target_identity(
+                    base_url, variant, environment_id, build_ref, timeout
+                )
+            except ValueError as exc:
+                failures.append(f"{variant}: deployment identity preflight failed: {exc}")
+
     required_collector_envs: set[str] = set()
     for manifest in prepared_collectors.values():
         required_collector_envs.update(collect_side_effects.environment_references(manifest))
@@ -408,6 +511,7 @@ def run_matrix(catalog: dict[str, Any], targets: list[dict[str, Any]], out_dir: 
             "build_identity": build_attestations.get(variant),
             "mode": "full", "endpoint_count": len(endpoints),
             "error": None if not failures else "matrix run has failures; see matrix-summary.json",
+            "deployment_identity": deployment_identities.get(variant),
             "endpoints": endpoints,
         }
         artifact_path = output / f"{variant}.json"

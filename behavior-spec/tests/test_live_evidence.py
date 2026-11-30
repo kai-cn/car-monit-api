@@ -46,6 +46,18 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
         for variant in ("java", "python"):
             endpoint = self.endpoint("HTTP-001" if not mismatch or variant == "java" else "HTTP-002", preview)
             build_ref = "a"*40 if variant == "java" else "b"*40
+            build_ref = "a" * 40 if variant == "java" else "b" * 40
+            identity_payload = {
+                "schema_version":"1.0.0",
+                "environment_id":"behavior-spec-isolated",
+                "variant":variant,
+                "build_ref":build_ref
+            }
+            identity = {
+                **identity_payload,
+                "status":"VERIFIED",
+                "identity_sha256":live_evidence.canonical_sha256(identity_payload)
+            }
             artifact = {
                 "schema_version": "1.0.0",
                 "variant": variant,
@@ -60,6 +72,7 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                 "mode": "full",
                 "endpoint_count": 1,
                 "error": None,
+                "deployment_identity": identity,
                 "endpoints": [endpoint]
             }
             self.write_json(artifact_dir / f"{variant}.json", artifact)
@@ -119,6 +132,54 @@ class RegisterLiveEvidenceTests(unittest.TestCase):
                     "kai-cn/car-monit-api", "refs/heads/feature", 555, 1,
                     matrix_path, report_path, "e" * 64,
                     {"HTTP-001": {"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+                )
+
+    def test_rejects_missing_or_mismatched_runtime_deployment_identity(self):
+        for mutation in ("missing", "build_ref", "digest"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                matrix_run,artifact_dir,matrix_path,report_path=self.build_inputs(root)
+                artifact_path=artifact_dir/"java.json"
+                artifact=json.loads(artifact_path.read_text(encoding="utf-8"))
+                if mutation=="missing":
+                    artifact.pop("deployment_identity")
+                elif mutation=="build_ref":
+                    artifact["deployment_identity"]["build_ref"]="c"*40
+                else:
+                    artifact["deployment_identity"]["identity_sha256"]="f"*64
+                artifact_path.write_text(json.dumps(artifact),encoding="utf-8")
+                with self.assertRaisesRegex(ValueError,"deployment identity"):
+                    register.build_manifest(
+                        matrix_run,artifact_dir,"c"*40,"behavior-spec-isolated",
+                        "kai-cn/car-monit-api","refs/heads/master",555,1,
+                        matrix_path,report_path,"e"*64,
+                        {"HTTP-001":{"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
+                    )
+
+    def test_registration_rejects_mutable_build_tag_even_with_matching_identity_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            matrix_run,artifact_dir,matrix_path,report_path=self.build_inputs(root)
+            artifact_path=artifact_dir/"java.json"
+            artifact=json.loads(artifact_path.read_text(encoding="utf-8"))
+            artifact["build_ref"]="release-2026.11.29"
+            identity_payload={
+                "schema_version":"1.0.0",
+                "environment_id":"behavior-spec-isolated",
+                "variant":"java",
+                "build_ref":"release-2026.11.29"
+            }
+            artifact["deployment_identity"]={
+                **identity_payload,"status":"VERIFIED",
+                "identity_sha256":live_evidence.canonical_sha256(identity_payload)
+            }
+            artifact_path.write_text(json.dumps(artifact),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"full Git commit SHA or SHA-256 digest"):
+                register.build_manifest(
+                    matrix_run,artifact_dir,"c"*40,"behavior-spec-isolated",
+                    "kai-cn/car-monit-api","refs/heads/master",555,1,
+                    matrix_path,report_path,"e"*64,
+                    {"HTTP-001":{"behavior_id":"HTTP-001","method":"GET","path":"/v1/ping"}}
                 )
 
     def test_rejects_blocking_comparison(self):

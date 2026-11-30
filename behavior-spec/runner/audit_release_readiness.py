@@ -87,6 +87,8 @@ def build_report(route_inventory: dict[str, Any], service_trace: dict[str, Any],
                 evidence_errors.append("GitHub review verification does not match approval review URL")
             if verification.get("reviewer") != approval_reviewer:
                 evidence_errors.append("GitHub review verification does not match approval reviewer")
+            if verification.get("reviewer_association") not in {"OWNER", "MEMBER", "COLLABORATOR"}:
+                evidence_errors.append("GitHub review verification does not confirm a trusted repository-associated reviewer")
             if verification.get("review_state") != "APPROVED":
                 evidence_errors.append("GitHub review verification does not confirm APPROVED state")
         expected_catalog_digest = live_evidence_utils.canonical_sha256(approved_catalog)

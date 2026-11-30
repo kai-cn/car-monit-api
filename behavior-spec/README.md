@@ -489,3 +489,77 @@ P32 在矩阵预检中新增 `BEHAVIOR_SPEC_ALLOWED_HOSTS` 精确主机白名单
 ## P33 远端隔离服务强制 HTTPS
 
 P33 将远端目标 URL 限制为 HTTPS。即使目标配置 `allow_remote=true` 并显式传入 `--allow-remote`，HTTP 远端地址仍会在任何网络请求前被拒绝。只有本地 loopback 集成测试可使用 HTTP；URL 仍禁止嵌入用户名、密码、query 或 fragment。该门禁与 P32 精确主机白名单共同生效。
+
+
+## P27 审批 PR 与被接受证据文件的内容绑定
+
+P27 进一步收紧 P23 的在线审批核验：审批 URL 指向的 PR 必须已经合并到仓库默认分支，并且该 PR 的 changed-files 列表必须同时包含 accepted manifest 和 approval 两个文件。验证器随后通过 GitHub Contents API 读取该 PR 当前 head SHA 对应的两个文件，解码 JSON 并与当前发布审计实际读取的 accepted 文件逐项比较。仅仅引用一个无关 PR 的 APPROVED review，不再能为另一份证据包背书。
+
+PR 文件列表同样完整分页；超过 100 页、缺少任一文件、PR head 文件读取失败或 JSON 内容不一致都会 fail closed。CLI 固定要求从 `behavior-spec/evidence/accepted/` 下的两个规范路径读取文件，防止调用方传入其他文件后却声称验证的是 accepted evidence。
+
+因此，证据审批必须通过一个真正包含这两份文件的 PR：先把 manifest 和 approval 放入该 PR，审核人审阅该 PR head 并批准，随后合并；master 上的离线发布审计再在线核验相同 PR、review、head commit 和文件内容。
+
+
+## P28 审批人仓库成员身份校验
+
+P28 要求 GitHub 指定 review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。仅仅能在公开仓库提交 review、但没有仓库成员/协作者关系的账号，不能作为真实矩阵证据的批准人。字段缺失或属于 `CONTRIBUTOR`、`FIRST_TIMER`、`NONE` 等其他类型时，在线验证失败关闭。验证报告记录审核人的 association，便于独立审计。
+
+该检查使用 review API 返回的审核提交时身份关联，不需要扩大 GitHub Actions token 权限或读取仓库管理设置。
+
+
+P28 的发布审计本身也会再次检查在线验证报告中的 `reviewer_association`，必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`；不能只依赖验证器前一步的状态字符串。即使报告声称 `VERIFIED`，若身份关联缺失或不受信任，`completed_live_matrix_runs` 仍计为 0。
+
+
+## P29 避免证据 PR 的审批验证死锁
+
+P27 要求审批引用的 PR 已经合并，才能把真实矩阵证据计入发布就绪度。如果在普通 `pull_request` 检查中对同一个尚未合并的证据 PR 执行该验证，就会形成循环依赖：PR 必须先通过 CI 才能合并，但验证器又要求 PR 已经合并。P29 修复该时序问题。
+
+当 accepted manifest/approval 出现在 PR 分支时，CI 仍要求两份文件同时存在，但会跳过在线审批核验，也不会把它们传入发布审计；因此该 PR 检查不能把尚未合并的证据计为 live run。只有当工作流运行于 `refs/heads/master`（证据 PR 合并后的默认分支执行）时，CI 才在线核验 GitHub review、PR 合并状态及 PR head 中的证据文件内容，并将核验结果交给发布审计。
+
+P29 增加工作流结构回归测试，防止未来修改重新引入 pre-merge deadlock。真实证据的最终验证仍必须发生在默认分支，且所有 Oracle、Fixture、目标矩阵及真实运行门槛仍独立生效。
+
+
+## P30 远端目标运行时部署身份握手
+
+P25 的完整 SHA / digest 只能证明 GitHub Environment 中声明的 build ref 格式不可变，不能证明目标服务实际上运行的就是该构建。P30 在任何业务行为请求和副作用采集之前，要求每个启用目标响应只读身份端点：
+
+`GET /.well-known/behavior-spec/identity`
+
+响应必须为不超过 4096 字节的 `application/json`，且只能包含以下四个字段：
+
+```json
+{
+  "schema_version": "1.0.0",
+  "environment_id": "behavior-spec-isolated",
+  "variant": "java",
+  "build_ref": "<完整 Git commit SHA 或 SHA-256 digest>"
+}
+```
+
+`environment_id`、`variant` 和 `build_ref` 必须分别与受保护 GitHub Environment、当前目标变体和固定的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 完全相等。重定向、非 JSON、额外字段、过大响应、环境/变体/构建版本不匹配或请求失败都会在首个业务场景请求前阻断整个矩阵。身份请求不携带认证头，不记录响应正文，只将规范化身份对象的 SHA-256 摘要写入目标探针证据。
+
+每个目标探针 artifact 保存 `deployment_identity.status=VERIFIED`、环境、变体、build ref 和 identity SHA-256。证据登记器会重新核对这些字段及摘要；发布清单也保存每个目标的 identity digest。只手工填写 GitHub Environment build ref、而目标服务实际版本不匹配时，不能登记真实运行证据。
+
+所有目标实现必须提供该端点，且不得把凭据、token、用户数据或其他 Secret 放入身份响应。当前仓库没有启用真实目标，P30 的离线测试只模拟身份端点；在七个语言目标尚未实现该协议并通过隔离环境核验前，发布状态继续为 NOT_READY。
+
+
+P30 还要求所有非 loopback 远端目标使用 HTTPS；即使同时启用 CLI 与 target 的远端 opt-in，HTTP 远端地址也会在任何网络请求前被拒绝。仅本机 loopback 集成测试允许 HTTP。
+
+
+## P31 语言无关部署身份 JSON Schema
+
+P30 的部署身份协议现固化为 `behavior-spec/schemas/deployment-identity.schema.json`。它是七个目标变体（Java、Python、Go、C++、Rust、Kotlin、C#）共用的唯一字段/格式契约：严格四字段、禁止额外属性、环境 ID 正则、变体枚举以及不可变 build-ref 格式。矩阵预检器、真实证据登记器和证据清单验证器都从该 schema 读取环境 ID 与 build-ref 校验规则，并核对 schema 变体枚举与 `target-matrix.json` 完全一致；新增或移除语言目标时，必须同步更新 schema 并通过契约测试。
+
+目标服务实现可用各自语言的类型系统实现同一 schema，但不能自行扩展响应字段或放宽 build-ref 格式。Kotlin 和 C# 目前只有迁移规格文档，没有服务源码，因此尚无可运行的端点实现；它们继续保持 disabled。
+
+
+### 后端配套实现 PR
+
+`car-monit-backend` 中已有的五种语言实现分别通过独立 PR 补充同一身份端点：Java [#29](https://github.com/kai-cn/car-monit-backend/pull/29)、Go [#30](https://github.com/kai-cn/car-monit-backend/pull/30)、Python [#31](https://github.com/kai-cn/car-monit-backend/pull/31)、Rust [#32](https://github.com/kai-cn/car-monit-backend/pull/32)、C++ [#33](https://github.com/kai-cn/car-monit-backend/pull/33)。Kotlin/C# 暂无服务源码，其迁移规格通过 [#34](https://github.com/kai-cn/car-monit-backend/pull/34) 增加强制契约。上述 PR 均须独立完成 CI 和维护者审阅后再按仓库流程合并；尚未合并不代表已部署。
+
+
+### P30 build-ref 信任边界补充
+
+`BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 是受保护运行器环境中的预期版本，不是服务端身份端点的运行时输入。每个目标服务必须从构建阶段嵌入的元数据读取自身 revision，并在工作树不干净或缺少元数据时拒绝启用身份端点；严禁直接回显同名运行时环境变量。Python 镜像构建必须传入 `--build-arg BEHAVIOR_SPEC_PYTHON_BUILD_REF=<git rev-parse HEAD>`，Go 构建必须保留 Go VCS build info，Rust 通过 `build.rs` 嵌入，C++ 由 CMake 生成头文件，Java 通过 Maven Git 元数据插件生成 `git.properties`。运行器再将服务自报的嵌入 revision 与受保护预期 SHA 精确比较。
+
+该握手证明构建产物内嵌的源码 revision 与受保护预期值一致，不等同于签名供应链证明；如需证明构建来源和产物完整性，还需叠加签名构建证明（如 SLSA provenance）。

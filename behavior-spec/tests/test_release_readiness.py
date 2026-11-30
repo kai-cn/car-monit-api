@@ -60,8 +60,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
                 {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
                 {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
-                {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"build-java-1","endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
-                {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"build-python-1","endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
+                {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","identity_sha256":"1"*64,"endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
+                {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","identity_sha256":"2"*64,"endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
             ]
         }
         manifest["evidence_sha256"] = live_evidence.canonical_sha256(manifest)
@@ -86,6 +86,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             "pull_number":19,
             "review_id":123,
             "reviewer":approval["reviewer"],
+            "reviewer_association":"COLLABORATOR",
             "pull_request_author":"different-author",
             "base_branch":"master",
             "default_branch":"master",
@@ -101,6 +102,20 @@ class ReleaseReadinessTests(unittest.TestCase):
             "errors":[]
         }
 
+    def test_release_audit_rejects_untrusted_reviewer_association(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            route, service, queue, history, ledger, targets, catalog = self.inputs()
+            manifest, approval = self.approved_evidence(catalog)
+            verification = self.verified_live_review(manifest,approval)
+            verification["reviewer_association"]="CONTRIBUTOR"
+            report = audit.build_report(
+                route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
+                live_evidence_review_verification=verification
+            )
+            self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
+            blocker = next(item for item in report["blockers"] if item["id"]=="LIVE_ISOLATED_MATRIX_EVIDENCE")
+            self.assertIn("trusted repository-associated reviewer",blocker["detail"])
+
     def test_live_evidence_requires_online_github_review_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
@@ -110,6 +125,17 @@ class ReleaseReadinessTests(unittest.TestCase):
             )
             self.assertEqual(report["summary"]["completed_live_matrix_runs"],0)
             self.assertIn("LIVE_ISOLATED_MATRIX_EVIDENCE",{item["id"] for item in report["blockers"]})
+
+    def test_workflow_defers_live_approval_lookup_until_default_branch_after_merge(self):
+        workflow = (ROOT.parent / ".github" / "workflows" / "behavior-spec.yml").read_text(encoding="utf-8")
+        audit_start = workflow.index("      - name: Audit behavior benchmark release readiness")
+        audit_end = workflow.index("      - name: Run offline unit tests",audit_start)
+        audit_step = workflow[audit_start:audit_end]
+        guard = 'if [[ "$GITHUB_REF" == "refs/heads/master" ]]; then'
+        self.assertIn(guard,audit_step)
+        self.assertLess(audit_step.index(guard),audit_step.index("verify_live_approval_review.py"))
+        self.assertIn("Deferring accepted live-evidence verification until the evidence PR is merged into master",audit_step)
+        self.assertIn('LIVE_ARGS+=(--live-evidence-manifest "$LIVE_MANIFEST"',audit_step)
 
     def test_offline_success_never_means_release_ready(self):
         with tempfile.TemporaryDirectory() as tmp:

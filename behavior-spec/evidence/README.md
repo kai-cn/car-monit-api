@@ -94,3 +94,38 @@ P32 要求远端隔离目标额外配置非 Secret GitHub Environment Variable `
 
 
 P33 规定所有非 loopback 远端目标必须使用 HTTPS，即使 target 已显式设置 `allow_remote=true` 且工作流传入 `--allow-remote` 也不能例外。HTTP 仅允许本地 loopback 测试地址。目标 URL 仍不得包含用户名、密码、query 或 fragment。
+
+
+## P27 审批 PR 必须包含并合并 accepted 证据
+
+approval.review_url 所指向的 PR 必须是实际提交 accepted manifest 与 approval 的 PR，而不是任意一个已批准 PR。CI 会确认该 PR 已合并到仓库默认分支、changed-files 同时包含以下两项，并通过 GitHub Contents API 读取该 PR 当前 head commit 的内容，与本次审计加载的 JSON 对象逐项比较：
+
+- `behavior-spec/evidence/accepted/live-matrix-manifest.json`
+- `behavior-spec/evidence/accepted/live-matrix-approval.json`
+
+PR changed-files 列表使用 100 条分页；缺文件、分页/API 错误、PR 未合并、head 文件缺失或内容不一致均拒绝。审批 review 仍必须是该 PR 当前 head 上最新的 APPROVED review，且 reviewer 不能是 PR 作者。不要用其他 PR 的 review URL 代替证据文件所在 PR 的审核记录。
+
+
+## P28 审批人必须是仓库关联成员
+
+GitHub review 的 `author_association` 必须为 `OWNER`、`MEMBER` 或 `COLLABORATOR`。普通外部贡献者或无关联账号的 APPROVED review 不能通过证据审批验证。association 缺失也会拒绝；验证报告保留该字段以供审计。此校验只使用 review API 已返回的信息，不增加 GitHub Actions token 权限。
+
+
+## P30 目标服务身份端点契约
+
+每个远端目标必须在业务场景执行前提供只读端点：
+
+    GET /.well-known/behavior-spec/identity
+
+响应为 `application/json`，大小最多 4096 字节，且字段必须严格等于：
+
+    {
+      "schema_version": "1.0.0",
+      "environment_id": "behavior-spec-isolated",
+      "variant": "java",
+      "build_ref": "<full Git commit SHA or SHA-256 digest>"
+    }
+
+不得返回额外字段。环境 ID、变体名、build ref 必须与 GitHub Environment 和该目标的受保护 build-ref 变量完全一致。身份核验不携带 Authorization，不跟随重定向，不保存响应正文；仅保存规范化身份对象的 SHA-256。所有目标身份必须全部通过后，才允许发出第一条业务请求或采集业务副作用。
+
+目标探针 artifact 必须包含已验证的 `deployment_identity` 对象；证据登记器会重新核对状态、环境、变体、build ref 和摘要，并把摘要纳入 accepted manifest。缺少身份端点或版本不匹配时不得登记矩阵证据。离线测试的模拟身份响应不代表真实服务已实现此契约。
