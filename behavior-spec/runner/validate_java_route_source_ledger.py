@@ -216,6 +216,11 @@ def validate_ledger(queue: dict[str, Any], inventory: dict[str, Any],
             "path": queue_item["path"],
             "source_match_status": queue_item["source_match_status"],
             "review_status": status,
+            "reviewer": entry.get("reviewer") if valid_entry and decision != "PENDING" else None,
+            "decision_id": entry.get("decision_id") if valid_entry and decision != "PENDING" else None,
+            "reviewed_at": entry.get("reviewed_at") if valid_entry and decision != "PENDING" else None,
+            "rationale": entry.get("rationale") if valid_entry and decision != "PENDING" else None,
+            "evidence_count": len(entry.get("evidence", [])) if valid_entry and decision != "PENDING" and isinstance(entry.get("evidence"), list) else 0,
         })
     gaps = pending + absent
     if errors:

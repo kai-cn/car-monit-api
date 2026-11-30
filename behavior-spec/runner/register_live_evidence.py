@@ -42,7 +42,11 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
                    workflow_run_id: int, workflow_run_attempt: int,
                    matrix_run_path: Path, matrix_report_path: Path,
                    approved_catalog_sha256: str,
-                   expected_scenarios: dict[str, dict[str, Any]]) -> dict[str, Any]:
+                   expected_scenarios: dict[str, dict[str, Any]],
+                   preflight_report: dict[str, Any] | None = None,
+                   preflight_report_path: Path | None = None,
+                   target_matrix_sha256: str | None = None,
+                   target_matrix_path: Path | None = None) -> dict[str, Any]:
     if not REVISION_RE.fullmatch(source_revision):
         raise ValueError("source revision must be a full 40-character commit SHA")
     if repository != "kai-cn/car-monit-api" or ref != "refs/heads/master":
@@ -257,11 +261,52 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
     if any(values != behavior_sets[0] for values in behavior_sets[1:]):
         raise ValueError("target artifacts do not contain the same behavior ID set")
 
+    if (not isinstance(preflight_report, dict) or preflight_report_path is None
+            or target_matrix_sha256 is None or target_matrix_path is None):
+        raise ValueError("a validated isolated preflight report and target matrix digest are required")
+    if preflight_report.get("schema_version") != "1.0.0" or preflight_report.get("report_id") != "car-monit-api.isolated-environment-preflight":
+        raise ValueError("isolated preflight report identity is invalid")
+    if preflight_report.get("status") != "READY" or preflight_report.get("errors") != []:
+        raise ValueError("isolated preflight report is not READY")
+    preflight_workflow = preflight_report.get("workflow")
+    if (preflight_report.get("source_revision") != source_revision
+            or not isinstance(preflight_workflow, dict)
+            or preflight_workflow.get("repository") != repository
+            or preflight_workflow.get("ref") != ref
+            or preflight_workflow.get("run_id") != workflow_run_id
+            or preflight_workflow.get("run_attempt") != workflow_run_attempt):
+        raise ValueError("isolated preflight report belongs to a different workflow run")
+    if preflight_report.get("catalog_sha256") != approved_catalog_sha256:
+        raise ValueError("isolated preflight report catalog digest does not match approved catalog")
+    if preflight_report.get("target_matrix_sha256") != target_matrix_sha256:
+        raise ValueError("isolated preflight report target matrix digest does not match current matrix")
+    if not target_matrix_path.is_file() or canonical_sha256(load_json(target_matrix_path)) != target_matrix_sha256:
+        raise ValueError("target matrix artifact does not match preflight digest")
+    environment_digest = hashlib.sha256(environment_id.encode("utf-8")).hexdigest()
+    if preflight_report.get("environment_id_sha256") != environment_digest:
+        raise ValueError("isolated preflight report environment ID does not match")
+    preflight_summary = preflight_report.get("summary")
+    preflight_targets = preflight_report.get("targets")
+    if (not isinstance(preflight_summary, dict)
+            or preflight_summary.get("enabled_targets") != target_count
+            or preflight_summary.get("enabled_scenarios") != scenario_count
+            or preflight_summary.get("blockers") != 0
+            or not isinstance(preflight_targets, list)
+            or sorted(item.get("variant") for item in preflight_targets if isinstance(item, dict)) != sorted(variants)):
+        raise ValueError("isolated preflight report coverage does not match completed matrix")
+    if not preflight_report_path.is_file():
+        raise ValueError("isolated preflight report artifact is missing")
+    on_disk_preflight = load_json(preflight_report_path)
+    if on_disk_preflight != preflight_report:
+        raise ValueError("isolated preflight report artifact does not match validated report object")
+
     files = [
         file_record(matrix_run_path, "matrix_run", relative_path="matrix-run.json"),
         file_record(matrix_report_path, "matrix_report", relative_path="matrix-report.json"),
         file_record(artifact_dir / "matrix-summary.json", "probe_summary",
                     relative_path="probes/matrix-summary.json"),
+        file_record(preflight_report_path, "preflight_report", relative_path="isolated-preflight-report.json"),
+        file_record(target_matrix_path, "target_matrix", relative_path="target-matrix.json"),
         *target_files,
     ]
     manifest: dict[str, Any] = {
@@ -271,6 +316,16 @@ def build_manifest(matrix_run: dict[str, Any], artifact_dir: Path, source_revisi
         "source_revision": source_revision,
         "environment_id": environment_id,
         "approved_catalog_sha256": approved_catalog_sha256,
+        "preflight": {
+            "report_sha256": next(item["sha256"] for item in files if item["role"] == "preflight_report"),
+            "catalog_sha256": preflight_report["catalog_sha256"],
+            "target_matrix_sha256": preflight_report["target_matrix_sha256"],
+            "target_matrix_file_sha256": next(item["sha256"] for item in files if item["role"] == "target_matrix"),
+            "environment_id_sha256": preflight_report["environment_id_sha256"],
+            "source_revision": preflight_report["source_revision"],
+            "workflow_run_id": workflow_run_id,
+            "workflow_run_attempt": workflow_run_attempt,
+        },
         "enabled_behavior_ids": sorted(expected_behavior_ids),
         "workflow": {
             "repository": repository,
@@ -309,6 +364,8 @@ def main() -> int:
     parser.add_argument("--ref", required=True)
     parser.add_argument("--workflow-run-id", required=True, type=int)
     parser.add_argument("--workflow-run-attempt", required=True, type=int)
+    parser.add_argument("--preflight-report", required=True)
+    parser.add_argument("--target-matrix", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     try:
@@ -331,7 +388,11 @@ def main() -> int:
         manifest = build_manifest(
             matrix_run, Path(args.artifact_dir), args.source_revision, args.environment_id,
             args.repository, args.ref, args.workflow_run_id, args.workflow_run_attempt,
-            matrix_run_path, matrix_report_path, catalog_sha256, expected_scenarios
+            matrix_run_path, matrix_report_path, catalog_sha256, expected_scenarios,
+            preflight_report=load_json(Path(args.preflight_report)),
+            preflight_report_path=Path(args.preflight_report),
+            target_matrix_sha256=canonical_sha256(load_json(Path(args.target_matrix))),
+            target_matrix_path=Path(args.target_matrix),
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)

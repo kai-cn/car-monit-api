@@ -381,6 +381,7 @@ CI 产生三个文件：
       --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
       --ledger behavior-spec/catalog/oracle-approval-ledger.json \
       --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
       --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
       --report-output artifacts/behavior-spec/oracle-approval-report.json
 
@@ -456,6 +457,12 @@ Oracle 审批报告中的 `approved_scenarios` 只代表已形成候选，不代
 - 只有候选目录已被精确激活后，才计入已批准 Oracle 数量。候选未激活、活动目录被手工修改、只复制部分场景或仅保留相同 ID 但修改断言，都会继续阻断发布。
 
 该校验允许活动目录保留禁用的模板条目，但不会允许任何未绑定候选的启用场景绕过审批链。缺少 Oracle 报告时，原始目录中的 `oracle_record.approved=true` 不会独立减少待审数量。
+
+## P23 发布门禁 fail-closed 加固
+
+发布审计不再从历史台账的 `decision=APPROVED` 字段直接计算批准数量。只有历史晋级器生成、并绑定当前 seeds、drafts、路由清单、行为目录、Java 来源审查、Oracle 审批、父级候选目录、规范化台账和合并候选目录 SHA-256 的 promotion report，才能计入已批准历史场景。
+
+因此，即使有人手工把台账中的所有条目改为 `APPROVED`，但没有通过晋级器校验并生成匹配当前输入的报告，发布审计仍将 364 条草案全部视为待审。此规则同样适用于本地直接运行发布审计，避免绕开 CI 工作流后出现不同的门禁语义。
 
 ## P23 发布门禁 fail-closed 加固
 
@@ -639,3 +646,95 @@ P30 的部署身份协议现固化为 `behavior-spec/schemas/deployment-identity
 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 是受保护运行器环境中的预期版本，不是服务端身份端点的运行时输入。每个目标服务必须从构建阶段嵌入的元数据读取自身 revision，并在工作树不干净或缺少元数据时拒绝启用身份端点；严禁直接回显同名运行时环境变量。Python 镜像构建必须传入 `--build-arg BEHAVIOR_SPEC_PYTHON_BUILD_REF=<git rev-parse HEAD>`，Go 构建必须保留 Go VCS build info，Rust 通过 `build.rs` 嵌入，C++ 由 CMake 生成头文件，Java 通过 Maven Git 元数据插件生成 `git.properties`。运行器再将服务自报的嵌入 revision 与受保护预期 SHA 精确比较。
 
 该握手证明构建产物内嵌的源码 revision 与受保护预期值一致，不等同于签名供应链证明；如需证明构建来源和产物完整性，还需叠加签名构建证明（如 SLSA provenance）。
+
+
+
+## P23 人工审查工作包
+
+P23 新增 runner/build_behavior_review_packet.py，将固定 Java 源码快照、Golden Route 契约、Controller/Service/Mapper 静态追溯、Java 路由来源裁决队列、Oracle 审批队列和历史用例草稿整理为一份可分派的人工审查工作包。
+
+CI 生成：
+- artifacts/behavior-spec/behavior-review-packet.json：机器可读的逐路由审查索引，包含来源候选、Service 调用追溯、Oracle 阻断项、历史用例关联和六类输入摘要。
+- artifacts/behavior-spec/behavior-review-packet.md：按 Golden Route 汇总的审查清单和审查顺序。
+
+工作包按 method/path 关联源码路由与历史用例，并从语言无关 behavior catalog 获取稳定 behavior_id；不会假设 Java 路由扫描结果自带 Golden Route ID。非精确源码映射必须存在独立来源裁决条目；历史用例必须与历史 seed 的 case ID、method 和 path 一致。严格匹配到 Golden Route 的历史用例会挂接到对应路由；不在 Golden Route 中的路径或方法不匹配样本会进入独立的 unmapped_historical_cases 清单，标记为 BLOCKED_PENDING_ROUTE_REVIEW，不会被强行归并或丢弃。
+
+工作包中的 EXACT_SOURCE_MATCH_REQUIRES_SEMANTIC_REVIEW 明确表示精确路径匹配仍不代表行为 Oracle 已批准。所有输入均以规范化 SHA-256 记录；工作包不写入历史请求/响应值、环境凭据或任何推测的业务预期。审查人仍须通过 P20/P21/P22 独立台账提交证据和决策，不能直接修改活动批准目录。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+**Oracle 队列状态不是审批决定。** P23 工作包只展示 Oracle review queue 中的排队状态（`oracle_queue_state`），并将实际审批标记为 `NOT_EVALUATED`；工作包生成时尚未执行 P21 ledger 校验。经 P21 校验的 `APPROVED/REJECTED/PENDING` 决定由 P26 进度看板从规范化 ledger 读取，不能用队列中的默认 `PENDING` 替代。
+
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+P23 仅生成审核导航和证据索引，不会批准 Oracle、启用目标、连接真实服务或改变发布就绪状态。
+
+
+
+## P24 隔离环境请求前预检
+
+P24 新增 runner/preflight_isolated_matrix.py，并将其接入手动触发的 behavior-spec-isolated 工作流。它在 run_matrix 发出任何 HTTP 请求之前检查：
+- 已批准目录是否至少包含一个启用场景，目标矩阵是否至少启用两个实现；
+- 每个启用目标的 Base URL Secret 是否存在、URL 是否有效、远程目标是否使用 HTTPS、不同实现是否误指向同一个 URL；
+- BEHAVIOR_SPEC_ENVIRONMENT_ID 是否存在且格式合法；
+- 写请求、重复写、响应预览是否同时获得工作流输入和每个目标的显式授权；
+- 含副作用断言的场景是否具有匹配的目标级 Collector Manifest，以及 Collector 环境变量是否为有效的字符串映射 JSON。
+
+预检报告输出到 artifacts/behavior-spec/isolated-preflight-report.json。报告只记录 URL SHA-256、目标变体和授权状态，不保存 Base URL、Environment ID 原值、Collector Secret 或请求数据。任何预检错误都会以非零状态退出，阻止后续矩阵探针步骤执行。
+
+该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
+
+
+
+
+该脚本不发 HTTP 请求、不执行 Fixture 生命周期脚本、不连接数据库或消息系统。READY 仅表示运行配置满足预检条件，不代表服务可用、行为等价或发布通过；受保护 GitHub Environment 的 Required reviewers 仍然是独立的人工审批边界。
+
+## P25 将请求前预检绑定到真实运行证据
+
+P25 将 P24 的 READY 预检结果纳入真实矩阵证据清单，避免预检报告与后续实际运行脱离。预检报告现在绑定固定源码提交、仓库/ref、Workflow Run ID/Attempt、approved catalog 摘要、target matrix 摘要和隔离 Environment ID 摘要。
+
+受保护工作流会将原始 target matrix 复制到 artifacts/behavior-spec/target-matrix.json。register_live_evidence.py 只有在预检状态为 READY、工作流身份/运行编号一致、approved catalog 与 target matrix 摘要一致、环境 ID 一致且目标/场景数量与完整矩阵结果一致时，才会生成 PENDING_REVIEW 证据清单。
+
+真实证据清单额外包含 isolated-preflight-report.json 和 target-matrix.json 两个文件记录及其字节 SHA-256。离线验收器会在下载证据后重新检查两个文件的字节摘要、target matrix 规范化摘要，以及预检报告中的 workflow/catalog/environment 绑定。任何替换、陈旧报告或不同 Workflow Run 的预检报告都会导致证据验证失败。
+
+这项绑定只证明运行前配置检查和后续矩阵证据来自同一次受保护工作流，不代表 Oracle 已获批准或行为差异已解决。真实证据清单仍为 PENDING_REVIEW，必须另行提交维护者审批。
+
+
+      --normalized-ledger-output artifacts/behavior-spec/oracle-approval-ledger.normalized.json \
+
+
+## P26 跨阶段人工审查进度看板
+
+P26 为 Oracle 审批管理器增加规范化 ledger 输出，并新增 runner/build_behavior_review_progress.py，将 P20 Java 来源裁决、P21 Oracle 审批和 P22 历史晋级三个阶段的实际台账状态叠加到 P23 审查工作包。
+
+CI 输出：
+- artifacts/behavior-spec/behavior-review-progress.json：逐条 Golden Route 的来源裁决状态、Oracle 决策、挂接历史用例决策，以及未映射历史用例的独立状态。
+- artifacts/behavior-spec/behavior-review-progress.md：供维护者查看的状态总览和逐路由清单。
+
+看板会校验源码提交、Route Inventory、behavior catalog、Service Trace、Oracle Queue、source review report、Oracle candidate、历史草稿、历史台账和历史候选目录摘要；同时重新统计各 ledger 的 PENDING/APPROVED/REJECTED 数量，并要求候选目录 ID 与实际 APPROVED 决策完全一致。报告或候选目录陈旧、台账计数不一致时，CI 直接失败，不生成看似可信的进度摘要。
+
+该看板仅展示已经写入台账并通过校验的决策，不代替人工审核，也不把 Java 路由精确匹配等同于行为批准。待审状态保持待审，候选目录仍不自动成为活动执行目录。
+
+P26 在叠加人工决定前会重新计算 P23 工作包自身的 `packet_sha256`，并从历史规范化 ledger 的 `PENDING + non-empty blocking_reasons` 记录重新计算 `blocked_pending_total`；摘要与实际内容不一致时拒绝生成看板。
+
+
+
+
+
+
+
+
+
+
+## P27 审查人和决策归属
+
+P27 在跨阶段进度看板中增加来源裁决、Oracle 审批和历史晋级的决策归属信息，包括 reviewer、decision_id、审核/批准时间、审核理由、证据条目数量和拒绝原因。看板只输出证据数量和决策元数据，不复制证据 URL、摘要原文或请求/响应值。
+
+这样可以从每条 Golden Route 直接看到来源裁决和 Oracle 决策由谁签署；每条历史用例也保留独立的审核归属。缺少审批记录的 PENDING 项不会被填充虚构审核人或时间。
+
+
+进度 JSON/Markdown 只导出审核人、决策 ID、时间、证据数量，以及理由/拒绝原因是否存在的布尔标记；不导出自由文本理由或拒绝原因，避免其夹带证据 URL、哈希、请求/响应内容或其他业务数据。

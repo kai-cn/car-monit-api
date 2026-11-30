@@ -42,6 +42,14 @@ class ReleaseReadinessTests(unittest.TestCase):
             "source_revision": "b" * 40,
             "environment_id": "behavior-spec-isolated",
             "approved_catalog_sha256": live_evidence.canonical_sha256(catalog),
+            "preflight": {
+                "report_sha256":"9"*64,
+                "catalog_sha256":live_evidence.canonical_sha256(catalog),
+                "target_matrix_sha256":"e"*64,
+                "target_matrix_file_sha256":"f"*64,
+                "environment_id_sha256":__import__("hashlib").sha256(b"behavior-spec-isolated").hexdigest(),
+                "source_revision":"b"*40,"workflow_run_id":12345,"workflow_run_attempt":1
+            },
             "enabled_behavior_ids": ["HTTP-001"],
             "workflow": {
                 "repository": "kai-cn/car-monit-api",
@@ -60,6 +68,11 @@ class ReleaseReadinessTests(unittest.TestCase):
                 {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
                 {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
                 {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
+                {"name":"matrix-run.json","relative_path":"matrix-run.json","role":"matrix_run","size_bytes":10,"sha256":"a"*64},
+                {"name":"matrix-report.json","relative_path":"matrix-report.json","role":"matrix_report","size_bytes":10,"sha256":"b"*64},
+                {"name":"matrix-summary.json","relative_path":"probes/matrix-summary.json","role":"probe_summary","size_bytes":10,"sha256":"e"*64},
+                {"name":"isolated-preflight-report.json","relative_path":"isolated-preflight-report.json","role":"preflight_report","size_bytes":10,"sha256":"9"*64},
+                {"name":"target-matrix.json","relative_path":"target-matrix.json","role":"target_matrix","size_bytes":10,"sha256":"f"*64},
                 {"name":"java.json","relative_path":"probes/java.json","role":"target_probe","variant":"java","environment_id":"behavior-spec-isolated","build_ref":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","identity_sha256":"1"*64,"endpoint_count":1,"size_bytes":10,"sha256":"c"*64},
                 {"name":"python.json","relative_path":"probes/python.json","role":"target_probe","variant":"python","environment_id":"behavior-spec-isolated","build_ref":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","identity_sha256":"2"*64,"endpoint_count":1,"size_bytes":10,"sha256":"d"*64}
             ]
@@ -171,7 +184,17 @@ class ReleaseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             manifest, approval = self.approved_evidence(catalog)
-            verification = self.verified_live_review(manifest,approval)
+            verification = {
+                "schema_version":"1.0.0",
+                "report_id":"car-monit-api.live-evidence-review-verification",
+                "status":"VERIFIED",
+                "errors":[],
+                "evidence_sha256":manifest["evidence_sha256"],
+                "environment_id":manifest["environment_id"],
+                "review_url":approval["review_url"],
+                "reviewer":approval["reviewer"],
+                "review_state":"APPROVED"
+            }
             report = audit.build_report(
                 route,service,queue,history,ledger,targets,catalog,Path(tmp),manifest,approval,
                 live_evidence_review_verification=verification
@@ -496,6 +519,7 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertIn("JAVA_ROUTE_SOURCE_REVIEW_LEDGER_INVALID", {item["id"] for item in report["blockers"]})
 
     def test_raw_approved_ledger_entries_do_not_reduce_pending_counts_without_report(self):
+    def test_unbound_historical_decisions_do_not_reduce_pending_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             route, service, queue, history, ledger, targets, catalog = self.inputs()
             ledger["reviews"] = [
