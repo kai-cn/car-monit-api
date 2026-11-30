@@ -22,12 +22,17 @@ class LiveEvidenceWorkflowSafetyTests(unittest.TestCase):
         self.assertNotRegex(permissions, r"(?m)^\s+(actions|contents|pull-requests):\s+write$")
 
     def test_accepted_evidence_files_cannot_skip_online_review_and_run_verification(self):
-        self.assertIn("Verify accepted live evidence approval through GitHub API", self.offline)
-        self.assertIn("hashFiles('behavior-spec/evidence/accepted/live-matrix-manifest.json')", self.offline)
-        self.assertIn("hashFiles('behavior-spec/evidence/accepted/live-matrix-approval.json')", self.offline)
-        self.assertIn("GITHUB_TOKEN: " + "$" + "{{ secrets.GITHUB_TOKEN }}", self.offline)
-        self.assertIn("--manifest behavior-spec/evidence/accepted/live-matrix-manifest.json", self.offline)
-        self.assertIn("--approval behavior-spec/evidence/accepted/live-matrix-approval.json", self.offline)
+        self.assertNotIn("Verify accepted live evidence approval through GitHub API", self.offline)
+        audit_start = self.offline.index("      - name: Audit behavior benchmark release readiness")
+        audit_end = self.offline.index("      - name: Run offline unit tests", audit_start)
+        audit_step = self.offline[audit_start:audit_end]
+        guard = 'if [[ "$GITHUB_REF" == "refs/heads/master" ]]; then'
+        self.assertIn(guard, audit_step)
+        self.assertLess(audit_step.index(guard), audit_step.index("verify_live_approval_review.py"))
+        self.assertIn("GITHUB_TOKEN: " + "$" + "{{ github.token }}", audit_step)
+        self.assertIn("--manifest \"$LIVE_MANIFEST\"", audit_step)
+        self.assertIn("--approval \"$LIVE_APPROVAL\"", audit_step)
+        self.assertIn("Deferring accepted live-evidence verification until the evidence PR is merged into master", audit_step)
 
     def test_live_evidence_workflow_is_manual_and_environment_gated(self):
         trigger = self.isolated.split("\njobs:", 1)[0]
@@ -36,6 +41,7 @@ class LiveEvidenceWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("environment: behavior-spec-isolated", self.isolated)
         self.assertIn("BEHAVIOR_SPEC_ENVIRONMENT_ID: " + "$" + "{{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}", self.isolated)
         self.assertIn("BEHAVIOR_SPEC_COLLECTOR_ENV_JSON: " + "$" + "{{ secrets.BEHAVIOR_SPEC_COLLECTOR_ENV_JSON }}", self.isolated)
+        self.assertIn("BEHAVIOR_SPEC_ALLOWED_HOSTS: " + "$" + "{{ vars.BEHAVIOR_SPEC_ALLOWED_HOSTS }}", self.isolated)
 
     def test_every_target_starts_disabled_and_read_only(self):
         self.assertEqual(len(self.targets["targets"]), 7)
