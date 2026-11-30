@@ -66,7 +66,7 @@ python behavior-spec/runner/matrix_compare.py \
 4. 在该 Environment 中配置对应的 `BEHAVIOR_SPEC_<LANG>_BASE_URL` Secrets；只为启用的实现配置 URL。不要把凭据放入 JSON 文件。
 5. 配置 Environment Variable `BEHAVIOR_SPEC_ENVIRONMENT_ID`，用于将证据关联到隔离环境。
 
-仓库内仅提供一个禁用的 status-only 404 候选场景和全禁用的七语言目标矩阵；手动运行前必须先批准至少一个场景、启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或采集数据库副作用；需要在隔离环境适配器中完成并通过 `merge_side_effects.py` 合并证据。
+仓库内仅提供一个禁用的 status-only 404 候选场景和全禁用的七语言目标矩阵；手动运行前必须先批准至少一个场景、启用至少两个隔离目标并配置其 GitHub Environment Secrets。该冒烟场景只保存状态码、响应长度与完整哈希，不保存错误响应正文。工作流默认只允许只读场景。写操作必须由人工触发时显式选择 `allow_write=true`，并且目标配置也必须设置 `allow_write=true`；重复写还需要额外的场景 `repeat_safe=true`、目标 `allow_write_repeat=true` 和人工输入 `allow_write_repeat=true`。响应预览默认关闭；只有合成 fixture 场景同时声明 `capture_body_preview=true`、目标配置 `allow_response_preview=true`，并由人工输入 `allow_response_preview=true` 时才会存储受限预览。即便如此，工作流也不会自动创建/重置 Fixture 或执行 setup/teardown 脚本；如果场景声明副作用且每个目标均配置对应 collector manifest，矩阵 Runner 会在 HTTP 场景前后自动采集只读证据。缺少 manifest、连接环境变量或数据源连通性时，会在第一条 HTTP 请求前失败。
 
 工作流上传 JSON/Markdown 证据，保留 14 天。当前候选场景未启用且目标矩阵默认七个实现全部禁用；如果没有批准并启用场景、至少启用两个隔离目标，手动工作流会在预检阶段安全失败，不会向任何服务发请求。
 
@@ -123,3 +123,345 @@ python behavior-spec/runner/materialize_historical_drafts.py --inventory behavio
 ```
 
 草案中的环境变量仅是命名占位符。维护者仍需为每个场景建立类型明确的合成参数、隔离 Fixture、清理策略、Oracle 和决策记录；不得将生产参数或历史抓包值回填。
+
+## P5 只读副作用采集器
+
+已增加 `runner/collect_side_effects.py` 和 `runner/combine_side_effect_snapshots.py`。采集器按 `schemas/side-effect-collector.schema.json` 中的显式 scope 读取隔离 Fixture，并只输出聚合计数与 HMAC 摘要；它不执行 Fixture 脚本、不调用业务写接口，也不输出原始行、Redis key、ES 文档或 Kafka 消息。
+
+支持的读取方式：
+- GaussDB/PostgreSQL：使用 psycopg 3，事务设为 READ ONLY；仅查询 manifest 声明的列，并以命名空间参数过滤。
+- MySQL：使用可选 PyMySQL 驱动，事务设为 READ ONLY；不支持任意 SQL 字段。
+- Redis：使用 SCAN 限定 `behavior_spec:` 专属前缀，DUMP 仅在内存中参与 HMAC，不保存 key/value。
+- Elasticsearch 7.x：按 namespace term 查询并滚动读取；必须提供 Fixture 内唯一且稳定的 `sort_field`，仅输出文档数和 HMAC。
+- Kafka：读取 topic 元数据及 partition low/high watermark，不消费消息、不提交 offset。
+
+安装隔离 Runner 的可选依赖：
+
+```bash
+python -m pip install -r behavior-spec/requirements-adapters.txt
+```
+
+从 `fixtures/side-effect-collector.example.json` 复制并按合成 Fixture 修改 scope。连接串、命名空间值和摘要密钥只通过环境变量注入；`BEHAVIOR_SPEC_DIGEST_KEY` 至少 32 字节，所有语言实现必须使用相同的隔离密钥，才能比较 HMAC 摘要。
+
+```bash
+python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.json --phase before --out artifacts/before.json
+# 在隔离环境执行已批准的 HTTP 场景，并保存 scenario_probe artifact
+python behavior-spec/runner/collect_side_effects.py --manifest behavior-spec/fixtures/side-effect-collector.json --phase after --out artifacts/after.json
+python behavior-spec/runner/combine_side_effect_snapshots.py --before artifacts/before.json --after artifacts/after.json --out artifacts/combined-side-effects.json
+python behavior-spec/runner/merge_side_effects.py --artifact artifacts/java.json --snapshot artifacts/combined-side-effects.json --out artifacts/java-with-side-effects.json
+```
+
+每个语言目标都必须独立执行 before → 场景 → after；不可复用另一目标的快照。`combine_side_effect_snapshots.py` 要求 before/after 的 behavior、fixture、environment 和 scope 集合完全一致，计算有符号计数差，并把前后 HMAC 摘要加入 delta，防止只看数量相等而忽略内容不同。
+
+安全限制：默认最多 10,000 条，硬上限 100,000 条；Redis 快照最多 16 MiB，流式 HMAC 汇总最多 64 MiB。数据库列名必须是简单标识符，查询值使用参数绑定。ES `sort_field` 必须是可排序且在 Fixture 命名空间内唯一的字段。任何采集失败都应终止本轮，不得把缺失证据当作零值。
+
+当前 CI 只执行离线校验和单元测试，不连接真实 GaussDB、MySQL、Redis、ES 或 Kafka。真实连接器仍需在专用隔离环境完成连通性、权限、超时、快照一致性和故障恢复验收。
+
+## P6 跨语言矩阵集成副作用采集
+
+`matrix_probe.py` 已将 P5 的只读采集器接入目标矩阵。凡是已批准场景的 `assertions.side_effects` 非空，每个启用目标都必须在 `behavior-spec/fixtures/collectors/<variant>/<BEHAVIOR_ID>.json` 提供独立 manifest。Manifest 的 Fixture ID 必须与 Oracle 一致，system/scope 集合必须与场景断言完全一致。
+
+执行顺序：
+1. 预检所有目标 URL、场景、写权限、响应预览权限和 collector manifest；
+2. 检查所有 collector 环境变量；
+3. 对全部目标的数据源执行只读连通性预检；任何一个失败都在第一条 HTTP 请求前终止；
+4. 每个目标/场景分别执行 before → HTTP 场景 → after；
+5. 计算有符号计数差与 before/after HMAC 摘要，并写入该目标的 probe artifact；
+6. 现有全有向比较器同时比较业务响应和副作用 delta。
+
+GitHub Environment `behavior-spec-isolated` 通过 `BEHAVIOR_SPEC_COLLECTOR_ENV_JSON` Secret 提供连接环境变量映射。该 JSON 只允许包含当前启用 manifest 实际引用的环境变量名和值；未引用键、缺失键、空值都会预检失败。值只保留在 Runner 进程内，不写入报告或 artifact。
+
+目标矩阵仍然七种语言全部禁用。启用带副作用断言的场景前，必须先为每个目标创建独立合成数据命名空间和 manifest。矩阵 Runner 不会自动运行 Fixture setup/teardown 脚本；写场景的隔离与重置仍由维护者在目标环境中准备。
+
+## P7 显式 Fixture 生命周期执行
+
+Fixture setup/teardown 已有独立受保护的手动工作流 `.github/workflows/behavior-spec-fixture-lifecycle.yml`，与矩阵 HTTP 执行完全分离。当前生命周期执行器支持 GaussDB、PostgreSQL、MySQL、Redis、Elasticsearch、Kafka，并支持通过 per-system lifecycle_adapters 编排多系统 Fixture。执行器在任何变更前校验所有脚本、哈希、资源范围、全部 Secrets 和全部数据源连接；setup 按 systems 顺序执行，teardown 逆序执行。所有系统均要求精确 fixture ID、受保护 Environment Secret 和 Environment ID 匹配。MySQL DDL 可能隐式提交，必须使用一次性隔离数据库和最小权限账号。工作流需要维护者先配置独立 Environment、Required reviewers、变量和专用连接 Secrets；未配置不代表已完成真实 Fixture。
+
+```bash
+python behavior-spec/runner/validate_fixture.py --manifest behavior-spec/fixtures/<fixture>.json
+python behavior-spec/runner/fixture_lifecycle.py --manifest behavior-spec/fixtures/<fixture>.json --phase setup --confirm-fixture-id <fixture_id> --expected-environment <environment_id>
+```
+
+不要在普通 PR、矩阵运行器或本地开发脚本中自动执行 teardown。teardown 后仍须通过只读采集验证命名空间无残留。
+
+## P8 历史用例证据门禁晋级
+
+新增 `runner/promote_historical_cases.py` 和 `catalog/historical-review-ledger.json`。历史草案只能通过维护者显式填写 review ledger 晋级；工具不会恢复或猜测历史请求值。每条 APPROVED 记录必须提供完整合成场景、非 UNRESOLVED Oracle、决策 ID、带时区审批时间、Fixture manifest 和一致的 fixture_id。
+
+晋级前会检查：
+- 仅允许 `FIXTURE_REQUIRED` 草案；`ROUTE_UNMAPPED` 与 `METHOD_MISMATCH` 永远不能直接晋级，必须先修正路由/方法证据并重新生成草案；
+- HTTP method/path 与历史路由模板一致，路径占位符和 Query 参数名称与种子一致；
+- 所有路径参数和 Query 值由维护者提供合成值或环境变量引用，历史值不会回填；
+- 历史请求体存在时，必须提供类型明确的合成 body；
+- Oracle 必须明确批准且其 fixture_id 与已校验的 Fixture manifest 一致；
+- 结果目录通过现有 `behavior_compare.validate_catalog` 全量校验，行为 ID 不得与既有目录冲突。
+
+```bash
+python behavior-spec/runner/promote_historical_cases.py \
+  --drafts behavior-spec/catalog/historical-execution-drafts.json \
+  --ledger behavior-spec/catalog/historical-review-ledger.json \
+  --base-catalog behavior-spec/catalog/approved-catalog.json \
+  --output artifacts/historical-promoted-catalog.json \
+  --report artifacts/historical-promotion-report.json
+```
+
+当前 review ledger 为空，因此晋级数为 0；364 条历史用例仍需逐条审查、Fixture 化和 Oracle 审批。CI 会验证晋级流程和空 ledger，不会把草案自动变成可执行用例。
+
+### P9 Redis / Elasticsearch Fixture 生命周期适配
+
+Redis 生命周期仅支持带 TTL 的精确 SET 和精确 DELETE；key 必须以 `behavior_spec:<fixture_id>:` 开头，setup/teardown key 集合必须完全相同。Elasticsearch 生命周期仅支持创建 `behavior-spec-<fixture_id>` 索引、写入包含相同 `fixture_id` 的合成文档，并在 teardown 删除同一索引。两者都使用 JSON 声明式操作计划，不执行任意脚本或命令。
+
+Redis Environment Secret：`BEHAVIOR_SPEC_FIXTURE_REDIS_URL`；Elasticsearch Environment Secret：`BEHAVIOR_SPEC_FIXTURE_ELASTICSEARCH_URL`。Kafka 生命周期仅创建专属 topic、投递携带 fixture_id 的合成消息并删除同一 topic；不消费消息、不提交 offset。
+
+### P10 Kafka Fixture 生命周期
+
+Kafka JSON 操作计划只允许创建 `behavior-spec-<fixture_id>` topic、投递 key 处于 `behavior-spec:<fixture_id>:` 命名空间且 value 携带同一 fixture_id 的合成消息，并删除该 topic。setup 与 teardown topic 必须完全一致；分区数限制为 1–16，副本数限制为 1–3。执行器只生产合成消息，不创建 Consumer、不读取消息、不提交 offset。
+
+GitHub Environment Secret：`BEHAVIOR_SPEC_FIXTURE_KAFKA_BOOTSTRAP_SERVERS`。真实 Kafka 集群仍需专用 ACL，至少将 topic 创建/写入/删除权限限制在该 Fixture topic；禁止使用共享或生产 topic。
+
+### P11 多系统 Fixture 编排
+
+对数据库 + Redis + ES + Kafka 的业务行为场景，Fixture manifest 使用 lifecycle_adapters 为每个有状态系统声明独立脚本和 SHA-256。执行器在任何数据变更前完成全部系统的脚本/哈希/资源配对与连接预检；setup 顺序遵循 systems 数组，teardown 反向执行。若中途失败，可能存在部分资源已创建/清理，执行器会要求人工检查，不做未经验证的自动回滚。
+
+多系统示例和执行边界见 `behavior-spec/fixtures/README.md`。
+
+## P12 Java Controller 路由源码追溯
+
+新增 `runner/import_java_route_sources.py`，CI 会 checkout 固定提交的 `kai-cn/car-monit-backend`（revision 见 `catalog/java-source-revision.json`），从真实 Spring Controller 注解提取 class-level / method-level 路由映射，并与 87 条 C++ golden route contract 对照。结果作为 GitHub Actions artifact `behavior-spec-java-route-source-inventory` 上传，保留 14 天。
+
+追溯结果区分精确源码匹配、仅模板形状匹配（路径参数名称不同）、歧义匹配和 Java 源码未找到，并记录 Controller 类、方法、映射注解、源码相对路径以及 `@PreAuthorize` / `@Transactional` 注解是否出现。
+
+重要限制：静态注解存在不等于运行时一定生效；`@PreAuthorize` / `@Transactional` 仅记录源码注解，不证明代理、过滤器、调用路径或运行时配置实际生效。该清单不是业务 Oracle，不自动批准任何场景，也不推断响应码、响应体或副作用。网关重写、Servlet context path、动态路由和运行时配置仍需另行验证。
+
+更新 Java 源码基线时，必须显式修改 `catalog/java-source-revision.json` 与 workflow checkout SHA，并在 PR 中审查路由追溯差异。
+
+## P13 Java Controller 到直接依赖调用追溯
+
+在 P12 路由映射基础上，静态扫描器进一步记录 Controller 的字段注入依赖、方法源码行号，以及 Controller 方法体内对这些依赖的直接调用（field + method）。例如可定位某个 GET 路由直接调用哪个 Service/API Client/Redis helper 方法，为后续 Service/Mapper/外部系统副作用审查建立导航线索。
+
+该调用清单仅是词法级直接调用，不做跨方法调用图、不推断 Service 内部实现、不把方法名映射为数据库写操作，也不证明事务/权限代理生效。所有业务副作用仍需继续追踪 Service、Mapper XML、配置、事务边界和测试证据。
+
+## P14 Service / Mapper / 外部依赖调用追溯
+
+CI 在 P13 Controller 直接依赖清单上，继续追踪 Controller -> Service interface -> 实现类 -> 实现方法内的直接依赖调用，并尝试把 Mapper interface 方法映射到 MyBatis XML 的 select/insert/update/delete statement ID。结果与路由清单一起作为 `behavior-spec-java-route-source-inventory` artifact 上传。
+
+输出可用于定位：某个 Controller endpoint 调用了哪个 Service 方法、该方法由哪个实现类承接、实现方法直接调用哪些 Mapper/Redis/Kafka/HTTP Client，以及 Mapper XML 中是否存在对应 statement。实现类标注的 `@Transactional` 也只记录源码注解存在。
+
+边界：这不是完整调用图；不解析继承的默认实现、动态代理、反射、异步事件、MyBatis Provider、XML 动态 SQL 的最终语句，也不证明某个调用在实际请求中执行。`select/insert/update/delete` 标签只说明 XML 声明类型，不能替代数据库 before/after 证据。Redis/Kafka/HTTP 依赖类型只用于导航，不自动形成副作用 Oracle。
+
+## P15 行为 Oracle 人工审查队列
+
+CI 将 P12 路由源码清单与 P14 Service/Mapper 追溯结果汇总为 `oracle-review-queue.json`，随同 Java 追溯 artifact 上传。每条 route 都包含 Controller 源码位置、Service 实现链、Mapper XML statement 或 Redis/Kafka/HTTP 依赖提示，并带有待填写的 Oracle/Scenario 模板。
+
+该队列所有条目均为 `PENDING`、Oracle `approved=false`、Scenario `enabled=false`。不会自动生成 HTTP 期望状态码、响应体、分页排序、异常语义或副作用断言。源码匹配缺失、Service 实现不完整等情况会成为显式审批阻塞项。
+
+维护者应逐条补齐：合成请求参数与 Fixture、产品规范/源码/历史对拍等证据、隔离环境响应证据、副作用 before/after 证据、决策 ID、Reviewer 和带时区审批时间。只有经过人工裁决的完整条目，才能通过 P8 晋级器写入可执行目录。
+
+## P18 发布就绪度门禁
+
+CI 汇总 Java 路由来源追溯、Service/Mapper 静态调用链、Oracle 审查队列、历史草案、目标矩阵、批准目录和 target-specific collector manifest，生成 `release-readiness.json`。当前预期状态为 `NOT_READY`，这不会让离线 CI 失败；它会作为明确的发布阻塞报告上传。
+
+阻塞项包括：Java 路由来源缺口、Oracle 待审批、历史用例待晋级、可执行批准场景为空、启用目标不足两个、启用目标缺少专属副作用 manifest，以及缺少经 Reviewer/Decision ID/Artifact SHA-256 批准的真实隔离矩阵运行证据。
+
+本地检查：
+
+```bash
+python behavior-spec/runner/audit_release_readiness.py \
+  --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+  --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+  --review-queue artifacts/behavior-spec/oracle-review-queue.json \
+  --historical-drafts behavior-spec/catalog/historical-execution-drafts.json \
+  --historical-ledger behavior-spec/catalog/historical-review-ledger.json \
+  --target-matrix behavior-spec/adapters/target-matrix.json \
+  --approved-catalog behavior-spec/catalog/approved-catalog.json \
+  --collector-root behavior-spec/fixtures/collectors \
+  --output artifacts/behavior-spec/release-readiness.json \
+  --require-ready
+```
+
+`--require-ready` 在仍有任何发布阻塞项时返回非零。真实运行证据必须附带审批人、决策 ID、隔离环境 ID 和 SHA-256；单纯提供一个运行次数不能解除门禁。
+
+## P19 真实矩阵证据登记与审批绑定
+
+P19 新增三项工具：
+
+- runner/register_live_evidence.py：只从本次成功矩阵的 matrix-run.json、matrix-report.json 和每个目标的 probes/<variant>.json 生成清单。要求至少两个目标、全部有向比较无阻断且每个方向均有唯一配对、每个目标覆盖批准目录中的全部启用 behavior_id，并逐条核对 HTTP method、route template、repeat 次数、状态码、请求/响应 SHA-256 和稳定性样本；目标 build ref 与环境 ID 必须完整，响应正文预览或非空 body 均不允许进入已证明据。发布审计还会将清单中的批准目录摘要和启用 behavior ID 集合与当前 approved-catalog.json 复核，旧目录审批不能复用。
+- runner/live_evidence.py：校验清单规范摘要、源提交、环境、GitHub Actions 运行信息、批准目录摘要、场景 ID 集合、文件路径和目标覆盖；审批文件必须逐字绑定清单的 evidence_sha256。
+- runner/verify_live_evidence.py：对下载的 Actions artifact 逐一复算清单中的文件大小和 SHA-256，检测文件替换、丢失和路径逃逸。
+
+清单永远由登记器标记为 PENDING_REVIEW。运行器不能生成 approved=true，也不允许通过手填运行次数解除门禁。审核人下载 behavior-spec-isolated-evidence artifact 后，必须先运行：
+
+    python behavior-spec/runner/verify_live_evidence.py \
+      --manifest downloaded/live-evidence-manifest.json \
+      --artifact-root downloaded
+
+之后人工检查目标构建版本、运行来源、矩阵对比和副作用证据。只有在受保护默认分支的 PR 中，才可同时提交以下文件：
+
+- behavior-spec/evidence/accepted/live-matrix-manifest.json：从 Actions artifact 原样复制的清单。
+- behavior-spec/evidence/accepted/live-matrix-approval.json：包含批准状态、清单摘要、环境 ID、GitHub reviewer、DEC 决策 ID、带时区审批时间和 PR review URL 的独立审批声明。
+
+模板与完整操作步骤见 behavior-spec/evidence/README.md。离线 CI 在上述两份文件同时存在时才会向发布审计传入它们；若只提交其中一份，CI 会失败。P19 将 isolated workflow 的触发限制为 refs/heads/master，并从 GitHub Environment variables 读取每个目标的 BEHAVIOR_SPEC_<TARGET>_BUILD_REF，缺失或 unknown 时不会登记证据。
+
+信任边界：代码会校验审批声明字段、摘要引用、环境一致性和 review URL 形状，但不会调用 GitHub API 在线确认该 URL 对应的 Review 是否为 APPROVED。因此，仓库默认分支必须启用 PR review protection，隔离 Environment 必须配置 Required reviewers；不能把 JSON 中的 reviewer 字符串本身当作身份认证。证据包保留 14 天，过期前应将清单和审批文件归档到受控版本库/证据库。
+
+P19 不改变当前业务验收状态。当前七个目标仍默认禁用、Oracle 仍待人工审批、历史用例仍待晋级，没有真实隔离运行或经维护者批准的证据时，发布审计必须继续输出 NOT_READY。
+
+## P20 Java 路由源码来源人工裁决
+
+P20 新增 \`build_java_route_source_review_queue.py\` 和 \`validate_java_route_source_ledger.py\`。每次 CI 从固定 Java 源码提交生成 route inventory 后，会自动生成：
+
+- \`java-route-source-review-queue.json\`：只包含非 \`EXACT_SOURCE_MATCH\` 的路由，带有 behavior ID、HTTP method/path、原始匹配状态和静态扫描能提供的候选源码。
+- \`java-route-source-review-ledger.template.json\`：一条路由一条记录，所有 decision 初始为 \`PENDING\`，审批字段均为空。
+- \`java-route-source-review-report.json\`：按当前台账输出 pending / mapped / confirmed-not-implemented 统计；仓库尚无台账时，缺省全部保留为 pending。
+
+CI 默认读取 \`behavior-spec/catalog/java-route-source-review-ledger.json\`。维护者可从 Actions artifact 下载 ledger template，在评审后复制为该路径并提交 PR。台账绑定 \`source_revision\`、完整 route inventory SHA-256 和 behavior catalog SHA-256；Java 源码更新、路由清单变化或行为目录变化后，旧台账将失效，必须重新审查。
+
+允许的人工裁决：
+
+- \`MAPPED_TO_JAVA_SOURCE\`：必须引用本次固定 \`java_routes\` 中真实存在的 \`matched_source_id\`，提交至少一条 \`GATEWAY_REWRITE\` 或 \`SOURCE_REVIEW\` 证据、说明映射关系，并填写 GitHub reviewer、\`DEC-SOURCE-*\` 决策 ID 和带时区时间。
+- \`CONFIRMED_NOT_IMPLEMENTED\`：必须提交 \`CONTRACT_DECISION\`、\`IMPLEMENTATION_SCOPE\` 或 \`REMOVAL_DECISION\` 证据，明确说明为什么 Java 实现中不存在该路由。
+- \`PENDING\`：保留未决；允许分批审查，未提交的条目也继续按 pending 计数。
+
+证据引用需提供 HTTPS URL、对应文件/记录 SHA-256 和说明。人工选择来源并不表示源码扫描器已经证明语义等价；审核人必须验证网关重写、参数语义、控制器调用路径及实际部署版本。
+
+**重要：** \`CONFIRMED_NOT_IMPLEMENTED\` 只代表“缺失已经被确认”，不代表缺失可接受。它仍计入 \`java_route_source_gaps\` 并触发 \`JAVA_ROUTE_CONFIRMED_ABSENT\` 阻断。即使全部路由来源完成裁决，仍须单独完成 Oracle、Fixture、副作用和跨语言真实矩阵审核。来源裁决不会批准 Oracle，也不会修改或启用行为场景。
+
+本地复核示例：
+
+    python behavior-spec/runner/build_java_route_source_review_queue.py \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --output artifacts/behavior-spec/java-route-source-review-queue.json \
+      --ledger-template-output artifacts/behavior-spec/java-route-source-review-ledger.template.json
+
+    python behavior-spec/runner/validate_java_route_source_ledger.py \
+      --queue artifacts/behavior-spec/java-route-source-review-queue.json \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --ledger behavior-spec/catalog/java-route-source-review-ledger.json \
+      --output artifacts/behavior-spec/java-route-source-review-report.json
+
+尚无人工台账时，validator 会成功输出 \`IN_PROGRESS\` 和完整 pending 数，不会自动产生审批。传入 \`--require-complete\` 才会在仍有未决条目时返回非零；CI 通过 readiness blocker 持续阻止将其误判为 READY。
+
+## P21 行为 Oracle 独立审批台账
+
+P21 新增 \`runner/manage_oracle_approval_ledger.py\`。它把源码追溯队列转换成逐路由的 Oracle 审批台账模板，并只将完整通过审核的场景输出到单独的候选批准目录。模板绑定以下五份当前基线：
+
+- 固定 Java 源码提交和 route inventory SHA-256；
+- Service/Mapper trace SHA-256；
+- Oracle review queue SHA-256；
+- 行为目录 SHA-256；
+- P20 Java route source review report SHA-256。
+
+生成的 \`oracle-approval-ledger.template.json\` 为每条路由创建一条 \`PENDING\` 记录，不会补写状态码、响应体、排序、分页、异常或副作用等预期业务值。维护者完成审查后，可将模板复制为 \`behavior-spec/catalog/oracle-approval-ledger.json\` 并通过 PR 提交修改。
+
+Oracle 条目只允许三种状态：
+
+- \`PENDING\`：尚无可验证的完整 Oracle，不产生候选执行场景。
+- \`APPROVED\`：必须提交完整且启用的场景、非 \`UNRESOLVED\` 来源、明确的 HTTP 断言/比较策略、合法合成 Fixture、已创建的 \`DEC-ORACLE-*\` 决策文档、维护者身份、带时区批准时间、理由及带 SHA-256 的证据引用。
+- \`REJECTED\`：必须记录拒绝理由和审核人，不产生执行场景。
+
+对于 \`JAVA_OBSERVED\` 来源，若路由不是静态精确匹配，还必须在 P20 台账中先被裁决为 \`MAPPED_TO_JAVA_SOURCE\`。确认 Java 中不存在的路由不能用 Java Oracle 批准。即便 Oracle 条目批准，Fixture 也必须由独立 Fixture 校验器验证，完整场景必须通过 \`behavior_compare.validate_catalog\`。
+
+CI 产生三个文件：
+
+- \`oracle-approval-ledger.template.json\`：可供维护者编辑的全路由待审模板。
+- \`oracle-approval-report.json\`：当前批准/拒绝/待审统计，并绑定本次所有输入摘要。
+- \`approved-catalog.candidate.json\`：仅包含完全通过验证的显式批准场景；任何一项验证错误时，候选场景列表整体清空。
+
+**候选批准目录不会自动成为执行目录。** 维护者仍需通过独立 PR 将审核后的场景提交到 \`behavior-spec/catalog/approved-catalog.json\`，经分支保护和 reviewer 审查后才可用于执行。P21 不会修改目标矩阵 enabled 开关，不会触发真实目标请求，也不会自动创建或伪造 Oracle 审批。
+
+本地检查命令：
+
+    python behavior-spec/runner/manage_oracle_approval_ledger.py \
+      --route-inventory artifacts/behavior-spec/java-route-source-inventory.json \
+      --service-trace artifacts/behavior-spec/java-service-mapper-trace.json \
+      --oracle-queue artifacts/behavior-spec/oracle-review-queue.json \
+      --behavior-catalog behavior-spec/catalog/behavior-catalog.json \
+      --source-review-report artifacts/behavior-spec/java-route-source-review-report.json \
+      --ledger behavior-spec/catalog/oracle-approval-ledger.json \
+      --template-output artifacts/behavior-spec/oracle-approval-ledger.template.json \
+      --candidate-catalog-output artifacts/behavior-spec/approved-catalog.candidate.json \
+      --report-output artifacts/behavior-spec/oracle-approval-report.json
+
+缺少 ledger 文件时，工具会输出全部路由仍为 \`PENDING\` 的模板和空候选目录。发布审计另外校验 Oracle 审批报告所绑定的 inventory、trace、queue、behavior catalog 和来源裁决报告摘要；陈旧或被替换的审批报告会触发 \`ORACLE_APPROVAL_LEDGER_INVALID\`。
+
+
+## P22 历史执行用例证据绑定晋级台账
+
+P22 新增 `runner/manage_historical_promotion_ledger.py`，为历史导入的 364 条执行草稿建立逐条人工审查台账。历史请求/响应原始值没有在仓库中恢复；所有草稿继续保持 `DRAFT_NOT_EXECUTABLE`，不得作为 Golden Oracle 直接运行。
+
+历史台账绑定以下输入的规范化 SHA-256：
+
+- 历史种子清单和历史执行草稿；
+- 固定 Java 源码提交对应的 Golden Route inventory；
+- 语言无关 behavior catalog；
+- P20 Java route source review report；
+- P21 Oracle approval report 和父级 Oracle candidate catalog。
+
+历史 ID（`HIST-*`）不会直接用于查询 Golden Route 来源裁决。工具按 HTTP method/path 将历史用例关联到父级 Golden Route，再读取该路由的 Java 来源裁决和 Oracle 批准状态。只有父级 Golden Route Oracle 已批准、历史路由匹配、来源裁决无阻断，并且维护者提供完整合成场景、隔离 Fixture、`DEC-HIST-*` 决策文档、带时区时间、审核理由和带 SHA-256 的证据引用，历史用例才可能进入候选目录。
+
+台账允许 `PENDING`、`APPROVED` 和 `REJECTED`。待审和拒绝条目都不会生成可执行场景；`ROUTE_UNMAPPED`、`METHOD_MISMATCH`、父级 Oracle 未批准以及 Java 来源裁决未完成的条目不能批准晋级。候选结果只写入独立的 `approved-catalog.with-historical.candidate.json`，不会覆盖活动批准目录。
+
+CI 会先执行 P21 Oracle ledger，再生成历史台账模板、规范化台账、候选目录和 `historical-promotion-report.json`，最后将报告摘要与所有输入摘要重新绑定到发布就绪度审计。台账、报告或候选目录任一陈旧/不一致都会触发 `HISTORICAL_PROMOTION_LEDGER_INVALID`。
+
+当前默认台账没有人工批准：364 条仍为 pending，候选历史场景为 0。P22 不会伪造审核、不恢复历史业务值、不启用执行目标，也不会连接真实服务或数据存储。
+
+
+## P23 真实矩阵证据审批的 GitHub 在线核验
+
+P23 新增 `runner/verify_live_approval_review.py`，补齐 P19 证据审批仅校验 JSON 字段和 review URL 形状、未核验 GitHub 实际审核记录的信任缺口。只有当 accepted manifest 与 approval 两份文件同时存在时，CI 才会运行在线核验；默认无证据状态不需要网络请求。
+
+验证器通过只读 GitHub API 读取 approval.review_url 指向的具体 PR review、PR 和仓库默认分支信息，核对：
+
+- review ID 与 URL 中的 ID 完全一致，review 状态必须为 `APPROVED`；
+- GitHub review 实际作者必须等于 approval.reviewer，且不能是 PR 作者；
+- PR 必须以仓库默认分支为 base，目标仓库必须是 manifest 指定仓库；
+- review 的 commit SHA 必须等于 PR 当前 head SHA，避免沿用旧提交上的批准；
+- approval.approved_at 必须与 GitHub review.submitted_at 表示同一时刻；
+- PR 若已关闭必须已经合并；API 请求失败或任何身份/状态不匹配均 fail closed。
+
+在线核验生成 `live-evidence-review-verification.json`。发布审计再次校验报告的 evidence SHA-256、environment ID、review URL、reviewer 和 APPROVED 状态必须与当前证据文件一致。CI 使用 `pull-requests: read` 权限，不需要写权限或额外 PAT。
+
+离线单元测试使用模拟 GitHub API 响应覆盖有效批准、自审、非 APPROVED 状态、reviewer 不匹配、旧 head SHA、错误 base 分支、时间不一致和未合并 PR。测试不会伪造真实线上审批，也不会改变真实矩阵证据的人工复核要求。
+
+
+## P24 隔离矩阵请求前的部署身份预检
+
+P24 将隔离环境身份检查前移到 `matrix_probe.run_matrix` 的全量预检阶段，确保首次 HTTP 请求发出前，所有启用目标都已提供部署构建标识。只要运行环境开始注入任一 live identity 变量，预检就会要求：
+
+- `BEHAVIOR_SPEC_ENVIRONMENT_ID` 存在且符合非敏感环境标识格式；
+- 每个启用目标的 `BEHAVIOR_SPEC_<VARIANT>_BUILD_REF` 均存在；
+- build ref 不能是 `unknown`、`unspecified`、`latest` 或 `none`，且必须符合受限标识格式。
+
+这些值只用于证明本次矩阵测量针对哪个隔离环境和部署版本，不会将 base URL、凭据或 Secret 写入报告。任何一个目标缺失构建标识或环境 ID 无效时，矩阵在发出第一条 HTTP 请求前整体失败。离线单元测试未注入 live identity 变量时仍可使用本地 loopback 模拟服务。
+
+这修复了此前一个时序问题：旧流程可能先对目标发送请求，随后才在证据登记阶段发现 build ref 缺失并拒绝登记。P24 把该检查移动到请求前，避免无法形成可审计版本身份的无效运行。
+
+
+## P25 目标服务运行时部署版本证明
+
+P24 的 build ref 来自 GitHub Environment Variables，只能说明本次工作流声明了哪个版本，不能证明服务端实际运行的就是该版本。P25 新增 `runner/verify_target_build_identity.py`，在任何业务场景请求前，对每个启用目标调用只读端点 `GET /.well-known/behavior-spec-build`。
+
+服务端必须返回严格的 JSON 对象，且只包含 `schema_version`、`variant`、`build_ref`、`environment_id` 四个字段。HTTP 状态必须为 200，Content-Type 必须是 application/json；拒绝重定向、非 JSON、超 8192 字节、额外字段、目标语言不匹配、环境 ID 不匹配或 build ref 不匹配。原始响应正文不会写入产物，只保存经过核验的身份字段和规范化 SHA-256。
+
+矩阵运行器会在所有目标的身份核验完成后才进入业务场景执行阶段。任何目标核验失败，矩阵整体失败且不发送业务场景请求。证据登记器也会再次检查每个目标产物中的 `build_identity.verified`、目标 variant、build ref、environment ID 和摘要；没有服务端运行时证明的旧式声明不能登记为真实矩阵证据。
+
+部署实现需要提供该只读端点后，才能安全启用对应语言目标。当前目标矩阵仍为七个目标全部禁用；P25 不会创建虚假的服务端版本响应，也不会声称已完成部署验证。
+
+
+
+### 不可变 build ref 要求
+
+P25 修正 P24 的身份预检边界：远端执行（CLI 使用 `--allow-remote`）即使完全没有注入任何 identity 变量，也必须在发出首个 HTTP 请求前提供环境 ID 和每个启用目标的 build ref。不能再把“所有 identity 变量都缺失”误判为离线本地测试而跳过检查。
+
+build ref 现在只接受可验证为内容固定的标识：完整 40/64 位 Git commit SHA、`sha256:<64位十六进制摘要>`，或以 `@sha256:<摘要>` 结尾的镜像 digest 引用。普通 release/tag 名称即使看起来带版本号，也可能被重新指向，因此不能作为不可变部署身份。环境 ID 仍为非敏感标识，不得放入凭据或 Secret 值。
+
+P25 新增回归测试覆盖：远端模式下所有 identity 变量全缺失、部分缺失、可变 release tag、无效环境 ID，以及请求前 fail-closed。离线 loopback 测试仍可不设置 live identity；一旦显式注入身份字段，则必须全部满足严格格式。
+
+
+## P26 GitHub 审批历史分页完整性
+
+P26 修复在线审批核验只读取 GitHub PR review 列表第一页的缺陷。审核历史现在按 `per_page=100&page=N` 完整分页读取，直到返回不足 100 条；超过 100 页、API 返回非数组或任一请求失败均 fail closed。只有在完整审核历史中确认指定 reviewer 的最新一条 review 仍为 APPROVED，才允许验证通过。时间排序使用解析后的带时区时间点，而不是直接按字符串排序。
+
+新增测试覆盖第 2 页才出现被引用审批、review 列表 API 返回异常结构等情况。验证仍为只读 GitHub API，不改变 PR、review 或仓库设置。

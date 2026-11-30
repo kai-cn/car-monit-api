@@ -24,14 +24,19 @@ permissions:
 
 jobs:
   isolated-matrix:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: behavior-spec-isolated
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install read-only side-effect collector dependencies
+        run: python -m pip install -r behavior-spec/requirements-adapters.txt
       - name: Validate isolated inputs
         run: |
           test -f behavior-spec/catalog/approved-catalog.json || { echo "Missing approved-catalog.json"; exit 2; }
@@ -65,6 +70,14 @@ jobs:
           BEHAVIOR_SPEC_KOTLIN_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_KOTLIN_BASE_URL }}
           BEHAVIOR_SPEC_CSHARP_BASE_URL: ${{ secrets.BEHAVIOR_SPEC_CSHARP_BASE_URL }}
           BEHAVIOR_SPEC_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}
+          BEHAVIOR_SPEC_COLLECTOR_ENV_JSON: ${{ secrets.BEHAVIOR_SPEC_COLLECTOR_ENV_JSON }}
+          BEHAVIOR_SPEC_JAVA_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_JAVA_BUILD_REF }}
+          BEHAVIOR_SPEC_PYTHON_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_PYTHON_BUILD_REF }}
+          BEHAVIOR_SPEC_GO_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_GO_BUILD_REF }}
+          BEHAVIOR_SPEC_CPP_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_CPP_BUILD_REF }}
+          BEHAVIOR_SPEC_RUST_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_RUST_BUILD_REF }}
+          BEHAVIOR_SPEC_KOTLIN_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_KOTLIN_BUILD_REF }}
+          BEHAVIOR_SPEC_CSHARP_BUILD_REF: ${{ vars.BEHAVIOR_SPEC_CSHARP_BUILD_REF }}
         run: |
           ARGS=(--catalog behavior-spec/catalog/approved-catalog.json
                 --targets behavior-spec/adapters/target-matrix.json
@@ -78,6 +91,22 @@ jobs:
             ARGS+=(--allow-write-repeat)
           fi
           python behavior-spec/runner/run_matrix.py "${ARGS[@]}"
+      - name: Register immutable live evidence manifest
+        env:
+          BEHAVIOR_SPEC_ENVIRONMENT_ID: ${{ vars.BEHAVIOR_SPEC_ENVIRONMENT_ID }}
+        run: |
+          python behavior-spec/runner/register_live_evidence.py \
+            --catalog behavior-spec/catalog/approved-catalog.json \
+            --matrix-run artifacts/behavior-spec/matrix-run.json \
+            --matrix-report artifacts/behavior-spec/matrix-report.json \
+            --artifact-dir artifacts/behavior-spec/probes \
+            --source-revision "$GITHUB_SHA" \
+            --environment-id "$BEHAVIOR_SPEC_ENVIRONMENT_ID" \
+            --repository "$GITHUB_REPOSITORY" \
+            --ref "$GITHUB_REF" \
+            --workflow-run-id "$GITHUB_RUN_ID" \
+            --workflow-run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --output artifacts/behavior-spec/live-evidence-manifest.json
       - name: Upload behavior matrix evidence
         if: always()
         uses: actions/upload-artifact@v4

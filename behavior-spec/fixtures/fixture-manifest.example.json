@@ -2,13 +2,35 @@
   "schema_version": "1.0.0",
   "fixture_id": "synthetic-api-readonly-v1",
   "environment": "local-isolated",
-  "systems": ["mysql", "postgresql", "redis"],
-  "namespace": "behavior_spec_\u0024{RUN_ID}",
-  "setup": "fixtures/setup-synthetic-readonly.sql",
-  "teardown": "fixtures/teardown-synthetic-readonly.sql",
+  "systems": [
+    "gaussdb",
+    "mysql",
+    "redis"
+  ],
+  "namespace": "behavior_spec_${RUN_ID}",
+  "lifecycle_adapters": {
+    "gaussdb": {
+      "setup": "behavior-spec/fixtures/gaussdb-setup.sql",
+      "teardown": "behavior-spec/fixtures/gaussdb-teardown.sql",
+      "setup_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "teardown_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mysql": {
+      "setup": "behavior-spec/fixtures/mysql-setup.sql",
+      "teardown": "behavior-spec/fixtures/mysql-teardown.sql",
+      "setup_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "teardown_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "redis": {
+      "setup": "behavior-spec/fixtures/redis-setup.json",
+      "teardown": "behavior-spec/fixtures/redis-teardown.json",
+      "setup_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "teardown_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
   "replay_safe": true,
   "concurrency_safe": false,
   "contains_production_data": false,
   "owner": "team-or-reviewer",
-  "notes": "Example only. Replace paths with reviewed scripts before execution."
+  "notes": "Template only. Replace script paths and all SHA-256 values with reviewed, checked-in synthetic fixture scripts before execution."
 }

@@ -63,5 +63,41 @@ class FixtureValidationTests(unittest.TestCase):
             self.assertTrue(any("must resolve under" in error for error in validator.validate_manifest(value,Path(tmp))))
 
 
+    def test_multi_system_manifest_requires_exact_per_system_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            fixture_dir=root/"behavior-spec"/"fixtures"
+            fixture_dir.mkdir(parents=True)
+            scripts={}
+            for system, suffix in (("gaussdb",".sql"),("redis",".json")):
+                setup=fixture_dir/(system+"-setup"+suffix)
+                teardown=fixture_dir/(system+"-teardown"+suffix)
+                setup.write_text("setup",encoding="utf-8")
+                teardown.write_text("teardown",encoding="utf-8")
+                scripts[system]={
+                    "setup":f"behavior-spec/fixtures/{setup.name}",
+                    "teardown":f"behavior-spec/fixtures/{teardown.name}",
+                    "setup_sha256":hashlib.sha256(setup.read_bytes()).hexdigest(),
+                    "teardown_sha256":hashlib.sha256(teardown.read_bytes()).hexdigest()
+                }
+            value=manifest()
+            value.update(systems=["gaussdb","redis"],setup=None,teardown=None,
+                         lifecycle_adapters=scripts)
+            self.assertEqual(validator.validate_manifest(value,root),[])
+            value["lifecycle_adapters"].pop("redis")
+            self.assertTrue(any("keys must exactly match stateful systems" in error
+                                for error in validator.validate_manifest(value,root)))
+
+    def test_multi_system_manifest_without_adapter_map_is_rejected(self):
+        value=manifest()
+        value["systems"]=["gaussdb","redis"]
+        value["setup"]="behavior-spec/fixtures/setup.sql"
+        value["teardown"]="behavior-spec/fixtures/teardown.sql"
+        value["setup_sha256"]="0"*64
+        value["teardown_sha256"]="0"*64
+        self.assertTrue(any("multi-system fixtures require lifecycle_adapters" in error
+                            for error in validator.validate_manifest(value,ROOT.parent)))
+
+
 if __name__ == "__main__":
     unittest.main()

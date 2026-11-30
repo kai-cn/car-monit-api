@@ -17,7 +17,7 @@ METRIC_KEYS = {
     "bytes", "digest", "sha256", "keys_digest", "documents_digest",
     "messages_digest", "watermark", "offset", "partition_count",
     "success_count", "failure_count", "exists", "stream_length",
-    "index_count", "min_timestamp", "max_timestamp",
+    "index_count", "min_timestamp", "max_timestamp", "before_digest", "after_digest",
 }
 
 
@@ -28,7 +28,7 @@ def load(path: str) -> Any:
         raise ValueError(f"cannot read JSON file {path}: {exc}") from exc
 
 
-def validate_metrics(value: Any, where: str) -> None:
+def validate_metrics(value: Any, where: str, allow_negative: bool = False) -> None:
     if not isinstance(value, dict):
         raise ValueError(f"{where} must be an object of aggregate metrics")
     for key, item in value.items():
@@ -39,8 +39,8 @@ def validate_metrics(value: Any, where: str) -> None:
         integer_keys = {"count", "row_count", "key_count", "document_count", "message_count",
                         "bytes", "offset", "partition_count", "success_count", "failure_count",
                         "stream_length", "index_count"}
-        digest_keys = {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest"}
-        if key in integer_keys and (not isinstance(item, int) or isinstance(item, bool) or item < 0):
+        digest_keys = {"digest", "sha256", "keys_digest", "documents_digest", "messages_digest", "before_digest", "after_digest"}
+        if key in integer_keys and (not isinstance(item, int) or isinstance(item, bool) or (item < 0 and not allow_negative)):
             raise ValueError(f"{where}.{key} must be a non-negative integer")
         if key == "exists" and not isinstance(item, bool):
             raise ValueError(f"{where}.{key} must be boolean")
@@ -72,7 +72,7 @@ def validate_snapshot(snapshot: Any) -> list[dict[str, Any]]:
             raise ValueError(f"duplicate side-effect evidence: {bid}/{system}/{scope}")
         seen.add(identity)
         for phase in ("before", "after", "delta"):
-            validate_metrics(item.get(phase), f"side_effects[{i}].{phase}")
+            validate_metrics(item.get(phase), f"side_effects[{i}].{phase}", allow_negative=(phase == "delta"))
     return items
 
 
