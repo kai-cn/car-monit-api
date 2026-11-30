@@ -9,7 +9,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/java"
     },
     {
       "variant": "python",
@@ -18,7 +19,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/python"
     },
     {
       "variant": "go",
@@ -27,7 +29,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/go"
     },
     {
       "variant": "cpp",
@@ -36,7 +39,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/cpp"
     },
     {
       "variant": "rust",
@@ -45,7 +49,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/rust"
     },
     {
       "variant": "kotlin",
@@ -54,7 +59,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/kotlin"
     },
     {
       "variant": "csharp",
@@ -63,7 +69,8 @@
       "allow_remote": false,
       "allow_write": false,
       "allow_write_repeat": false,
-      "allow_response_preview": false
+      "allow_response_preview": false,
+      "side_effect_manifest_dir": "behavior-spec/fixtures/collectors/csharp"
     }
   ]
 }

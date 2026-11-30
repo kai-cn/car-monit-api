@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kai-cn/car-monit-api/blob/master/behavior-spec/schemas/deployment-identity.schema.json",
+  "title": "Behavior benchmark runtime deployment identity",
+  "description": "Language-neutral, read-only identity returned by each isolated behavior benchmark target before business probes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "environment_id",
+    "variant",
+    "build_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "variant": {
+      "type": "string",
+      "enum": [
+        "java",
+        "python",
+        "go",
+        "cpp",
+        "rust",
+        "kotlin",
+        "csharp"
+      ]
+    },
+    "build_ref": {
+      "type": "string",
+      "oneOf": [
+        {
+          "pattern": "^[0-9a-fA-F]{40}$"
+        },
+        {
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        {
+          "pattern": "^sha256:[0-9a-fA-F]{64}$"
+        },
+        {
+          "pattern": "^[A-Za-z0-9._/-]+@sha256:[0-9a-fA-F]{64}$"
+        }
+      ]
+    }
+  }
+}

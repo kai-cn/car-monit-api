@@ -337,5 +337,19 @@ class ComparisonTests(unittest.TestCase):
         report = module.compare({"scenarios":[scenario_value]}, left, right)
         self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
 
+    def test_negative_side_effect_delta_is_valid_and_compared(self):
+        scenario_value = scenario(assertions={"status":200,"body_mode":"json","side_effects":[
+            {"system":"gaussdb","scope":"synthetic-namespace","expected_delta":{"row_count":-1}}
+        ]})
+        left, right = probe('{"ok":true}'), probe('{"ok":true}')
+        evidence = {"system":"gaussdb","scope":"synthetic-namespace",
+                    "before":{"row_count":2,"digest":"a"*64},
+                    "after":{"row_count":1,"digest":"b"*64},
+                    "delta":{"row_count":-1,"before_digest":"a"*64,"after_digest":"b"*64}}
+        left["endpoints"][0]["side_effects"] = [evidence]
+        right["endpoints"][0]["side_effects"] = [evidence]
+        report = module.compare({"scenarios":[scenario_value]}, left, right)
+        self.assertEqual(report["results"][0]["verdict"], "PASS_EXACT")
+
 if __name__ == "__main__":
     unittest.main()

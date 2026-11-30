@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "car-monit-api.runtime-build-identity-implementation-matrix",
+  "source_repository": "kai-cn/car-monit-backend",
+  "implementations": [
+    {
+      "variant": "java",
+      "status": "IMPLEMENTED",
+      "source_files": [
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java",
+        "ruoyi-common/src/main/java/com/ruoyi/common/annotation/Anonymous.java"
+      ],
+      "required_markers": [
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|/.well-known",
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|behavior-spec-build",
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|@Anonymous",
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|CacheControl.noStore()",
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|BEHAVIOR_SPEC_BUILD_REF",
+        "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/BehaviorSpecBuildController.java|BEHAVIOR_SPEC_ENVIRONMENT_ID"
+      ]
+    },
+    {
+      "variant": "python",
+      "status": "IMPLEMENTED",
+      "source_files": [
+        "car-monit-py/app/api/build_identity_controller.py",
+        "car-monit-py/app/framework/config/security_config.py",
+        "car-monit-py/app/main.py"
+      ],
+      "required_markers": [
+        "car-monit-py/app/api/build_identity_controller.py|/.well-known/behavior-spec-build",
+        "car-monit-py/app/api/build_identity_controller.py|Cache-Control",
+        "car-monit-py/app/api/build_identity_controller.py|no-store",
+        "car-monit-py/app/framework/config/security_config.py|/.well-known/behavior-spec-build",
+        "car-monit-py/app/main.py|build_identity_router"
+      ]
+    },
+    {
+      "variant": "go",
+      "status": "IMPLEMENTED",
+      "source_files": [
+        "car-monit-go/internal/handler/build_identity.go",
+        "car-monit-go/internal/router/router.go"
+      ],
+      "required_markers": [
+        "car-monit-go/internal/handler/build_identity.go|Cache-Control",
+        "car-monit-go/internal/handler/build_identity.go|no-store",
+        "car-monit-go/internal/handler/build_identity.go|BEHAVIOR_SPEC_BUILD_REF",
+        "car-monit-go/internal/handler/build_identity.go|BEHAVIOR_SPEC_ENVIRONMENT_ID",
+        "car-monit-go/internal/router/router.go|/.well-known/behavior-spec-build"
+      ]
+    },
+    {
+      "variant": "rust",
+      "status": "IMPLEMENTED",
+      "source_files": [
+        "car-monit-rust/src/api/build_identity.rs",
+        "car-monit-rust/src/auth/security.rs",
+        "car-monit-rust/src/lib.rs"
+      ],
+      "required_markers": [
+        "car-monit-rust/src/lib.rs|/.well-known/behavior-spec-build",
+        "car-monit-rust/src/api/build_identity.rs|header::CACHE_CONTROL",
+        "car-monit-rust/src/api/build_identity.rs|no-store",
+        "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_BUILD_REF",
+        "car-monit-rust/src/api/build_identity.rs|BEHAVIOR_SPEC_ENVIRONMENT_ID",
+        "car-monit-rust/src/auth/security.rs|/.well-known/behavior-spec-build",
+        "car-monit-rust/src/lib.rs|api::build_identity::handler"
+      ]
+    },
+    {
+      "variant": "cpp",
+      "status": "IMPLEMENTED",
+      "source_files": [
+        "car-monit-cpp/src/cm/main.cpp"
+      ],
+      "required_markers": [
+        "car-monit-cpp/src/cm/main.cpp|/.well-known/behavior-spec-build",
+        "car-monit-cpp/src/cm/main.cpp|Cache-Control",
+        "car-monit-cpp/src/cm/main.cpp|no-store",
+        "car-monit-cpp/src/cm/main.cpp|BEHAVIOR_SPEC_BUILD_REF",
+        "car-monit-cpp/src/cm/main.cpp|BEHAVIOR_SPEC_ENVIRONMENT_ID",
+        "car-monit-cpp/src/cm/main.cpp|.permitAll()"
+      ]
+    },
+    {
+      "variant": "kotlin",
+      "status": "SOURCE_NOT_PRESENT",
+      "source_files": [],
+      "required_markers": []
+    },
+    {
+      "variant": "csharp",
+      "status": "SOURCE_NOT_PRESENT",
+      "source_files": [],
+      "required_markers": []
+    }
+  ]
+}
