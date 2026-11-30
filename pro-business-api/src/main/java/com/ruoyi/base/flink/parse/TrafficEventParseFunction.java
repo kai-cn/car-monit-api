@@ -33,7 +33,8 @@ public class TrafficEventParseFunction extends ProcessFunction<String, StandardT
     public void open(Configuration parameters) throws Exception {
         SourceMappingRegistry registry = SourceMappingRegistry.defaults(config.isServiceAreaSourceEnabled());
         registry.validateEnabledMappings();
-        parser = new TrafficMessageParser(registry, config.isIncludePlateColorInKey());
+        parser = new TrafficMessageParser(registry, config.isIncludePlateColorInKey(),
+                config.getMaxFutureSkewMs());
         parsedCounter = getRuntimeContext().getMetricGroup().counter("events_parsed_total");
         parseErrorCounter = getRuntimeContext().getMetricGroup().counter("events_parse_error_total");
     }

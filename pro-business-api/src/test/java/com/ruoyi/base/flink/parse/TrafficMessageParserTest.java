@@ -19,7 +19,7 @@ class TrafficMessageParserTest {
     @BeforeEach
     void setUp() {
         SourceMappingRegistry registry = SourceMappingRegistry.defaults(false);
-        parser = new TrafficMessageParser(registry, false);
+        parser = new TrafficMessageParser(registry, false, 300_000L);
     }
 
     @Test
@@ -91,6 +91,30 @@ class TrafficMessageParserTest {
         TrafficMessageParser.ParsedMessage parsed = parser.parse(raw, System.currentTimeMillis());
         assertFalse(parsed.isSuccess());
         assertEquals("INVALID_CAPTURE_TIME", parsed.getErrorCode());
+    }
+
+    @Test
+    void futureCaptureTimeGoesToError() {
+        long future = System.currentTimeMillis() + 3_600_000L;
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        sdf.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Shanghai"));
+        String time = sdf.format(new java.util.Date(future));
+        String raw = "{\"operationType\":\"INSERT\",\"data\":{"
+                + "\"big_id\":\"6006\",\"platenumber\":\"赣A12345\",\"snapshottime\":\"" + time + "\"}}";
+        TrafficMessageParser.ParsedMessage parsed = parser.parse(raw, System.currentTimeMillis());
+        assertFalse(parsed.isSuccess());
+        assertEquals("FUTURE_CAPTURE_TIME", parsed.getErrorCode());
+    }
+
+    @Test
+    void exitRowWithoutExVehicleIdIsInferredAsExit() {
+        String raw = "{\"operationType\":\"INSERT\",\"data\":{"
+                + "\"bigId\":\"7007\",\"envehicleid\":\"赣A12345\","
+                + "\"extime\":\"2025-10-01 12:00:00\",\"extollstationid\":\"T001\"}}";
+        TrafficMessageParser.ParsedMessage parsed = parser.parse(raw, System.currentTimeMillis());
+        assertTrue(parsed.isSuccess(), parsed.getErrorReason());
+        assertEquals("FeeStationExit", parsed.getEvent().getStateType());
+        assertEquals(Boolean.FALSE, parsed.getEvent().getDirection());
     }
 
     @Test

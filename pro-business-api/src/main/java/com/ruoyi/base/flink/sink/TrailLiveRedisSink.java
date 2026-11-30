@@ -70,7 +70,7 @@ public class TrailLiveRedisSink extends RichSinkFunction<TrailVersion> {
         redisClient = RedisClient.create(uri);
         redisClient.setDefaultTimeout(java.time.Duration.ofSeconds(5));
         connection = redisClient.connect();
-        log.info("[Redis Sink] 已连接 {}", config.getRedisUri());
+        log.info("[Redis Sink] 已连接 {}", TrailJobConfig.maskRedisUri(config.getRedisUri()));
     }
 
     @Override

@@ -5,6 +5,9 @@ import com.ruoyi.base.flink.model.TrailPoint;
 import com.ruoyi.base.flink.model.TrailVersion;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.flink.configuration.Configuration;
+import org.apache.flink.runtime.state.FunctionInitializationContext;
+import org.apache.flink.runtime.state.FunctionSnapshotContext;
+import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
 import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
 
 import java.math.BigDecimal;
@@ -33,7 +36,7 @@ import java.util.regex.Pattern;
  * JDBC 失败有限重试后抛异常，由 checkpoint 重放，不吞异常。</p>
  */
 @Slf4j
-public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
+public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> implements CheckpointedFunction {
 
     private static final long serialVersionUID = 1L;
     private static final Pattern IDENTIFIER = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
@@ -45,13 +48,16 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
     private transient PreparedStatement versionInsert;
     private transient PreparedStatement latestUpdate;
     private transient PreparedStatement latestInsert;
+    private transient PreparedStatement latestDelete;
     private transient PreparedStatement outboxInsert;
+    private transient PreparedStatement sinkDlqInsert;
     private transient List<TrailVersion> buffer;
     private transient long lastFlushAt;
 
     private String versionTable;
     private String latestTable;
     private String outboxTable;
+    private String sinkDlqTable;
 
     public GaussDbTrailSink(TrailJobConfig config) {
         this.config = config;
@@ -72,14 +78,17 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
             validateIdentifier(config.getGaussOutboxTable());
             outboxTable = config.getGaussSchema() + "." + config.getGaussOutboxTable();
         }
+        validateIdentifier(config.getGaussSinkDlqTable());
+        sinkDlqTable = config.getGaussSchema() + "." + config.getGaussSinkDlqTable();
 
         Class.forName(config.getGaussDriver());
         connection = DriverManager.getConnection(config.getGaussUrl(),
                 config.getGaussUsername(), config.getGaussPassword());
         connection.setAutoCommit(false);
 
-        if (config.isGaussAutoCreate() && config.isGaussWriteVersion()) {
+        if (config.isGaussAutoCreate()) {
             ensureVersionTable();
+            ensureSinkDlqTable();
         }
         try {
             if (config.isGaussWriteVersion()) {
@@ -88,10 +97,16 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
             if (config.isGaussWriteLatest()) {
                 latestUpdate = connection.prepareStatement(latestUpdateSql());
                 latestInsert = connection.prepareStatement(latestInsertSql());
+                latestDelete = connection.prepareStatement(
+                        "DELETE FROM " + latestTable + " WHERE cid = ?");
                 if (config.isGaussWriteOutbox()) {
                     outboxInsert = connection.prepareStatement(outboxInsertSql());
                 }
             }
+            sinkDlqInsert = connection.prepareStatement(
+                    "INSERT INTO " + sinkDlqTable
+                            + " (version_uuid, trajectory_id, version_no, payload, error_message)"
+                            + " VALUES (?,?,?,?,?)");
         } catch (SQLException e) {
             throw new RuntimeException("GaussDB 目标表不可用，请先执行 sql/v3/004_sync_tables.sql、"
                     + "008_flink_trail_version.sql，或关闭对应写入开关: " + e.getMessage(), e);
@@ -114,47 +129,149 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
         }
     }
 
+    /**
+     * checkpoint 时强制 flush：低峰期最后一批轨迹版本不会因为“等下一次 invoke”
+     * 而长期留在内存里；也保证 checkpoint 前的数据已落库（幂等键避免重复）。
+     */
+    @Override
+    public void snapshotState(FunctionSnapshotContext context) {
+        flush();
+    }
+
+    @Override
+    public void initializeState(FunctionInitializationContext context) {
+        // 无 operator state；版本表/outbox 幂等键负责重放去重
+    }
+
+    /**
+     * 逐条隔离提交：单条毒丸（分区不存在/超长/约束冲突）只进落库 DLQ，
+     * 不再整批回滚导致 checkpoint 连续失败、作业无限重启。
+     */
     private void flush() {
-        if (buffer.isEmpty()) {
+        if (buffer == null || buffer.isEmpty()) {
             return;
         }
         List<TrailVersion> batch = new ArrayList<>(buffer);
         buffer.clear();
         lastFlushAt = System.currentTimeMillis();
+        for (TrailVersion version : batch) {
+            boolean success = false;
+            Exception lastError = null;
+            for (int attempt = 1; attempt <= 3 && !success; attempt++) {
+                try {
+                    writeOne(version);
+                    connection.commit();
+                    success = true;
+                } catch (Exception e) {
+                    lastError = e;
+                    rollbackQuietly();
+                    if (attempt < 3) {
+                        sleepQuietly(100L * attempt);
+                    }
+                }
+            }
+            if (success) {
+                continue;
+            }
+            if (isFatalConfigurationError(lastError)) {
+                throw new RuntimeException("GaussDB 配置/表结构错误，不能降级到 DLQ: "
+                        + (lastError == null ? "unknown" : lastError.getMessage()), lastError);
+            }
+            log.error("[GaussDB Sink] 单条轨迹落库失败，写入 {}: versionUuid={}, error={}",
+                    sinkDlqTable, version.getVersionUuid(),
+                    lastError == null ? "unknown" : lastError.getMessage());
+            writeSinkDlq(version, lastError);
+        }
+        log.debug("[GaussDB Sink] flush {} 条轨迹版本", batch.size());
+    }
+
+    private void writeOne(TrailVersion version) throws SQLException {
+        if (versionInsert != null) {
+            bindVersion(version);
+            versionInsert.executeUpdate();
+        }
+        if (version.getPointCount() == 0 && version.isClosed()) {
+            // 点被全部撤销：latest 与 ES 侧都要删除
+            if (latestDelete != null) {
+                latestDelete.setString(1, version.getTrajectoryId());
+                latestDelete.executeUpdate();
+            }
+            insertOutbox(version, "D", version.getExitTime() > 0
+                    ? version.getExitTime() : version.getCreatedAt());
+            return;
+        }
+        if (latestUpdate != null && shouldWriteLatest(version)) {
+            bindLatest(version);
+            int updated = latestUpdate.executeUpdate();
+            if (updated == 0) {
+                bindLatestInsert(version);
+                latestInsert.executeUpdate();
+            }
+            insertOutbox(version, "I", version.getExitTime());
+        }
+    }
+
+    private void insertOutbox(TrailVersion version, String op, long eventTime) throws SQLException {
+        if (outboxInsert == null) {
+            return;
+        }
+        bindOutbox(version, op, eventTime);
+        outboxInsert.executeUpdate();
+    }
+
+    /**
+     * 表/列不存在、库不存在、认证失败属于配置错误，不能把每条数据都降级到 DLQ 掩盖问题。
+     * 分区不存在/字段超长/约束冲突属于单条数据问题，走 DLQ。
+     */
+    private boolean isFatalConfigurationError(Throwable error) {
+        Throwable current = error;
+        while (current != null) {
+            if (current instanceof SQLException) {
+                String state = ((SQLException) current).getSQLState();
+                if ("42P01".equals(state) || "42703".equals(state)
+                        || "3D000".equals(state) || "28P01".equals(state)
+                        || "28000".equals(state)) {
+                    return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    private void writeSinkDlq(TrailVersion version, Exception error) {
         try {
-            if (versionInsert != null) {
-                for (TrailVersion version : batch) {
-                    bindVersion(version);
-                    versionInsert.addBatch();
-                }
-                versionInsert.executeBatch();
-            }
-            if (latestUpdate != null) {
-                for (TrailVersion version : batch) {
-                    if (!shouldWriteLatest(version)) {
-                        continue;
-                    }
-                    bindLatest(version);
-                    int updated = latestUpdate.executeUpdate();
-                    if (updated == 0) {
-                        bindLatestInsert(version);
-                        latestInsert.executeUpdate();
-                    }
-                    if (outboxInsert != null) {
-                        bindOutbox(version);
-                        outboxInsert.executeUpdate();
-                    }
-                }
-            }
+            rollbackQuietly();
+            sinkDlqInsert.setString(1, version.getVersionUuid());
+            sinkDlqInsert.setString(2, version.getTrajectoryId());
+            sinkDlqInsert.setLong(3, version.getVersionNo());
+            sinkDlqInsert.setString(4, com.ruoyi.base.flink.util.TrailJsonCodec.versionEventJson(version));
+            String message = error == null ? "unknown" : String.valueOf(error.getMessage());
+            sinkDlqInsert.setString(5, message.length() > 2000 ? message.substring(0, 2000) : message);
+            sinkDlqInsert.executeUpdate();
             connection.commit();
-            log.debug("[GaussDB Sink] flush {} 条轨迹版本", batch.size());
-        } catch (Exception e) {
-            try {
+        } catch (Exception dlqError) {
+            rollbackQuietly();
+            throw new RuntimeException("轨迹落库失败且写入落库 DLQ 失败，job 需重启: "
+                    + version.getVersionUuid(), dlqError);
+        }
+    }
+
+    private void rollbackQuietly() {
+        try {
+            if (connection != null) {
                 connection.rollback();
-            } catch (SQLException rollbackError) {
-                log.warn("[GaussDB Sink] rollback 失败: {}", rollbackError.getMessage());
             }
-            throw new RuntimeException("GaussDB 轨迹写入失败，batch=" + batch.size(), e);
+        } catch (SQLException e) {
+            log.warn("[GaussDB Sink] rollback 失败: {}", e.getMessage());
+        }
+    }
+
+    private void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -168,7 +285,9 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
             closeQuietly(versionInsert);
             closeQuietly(latestUpdate);
             closeQuietly(latestInsert);
+            closeQuietly(latestDelete);
             closeQuietly(outboxInsert);
+            closeQuietly(sinkDlqInsert);
             if (connection != null) {
                 connection.close();
             }
@@ -209,15 +328,17 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
      * Outbox 事件：与 latest 行同事务写入，由 API relay 发 Kafka search-sync。
      * eventId 含 versionUuid，保证同一轨迹的每个版本最多同步一次；
      * payload 留空，relay 按 pk + extime 回查 latest 行，避免 Flink 复制文档构建逻辑。
+     * 点被全部撤销时 op=D，由 ES 消费者按 _id 删除文档。
      */
-    private void bindOutbox(TrailVersion version) throws SQLException {
+    private void bindOutbox(TrailVersion version, String op, long eventTime) throws SQLException {
         // 长度必须 <= search_sync_outbox.event_id varchar(64)
         String eventId = "trail:" + version.getVersionUuid();
         outboxInsert.setString(1, eventId);
         outboxInsert.setString(2, latestTable);
         outboxInsert.setString(3, version.getTrajectoryId());
-        outboxInsert.setString(4, "I");
-        outboxInsert.setTimestamp(5, new Timestamp(version.getExitTime()));
+        outboxInsert.setString(4, op);
+        long time = eventTime > 0 ? eventTime : version.getCreatedAt();
+        outboxInsert.setTimestamp(5, new Timestamp(time));
         outboxInsert.setString(6, eventId);
     }
 
@@ -246,7 +367,7 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
 
     /**
      * latest 表按 extime 分区，只在轨迹关闭后写，避免每次追加都改分区键触发行迁移。
-     * 空轨迹（点被全部撤销）也不写，避免 extime 为空。
+     * 空轨迹走 writeOne 的删除分支（DELETE latest + outbox op=D）。
      */
     private boolean shouldWriteLatest(TrailVersion version) {
         if (version.getPointCount() <= 0 || version.getExitTime() <= 0) {
@@ -286,6 +407,24 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailVersion> {
                 + " extollstationid, extollstationname, exvehicleclass, exvehicleid, exvehicletype,"
                 + " exweight, trailpoints, trailtype)"
                 + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    }
+
+    private void ensureSinkDlqTable() {
+        String ddl = "CREATE TABLE IF NOT EXISTS " + sinkDlqTable + " ("
+                + " id bigserial PRIMARY KEY,"
+                + " version_uuid varchar(64),"
+                + " trajectory_id varchar(64),"
+                + " version_no bigint,"
+                + " payload text,"
+                + " error_message varchar(2000),"
+                + " created_at timestamp(6) NOT NULL DEFAULT now()"
+                + ")";
+        try (PreparedStatement statement = connection.prepareStatement(ddl)) {
+            statement.execute();
+            connection.commit();
+        } catch (SQLException e) {
+            throw new RuntimeException("创建落库 DLQ 表失败: " + sinkDlqTable, e);
+        }
     }
 
     private void ensureVersionTable() {

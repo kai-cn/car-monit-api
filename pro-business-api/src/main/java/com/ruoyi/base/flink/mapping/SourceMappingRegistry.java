@@ -122,8 +122,8 @@ public class SourceMappingRegistry implements Serializable {
                 new String[]{"entollstationid", "entolllaneid"},
                 "station:",
                 Boolean.TRUE,
-                new String[]{"entollstationid", "entolllaneid", "enaxlecount", "enweight",
-                        "vehicleclass", "vehicletype", "mediatype", "lanetype", "passid",
+                new String[]{"entollstationid", "entollstationname", "entolllaneid", "enaxlecount",
+                        "enweight", "vehicleclass", "vehicletype", "mediatype", "lanetype", "passid",
                         "identifyvehicleid", "vehicleid"}
         ));
 
@@ -139,7 +139,7 @@ public class SourceMappingRegistry implements Serializable {
                 new String[]{"extollstationid", "extollstationname", "extolllaneid",
                         "enaxlecount", "enweight", "exweight", "exvehicleclass", "exvehicletype",
                         "fee", "payfee", "feemileage", "mediatype", "paytype", "passid",
-                        "identifyvehicleid", "axlecount"}
+                        "identifyvehicleid", "axlecount", "entime", "extime"}
         ));
 
         return registry;
@@ -191,10 +191,15 @@ public class SourceMappingRegistry implements Serializable {
                 || data.containsKey("big_id") || data.containsKey("bigId"))) {
             return byStateType("FeeRecord");
         }
+        // extime 是出口的最强特征：出口行即使带 entollstationid（入口字段）也不能判成入口
+        if (data.containsKey("extime")) {
+            return byStateType("FeeStationExit");
+        }
         if (data.containsKey("exvehicleid") || data.containsKey("extollstationid")) {
             return byStateType("FeeStationExit");
         }
-        if (data.containsKey("vehicleid") || data.containsKey("entollstationid")) {
+        if (data.containsKey("entime") || data.containsKey("vehicleid")
+                || data.containsKey("entollstationid")) {
             return byStateType("FeeStationEnter");
         }
         if (data.containsKey("tailcapturetime") || data.containsKey("headcapturetime")) {

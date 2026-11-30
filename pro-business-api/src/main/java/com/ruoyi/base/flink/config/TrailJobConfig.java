@@ -76,7 +76,12 @@ public class TrailJobConfig implements Serializable {
     /** 乱序容忍窗口：早于当前末点但在此窗口内的点立即插入当前轨迹（毫秒） */
     private long lateToleranceMs = 60_000L;
     /** 单条轨迹最大点数，防止热点车牌把状态撑爆；超出部分写 overflow DLQ */
-    private int maxPointsPerTrail = 20_000;
+    private int maxPointsPerTrail = 5_000;
+    /**
+     * 业务时间允许超出接入时间的最大时钟偏移（毫秒）。超前点会污染轨迹末点，
+     * 导致后续正常点全部被判为乱序；默认 5 分钟，越界直接进 DLQ。
+     */
+    private long maxFutureSkewMs = 300_000L;
     /**
      * 活跃轨迹空闲关闭（毫秒）。长时间无新点后发布 CLOSED 版本并清理状态，
      * 使 GaussDB 历史轨迹及时可见；默认 12 小时。
@@ -140,6 +145,8 @@ public class TrailJobConfig implements Serializable {
     private boolean gaussWriteOutbox = true;
     /** Outbox 物理表名（同 schema） */
     private String gaussOutboxTable = "search_sync_outbox";
+    /** 落库失败/毒丸版本的数据库 DLQ 表（同 schema） */
+    private String gaussSinkDlqTable = "flink_trail_sink_dlq";
     /** 启动时自动建版本表（生产建议由 DBA 执行 DDL 后关闭） */
     private boolean gaussAutoCreate = true;
     private int gaussBatchSize = 500;
@@ -248,6 +255,7 @@ public class TrailJobConfig implements Serializable {
         config.pendingMaxRetry = integer(props, "trail.job.trail.pending-max-retry", config.pendingMaxRetry);
         config.lateToleranceMs = longValue(props, "trail.job.trail.late-tolerance-ms", config.lateToleranceMs);
         config.maxPointsPerTrail = integer(props, "trail.job.trail.max-points-per-trail", config.maxPointsPerTrail);
+        config.maxFutureSkewMs = longValue(props, "trail.job.trail.max-future-skew-ms", config.maxFutureSkewMs);
         config.idleCloseMs = longValue(props, "trail.job.trail.idle-close-ms", config.idleCloseMs);
         config.includePlateColorInKey = bool(props, "trail.job.trail.include-plate-color-in-key",
                 config.includePlateColorInKey);
@@ -282,6 +290,7 @@ public class TrailJobConfig implements Serializable {
                 config.gaussWriteOpenTrails);
         config.gaussWriteOutbox = bool(props, "trail.job.gauss.write-outbox", config.gaussWriteOutbox);
         config.gaussOutboxTable = str(props, "trail.job.gauss.outbox-table", config.gaussOutboxTable);
+        config.gaussSinkDlqTable = str(props, "trail.job.gauss.sink-dlq-table", config.gaussSinkDlqTable);
         config.gaussAutoCreate = bool(props, "trail.job.gauss.auto-create", config.gaussAutoCreate);
         config.gaussBatchSize = integer(props, "trail.job.gauss.batch-size", config.gaussBatchSize);
         config.gaussFlushIntervalMs = longValue(props, "trail.job.gauss.flush-interval-ms", config.gaussFlushIntervalMs);
@@ -300,8 +309,21 @@ public class TrailJobConfig implements Serializable {
         config.validate();
         log.info("[Flink配置] 作业={}, topics={}, group={}, redis={}, gauss={}",
                 config.jobName, config.kafkaInputTopics, config.kafkaGroupId,
-                config.redisUri, mask(config.gaussUrl));
+                maskRedisUri(config.redisUri), mask(config.gaussUrl));
         return config;
+    }
+
+    /** 日志脱敏：redis://:password@host -> redis://***@host */
+    public static String maskRedisUri(String uri) {
+        if (uri == null || uri.isEmpty()) {
+            return uri;
+        }
+        int scheme = uri.indexOf("://");
+        int at = uri.indexOf('@');
+        if (scheme < 0 || at < 0) {
+            return uri;
+        }
+        return uri.substring(0, scheme + 3) + "***@" + uri.substring(at + 1);
     }
 
     /** 关键项校验：宁可启动失败，也不要静默丢数据。 */
@@ -323,8 +345,14 @@ public class TrailJobConfig implements Serializable {
                 || pendingRetryMs <= 0 || idleCloseMs <= 0) {
             throw new IllegalArgumentException("轨迹切分/状态TTL/去重TTL/重试间隔/空闲关闭必须大于 0");
         }
-        if (pendingMaxSize <= 0 || maxPointsPerTrail <= 0) {
-            throw new IllegalArgumentException("pending-max-size / max-points-per-trail 必须大于 0");
+        if (pendingMaxSize <= 0 || maxPointsPerTrail <= 0 || maxFutureSkewMs <= 0) {
+            throw new IllegalArgumentException(
+                    "pending-max-size / max-points-per-trail / max-future-skew-ms 必须大于 0");
+        }
+        if (rocksdbEnabled && (checkpointStorage == null || checkpointStorage.trim().isEmpty())) {
+            throw new IllegalArgumentException(
+                    "启用 RocksDB 时必须配置 trail.job.checkpoint.storage（生产请用 HDFS/对象存储），"
+                            + "本地调试可设 trail.job.checkpoint.rocksdb=false");
         }
     }
 

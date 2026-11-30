@@ -6,6 +6,7 @@ import com.ruoyi.base.flink.model.StandardTrafficEvent;
 import com.ruoyi.base.flink.model.TrailPoint;
 import com.ruoyi.base.flink.model.TrailVersion;
 import com.ruoyi.base.flink.model.TrafficOperation;
+import com.ruoyi.base.flink.normalize.TimeNormalizer;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -309,8 +310,9 @@ public class TrailAggregator implements Serializable {
         version.setPlateKey(trail.getPlateKey());
         version.setType(trail.isComplete() ? 1 : 0);
         version.setPointCount(trail.getPoints().size());
-        version.setEnterTime(trail.getStartTime());
-        version.setExitTime(trail.getEndTime());
+        long[] fitting = fittingBounds(trail);
+        version.setEnterTime(fitting[0]);
+        version.setExitTime(fitting[1]);
         version.setPoints(new ArrayList<>(trail.getPoints()));
         version.setVersionReason(reason);
         long versionTime = Math.max(now, lastVersionTime + 1);
@@ -320,6 +322,58 @@ public class TrailAggregator implements Serializable {
         trail.setLastVersionUuid(versionUuid);
         trail.setLifecycle(closed ? ActiveTrail.CLOSED : ActiveTrail.OPEN);
         return version;
+    }
+
+    /**
+     * 拟合表的 entime/extime 必须取“出入口事件时间”，不能简单取首末抓拍点。
+     *
+     * <p>优先顺序：</p>
+     * <ol>
+     *   <li>FeeStationEnter 点时间 / FeeStationExit 点时间；</li>
+     *   <li>出口流水携带的 entime/extime 属性（单车牌双字段流水）；</li>
+     *   <li>回退到轨迹首末点时间。</li>
+     * </ol>
+     */
+    long[] fittingBounds(ActiveTrail trail) {
+        long enter = Long.MAX_VALUE;
+        long exit = Long.MIN_VALUE;
+        TrailPoint enterPoint = null;
+        TrailPoint exitPoint = null;
+        for (TrailPoint point : trail.getPoints()) {
+            if ("FeeStationEnter".equals(point.getStateType())
+                    && (enterPoint == null || point.getCaptureTime() < enterPoint.getCaptureTime())) {
+                enterPoint = point;
+            }
+            if ("FeeStationExit".equals(point.getStateType())
+                    && (exitPoint == null || point.getCaptureTime() > exitPoint.getCaptureTime())) {
+                exitPoint = point;
+            }
+        }
+        if (enterPoint != null) {
+            enter = enterPoint.getCaptureTime();
+        }
+        if (exitPoint != null) {
+            exit = exitPoint.getCaptureTime();
+        }
+        if (exitPoint != null && enter == Long.MAX_VALUE) {
+            long fromAttr = TimeNormalizer.parse(exitPoint.attribute("entime"));
+            if (fromAttr > 0) {
+                enter = fromAttr;
+            }
+        }
+        if (enterPoint != null && exit == Long.MIN_VALUE) {
+            long fromAttr = TimeNormalizer.parse(enterPoint.attribute("extime"));
+            if (fromAttr > 0) {
+                exit = fromAttr;
+            }
+        }
+        if (enter == Long.MAX_VALUE) {
+            enter = trail.getStartTime();
+        }
+        if (exit == Long.MIN_VALUE) {
+            exit = trail.getEndTime();
+        }
+        return new long[]{enter, exit};
     }
 
     /**

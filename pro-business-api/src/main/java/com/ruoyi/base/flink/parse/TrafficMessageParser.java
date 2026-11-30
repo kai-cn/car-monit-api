@@ -28,6 +28,10 @@ import java.util.List;
  *
  * <p>解析器不做“兜底伪造车牌”，任何缺车牌/缺业务时间的消息都返回错误，
  * 由 Job 写入 parse/invalid DLQ。</p>
+ *
+ * <p>Debezium DELETE 若要参与轨迹修正，源表必须设置
+ * {@code REPLICA IDENTITY FULL}（或旧信封携带完整 data）；否则 before 只有主键，
+ * 拿不到车牌/业务时间，只能进 invalid DLQ。</p>
  */
 @Slf4j
 public class TrafficMessageParser implements Serializable {
@@ -35,6 +39,8 @@ public class TrafficMessageParser implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private static final int MAX_RAW_IN_EVENT = 2000;
+    /** 2000-01-01，早于该时间的业务时间视为脏数据 */
+    private static final long MIN_VALID_TIME = 946_684_800_000L;
 
     private static final List<String> GENERIC_PLATE_FIELDS = Arrays.asList(
             "plateNumber", "plateNo", "platenumber", "vehicleplate", "vehiclePlate",
@@ -49,10 +55,13 @@ public class TrafficMessageParser implements Serializable {
 
     private final SourceMappingRegistry registry;
     private final boolean includePlateColorInKey;
+    private final long maxFutureSkewMs;
 
-    public TrafficMessageParser(SourceMappingRegistry registry, boolean includePlateColorInKey) {
+    public TrafficMessageParser(SourceMappingRegistry registry, boolean includePlateColorInKey,
+                                long maxFutureSkewMs) {
         this.registry = registry;
         this.includePlateColorInKey = includePlateColorInKey;
+        this.maxFutureSkewMs = maxFutureSkewMs;
     }
 
     @Data
@@ -166,6 +175,10 @@ public class TrafficMessageParser implements Serializable {
         }
         if (captureTime <= 0) {
             return ParsedMessage.error("INVALID_CAPTURE_TIME", "缺少或无法解析业务时间");
+        }
+        String timeError = validateBusinessTime(captureTime, ingestTime);
+        if (timeError != null) {
+            return ParsedMessage.error("FUTURE_CAPTURE_TIME", timeError);
         }
         event.setCaptureTime(captureTime);
 
@@ -288,6 +301,10 @@ public class TrafficMessageParser implements Serializable {
         if (captureTime <= 0) {
             return ParsedMessage.error("INVALID_CAPTURE_TIME", "缺少或无法解析业务时间");
         }
+        String timeError = validateBusinessTime(captureTime, ingestTime);
+        if (timeError != null) {
+            return ParsedMessage.error("FUTURE_CAPTURE_TIME", timeError);
+        }
         event.setCaptureTime(captureTime);
 
         String plateRaw = mapping.extractPlateRaw(data);
@@ -381,6 +398,21 @@ public class TrafficMessageParser implements Serializable {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    /**
+     * 业务时间合理性：过早（<2000）或明显超前于接入时间都视为脏数据。
+     * 超前点会成为轨迹末点，使后续正常点全部被判乱序，因此必须前置拦截。
+     */
+    private String validateBusinessTime(long captureTime, long ingestTime) {
+        if (captureTime < MIN_VALID_TIME) {
+            return "业务时间早于 2000-01-01: " + captureTime;
+        }
+        if (captureTime > ingestTime + maxFutureSkewMs) {
+            return "业务时间超前接入时间 " + (captureTime - ingestTime) + "ms，超过容忍 "
+                    + maxFutureSkewMs + "ms";
+        }
+        return null;
     }
 
     private String truncate(String raw) {

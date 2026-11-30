@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.base.flink.config.TrailJobConfig;
 import io.lettuce.core.RedisClient;
+
 import io.lettuce.core.RedisURI;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.sync.RedisCommands;
@@ -46,7 +47,8 @@ public class RedisDictionarySource extends RichSourceFunction<DictionarySnapshot
         redisClient = RedisClient.create(uri);
         redisClient.setDefaultTimeout(java.time.Duration.ofSeconds(5));
         connection = redisClient.connect();
-        log.info("[Flink字典] Redis 已连接: {}", config.getRedisUri());
+        log.info("[Flink字典] Redis 已连接: {}",
+                TrailJobConfig.maskRedisUri(config.getRedisUri()));
     }
 
     @Override
@@ -114,6 +116,11 @@ public class RedisDictionarySource extends RichSourceFunction<DictionarySnapshot
                 }
             }
             log.info("[Flink字典] 已加载 {} 条 {}", array.size(), key);
+        }
+        if (snapshot.getEntries().isEmpty()) {
+            // Redis key 全部缺失/为空时，不能广播空全量快照去清空广播状态
+            log.warn("[Flink字典] 未加载到任何字典条目，跳过本次全量替换");
+            return null;
         }
         return snapshot;
     }

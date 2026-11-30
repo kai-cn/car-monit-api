@@ -197,6 +197,12 @@ public class TrailAggregateProcessFunction extends
             return;
         }
 
+        if (snapshot.isFullSnapshot()
+                && (snapshot.getEntries() == null || snapshot.getEntries().isEmpty())
+                && (snapshot.getDeletedKeys() == null || snapshot.getDeletedKeys().isEmpty())) {
+            log.warn("[Flink字典] 收到空全量快照，保留现有广播状态");
+            return;
+        }
         BroadcastState<String, LocationInfo> dict = ctx.getBroadcastState(dictDescriptor);
         if (snapshot.isFullSnapshot()) {
             dict.clear();

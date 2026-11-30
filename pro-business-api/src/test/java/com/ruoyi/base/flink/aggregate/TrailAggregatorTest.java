@@ -140,6 +140,60 @@ class TrailAggregatorTest {
     }
 
     @Test
+    void fittingBoundsUseStationEventsNotFirstLastGantry() {
+        long base = 1_700_000_000_000L;
+        StandardTrafficEvent before = event("赣A12345", base - 10 * MINUTE, "GantryCapture");
+        StandardTrafficEvent enter = event("赣A12345", base, "FeeStationEnter");
+        StandardTrafficEvent gantry = event("赣A12345", base + 10 * MINUTE, "GantryCapture");
+        StandardTrafficEvent exit = event("赣A12345", base + 60 * MINUTE, "FeeStationExit");
+        StandardTrafficEvent after = event("赣A12345", base + 70 * MINUTE, "GantryCapture");
+
+        ActiveTrail trail = aggregator.process(null, before, base).getTrail();
+        trail = aggregator.process(trail, enter, base).getTrail();
+        trail = aggregator.process(trail, gantry, base).getTrail();
+        trail = aggregator.process(trail, exit, base).getTrail();
+        trail = aggregator.process(trail, after, base).getTrail();
+
+        TrailVersion version = aggregator.buildVersion(trail, TrailVersion.REASON_GAP_CLOSE,
+                true, base + 1000);
+        assertEquals(base, version.getEnterTime(), "entime 应取入口事件时间");
+        assertEquals(base + 60 * MINUTE, version.getExitTime(), "extime 应取出口事件时间");
+        assertEquals(5, version.getPointCount());
+    }
+
+    @Test
+    void trajectoryAndVersionIdsAreStableAcrossReplay() {
+        long base = 1_700_000_000_000L;
+        List<StandardTrafficEvent> events = new ArrayList<>();
+        events.add(event("赣A12345", base, "GantryCapture", "p1"));
+        events.add(event("赣A12345", base + MINUTE, "FeeRecord", "p2"));
+        events.add(event("赣A12345", base + 2 * MINUTE, "GantryCapture", "p3"));
+
+        TrailAggregator first = new TrailAggregator(7L * DAY, 2L * MINUTE, 20_000);
+        TrailAggregator replay = new TrailAggregator(7L * DAY, 2L * MINUTE, 20_000);
+
+        List<String> firstIds = new ArrayList<>();
+        List<String> replayIds = new ArrayList<>();
+        ActiveTrail trail = null;
+        for (StandardTrafficEvent event : events) {
+            TrailAggregator.MergeResult r = first.process(trail, event, base + 10_000);
+            trail = r.getTrail();
+            for (TrailVersion v : r.getVersions()) {
+                firstIds.add(v.getTrajectoryId() + ":" + v.getVersionNo() + ":" + v.getVersionUuid());
+            }
+        }
+        trail = null;
+        for (StandardTrafficEvent event : events) {
+            TrailAggregator.MergeResult r = replay.process(trail, event, base + 20_000);
+            trail = r.getTrail();
+            for (TrailVersion v : r.getVersions()) {
+                replayIds.add(v.getTrajectoryId() + ":" + v.getVersionNo() + ":" + v.getVersionUuid());
+            }
+        }
+        assertEquals(firstIds, replayIds, "同一输入重放应得到相同的 trajectoryId/versionUuid");
+    }
+
+    @Test
     void completeFlagRequiresEnterAndExitEvidence() {
         StandardTrafficEvent enter = event("赣A12345", 1_700_000_000_000L, "FeeStationEnter");
         ActiveTrail trail = aggregator.process(null, enter, enter.getCaptureTime()).getTrail();
@@ -153,9 +207,13 @@ class TrailAggregatorTest {
     }
 
     private StandardTrafficEvent event(String plate, long time, String stateType) {
+        return event(plate, time, stateType, UUID.randomUUID().toString().replace("-", ""));
+    }
+
+    private StandardTrafficEvent event(String plate, long time, String stateType, String pointUuid) {
         StandardTrafficEvent event = new StandardTrafficEvent();
-        event.setEventId(stateType + ":" + time + ":" + UUID.randomUUID());
-        event.setPointUuid(UUID.randomUUID().toString().replace("-", ""));
+        event.setEventId(stateType + ":" + time + ":" + pointUuid);
+        event.setPointUuid(pointUuid);
         event.setPlateKey(plate);
         event.setPlateRaw(plate);
         event.setPlateCore(plate);

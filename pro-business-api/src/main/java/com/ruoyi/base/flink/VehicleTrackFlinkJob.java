@@ -57,6 +57,10 @@ import java.util.Properties;
  *
  * <p>实现约束：Flink 1.13.2 + Scala 2.11 + JDK 8。所有算子设置稳定 UID，
  * 生产升级通过 savepoint。</p>
+ *
+ * <p>一致性语义：checkpoint 的 EXACTLY_ONCE 只覆盖 Flink managed state 与 Kafka offset；
+ * Redis/JDBC 是 at-least-once + 幂等（确定性 trajectoryId/versionUuid、Redis Lua CAS、
+ * version_uuid/outbox event_id 唯一键），不能等同于所有外部系统严格一次写入。</p>
  */
 @Slf4j
 public class VehicleTrackFlinkJob {
@@ -109,8 +113,10 @@ public class VehicleTrackFlinkJob {
                 .name("event-time-watermark")
                 .uid("event-time-watermark");
 
+        // 按 plateKey 去重：保持同一车牌流水顺序，避免 keyBy(pointUuid) 重分区
+        // 导致重放时轨迹首点/版本 ID 不稳定。
         SingleOutputStreamOperator<StandardTrafficEvent> deduped = watermarked
-                .keyBy(StandardTrafficEvent::getPointUuid)
+                .keyBy(StandardTrafficEvent::getPlateKey)
                 .process(new DedupProcessFunction(config.dedupStateTtlMs()))
                 .name("event-dedup")
                 .uid("event-dedup")
@@ -139,8 +145,11 @@ public class VehicleTrackFlinkJob {
             dictionaryStream = dictionaryStream.union(dictionaryChanges);
         }
 
+        // 两个广播状态都必须在这里注册，否则 processBroadcastElement 访问版本状态会抛
+        // "The requested state does not exist"。
         BroadcastStream<DictionarySnapshot> broadcastDictionary = dictionaryStream
-                .broadcast(TrailAggregateProcessFunction.dictionaryDescriptor());
+                .broadcast(TrailAggregateProcessFunction.dictionaryDescriptor(),
+                        TrailAggregateProcessFunction.dictionaryVersionDescriptor());
 
         // ==================== 4. 轨迹聚合 ====================
         SingleOutputStreamOperator<TrailVersion> versions = deduped

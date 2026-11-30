@@ -44,6 +44,19 @@ COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.trail_points IS '轨迹�
 COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.version_reason IS 'INITIAL/APPEND/LATE_EVENT/CORRECTION/GAP_CLOSE/IDLE_CLOSE/FLUSH';
 COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.created_at IS '版本发布时间';
 
+-- 落库 DLQ：单条轨迹版本写入失败（分区缺失/超长/约束冲突）时保存，避免整批回滚导致作业无限重启
+CREATE TABLE IF NOT EXISTS jl_data01.flink_trail_sink_dlq (
+    id            bigserial     PRIMARY KEY,
+    version_uuid  varchar(64),
+    trajectory_id varchar(64),
+    version_no    bigint,
+    payload       text,
+    error_message varchar(2000),
+    created_at    timestamp(6) NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE jl_data01.flink_trail_sink_dlq IS 'Flink 轨迹落库死信（按版本保存，可人工重放）';
+
 -- openGauss 3.0 不支持 CREATE INDEX IF NOT EXISTS，用 pg_class 判断后动态建索引
 DO $$
 BEGIN
