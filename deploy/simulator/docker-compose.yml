@@ -1,0 +1,53 @@
+version: "3.8"
+
+# 本地/演示栈：Kafka + Redis + PostgreSQL + IoTDA 模拟器。
+# Flink 作业通过 `mvn ... -Dtest=VehicleTrailFlinkLoadHostIT` 或部署到 Flink 集群启动。
+services:
+  kafka:
+    image: bitnami/kafka:3.6
+    ports:
+      # 宿主机上的 Flink 作业使用 127.0.0.1:9094 访问
+      - "9094:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CFG_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:9094
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: car_monit_test
+      POSTGRES_USER: car_monit
+      POSTGRES_PASSWORD: car_monit
+    volumes:
+      - ../../scripts/flink/e2e_setup.sql:/docker-entrypoint-initdb.d/01_trail_schema.sql:ro
+
+  iot-simulator:
+    build:
+      context: ../..
+      dockerfile: iot-simulator/Dockerfile
+    depends_on:
+      - kafka
+      - redis
+    command:
+      - --bootstrap-servers=kafka:9092
+      - --topic=device-raw-data
+      - --redis-uri=redis://redis:6379/0
+      - --journeys=200
+      - --rate=20
+      - --duplicate-ratio=0.02
+      - --bootstrap-dictionary=true

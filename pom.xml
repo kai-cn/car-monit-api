@@ -45,6 +45,7 @@
     <modules>
         <module>pro-base-common</module>
         <module>pro-business-api</module>
+        <module>iot-simulator</module>
     </modules>
 
     <dependencyManagement>

@@ -67,6 +67,28 @@
             <artifactId>flink-runtime_2.11</artifactId>
         </dependency>
 
+        <!-- Redis 客户端：实时轨迹与位置字典 -->
+        <dependency>
+            <groupId>io.lettuce</groupId>
+            <artifactId>lettuce-core</artifactId>
+            <version>6.2.7.RELEASE</version>
+        </dependency>
+
+        <!-- RocksDB 状态后端（生产可开启） -->
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-statebackend-rocksdb_2.11</artifactId>
+            <version>${flink.version}</version>
+        </dependency>
+
+        <!-- 轨迹模拟器仅用于测试与本地联调 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>iot-simulator</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- RocketMQ Spring Boot Starter -->
          <dependency>
             <groupId>org.apache.rocketmq</groupId>
