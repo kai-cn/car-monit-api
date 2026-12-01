@@ -4,13 +4,13 @@
 
 ## Data flow
 
-IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting` 出入口拟合轨迹，(3) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败和状态溢出进入 `trail-invalid-dlq`。
+IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting` 出入口拟合轨迹，(3) Redis 活跃轨迹快照（每条新事件刷新 604800 秒 TTL）。解析失败和状态溢出进入 `trail-invalid-dlq`。
 
 Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `datasource=ZdTrails:<type>` 识别来源。UPDATE/DELETE 仍不作为 append-only 点处理，必须进入后续 correction/retract 实现。
 
 ## Dictionary enrichment
 
-已按 API 工程现有 Redis 实现读取 Fastjson JSON key：`dev_post`、`gantry_ip`、`station_ip`，每 60 秒检测快照变化并通过 Flink Broadcast State 更新。覆盖 locationDict rawCode、gantryip/bwlocation/gantryid/gantry、stationip/station 等别名；轨迹点补充 standardCode、devCode/devName、经纬度、road/section、direction、pileNo、gantryIpBO/stationIpBO。Redis Cluster 使用 `REDIS_CLUSTER_NODES=host1:6379,host2:6379`，单机使用 REDIS_HOST/PORT。缺失字典不会阻塞原始数据落库，点标记 `locationFlag=0`。
+已按 API 工程现有 Redis 实现读取 Fastjson JSON key：`dev_post`、`gantry_ip`、`station_ip`，每 60 秒检测快照变化并通过 Flink Broadcast State 更新。覆盖 locationDict rawCode、gantryip/bwlocation/gantryid/gantry、stationip/station 等别名；轨迹点补充 standardCode、devCode/devName、经纬度、road/section、direction、pileNo、gantryIpBO/stationIpBO。Redis Cluster 使用 `REDIS_CLUSTER_NODES=host1:6379,host2:6379`，单机使用 REDIS_HOST/PORT。缺失字典不会阻塞原始数据落库，轨迹点标记 `locationFlag=0`。
 
 ## Build and run
 
@@ -27,12 +27,12 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 * `zdata_trail_tracks` 已废弃；不向该表写入。
 * 只有具备入口和出口证据才写 `zdata_trail_fitting`。不伪造 extime；未完成行程保留在 raw archive / Redis live state。
 * `trailpoints` 是 GaussDB `text[]`，每个数组元素是一条 JSON 字符串。
-* `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源身份须业务确认。
+* `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源车辆身份须业务确认。
 * ServiceAreaCapture 没有提供真实来源表和字段结构，当前模拟器/归档以未映射标签标识。
 * 当前 fitting DDL 未声明 cid 唯一约束。JDBC 使用确定性 cid + UPDATE-then-INSERT；同一作业内按 plateKey 串行，但多作业/补算并发仍可能竞争。
 * Flink checkpoint + JDBC/Redis 不是端到端 exactly-once。raw sink 在 checkpoint snapshot 前 flush，DB 使用幂等键/确定性 cid，Redis 使用版本比较。
 * 默认 JDBC driver 是 PostgreSQL 兼容驱动。生产必须验证 Huawei GaussDB/openGauss 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 行为。
-* 当前 keyed state 保留 7 天，最大 10,000 点/车；完整有界 pending retry queue、CDC UPDATE/DELETE 修正、历史 backfill 尚未实现。60 秒 timer 只周期性发布活跃状态。
+* keyed state 保留 7 天，最大 10,000 点/车；完整有界 pending retry queue、严格 60 秒重试、CDC UPDATE/DELETE 修正、历史 backfill 尚未实现。
 * Flink 1.13.2/Scala 2.11 已是旧版本，生产应安排 Flink/JDK 升级。
 
 ## Validation
