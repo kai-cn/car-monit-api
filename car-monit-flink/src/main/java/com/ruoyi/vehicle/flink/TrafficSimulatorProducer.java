@@ -1,0 +1,51 @@
+package com.ruoyi.vehicle.flink;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.serialization.StringSerializer;
+import java.time.*;
+import java.util.*;
+
+/** Deterministic route-shaped IoTDA simulator. Emits all source families to the unified Kafka topic. */
+public class TrafficSimulatorProducer {
+    private static final ObjectMapper JSON=new ObjectMapper();
+    private static final double[][] ROUTE={{118.028922,29.094453},{117.902588,29.104450},{117.784660,29.242621},{117.770189,29.254836},{117.650100,29.310200},{117.520400,29.390100},{117.390200,29.470300},{117.250100,29.550400}};
+    public static void main(String[]args)throws Exception{
+        String brokers=env("KAFKA_BOOTSTRAP_SERVERS","localhost:9092"),topic=env("KAFKA_RAW_TOPIC","device-raw-data");
+        int vehicles=Integer.parseInt(env("SIM_VEHICLES","1000")),loops=Integer.parseInt(env("SIM_LOOPS","1"));
+        Properties p=new Properties();p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,brokers);p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,StringSerializer.class.getName());
+        p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,StringSerializer.class.getName());p.put(ProducerConfig.ACKS_CONFIG,"all");p.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG,"true");
+        p.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION,"5");p.put(ProducerConfig.LINGER_MS_CONFIG,"10");p.put(ProducerConfig.BATCH_SIZE_CONFIG,"65536");
+        KafkaProducer<String,String> producer=new KafkaProducer<String,String>(p);Random random=new Random(20261130L);long sent=0;
+        for(int loop=0;loop<loops;loop++)for(int v=0;v<vehicles;v++){
+            String plate=plate(v);Instant start=Instant.now().minusSeconds(random.nextInt(3600));String trip="sim-"+loop+"-"+v;
+            send(producer,topic,plate,trip,"FeeStationEnter",start,0,random);sent++;
+            for(int i=0;i<ROUTE.length;i++){
+                Instant t=start.plusSeconds(120+i*420L);String type=i==2?"ProvCapture":i==5?"ServiceAreaCapture":"GantryCapture";
+                send(producer,topic,plate,trip,type,t,i,random);sent++;
+                send(producer,topic,plate,trip,"FeeRecord",t.plusSeconds(4),i,random);sent++;
+                if(i==0){send(producer,topic,plate,trip,"BorderWeighingCapture",t.plusSeconds(8),i,random);sent++;}
+                if(i==3){send(producer,topic,plate,trip,"StationCapture",t.plusSeconds(10),i,random);sent++;}
+            }
+            send(producer,topic,plate,trip,"FeeStationExit",start.plusSeconds(120+ROUTE.length*420L),ROUTE.length-1,random);sent++;
+        }
+        producer.flush();producer.close();System.out.println("published="+sent+" vehicles="+vehicles+" loops="+loops);
+    }
+    private static void send(KafkaProducer<String,String>p,String topic,String plate,String trip,String type,Instant time,int index,Random rnd)throws Exception{
+        Map<String,Object>d=new LinkedHashMap<String,Object>();String key=trip+":"+type+":"+index;
+        d.put("platenumber",plate);d.put("pointUuid",key);d.put("locationId","G15173605800"+String.format("%04d",index)+"0010");
+        d.put("locationCode","gantryip:36.103."+((index*7)%200)+"."+((index*13)%240+1));
+        d.put("lon",String.valueOf(ROUTE[Math.max(0,Math.min(index,ROUTE.length-1))][0]+(rnd.nextDouble()-.5)*.00015));
+        d.put("lat",String.valueOf(ROUTE[Math.max(0,Math.min(index,ROUTE.length-1))][1]+(rnd.nextDouble()-.5)*.00015));
+        if("FeeStationEnter".equals(type)){d.put("entime",time.toString());d.put("entollstationid","G1517360580030");d.put("entollstationname","江西宁都北站");d.put("entolllaneid","G15173605800301010030");d.put("identifyvehicleid",plate);d.put("enaxlecount",2);d.put("envehicleclass",0);d.put("vehicletype",11);d.put("enweight",3600);}
+        if("FeeStationExit".equals(type)){d.put("entime",time.minusSeconds(120+ROUTE.length*420L).toString());d.put("extime",time.toString());d.put("entollstationid","G1517360580030");d.put("entollstationname","江西宁都北站");d.put("entolllaneid","G15173605800301010030");d.put("envehicleid",plate);d.put("enaxlecount",2);d.put("envehicleclass",0);d.put("envehicletype",11);d.put("enweight",3600);d.put("extollstationid","G0045360150030");d.put("extollstationname","江西油田站");d.put("extolllaneid","G00453601500302010020");d.put("exvehicleid",plate);d.put("exvehicleclass",0);d.put("exvehicletype",11);d.put("exweight",3563);}
+        if("FeeRecord".equals(type)){d.put("vehicleplate",plate+"_0");d.put("transtime",time.toString());d.put("big_id",key);}
+        if("ProvCapture".equals(type))d.put("headcapturetime",time.toString());
+        if("BorderWeighingCapture".equals(type))d.put("checkTime",time.toString());
+        Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);e.put("eventTime",time.toString());e.put("ingestTime",Instant.now().toString());
+        e.put("plateRaw","FeeRecord".equals(type)?plate+"_0":plate);e.put("plateKey",plate);e.put("locationCode",d.get("locationCode"));e.put("payload",d);
+        p.send(new ProducerRecord<String,String>(topic,plate,JSON.writeValueAsString(e)));
+    }
+    private static String plate(int n){String[]p={"赣","浙","粤","闽","湘","皖"};return p[n%p.length]+"K"+String.format("%05d",n%100000);}
+    private static String env(String k,String d){String v=System.getenv(k);return v==null||v.isEmpty()?d:v;}
+}

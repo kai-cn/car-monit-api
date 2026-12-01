@@ -40,33 +40,6 @@
             <artifactId>pulsar-client</artifactId>
         </dependency>
 
-        <!-- ==================== Flink 依赖（JDK 1.8 兼容，Scala 2.11，Flink 1.13.2） ==================== -->
-        <!-- Flink Core + Java API（核心依赖，提供基础的 DataSet / DataStream API） -->
-        <dependency>
-            <groupId>org.apache.flink</groupId>
-            <artifactId>flink-java</artifactId>
-        </dependency>
-        <!-- Flink Streaming Java（流处理核心，包含 DataStream API 及算子） -->
-        <dependency>
-            <groupId>org.apache.flink</groupId>
-            <artifactId>flink-streaming-java_2.11</artifactId>
-        </dependency>
-        <!-- Flink 客户端（StreamExecutionEnvironment.getExecutionEnvironment() 所需） -->
-        <dependency>
-            <groupId>org.apache.flink</groupId>
-            <artifactId>flink-clients_2.11</artifactId>
-        </dependency>
-        <!-- Flink Kafka Connector（FlinkKafkaConsumer / FlinkKafkaProducer 所在依赖） -->
-        <dependency>
-            <groupId>org.apache.flink</groupId>
-            <artifactId>flink-connector-kafka_2.11</artifactId>
-        </dependency>
-        <!-- Flink Runtime（状态后端、StateTtlConfig、Checkpoint 等核心运行时组件） -->
-        <dependency>
-            <groupId>org.apache.flink</groupId>
-            <artifactId>flink-runtime_2.11</artifactId>
-        </dependency>
-
         <!-- RocketMQ Spring Boot Starter -->
          <dependency>
             <groupId>org.apache.rocketmq</groupId>

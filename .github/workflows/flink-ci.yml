@@ -1,0 +1,19 @@
+name: Flink service CI
+on:
+  push:
+    paths: ['car-monit-flink/**']
+  pull_request:
+    paths: ['car-monit-flink/**']
+  workflow_dispatch:
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Build and test independent Flink service
+        run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify

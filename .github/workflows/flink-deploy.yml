@@ -1,0 +1,40 @@
+name: Deploy Flink trail job
+on:
+  workflow_dispatch:
+    inputs:
+      parallelism:
+        description: Flink job parallelism
+        required: true
+        default: '4'
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: flink-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Build tested Flink artifact
+        run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify
+      - name: Upload jar to Flink REST
+        id: upload
+        env:
+          FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
+        run: |
+          test -n "$FLINK_REST_URL"
+          response=$(curl --fail --silent --show-error -X POST "$FLINK_REST_URL/jars/upload" -F "jarfile=@car-monit-flink/target/car-monit-flink-1.0.0.jar")
+          filename=$(echo "$response" | jq -r '.filename')
+          test -n "$filename" && test "$filename" != "null"
+          echo "jarid=$(basename "$filename" .jar)" >> "$GITHUB_OUTPUT"
+      - name: Submit job
+        env:
+          FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
+          JAR_ID: ${{ steps.upload.outputs.jarid }}
+          PARALLELISM: ${{ inputs.parallelism }}
+        run: |
+          curl --fail --silent --show-error -X POST "$FLINK_REST_URL/jars/$JAR_ID/run" \
+            -H 'Content-Type: application/json' \
+            -d "{\"entryClass\":\"com.ruoyi.vehicle.flink.FlinkTrailJob\",\"parallelism\":$PARALLELISM}"
