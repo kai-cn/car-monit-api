@@ -2,16 +2,16 @@
 
 - Repository: `kai-cn/car-monit-api`
 - Branch: `iot-flink-gpt`
-- 当前阶段：独立 Flink 工程和首轮自动化测试已落地；真实环境联调仍未完成。
-- 首轮 GitHub Actions：run 46648514840，Maven BUILD SUCCESS，4 个测试通过。后续提交需重新执行 CI。
+- 当前阶段：独立 Flink 工程和自动化测试代码已提交；最新增强提交的 CI 需复核；真实环境联调仍未完成。
+- 首轮 GitHub Actions：run 46648514840，Maven BUILD SUCCESS，4 个测试通过（该次 CI 对应较早提交，不代表后续增强提交已验证）。
 
 ## 已落地
 
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
-2. Kafka 统一主题 `device-raw-data`，标准事件契约和多来源字段解析。
-3. Java Kafka 模拟生产者，8 类来源事件、路线坐标、稳定事件 ID、幂等 Producer。
+2. Kafka 统一主题 `device-raw-data`，标准事件契约及旧 IoTDA `{operationType,data}` 信封解析（通过 datasource）。
+3. Java Kafka 模拟生产者，8 类来源事件、路线坐标、稳定事件 ID、幂等 Producer；可用 34 进制车牌序列生成千万级唯一测试车辆。
 4. Flink 按车牌 keyBy、30 天状态 TTL、7 天切分、重复过滤、轨迹时间排序。
-5. 原始事件幂等落地表 `jl_data01.iot_traffic_raw_event`；原始 Sink 在 Flink checkpoint snapshot 前 flush/commit。
+5. 原始事件幂等落地表 `jl_data01.iot_traffic_raw_event`；raw Sink 在 Flink checkpoint snapshot 前 flush/commit。
 6. `zdata_trail_fitting` 现有字段映射，`trailpoints` 写成 text[]，每个元素是一条 JSON 字符串。
 7. Redis 活跃轨迹副本、7 天 TTL、版本比较防止旧快照覆盖。
 8. 解析失败和状态溢出事件进入 Kafka `trail-invalid-dlq`。

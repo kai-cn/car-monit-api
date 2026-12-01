@@ -1,15 +1,13 @@
 package com.ruoyi.vehicle.flink;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.time.*;import java.time.format.DateTimeParseException;import java.util.Iterator;import java.util.Map;
-public final class TrafficEventParser {
+import com.fasterxml.jackson.databind.JsonNode;import com.fasterxml.jackson.databind.ObjectMapper;import java.time.*;import java.time.format.DateTimeParseException;import java.util.Iterator;import java.util.Map;
+public final class TrafficEventParser{
  private static final ObjectMapper JSON=new ObjectMapper();private TrafficEventParser(){}
  public static TrafficEvent parse(String message){try{
-  JsonNode root=JSON.readTree(message);if(root==null||!root.isObject())return null;
-  JsonNode data=root.has("payload")&&root.get("payload").isObject()?root.get("payload").deepCopy():root.deepCopy();
+  JsonNode root=JSON.readTree(message);if(root==null||!root.isObject())return null;JsonNode data=root.has("payload")&&root.get("payload").isObject()?root.get("payload").deepCopy():root.deepCopy();
   if(data.has("after")&&data.get("after").isObject())data=data.get("after");if(data.has("data")&&data.get("data").isObject())data=data.get("data");
-  TrafficEvent e=new TrafficEvent();e.rawPayload=message;e.stateType=text(root,"stateType",text(data,"stateType",""));if(e.stateType.startsWith("ZdTrails:"))e.stateType=e.stateType.substring(9);
-  e.sourceSystem=text(root,"sourceSystem","IOTDA");e.sourceTable=text(root,"sourceTable",tableFor(e.stateType));e.sourceKey=first(data,"big_id","bigId","datauuid","guid","id","passid","cid");
+  TrafficEvent e=new TrafficEvent();e.rawPayload=message;e.stateType=text(root,"stateType",text(data,"stateType",first(data,"datasource","dataSource","sourceType")));
+  if(e.stateType.startsWith("ZdTrails:"))e.stateType=e.stateType.substring(9);e.sourceSystem=text(root,"sourceSystem",text(data,"sourceSystem","IOTDA"));
+  e.sourceTable=text(root,"sourceTable",tableFor(e.stateType));e.sourceKey=first(data,"big_id","bigId","datauuid","guid","id","passid","cid");
   e.pointUuid=text(root,"pointUuid",first(data,"pointUuid","datauuid","guid"));if(blank(e.pointUuid))e.pointUuid=e.sourceSystem+":"+e.stateType+":"+(blank(e.sourceKey)?sha256(message):e.sourceKey);
   e.eventId=text(root,"eventId",e.pointUuid);e.deviceId=text(root,"deviceId",first(data,"deviceid","deviceId","device_ip","deviceip"));
   e.plateRaw=text(root,"plateRaw",first(data,"platenumber","vehicleplate","identifyvehicleid","envehicleid","exvehicleid","tailplatenumber","plateNo"));

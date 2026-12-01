@@ -6,6 +6,8 @@
 
 IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting` 出入口拟合轨迹，(3) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败和状态溢出进入 `trail-invalid-dlq`。
 
+Parser 同时接受标准化事件和旧 IoTDA 信封 `{operationType,data}`，通过 `datasource=ZdTrails:<type>` 识别来源。UPDATE/DELETE 仍不作为 append-only 点处理，必须进入后续 correction/retract 实现。
+
 ## Build and run
 
 `mvn -f car-monit-flink/pom.xml clean verify`
