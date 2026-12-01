@@ -1,12 +1,14 @@
 package com.ruoyi.vehicle.flink;
-import org.junit.jupiter.api.Test;import java.util.*;import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;import java.util.*;import java.math.BigDecimal;import static org.junit.jupiter.api.Assertions.*;
 class TrailAssemblerTest{
- @Test void createsOnlyWithEntryAndExitEvidenceAndUsesTextArrayElements(){
+ @Test void createsOnlyWithEntryAndExitEvidenceAndUsesTextArrayElements()throws Exception{
   TrafficEvent enter=e("FeeStationEnter","2026-11-30T10:00:00Z","p1");enter.payload.put("entollstationid","IN");enter.payload.put("identifyvehicleid","赣K05828");
-  TrafficEvent point=e("GantryCapture","2026-11-30T10:10:00Z","p2");TrafficEvent exit=e("FeeStationExit","2026-11-30T11:00:00Z","p3");
+  TrafficEvent point=e("GantryCapture","2026-11-30T10:10:00Z","p2");point.locationCode="gantryip:G001";TrafficEvent exit=e("FeeStationExit","2026-11-30T11:00:00Z","p3");
   exit.payload.put("entime","2026-11-30T10:00:00Z");exit.payload.put("envehicleid","赣K05828");exit.payload.put("extollstationid","OUT");exit.payload.put("exvehicleid","赣K05828");
-  assertNull(TrailAssembler.assemble(Arrays.asList(enter,point),1));TrailRecord r=TrailAssembler.assemble(Arrays.asList(exit,point,enter),1);
-  assertNotNull(r);assertEquals("赣K05828",r.envehicleid);assertEquals("OUT",r.extollstationid);assertEquals(3,r.trailpoints.size());assertNotNull(r.cid);assertTrue(r.trailpoints.get(0).contains("+08:00"));
+  assertNull(TrailAssembler.assemble(Arrays.asList(enter,point),1));LocationInfo d=new LocationInfo();d.locationFlag="1";d.devCode="G001";d.devName="门架一";d.longitude=new BigDecimal("117.5");d.latitude=new BigDecimal("29.5");
+  TrailRecord r=TrailAssembler.assemble(Arrays.asList(exit,point,enter),1,new TrailAssembler.LocationResolver(){public LocationInfo get(String key){return "gantryip:G001".equals(key)?d:null;}});
+  assertNotNull(r);assertEquals("赣K05828",r.envehicleid);assertEquals("OUT",r.extollstationid);assertEquals(3,r.trailpoints.size());assertNotNull(r.cid);
+  assertTrue(r.trailpoints.get(1).contains("\"devCode\":\"G001\""));assertTrue(r.trailpoints.get(1).contains("\"lon\":117.5"));
  }
  @Test void rejectsTripLongerThanSevenDays(){TrafficEvent enter=e("FeeStationEnter","2026-11-01T00:00:00Z","p1");enter.payload.put("identifyvehicleid","赣K05828");TrafficEvent exit=e("FeeStationExit","2026-11-09T00:00:00Z","p2");exit.payload.put("entime","2026-11-01T00:00:00Z");exit.payload.put("envehicleid","赣K05828");assertNull(TrailAssembler.assemble(Arrays.asList(enter,exit),1));}
  @Test void acceptsExactlySevenDays(){TrafficEvent enter=e("FeeStationEnter","2026-11-01T00:00:00Z","p1");enter.payload.put("identifyvehicleid","赣K05828");TrafficEvent exit=e("FeeStationExit","2026-11-08T00:00:00Z","p2");exit.payload.put("entime","2026-11-01T00:00:00Z");exit.payload.put("envehicleid","赣K05828");assertNotNull(TrailAssembler.assemble(Arrays.asList(enter,exit),1));}

@@ -1,0 +1,30 @@
+package com.ruoyi.vehicle.flink;
+import com.fasterxml.jackson.databind.JsonNode;import com.fasterxml.jackson.databind.ObjectMapper;import org.apache.flink.streaming.api.functions.source.RichParallelSourceFunction;
+import java.nio.charset.StandardCharsets;import java.security.MessageDigest;import java.util.*;
+/** Reads the existing API Fastjson JSON snapshots and emits changed location dictionaries. */
+public class RedisDictionarySource extends RichParallelSourceFunction<DictionarySnapshot>{
+ private final String clusterNodes,host,password;private final int port,database;private volatile boolean running=true;private transient RedisAccess redis;private static final ObjectMapper JSON=new ObjectMapper();
+ public RedisDictionarySource(String clusterNodes,String host,int port,String password,int database){this.clusterNodes=clusterNodes;this.host=host;this.port=port;this.password=password;this.database=database;}
+ @Override public void run(SourceContext<DictionarySnapshot>ctx)throws Exception{String last=null;while(running){try{if(redis==null)redis=RedisAccess.connect(clusterNodes,host,port,password,database);
+  String loc=redis.get("dev_post"),gantry=redis.get("gantry_ip"),station=redis.get("station_ip");String fp=sha256(safe(loc)+"|"+safe(gantry)+"|"+safe(station));
+  if(!fp.equals(last)){DictionarySnapshot s=parse(loc,gantry,station);if(!s.locations.isEmpty()){s.version=System.currentTimeMillis();synchronized(ctx.getCheckpointLock()){ctx.collect(s);}}last=fp;}
+ }catch(Exception e){System.err.println("Redis dictionary refresh failed; raw stream continues without enrichment: "+e.getMessage());if(redis!=null)redis.close();redis=null;}Thread.sleep(60000L);}}
+ @Override public void cancel(){running=false;if(redis!=null)redis.close();}@Override public void close(){if(redis!=null)redis.close();}
+ static DictionarySnapshot parse(String loc,String gantry,String station)throws Exception{DictionarySnapshot s=new DictionarySnapshot();
+  for(JsonNode n:array(loc)){String key=txt(n,"rawCode");if(blank(key))continue;LocationInfo x=new LocationInfo();x.locationName=txt(n,"name");x.devName=x.locationName;x.standardCode=txt(n,"standardCode");x.roadCode=txt(n,"roadcode");x.roadName=txt(n,"roadname");x.sectionCode=txt(n,"sectioncode");x.sectionName=txt(n,"sectionname");x.orgCode=txt(n,"orgcode");x.orgName=txt(n,"orgname");x.longitude=decimal(n,"longitude");x.latitude=decimal(n,"latitude");x.pileNo=first(n,"pileNo","pileNoK");x.direction=txt(n,"direction");x.locationFlag="1";x.ipType=prefix(key);x.locationJson=asMap(n);s.locations.put(key,x);}
+  for(JsonNode n:array(gantry)){String id=txt(n,"id"),code=txt(n,"gantryCode");JsonNode g=n.path("odsSzdnGantry");LocationInfo x=new LocationInfo();x.devCode=code;x.devName=txt(n,"gantryName");x.longitude=decimal(g,"lon");x.latitude=decimal(g,"lat");x.roadCode=txt(g,"roadCode");x.sectionCode=txt(g,"sectionCode");x.pileNo=txt(g,"pileNo");x.direction=txt(g,"direction");x.isVirtual=txt(g,"isVirtual");x.locationFlag="1";x.ipType="gantryip";x.gantryIpBO=asMap(n);alias(s.locations,x,new String[]{"gantryip:","bwlocation:","gantryid:","gantry:"},id,code);}
+  for(JsonNode n:array(station)){String ip=txt(n,"ip"),code=txt(n,"tollCode");JsonNode t=n.path("odsSzdnToll");LocationInfo x=new LocationInfo();x.devCode=code;x.devName=txt(n,"tollName");x.longitude=decimal(t,"longitude");x.latitude=decimal(t,"latitude");x.roadCode=txt(t,"roadCode");x.sectionCode=txt(t,"sectionCode");x.locationFlag="1";x.ipType="stationip";x.stationIpBO=asMap(n);alias(s.locations,x,new String[]{"stationip:","station:"},ip,code);if(!blank(x.devName))merge(s.locations,x.devName,x);}
+  return s;
+ }
+ private static void alias(Map<String,LocationInfo>m,LocationInfo x,String[]prefixes,String...values){for(String v:values)if(!blank(v)){merge(m,v,x);for(String p:prefixes)merge(m,p+v,x);}}
+ private static void merge(Map<String,LocationInfo>m,String key,LocationInfo x){LocationInfo old=m.get(key);if(old==null){LocationInfo n=copy(x);String p=prefix(key);if(!blank(p))n.ipType=p;m.put(key,n);}else if("stationip".equals(x.ipType))old.mergeStation(x);else old.mergeGantry(x);}
+ private static LocationInfo copy(LocationInfo x){LocationInfo n=new LocationInfo();n.locationName=x.locationName;n.standardCode=x.standardCode;n.roadCode=x.roadCode;n.roadName=x.roadName;n.sectionCode=x.sectionCode;n.sectionName=x.sectionName;n.orgCode=x.orgCode;n.orgName=x.orgName;n.devCode=x.devCode;n.devName=x.devName;n.direction=x.direction;n.pileNo=x.pileNo;n.isVirtual=x.isVirtual;n.ipType=x.ipType;n.locationFlag=x.locationFlag;n.longitude=x.longitude;n.latitude=x.latitude;n.locationJson=x.locationJson;n.gantryIpBO=x.gantryIpBO;n.stationIpBO=x.stationIpBO;return n;}
+ private static List<JsonNode>array(String s)throws Exception{if(blank(s))return Collections.emptyList();JsonNode n=JSON.readTree(s);if(!n.isArray())return Collections.emptyList();List<JsonNode>r=new ArrayList<JsonNode>();for(JsonNode x:n)r.add(x);return r;}
+ private static String txt(JsonNode n,String k){JsonNode v=n.get(k);return v==null||v.isNull()?"":v.asText();}
+ private static String first(JsonNode n,String...ks){for(String k:ks){String v=txt(n,k);if(!blank(v))return v;}return "";}
+ private static java.math.BigDecimal decimal(JsonNode n,String k){try{String v=txt(n,k);return blank(v)?null:new java.math.BigDecimal(v);}catch(Exception e){return null;}}
+ @SuppressWarnings("unchecked")private static Map<String,Object>asMap(JsonNode n){return n==null||n.isMissingNode()?null:JSON.convertValue(n,Map.class);}
+ private static String prefix(String s){if(blank(s))return "";int p=s.indexOf(':');return p<0?"":s.substring(0,p);}
+ private static boolean blank(String s){return s==null||s.trim().isEmpty()||"null".equalsIgnoreCase(s);}private static String safe(String s){return s==null?"":s;}
+ private static String sha256(String s){try{byte[]b=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder x=new StringBuilder();for(byte z:b)x.append(String.format("%02x",z));return x.toString();}catch(Exception e){throw new IllegalStateException(e);}}
+}
