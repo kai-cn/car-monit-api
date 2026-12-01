@@ -5,11 +5,10 @@ public class FlinkTrailJob{
  public static void main(String[]args)throws Exception{
   String brokers=req("KAFKA_BOOTSTRAP_SERVERS","localhost:9092"),topic=req("KAFKA_RAW_TOPIC","device-raw-data"),group=req("KAFKA_GROUP_ID","car-monit-flink-trail-v1"),dlq=req("KAFKA_DLQ_TOPIC","trail-invalid-dlq");
   String jdbc=req("GAUSSDB_JDBC_URL","jdbc:postgresql://localhost:5432/RuoYi"),dbUser=req("GAUSSDB_USERNAME",""),dbPass=req("GAUSSDB_PASSWORD",""),dbDriver=req("GAUSSDB_DRIVER","org.postgresql.Driver");
-  String redisCluster=req("REDIS_CLUSTER_NODES",""),redisHost=req("REDIS_HOST","localhost"),redisPass=req("REDIS_PASSWORD","");int redisPort=Integer.parseInt(req("REDIS_PORT","6379")),redisDb=Integer.parseInt(req("REDIS_DATABASE","0"));
+  String redisCluster=req("REDIS_CLUSTER_NODES",""),redisHost=req("REDIS_HOST","localhost"),redisPass=req("REDIS_PASSWORD","");int redisPort=Integer.parseInt(req("REDIS_PORT","6379")),redisDb=Integer.parseInt(req("REDIS_DATABASE","0"));String jobVersion=req("JOB_VERSION","car-monit-flink-1.0.0");
   String checkpoint=req("FLINK_CHECKPOINT_URI","");if(checkpoint.isEmpty())throw new IllegalArgumentException("FLINK_CHECKPOINT_URI must point to durable checkpoint storage");
   StreamExecutionEnvironment env=StreamExecutionEnvironment.getExecutionEnvironment();env.enableCheckpointing(60000,CheckpointingMode.EXACTLY_ONCE);env.getCheckpointConfig().setCheckpointTimeout(600000);env.getCheckpointConfig().setMinPauseBetweenCheckpoints(30000);env.getCheckpointConfig().setMaxConcurrentCheckpoints(1);
-  env.getCheckpointConfig().enableExternalizedCheckpoints(org.apache.flink.streaming.api.environment.CheckpointConfig.ExternalizedCheckpointCleanup.RETAIN_ON_CANCELLATION);
-  env.setStateBackend(new RocksDBStateBackend(checkpoint,true));env.setRestartStrategy(RestartStrategies.fixedDelayRestart(3,Time.seconds(10)));
+  env.getCheckpointConfig().enableExternalizedCheckpoints(org.apache.flink.streaming.api.environment.CheckpointConfig.ExternalizedCheckpointCleanup.RETAIN_ON_CANCELLATION);env.setStateBackend(new RocksDBStateBackend(checkpoint,true));env.setRestartStrategy(RestartStrategies.fixedDelayRestart(3,Time.seconds(10)));
   Properties cp=new Properties();cp.setProperty("bootstrap.servers",brokers);cp.setProperty("group.id",group);cp.setProperty("auto.offset.reset","earliest");cp.setProperty("enable.auto.commit","false");
   FlinkKafkaConsumer<String>consumer=new FlinkKafkaConsumer<String>(topic,new SimpleStringSchema(),cp);consumer.setCommitOffsetsOnCheckpoints(true);
   SingleOutputStreamOperator<TrafficEvent>parsed=env.addSource(consumer).name("kafka-device-raw-data").process(new ProcessFunction<String,TrafficEvent>(){
@@ -21,8 +20,9 @@ public class FlinkTrailJob{
   DataStream<TrafficEvent>timed=parsed.assignTimestampsAndWatermarks(WatermarkStrategy.<TrafficEvent>forBoundedOutOfOrderness(Duration.ofSeconds(60)).withTimestampAssigner((e,t)->e.eventTimeMillis));
   DataStream<DictionarySnapshot>dict=env.addSource(new RedisDictionarySource(redisCluster,redisHost,redisPort,redisPass,redisDb)).name("redis-location-dictionary-source").setParallelism(1);
   BroadcastStream<DictionarySnapshot>broadcast=dict.broadcast(TrailAggregateFunction.DICTIONARY_STATE);
-  SingleOutputStreamOperator<TrailRecord>trails=timed.keyBy(TrafficEvent::getPlateKey).connect(broadcast).process(new TrailAggregateFunction()).name("vehicle-trail-aggregate").uid("vehicle-trail-aggregate-v1");
-  trails.addSink(new GaussDbTrailSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-zdata-trail-fitting").uid("gaussdb-trail-fitting-sink-v1");
+  SingleOutputStreamOperator<TrailRecord>trails=timed.keyBy(TrafficEvent::getPlateKey).connect(broadcast).process(new TrailAggregateFunction(jobVersion)).name("vehicle-trail-aggregate").uid("vehicle-trail-aggregate-v1");
+  trails.addSink(new GaussDbTrailVersionSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-trail-version-history").uid("gaussdb-trail-version-history-v1");
+  trails.addSink(new GaussDbTrailSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-zdata-trail-fitting-latest").uid("gaussdb-trail-fitting-latest-v1");
   trails.getSideOutput(TrailAggregateFunction.LIVE).addSink(new RedisLiveTrailSink(redisCluster,redisHost,redisPort,redisPass,redisDb)).name("redis-live-trail").uid("redis-live-trail-sink-v1");
   trails.getSideOutput(TrailAggregateFunction.DLQ).addSink(new FlinkKafkaProducer<String>(dlq,new SimpleStringSchema(),pp)).name("aggregate-dlq");
   env.execute("car-monit-flink-vehicle-trail");

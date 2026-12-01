@@ -10,13 +10,17 @@ Write-Host "Waiting $WaitSeconds seconds for Flink consumption and GaussDB write
 Start-Sleep -Seconds $WaitSeconds
 $env:PGPASSWORD=$env:GAUSSDB_PASSWORD
 $psql=@("-h",$env:GAUSSDB_HOST,"-p",$(if($env:GAUSSDB_PORT){$env:GAUSSDB_PORT}else{"5432"}),"-U",$env:GAUSSDB_USERNAME,"-d",$env:GAUSSDB_DATABASE,"-At","-v","ON_ERROR_STOP=1")
-$raw=[int]( & psql @psql -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%';" )
-$types=[int]( & psql @psql -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%';" )
-$trails=[int]( & psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%';" )
-$bad=[int]( & psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0);" )
-Write-Host "raw_events=$raw source_tables=$types fitted_trails=$trails invalid_trails=$bad"
+$raw=[int](& psql @psql -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%';")
+$types=[int](& psql @psql -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%';")
+$trails=[int](& psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%';")
+$bad=[int](& psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0);")
+$versions=[int](& psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE envehicleid LIKE '赣Z%';")
+$badVersions=[int](& psql @psql -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE envehicleid LIKE '赣Z%' AND (version_uuid IS NULL OR content_hash IS NULL OR point_count<>cardinality(trailpoints));")
+$duplicates=[int](& psql @psql -c "SELECT count(*) FROM (SELECT trajectory_id,version_no,extime FROM jl_data01.zdata_trail_fitting_version WHERE envehicleid LIKE '赣Z%' GROUP BY trajectory_id,version_no,extime HAVING count(*)>1) d;")
+Write-Host "raw_events=$raw source_tables=$types latest_trails=$trails invalid_latest=$bad immutable_versions=$versions invalid_versions=$badVersions duplicate_versions=$duplicates"
 if($raw -lt ($Vehicles*20)){throw "Raw event count below expected minimum"}
 if($types -lt 8){throw "Not all eight logical source families reached the raw landing table"}
-if($trails -lt $Vehicles){throw "Fitted trail count below vehicle count"}
-if($bad -gt 0){throw "Found fitted trails with empty trailpoints"}
+if($trails -lt $Vehicles){throw "Latest fitted trail count below vehicle count"}
+if($versions -lt $Vehicles){throw "Immutable version count below vehicle count"}
+if($bad -gt 0 -or $badVersions -gt 0 -or $duplicates -gt 0){throw "Data consistency checks failed"}
 Write-Host "E2E data consistency checks passed."

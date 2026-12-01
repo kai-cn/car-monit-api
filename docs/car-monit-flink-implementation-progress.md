@@ -2,27 +2,29 @@
 
 - Repository: `kai-cn/car-monit-api`
 - Branch: `iot-flink-gpt`
-- 当前阶段：独立 Flink 服务、Redis 字典广播、原始落库和验证脚本已提交；最新字典广播提交的 CI 正在执行；真实环境联调未完成。
-- 已完成的前序 CI：run 46649902900，Maven BUILD SUCCESS，8 个测试通过（对应  e47c9034；字典广播变更尚未包含在该次 CI）。
+- 当前阶段：独立 Flink 服务、Redis 字典广播、不可变版本 sink、原始落库和验证脚本已实现；最新版本化提交 CI 待复核；真实环境联调未完成。
+- 已验证的前序 CI：run 46651795916，Maven BUILD SUCCESS，9 项测试通过；对应代码尚不含最新版本历史 sink 和 60 秒 retry 改动。
 
 ## 已落地
 
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
 2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析。
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
-4. Flink 按 plateKey keyBy、7 天状态 TTL、7 天行程上限、去重、乱序排序、10,000 点状态上限。
-5. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
-6. `zdata_trail_fitting` 映射，`trailpoints` 写成 text[]。
-7. Redis `dev_post`、`gantry_ip`、`station_ip` 快照广播和轨迹点位置富集；支持 Redis Cluster。
-8. Redis 活跃轨迹副本、版本 CAS、7 天 TTL。
-9. 解析失败和状态溢出写 Kafka DLQ。
-10. GitHub Actions CI、手动 Flink REST staging 部署、负载生成、E2E 校验和 k6 压测脚本。
+4. Flink 按 plateKey keyBy、30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、60 秒重试、事件时间排序。
+5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
+6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
+7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
+8. 新增 `zdata_trail_fitting_version` 不可变历史版本 sink，content_hash 冲突检测。
+9. Redis `dev_post`、`gantry_ip`、`station_ip` 快照广播和轨迹点位置富集；支持 Redis Cluster。
+10. Redis 活跃轨迹副本、独立 liveVersionNo CAS、7 天 TTL。
+11. 解析失败、重复身份冲突、状态溢出写 Kafka DLQ。
+12. GitHub Actions CI、手动 Flink REST staging 部署、负载生成、E2E 校验和 k6 压测脚本。
 
 ## 字典映射依据
 
-读取 API 已有 Fastjson JSON Redis keys：`dev_post`（rawCode -> ZdataLocationDict）、`gantry_ip`（id/gantryCode aliases）、`station_ip`（ip/tollCode aliases）。每 60 秒轮询变化并通过 Broadcast State 替换快照；不在每条事件上访问 Redis。轨迹点补充 standardCode、devCode/devName、lon/lat、roadCode、sectionCode、direction、pileno、locationFlag、gantryIpBO/stationIpBO。无匹配字典时标记 locationFlag=0，原始事件继续入库。
+读取 API 已有 JSON Redis keys：`dev_post`（rawCode -> ZdataLocationDict）、`gantry_ip`（id/gantryCode aliases）、`station_ip`（ip/tollCode aliases）。每 60 秒轮询变化并通过 Broadcast State 替换快照，不在每条事件上访问 Redis。轨迹点补充 standardCode、devCode/devName、lon/lat、roadCode、sectionCode、direction、pileno、locationFlag、gantryIpBO/stationIpBO。无匹配字典时标记 locationFlag=0，原始事件继续入库。
 
-## 来源映射
+## 来源映射（仍需以数据说明文档最终核验）
 
 | stateType | 逻辑来源表 | 事件时间 |
 |---|---|---|
@@ -37,35 +39,37 @@
 
 每辆模拟车产生 20 条消息：1 入口、1 出口、8 收费流水、6 门架抓拍，以及省界称重、省界抓拍、服务区抓拍、收费站抓拍各 1 条。1,000 万辆车约产生 2 亿条 Kafka 事件，各逻辑来源至少 1,000 万条。
 
-**边界说明：** raw landing 保存带 source_table 标签的完整 JSON，并没有把 payload 再映射写入七张既有业务流水表。需确认由 IoTDA 接入服务继续写业务表，还是新增逐表 JDBC sink；必须按真实主键、非空列、分区和幂等规则实施。不得把 landing 表计数冒充既有业务表入库数。
+**关键缺口：** 本次可检索到架构设计和开发 Spec，但未检索到用户列出的 `车辆轨迹数据说明文档2.txt`。因此以上来源字段映射仍须对照该数据文件和真实 IoTDA 样例逐字段复核。当前 raw landing 保存带 source_table 标签的完整 JSON，没有把 payload 再映射写入七张既有业务流水表；必须确认由 IoTDA 接入服务继续写，还是新增逐表 JDBC sink，不能把 landing 计数冒充业务表入库数。
 
 ## 独立架构判断
 
 - `zdata_trail_tracks` 已废弃；只使用 `zdata_trail_fitting`。
 - `trailpoints` 是 text[]，不能按 JSONB 或单个 text 写。
-- 当前 fitting DDL 未声明 cid 唯一约束。JDBC 使用确定性 cid + UPDATE-then-INSERT；同一作业内按 plateKey 串行，多作业/补算并发仍可能竞争。
+- `zdata_trail_fitting_version` 保留不可变历史；最新兼容表只保存当前版本。
+- `trajectory_id` 使用稳定 cid；version_no 按实际内容变更递增；version_uuid 确定性生成；相同版本键内容不同则失败，不静默覆盖。
+- keyed state TTL 30 天，最多 10,000 个事件，按 eventId/pointUuid 双键去重；60 秒重试最多持续 7 天，状态溢出 DLQ。
 - 只有入口和出口证据齐全才写 fitting 表；不伪造 extime。
 - 默认去除 plateRaw 的 `_0` 后缀作为 plateKey；颜色是否参与身份需要业务确认。
-- Flink checkpoint + JDBC/Redis 不是端到端 exactly-once；raw sink checkpoint 前提交，数据库靠稳定键重放幂等，Redis 用版本比较。
-- keyed state 只保留 7 天，不把完整 rawPayload 或整份字典对象复制到每条轨迹状态，降低 RocksDB 膨胀风险。
+- Flink checkpoint + JDBC/Redis 不是分布式事务；raw sink checkpoint 前提交，两个轨迹 sink 幂等重放，Redis liveVersionNo 防止跨行程旧快照覆盖。
+- Redis 字典对象只在 Broadcast State 存一份，不复制到每条 keyed event，避免 RocksDB state 膨胀。
 - Flink 1.13.2/Scala 2.11 是兼容 Java 8 的过渡基线，长期生产应升级。
 
 ## 尚未完成（不可宣称实机通过）
 
-1. 有界 pending queue、严格 60 秒重试、late event 独立补算。
-2. CDC UPDATE/DELETE correction/retract、历史回放和不可变版本表。
-3. 逐字段把 raw payload 写回每张现有来源业务表，或确认上游接入/CDC 已负责。
-4. GaussDB 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等验证。
-5. Kafka/Flink/Redis/GaussDB 实机启动、checkpoint kill/recovery、重复消费和全量对账。
-6. 每张既有来源表及 fitting 表千万级真实落库、API k6 压测和性能基线。
-7. staging secrets 配置及一次真实 Flink REST 部署演练。
+1. 逐字段把 raw payload 写回每张既有来源业务表，或确认上游接入/CDC 已负责。
+2. openGauss 6.0 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等实测。
+3. Kafka/Flink/Redis/GaussDB 实机启动、checkpoint kill/recovery、重复消费和全量对账。
+4. 每张既有来源表及 fitting 表千万级真实落库、API k6 压测和性能基线。
+5. CDC UPDATE/DELETE correction/retract、历史回放、ES CDC 投影和人工修复工作流。
+6. staging secrets 配置及一次真实 Flink REST 部署演练。
+7. 对 `车辆轨迹数据说明文档2.txt` 的来源字段、设备类型和点位样例完成逐字段复核。
 
 ## 验证脚本
 
 - `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`：约 2 亿事件。
-- `scripts/verify-pipeline.ps1 -Vehicles 1000`：需先启动 Kafka/Flink/Redis/GaussDB。
+- `scripts/verify-pipeline.ps1 -Vehicles 1000`：需先执行 001/002 DDL 并启动 Kafka/Flink/Redis/GaussDB。
 - `scripts/k6-trail-query.js`：必须提供真实 API_QUERY_URL 和认证信息。
 
 ## 下一步
 
-A. 最新提交 CI；B. openGauss 6.0 DDL/驱动验证；C. 1,000 车 E2E；D. 核对 8 类来源与 fitting；E. 逐步扩大 10 万/100 万/千万级；F. pending queue、CDC、backfill；G. 灰度部署、回滚和持续对账。
+A. 最新提交 CI；B. 数据说明文档字段核验；C. openGauss 6.0 DDL/驱动验证；D. 1,000 车 E2E；E. 核对 8 类来源、版本表和 latest 表；F. 逐步扩大 10 万/100 万/千万级；G. 完成业务表落库、CDC/backfill、ES 投影；H. 灰度部署、回滚和持续对账。
