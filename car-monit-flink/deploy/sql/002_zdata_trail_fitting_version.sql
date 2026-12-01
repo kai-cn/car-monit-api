@@ -1,11 +1,21 @@
--- Proposed immutable trajectory version table for openGauss 6.x.
--- Verify partition/constraint syntax and text[] JDBC binding against the production minor release.
+-- openGauss 6.x proposed version model. Validate partition/constraint/ON CONFLICT/text[] syntax on target minor release.
+-- Unpartitioned registry guarantees global version_uuid uniqueness and one version_no per trajectory.
+CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_version_uuid_registry (
+  version_uuid varchar(64) NOT NULL PRIMARY KEY,
+  trajectory_id varchar(64) NOT NULL,
+  version_no bigint NOT NULL,
+  extime timestamp(6) NOT NULL,
+  content_hash varchar(64) NOT NULL,
+  created_at timestamp(6) NOT NULL DEFAULT now(),
+  CONSTRAINT zdata_trail_version_registry_trajectory_uq UNIQUE(trajectory_id,version_no)
+);
 CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_fitting_version (
   trajectory_id varchar(64) NOT NULL,
   version_uuid varchar(64) NOT NULL,
   version_no bigint NOT NULL,
   supersedes_version_uuid varchar(64),
   cid varchar(100) NOT NULL,
+  plate_key varchar(255) NOT NULL,
   enaxlecount integer,
   entime timestamp(6),
   entolllaneid text,
@@ -37,9 +47,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_fitting_version (
 ) PARTITION BY RANGE(extime) (
   PARTITION p_default VALUES LESS THAN (MAXVALUE)
 );
-CREATE INDEX IF NOT EXISTS idx_trail_version_plate_time
-  ON jl_data01.zdata_trail_fitting_version(envehicleid,extime DESC);
-COMMENT ON TABLE jl_data01.zdata_trail_fitting_version IS 'Immutable version history for fitted vehicle trails; latest compatibility row remains in zdata_trail_fitting';
-COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.trajectory_id IS 'Stable logical trip identity (same value as legacy cid)';
-COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.version_uuid IS 'Deterministic unique UUID for this immutable version';
-COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.content_hash IS 'Canonical SHA-256 fingerprint; replay with same version key but different hash fails';
+CREATE INDEX IF NOT EXISTS idx_trail_version_plate_time ON jl_data01.zdata_trail_fitting_version(plate_key,extime DESC);
+COMMENT ON TABLE jl_data01.zdata_trail_version_uuid_registry IS 'Unpartitioned registry enforces globally unique version_uuid and one version number per trajectory';
+COMMENT ON TABLE jl_data01.zdata_trail_fitting_version IS 'Immutable trajectory version history; legacy zdata_trail_fitting remains latest compatibility table';
+COMMENT ON COLUMN jl_data01.zdata_trail_fitting_version.trailpoints IS 'openGauss text[]; each element is one JSON point string';

@@ -2,8 +2,8 @@
 
 - Repository: `kai-cn/car-monit-api`
 - Branch: `iot-flink-gpt`
-- 当前阶段：独立 Flink 服务、Redis 字典广播、不可变版本 sink、原始落库和验证脚本已实现；最新版本化提交 CI 待复核；真实环境联调未完成。
-- 已验证的前序 CI：run 46651795916，Maven BUILD SUCCESS，9 项测试通过；对应代码尚不含最新版本历史 sink 和 60 秒 retry 改动。
+- 当前阶段：独立 Flink 服务、Redis 字典广播、不可变版本 sink、UUID registry、批量 JDBC flush、原始落库和验证脚本已实现；最新提交 CI 待复核；真实环境联调未完成。
+- 前序 CI：run 46651795916，Maven BUILD SUCCESS，9 项测试通过；该次不包含后续版本历史和批量 JDBC 改动。
 
 ## 已落地
 
@@ -14,11 +14,12 @@
 5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
 6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
-8. 新增 `zdata_trail_fitting_version` 不可变历史版本 sink，content_hash 冲突检测。
-9. Redis `dev_post`、`gantry_ip`、`station_ip` 快照广播和轨迹点位置富集；支持 Redis Cluster。
-10. Redis 活跃轨迹副本、独立 liveVersionNo CAS、7 天 TTL。
-11. 解析失败、重复身份冲突、状态溢出写 Kafka DLQ。
-12. GitHub Actions CI、手动 Flink REST staging 部署、负载生成、E2E 校验和 k6 压测脚本。
+8. `zdata_trail_fitting_version` 不可变历史版本 sink；不分区 UUID registry 保证 version_uuid 全局唯一；content_hash 冲突检测。
+9. Raw/version/latest JDBC sinks 批量 500 行/5 秒 flush，并在 checkpoint 前 flush。
+10. Redis `dev_post`、`gantry_ip`、`station_ip` 快照广播和轨迹点位置富集；支持 Redis Cluster。
+11. Redis 活跃轨迹副本、独立 liveVersionNo CAS、7 天 TTL。
+12. 解析失败、重复身份冲突、状态溢出写 Kafka DLQ。
+13. GitHub Actions CI、手动 Flink REST staging 部署、负载生成、E2E 校验和 k6 压测脚本。
 
 ## 字典映射依据
 
@@ -45,8 +46,7 @@
 
 - `zdata_trail_tracks` 已废弃；只使用 `zdata_trail_fitting`。
 - `trailpoints` 是 text[]，不能按 JSONB 或单个 text 写。
-- `zdata_trail_fitting_version` 保留不可变历史；最新兼容表只保存当前版本。
-- `trajectory_id` 使用稳定 cid；version_no 按实际内容变更递增；version_uuid 确定性生成；相同版本键内容不同则失败，不静默覆盖。
+- `trajectory_id` 使用稳定 cid；version_no 按实际内容变更递增；version_uuid 确定性生成；不分区 UUID registry 保证全局唯一；相同版本键内容不同则失败，不静默覆盖。
 - keyed state TTL 30 天，最多 10,000 个事件，按 eventId/pointUuid 双键去重；60 秒重试最多持续 7 天，状态溢出 DLQ。
 - 只有入口和出口证据齐全才写 fitting 表；不伪造 extime。
 - 默认去除 plateRaw 的 `_0` 后缀作为 plateKey；颜色是否参与身份需要业务确认。

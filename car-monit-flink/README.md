@@ -17,7 +17,8 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 * Keyed state TTL 30 天；每车最多 10,000 个待拼接/轨迹点事件，按事件时间排序；同时按 eventId 和 pointUuid 去重，重复身份但业务内容不同进入 DLQ。
 * 每 60 秒重新尝试拼接最多 7 天内的活跃状态；只在拟合内容或字典富集内容实际变化时产生新版本。超时后停止 retry，原始事件仍可用于离线修复。
 * `trajectory_id` 等于稳定 cid；`version_no` 按每条轨迹实际内容版本递增；`version_uuid` 由 trajectory_id + version_no 确定性生成；记录 `supersedes_version_uuid`、`version_reason`、`content_hash`、`source_watermark`、`job_version`、`dictionary_version`。
-* `zdata_trail_fitting_version` 是不可变历史表；相同版本重放幂等，版本键相同但 content_hash 不同会使作业失败；`zdata_trail_fitting` 是当前最新版本兼容表。
+* `zdata_trail_version_uuid_registry` 是不分区 UUID registry，保证 version_uuid 全局唯一且每个 trajectory_id/version_no 只能有一版；`zdata_trail_fitting_version` 保存不可变历史；`zdata_trail_fitting` 是当前最新版本兼容表。
+* Raw/version/latest JDBC sink 批量上限 500 行，5 秒定时 flush，并在 checkpoint 前 flush；同一版本键内容不同会触发数据库约束失败，不静默覆盖。
 * Redis live snapshot 用独立的 liveVersionNo CAS，避免同车新行程 version_no 从 1 重新计数时被旧行程覆盖。
 
 ## Build and run
@@ -35,7 +36,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 * `zdata_trail_tracks` 已废弃；只使用 `zdata_trail_fitting`。
 * 只有入口和出口证据齐全才写 fitting 表；不伪造 extime。未完成行程留在 raw archive / Redis live state。
 * `trailpoints` 是 GaussDB `text[]`，每个数组元素是一条 JSON 字符串。
-* `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源身份须业务确认。
+* `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源车辆身份须业务确认。
 * ServiceAreaCapture 未提供真实来源表和字段结构，当前按未映射逻辑来源归档。
 * 当前 fitting DDL 未确认 cid 唯一约束；最新表 UPDATE-then-INSERT 在单作业内按 plateKey 串行，多作业/补算并发仍有竞争风险。
 * Flink checkpoint + JDBC/Redis 不是分布式事务。raw sink 在 checkpoint snapshot 前 flush；两个轨迹 sink 各自幂等提交；失败恢复依赖重放。
@@ -45,4 +46,4 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 ## Validation
 
-在隔离环境创建两张 DDL 并启动 Kafka/Flink/Redis/GaussDB 后，运行 `scripts/verify-pipeline.ps1 -Vehicles 1000`。脚本检查 raw event 数量、8 类逻辑来源覆盖、latest trail、immutable version、trailpoints 和 content_hash。接口压测 `scripts/k6-trail-query.js` 要求真实 `API_QUERY_URL` 和认证头。
+在隔离环境创建两张 DDL 并启动 Kafka/Flink/Redis/GaussDB 后，运行 `scripts/verify-pipeline.ps1 -Vehicles 1000`。脚本检查 raw event 数量、8 类逻辑来源覆盖、latest trail、immutable version、UUID registry、trailpoints 和 content_hash。接口压测 `scripts/k6-trail-query.js` 要求真实 `API_QUERY_URL` 和认证头。
