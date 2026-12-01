@@ -1,31 +1,36 @@
 # car-monit-flink
 
-独立部署的 Flink 轨迹计算服务；不作为 Spring Boot API 的运行时依赖。Java 8 / Flink 1.13.2 与当前 API 仓库版本对齐。
+独立部署的 Flink 轨迹计算服务，不作为 Spring Boot API 运行时依赖。Java 8 / Flink 1.13.2 是当前 API 兼容基线。
 
 ## Data flow
 
-IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` raw replay landing, (2) `jl_data01.zdata_trail_fitting` fitted trips, (3) Redis live snapshot (`trail:live:plate:{plateKey}:active`, TTL 604800s). Parse failures and aggregate overflows are published to `trail-invalid-dlq`.
+IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting` 出入口拟合轨迹，(3) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败和状态溢出进入 `trail-invalid-dlq`。
 
-## Run
+## Build and run
 
-Build: `mvn -f car-monit-flink/pom.xml clean verify`. Set environment variables from `src/main/resources/application-example.env` using secrets, set durable `FLINK_CHECKPOINT_URI`, then submit `target/car-monit-flink-1.0.0.jar` to Flink. The cluster must run Flink 1.13.2 and have matching `flink-connector-kafka_2.11` and `flink-statebackend-rocksdb_2.11` jars installed in its `lib` directory (these dependencies are provided at build time). Run `com.ruoyi.vehicle.flink.TrafficSimulatorProducer` with `SIM_VEHICLES` and `SIM_LOOPS`; `scripts/generate-load.ps1 -Vehicles 1000000` emits approximately 20 million events.
+`mvn -f car-monit-flink/pom.xml clean verify`
 
-## Correctness decisions and open gates
+使用 `src/main/resources/application-example.env` 配置环境变量及密钥，必须设置持久化 `FLINK_CHECKPOINT_URI`。Flink 集群必须运行 1.13.2，并将匹配版本的 `flink-connector-kafka_2.11` 和 `flink-statebackend-rocksdb_2.11` 安装到集群 lib（它们在 job POM 中为 provided）。模拟生产者入口为 `com.ruoyi.vehicle.flink.TrafficSimulatorProducer`。
 
-* `zdata_trail_tracks` is obsolete. No writes target that table.
-* A `zdata_trail_fitting` row is emitted only when entry and exit evidence exists. Captures alone remain in raw landing and Redis live state; no fabricated exit time is written to the extime-partitioned fitting table.
-* `trailpoints` is a GaussDB `text[]`; each array item is one JSON string. The sink maps only the existing columns.
-* Fee plate suffix `_0` remains in `plateRaw` but is removed from default cross-source `plateKey`. Business must confirm whether color belongs in identity before production.
-* ServiceAreaCapture has no authoritative source table/field mapping in supplied material. Simulator coverage exists; production mapping is blocked pending schema.
-* Supplied fitting DDL has no declared unique constraint for `cid`. JDBC uses deterministic cid and update-then-insert; concurrent live/backfill writers can race. Do not run them concurrently until database-enforced uniqueness/serialization is approved.
-* Flink checkpointing protects Kafka offsets and Flink state. JDBC/Redis sinks are at-least-once; DB replay is tolerated by deterministic cid and Redis uses version comparison. This is not end-to-end exactly-once.
-* `org.postgresql.Driver` is a default only. Validate approved Huawei GaussDB/openGauss JDBC driver, `text[]` binding, partition DDL, and `ON CONFLICT` behavior against exact production server build.
-* Redis dictionary broadcast and historical backfill are not implemented. CDC UPDATE/DELETE correction/retraction is not implemented; current model treats source messages as append-only observations. The periodic timer re-emits state; it is not a substitute for a bounded 60-second pending-event retry queue.
+## Simulator volume
 
-## Production rollout gates
+每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件；每个稀疏来源至少 1,000 万条。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。该数据进入统一 raw landing，并通过 `source_table` 维度区分逻辑来源；它不会自动写入七张既有业务表。
 
-1. Confirm Kafka topic/ACL/retention and IoTDA event contract.
-2. Confirm actual DDL, primary keys, partitions, driver and schema for source tables and `zdata_trail_fitting`.
-3. Confirm plate-color identity, ProvCapture timestamp precedence, ServiceAreaCapture mapping, direction semantics, and completeness rules.
-4. Validate isolated Kafka/GaussDB/Redis integration, row counts and each `trailpoints` JSON element; run checkpoint kill/recovery and duplicate replay.
-5. Shadow-run and compare against existing fitting rows before production cutover.
+## Important correctness decisions
+
+* `zdata_trail_tracks` 已废弃；不向该表写入。
+* 只有具备入口和出口证据才写 `zdata_trail_fitting`。不伪造 extime；未完成行程保留在 raw archive / Redis live state。
+* `trailpoints` 是 GaussDB `text[]`，每个数组元素是一条 JSON 字符串。
+* `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源车辆身份须业务确认。
+* ServiceAreaCapture 没有提供真实来源表和字段结构，当前模拟器/归档以未映射标签标识。
+* 当前 fitting DDL 未声明 cid 唯一约束。JDBC 使用确定性 cid + UPDATE-then-INSERT；同一作业内按 plateKey 串行，但多作业/补算并发仍可能竞争。
+* Flink checkpoint + JDBC/Redis 不是端到端 exactly-once。raw sink 在 checkpoint snapshot 前 flush，DB 使用幂等键/确定性 cid，Redis 使用版本比较。
+* 默认 JDBC driver 是 PostgreSQL 兼容驱动。生产必须验证 Huawei GaussDB/openGauss 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 行为。
+* Redis 字典广播、完整有界 pending retry queue、CDC UPDATE/DELETE 修正、历史 backfill 尚未实现。当前 60 秒 timer 只周期性发布活跃状态，不等于完整 pending queue。
+* Flink 1.13.2/Scala 2.11 已是旧版本，生产应在 Java 升级窗口安排 Flink/JDK 升级。
+
+## Validation
+
+在 Kafka/Flink/Redis/GaussDB 隔离环境启动作业后，运行 `scripts/verify-pipeline.ps1 -Vehicles 1000`。脚本检查原始事件数、8 类逻辑来源覆盖、拟合轨迹数及 trailpoints 非空。接口压测脚本 `scripts/k6-trail-query.js` 要求传入真实 `API_QUERY_URL` 和认证头，不臆造现有接口参数。
+
+生产上线前必须完成：逐表 payload -> 原始业务表写入责任确认、真实驱动和 DDL 实测、字典广播、DLQ/补算、checkpoint 故障恢复、全量对账及逐级压测。

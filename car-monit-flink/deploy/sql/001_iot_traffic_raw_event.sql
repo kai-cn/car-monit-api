@@ -1,7 +1,8 @@
--- openGauss 6.x / Huawei GaussDB compatibility: validate partition syntax on the target cluster before production rollout.
+-- openGauss 6.x range partitioned landing table. Validate exact DDL on the target minor release first.
 CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event (
   event_day date NOT NULL,
   event_id varchar(160) NOT NULL,
+  source_system varchar(64) NOT NULL,
   source_type varchar(64) NOT NULL,
   source_table varchar(128),
   source_key varchar(160),
@@ -10,6 +11,8 @@ CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event (
   raw_payload text NOT NULL,
   created_at timestamp(6) NOT NULL DEFAULT now(),
   CONSTRAINT iot_traffic_raw_event_pk PRIMARY KEY(event_day,event_id)
-) PARTITION BY RANGE(event_day);
-CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event_default PARTITION OF jl_data01.iot_traffic_raw_event DEFAULT;
-COMMENT ON TABLE jl_data01.iot_traffic_raw_event IS 'IoTDA unified raw-event replay landing; GaussDB is source-of-record for original payloads';
+) PARTITION BY RANGE(event_day) (
+  PARTITION p_default VALUES LESS THAN (MAXVALUE)
+);
+COMMENT ON TABLE jl_data01.iot_traffic_raw_event IS 'IoTDA unified raw-event archive; stores full source payloads for replay and reconciliation';
+COMMENT ON COLUMN jl_data01.iot_traffic_raw_event.source_table IS 'Logical source table from the event contract; ServiceAreaCapture is unmapped until its schema is supplied';

@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: flink-staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
@@ -28,13 +28,23 @@ jobs:
           response=$(curl --fail --silent --show-error -X POST "$FLINK_REST_URL/jars/upload" -F "jarfile=@car-monit-flink/target/car-monit-flink-1.0.0.jar")
           filename=$(echo "$response" | jq -r '.filename')
           test -n "$filename" && test "$filename" != "null"
-          echo "jarid=$(basename "$filename" .jar)" >> "$GITHUB_OUTPUT"
+          echo "jarid=$(basename "$filename")" >> "$GITHUB_OUTPUT"
       - name: Submit job
+        id: submit
         env:
           FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
           JAR_ID: ${{ steps.upload.outputs.jarid }}
           PARALLELISM: ${{ inputs.parallelism }}
         run: |
-          curl --fail --silent --show-error -X POST "$FLINK_REST_URL/jars/$JAR_ID/run" \
-            -H 'Content-Type: application/json' \
-            -d "{\"entryClass\":\"com.ruoyi.vehicle.flink.FlinkTrailJob\",\"parallelism\":$PARALLELISM}"
+          response=$(curl --fail --silent --show-error -X POST "$FLINK_REST_URL/jars/$JAR_ID/run" -H 'Content-Type: application/json' -d "{\"entryClass\":\"com.ruoyi.vehicle.flink.FlinkTrailJob\",\"parallelism\":$PARALLELISM}")
+          jobid=$(echo "$response" | jq -r '.jobid')
+          test -n "$jobid" && test "$jobid" != "null"
+          echo "jobid=$jobid" >> "$GITHUB_OUTPUT"
+      - name: Verify submitted job
+        env:
+          FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
+          JOB_ID: ${{ steps.submit.outputs.jobid }}
+        run: |
+          sleep 5
+          state=$(curl --fail --silent --show-error "$FLINK_REST_URL/jobs/$JOB_ID" | jq -r '.state')
+          test "$state" = "RUNNING"
