@@ -58,7 +58,7 @@
 
 - 核心验证提交：车牌归一化/轨迹点 JSON 测试 `48f0833`（CI run `46788023379` success）；模拟器源表 ID 长度修正 `5e64638`（CI run `46788247032` success）；可重放 SIM_BASE_TIME `b98fb5d`（CI run `46788339631` success）；多 topic 订阅 `72c9214`（CI run `46788788441` success）；key-only DELETE 安全归档 `1f8d47e`（CI run `46788858402` success）；全局 eventId 去重 `89b39be`（CI run `46789024282` success）。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` success。
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
-- Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
+- Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。CI 通过只证明 Maven 编译和自动化单测，不代表实机链路通过。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
 - 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据和 001/002/003 DDL；执行仿真生产并对 raw（至少 20 条/车）、8 类事件、7 类已确认物理来源标签、ServiceArea 未映射隔离、latest、immutable version、UUID registry join、trailpoints（至少 3 点）及 raw quarantine（本批应为 0）做对账。可选配置 API_QUERY_URL，或 SNAPSHOTFLOW_URL/FEERECORDS_URL/CAR_TRACK_URL 及认证信息，k6 并发压测三个查询接口。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
@@ -72,6 +72,8 @@
 - 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮已直接读取 `车辆轨迹数据说明文档2.txt`：ServiceAreaCapture 来源表明确为 `/`；同时在 `5.表结构说明` 发现候选服务区车辆流水表 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`。由于原始轨迹说明和 Flink Spec 均未确认其与 IoTDA ServiceAreaCapture 消息的对应关系，代码保持 UNMAPPED 占位；下一步需要真实 IoTDA ServiceAreaCapture payload 样例确认。
 
 ## 尚未完成（不可宣称实机通过）
+
+当前执行环境没有 Docker 和 Maven CLI，也没有可访问的 Kafka/Flink/Redis/openGauss staging 凭据；已通过 GitHub Actions Maven CI，但不能在本会话中启动真实服务或执行手动 E2E。
 
 1. 逐字段把 raw payload 写回每张既有来源业务表，或确认上游接入/CDC 已负责；raw event/quarantine landing 不等于七张业务表已写入。
 2. openGauss 6.0 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等实测；当前新增 raw/version 表只有 p_default 兜底分区，生产必须补日/月分区滚动维护。
