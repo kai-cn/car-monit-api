@@ -1,0 +1,147 @@
+/*
+ * @description 工具命令行总入口。把联调、校验、地图预览、压测、批量造数收敛到一个可执行包，
+ *              避免现场需要记多个 main class。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ * @usage
+ *   java -jar flink-trail-tools.jar e2e --duration=40
+ *   java -jar flink-trail-tools.jar verify --jdbc-url=... --report=out/report.txt
+ *   java -jar flink-trail-tools.jar map --jdbc-url=... --out=out/map.html
+ *   java -jar flink-trail-tools.jar loadtest --url=... --threads=16 --duration=60
+ */
+package com.ruoyi.flink.tools;
+
+import com.ruoyi.flink.simulator.bulk.BulkDataGenerator;
+import com.ruoyi.flink.simulator.network.RoadNetworkFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * 工具总入口。
+ */
+public final class ToolCli {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ToolCli.class);
+
+    private ToolCli() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length == 0) {
+            printUsage();
+            System.exit(1);
+        }
+        String command = args[0];
+        Map<String, String> opts = parse(args);
+        switch (command) {
+            case "e2e":
+                System.exit(E2ECli.run(opts));
+                break;
+            case "verify":
+                System.exit(verify(opts));
+                break;
+            case "map":
+                System.exit(map(opts));
+                break;
+            case "loadtest":
+                System.exit(ApiLoadTestCli.run(opts));
+                break;
+            case "gen":
+                System.exit(generate(opts));
+                break;
+            case "gen-local":
+                System.exit(BulkLocalCli.run(opts));
+                break;
+            default:
+                printUsage();
+                System.exit(1);
+        }
+    }
+
+    private static int verify(Map<String, String> opts) throws Exception {
+        try (Connection conn = connect(opts)) {
+            TrailVerifier.Report report = new TrailVerifier(conn, opts.getOrDefault("schema", "jl_data01")).verify();
+            String text = report.toText();
+            System.out.println(text);
+            String reportPath = opts.get("report");
+            if (reportPath != null) {
+                File file = new File(reportPath);
+                if (file.getParentFile() != null) {
+                    file.getParentFile().mkdirs();
+                }
+                Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
+            }
+            return report.passed ? 0 : 1;
+        }
+    }
+
+    private static int map(Map<String, String> opts) throws Exception {
+        try (Connection conn = connect(opts)) {
+            File out = new File(opts.getOrDefault("out", "trail-map-preview.html"));
+            MapPreviewGenerator.generate(conn, opts.getOrDefault("schema", "jl_data01"),
+                    Integer.parseInt(opts.getOrDefault("limit", "30")), out);
+            LOG.info("地图预览已生成: {}", out.getAbsolutePath());
+            return 0;
+        }
+    }
+
+    private static int generate(Map<String, String> opts) throws Exception {
+        long rows = Long.parseLong(opts.getOrDefault("rows", "1000000"));
+        int threads = Integer.parseInt(opts.getOrDefault("threads", "2"));
+        int days = Integer.parseInt(opts.getOrDefault("days", "90"));
+        boolean seedTrails = Boolean.parseBoolean(opts.getOrDefault("seed-trails", "false"));
+        new BulkDataGenerator(opts.get("jdbc-url"), opts.get("jdbc-user"),
+                opts.getOrDefault("jdbc-password", ""), opts.getOrDefault("schema", "jl_data01"),
+                Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails)
+                .generate(rows, RoadNetworkFactory.build(), threads);
+        return 0;
+    }
+
+    private static Connection connect(Map<String, String> opts) throws Exception {
+        String url = opts.get("jdbc-url");
+        if (url == null) {
+            throw new IllegalArgumentException("缺少 --jdbc-url");
+        }
+        Class.forName("org.postgresql.Driver");
+        return DriverManager.getConnection(url, opts.getOrDefault("jdbc-user", "gaussdb"),
+                opts.getOrDefault("jdbc-password", ""));
+    }
+
+    private static Map<String, String> parse(String[] args) {
+        Map<String, String> map = new LinkedHashMap<String, String>();
+        for (int i = 1; i < args.length; i++) {
+            String arg = args[i];
+            if (!arg.startsWith("--")) {
+                continue;
+            }
+            String body = arg.substring(2);
+            int eq = body.indexOf('=');
+            if (eq > 0) {
+                map.put(body.substring(0, eq), body.substring(eq + 1));
+            } else if (i + 1 < args.length && !args[i + 1].startsWith("--")) {
+                map.put(body, args[++i]);
+            } else {
+                map.put(body, "true");
+            }
+        }
+        return map;
+    }
+
+    private static void printUsage() {
+        System.out.println("用法: java -jar flink-trail-tools.jar <command> [options]");
+        System.out.println("  e2e       内嵌 Kafka + PostgreSQL 跑通完整轨迹链路");
+        System.out.println("  verify    校验轨迹表与流水表一致性");
+        System.out.println("  map       生成轨迹地图预览 HTML");
+        System.out.println("  loadtest  接口压测");
+        System.out.println("  gen       千万级仿真数据批量生成（写入指定 GaussDB）");
+        System.out.println("  gen-local 内嵌 PostgreSQL 验证造数脚本并输出吞吐");
+    }
+}

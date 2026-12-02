@@ -1,0 +1,107 @@
+# ============================================================================
+# 文件：.github/workflows/flink-ci.yml
+# 用途：car-monit-flink 轨迹链路的构建、单元测试与端到端联调门禁
+# 触发：push/PR 命中 car-monit-flink/**，或手动 dispatch
+# 主要 job：build（编译+单测）、e2e（内嵌 Kafka+PostgreSQL 全链路验证）
+# 说明：e2e 使用真实 Kafka broker 与真实 PostgreSQL 15（GaussDB 兼容方言），
+#       不依赖外部中间件；产物（校验报告/地图预览）随 artifact 归档。
+# ============================================================================
+name: flink-ci
+
+on:
+  push:
+    branches: ["iot-flink-deepseek", "master", "main"]
+    paths:
+      - "car-monit-flink/**"
+      - ".github/workflows/flink-ci.yml"
+  pull_request:
+    paths:
+      - "car-monit-flink/**"
+      - ".github/workflows/flink-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: flink-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MAVEN_OPTS: "-Xmx2g"
+  MAVEN_ARGS: "-B -ntp"
+
+jobs:
+  build:
+    name: build & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+
+      - name: Build and test
+        run: mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} clean verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flink-test-reports
+          path: |
+            car-monit-flink/**/target/surefire-reports/**
+          retention-days: 7
+          if-no-files-found: ignore
+
+  e2e:
+    name: end-to-end pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+
+      - name: Package tools
+        run: mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} -DskipTests package
+
+      - name: Run end-to-end pipeline
+        working-directory: car-monit-flink
+        run: |
+          java -Dfile.encoding=UTF-8 -Xmx2g \
+            -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar \
+            e2e --duration=30 --rate=4 --out=target/e2e | tee e2e.log
+
+      - name: Upload e2e evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flink-e2e-evidence
+          path: |
+            car-monit-flink/target/e2e/verify-report.txt
+            car-monit-flink/target/e2e/verify-report.json
+            car-monit-flink/target/e2e/trail-map-preview.html
+            car-monit-flink/e2e.log
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Enforce verification gate
+        working-directory: car-monit-flink
+        run: |
+          test -s target/e2e/verify-report.json
+          grep -q '"passed":true' target/e2e/verify-report.json
+          echo "轨迹链路一致性校验通过"

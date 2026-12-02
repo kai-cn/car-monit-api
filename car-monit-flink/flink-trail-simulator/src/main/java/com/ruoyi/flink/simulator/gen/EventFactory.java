@@ -1,0 +1,612 @@
+/*
+ * @description 原始流水工厂。按《车辆轨迹数据说明文档2》中 7 张 ODS 表的真实列名生成 payload，
+ *              字段取值遵循业务约束（车牌颜色码与车牌颜色一致、轴数与车型一致、称重与限重自洽）。
+ *              同一断面会同时产生「抓拍」与「计费交易」两类流水，这正是多源轨迹拼接要合并的对象。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ */
+package com.ruoyi.flink.simulator.gen;
+
+import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.network.RoadNetwork;
+import com.ruoyi.flink.common.time.TimeSupport;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * 把行程计划展开成多源流水事件。
+ */
+public class EventFactory {
+
+    /** 卡口计费交易覆盖率：并非每个门架都会产生 ETC 交易（部分为车牌识别计费）。 */
+    private static final double FEE_RECORD_RATE = 0.78D;
+
+    /** 省界抓拍覆盖率。 */
+    private static final double PROV_CAPTURE_RATE = 0.95D;
+
+    /** 省界称重覆盖率：货车必检，客车抽检。 */
+    private static final double TRUCK_WEIGH_RATE = 0.85D;
+    private static final double CAR_WEIGH_RATE = 0.15D;
+
+    /**
+     * 全局序列：多个造数线程各自持有 EventFactory 实例，若序列是实例字段，
+     * 同一毫秒启动的线程会生成相同的 big_id，COPY 时触发唯一约束冲突。
+     * 放在静态字段上保证 JVM 内唯一；跨 JVM 并行造数请改用数据库序列。
+     */
+    private static final AtomicLong SEQUENCE = new AtomicLong(System.currentTimeMillis() * 1000L);
+
+    /**
+     * 展开一次行程的全部流水。
+     *
+     * @param plan   行程计划
+     * @param random 随机源
+     * @param now    当前真实时间，用于计算 ingestTime
+     */
+    public List<SimEvent> build(TripPlan plan, Random random, Instant now) {
+        List<SimEvent> events = new ArrayList<SimEvent>();
+        for (TripPoint point : plan.getPoints()) {
+            switch (point.getKind()) {
+                case TOLL_ENTRY:
+                    addStationEnter(events, plan, point, random, now);
+                    addStationCapture(events, plan, point, random, now, true);
+                    break;
+                case TOLL_EXIT:
+                    addStationExit(events, plan, point, random, now);
+                    addStationCapture(events, plan, point, random, now, false);
+                    break;
+                case SERVICE:
+                    if (point.isCaptured()) {
+                        addServiceArea(events, plan, point, random, now);
+                    }
+                    break;
+                case BORDER:
+                    addGantryCapture(events, plan, point, random, now);
+                    addFeeRecord(events, plan, point, random, now);
+                    if (random.nextDouble() < PROV_CAPTURE_RATE) {
+                        addProvCapture(events, plan, point, random, now);
+                    }
+                    double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
+                            || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
+                            ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
+                    if (random.nextDouble() < weighRate) {
+                        addBorderWeighing(events, plan, point, random, now);
+                    }
+                    break;
+                case GANTRY:
+                default:
+                    if (point.isCaptured()) {
+                        addGantryCapture(events, plan, point, random, now);
+                    }
+                    if (random.nextDouble() < FEE_RECORD_RATE) {
+                        addFeeRecord(events, plan, point, random, now);
+                    }
+                    break;
+            }
+        }
+        return events;
+    }
+
+    private void addGantryCapture(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.Gantry gantry = point.getGantry();
+        VehicleProfile vehicle = plan.getVehicle();
+        long bigId = nextId();
+        Instant time = point.getTime().plusSeconds(random.nextInt(2));
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", String.valueOf(bigId));
+        p.put("datasource", "ZdTrails:GantryCapture");
+        p.put("cameratype", "GantryHuawei");
+        p.put("deviceid", gantry.getCode() + "TAG" + (gantry.getDirection() == 0 ? "81" : "82"));
+        p.put("gantrycode", gantry.getCode());
+        p.put("gantryname", gantry.getName());
+        p.put("roadcode", gantry.getRoadCode());
+        p.put("roadname", gantry.getRoadName());
+        p.put("sectioncode", gantry.getSectionCode());
+        p.put("sectionname", gantry.getSectionName());
+        p.put("tollcode", gantry.getTollCode() == null ? "" : gantry.getTollCode());
+        p.put("tollname", gantry.getTollName() == null ? "" : gantry.getTollName());
+        p.put("orgcode", gantry.getOrgCode());
+        p.put("orgname", gantry.getOrgName());
+        p.put("hexcode", gantry.getHexCode());
+        p.put("direction", gantry.getDirection());
+        p.put("pileno", gantry.getPileNo());
+        p.put("lon", gantry.getLon());
+        p.put("lat", gantry.getLat());
+        p.put("deviceip", gantry.getIp());
+        p.put("siteid", gantry.getSeq());
+        p.put("laneid", point.getLane());
+        p.put("snapshottimeunix", time.getEpochSecond());
+        p.put("snapshottime", TimeSupport.formatDbTime(time));
+        p.put("receivedtimeunix", time.plusSeconds(2).getEpochSecond());
+        p.put("receivedtime", TimeSupport.formatDbTime(time.plusSeconds(2)));
+        p.put("platenumber", vehicle.getPlateNumber());
+        p.put("platecolor", vehicle.getPlateColor());
+        p.put("platecolorcode", vehicle.getPlateColorCode());
+        p.put("platetype", vehicle.getPlateType());
+        p.put("platetypecode", vehicle.getPlateTypeCode());
+        p.put("plateconfidence", 90 + random.nextInt(10));
+        p.put("carbrand", vehicle.getBrand());
+        p.put("carcolor", vehicle.getColor());
+        p.put("carcolorcode", vehicle.getColorCode());
+        p.put("cartype", vehicle.getVehicleTypeName());
+        p.put("cartypecode", vehicle.getVehicleTypeCode());
+        p.put("cardirection", gantry.getDirection() == 0 ? "上行" : "下行");
+        p.put("snappicturepath", picture("GantryHuawei", gantry.getIp(), time));
+        p.put("loadtime", TimeSupport.formatDbTime(now));
+        p.put("gradelevel", 1);
+        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("reserve3", null);
+
+        SimEvent event = base(StateType.GANTRY_CAPTURE, String.valueOf(bigId), p, time, now);
+        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("gantryip:" + gantry.getIp());
+        events.add(event);
+    }
+
+    private void addFeeRecord(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.Gantry gantry = point.getGantry();
+        VehicleProfile vehicle = plan.getVehicle();
+        Instant time = point.getTime().plusSeconds(1 + random.nextInt(3));
+        String bigId = String.valueOf(nextId());
+        double fee = Math.round(plan.getDistanceKm() * random.nextDouble() * 0.45D * 100D) / 100D;
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", bigId);
+        p.put("gantryid", gantry.getCode());
+        p.put("gantryhex", gantry.getHexCode());
+        p.put("gantrytype", "1");
+        p.put("gantryordernum", gantry.getSeq());
+        p.put("transtime", TimeSupport.formatDbTime(time));
+        p.put("vehicleplate", vehicle.getPlateCore() + "_" + vehicle.getPlateColorCode());
+        p.put("entime", TimeSupport.formatDbTime(plan.getEntryTime()));
+        p.put("entolllaneid", "G" + plan.getEntryToll().getCode().substring(1) + "01");
+        p.put("entollstationhex", plan.getEntryToll().getCode());
+        p.put("fee", fee);
+        p.put("payfee", fee);
+        p.put("discountfee", 0);
+        p.put("feemileage", Math.round(plan.getDistanceKm() * 100D) / 100D);
+        p.put("mediatype", "OBU");
+        p.put("tradetype", "1");
+        p.put("transtype", "1");
+        p.put("servicetype", "1");
+        p.put("passid", "P" + bigId);
+        p.put("tradeid", "T" + bigId);
+        p.put("axlecount", vehicle.getAxleCount());
+        p.put("totalweight", vehicle.getWeightKg());
+        p.put("obuvehicleplate", vehicle.getPlateCore());
+        p.put("obuvehicletype", String.valueOf(vehicle.getVehicleClass()));
+        p.put("obuvehicleplate", vehicle.getPlateCore());
+        p.put("feevehicletype", String.valueOf(vehicle.getVehicleClass()));
+        p.put("cpuvehicleplate", vehicle.getPlateCore());
+        p.put("cpuvehicletype", String.valueOf(vehicle.getVehicleClass()));
+        p.put("obuid", "OBU" + Math.abs(vehicle.getPlateCore().hashCode()));
+        p.put("obusn", String.valueOf(Math.abs(vehicle.getPlateCore().hashCode())));
+        p.put("obumac", mac(vehicle.getPlateCore()));
+        p.put("receivetime", TimeSupport.formatDbTime(time.plusSeconds(2)));
+        p.put("stationdbtime", TimeSupport.formatDbTime(time.plusSeconds(2)));
+        p.put("stationdealtime", TimeSupport.formatDbTime(time.plusSeconds(1)));
+        p.put("stationmatchtime", TimeSupport.formatDbTime(time.plusSeconds(1)));
+        p.put("stationvalidtime", TimeSupport.formatDbTime(time.plusSeconds(2)));
+        p.put("lastgantrytime", TimeSupport.formatDbTime(time.minusSeconds(600)));
+        p.put("obulastgantrytime", TimeSupport.formatDbTime(time.minusSeconds(600)));
+        p.put("hourbatchno", TimeSupport.formatDbTime(time).substring(0, 13).replace("-", "").replace(" ", "").replace(":", ""));
+        p.put("pathfitflag", "1");
+        p.put("matchstatus", "1");
+        p.put("dealstatus", "1");
+        p.put("passstate", "1");
+        p.put("obupassstate", "1");
+        p.put("traderesult", "1");
+        p.put("obutraderesult", "1");
+        p.put("ratefitcount", 1);
+        p.put("rateversion", "2025.1");
+        p.put("params", "{}");
+
+        SimEvent event = base(StateType.FEE_RECORD, bigId, p, time, now);
+        event.setPointUuid(bigId);
+        event.setPlateRaw(vehicle.getPlateCore() + "_" + vehicle.getPlateColorCode());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("gantry:" + gantry.getCode());
+        events.add(event);
+    }
+
+    private void addProvCapture(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.Gantry gantry = point.getGantry();
+        VehicleProfile vehicle = plan.getVehicle();
+        long bigId = nextId();
+        Instant head = point.getTime().plusSeconds(random.nextInt(2));
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", bigId);
+        p.put("deviceip", gantry.getIp());
+        p.put("headcapturetimeunix", head.getEpochSecond());
+        p.put("headcapturetime", TimeSupport.formatDbTime(head));
+        p.put("sidecapturetimeunix", head.plusSeconds(1).getEpochSecond());
+        p.put("sidecapturetime", TimeSupport.formatDbTime(head.plusSeconds(1)));
+        p.put("tailcapturetimeunix", head.plusSeconds(2).getEpochSecond());
+        p.put("tailcapturetime", TimeSupport.formatDbTime(head.plusSeconds(2)));
+        p.put("platenumber", vehicle.getPlateNumber());
+        p.put("tailplatenumber", vehicle.getPlateNumber());
+        p.put("platecolor", vehicle.getPlateColor());
+        p.put("platecolorcode", vehicle.getPlateColorCode());
+        p.put("tailplatecolor", vehicle.getPlateColor());
+        p.put("tailplatecolorcode", vehicle.getPlateColorCode());
+        p.put("gantryid", gantry.getCode());
+        p.put("devicecode", gantry.getCode() + "PC");
+        p.put("siteid", gantry.getSeq());
+        p.put("speed", String.valueOf(point.getSpeedKmh()));
+        p.put("cartype", vehicle.getVehicleTypeName());
+        p.put("carmodels", vehicle.getVehicleTypeName());
+        p.put("carmodelscode", vehicle.getVehicleTypeCode());
+        p.put("carclass", String.valueOf(vehicle.getVehicleClass()));
+        p.put("axlecount", vehicle.getAxleCount());
+        p.put("axletype", axleType(vehicle.getAxleCount()));
+        p.put("carweight", vehicle.getWeightKg() / 100);
+        p.put("carlength", vehicle.getLengthMm() / 10);
+        p.put("carhight", vehicle.getHeightMm() / 10);
+        p.put("wheelbase", 2600 + random.nextInt(1200));
+        p.put("wheelcount", vehicle.getAxleCount() * 2);
+        p.put("headlanecode", point.getLane());
+        p.put("taillanecode", point.getLane());
+        p.put("sidelanecode", point.getLane());
+        p.put("headdrivingdirection", gantry.getDirection() == 0 ? "上行" : "下行");
+        p.put("sidedrivingdirection", gantry.getDirection() == 0 ? "上行" : "下行");
+        p.put("headdrivingdirectioncode", gantry.getDirection());
+        p.put("sidedrivingdirectioncode", gantry.getDirection());
+        p.put("datasource", "ZdTrails:ProvCapture");
+        p.put("resulttype", "视频流");
+        p.put("cover", "正常");
+        p.put("envstate", "白天");
+        p.put("averageauthoritative", 90);
+        p.put("firstauthoritative", 92);
+        p.put("uploadtimeunix", head.plusSeconds(5).getEpochSecond());
+        p.put("uploadtime", TimeSupport.formatDbTime(head.plusSeconds(5)));
+        p.put("loadtime", TimeSupport.formatDbTime(now));
+        p.put("gradelevel", 1);
+        p.put("guid", UUID.randomUUID().toString());
+        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
+
+        SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
+        event.setPointUuid(String.valueOf(p.get("guid")));
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("gantryip:" + gantry.getIp());
+        events.add(event);
+    }
+
+    private void addBorderWeighing(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.Gantry gantry = point.getGantry();
+        VehicleProfile vehicle = plan.getVehicle();
+        Instant time = point.getTime().plusSeconds(random.nextInt(3));
+        int overWeight = Math.max(0, vehicle.getWeightKg() - vehicle.getLimitWeightKg());
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("dataSource", "ZdTrails:BorderWeighing");
+        p.put("dataType", "weigh");
+        p.put("plateNo", vehicle.getPlateNumber());
+        p.put("siteId", String.valueOf(gantry.getSeq()));
+        p.put("location", gantry.getBorderName() == null ? gantry.getName() : gantry.getBorderName());
+        p.put("driveNo", point.getLane());
+        p.put("plateColor", vehicle.getPlateColor());
+        p.put("plateColorCode", String.valueOf(vehicle.getPlateColorCode()));
+        p.put("plateType", vehicle.getPlateType());
+        p.put("plateTypeCode", String.valueOf(vehicle.getPlateTypeCode()));
+        p.put("vehicleColor", vehicle.getColor());
+        p.put("vehicleColorCode", "Z");
+        p.put("vehicleType", vehicle.getVehicleTypeName());
+        p.put("vehicleTypeCode", "X" + vehicle.getVehicleTypeCode());
+        p.put("vehicleSpeed", point.getSpeedKmh());
+        p.put("isOverweight", overWeight > 0 ? 1 : 0);
+        p.put("axleNum", vehicle.getAxleCount());
+        p.put("overWeight", overWeight);
+        p.put("vehicleWeight", vehicle.getWeightKg());
+        p.put("limitWeight", vehicle.getLimitWeightKg());
+        p.put("checkTimeUnix", time.getEpochSecond());
+        p.put("checkTime", TimeSupport.formatDbTime(time));
+        // deviceip 不是称重表的持久化列，但 IoTDA 信封用它做位置解析，必须随消息携带
+        p.put("deviceip", gantry.getIp());
+        p.put("axleModel", vehicle.getAxleCount() == 2 ? 12 : 125);
+        p.put("loadRate", overWeight > 0
+                ? String.valueOf(Math.round(overWeight * 10000D / vehicle.getLimitWeightKg()) / 100D) : "0");
+        p.put("axleArray", axleArray(vehicle, point.getSpeedKmh()));
+        p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
+        p.put("load_time", TimeSupport.formatDbTime(now));
+        p.put("grade_level", 1);
+        p.put("datauuid", UUID.randomUUID().toString());
+
+        SimEvent event = base(StateType.BORDER_WEIGHING, String.valueOf(p.get("datauuid")), p, time, now);
+        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("gantryip:" + gantry.getIp());
+        events.add(event);
+    }
+
+    private void addStationCapture(List<SimEvent> events, TripPlan plan, TripPoint point,
+                                   Random random, Instant now, boolean entry) {
+        RoadNetwork.TollStation toll = point.getToll();
+        VehicleProfile vehicle = plan.getVehicle();
+        Instant time = point.getTime().plusSeconds(random.nextInt(3));
+        long bigId = nextId();
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", bigId);
+        p.put("datasource", "ZdTrails:StationCapture");
+        p.put("cameratype", "StationCapture");
+        p.put("deviceid", "00000000");
+        p.put("deviceip", toll.getIp());
+        p.put("tollcode", toll.getCode());
+        p.put("tollname", toll.getName());
+        p.put("orgcode", Long.parseLong(toll.getOrgCode()));
+        p.put("siteid", toll.getSeq());
+        p.put("laneid", 1 + random.nextInt(4));
+        p.put("snapshottimeunix", time.getEpochSecond());
+        p.put("snapshottime", TimeSupport.formatDbTime(time));
+        p.put("receivedtimeunix", time.plusSeconds(3).getEpochSecond());
+        p.put("receivedtime", TimeSupport.formatDbTime(time.plusSeconds(3)));
+        p.put("platenumber", vehicle.getPlateNumber());
+        p.put("platecolorcode", vehicle.getPlateColorCode());
+        p.put("platecolor", vehicle.getPlateColor());
+        p.put("platetypecode", vehicle.getPlateTypeCode());
+        p.put("platetype", vehicle.getPlateType());
+        p.put("plateconfidence", 88 + random.nextInt(12));
+        p.put("carbrand", vehicle.getBrand());
+        p.put("carcolorcode", vehicle.getColorCode());
+        p.put("carcolor", vehicle.getColor());
+        p.put("cartypecode", vehicle.getVehicleTypeCode());
+        p.put("cartype", vehicle.getVehicleTypeName());
+        p.put("cardirectioncode", entry ? 1 : 0);
+        p.put("cardirection", entry ? "入口" : "出口");
+        p.put("snappicturepath", picture("StationCapture", toll.getIp(), time));
+        p.put("loadtime", TimeSupport.formatDbTime(now));
+        p.put("gradelevel", 1);
+        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("maindirection", entry ? "1" : "0");
+        p.put("maindirectionname", entry ? "入口" : "出口");
+
+        SimEvent event = base(StateType.STATION_CAPTURE, String.valueOf(bigId), p, time, now);
+        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("tollip:" + toll.getIp());
+        event.setDirection(entry);
+        events.add(event);
+    }
+
+    private void addStationEnter(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.TollStation toll = point.getToll();
+        VehicleProfile vehicle = plan.getVehicle();
+        long bigId = nextId();
+        String id = "E" + bigId;
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", bigId);
+        p.put("id", id);
+        p.put("passid", "P" + id);
+        p.put("entime", TimeSupport.formatDbTime(point.getTime()));
+        p.put("entolllaneid", "L" + (1 + random.nextInt(6)));
+        p.put("entolllanehex", toll.getCode() + "01");
+        p.put("entollstationid", toll.getCode());
+        p.put("entollstationname", toll.getName());
+        p.put("identifyvehicleid", vehicle.getPlateNumber());
+        p.put("vehicleid", vehicle.getPlateNumber());
+        p.put("vehicleclass", String.valueOf(vehicle.getVehicleClass()));
+        p.put("vehicletype", String.valueOf(vehicle.getVehicleTypeCode()));
+        p.put("envehicleclass", vehicle.getVehicleClass());
+        p.put("envehicleid", vehicle.getPlateNumber());
+        p.put("envehicletype", vehicle.getVehicleTypeCode());
+        p.put("enaxlecount", vehicle.getAxleCount());
+        p.put("enweight", vehicle.getWeightKg());
+        p.put("axlecount", vehicle.getAxleCount());
+        p.put("mediatype", "ETC");
+        p.put("lanetype", "入口");
+        p.put("transfee", 0);
+        p.put("transtype", "1");
+        p.put("operid", "OP" + (1000 + random.nextInt(9000)));
+        p.put("shift", "1");
+        p.put("receivetime", TimeSupport.formatDbTime(point.getTime().plusSeconds(2)));
+        p.put("load_time", TimeSupport.formatDbTime(now));
+        p.put("grade_level", "1");
+        p.put("cid", id);
+        p.put("terminalno", "T" + Math.abs(vehicle.getPlateCore().hashCode() % 100000));
+        p.put("terminaltransno", String.valueOf(nextId() % 1000000));
+        p.put("tac", mac(vehicle.getPlateCore()).substring(0, 8));
+
+        SimEvent event = base(StateType.FEE_STATION_ENTER, id, p, point.getTime(), now);
+        event.setPointUuid(id);
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("toll:" + toll.getCode());
+        event.setDirection(Boolean.TRUE);
+        events.add(event);
+    }
+
+    private void addStationExit(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.TollStation toll = point.getToll();
+        RoadNetwork.TollStation entryToll = plan.getEntryToll();
+        VehicleProfile vehicle = plan.getVehicle();
+        long bigId = nextId();
+        String id = "X" + bigId;
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", String.valueOf(bigId));
+        p.put("id", id);
+        p.put("passid", "P" + id);
+        p.put("entime", TimeSupport.formatDbTime(plan.getEntryTime()));
+        p.put("entolllaneid", "L1");
+        p.put("entollstationid", entryToll.getCode());
+        p.put("entollstationname", entryToll.getName());
+        p.put("entollstationhex", entryToll.getCode());
+        p.put("envehicleid", vehicle.getPlateNumber());
+        p.put("envehicleclass", vehicle.getVehicleClass());
+        p.put("envehicletype", vehicle.getVehicleTypeCode());
+        p.put("enaxlecount", vehicle.getAxleCount());
+        p.put("enweight", vehicle.getWeightKg());
+        p.put("extime", TimeSupport.formatDbTime(point.getTime()));
+        p.put("extolllaneid", "L" + (1 + random.nextInt(6)));
+        p.put("extollstationid", toll.getCode());
+        p.put("extollstationname", toll.getName());
+        p.put("exvehicleid", vehicle.getPlateNumber());
+        p.put("exvehicleclass", vehicle.getVehicleClass());
+        p.put("exvehicletype", vehicle.getVehicleTypeCode());
+        p.put("exweight", vehicle.getWeightKg());
+        p.put("identifyvehicleid", vehicle.getPlateNumber());
+        p.put("axlecount", vehicle.getAxleCount());
+        p.put("fee", (int) Math.round(plan.getFeeYuan()));
+        p.put("payfee", (int) Math.round(plan.getFeeYuan()));
+        p.put("transfee", (int) Math.round(plan.getFeeYuan()));
+        p.put("discountfee", 0);
+        p.put("feemileage", (int) Math.round(plan.getDistanceKm()));
+        p.put("feerate", 0.45D);
+        p.put("mediatype", "ETC");
+        p.put("lanetype", "出口");
+        p.put("transtype", "1");
+        p.put("transpaytype", "1");
+        p.put("operid", "OP" + (1000 + random.nextInt(9000)));
+        p.put("shift", "1");
+        p.put("receivetime", TimeSupport.formatDbTime(point.getTime().plusSeconds(2)));
+        p.put("load_time", TimeSupport.formatDbTime(now));
+        p.put("grade_level", "1");
+        p.put("cid", id);
+        p.put("terminalno", "T" + Math.abs(vehicle.getPlateCore().hashCode() % 100000));
+        p.put("terminaltransno", String.valueOf(nextId() % 1000000));
+        p.put("tac", mac(vehicle.getPlateCore()).substring(0, 8));
+        p.put("provincecount", 1);
+        p.put("provtranscount", 1);
+        p.put("splitprovince", "[]");
+
+        SimEvent event = base(StateType.FEE_STATION_EXIT, id, p, point.getTime(), now);
+        event.setPointUuid(id);
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("toll:" + toll.getCode());
+        event.setDirection(Boolean.FALSE);
+        events.add(event);
+    }
+
+    private void addServiceArea(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        RoadNetwork.ServiceArea service = point.getService();
+        VehicleProfile vehicle = plan.getVehicle();
+        long bigId = nextId();
+        Map<String, Object> p = new LinkedHashMap<String, Object>();
+        p.put("big_id", bigId);
+        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("plateno", vehicle.getPlateNumber());
+        p.put("servicename", service.getName());
+        p.put("ipaddress", service.getIp());
+        p.put("crosstime", TimeSupport.formatDbTime(point.getTime()));
+        p.put("directionname", plan.getDirection() == 0 ? "上行" : "下行");
+        p.put("vehicletype", vehicle.getVehicleTypeName());
+        p.put("platetype", vehicle.getPlateType());
+        p.put("devicename", service.getName() + "卡口");
+        p.put("axles", String.valueOf(vehicle.getAxleCount()));
+        p.put("rollvehiclestype", "1");
+        p.put("dangmark", "0");
+        p.put("targetpicurl", picture("ServiceArea", service.getIp(), point.getTime()));
+        p.put("platepicurl", picture("ServiceAreaPlate", service.getIp(), point.getTime()));
+        p.put("load_time", TimeSupport.formatDbTime(now));
+        p.put("grade_level", "1");
+
+        SimEvent event = base(StateType.SERVICE_AREA_CAPTURE, String.valueOf(bigId), p, point.getTime(), now);
+        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        event.setPlateRaw(vehicle.getPlateNumber());
+        event.setPlateKey(vehicle.getPlateCore());
+        event.setLocationCode("service:" + service.getCode());
+        events.add(event);
+    }
+
+    private SimEvent base(StateType type, String sourceKey, Map<String, Object> payload, Instant time, Instant now) {
+        SimEvent event = new SimEvent();
+        event.setStateType(type);
+        event.setSourceKey(sourceKey);
+        event.setCaptureTime(time);
+        event.setIngestTime(now);
+        event.setPayload(payload);
+        return event;
+    }
+
+    /**
+     * 生成单个服务区抓拍事件。稀疏表（服务区/称重/省界）在按行程生成时产量过低，
+     * 批量造数需要能按表独立补数；这里复用同一套 payload 逻辑，保证行级字段仍然真实。
+     */
+    public SimEvent singleEvent(TripPlan plan, TripPoint point, Random random, Instant now) {
+        List<SimEvent> events = new ArrayList<SimEvent>();
+        switch (point.getKind()) {
+            case SERVICE:
+                addServiceArea(events, plan, point, random, now);
+                break;
+            case BORDER:
+                addBorderWeighing(events, plan, point, random, now);
+                break;
+            case GANTRY:
+                addProvCapture(events, plan, point, random, now);
+                break;
+            case TOLL_ENTRY:
+            case TOLL_EXIT:
+                addStationCapture(events, plan, point, random, now, point.getKind() == TripPoint.Kind.TOLL_ENTRY);
+                break;
+            default:
+                break;
+        }
+        return events.isEmpty() ? null : events.get(0);
+    }
+
+    private long nextId() {
+        return SEQUENCE.incrementAndGet();
+    }
+
+    private String picture(String type, String ip, Instant time) {
+        String date = TimeSupport.formatDbTime(time).substring(0, 10).replace("-", "");
+        String stamp = TimeSupport.formatDbTime(time).replaceAll("[-: ]", "");
+        return "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/" + type + "/" + date + "/" + ip + "_" + stamp + ".jpg";
+    }
+
+    private String weighingImages(String ip, Instant time) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 1; i <= 3; i++) {
+            if (i > 1) {
+                sb.append(',');
+            }
+            sb.append("{\"snapPicturePath\":\"").append(picture("borderwelghing", ip, time))
+                    .append("\",\"snapPictureIndex\":").append(i).append('}');
+        }
+        return sb.append(']').toString();
+    }
+
+    private String axleArray(VehicleProfile vehicle, int speed) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 1; i <= vehicle.getAxleCount(); i++) {
+            if (i > 1) {
+                sb.append(',');
+            }
+            sb.append("{\"axleNo\":").append(i)
+                    .append(",\"axleInfo\":").append(vehicle.getWeightKg() / vehicle.getAxleCount())
+                    .append(",\"axleDistance\":").append(i == 1 ? "0.0" : "12.0")
+                    .append(",\"axleSpeed\":").append(speed).append('}');
+        }
+        return sb.append(']').toString();
+    }
+
+    private String axleType(int axleCount) {
+        switch (axleCount) {
+            case 2:
+                return "1+22";
+            case 3:
+                return "1+2+22";
+            case 4:
+                return "1+22+222";
+            case 5:
+                return "1+2+2+222";
+            default:
+                return "1+2+2+2+222";
+        }
+    }
+
+    private String mac(String seed) {
+        int hash = Math.abs(seed.hashCode());
+        return String.format("02:%02X:%02X:%02X:%02X:%02X", (hash >> 24) & 0xFF,
+                (hash >> 16) & 0xFF, (hash >> 8) & 0xFF, hash & 0xFF, (hash * 31) & 0xFF);
+    }
+}

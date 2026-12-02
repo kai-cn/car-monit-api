@@ -1,0 +1,457 @@
+/*
+ * @description 轨迹聚合核心算子。每车牌一个 keyed state，完成：
+ *              去重 → 乱序插入 → 行程切分 → 出入口识别 → 完整性判定 → 节流发布。
+ *
+ *              与设计文档 v2 的关键差异（详见 docs/flink/01-架构评审与实现决策.md）：
+ *              1) 不设独立 pending 队列：整条轨迹点集就是有序缓冲，乱序点直接二分插入，
+ *                 避免「队列溢出丢点」与「重试窗口」两套状态；
+ *              2) 去重放在本算子内（pointUuid MapState），不额外 keyBy(eventId)；
+ *              3) 除 7 天断链外，增加「出口闭合」「48h 兜底」「点数上限」三种切分条件，
+ *                 否则通勤车辆连续 6 天行程会被合并成一条无法分析的巨型轨迹；
+ *              4) 发布采用幂等 upsert，因此不需要 watermark 才能保证顺序正确——
+ *                 迟到点重排后重新发布即可，读侧始终看到最新完整轨迹。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ */
+package com.ruoyi.flink.job.function;
+
+import com.ruoyi.flink.common.codec.TrailPointCodec;
+import com.ruoyi.flink.common.config.PipelineOptions;
+import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.model.EnterExitInfo;
+import com.ruoyi.flink.common.model.StandardEvent;
+import com.ruoyi.flink.common.model.TrailFittingRow;
+import com.ruoyi.flink.common.model.TrailMeta;
+import com.ruoyi.flink.common.model.TrailPoint;
+import com.ruoyi.flink.common.model.TrailSplitPolicy;
+import com.ruoyi.flink.common.time.TimeSupport;
+import com.ruoyi.flink.common.util.Hashing;
+import com.ruoyi.flink.job.sink.DlqRecord;
+import org.apache.flink.api.common.state.ListState;
+import org.apache.flink.api.common.state.ListStateDescriptor;
+import org.apache.flink.api.common.state.MapState;
+import org.apache.flink.api.common.state.MapStateDescriptor;
+import org.apache.flink.api.common.state.StateTtlConfig;
+import org.apache.flink.api.common.state.ValueState;
+import org.apache.flink.api.common.state.ValueStateDescriptor;
+import org.apache.flink.api.common.time.Time;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.metrics.Counter;
+import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
+import org.apache.flink.util.Collector;
+import org.apache.flink.util.OutputTag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 车牌维度的轨迹聚合。
+ */
+public class TrailAggregateFunction extends KeyedProcessFunction<String, StandardEvent, TrailFittingRow> {
+
+    private static final long serialVersionUID = 1L;
+    private static final Logger LOG = LoggerFactory.getLogger(TrailAggregateFunction.class);
+
+    /** 超窗迟到事件侧输出。 */
+    public static final OutputTag<DlqRecord> LATE_TAG =
+            new OutputTag<DlqRecord>("late-events", org.apache.flink.api.common.typeinfo.TypeInformation.of(DlqRecord.class));
+
+    private final PipelineOptions options;
+    private final long splitGapMs;
+    private final long maxDurationMs;
+    private final long reopenWindowMs;
+    private final long publishIntervalMs;
+    private final long idlePublishMs;
+    private final long idleCloseMs;
+    private final int maxPoints;
+    private final boolean closeOnExit;
+
+    private transient ValueState<TrailMeta> metaState;
+    private transient ListState<TrailPoint> pointsState;
+    private transient MapState<String, Long> dedupState;
+
+    private transient Counter duplicateCounter;
+    private transient Counter createdCounter;
+    private transient Counter closedCounter;
+    private transient Counter publishedCounter;
+    private transient Counter lateCounter;
+
+    public TrailAggregateFunction(PipelineOptions options) {
+        this.options = options;
+        this.splitGapMs = options.splitGapMs();
+        this.maxDurationMs = options.maxTripDurationMs();
+        this.reopenWindowMs = options.reopenWindowMs();
+        this.publishIntervalMs = options.publishIntervalMs();
+        this.idlePublishMs = options.idlePublishMs();
+        this.idleCloseMs = options.getLong("trail.split.idle-close.ms");
+        this.maxPoints = options.maxPoints();
+        this.closeOnExit = options.closeOnExit();
+    }
+
+    @Override
+    public void open(Configuration parameters) {
+        StateTtlConfig ttl = StateTtlConfig.newBuilder(Time.days(options.getLong("job.state.ttl.days")))
+                .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
+                .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
+                .build();
+
+        ValueStateDescriptor<TrailMeta> metaDescriptor =
+                new ValueStateDescriptor<TrailMeta>("trail-meta", TrailMeta.class);
+        metaDescriptor.enableTimeToLive(ttl);
+        metaState = getRuntimeContext().getState(metaDescriptor);
+
+        ListStateDescriptor<TrailPoint> pointsDescriptor =
+                new ListStateDescriptor<TrailPoint>("trail-points", TrailPoint.class);
+        pointsDescriptor.enableTimeToLive(ttl);
+        pointsState = getRuntimeContext().getListState(pointsDescriptor);
+
+        StateTtlConfig dedupTtl = StateTtlConfig.newBuilder(Time.milliseconds(options.getLong("trail.dedup.ttl.ms")))
+                .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
+                .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
+                .build();
+        MapStateDescriptor<String, Long> dedupDescriptor =
+                new MapStateDescriptor<String, Long>("trail-dedup", String.class, Long.class);
+        dedupDescriptor.enableTimeToLive(dedupTtl);
+        dedupState = getRuntimeContext().getMapState(dedupDescriptor);
+
+        duplicateCounter = getRuntimeContext().getMetricGroup().counter("trail.duplicates");
+        createdCounter = getRuntimeContext().getMetricGroup().counter("trail.created");
+        closedCounter = getRuntimeContext().getMetricGroup().counter("trail.closed");
+        publishedCounter = getRuntimeContext().getMetricGroup().counter("trail.published");
+        lateCounter = getRuntimeContext().getMetricGroup().counter("trail.late");
+    }
+
+    @Override
+    public void processElement(StandardEvent event, Context ctx, Collector<TrailFittingRow> out) throws Exception {
+        long now = ctx.timerService().currentProcessingTime();
+
+        Long seen = dedupState.get(event.getPointUuid());
+        if (seen != null) {
+            duplicateCounter.inc();
+            return;
+        }
+        dedupState.put(event.getPointUuid(), event.getCaptureTime().toEpochMilli());
+
+        TrailMeta meta = metaState.value();
+        if (meta == null) {
+            meta = newTrail(event);
+            createdCounter.inc();
+        } else if (isTooOld(meta, event)) {
+            lateCounter.inc();
+            emitLate(ctx, event, "TOO_OLD", "事件时间早于当前轨迹起点超过切分窗口");
+            return;
+        } else if (shouldSplit(meta, event)) {
+            publish(meta, out, now, true);
+            closedCounter.inc();
+            resetPoints();
+            meta = newTrail(event);
+            createdCounter.inc();
+        } else if (meta.isClosed()) {
+            // 出口后短时间内到达的补点：重开同一 cid，修订轨迹而不是新造一条
+            meta.setClosed(false);
+            meta.setClosedAt(null);
+        }
+
+        insertPoint(meta, event);
+        applyEnterExit(meta, event);
+        meta.setTrailType(meta.evaluateTrailType());
+        meta.setLastUpdateProcessingTime(now);
+
+        if (closeOnExit && event.getStateType().isExitEvidence() && meta.getExit() != null) {
+            meta.setClosed(true);
+            meta.setClosedAt(event.getCaptureTime());
+            closedCounter.inc();
+        }
+
+        if (meta.getNextTimerAt() <= now) {
+            long timerAt = now + idlePublishMs;
+            ctx.timerService().registerProcessingTimeTimer(timerAt);
+            meta.setNextTimerAt(timerAt);
+        }
+
+        boolean dirty = meta.getPointCount() > meta.getPublishedPointCount();
+        if (meta.isClosed() || (dirty && now - meta.getPublishedAt() >= publishIntervalMs)) {
+            publish(meta, out, now, false);
+        }
+        metaState.update(meta);
+    }
+
+    @Override
+    public void onTimer(long timestamp, OnTimerContext ctx, Collector<TrailFittingRow> out) throws Exception {
+        TrailMeta meta = metaState.value();
+        if (meta == null) {
+            return;
+        }
+        long now = ctx.timerService().currentProcessingTime();
+        meta.setNextTimerAt(0L);
+
+        boolean dirty = meta.getPointCount() > meta.getPublishedPointCount();
+        if (dirty) {
+            publish(meta, out, now, false);
+        }
+        if (!meta.isClosed() && now - meta.getLastUpdateProcessingTime() >= idleCloseMs) {
+            meta.setClosed(true);
+            meta.setClosedAt(meta.getLastPointTime());
+            closedCounter.inc();
+            publish(meta, out, now, false);
+        }
+        if (!meta.isClosed()) {
+            long timerAt = now + idlePublishMs;
+            ctx.timerService().registerProcessingTimeTimer(timerAt);
+            meta.setNextTimerAt(timerAt);
+        }
+        metaState.update(meta);
+    }
+
+    private TrailMeta newTrail(StandardEvent event) {
+        TrailMeta meta = new TrailMeta();
+        meta.setPlateKey(event.getPlateKey());
+        meta.setPlateNumber(event.getPlateRaw());
+        meta.setFirstPointUuid(event.getPointUuid());
+        meta.setCid(Hashing.trailCid(event.getPlateKey(), event.getPointUuid()));
+        meta.setStartTime(event.getCaptureTime());
+        meta.setLastPointTime(event.getCaptureTime());
+        meta.setTrailType(0);
+        return meta;
+    }
+
+    private boolean shouldSplit(TrailMeta meta, StandardEvent event) {
+        return TrailSplitPolicy.shouldSplit(meta, event.getCaptureTime(), splitGapMs,
+                maxDurationMs, reopenWindowMs, maxPoints);
+    }
+
+    private boolean isTooOld(TrailMeta meta, StandardEvent event) {
+        return TrailSplitPolicy.isTooOld(meta, event.getCaptureTime(), splitGapMs);
+    }
+
+    /**
+     * 有序插入。绝大多数流水按时间递增到达，走 append 快路径（O(1)）；
+     * 只有迟到点才读取全量点集重排（O(n)，n 受 maxPoints 限制）。
+     */
+    private void insertPoint(TrailMeta meta, StandardEvent event) throws Exception {
+        TrailPoint point = toPoint(event);
+        if (meta.getPointCount() == 0) {
+            pointsState.add(point);
+            meta.setStartTime(event.getCaptureTime());
+            meta.setLastPointTime(event.getCaptureTime());
+            meta.setFirstPointUuid(event.getPointUuid());
+            meta.setPointCount(1);
+            return;
+        }
+        if (!event.getCaptureTime().isBefore(meta.getLastPointTime())) {
+            pointsState.add(point);
+            meta.setLastPointTime(event.getCaptureTime());
+            meta.setPointCount(meta.getPointCount() + 1);
+            return;
+        }
+        List<TrailPoint> points = readPoints();
+        int index = Collections.binarySearch(points, point, TrailPointCodec::compare);
+        if (index < 0) {
+            index = -index - 1;
+        }
+        points.add(index, point);
+        pointsState.clear();
+        pointsState.addAll(points);
+        meta.setPointCount(points.size());
+        meta.setStartTime(points.get(0).getCaptureTime());
+        meta.setLastPointTime(points.get(points.size() - 1).getCaptureTime());
+    }
+
+    private TrailPoint toPoint(StandardEvent event) {
+        TrailPoint point = new TrailPoint();
+        point.setPointUuid(event.getPointUuid());
+        point.setStateType(event.getStateType());
+        point.setPlateNumber(event.getPlateRaw());
+        point.setCaptureTime(event.getCaptureTime());
+        point.setDirection(event.getDirection());
+        point.setLocationCode(event.getLocationCode());
+        point.setLocationId(event.getLocationId());
+        point.setSectionCode(event.getSectionCode());
+        point.setOrgCode(event.getOrgCode());
+        point.setPileNo(event.getPileNo());
+        point.setLon(event.getLon());
+        point.setLat(event.getLat());
+        point.setSpeed(event.getSpeed());
+        return point;
+    }
+
+    /**
+     * 出入口信息归并。同一行程可能先收到卡口流水里的入口快照、后收到入口站流水，
+     * 按完整度评分保留更可信的版本，避免「后到的低质量数据覆盖高质量数据」。
+     */
+    private void applyEnterExit(TrailMeta meta, StandardEvent event) {
+        StateType type = event.getStateType();
+        Map<String, Object> p = event.getPayload();
+
+        if (type == StateType.FEE_STATION_ENTER || type == StateType.FEE_RECORD) {
+            EnterExitInfo candidate = new EnterExitInfo();
+            candidate.setTime(type == StateType.FEE_STATION_ENTER
+                    ? event.getCaptureTime() : parseTime(p, "entime", event.getCaptureTime()));
+            candidate.setStationId(type == StateType.FEE_STATION_ENTER
+                    ? str(p, "entollstationid") : str(p, "entollstationhex"));
+            candidate.setStationName(str(p, "entollstationname"));
+            candidate.setLaneId(str(p, "entolllaneid"));
+            candidate.setVehicleClass(intVal(p, "envehicleclass"));
+            candidate.setVehicleId(str(p, "envehicleid"));
+            candidate.setVehicleType(intVal(p, "envehicletype"));
+            candidate.setWeight(intVal(p, "enweight"));
+            candidate.setAxleCount(intVal(p, "enaxlecount"));
+            candidate.setSourceStateType(type.code());
+            if (meta.getEntry() == null || candidate.score() > meta.getEntry().getCompleteness()) {
+                meta.setEntry(candidate);
+            }
+        }
+
+        if (type == StateType.FEE_STATION_EXIT) {
+            EnterExitInfo exit = new EnterExitInfo();
+            exit.setTime(event.getCaptureTime());
+            exit.setStationId(str(p, "extollstationid"));
+            exit.setStationName(str(p, "extollstationname"));
+            exit.setLaneId(str(p, "extolllaneid"));
+            exit.setVehicleClass(intVal(p, "exvehicleclass"));
+            exit.setVehicleId(str(p, "exvehicleid"));
+            exit.setVehicleType(intVal(p, "exvehicletype"));
+            exit.setWeight(intVal(p, "exweight"));
+            exit.setAxleCount(intVal(p, "enaxlecount"));
+            exit.setSourceStateType(type.code());
+            if (meta.getExit() == null || exit.score() > meta.getExit().getCompleteness()) {
+                meta.setExit(exit);
+            }
+            EnterExitInfo entry = new EnterExitInfo();
+            entry.setTime(parseTime(p, "entime", null));
+            entry.setStationId(str(p, "entollstationid"));
+            entry.setStationName(str(p, "entollstationname"));
+            entry.setLaneId(str(p, "entolllaneid"));
+            entry.setVehicleClass(intVal(p, "envehicleclass"));
+            entry.setVehicleId(str(p, "envehicleid"));
+            entry.setVehicleType(intVal(p, "envehicletype"));
+            entry.setWeight(intVal(p, "enweight"));
+            entry.setAxleCount(intVal(p, "enaxlecount"));
+            entry.setSourceStateType(type.code());
+            if (entry.getStationId() != null && (meta.getEntry() == null
+                    || entry.score() > meta.getEntry().getCompleteness())) {
+                meta.setEntry(entry);
+            }
+        }
+    }
+
+    /**
+     * 发布一版轨迹。写库是幂等 upsert，因此重复发布同一 cid 不会产生重复行。
+     */
+    private void publish(TrailMeta meta, Collector<TrailFittingRow> out, long now, boolean closing) throws Exception {
+        List<TrailPoint> points = readPoints();
+        if (points.isEmpty()) {
+            return;
+        }
+        TrailFittingRow row = new TrailFittingRow();
+        row.setCid(meta.getCid());
+        row.setTrailtype(meta.evaluateTrailType());
+        row.setPreviousExtime(meta.getPublishedExtime());
+        row.setTrailpoints(TrailPointCodec.encodeAll(points));
+
+        EnterExitInfo entry = meta.getEntry();
+        if (entry != null) {
+            row.setEntime(entry.getTime());
+            row.setEntollstationid(entry.getStationId());
+            row.setEntollstationname(entry.getStationName());
+            row.setEntolllaneid(entry.getLaneId());
+            row.setEnvehicleclass(entry.getVehicleClass());
+            row.setEnvehicleid(entry.getVehicleId());
+            row.setEnvehicletype(entry.getVehicleType());
+            row.setEnweight(entry.getWeight());
+            row.setEnaxlecount(entry.getAxleCount());
+        }
+        EnterExitInfo exit = meta.getExit();
+        if (exit != null) {
+            row.setExtime(exit.getTime());
+            row.setExtollstationid(exit.getStationId());
+            row.setExtollstationname(exit.getStationName());
+            row.setExtolllaneid(exit.getLaneId());
+            row.setExvehicleclass(exit.getVehicleClass());
+            row.setExvehicleid(exit.getVehicleId());
+            row.setExvehicletype(exit.getVehicleType());
+            row.setExweight(exit.getWeight());
+        }
+        Instant extime = meta.effectiveExitTime();
+        row.setExtime(extime);
+        if (row.getExtollstationid() == null && exit == null) {
+            // 未闭合行程没有出口站，extime 取最后一点时间以落入正确日分区
+            row.setTrailtype(0);
+        }
+        out.collect(row);
+        publishedCounter.inc();
+        meta.setPublishedAt(now);
+        meta.setPublishedPointCount(points.size());
+        meta.setPublishedExtime(extime);
+        if (closing) {
+            LOG.debug("轨迹闭合发布: cid={}, points={}, type={}", meta.getCid(), points.size(), row.getTrailtype());
+        }
+    }
+
+    private List<TrailPoint> readPoints() throws Exception {
+        List<TrailPoint> points = new ArrayList<TrailPoint>();
+        for (TrailPoint point : pointsState.get()) {
+            points.add(point);
+        }
+        return points;
+    }
+
+    private void resetPoints() throws Exception {
+        pointsState.clear();
+    }
+
+    private void emitLate(Context ctx, StandardEvent event, String code, String message) {
+        DlqRecord dlq = new DlqRecord();
+        dlq.setRawMessage(event.getEventId());
+        dlq.setKafkaTopic(event.getKafkaTopic());
+        dlq.setKafkaPartition(event.getKafkaPartition());
+        dlq.setKafkaOffset(event.getKafkaOffset());
+        dlq.setStateType(event.getStateType().code());
+        dlq.setEventId(event.getEventId());
+        dlq.setErrorCode(code);
+        dlq.setErrorMessage(message + " (plate=" + event.getPlateRaw() + ", time=" + event.getCaptureTime() + ")");
+        dlq.setFailedAt(System.currentTimeMillis());
+        dlq.setJobVersion("trail-job-1.0.0");
+        ctx.output(LATE_TAG, dlq);
+    }
+
+    private String str(Map<String, Object> payload, String key) {
+        Object value = payload.get(key);
+        if (value == null) {
+            for (Map.Entry<String, Object> entry : payload.entrySet()) {
+                if (entry.getKey().equalsIgnoreCase(key)) {
+                    value = entry.getValue();
+                    break;
+                }
+            }
+        }
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        return text.isEmpty() || "null".equalsIgnoreCase(text) ? null : text;
+    }
+
+    private Integer intVal(Map<String, Object> payload, String key) {
+        String value = str(payload, key);
+        if (value == null) {
+            return null;
+        }
+        try {
+            return (int) Double.parseDouble(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Instant parseTime(Map<String, Object> payload, String key, Instant fallback) {
+        String value = str(payload, key);
+        Instant parsed = value == null ? null : TimeSupport.parse(value);
+        return parsed == null ? fallback : parsed;
+    }
+}

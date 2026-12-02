@@ -1,0 +1,151 @@
+/*
+ * @description Redis 实时轨迹副本 Sink。定位是「缓存」而非事实源：
+ *              - Lua CAS 保证旧版本不会覆盖新版本（补点重发场景）；
+ *              - 写失败只重试并告警，不让作业失败——GaussDB 已持久化，缓存不可用不应阻断主链路。
+ *              这与设计文档「不吞异常」的字面要求不同，是本实现的有意取舍，理由见架构评审。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ */
+package com.ruoyi.flink.job.sink;
+
+import com.ruoyi.flink.common.codec.TrailPointCodec;
+import com.ruoyi.flink.common.config.PipelineOptions;
+import com.ruoyi.flink.common.model.TrailFittingRow;
+import com.ruoyi.flink.common.model.TrailPoint;
+import com.ruoyi.flink.common.time.TimeSupport;
+import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.metrics.Counter;
+import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
+import redis.clients.jedis.JedisPoolConfig;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 活跃轨迹 Redis 副本。
+ */
+public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
+
+    private static final long serialVersionUID = 1L;
+    private static final Logger LOG = LoggerFactory.getLogger(RedisLiveTrailSink.class);
+
+    /**
+     * CAS 写入：仅当 incoming version 大于等于当前版本时才覆盖，避免补点重放把新轨迹写回旧版本。
+     * KEYS[1]=轨迹 key，KEYS[2]=活跃指针 key，ARGV[1]=value，ARGV[2]=version，ARGV[3]=ttl 秒
+     */
+    private static final String CAS_SCRIPT =
+            "local cur = redis.call('GET', KEYS[1])\n"
+                    + "if cur then\n"
+                    + "  local ok, obj = pcall(cjson.decode, cur)\n"
+                    + "  if ok and obj and obj.version and tonumber(obj.version) > tonumber(ARGV[2]) then return 0 end\n"
+                    + "end\n"
+                    + "redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[3]))\n"
+                    + "redis.call('SET', KEYS[2], KEYS[1], 'EX', tonumber(ARGV[3]))\n"
+                    + "return 1";
+
+    private final PipelineOptions options;
+    private transient JedisPool pool;
+    private transient Counter written;
+    private transient Counter rejected;
+
+    public RedisLiveTrailSink(PipelineOptions options) {
+        this.options = options;
+    }
+
+    @Override
+    public void open(Configuration parameters) {
+        JedisPoolConfig config = new JedisPoolConfig();
+        config.setMaxTotal(8);
+        config.setMaxIdle(4);
+        String password = options.get("redis.password", "");
+        pool = new JedisPool(config, options.get("redis.host"), options.getInt("redis.port"),
+                2000, password.isEmpty() ? null : password);
+        written = getRuntimeContext().getMetricGroup().counter("redis.live.written");
+        rejected = getRuntimeContext().getMetricGroup().counter("redis.live.rejected");
+    }
+
+    @Override
+    public void invoke(TrailFittingRow row, Context context) {
+        String plateKey = row.getExvehicleid() != null ? row.getExvehicleid() : row.getEnvehicleid();
+        if (plateKey == null) {
+            return;
+        }
+        Map<String, Object> value = new LinkedHashMap<String, Object>();
+        value.put("cid", row.getCid());
+        value.put("plateNumber", plateKey);
+        value.put("version", row.getTrailpoints().length);
+        value.put("pointCount", row.getTrailpoints().length);
+        value.put("trailType", row.getTrailtype());
+        value.put("enterTime", TimeSupport.formatPointTime(row.getEntime()));
+        value.put("exitTime", TimeSupport.formatPointTime(row.getExtime()));
+        value.put("enterStation", row.getEntollstationname());
+        value.put("exitStation", row.getExtollstationname());
+        value.put("updatedAt", TimeSupport.formatPointTime(java.time.Instant.now()));
+        List<String> points = new ArrayList<String>();
+        for (String element : row.getTrailpoints()) {
+            points.add(element);
+        }
+        value.put("points", points);
+
+        String key = "trail:live:" + plateKey + ":" + row.getCid();
+        String activeKey = "trail:live:plate:" + plateKey + ":active";
+        int ttl = options.getInt("redis.ttl.seconds");
+
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try (Jedis jedis = pool.getResource()) {
+                Object result = jedis.eval(CAS_SCRIPT, java.util.Arrays.asList(key, activeKey),
+                        java.util.Arrays.asList(Json.write(value), String.valueOf(value.get("version")),
+                                String.valueOf(ttl)));
+                if (Long.valueOf(0L).equals(result)) {
+                    rejected.inc();
+                } else {
+                    written.inc();
+                }
+                return;
+            } catch (Exception e) {
+                if (attempt == 2) {
+                    LOG.error("Redis 实时轨迹写入失败（已重试 3 次），cid={}, err={}", row.getCid(), e.getMessage());
+                } else {
+                    try {
+                        Thread.sleep(50L * (attempt + 1));
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void close() {
+        if (pool != null) {
+            pool.close();
+        }
+    }
+
+    /** 供工具类复用：把一行轨迹转成 Redis value（便于离线校验）。 */
+    public static String toLiveJson(TrailFittingRow row, String plateKey) {
+        Map<String, Object> value = new LinkedHashMap<String, Object>();
+        value.put("cid", row.getCid());
+        value.put("plateNumber", plateKey);
+        value.put("version", row.getTrailpoints().length);
+        value.put("pointCount", row.getTrailpoints().length);
+        value.put("trailType", row.getTrailtype());
+        value.put("enterTime", TimeSupport.formatPointTime(row.getEntime()));
+        value.put("exitTime", TimeSupport.formatPointTime(row.getExtime()));
+        List<TrailPoint> points = TrailPointCodec.decodeAll(row.getTrailpoints());
+        List<String> encoded = new ArrayList<String>();
+        for (TrailPoint point : points) {
+            encoded.add(TrailPointCodec.encode(point));
+        }
+        value.put("points", encoded);
+        return Json.write(value);
+    }
+}

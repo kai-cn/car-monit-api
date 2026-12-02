@@ -1,0 +1,248 @@
+/*
+ * @description 模拟器命令行入口。支持三种模式：
+ *              1) produce：按速率向 Kafka 持续产生多源流水（含重复投递/迟到投递注入）；
+ *              2) dump-network：导出路网 JSON，供 Flink 字典与前端地图预览复用；
+ *              3) seed-dictionary：把路网写入 GaussDB 基础表，供 API 查询与字典加载。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ * @usage java -jar flink-trail-simulator.jar --bootstrap=127.0.0.1:9092 --rate=5 --duration=300
+ */
+package com.ruoyi.flink.simulator;
+
+import com.ruoyi.flink.common.network.RoadNetwork;
+import com.ruoyi.flink.common.time.TimeSupport;
+import com.ruoyi.flink.common.util.Json;
+import com.ruoyi.flink.simulator.bulk.BulkDataGenerator;
+import com.ruoyi.flink.simulator.bulk.DictionarySeeder;
+import com.ruoyi.flink.simulator.gen.EventFactory;
+import com.ruoyi.flink.simulator.gen.SimEvent;
+import com.ruoyi.flink.simulator.gen.TripPlan;
+import com.ruoyi.flink.simulator.gen.TripPlanner;
+import com.ruoyi.flink.simulator.network.RoadNetworkFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * 模拟器主类。
+ */
+public final class SimulatorCli {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SimulatorCli.class);
+
+    private SimulatorCli() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        Map<String, String> options = parse(args);
+        String mode = options.getOrDefault("mode", "produce");
+
+        RoadNetwork network = loadNetwork(options);
+
+        if ("dump-network".equals(mode)) {
+            String path = options.getOrDefault("dump-network", "road-network.json");
+            dumpNetwork(network, path);
+            LOG.info("路网已导出: {} ({} 门架 / {} 收费站 / {} 服务区)",
+                    path, network.getGantries().size(), network.getTolls().size(), network.getServices().size());
+            return;
+        }
+
+        if ("seed-dictionary".equals(mode)) {
+            int count = new DictionarySeeder(options.get("jdbc-url"), options.get("jdbc-user"),
+                    options.getOrDefault("jdbc-password", "")).seed(network);
+            LOG.info("字典已写入数据库，共 {} 条", count);
+            return;
+        }
+
+        if ("bulk".equals(mode)) {
+            long rows = Long.parseLong(options.getOrDefault("rows", "1000000"));
+            int days = Integer.parseInt(options.getOrDefault("days", "90"));
+            boolean seedTrails = Boolean.parseBoolean(options.getOrDefault("seed-trails", "false"));
+            new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
+                    options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
+                    Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails)
+                    .generate(rows, network);
+            return;
+        }
+
+        produce(network, options);
+    }
+
+    private static void produce(RoadNetwork network, Map<String, String> options) throws Exception {
+        String bootstrap = options.getOrDefault("bootstrap", "127.0.0.1:9092");
+        String topic = options.getOrDefault("topic", "device-raw-data");
+        double tripsPerSecond = Double.parseDouble(options.getOrDefault("rate", "5"));
+        long durationSeconds = Long.parseLong(options.getOrDefault("duration", "60"));
+        long maxTrips = Long.parseLong(options.getOrDefault("trips", "0"));
+        long seed = Long.parseLong(options.getOrDefault("seed", "20261202"));
+        double timeScale = Double.parseDouble(options.getOrDefault("time-scale", "30"));
+        double dupRate = Double.parseDouble(options.getOrDefault("dup-rate", "0.02"));
+        double lateRate = Double.parseDouble(options.getOrDefault("late-rate", "0.05"));
+        long lateSeconds = Long.parseLong(options.getOrDefault("late-seconds", "90"));
+        String startText = options.get("start");
+
+        Instant simulatedNow = startText == null ? Instant.now() : TimeSupport.parse(startText);
+        if (simulatedNow == null) {
+            throw new IllegalArgumentException("--start 时间格式非法: " + startText);
+        }
+
+        Random random = new Random(seed);
+        TripPlanner planner = new TripPlanner(network);
+        EventFactory factory = new EventFactory();
+
+        UnifiedProducer producer = new UnifiedProducer(bootstrap, topic, "car-monit-simulator-" + seed);
+        Runtime.getRuntime().addShutdownHook(new Thread(producer::close));
+
+        long startedAt = System.currentTimeMillis();
+        long trips = 0;
+        long events = 0;
+        long lastLogEvents = 0;
+        List<Pending> delayed = new ArrayList<Pending>();
+        double carry = 0D;
+
+        LOG.info("开始产生模拟流水: bootstrap={}, topic={}, rate={} trips/s, duration={}s, timeScale={}",
+                bootstrap, topic, tripsPerSecond, durationSeconds, timeScale);
+
+        try {
+            while (true) {
+                long elapsedMs = System.currentTimeMillis() - startedAt;
+                if (durationSeconds > 0 && elapsedMs >= durationSeconds * 1000L) {
+                    break;
+                }
+                if (maxTrips > 0 && trips >= maxTrips) {
+                    break;
+                }
+
+                simulatedNow = simulatedNow.plusMillis((long) (timeScale * 1000D / Math.max(1D, tripsPerSecond)));
+
+                carry += tripsPerSecond / 20D;
+                int batch = (int) carry;
+                carry -= batch;
+                if (batch <= 0) {
+                    // 速率低于 20 trips/s 时不是每个 50ms 周期都需要发车，避免实际速率被放大
+                    flushDelayed(producer, delayed, random, dupRate);
+                    Thread.sleep(50L);
+                    continue;
+                }
+
+                for (int i = 0; i < batch; i++) {
+                    Instant entryTime = simulatedNow.minusSeconds(random.nextInt(600));
+                    TripPlan plan = planner.plan(random, entryTime);
+                    if (plan == null) {
+                        continue;
+                    }
+                    List<SimEvent> tripEvents = factory.build(plan, random, Instant.now());
+                    for (SimEvent event : tripEvents) {
+                        boolean duplicate = random.nextDouble() < dupRate;
+                        if (random.nextDouble() < lateRate) {
+                            // 迟到投递：先缓存，稍后发送，制造跨车牌/跨断面的乱序
+                            delayed.add(new Pending(event, System.currentTimeMillis()
+                                    + (long) (lateSeconds * 1000L * (0.3D + random.nextDouble()))));
+                        } else {
+                            producer.send(event, duplicate);
+                        }
+                        events++;
+                    }
+                    trips++;
+                }
+
+                flushDelayed(producer, delayed, random, dupRate);
+
+                Thread.sleep(50L);
+                if (events - lastLogEvents >= 5000) {
+                    lastLogEvents = events;
+                    LOG.info("已产生 trips={}, events={}, sent={}, duplicated={}, delayedPending={}",
+                            trips, events, producer.sentCount(), producer.duplicatedCount(), delayed.size());
+                }
+            }
+            // 收尾：把仍在延迟队列中的事件全部发送，保证一次运行的数据完整
+            for (Pending pending : delayed) {
+                producer.send(pending.event, false);
+            }
+            delayed.clear();
+            producer.flush();
+        } finally {
+            producer.close();
+        }
+        LOG.info("模拟结束: trips={}, events={}, sent={}, duplicated={}, failed={}",
+                trips, events, producer.sentCount(), producer.duplicatedCount(), producer.failedCount());
+    }
+
+    private static void flushDelayed(UnifiedProducer producer, List<Pending> delayed, Random random, double dupRate) {
+        long now = System.currentTimeMillis();
+        List<Pending> remaining = new ArrayList<Pending>(delayed.size());
+        for (Pending pending : delayed) {
+            if (pending.dueAt <= now) {
+                producer.send(pending.event, random.nextDouble() < dupRate);
+            } else {
+                remaining.add(pending);
+            }
+        }
+        delayed.clear();
+        delayed.addAll(remaining);
+    }
+
+    private static RoadNetwork loadNetwork(Map<String, String> options) {
+        String path = options.get("network");
+        if (path != null) {
+            try {
+                return RoadNetwork.fromJson(new java.io.FileInputStream(path));
+            } catch (Exception e) {
+                throw new IllegalArgumentException("路网文件加载失败: " + path, e);
+            }
+        }
+        return RoadNetworkFactory.build(Long.parseLong(options.getOrDefault("seed", "20261202")));
+    }
+
+    private static void dumpNetwork(RoadNetwork network, String path) throws Exception {
+        File file = new File(path);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+            writer.write(Json.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(network));
+        }
+    }
+
+    private static Map<String, String> parse(String[] args) {
+        Map<String, String> map = new HashMap<String, String>();
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+            if (!arg.startsWith("--")) {
+                continue;
+            }
+            String body = arg.substring(2);
+            int eq = body.indexOf('=');
+            if (eq > 0) {
+                map.put(body.substring(0, eq), body.substring(eq + 1));
+            } else if (i + 1 < args.length && !args[i + 1].startsWith("--")) {
+                map.put(body, args[++i]);
+            } else {
+                map.put(body, "true");
+            }
+        }
+        return map;
+    }
+
+    private static final class Pending {
+        private final SimEvent event;
+        private final long dueAt;
+
+        private Pending(SimEvent event, long dueAt) {
+            this.event = event;
+            this.dueAt = dueAt;
+        }
+    }
+}

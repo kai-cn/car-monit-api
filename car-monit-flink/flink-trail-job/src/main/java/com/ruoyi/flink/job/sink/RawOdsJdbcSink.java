@@ -1,0 +1,204 @@
+/*
+ * @description 原始流水入库 Sink。按 information_schema 自省列结构，把 payload 中同名列写入对应 ODS 表，
+ *              并追加一份全量 JSON 归档（ods_raw_event_archive），解决两个生产问题：
+ *              1) ODS 表列会随厂商升级增删，硬编码列清单必然失效；
+ *              2) Kafka 保留期有限，超出保留期的回放/补算需要原始事件归档。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-02
+ */
+package com.ruoyi.flink.job.sink;
+
+import com.ruoyi.flink.common.config.PipelineOptions;
+import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.jdbc.TableSchema;
+import com.ruoyi.flink.common.model.StandardEvent;
+import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.metrics.Counter;
+import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * ODS 原始流水写入。
+ */
+public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
+
+    private static final long serialVersionUID = 1L;
+    private static final Logger LOG = LoggerFactory.getLogger(RawOdsJdbcSink.class);
+
+    private static final Map<StateType, String> PRIMARY_KEYS = new EnumMap<StateType, String>(StateType.class);
+
+    static {
+        PRIMARY_KEYS.put(StateType.GANTRY_CAPTURE, "big_id");
+        PRIMARY_KEYS.put(StateType.PROV_CAPTURE, "big_id");
+        PRIMARY_KEYS.put(StateType.STATION_CAPTURE, "big_id");
+        PRIMARY_KEYS.put(StateType.FEE_RECORD, "big_id");
+        PRIMARY_KEYS.put(StateType.FEE_STATION_ENTER, "big_id");
+        PRIMARY_KEYS.put(StateType.FEE_STATION_EXIT, "big_id");
+        PRIMARY_KEYS.put(StateType.BORDER_WEIGHING, "datauuid");
+        PRIMARY_KEYS.put(StateType.SERVICE_AREA_CAPTURE, "big_id");
+    }
+
+    private final PipelineOptions options;
+    private final int batchSize;
+    private final long flushIntervalMs;
+
+    private transient Connection connection;
+    private transient Map<StateType, TableSchema> schemas;
+    private transient Map<StateType, PreparedStatement> statements;
+    private transient PreparedStatement archiveStmt;
+    private transient List<StandardEvent> buffer;
+    private transient long lastFlushAt;
+    private transient Counter writtenCounter;
+    private transient boolean archiveEnabled;
+
+    public RawOdsJdbcSink(PipelineOptions options) {
+        this.options = options;
+        this.batchSize = options.getInt("jdbc.batch.size");
+        this.flushIntervalMs = options.getLong("jdbc.flush.interval.ms");
+    }
+
+    @Override
+    public void open(Configuration parameters) throws Exception {
+        Class.forName("org.postgresql.Driver");
+        connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
+        connection.setAutoCommit(false);
+        schemas = new LinkedHashMap<StateType, TableSchema>();
+        statements = new LinkedHashMap<StateType, PreparedStatement>();
+        for (Map.Entry<StateType, String> entry : PRIMARY_KEYS.entrySet()) {
+            try {
+                TableSchema schema = TableSchema.load(connection, options.schema(),
+                        entry.getKey().table(), entry.getValue());
+                schemas.put(entry.getKey(), schema);
+                statements.put(entry.getKey(), connection.prepareStatement(schema.insertSql()));
+            } catch (SQLException e) {
+                // 单表缺失不应阻断整条链路：其余来源仍可入库与拼接
+                LOG.warn("ODS 表不可用，跳过该来源: {} ({})", entry.getKey().table(), e.getMessage());
+            }
+        }
+        if (statements.isEmpty()) {
+            throw new IllegalStateException("没有任何 ODS 表可用，请检查 schema 与建表脚本");
+        }
+        archiveEnabled = options.getBoolean("sink.raw.archive.enabled");
+        if (archiveEnabled) {
+            try {
+                archiveStmt = connection.prepareStatement(
+                        "INSERT INTO " + options.schema() + ".ods_raw_event_archive"
+                                + " (event_id, state_type, source_table, plate_key, plate_raw, capture_time,"
+                                + " ingest_time, location_code, payload, kafka_topic, kafka_partition, kafka_offset)"
+                                + " VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?,?) ON CONFLICT (event_id) DO NOTHING");
+            } catch (SQLException e) {
+                LOG.warn("原始归档表不可用，归档关闭: {}", e.getMessage());
+                archiveEnabled = false;
+            }
+        }
+        buffer = new ArrayList<StandardEvent>(batchSize);
+        lastFlushAt = System.currentTimeMillis();
+        writtenCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.written");
+    }
+
+    @Override
+    public void invoke(StandardEvent value, Context context) throws Exception {
+        buffer.add(value);
+        long now = System.currentTimeMillis();
+        if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
+            flush();
+        }
+    }
+
+    private void flush() throws Exception {
+        if (buffer.isEmpty()) {
+            return;
+        }
+        try {
+            Map<StateType, List<StandardEvent>> grouped = new EnumMap<StateType, List<StandardEvent>>(StateType.class);
+            for (StandardEvent event : buffer) {
+                grouped.computeIfAbsent(event.getStateType(), k -> new ArrayList<StandardEvent>()).add(event);
+            }
+            for (Map.Entry<StateType, List<StandardEvent>> entry : grouped.entrySet()) {
+                PreparedStatement ps = statements.get(entry.getKey());
+                TableSchema schema = schemas.get(entry.getKey());
+                if (ps == null) {
+                    continue;
+                }
+                for (StandardEvent event : entry.getValue()) {
+                    bind(ps, schema.values(event.getPayload()));
+                    ps.addBatch();
+                    if (archiveEnabled) {
+                        bindArchive(event);
+                    }
+                }
+                ps.executeBatch();
+            }
+            if (archiveEnabled) {
+                archiveStmt.executeBatch();
+            }
+            connection.commit();
+            writtenCounter.inc(buffer.size());
+            buffer.clear();
+            lastFlushAt = System.currentTimeMillis();
+        } catch (SQLException e) {
+            LOG.error("原始流水写入失败: {}", e.getMessage());
+            connection.rollback();
+            throw new IllegalStateException("原始流水写入失败，作业将失败以触发 checkpoint 回放", e);
+        }
+    }
+
+    private void bindArchive(StandardEvent event) throws SQLException {
+        archiveStmt.setString(1, event.getEventId());
+        archiveStmt.setString(2, event.getStateType().code());
+        archiveStmt.setString(3, event.getSourceTable());
+        archiveStmt.setString(4, event.getPlateKey());
+        archiveStmt.setString(5, event.getPlateRaw());
+        archiveStmt.setTimestamp(6, Timestamp.from(event.getCaptureTime()));
+        archiveStmt.setTimestamp(7, Timestamp.from(event.getIngestTime() == null
+                ? java.time.Instant.now() : event.getIngestTime()));
+        archiveStmt.setString(8, event.getLocationCode());
+        archiveStmt.setString(9, Json.write(event.getPayload()));
+        archiveStmt.setString(10, event.getKafkaTopic() == null ? options.rawTopic() : event.getKafkaTopic());
+        archiveStmt.setInt(11, event.getKafkaPartition());
+        archiveStmt.setLong(12, event.getKafkaOffset());
+        archiveStmt.addBatch();
+    }
+
+    private void bind(PreparedStatement ps, Object[] values) throws SQLException {
+        for (int i = 0; i < values.length; i++) {
+            ps.setObject(i + 1, values[i]);
+        }
+    }
+
+    @Override
+    public void close() throws Exception {
+        try {
+            flush();
+        } finally {
+            if (statements != null) {
+                for (PreparedStatement ps : statements.values()) {
+                    try {
+                        ps.close();
+                    } catch (SQLException ignored) {
+                        // 关闭阶段忽略
+                    }
+                }
+            }
+            if (archiveStmt != null) {
+                archiveStmt.close();
+            }
+            if (connection != null) {
+                connection.close();
+            }
+        }
+    }
+}

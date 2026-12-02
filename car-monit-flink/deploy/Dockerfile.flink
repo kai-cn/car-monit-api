@@ -1,0 +1,21 @@
+# ============================================================================
+# Flink 1.17 作业镜像（Java 8）
+# @description 把轨迹作业、模拟器、工具打进 Flink 镜像的 usrlib 目录，
+#              jobmanager/taskmanager 共用同一镜像，避免版本漂移。
+# @author deepseek-v4.1-flash
+# @date 2026-12-02
+# @usage docker build -f deploy/Dockerfile.flink -t car-monit-flink:1.0.0 ..
+# ============================================================================
+FROM flink:1.17.2-scala_2.12-java8
+
+# 时区与中文字符集：轨迹时间按 Asia/Shanghai 解释，日志含中文
+ENV TZ=Asia/Shanghai
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+COPY flink-trail-job/target/flink-trail-job-1.0.0.jar /opt/flink/usrlib/flink-trail-job.jar
+COPY flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar /opt/flink/usrlib/flink-trail-simulator.jar
+COPY flink-trail-tools/target/flink-trail-tools-1.0.0.jar /opt/flink/usrlib/flink-trail-tools.jar
+COPY deploy/sql /opt/flink/sql
+
+# Kafka 连接器随作业 jar 提供；如需把连接器放到集群 lib，可在此追加 COPY
+WORKDIR /opt/flink

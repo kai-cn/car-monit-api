@@ -1,0 +1,103 @@
+# car-monit-flink
+
+高速公路车辆轨迹 Flink 流处理模块：**IoTDA 多源流水 → Kafka → Flink 轨迹拼接 → GaussDB / Redis / ES（Outbox）**。
+
+本模块独立于 Spring Boot 业务工程构建（避免 BOM 冲突），Java 8 + Flink 1.17.2。
+
+---
+
+## 1. 模块
+
+```text
+car-monit-flink/
+├── flink-trail-common/      共享模型、轨迹点编解码、车牌规范化、路网字典、切分策略
+├── flink-trail-job/         Flink 作业（Kafka Source → 解析 → 字典 → 聚合 → ODS/轨迹/Redis/DLQ）
+├── flink-trail-simulator/   Kafka 模拟生产者、批量造数、字典播种
+├── flink-trail-tools/       端到端联调、一致性校验、地图预览、接口压测
+├── deploy/sql/              建表/分区/索引/归档/Outbox DDL
+└── scripts/                 联调、造数、压测、校验、初始化脚本
+```
+
+## 2. 五分钟跑通（无需 Docker / GaussDB）
+
+```bash
+mvn -f car-monit-flink/pom.xml -B -DskipTests package
+cd car-monit-flink
+java -Dfile.encoding=UTF-8 -Xmx2g \
+  -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar \
+  e2e --duration=25 --rate=3 --out=target/e2e
+```
+
+它会启动内嵌 Kafka（真实 broker）与内嵌 PostgreSQL 15（GaussDB 兼容方言），
+模拟 8 类流水 → Flink 聚合 → 落库 → 校验 → 生成地图预览。
+
+产物：
+- `target/e2e/verify-report.txt`：一致性校验报告（PASS/FAIL）
+- `target/e2e/trail-map-preview.html`：30 条轨迹的 SVG 地图（离线可开）
+
+实测结果见 [docs/flink/03-端到端验证报告.md](../docs/flink/03-端到端验证报告.md)。
+
+## 3. 生产部署
+
+```bash
+# 1) 初始化数据库
+PGHOST=... PGUSER=gaussdb PGPASSWORD=*** PGDATABASE=RuoYi ./scripts/init-db.sh
+
+# 2) 提交作业
+flink run -c com.ruoyi.flink.job.TrailPipelineJob \
+  flink-trail-job/target/flink-trail-job-1.0.0.jar \
+  --kafka.bootstrap.servers=kafka1:9092 \
+  --jdbc.url='jdbc:postgresql://gaussdb:5432/RuoYi?currentSchema=jl_data01' \
+  --jdbc.username=gaussdb --jdbc.password=*** \
+  --job.parallelism=4 --job.state.backend=rocksdb \
+  --job.checkpoint.dir=hdfs:///flink/checkpoints/trail \
+  --redis.enabled=true --redis.host=redis1
+```
+
+详细参数、监控、故障处理见 [docs/flink/02-部署与运行手册.md](../docs/flink/02-部署与运行手册.md)。
+
+## 4. 关键设计（与 v2 设计文档的差异）
+
+| 主题 | v2 设计 | 本实现 | 原因 |
+|---|---|---|---|
+| 轨迹点契约 | 无经纬度 | 含 lon/lat/桩号/路段/机构 | 否则地图无法绘制 |
+| 轨迹身份 | trajectory_id + version_uuid | `cid` = md5(车牌+首点)，服务表只存最新版 | 现网表无版本列，多版本会导致查询重复 |
+| 去重 | keyBy(eventId) | 车牌 keyed state 内 MapState | 避免每条流水一个 key 的状态爆炸 |
+| 乱序 | pending 队列 + 60s 重试 | 有序点集二分插入 + 幂等重发 | 消除队列溢出/丢点风险 |
+| 切分 | 仅 7 天断链 | 出口闭合 + 7 天断链 + 7 天时长 + 点数上限 | 否则通勤车辆多天行程被合并 |
+| 字典 | Redis 启动快照 | DB 优先 + 本地快照兜底 + 广播增量 | Redis 是缓存，不可作为正确性依赖 |
+| 服务区抓拍 | 标记"无来源表" | 接入 `ods_cxzt_fwqclls` | 现网 DDL 已存在 |
+| 原始归档 | 无 | `ods_raw_event_archive` 全量 JSON | Kafka 保留期不足以支撑 30 天重建 |
+| Redis 故障 | 不吞异常 | 重试后告警，不 fail job | 缓存不可用不应阻断事实写入 |
+
+完整评审见 [docs/flink/00-架构评审与实现决策.md](../docs/flink/00-架构评审与实现决策.md)。
+
+## 5. 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [00-架构评审与实现决策](../docs/flink/00-架构评审与实现决策.md) | 15 个设计问题的分析与替代方案 |
+| [01-数据契约与轨迹点格式](../docs/flink/01-数据契约与轨迹点格式.md) | Kafka 信封、8 类来源映射、trailpoints 契约 |
+| [02-部署与运行手册](../docs/flink/02-部署与运行手册.md) | 配置、提交、监控、故障处理 |
+| [03-端到端验证报告](../docs/flink/03-端到端验证报告.md) | 实测数据与校验口径 |
+| [04-造数与压测](../docs/flink/04-造数与压测.md) | 千万级造数、接口压测方法 |
+| [05-CICD](../docs/flink/05-CICD.md) | GitHub Actions 流水线与门禁 |
+| [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) | 完成度、未完成事项、代码地图、接手步骤 |
+
+## 6. 测试
+
+```bash
+mvn -f car-monit-flink/pom.xml test          # 单测（车牌/编解码/时间/切分/解析）
+./scripts/run-local-e2e.sh 40 4              # 端到端
+JDBC_URL=... ./scripts/verify.sh             # 生产数据一致性校验
+```
+
+## 7. 已知限制
+
+- **`trailtype` 口径待业务确认**：现网 0=跨省全程、1=路段（见 `ZdataTrailTracksMapper.xml` 注释），
+  本实现按「有完整收费站出入口=1」推断，跨省车辆可能被判成路段，上线前必须确认；
+- GaussDB 专有语法/驱动行为需在目标环境复核（本机用 PostgreSQL 15 验证）；
+- 轨迹版本链未落在服务表（服务表只保留最新版），版本追溯依赖 Outbox/独立版本表；
+- 遗留信封的 UPDATE 修正会被去重丢弃（已打标并计入指标），修正流需后续迭代；
+- 服务区抓拍按 `ods_cxzt_fwqclls` 接入，字段映射需与现场核对；
+- 千万级造数与接口压测只完成到 20 万/表与脚本就绪，完整跑批见交接文档第 4 节。
