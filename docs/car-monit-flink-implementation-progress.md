@@ -205,3 +205,12 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 加固 `scripts/verify-pipeline.ps1`：增加 `-VerifySourceTables` 显式开关，默认不会把 raw source labels 当作物理表入库；启用后逐一查询七张物理表及事务 ledger，按每车 6/1/1/1/8/1/1 行的最小期望值核对。所有 psql 查询均检查退出码并要求单一整数结果；新增拟合点数、完整轨迹类型、入口/出口时间、版本 UUID registry join、重复版本和 quarantine 检查。未启用物理表校验时输出明确 WARNING。
 - 本轮 E2E 验收门槛修改提交 `46ec91a` 的 CI run `46861043675` 已成功（source DDL contract verifier + Java 8 Maven clean verify）。
+
+## 2026-12-02 最新代码验证记录（本轮继续）
+
+- 当前分支 HEAD：`c8c66deef3c46cc763c0190356ec33b9e3e6e409`。
+- 前一检查点 `43ad60e` 与 CI run `46829228713` 对应提交 `73a847e` 的关系已通过 GitHub compare 核对：`73a847e` 是当前检查点历史中的祖先提交，因此该次 CI 可作为历史基线；但不代表本轮新提交通过。
+- E2E 验收门槛修正提交 `46ec91a`：CI run `46861043675` success。
+- 本轮 `verify-pipeline.ps1` 加固提交 `c8c66de`：CI run `46861275844` success，步骤包括 DDL/source mapping contract verifier 与 Java 8 Maven `clean verify`。
+- 新增 `-VerifySourceTables` 后，验证脚本可以区分 raw source labels 与七张物理业务表实际行数；默认未打开时明确 warning，不再让 raw 标签数量被误读为物理源表持久化。
+- 当前仍没有任何 `workflow_dispatch` 类型的 `flink-e2e.yml` 运行记录；未收到 staging 环境实测结果。E2E、k6 和 openGauss JDBC/DDL 不能标记通过。
