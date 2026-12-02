@@ -28,7 +28,7 @@ public final class TrailAssembler{
  private static Integer integer(TrafficEvent e,String k){try{return new BigDecimal(payload(e,k)).intValue();}catch(Exception x){return null;}}
  private static Long longValue(TrafficEvent e,String k){try{return new BigDecimal(payload(e,k)).longValue();}catch(Exception x){return null;}}
  private static long parse(String s){try{return Instant.parse(s).toEpochMilli();}catch(Exception x){try{return OffsetDateTime.parse(s).toInstant().toEpochMilli();}catch(Exception y){try{return LocalDateTime.parse(s.replace(' ','T')).atZone(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli();}catch(Exception z){return -1;}}}}
- private static String normalizePlate(String s){if(s==null||s.trim().isEmpty())return s;String v=s.trim().toUpperCase();int p=v.lastIndexOf('_');if(p>0&&p<v.length()-1&&v.substring(p+1).matches("-?\\\\d+"))v=v.substring(0,p);return v;}
+ private static String normalizePlate(String s){if(s==null||s.trim().isEmpty())return s;String v=s.trim().toUpperCase();int p=v.lastIndexOf('_');if(p>0&&p<v.length()-1&&v.substring(p+1).matches("-?\\d+"))v=v.substring(0,p);return v;}
  private static String safe(String s){return s==null?"":s;}
  private static String sha256(String s){try{byte[]b=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder x=new StringBuilder();for(byte z:b)x.append(String.format("%02x",z));return x.substring(0,32);}catch(Exception e){throw new IllegalStateException(e);}}
 }

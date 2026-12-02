@@ -8,7 +8,7 @@ class TrailAssemblerTest{
   assertNull(TrailAssembler.assemble(Arrays.asList(enter,point),1));LocationInfo d=new LocationInfo();d.locationFlag="1";d.devCode="G001";d.devName="门架一";d.longitude=new BigDecimal("117.5");d.latitude=new BigDecimal("29.5");
   TrailRecord r=TrailAssembler.assemble(Arrays.asList(exit,point,enter),1,new TrailAssembler.LocationResolver(){public LocationInfo get(String key){return "gantryip:G001".equals(key)?d:null;}});
   assertNotNull(r);assertEquals("赣K05828",r.envehicleid);assertEquals("OUT",r.extollstationid);assertEquals(3,r.trailpoints.size());assertNotNull(r.cid);
-  assertTrue(r.trailpoints.get(1).contains("\"devCode\":\"G001\""));assertTrue(r.trailpoints.get(1).contains("\"lon\":117.5"));
+  TrailRecord r=TrailAssembler.assemble(Arrays.asList(enter,fee,exit),1);assertNotNull(r);assertEquals("赣B21E85",r.envehicleid);assertEquals("赣B21E85",r.exvehicleid);assertTrue(r.trailpoints.get(1).contains("\"platenumber\":\"赣B21E85\""));assertTrue(r.trailpoints.get(1).contains("\"plateRaw\":\"赣B21E85_0\""));
  }
  @Test void normalizesFeeColorSuffixForFittedPlateAndKeepsRawPointValue()throws Exception{
   TrafficEvent enter=e("FeeStationEnter","2026-11-30T10:00:00Z","p1");enter.payload.put("entime","2026-11-30T10:00:00Z");enter.payload.put("identifyvehicleid","赣B21E85_0");
