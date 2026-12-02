@@ -26,7 +26,7 @@ public class TrailAggregateFunction extends KeyedBroadcastProcessFunction<String
   // Keep the live Redis view current, but defer the durable fitted version until the
   // per-plate stream has been quiet for 60 seconds. Points arriving inside this grace
   // period are sorted together before publication.
-  if(resetTrip)retryTimer.clear();Long scheduled=retryTimer.value();if(scheduled==null){long t=s.lastTouchedProcessingTime+RETRY_INTERVAL_MS;retryTimer.update(t);ctx.timerService().registerProcessingTimeTimer(t);}
+  if(resetTrip)retryTimer.clear();boolean hasExit=false;for(TrafficEvent active:s.events)if("FeeStationExit".equals(active.stateType)){hasExit=true;break;}Long scheduled=retryTimer.value();if(hasExit&&scheduled==null){long t=s.lastTouchedProcessingTime+RETRY_INTERVAL_MS;retryTimer.update(t);ctx.timerService().registerProcessingTimeTimer(t);}
   state.update(s);ctx.output(LIVE,JSON.writeValueAsString(s));
  }
  @Override public void onTimer(long timestamp,OnTimerContext ctx,Collector<TrailRecord>out)throws Exception{
