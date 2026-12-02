@@ -76,6 +76,9 @@ public class PipelineOptions implements Serializable {
         options.put("trail.dedup.ttl.ms", String.valueOf(7L * 24 * 3600 * 1000));
         options.put("trail.dedup.max-per-key", "20000");
         options.put("trail.plate.key-with-color", "false");
+        // trailtype 口径：cross-province（默认，路段=1/跨省或不完整=0）| completeness（仅看证据是否齐全）
+        options.put("trail.type.policy", "cross-province");
+        options.put("trail.type.home-province", "36");
 
         options.put("dictionary.file", "");
         options.put("dictionary.db.enabled", "true");
@@ -253,6 +256,14 @@ public class PipelineOptions implements Serializable {
 
     public boolean plateKeyWithColor() {
         return getBoolean("trail.plate.key-with-color");
+    }
+
+    public String trailTypePolicy() {
+        return get("trail.type.policy", "cross-province");
+    }
+
+    public String homeProvince() {
+        return get("trail.type.home-province", "36");
     }
 
     public String dictionaryFile() {

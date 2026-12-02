@@ -70,6 +70,8 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
     private final long idleCloseMs;
     private final int maxPoints;
     private final boolean closeOnExit;
+    private final String trailTypePolicy;
+    private final String homeProvince;
 
     private transient ValueState<TrailMeta> metaState;
     private transient ListState<TrailPoint> pointsState;
@@ -91,6 +93,8 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         this.idleCloseMs = options.getLong("trail.split.idle-close.ms");
         this.maxPoints = options.maxPoints();
         this.closeOnExit = options.closeOnExit();
+        this.trailTypePolicy = options.trailTypePolicy();
+        this.homeProvince = options.homeProvince();
     }
 
     @Override
@@ -159,7 +163,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
 
         insertPoint(meta, event);
         applyEnterExit(meta, event);
-        meta.setTrailType(meta.evaluateTrailType());
+        meta.setTrailType(meta.evaluateTrailType(trailTypePolicy, homeProvince));
         meta.setLastUpdateProcessingTime(now);
 
         if (closeOnExit && event.getStateType().isExitEvidence() && meta.getExit() != null) {
@@ -350,7 +354,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         }
         TrailFittingRow row = new TrailFittingRow();
         row.setCid(meta.getCid());
-        row.setTrailtype(meta.evaluateTrailType());
+        row.setTrailtype(meta.evaluateTrailType(trailTypePolicy, homeProvince));
         row.setPreviousExtime(meta.getPublishedExtime());
         row.setTrailpoints(TrailPointCodec.encodeAll(points));
 
@@ -379,7 +383,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         }
         Instant extime = meta.effectiveExitTime();
         row.setExtime(extime);
-        if (row.getExtollstationid() == null && exit == null) {
+        if (exit == null) {
             // 未闭合行程没有出口站，extime 取最后一点时间以落入正确日分区
             row.setTrailtype(0);
         }

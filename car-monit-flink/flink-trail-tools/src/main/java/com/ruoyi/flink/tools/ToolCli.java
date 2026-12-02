@@ -45,6 +45,12 @@ public final class ToolCli {
             case "e2e":
                 System.exit(E2ECli.run(opts));
                 break;
+            case "e2e-real":
+                System.exit(RealE2ECli.run(opts));
+                break;
+            case "seed-dict":
+                System.exit(seedDictionary(opts));
+                break;
             case "verify":
                 System.exit(verify(opts));
                 break;
@@ -96,8 +102,21 @@ public final class ToolCli {
         }
     }
 
-    private static int generate(Map<String, String> opts) throws Exception {
-        long rows = Long.parseLong(opts.getOrDefault("rows", "1000000"));
+    private static int seedDictionary(Map<String, String> opts) throws Exception {
+        String url = opts.get("jdbc-url");
+        if (url == null) {
+            throw new IllegalArgumentException("缺少 --jdbc-url");
+        }
+        long seed = Long.parseLong(opts.getOrDefault("seed", "20261202"));
+        int rows = new com.ruoyi.flink.simulator.bulk.DictionarySeeder(url,
+                opts.getOrDefault("jdbc-user", "gaussdb"),
+                opts.getOrDefault("jdbc-password", ""))
+                .seed(RoadNetworkFactory.build(seed));
+        System.out.println("字典播种完成: " + rows + " 行");
+        return 0;
+    }
+
+    private static int generate(Map<String, String> opts) throws Exception {        long rows = Long.parseLong(opts.getOrDefault("rows", "1000000"));
         int threads = Integer.parseInt(opts.getOrDefault("threads", "2"));
         int days = Integer.parseInt(opts.getOrDefault("days", "90"));
         boolean seedTrails = Boolean.parseBoolean(opts.getOrDefault("seed-trails", "false"));
@@ -141,6 +160,8 @@ public final class ToolCli {
     private static void printUsage() {
         System.out.println("用法: java -jar flink-trail-tools.jar <command> [options]");
         System.out.println("  e2e       内嵌 Kafka + PostgreSQL 跑通完整轨迹链路");
+        System.out.println("  e2e-real  使用外部 Kafka/PostgreSQL/Redis 跑通完整轨迹链路（CI/现场）");
+        System.out.println("  seed-dict 向目标库播种路网字典（门架/收费站/服务区/IP）");
         System.out.println("  verify    校验轨迹表与流水表一致性");
         System.out.println("  map       生成轨迹地图预览 HTML");
         System.out.println("  loadtest  接口压测");

@@ -83,3 +83,8 @@ CREATE INDEX IF NOT EXISTS idx_raw_archive_plate
   ON ods_raw_event_archive (plate_key, capture_time DESC);
 CREATE INDEX IF NOT EXISTS idx_outbox_status
   ON search_sync_outbox (status, id);
+
+-- Outbox 幂等键：同一轨迹版本重复发布（checkpoint 重放）不得产生多条 ES 同步事件。
+-- 现网若已存在重复 event_id，需先按 event_id 去重再建唯一索引，否则会失败。
+CREATE UNIQUE INDEX IF NOT EXISTS uq_outbox_event_id
+  ON search_sync_outbox (event_id);

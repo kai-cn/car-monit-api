@@ -127,6 +127,13 @@ public class BulkDataGenerator {
 
         long begin = System.currentTimeMillis();
         int workers = Math.max(1, Math.min(threads, 16));
+        Instant rangeEnd = Instant.now();
+        Instant rangeStart = rangeEnd.minusSeconds(days * 86400L);
+        if (seedTrails) {
+            try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
+                PartitionMaintenance.ensureAround(conn, rangeStart, rangeEnd);
+            }
+        }
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         List<Future<?>> futures = new ArrayList<Future<?>>();
         for (int i = 0; i < workers; i++) {
@@ -147,6 +154,7 @@ public class BulkDataGenerator {
 
         // 稀疏表按行补数：保证「每张流水表都达到目标行数」，同时不破坏核心表的行程自洽性
         fillSparseTables(network, rowsPerTable, counters);
+        analyzeTables(tables);
 
         Map<String, Long> written = new LinkedHashMap<String, Long>();
         for (String table : tables) {
@@ -272,45 +280,90 @@ public class BulkDataGenerator {
     /**
      * 按行补齐稀疏表。服务区/省界称重/省界抓拍/收费站抓拍在真实行程中的命中率很低，
      * 若按行程凑数，生成 1000 万行需要数千万行程，时间不可接受。
-     * 这里复用同一套 payload 工厂逐行生成，保证车牌、车型、称重、位置仍然自洽。
+     * 这里复用同一套 payload 工厂逐行生成，保证车牌、车型、称重、位置仍然自洽；
+     * 每张表独立线程与连接，避免单线程串行成为千万级造数的瓶颈。
      */
     private void fillSparseTables(RoadNetwork network, long target, Map<String, AtomicLong> counters)
+            throws Exception {
+        List<StateType> pending = new ArrayList<StateType>();
+        for (StateType type : SPARSE_TYPES) {
+            AtomicLong counter = counters.get(type.table());
+            if (counter != null && counter.get() < target) {
+                pending.add(type);
+            }
+        }
+        if (pending.isEmpty()) {
+            return;
+        }
+        ExecutorService pool = Executors.newFixedThreadPool(Math.min(pending.size(), 4));
+        List<Future<?>> futures = new ArrayList<Future<?>>();
+        for (StateType type : pending) {
+            final AtomicLong counter = counters.get(type.table());
+            futures.add(pool.submit(() -> {
+                try {
+                    fillSparseTable(type, network, target, counter);
+                } catch (Exception e) {
+                    throw new IllegalStateException("稀疏表补数失败: " + type.table(), e);
+                }
+                return null;
+            }));
+        }
+        pool.shutdown();
+        for (Future<?> future : futures) {
+            future.get();
+        }
+    }
+
+    private void fillSparseTable(StateType type, RoadNetwork network, long target, AtomicLong counter)
             throws Exception {
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
             tuneForBulkLoad(conn);
-            Random random = new Random(seed ^ 0x5DEECE66DL);
+            Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L));
             EventFactory factory = new EventFactory();
             Instant end = Instant.now();
             Instant start = end.minusSeconds(days * 86400L);
-
-            for (StateType type : SPARSE_TYPES) {
-                AtomicLong counter = counters.get(type.table());
-                if (counter == null || counter.get() >= target) {
+            TableSchema tableSchema = TableSchema.load(conn, schema, type.table(), PRIMARY_KEYS.get(type));
+            List<String[]> buffer = new ArrayList<String[]>();
+            long generated = 0L;
+            long lastLog = System.currentTimeMillis();
+            while (counter.get() < target) {
+                Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
+                SimEvent event = sparseEvent(type, network, factory, random, time, end);
+                if (event == null) {
                     continue;
                 }
-                TableSchema tableSchema = TableSchema.load(conn, schema, type.table(), PRIMARY_KEYS.get(type));
-                List<String[]> buffer = new ArrayList<String[]>();
-                long generated = 0;
-                while (counter.get() < target) {
-                    Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
-                    SimEvent event = sparseEvent(type, network, factory, random, time, end);
-                    if (event == null) {
-                        continue;
-                    }
-                    buffer.add(tableSchema.textValues(event.getPayload()));
-                    counter.incrementAndGet();
-                    generated++;
-                    if (buffer.size() >= COPY_CHUNK_ROWS) {
-                        copyChunk(conn, tableSchema.copySql(), buffer);
-                    }
-                }
-                if (!buffer.isEmpty()) {
+                buffer.add(tableSchema.textValues(event.getPayload()));
+                counter.incrementAndGet();
+                generated++;
+                if (buffer.size() >= COPY_CHUNK_ROWS) {
                     copyChunk(conn, tableSchema.copySql(), buffer);
+                    conn.commit();
                 }
-                conn.commit();
-                LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
+                if (System.currentTimeMillis() - lastLog > 30000L) {
+                    LOG.info("稀疏表 {} 已生成 {} 行（目标 {}）", type.table(), counter.get(), target);
+                    lastLog = System.currentTimeMillis();
+                }
             }
+            if (!buffer.isEmpty()) {
+                copyChunk(conn, tableSchema.copySql(), buffer);
+            }
+            conn.commit();
+            LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
+        }
+    }
+
+    /** 造数后必须 ANALYZE，否则查询计划会严重偏离（尤其 1000 万行级表）。 */
+    private void analyzeTables(List<String> tables) {
+        try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password);
+             java.sql.Statement st = conn.createStatement()) {
+            for (String table : tables) {
+                long begin = System.currentTimeMillis();
+                st.execute("ANALYZE " + schema + "." + table);
+                LOG.info("ANALYZE {} 完成，耗时 {} ms", table, System.currentTimeMillis() - begin);
+            }
+        } catch (Exception e) {
+            LOG.warn("ANALYZE 失败（可手工执行）: {}", e.getMessage());
         }
     }
 

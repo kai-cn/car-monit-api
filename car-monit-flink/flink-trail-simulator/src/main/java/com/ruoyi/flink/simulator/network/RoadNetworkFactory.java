@@ -158,8 +158,9 @@ public final class RoadNetworkFactory {
             String city = nearestCity(polyline, cumulative, mileage, spec);
             RoadNetwork.Section section = road.getSections().get(Math.min(sectionCount - 1, Math.max(0, i - 1)));
             RoadNetwork.TollStation toll = new RoadNetwork.TollStation();
-            toll.setCode(String.format("G%s%sF%04d", road.getCode().replaceAll("\\D", ""),
-                    spec.orgCode.substring(6), i + 1));
+            // 编码对齐现网布局：G + 4 位路线号 + 2 位省码(36) + 3 位机构 + 4 位序号
+            // 例：G0035360070080。省码位置固定为 [5,7)，供 trailtype 省域判定使用。
+            toll.setCode(String.format("G%04d36%03d%04d", roadNum(road), orgSeq(spec.orgCode), i + 1));
             toll.setName(city + (i == 0 ? "北" : i == sectionCount ? "南" : "") + "收费站");
             toll.setRoadCode(road.getCode());
             toll.setRoadName(road.getName());
@@ -175,6 +176,10 @@ public final class RoadNetworkFactory {
             toll.setSeq(i);
             network.getTolls().add(toll);
         }
+
+        // 省界外虚拟收费站：用于生成「跨省行程」（入口或出口在省外）。
+        // 位置放在路线末端之外 3km，编码省码取相邻省份，轨迹在省界处自然结束/开始。
+        addExternalToll(network, road, spec, totalMeters);
 
         double serviceAt = 30000D;
         int serviceSeq = 0;
@@ -203,13 +208,58 @@ public final class RoadNetworkFactory {
         }
     }
 
+    private static void addExternalToll(RoadNetwork network, RoadNetwork.Road road,
+                                        RoadSpec spec, double totalMeters) {
+        String province;
+        String name;
+        switch (road.getCode()) {
+            case "G35":
+                province = "44";
+                name = "广东平远站";
+                break;
+            case "G45":
+                province = "44";
+                name = "广东连平站";
+                break;
+            case "G60":
+                province = "33";
+                name = "浙江常山站";
+                break;
+            case "G70":
+                province = "35";
+                name = "福建光泽站";
+                break;
+            default:
+                // 省内支线（S69）不构造省外站点
+                return;
+        }
+        RoadNetwork.TollStation toll = new RoadNetwork.TollStation();
+        toll.setCode(String.format("G%04d%s%03d%04d", roadNum(road), province, 900, 1));
+        toll.setName(name);
+        toll.setRoadCode(road.getCode());
+        toll.setRoadName(road.getName());
+        RoadNetwork.Section section = road.getSections().get(road.getSections().size() - 1);
+        toll.setSectionCode(section.getCode());
+        toll.setSectionName(section.getName());
+        toll.setOrgCode(section.getOrgCode());
+        toll.setOrgName(section.getOrgName());
+        toll.setMileageKm(totalMeters / 1000D + 3D);
+        toll.setPileNo(pileNo(totalMeters + 3000D, 0));
+        double[] end = spec.anchors.get(spec.anchors.size() - 1);
+        toll.setLon(round6(end[0] + 0.02D));
+        toll.setLat(round6(end[1] + 0.02D));
+        toll.setIp(ip(road.getCode(), 900));
+        toll.setSeq(900);
+        network.getTolls().add(toll);
+    }
+
     private static RoadNetwork.Gantry gantry(RoadNetwork.Road road, RoadNetwork.Section section, int seq,
                                              double mileage, double[] point, int direction, String name) {
         RoadNetwork.Gantry gantry = new RoadNetwork.Gantry();
-        gantry.setCode(String.format("G%s%s%03d%03d%03d%d010",
-                road.getCode().replaceAll("\\D", ""),
-                section.getOrgCode().substring(6), sectionIndex(road, section),
-                seq / 100, seq % 100, direction));
+        // 编码对齐现网布局：G + 4 位路线号 + 2 位省码(36) + 3 位路段 + 4 位门架序号 + 方向 + 010
+        // 例：G151736058000810010（与现网样本同构）
+        gantry.setCode(String.format("G%04d36%03d%04d%d010",
+                roadNum(road), sectionIndex(road, section), seq, direction));
         gantry.setName(name);
         gantry.setRoadCode(road.getCode());
         gantry.setRoadName(road.getName());
@@ -231,6 +281,20 @@ public final class RoadNetworkFactory {
     private static int sectionIndex(RoadNetwork.Road road, RoadNetwork.Section section) {
         int idx = road.getSections().indexOf(section);
         return idx < 0 ? 0 : idx + 1;
+    }
+
+    /** 路线号（去掉字母前缀），用于构造与现网同构的站点编码。 */
+    private static int roadNum(RoadNetwork.Road road) {
+        return Integer.parseInt(road.getCode().replaceAll("\\D", ""));
+    }
+
+    /** 机构号末 3 位，用于构造站点编码。 */
+    private static int orgSeq(String orgCode) {
+        String digits = orgCode == null ? "" : orgCode.replaceAll("\\D", "");
+        if (digits.length() <= 3) {
+            return 1;
+        }
+        return Integer.parseInt(digits.substring(digits.length() - 3));
     }
 
     private static String borderName(String roadCode) {

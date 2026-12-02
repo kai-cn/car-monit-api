@@ -43,6 +43,12 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
     private final PipelineOptions options;
     private final int batchSize;
     private final long flushIntervalMs;
+    /**
+     * 幂等删除窗口。必须覆盖「一条轨迹从首次发布到最终闭合」的最大时间跨度，
+     * 否则作业重启丢失 previousExtime 后，旧分区里的同 cid 行删不掉，会产生重复轨迹。
+     * 取 max-duration + 1 天（分区按天），且不小于 3 天。
+     */
+    private final long deleteWindowMs;
 
     private transient Connection connection;
     private transient PreparedStatement deleteStmt;
@@ -58,6 +64,7 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         this.options = options;
         this.batchSize = options.getInt("jdbc.batch.size");
         this.flushIntervalMs = options.getLong("jdbc.flush.interval.ms");
+        this.deleteWindowMs = Math.max(3L * 86400000L, options.maxTripDurationMs() + 86400000L);
     }
 
     @Override
@@ -78,7 +85,8 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         if (outboxEnabled) {
             outboxStmt = connection.prepareStatement(
                     "INSERT INTO " + schema + ".search_sync_outbox (event_id, table_name, pk, op, event_time,"
-                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')");
+                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')"
+                            + " ON CONFLICT (event_id) DO NOTHING");
         }
         buffer = new ArrayList<TrailFittingRow>(batchSize);
         lastFlushAt = System.currentTimeMillis();
@@ -135,11 +143,11 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         for (TrailFittingRow row : latest.values()) {
             Instant extime = row.getExtime() == null ? Instant.now() : row.getExtime();
             Instant dayStart = startOfDay(extime);
-            // 删除窗口取 extime ±3 天：轨迹最长 48h，足以覆盖「开区间 → 闭合」跨天变更；
-            // 即使作业重启丢失 previousExtime，也能清掉旧分区中的同 cid 行，保证全局唯一。
+            // 删除窗口按「最大轨迹时长 + 1 天」计算，而不是固定 ±3 天：
+            // 轨迹最长可跨 7 天，固定 3 天在重启后无法清掉首版所在分区的旧行。
             deleteStmt.setString(1, row.getCid());
-            deleteStmt.setTimestamp(2, Timestamp.from(dayStart.minusSeconds(3 * 86400)));
-            deleteStmt.setTimestamp(3, Timestamp.from(dayStart.plusSeconds(4 * 86400)));
+            deleteStmt.setTimestamp(2, Timestamp.from(dayStart.minusMillis(deleteWindowMs)));
+            deleteStmt.setTimestamp(3, Timestamp.from(dayStart.plusMillis(86400000L + deleteWindowMs)));
             deleteStmt.addBatch();
             Instant previous = row.getPreviousExtime();
             if (previous != null && !startOfDay(previous).equals(dayStart)) {
@@ -242,7 +250,8 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         if (outboxEnabled) {
             outboxStmt = connection.prepareStatement(
                     "INSERT INTO " + schema + ".search_sync_outbox (event_id, table_name, pk, op, event_time,"
-                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')");
+                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')"
+                            + " ON CONFLICT (event_id) DO NOTHING");
         }
     }
 

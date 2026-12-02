@@ -85,14 +85,24 @@ public class TrailMeta implements Serializable {
         return lastPointTime;
     }
 
-    /** 根据出入口证据推导完整性。 */
+    /**
+     * 根据出入口证据推导轨迹类型。默认采用「跨省全程」口径：
+     * 1 = 出入口齐全且两端均在本省（路段行程），其余为 0。
+     *
+     * @see TrailTypePolicy
+     */
     public int evaluateTrailType() {
-        boolean hasEntry = entry != null && entry.getTime() != null && entry.getStationId() != null;
-        boolean hasExit = exit != null && exit.getTime() != null && exit.getStationId() != null;
-        if (hasEntry && hasExit && !exit.getTime().isBefore(entry.getTime())) {
-            return 1;
-        }
-        return 0;
+        return evaluateTrailType(TrailTypePolicy.CROSS_PROVINCE, "36");
+    }
+
+    /**
+     * 按指定策略推导轨迹类型。
+     *
+     * @param policy       判定策略，见 {@link TrailTypePolicy}
+     * @param homeProvince 本省两位省码，空字符串表示跳过省域判断
+     */
+    public int evaluateTrailType(String policy, String homeProvince) {
+        return TrailTypePolicy.evaluate(entry, exit, policy, homeProvince);
     }
 
     public String getCid() {
