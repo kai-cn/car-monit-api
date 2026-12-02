@@ -240,3 +240,13 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 
 - JAR smoke test首次执行（run `46864886515`）因 workflow shell 中 grep 正则的引号/锚点被写坏而失败；Maven build 与 PowerShell parser 实际成功。已将检查改为不依赖单引号和正则锚点的 `grep -Fq` 固定字符串匹配，等待 CI 重跑。
+
+## 2026-12-02 外部变量与部署 JAR 验证结果
+
+- 外部变量目录与 staging env 示例已提交；逐项核对 E2E workflow 的 25 个 `secrets.*` 引用，均已在 `docs/flink-external-variables.md` 文档化，无遗漏。
+- CI run `46864348411` success：三个 PowerShell 运维脚本均由 PowerShell 7.4 Parser 成功解析，Maven clean verify success。
+- CI run `46864737317` success：将 Kafka Connector 与 RocksDB State Backend 依赖改为 compile scope 后，Java 8 Maven clean verify success。
+- CI run `46865065256` success：DDL/source mapping verifier、PowerShell Parser、Java 8 Maven clean verify、最终 shaded JAR 运行时类检查全部 success。JAR 已验证包含 FlinkKafkaConsumer、RocksDBStateBackend、Jedis、PostgreSQL Driver，且未重复打包 Flink 核心 ExecutionConfig。
+- 中间失败记录：`46864564552` 为 runtime scope 不进入编译 classpath；`46864886515` 为 shell grep 引号错误。两项均已修复并由后续 run 覆盖验证。
+- 当前分支检查点：`18fea3c4a8a8ae7040302918874e2559590c6b3a`；本段记录提交后会更新 HEAD。
+- 当前 GitHub Actions `workflow_dispatch` 查询未发现 Flink E2E 手动运行记录；尚无 staging E2E/k6 实测结果。
