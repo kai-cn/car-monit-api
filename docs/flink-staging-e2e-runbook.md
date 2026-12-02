@@ -97,8 +97,8 @@ Flink 作业自身的 Redis/Kafka/GaussDB 环境变量仍须在 Flink 集群侧�
 # 首次初始化：历史数据留在 p_before_YYYYMM，并预建未来 12 个月分区
 pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Bootstrap -MonthsAhead 12
 
-# 后续每月执行一次：从 p_default 切出刚结束的月份
-pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Extend
+# 后续每月执行一次：在预建窗口末端追加一个月（默认窗口 12 个月）
+pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Extend -MonthsAhead 12
 ```
 
 脚本只生成 SQL，不连接数据库、不自动执行。生成后必须人工检查目标分区是否已存在、当前是否仍有 `p_default`、分区边界是否符合数据库本地日期，并在维护窗口通过 openGauss 6.0 的 `gsql/psql` 客户端执行。**Bootstrap 只执行一次**；Extend 每个自然月执行一次，默认在“下一个月初 + MonthsAhead 月”处切分，避免与 Bootstrap 已预建的月份重叠。例如先预建未来 12 个月，之后每月 Extend 继续补入窗口末尾的一个月。若错过多个维护周期，应先核对 `p_default` 的当前下界，再调整 `MonthsAhead`，不可盲目重复执行；已存在同名分区或边界不在 `p_default` 范围内时 SQL 会失败。
