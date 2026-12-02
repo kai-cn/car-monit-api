@@ -151,3 +151,7 @@ The business tables use `timestamp(6)` without a timezone, while IoTDA events ma
 Before production rollout, validate one known event whose payload contains `2026-12-02T10:00:00+08:00` and confirm the corresponding openGauss `timestamp` column reads `2026-12-02 10:00:00`, while the raw event-day partition is `2026-12-02`. Also test a UTC `Z` value and a local timestamp without offset to ensure all three encodings resolve to the same instant.
 
 The GitHub Actions E2E workflow now automatically applies DDL 004 when `verify_source_tables=true`, using the `flink-staging` environment's GaussDB secrets. For manual/local runs, apply the same SQL file yourself before enabling the Flink job.
+
+## 11. Large-scale E2E runs
+
+The manual E2E workflow accepts numeric `vehicles`, `wait_seconds` and `timeout_minutes` inputs. A run with 10,000,000 vehicles emits about 200,000,000 Kafka events; expected physical staging source-table rows are 190,000,000 (ServiceAreaCapture is excluded pending mapping confirmation). For this scale, use an isolated staging database with adequate disk/WAL/partition capacity, pre-provision Kafka retention and Flink checkpoint storage, set `timeout_minutes=360`, and increase `wait_seconds` based on measured throughput. Start with 1,000 and 10,000 vehicle canaries and verify row reconciliation before attempting 10 million. This workflow does not claim that a 10-million-vehicle run has been executed.
