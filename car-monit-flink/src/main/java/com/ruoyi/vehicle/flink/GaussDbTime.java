@@ -34,7 +34,7 @@ public final class GaussDbTime {
     }
 
     public static void setTimestamp(PreparedStatement statement, int index, Timestamp value) throws SQLException {
-        if (value == null) statement.setTimestamp(index, null, businessCalendar());
+        if (value == null) statement.setNull(index, java.sql.Types.TIMESTAMP);
         else statement.setTimestamp(index, value, businessCalendar());
     }
 }
