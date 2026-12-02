@@ -22,7 +22,9 @@ public class FlinkTrailJob{
   }).name("append-only-operation-gate");
   inserts.getSideOutput(CORRECTION_DLQ).addSink(new FlinkKafkaProducer<String>(correctionDlq,new SimpleStringSchema(),pp)).name("correction-dlq");
   inserts.getSideOutput(PARSE_DLQ).addSink(new FlinkKafkaProducer<String>(dlq,new SimpleStringSchema(),pp)).name("operation-type-dlq");
-  DataStream<TrafficEvent>timed=inserts.assignTimestampsAndWatermarks(WatermarkStrategy.<TrafficEvent>forBoundedOutOfOrderness(Duration.ofSeconds(60)).withTimestampAssigner((e,t)->e.eventTimeMillis));
+  SingleOutputStreamOperator<TrafficEvent>deduped=inserts.keyBy(e->e.eventId).process(new EventDedupFunction(7)).name("global-event-id-dedup");
+  deduped.getSideOutput(EventDedupFunction.CONFLICT).addSink(new FlinkKafkaProducer<String>(dlq,new SimpleStringSchema(),pp)).name("event-id-conflict-dlq");
+  DataStream<TrafficEvent>timed=deduped.assignTimestampsAndWatermarks(WatermarkStrategy.<TrafficEvent>forBoundedOutOfOrderness(Duration.ofSeconds(60)).withTimestampAssigner((e,t)->e.eventTimeMillis));
   DataStream<DictionarySnapshot>dict=env.addSource(new RedisDictionarySource(redisCluster,redisHost,redisPort,redisPass,redisDb)).name("redis-location-dictionary-source").setParallelism(1);
   BroadcastStream<DictionarySnapshot>broadcast=dict.broadcast(TrailAggregateFunction.DICTIONARY_STATE);
   SingleOutputStreamOperator<TrailRecord>trails=timed.keyBy(TrafficEvent::getPlateKey).connect(broadcast).process(new TrailAggregateFunction(jobVersion)).name("vehicle-trail-aggregate").uid("vehicle-trail-aggregate-v1");

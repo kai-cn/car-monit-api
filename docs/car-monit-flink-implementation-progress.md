@@ -10,7 +10,7 @@
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
 2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析。
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
-4. Flink 按 plateKey keyBy、30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；本轮修正为每车牌静默 60 秒后再发布持久化拟合版本，静默重试最长 7 天。
+4. Flink 先按 eventId 全局去重（7 天 TTL），再按 plateKey keyBy；30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；每车牌静默 60 秒后发布持久化拟合版本，静默重试最长 7 天。
 5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
 6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
