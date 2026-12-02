@@ -54,7 +54,7 @@ jobs:
           KAFKA_RAW_TOPIC: ${{ secrets.KAFKA_RAW_TOPIC || 'device-raw-data' }}
           SIM_VEHICLES: ${{ inputs.vehicles }}
           SIM_LOOPS: '1'
-          SIM_PLATE_PREFIX: '赣Z'
+          SIM_PLATE_PREFIX: '赣Z${{ github.run_id }}'
           SIM_RUN_ID: ${{ github.run_id }}
         run: java -cp car-monit-flink/target/car-monit-flink-1.0.0.jar com.ruoyi.vehicle.flink.TrafficSimulatorProducer
       - name: Wait for Flink and GaussDB persistence
@@ -70,12 +70,12 @@ jobs:
           VEHICLES: ${{ inputs.vehicles }}
         run: |
           set -euo pipefail
-          raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%'")
-          types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%'")
-          mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
-          trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND cid IN (SELECT DISTINCT split_part(source_key,':',2) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%')")
-          versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z%' AND trajectory_id IN (SELECT trajectory_id FROM jl_data01.zdata_trail_fitting_version WHERE job_version LIKE 'car-monit-flink-%' AND plate_key LIKE '赣Z%')")
-          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0)")
+          raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
+          types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
+          mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
+          trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%'")
+          versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
+          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0)")
           echo "raw=$raw source_types=$types mapped_source_tables=$mapped fitting_rows=$trails version_rows=$versions invalid_trails=$invalid"
           test "$raw" -ge "$((VEHICLES * 20))"
           test "$types" -ge 8
