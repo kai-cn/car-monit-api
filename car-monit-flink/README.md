@@ -83,13 +83,18 @@ flink run -c com.ruoyi.flink.job.TrailPipelineJob \
 | [04-造数与压测](../docs/flink/04-造数与压测.md) | 千万级造数、接口压测方法 |
 | [05-CICD](../docs/flink/05-CICD.md) | GitHub Actions 流水线与门禁 |
 | [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) | 完成度、未完成事项、代码地图、接手步骤 |
+| [07-WSL环境与服务清单](../docs/flink/07-WSL环境与服务清单.md) | 本机 WSL 中间件（openGauss/Kafka/Redis/ES）与接真实环境的跑法 |
 
 ## 6. 测试
 
 ```bash
 mvn -f car-monit-flink/pom.xml test          # 单测（车牌/编解码/时间/切分/解析）
-./scripts/run-local-e2e.sh 40 4              # 端到端
+./scripts/run-local-e2e.sh 40 4              # 端到端（内嵌 Kafka + PG）
 JDBC_URL=... ./scripts/verify.sh             # 生产数据一致性校验
+
+# 目标库兼容性自检（临时 schema 跑全部 DDL + text[]/upsert/分区/unnest，跑完即删）
+java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar dbcheck \
+  --jdbc-url='jdbc:postgresql://127.0.0.1:5432/RuoYi' --jdbc-user=gaussdb --jdbc-password='***'
 ```
 
 ## 7. 已知限制

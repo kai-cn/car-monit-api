@@ -94,4 +94,10 @@ simulator（路网/行程/8 类流水/造数）、tools（内嵌 Kafka+PG 的 e2
    切换顺序见 `02-部署与运行手册.md` 开头。
 4. e2e 内嵌 PG 数据目录在 `car-monit-flink/target/embedded-pg/`（曾因默认写 C 盘 tmp 撑满系统盘）；
    `-Xmx2g` 在内存紧张时会原生分配失败，用 1500m。
-5. 本机无 Docker/GaussDB，DDL 与 `text[]` 语义用 PG 15 验证，GaussDB 专有语法待目标环境复核。
+5. **本机中间件全部在 WSL2**（不是"没有环境"）：openGauss 3.0 `127.0.0.1:5432/RuoYi`、
+   MySQL 3307、Redis 6379、Kafka 4.0 9092、ES 7.17.13 9200，mirrored 网络下 Windows 全部可达。
+   **Agent 沙箱把 `wsl.exe` 列入程序黑名单**，只能走 TCP/JDBC/HTTP；`docker`/`systemctl` 需用户在 WSL 里跑。
+   清单见 `docs/flink/07-WSL环境与服务清单.md`。
+6. 目标库兼容性自检：`java -jar flink-trail-tools-...jar dbcheck --jdbc-url=.../RuoYi`
+   （临时 schema 跑 DDL + text[]/upsert/分区/unnest，跑完 DROP，不碰 `jl_data01` 业务数据）。
+   openGauss 有登录失败锁定（默认 10 次），**不要反复试密码**。

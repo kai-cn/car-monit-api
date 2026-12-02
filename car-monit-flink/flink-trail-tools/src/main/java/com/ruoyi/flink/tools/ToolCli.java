@@ -60,6 +60,9 @@ public final class ToolCli {
             case "gen-local":
                 System.exit(BulkLocalCli.run(opts));
                 break;
+            case "dbcheck":
+                System.exit(DbCompatCli.run(opts));
+                break;
             default:
                 printUsage();
                 System.exit(1);
@@ -143,5 +146,6 @@ public final class ToolCli {
         System.out.println("  loadtest  接口压测");
         System.out.println("  gen       千万级仿真数据批量生成（写入指定 GaussDB）");
         System.out.println("  gen-local 内嵌 PostgreSQL 验证造数脚本并输出吞吐");
+        System.out.println("  dbcheck   目标库兼容性自检（临时 schema 跑 DDL + text[]/upsert/分区/unnest）");
     }
 }
