@@ -100,3 +100,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 新增 `car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1`：`Bootstrap` 模式将现有默认分区切为历史 catch-up 分区并预建未来月分区；`Extend` 模式按月从默认分区切出刚结束月份。脚本仅生成 SQL，不接触数据库凭据，也不自动执行。
 - Runbook 已增加首次初始化、每月滚动、维护窗口、数据重分布/WAL 风险及执行后核查说明。SQL 采用 openGauss 6.0 文档定义的 RANGE 分区 SPLIT 语法；必须先在目标 6.0.x staging 演练。
 - 本次未执行生成器或数据库 SQL：当前会话没有 PowerShell/openGauss staging 实例及数据库凭据；不能把脚本存在等同于分区实测通过。
+
+
+- 分区脚本复核：修正 Extend 边界，使其在每月运行时向预建窗口末端追加一个月（默认 `下月月初 + MonthsAhead`），避免在 Bootstrap 已预建月份时重复切分已存在边界。

@@ -28,8 +28,9 @@ if ($Mode -eq 'Bootstrap') {
         $statements.Add('')
     }
 } else {
-    $boundaryText = $firstBoundary.ToString('yyyy-MM-dd')
-    $partitionName = 'p_{0}' -f $firstBoundary.AddMonths(-1).ToString('yyyyMM')
+    $boundary = $firstBoundary.AddMonths($MonthsAhead)
+    $boundaryText = $boundary.ToString('yyyy-MM-dd')
+    $partitionName = 'p_{0}' -f $boundary.AddMonths(-1).ToString('yyyyMM')
     $statements.Add(("ALTER TABLE jl_data01.iot_traffic_raw_event SPLIT PARTITION p_default AT (DATE '{0}') INTO (PARTITION {1}, PARTITION p_default) UPDATE GLOBAL INDEX;" -f $boundaryText, $partitionName))
     $statements.Add(("ALTER TABLE jl_data01.zdata_trail_fitting_version SPLIT PARTITION p_default AT (TIMESTAMP '{0} 00:00:00') INTO (PARTITION {1}, PARTITION p_default) UPDATE GLOBAL INDEX;" -f $boundaryText, $partitionName))
 }
