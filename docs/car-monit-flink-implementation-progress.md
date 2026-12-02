@@ -202,3 +202,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 已调整 E2E 默认要求 `verify_source_tables=true`，新增 `require_api_load_test=true`，默认强制提供 snapshotflow、feeRecords、carTrack 三个独立端点；缺少任一端点会在压测前失败，不再以 generic API 代替三条真实查询接口。
 - k6 增加 `checks` 成功率阈值，避免仅有 HTTP transport 成功但业务状态检查失败时仍然通过；HTTP 失败率与 p95 1.5s 阈值保留。
 - 这是验收门槛代码修正，尚未执行 staging E2E；需要 GitHub Environment secrets、真实服务与作业配置。
+
+- 加固 `scripts/verify-pipeline.ps1`：增加 `-VerifySourceTables` 显式开关，默认不会把 raw source labels 当作物理表入库；启用后逐一查询七张物理表及事务 ledger，按每车 6/1/1/1/8/1/1 行的最小期望值核对。所有 psql 查询均检查退出码并要求单一整数结果；新增拟合点数、完整轨迹类型、入口/出口时间、版本 UUID registry join、重复版本和 quarantine 检查。未启用物理表校验时输出明确 WARNING。
+- 本轮 E2E 验收门槛修改提交 `46ec91a` 的 CI run `46861043675` 已成功（source DDL contract verifier + Java 8 Maven clean verify）。
