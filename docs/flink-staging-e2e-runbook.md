@@ -106,3 +106,39 @@ pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Extend
 切分 `p_default` 会重新分布其中的数据，可能产生显著 I/O、锁等待和 WAL；若默认分区已有大量历史行，先评估维护窗口、磁盘/WAL 空间和备份恢复方案。执行后用客户端的 `\\d+ jl_data01.iot_traffic_raw_event` 与 `\\d+ jl_data01.zdata_trail_fitting_version` 检查分区列表，并抽样确认跨月边界数据仍可查询。保留历史 catch-up 分区，不要直接 DROP；历史归档/清理策略需另行审批。
 
 该生成器依据 openGauss 6.0 的 `ALTER TABLE ... SPLIT PARTITION ... AT (...) INTO (...)` 语法生成命令；仍须在目标 6.0.x 小版本、实际表空间/索引配置上先做 staging 演练。参考：[openGauss 6.0 ALTER TABLE PARTITION](https://docs.opengauss.org/en/docs/6.0.0/docs/SQLReference/alter-table-partition.html)。
+
+
+## 9. Staging-only physical source-table simulator sink
+
+The Kafka simulator publishes canonical envelopes. By default, the Flink job writes only the unified raw landing table and the trajectory outputs; it does **not** populate the seven original business source tables. To test the physical source-table side independently, the repository now includes an explicitly guarded simulator-only JDBC sink.
+
+### Enable only in an isolated staging database
+
+1. Apply `car-monit-flink/deploy/sql/004_iot_simulator_source_write_ledger.sql` to the isolated staging database. The ledger primary key is `(source_system,state_type,event_id)`; it makes replay idempotent for source tables that do not declare unique constraints.
+2. Set the following environment variables on the Flink JobManager/TaskManager **before starting or redeploying the job**:
+
+```text
+SIMULATOR_SOURCE_TABLE_SINK_ENABLED=true
+SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING
+SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY
+```
+
+3. Keep this disabled in production. The job refuses to start this sink unless both the staging mode and explicit acknowledgement match. It also filters strictly to `sourceSystem=IOTDA_SIMULATOR` and `operationType=INSERT`; production IoTDA events are never written by this sink.
+4. The sink maps only the seven confirmed source event families. `ServiceAreaCapture` remains excluded until its actual IoTDA-to-table mapping is verified. The candidate `ods_cxzt_fwqclls` is not silently treated as authoritative.
+5. It reads actual table column types from `DatabaseMetaData`, uses a fixed per-event column whitelist, rejects missing required fields, and commits the source-table insert and idempotency ledger in the same transaction. Pending batches are flushed before checkpoint completion. A catalog mismatch fails the job instead of guessing a column mapping.
+
+### Reconcile source-table counts
+
+For a run with `N` vehicles, expected minimum source rows are:
+
+| Physical source table | Expected rows |
+|---|---:|
+| `ods_rt_szdn_snapshot_flow_addcode` (GantryCapture) | `6 × N` |
+| `ods_szdn_province_border_vehicle_weight_newstructure` | `1 × N` |
+| `ods_rt_szdn_snapshot_flow_provcapture_addcode` | `1 × N` |
+| `ods_rt_szdn_snapshot_flow_stationcapture_addcode` | `1 × N` |
+| `ods_lwzxsfsj_fee_records_01` | `8 × N` |
+| `ods_lwzxsfsj_fee_station_enter_01` | `1 × N` |
+| `ods_lwzxsfsj_fee_station_exit_01` | `1 × N` |
+
+The optional workflow input `verify_source_tables=true` enables the physical table reconciliation step. This is separate from the unified raw-event count; passing one does not imply the other passed. The sink is intended for isolated staging data only, not as a replacement for the upstream IoTDA/business ingestion owner.
