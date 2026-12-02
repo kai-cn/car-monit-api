@@ -3,23 +3,30 @@ on:
   workflow_dispatch:
     inputs:
       vehicles:
-        description: Number of simulated vehicles (20 events per vehicle)
+        description: Number of simulated vehicles (20 events per vehicle; 10000000 vehicles produces about 200 million Kafka events)
         required: true
-        default: '100'
+        type: number
+        default: 100
       wait_seconds:
-        description: Maximum wait before checking persisted rows
+        description: Maximum wait in seconds before checking persisted rows
         required: true
-        default: '180'
+        type: number
+        default: 600
       verify_source_tables:
         description: Require the staging-only simulator source-table sink and reconcile all seven physical source tables
         required: true
         type: boolean
         default: false
+      timeout_minutes:
+        description: Workflow timeout (use 360 for large-scale staging runs)
+        required: true
+        type: number
+        default: 60
 jobs:
   e2e:
     runs-on: ubuntu-latest
     environment: flink-staging
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.timeout_minutes }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
