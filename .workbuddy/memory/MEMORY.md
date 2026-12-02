@@ -71,3 +71,27 @@
 - 云产物 native（368MB）vs 同版 JVM jar：7/7 端点字节级一致；native 启动 2.65s/305MB vs JVM 16.9s/598MB。
 - 凭据：本轮 Secrets 用测试值；**公开前必须外部轮换真实凭据**（见 09 号文档），轮换后用
   `D:/work/runtime-logs/update_gh_secrets.py` 更新。HTTPS git push 被网络重置，用 SSH:443 + deploy key。
+
+## 轨迹 Flink 链路（分支 `iot-flink-deepseek`，提交 de48d079）
+
+独立 Maven 工程 `car-monit-flink/`（Flink 1.17.2 + Java 8，**不继承**根 pom 的 Spring Boot BOM），
+四模块：common（模型/编解码/字典）、job（Kafka→解析→聚合→ODS/轨迹/Outbox/DLQ）、
+simulator（路网/行程/8 类流水/造数）、tools（内嵌 Kafka+PG 的 e2e/校验/地图/压测）。
+
+- 构建：`cd car-monit-flink && mvn -B install`（4 模块约 37s，27 个单测）
+- e2e：`java -Dfile.encoding=UTF-8 -Xmx1500m -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar e2e --duration=30 --rate=4 --out=target/e2e-final`
+  → PASS，95 轨迹/3832 点/8 类来源/0 重复；产物含 `verify-report.txt` 与自包含 SVG 地图
+- 造数：`gen-local --rows=200000 --threads=2`（内嵌 PG 验证脚本）/
+  `scripts/gen-data.sh 10000000 8 90`（写目标 GaussDB）
+- 文档：`docs/flink/00~06`，**接手先读 `06-任务现状与交接.md`**
+
+必知约束：
+1. **`trailtype` 口径未确认**：现网 0=跨省全程、1=路段（`ZdataTrailTracksMapper.xml` 注释 +
+   `HighPerformanceSyncService` 判定），本实现按"有完整收费站出入口=1"推断，跨省车可能误判，
+   上线前必须业务确认（交接文档 P0-1）。
+2. 轨迹身份用 `cid = md5(车牌+首点)`，服务表只存最新版；去重下沉车牌 state，不 keyBy(eventId)。
+3. `pro-business-api` 里旧版 `VehicleTrackFlinkJob` 仍在，**两条链路同时跑会重复覆盖**，
+   切换顺序见 `02-部署与运行手册.md` 开头。
+4. e2e 内嵌 PG 数据目录在 `car-monit-flink/target/embedded-pg/`（曾因默认写 C 盘 tmp 撑满系统盘）；
+   `-Xmx2g` 在内存紧张时会原生分配失败，用 1500m。
+5. 本机无 Docker/GaussDB，DDL 与 `text[]` 语义用 PG 15 验证，GaussDB 专有语法待目标环境复核。
