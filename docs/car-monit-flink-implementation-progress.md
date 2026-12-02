@@ -214,3 +214,12 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 本轮 `verify-pipeline.ps1` 加固提交 `c8c66de`：CI run `46861275844` success，步骤包括 DDL/source mapping contract verifier 与 Java 8 Maven `clean verify`。
 - 新增 `-VerifySourceTables` 后，验证脚本可以区分 raw source labels 与七张物理业务表实际行数；默认未打开时明确 warning，不再让 raw 标签数量被误读为物理源表持久化。
 - 当前仍没有任何 `workflow_dispatch` 类型的 `flink-e2e.yml` 运行记录；未收到 staging 环境实测结果。E2E、k6 和 openGauss JDBC/DDL 不能标记通过。
+
+
+## 2026-12-02 外部变量清单与 PowerShell CI 语法门禁
+
+- 新增 `docs/flink-external-variables.md`，按 Flink Job、Kafka producer、Redis standalone/cluster、openGauss JDBC、staging-only source sink、GitHub Environment E2E Secrets 分类列出代码实际读取的变量、必需性、默认值和部署顺序。
+- 新增 `car-monit-flink/deploy/env/flink-job.staging.example.env`，仅含示例地址与空凭据，不包含任何真实密钥；明确 staging-only sink 默认关闭。
+- 通过遍历当前 Java 源码确认 FlinkTrailJob / TrafficSimulatorProducer 实际读取的环境变量；没有把尚未实现的 `CHECKPOINT_INTERVAL_MS`、`FLINK_PARALLELISM`、Kafka SASL/SSL 等写成可用配置。
+- 发现既有 Flink CI 只执行 Python DDL verifier 和 Java Maven 构建，不解析 PowerShell 运维脚本。新增 PowerShell 7.4 Parser CI 步骤，解析 `car-monit-flink/scripts/*.ps1`，避免 Windows 运维脚本语法错误漏过 Linux Maven CI。
+- 该步骤及变量模板提交后等待 GitHub Actions 验证；真实 staging secrets、服务地址和认证信息仍需环境管理员配置，不生成虚假凭据。

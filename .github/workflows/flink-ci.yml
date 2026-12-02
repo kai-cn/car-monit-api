@@ -17,5 +17,8 @@ jobs:
           cache: maven
       - name: Verify simulator source-table mappings against physical DDL
         run: python3 car-monit-flink/scripts/verify-source-table-contract.py
+      - name: Parse PowerShell operational scripts
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/powershell:7.4-ubuntu-22.04 pwsh -NoLogo -NoProfile -Command '$files = Get-ChildItem -Path car-monit-flink/scripts -Filter *.ps1 -File; $failed = $false; foreach ($file in $files) { $tokens = $null; $errors = $null; [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null; if ($errors.Count -gt 0) { $failed = $true; Write-Error ("Parse errors in {0}: {1}" -f $file.Name, ($errors.Message -join "; ")) } else { Write-Host ("PowerShell syntax OK: {0}" -f $file.Name) } }; if ($failed) { exit 1 }'
       - name: Build and test independent Flink service
         run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify
