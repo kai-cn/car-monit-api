@@ -16,4 +16,4 @@ CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event (
   PARTITION p_default VALUES LESS THAN (MAXVALUE)
 );
 COMMENT ON TABLE jl_data01.iot_traffic_raw_event IS 'IoTDA unified raw-event archive; full source payloads retained for replay and reconciliation';
-COMMENT ON COLUMN jl_data01.iot_traffic_raw_event.source_table IS 'Physical source table resolved from stateType, including ods_cxzt_fwqclls for ServiceAreaCapture';
+COMMENT ON COLUMN jl_data01.iot_traffic_raw_event.source_table IS 'Physical source table resolved from stateType; ServiceAreaCapture remains UNMAPPED until its IoTDA contract is confirmed (ods_cxzt_fwqclls is only a candidate)';

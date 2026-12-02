@@ -32,7 +32,7 @@
 | BorderWeighingCapture | ods_szdn_province_border_vehicle_weight_newstructure | checkTime / checkTimeUnix |
 | GantryCapture | ods_rt_szdn_snapshot_flow_addcode | snapshottime |
 | ProvCapture | ods_rt_szdn_snapshot_flow_provcapture_addcode | head/side/tail capture time（优先级待确认） |
-| ServiceAreaCapture | ods_cxzt_fwqclls | crosstime |
+| ServiceAreaCapture | 未确认（候选 ods_cxzt_fwqclls） | crosstime（候选字段） |
 | StationCapture | ods_rt_szdn_snapshot_flow_stationcapture_addcode | snapshottime |
 | FeeRecord | ods_lwzxsfsj_fee_records_01 | transtime |
 | FeeStationEnter | ods_lwzxsfsj_fee_station_enter_01 | entime |
@@ -40,7 +40,7 @@
 
 每辆模拟车产生 20 条消息：1 入口、1 出口、8 收费流水、6 门架抓拍，以及省界称重、省界抓拍、服务区抓拍、收费站抓拍各 1 条。1,000 万辆车约产生 2 亿条 Kafka 事件，各逻辑来源至少 1,000 万条。
 
-**关键缺口：** 本次可检索到架构设计和开发 Spec，但未检索到用户列出的 `车辆轨迹数据说明文档2.txt`。因此以上来源字段映射仍须对照该数据文件和真实 IoTDA 样例逐字段复核。当前 raw landing 保存带 source_table 标签的完整 JSON，没有把 payload 再映射写入八张既有业务流水表；必须确认由 IoTDA 接入服务继续写，还是新增逐表 JDBC sink，不能把 landing 计数冒充业务表入库数。
+**关键缺口：** 本次可检索到架构设计和开发 Spec，但未检索到用户列出的 `车辆轨迹数据说明文档2.txt`。因此以上来源字段映射仍须对照该数据文件和真实 IoTDA 样例逐字段复核。当前 raw landing 保存带 source_table 标签的完整 JSON，没有把 payload 再映射写入七张已确认来源业务表；ServiceAreaCapture 的候选表 ods_cxzt_fwqclls 尚未与真实 IoTDA 消息契约核验。必须确认由 IoTDA 接入服务继续写，还是新增逐表 JDBC sink，不能把 landing 计数冒充业务表入库数。
 
 ## 独立架构判断
 
@@ -60,7 +60,7 @@
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
-- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、8 类物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
+- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已确认物理来源标签 + 1 类待确认服务区来源、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
 - 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；若只有收费站出口记录，则从出口记录的 `entime` 恢复入口边界。7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
@@ -68,7 +68,7 @@
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
 - 修正车牌身份一致性：收费流水 `vehicleplate/identifyvehicleid` 的颜色后缀（如 `_0`）只保留在原始 `plateRaw`，拟合主表 `envehicleid/exvehicleid` 和轨迹点 `platenumber` 统一使用归一化 `plateKey`，同时在点 JSON 中保留 `plateRaw`。新增单测验证 `text[]` 中的 JSON 内容。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
-- 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮从 `5.表结构说明` 确认服务区车辆流水物理表为 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`；服务区类型已从占位映射改为真实表名，解析 `plateno/crosstime` 并纳入八表覆盖断言。用户指定的 `车辆轨迹数据说明文档2.txt` 仍未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
+- 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮从 `5.表结构说明` 发现候选服务区车辆流水表 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`；但原始轨迹说明和 Flink Spec 将 ServiceAreaCapture 来源表标为 `/` / 未提供，故代码仍保持 UNMAPPED 占位，不将候选表视为已确认。用户指定的 `车辆轨迹数据说明文档2.txt` 仍未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
 
 ## 尚未完成（不可宣称实机通过）
 

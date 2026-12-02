@@ -29,7 +29,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 ## Simulator volume
 
-每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID 和 SIM_BASE_TIME；需断点重放时必须同时传入相同 SIM_RUN_ID 与 SIM_BASE_TIME，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入八张既有业务表；当前只保证完整原始 JSON 进入统一 raw landing。
+每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID 和 SIM_BASE_TIME；需断点重放时必须同时传入相同 SIM_RUN_ID 与 SIM_BASE_TIME，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入七张已确认来源业务表；ServiceAreaCapture 仍未映射到物理表，当前只保证完整原始 JSON 进入统一 raw landing。
 
 ## Correctness decisions and remaining gates
 
@@ -37,11 +37,11 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 * 只有入口和出口证据齐全才写 fitting 表；不伪造 extime。未完成行程留在 raw archive / Redis live state。
 * `trailpoints` 是 GaussDB `text[]`，每个数组元素是一条 JSON 字符串。
 * `_0` 车牌颜色后缀保留在 plateRaw，默认从 plateKey 去除；颜色是否参与跨来源车辆身份须业务确认。
-* ServiceAreaCapture 已根据 `5.表结构说明` 映射到 `ods_cxzt_fwqclls`，以 `plateno/crosstime` 识别车牌和业务时间。
+* ServiceAreaCapture 的候选表是 `ods_cxzt_fwqclls`（字段 `plateno/crosstime`），但数据说明与 Flink Spec 仍标记来源未确认；因此当前保留 `UNMAPPED_SERVICE_AREA_SOURCE`，不把候选表作为已确认映射。
 * 当前 fitting DDL 未确认 cid 唯一约束；最新表 UPDATE-then-INSERT 在单作业内按 plateKey 串行，多作业/补算并发仍有竞争风险。
 * Flink checkpoint + JDBC/Redis 不是分布式事务。raw sink 在 checkpoint snapshot 前 flush；两个轨迹 sink 各自幂等提交；失败恢复依赖重放。
 * 默认 JDBC driver 是 PostgreSQL 兼容驱动。生产必须验证 Huawei GaussDB/openGauss 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT。
-* CDC UPDATE/DELETE correction、历史 backfill、逐字段写回八张既有业务表、ES CDC 投影、真实集群故障恢复及千万级压测尚未完成。
+* CDC UPDATE/DELETE correction、历史 backfill、逐字段写回七张已确认来源业务表及 ServiceAreaCapture 候选表、ES CDC 投影、真实集群故障恢复及千万级压测尚未完成。
 * Flink 1.13.2/Scala 2.11 已是旧版本，生产应安排 Flink/JDK 升级。
 
 ## Validation

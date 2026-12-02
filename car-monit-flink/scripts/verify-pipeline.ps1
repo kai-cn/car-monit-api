@@ -24,7 +24,7 @@ $duplicates=[int](& psql @psql -c "SELECT count(*) FROM (SELECT trajectory_id,ve
 Write-Host "raw_events=$raw source_types=$types mapped_source_tables=$mappedTypes latest_trails=$trails invalid_latest=$bad immutable_versions=$versions uuid_registry=$registry invalid_versions=$badVersions duplicate_versions=$duplicates"
 if($raw -lt ($Vehicles*20)){throw "Raw event count below expected minimum"}
 if($types -lt 8){throw "Not all eight logical source families reached the raw landing table"}
-if($mappedTypes -lt 8){throw "Not all eight physical source tables were represented in the raw landing table"}
+if($mappedTypes -lt 7){throw "Not all seven confirmed physical source tables were represented in the raw landing table; ServiceAreaCapture remains a candidate mapping"}
 if($trails -lt $Vehicles){throw "Latest fitted trail count below vehicle count"}
 if($versions -lt $Vehicles -or $registry -lt $Vehicles){throw "Immutable version or UUID registry count below vehicle count"}
 if($bad -gt 0 -or $badVersions -gt 0 -or $duplicates -gt 0){throw "Data consistency checks failed"}

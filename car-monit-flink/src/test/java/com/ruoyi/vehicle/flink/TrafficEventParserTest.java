@@ -12,14 +12,14 @@ class TrafficEventParserTest{
   assertSource("FeeRecord","transtime","ods_lwzxsfsj_fee_records_01");
   assertSource("FeeStationEnter","entime","ods_lwzxsfsj_fee_station_enter_01");
   assertSource("FeeStationExit","extime","ods_lwzxsfsj_fee_station_exit_01");
-  assertSource("ServiceAreaCapture","crosstime","ods_cxzt_fwqclls");
+  assertSource("ServiceAreaCapture","crosstime","UNMAPPED_SERVICE_AREA_SOURCE");
  }
  private void assertSource(String type,String timeField,String expectedTable){
   String json="{\"stateType\":\""+type+"\",\"payload\":{\"platenumber\":\"赣K05828\",\""+timeField+"\":\"2026-11-30T10:00:00+08:00\"}}";
   TrafficEvent event=TrafficEventParser.parse(json);assertNotNull(event,type);assertEquals(expectedTable,event.sourceTable,type);
  }
  @Test void preservesStableRootSourceKeyForRawReconciliation(){String j="{\"stateType\":\"GantryCapture\",\"sourceKey\":\"sim-run-1-GantryCapture-0\",\"eventTime\":\"2026-11-30T10:00:00+08:00\",\"payload\":{\"platenumber\":\"赣K05828\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertEquals("sim-run-1-GantryCapture-0",e.sourceKey);}
- @Test void parsesServiceAreaPlateAndCrossTime(){String j="{\"stateType\":\"ServiceAreaCapture\",\"payload\":{\"plateno\":\"赣K05828\",\"crosstime\":\"2026-11-30T10:00:00+08:00\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertEquals("赣K05828",e.plateKey);assertEquals("ods_cxzt_fwqclls",e.sourceTable);}
+ @Test void parsesServiceAreaPlateAndCrossTime(){String j="{\"stateType\":\"ServiceAreaCapture\",\"payload\":{\"plateno\":\"赣K05828\",\"crosstime\":\"2026-11-30T10:00:00+08:00\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertEquals("赣K05828",e.plateKey);assertEquals("UNMAPPED_SERVICE_AREA_SOURCE",e.sourceTable);}
  @Test void rejectsEventsWithoutBusinessTime(){assertNull(TrafficEventParser.parse("{\"stateType\":\"GantryCapture\",\"payload\":{\"platenumber\":\"赣A12345\"}}"));}
  @Test void parsesEpochSeconds(){String j="{\"stateType\":\"BorderWeighingCapture\",\"payload\":{\"plateNo\":\"赣A12345\",\"checkTimeUnix\":\"1796000000\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertTrue(e.eventTimeMillis>1700000000000L);}
 }
