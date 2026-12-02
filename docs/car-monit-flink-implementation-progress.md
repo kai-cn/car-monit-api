@@ -168,3 +168,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - E2E workflow进一步自动化：当 `verify_source_tables=true` 时，GitHub Actions 在核验 Flink Job 前通过 `flink-staging` Environment 的 GaussDB 连接自动应用幂等 DDL 004；手工运行仍按 Runbook 执行。workflow CI run `46828257857` success。
 
 - E2E workflow新增数值输入 `timeout_minutes`（默认 60，支持设置至 360）、`vehicles` 与 `wait_seconds`，可承载大规模 staging 批次；Runbook 记录 1,000/10,000 车辆 canary 后再上 10,000,000 车辆（约 2 亿 Kafka 事件、约 1.9 亿七类来源表行）的步骤与容量前置条件。尚未实际运行千万级批次。
+
+- 大规模 E2E workflow 配置 CI run `46828512379` success；支持数值车辆数/等待秒数/最长 360 分钟超时。当前仍无实际 staging secrets、Kafka/Flink/GaussDB 实例，不能执行手工 workflow_dispatch；千万级数据量仍是待实测目标。
+- 当前分支检查点 HEAD：`1c05600840ec44723368f444ec9789c33db26b12`。
