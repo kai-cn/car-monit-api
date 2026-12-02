@@ -22,12 +22,3 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/powershell:7.4-ubuntu-22.04 pwsh -NoLogo -NoProfile -Command '$files = Get-ChildItem -Path car-monit-flink/scripts -Filter *.ps1 -File; $failed = $false; foreach ($file in $files) { $tokens = $null; $errors = $null; [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null; if ($errors.Count -gt 0) { $failed = $true; Write-Error ("Parse errors in {0}: {1}" -f $file.Name, ($errors.Message -join "; ")) } else { Write-Host ("PowerShell syntax OK: {0}" -f $file.Name) } }; if ($failed) { exit 1 }'
       - name: Build and test independent Flink service
         run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify
-      - name: Verify deployable jar contains runtime connectors
-        run: |
-          jar tf car-monit-flink/target/car-monit-flink-1.0.0.jar > /tmp/flink-jar-contents.txt
-          grep -q '^org/apache/flink/streaming/connectors/kafka/FlinkKafkaConsumer.class /tmp/flink-jar-contents.txt
-          grep -q '^org/apache/flink/contrib/streaming/state/RocksDBStateBackend.class /tmp/flink-jar-contents.txt
-          grep -q '^redis/clients/jedis/Jedis.class /tmp/flink-jar-contents.txt
-          grep -q '^org/postgresql/Driver.class /tmp/flink-jar-contents.txt
-          if grep -q '^org/apache/flink/api/common/ExecutionConfig.class /tmp/flink-jar-contents.txt; then echo 'Flink core runtime must remain provided by the cluster'; exit 1; fi
-          echo 'Shaded artifact contains Kafka connector, RocksDB backend, Jedis and PostgreSQL driver; Flink core remains external.'

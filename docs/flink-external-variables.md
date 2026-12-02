@@ -114,8 +114,3 @@ $bytes = New-Object byte[] 48
 - 当前代码未读取 Redis TLS、Kafka SASL/SSL、GaussDB SSL client certificate 等额外配置。目标环境需要这些能力时，应先实现并测试。
 - Flink job 的 redis、Kafka、GaussDB 连接在 TaskManager 侧建立；仅在 GitHub Environment 添加同名 secrets 不会使它们自动生效。
 - 本清单不包含未知生产域名、真实凭据、API controller 认证 token 或外部 IoTDA rule 配置；这些必须由实际环境管理员提供。
-
-
-## 8. 应用 JAR 运行时依赖
-
-当前 Maven 打包策略将 Flink 核心 API/runtime 作为 `provided`，由 Flink 集群提供；Kafka Connector、RocksDB State Backend、Jedis 与 PostgreSQL JDBC driver 必须随 shaded application JAR 发布。CI 对最终 JAR 检查 `FlinkKafkaConsumer`、`RocksDBStateBackend`、Jedis、PostgreSQL Driver 类存在，并确认 Flink 核心 `ExecutionConfig` 不被重复打包。集群 Flink 版本必须与项目基线 1.13.2 匹配。

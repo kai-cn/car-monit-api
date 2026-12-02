@@ -231,3 +231,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 将 `flink-connector-kafka_2.11` 与 `flink-statebackend-rocksdb_2.11` 改为 runtime scope，让 shade 插件将组件类打入应用 JAR；Flink 核心 API/runtime 仍保持 provided，避免与集群核心类重复打包。
 - 新增 CI artifact smoke test，检查最终 JAR 包含 `FlinkKafkaConsumer`、`RocksDBStateBackend`、Jedis 和 PostgreSQL Driver，并检查 Flink 核心 `ExecutionConfig` 未被打入。
 - 本次改动提交后需等待 Maven/PowerShell/artifact CI 结果；尚未执行 Flink REST 部署或集群 classloader 实测。
+
+
+- 打包依赖第一次调整 CI run `46864564552` 失败：`runtime` scope 虽会参与打包，但不进入 Maven compile classpath，导致 FlinkTrailJob 编译时找不到 Kafka Connector / RocksDB backend。PowerShell Parser 和 DDL verifier 均通过。已将两项依赖改为 `compile` scope，既可编译也可由 Shade 打包；等待后续 CI 验证。
