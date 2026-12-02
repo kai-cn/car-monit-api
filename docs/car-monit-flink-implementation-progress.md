@@ -234,3 +234,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 
 - 打包依赖第一次调整 CI run `46864564552` 失败：`runtime` scope 虽会参与打包，但不进入 Maven compile classpath，导致 FlinkTrailJob 编译时找不到 Kafka Connector / RocksDB backend。PowerShell Parser 和 DDL verifier 均通过。已将两项依赖改为 `compile` scope，既可编译也可由 Shade 打包；等待后续 CI 验证。
+
+
+- 修复依赖 scope 后的后续提交需补齐 artifact smoke test：先前一次 Git tree 构造以旧 tree 为 base，未保留 JAR smoke 检查段落和变量目录附录；现以当前 HEAD tree 为 base 重新补入，避免覆盖分支已有改动。
