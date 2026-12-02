@@ -164,3 +164,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 最终时区/来源 sink 修复 CI：`46828139305`（Asia/Shanghai timestamp binding + safe null binding）与 `46828144441`（来源表 batch result 检查）均 success。当前已通过 Java 8 `mvn clean verify` 的相关最新代码提交分别为 `c757b797` 和 `11d1568a`；后续只有文档提交，不改变已验证代码。
 
 - 本次工作流结束时分支 HEAD：`11d1568a3f6769932ad420a23592fa45aae20a0c`。
+
+- E2E workflow进一步自动化：当 `verify_source_tables=true` 时，GitHub Actions 在核验 Flink Job 前通过 `flink-staging` Environment 的 GaussDB 连接自动应用幂等 DDL 004；手工运行仍按 Runbook 执行。workflow CI run `46828257857` success。
