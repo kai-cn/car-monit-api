@@ -84,7 +84,11 @@ jobs:
           fi
           docker run --rm --network host \
             -v "$GITHUB_WORKSPACE:/work" \
-            -e API_QUERY_URL -e AUTHORIZATION -e RATE -e DURATION \
+            -e API_QUERY_URL -e API_QUERY_METHOD -e API_QUERY_BODY \
+            -e SNAPSHOTFLOW_URL -e SNAPSHOTFLOW_METHOD -e SNAPSHOTFLOW_BODY \
+            -e FEERECORDS_URL -e FEERECORDS_METHOD -e FEERECORDS_BODY \
+            -e CAR_TRACK_URL -e CAR_TRACK_METHOD -e CAR_TRACK_BODY \
+            -e AUTHORIZATION -e RATE -e DURATION \
             grafana/k6:0.54.0 run /work/car-monit-flink/scripts/k6-trail-query.js
       - name: Reconcile raw, source coverage, latest trails and versions
         env:
