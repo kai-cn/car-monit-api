@@ -29,3 +29,8 @@ Purpose: establish whether the existing backend Kafka consumers already populate
 - `ruoyi-system/src/main/java/com/ruoyi/base/service/impl/OdsLwzxsfsjFeeRecords01ServiceImpl.java`
 
 This audit is limited to the inspected public repository branch and does not assert that no external producer or database-side ingestion process exists.
+
+
+## Follow-up implementation note (2026-12-02)
+
+The Flink branch now contains an opt-in `SimulatorSourceTableSink` for isolated staging only. It writes the seven confirmed source event families from `IOTDA_SIMULATOR` messages and uses `iot_simulator_source_write_ledger` for replay idempotency. It is disabled by default and requires explicit staging mode/acknowledgement environment variables. This closes the simulator-vs-physical-source-table gap for a controlled E2E environment; it does **not** establish or replace production ingestion ownership for real IoTDA traffic. `ServiceAreaCapture` remains excluded pending payload/rule confirmation.
