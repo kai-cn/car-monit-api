@@ -31,7 +31,26 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 ## Simulator volume
 
-每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID 和 SIM_BASE_TIME；需断点重放时必须同时传入相同 SIM_RUN_ID 与 SIM_BASE_TIME，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入七张已确认来源业务表；ServiceAreaCapture 仍未映射到物理表，当前只保证完整原始 JSON 进入统一 raw landing。
+每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID 和 SIM_BASE_TIME；需断点重放时必须同时传入相同 SIM_RUN_ID 与 SIM_BASE_TIME，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源。默认不写入七张原始业务来源表；如需在隔离 staging 做物理表 E2E，可显式启用下文的 simulator-only sink。ServiceAreaCapture 仍未映射到物理表，当前只保证完整原始 JSON 进入统一 raw landing。
+
+## Staging physical source-table simulator sink
+
+The opt-in `SimulatorSourceTableSink` writes only Kafka events whose `sourceSystem=IOTDA_SIMULATOR` and `operationType=INSERT` into the seven confirmed physical source tables. It uses a fixed column whitelist, checks actual target catalog types at startup, writes an idempotency ledger in the same transaction, and flushes pending source rows before checkpoint completion. It excludes ServiceAreaCapture until the actual IoTDA table mapping is confirmed.
+
+For an isolated staging database only:
+
+1. Apply `deploy/sql/004_iot_simulator_source_write_ledger.sql` (the GitHub E2E workflow applies it automatically when `verify_source_tables=true`).
+2. Set these Flink JobManager/TaskManager environment variables before deploying/restarting the job:
+
+```text
+SIMULATOR_SOURCE_TABLE_SINK_ENABLED=true
+SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING
+SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY
+```
+
+The sink is disabled by default and refuses to start without the explicit staging mode/acknowledgement. Never enable it against production. See `docs/flink-staging-e2e-runbook.md` for expected per-table row counts and the optional `verify_source_tables` workflow input.
+
+All JDBC timestamp writes use `Asia/Shanghai` explicitly; local timestamp strings without an offset are interpreted as China Standard Time. This avoids dependence on the Flink container's default timezone.
 
 ## Correctness decisions and remaining gates
 
@@ -43,7 +62,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 * 当前 fitting DDL 未确认 cid 唯一约束；最新表 UPDATE-then-INSERT 在单作业内按 plateKey 串行，多作业/补算并发仍有竞争风险。
 * Flink checkpoint + JDBC/Redis 不是分布式事务。raw sink 在 checkpoint snapshot 前 flush；两个轨迹 sink 各自幂等提交；失败恢复依赖重放。
 * 默认 JDBC driver 是 PostgreSQL 兼容驱动。生产必须验证 Huawei GaussDB/openGauss 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT。
-* CDC UPDATE/DELETE correction、历史 backfill、逐字段写回七张已确认来源业务表及 ServiceAreaCapture 候选表、ES CDC 投影、真实集群故障恢复及千万级压测尚未完成。
+* CDC UPDATE/DELETE correction、历史 backfill、生产 IoTDA 来源表的权威写入责任/正式 writer 迁移尚未确认；staging simulator sink 不替代生产 writer。ServiceAreaCapture 候选表映射、CDC UPDATE/DELETE correction、ES CDC 投影、真实集群故障恢复及千万级压测尚未完成。
 * Flink 1.13.2/Scala 2.11 已是旧版本，生产应安排 Flink/JDK 升级。
 
 ## Validation
