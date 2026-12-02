@@ -11,10 +11,8 @@ public class GaussDbTrailSink extends RichSinkFunction<TrailRecord>{
  }
  @Override public void invoke(TrailRecord r,Context ctx)throws Exception{try{bind(update,r,false);int n=update.executeUpdate();if(n==0){bind(insert,r,true);insert.executeUpdate();}c.commit();}catch(Exception e){c.rollback();throw e;}}
  private void bind(PreparedStatement p,TrailRecord r,boolean withCid)throws Exception{int i=1;if(withCid)p.setString(i++,r.cid);
-  p.setObject(i++,r.enaxlecount);p.setTimestamp(i++,ts(r.entime));p.setString(i++,r.entolllaneid);p.setString(i++,r.entollstationid);p.setString(i++,r.entollstationname);p.setObject(i++,r.envehicleclass);p.setString(i++,r.envehicleid);p.setObject(i++,r.envehicletype);p.setObject(i++,r.enweight);
-  p.setTimestamp(i++,ts(r.extime));p.setString(i++,r.extolllaneid);p.setString(i++,r.extollstationid);p.setString(i++,r.extollstationname);p.setObject(i++,r.exvehicleclass);p.setString(i++,r.exvehicleid);p.setObject(i++,r.exvehicletype);p.setObject(i++,r.exweight);p.setArray(i++,c.createArrayOf("text",r.trailpoints.toArray(new String[r.trailpoints.size()])));p.setObject(i++,r.trailtype);
-  if(!withCid){p.setString(i++,r.cid);p.setTimestamp(i,ts(r.extime));}
+  p.setObject(i++,r.enaxlecount);GaussDbTime.setTimestamp(p,i++,ts(r.entime));p.setString(i++,r.entolllaneid);p.setString(i++,r.entollstationid);p.setString(i++,r.entollstationname);p.setObject(i++,r.envehicleclass);p.setString(i++,r.envehicleid);p.setObject(i++,r.envehicletype);p.setObject(i++,r.enweight);
+  GaussDbTime.setTimestamp(p,i++,ts(r.extime));p.setString(i++,r.extolllaneid);p.setString(i++,r.extollstationid);p.setString(i++,r.extollstationname);p.setObject(i++,r.exvehicleclass);p.setString(i++,r.exvehicleid);p.setObject(i++,r.exvehicletype);p.setObject(i++,r.exweight);p.setArray(i++,c.createArrayOf("text",r.trailpoints.toArray(new String[r.trailpoints.size()])));p.setObject(i++,r.trailtype);
+  if(!withCid){p.setString(i++,r.cid);GaussDbTime.setTimestamp(p,i,ts(r.extime));}
  }
- private Timestamp ts(String s){if(s==null)return null;try{return Timestamp.from(java.time.Instant.parse(s));}catch(Exception e){try{return Timestamp.from(java.time.OffsetDateTime.parse(s).toInstant());}catch(Exception x){return Timestamp.valueOf(s.replace('T',' ').substring(0,Math.min(19,s.length())));}}}
- @Override public void close()throws Exception{if(update!=null)update.close();if(insert!=null)insert.close();if(c!=null)c.close();}
-}
+ private Timestamp ts(String s){return GaussDbTime.timestamp(s);}}
