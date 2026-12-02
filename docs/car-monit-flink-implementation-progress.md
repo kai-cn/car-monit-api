@@ -8,10 +8,10 @@
 ## 已落地
 
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
-2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析。
+2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析；INSERT 进入聚合，UPDATE/DELETE（含仅 big_id 的 DELETE）保留 raw 并进入 correction DLQ。
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
 4. Flink 先按 sourceSystem+stateType+eventId 全局去重（7 天 TTL），再按 plateKey keyBy；30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；每车牌静默 60 秒后发布持久化拟合版本，静默重试最长 7 天。
-5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
+5. 全局按 sourceSystem+stateType+eventId 做 7 天 TTL 去重，车牌状态内按 eventId+pointUuid 双键兜底；业务内容冲突进入 DLQ。
 6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
 8. `zdata_trail_fitting_version` 不可变历史版本 sink；不分区 UUID registry 保证 version_uuid 全局唯一；content_hash 冲突检测。
@@ -60,7 +60,7 @@
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
-- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已确认物理来源标签 + 1 类待确认服务区来源、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
+- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw（至少 20 条/车）、8 类事件、7 类已确认物理来源标签、ServiceArea 未映射隔离、latest、immutable version、UUID registry join 和 trailpoints（至少 3 点）做对账。可选配置 API_QUERY_URL，或 SNAPSHOTFLOW_URL/FEERECORDS_URL/CAR_TRACK_URL 及认证信息，k6 并发压测三个查询接口。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
 - 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；若只有收费站出口记录，则从出口记录的 `entime` 恢复入口边界。7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
@@ -85,8 +85,8 @@
 
 - `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`：约 2 亿事件。
 - `scripts/verify-pipeline.ps1 -Vehicles 1000`：需先执行 001/002 DDL 并启动 Kafka/Flink/Redis/GaussDB。
-- `scripts/k6-trail-query.js`：必须提供真实 API_QUERY_URL 和认证信息。
+- `scripts/k6-trail-query.js`：支持 snapshotflow、feeRecords、carTrack 三个独立 URL，可分别配置 GET/POST、body、QPS、duration 和 Authorization；未提供端点时可用 API_QUERY_URL 单接口模式。
 
 ## 下一步
 
-A. 最新提交 CI；B. 数据说明文档字段核验；C. openGauss 6.0 DDL/驱动验证；D. 1,000 车 E2E；E. 核对 8 类来源、版本表和 latest 表；F. 逐步扩大 10 万/100 万/千万级；G. 完成业务表落库、CDC/backfill、ES 投影；H. 灰度部署、回滚和持续对账。
+A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真实 payload，确认 ServiceAreaCapture 候选表和 ProvCapture 时间字段；C. openGauss 6.0 DDL/驱动/分区滚动维护实测；D. 明确七张来源业务表由现有 IoTDA consumer 写入还是新增 JDBC sink；E. 完成 UPDATE/DELETE correction/retract/backfill 和 ES CDC 一致性；F. 逐步扩大 1,000 / 10 万 / 100 万 / 千万级负载；G. 灰度部署、回滚和持续对账。
