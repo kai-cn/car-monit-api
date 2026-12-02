@@ -112,3 +112,10 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - `OdsLwzxsfsjFeeRecords01ServiceImpl` 是普通 CRUD Service，不是 Kafka ingestion consumer；已检查的 consumer package 没有 FeeRecord、FeeStationEnter/Exit、省界称重、省界抓拍、收费站抓拍、服务区抓拍的对应活动消费者。
 - 结论：当前可证实的上游写入路径只有门架抓拍。不能假设其余六张源流水表会被现有 backend 自动写入；也不能在未确定 writer ownership 前贸然增加第二个 Flink writer。下一阶段需核对外部 IoTDA 规则/CDC/部署，若确无 writer，再按每张表真实 DDL 和 payload 契约建设幂等 JDBC sink。
 - 该审计仅覆盖公开仓库 `master` 源码，不排除仓库外的 IoTDA 规则、CDC connector 或其他部署。
+
+
+## 2026-12-02 模拟器源表字段对齐复核
+
+- 逐表抽取 `5.表结构说明` 的真实列定义，确认七类来源表的主键策略并不一致：门架抓拍和收费流水/收费站出口使用业务 big_id；省界称重、省界抓拍、收费站抓拍、收费站入口使用序列或数据uuid字段；省界称重/抓拍/收费站抓拍/收费站入口并非都存在主键约束。
+- 修正模拟器源 payload：省界称重改为实际 `datauuid` 字段并补充 `dataSource/dataType/axleNum/vehicleWeight/limitWeight/load_time`；收费站入口补 `id/passid/cid/vehicleid/receivetime/load_time` 等真实列；收费站出口补 `id/cid/passid/fee/payfee/transfee/receivetime/load_time`。
+- 此变更只使 Kafka 模拟消息更贴近原表列契约，不代表原始表 JDBC 入库已经实现。真实来源表写入必须在明确 writer ownership 后另行实现；避免 Flink 和 backend 双写冲突。
