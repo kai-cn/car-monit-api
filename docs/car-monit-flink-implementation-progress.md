@@ -180,3 +180,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 真实 DDL 反向核查发现 `5.表结构说明` 中省界称重示例的 `dataSource` 值是 `ZdTrails:BorderWeighing`，而 parser 原先只识别 `BorderWeighingCapture`。已增加旧别名归一化及回归测试，防止旧 envelope 被识别为 UNKNOWN；修复 CI run `46828959112`（DDL contract verifier + Maven clean verify）success。
 - 当前分支 HEAD：`a737f5eeb1324c17c34ebe3b1429d1f77a9df515`。
+
+- DDL contract verifier进一步加强：同时校验 `TrafficEventParser` 的 eventType→physical table 映射与 `TrafficSimulatorProducer.requiredSourceFields` 对 sink 必填列的覆盖，防止 parser、producer、JDBC sink 三处映射漂移。CI run `46829100809` 的 Python DDL/parser/producer contract verifier 与 Java 8 Maven clean verify 均 success。
