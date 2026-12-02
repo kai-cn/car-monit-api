@@ -70,9 +70,9 @@ jobs:
           VEHICLES: ${{ inputs.vehicles }}
         run: |
           set -euo pipefail
-          raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
-          types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
-          mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
+          raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
+          types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
+          mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
           trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%'")
           versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
           invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0)")

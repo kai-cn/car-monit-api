@@ -61,6 +61,8 @@
 - 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已知物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
+- 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
+- E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
 - 复核仓库 `5.表结构说明` 中的七类已知来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。用户指定的 `车辆轨迹数据说明文档2.txt` 本轮未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
 
 ## 尚未完成（不可宣称实机通过）
