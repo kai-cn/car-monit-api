@@ -18,6 +18,13 @@ public class FlinkTrailJob{
   parsed.getSideOutput(PARSE_DLQ).addSink(new FlinkKafkaProducer<String>(dlq,new SimpleStringSchema(),pp)).name("parse-dlq");
   parsed.getSideOutput(PARSE_DLQ).addSink(new RawQuarantineSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-raw-message-quarantine");
   parsed.addSink(new RawEventSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-raw-event-landing").uid("gaussdb-raw-event-landing-v1");
+  if(Boolean.parseBoolean(req("SIMULATOR_SOURCE_TABLE_SINK_ENABLED","false"))){
+   if(!"STAGING".equalsIgnoreCase(req("SIMULATOR_SOURCE_TABLE_SINK_MODE",""))||!"I_UNDERSTAND_STAGING_ONLY".equals(req("SIMULATOR_SOURCE_TABLE_SINK_ACK","")))
+    throw new IllegalArgumentException("Simulator source-table sink requires MODE=STAGING and ACK=I_UNDERSTAND_STAGING_ONLY");
+   parsed.filter(new org.apache.flink.api.common.functions.FilterFunction<TrafficEvent>(){
+    @Override public boolean filter(TrafficEvent e){return "IOTDA_SIMULATOR".equals(e.sourceSystem)&&"INSERT".equals(e.operationType)&&!"ServiceAreaCapture".equals(e.stateType);}
+   }).addSink(new SimulatorSourceTableSink(jdbc,dbUser,dbPass,dbDriver)).name("staging-simulator-physical-source-tables").uid("staging-simulator-source-table-sink-v1");
+  }
   SingleOutputStreamOperator<TrafficEvent>inserts=parsed.process(new ProcessFunction<TrafficEvent,TrafficEvent>(){
    @Override public void processElement(TrafficEvent e,Context ctx,Collector<TrafficEvent>out){if("INSERT".equals(e.operationType))out.collect(e);else if("UPDATE".equals(e.operationType)||"DELETE".equals(e.operationType))ctx.output(CORRECTION_DLQ,e.rawPayload);else ctx.output(PARSE_DLQ,e.rawPayload);}
   }).name("append-only-operation-gate");
