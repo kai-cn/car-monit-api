@@ -2,7 +2,7 @@
 
 - Repository: `kai-cn/car-monit-api`
 - Branch: `iot-flink-gpt`
-- 当前阶段：独立 Flink 服务、Redis 字典广播、不可变版本 sink、UUID registry、批量 JDBC flush、原始落库和验证脚本已实现；最新提交 CI 待复核；真实环境联调未完成。
+- 当前阶段：独立 Flink 服务、Redis 字典广播、不可变版本 sink、UUID registry、批量 JDBC flush、原始落库和验证脚本已实现；2026-12-01 最新提交 CI（run 46654458025）已成功；真实环境联调未完成。
 - 前序 CI：run 46651795916，Maven BUILD SUCCESS，9 项测试通过；该次不包含后续版本历史和批量 JDBC 改动。
 
 ## 已落地
@@ -10,7 +10,7 @@
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
 2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析。
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
-4. Flink 按 plateKey keyBy、30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、60 秒重试、事件时间排序。
+4. Flink 按 plateKey keyBy、30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；本轮修正为每车牌静默 60 秒后再发布持久化拟合版本，静默重试最长 7 天。
 5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
 6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
@@ -53,6 +53,14 @@
 - Flink checkpoint + JDBC/Redis 不是分布式事务；raw sink checkpoint 前提交，两个轨迹 sink 幂等重放，Redis liveVersionNo 防止跨行程旧快照覆盖。
 - Redis 字典对象只在 Broadcast State 存一份，不复制到每条 keyed event，避免 RocksDB state 膨胀。
 - Flink 1.13.2/Scala 2.11 是兼容 Java 8 的过渡基线，长期生产应升级。
+
+## 2026-12-02 复核与修正
+
+- 分支 HEAD 基线：`3ddfc4575e2f3ea92f06d0880c6a0c63f8d5f771`。
+- 最新 GitHub Actions Flink CI：run `46654458025`，job `build-test` completed/success；该 CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
+- 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
+- 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
+- 复核仓库 `5.表结构说明` 中的七类已知来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。用户指定的 `车辆轨迹数据说明文档2.txt` 本轮未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
 
 ## 尚未完成（不可宣称实机通过）
 

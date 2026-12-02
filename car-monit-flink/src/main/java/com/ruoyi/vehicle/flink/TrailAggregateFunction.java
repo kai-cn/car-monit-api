@@ -15,17 +15,21 @@ public class TrailAggregateFunction extends KeyedBroadcastProcessFunction<String
   long previousLiveVersion=s.liveVersionNo;boolean resetTrip=false;
   if("FeeStationEnter".equals(e.stateType)&&!s.events.isEmpty()){long latestEntry=-1L;for(TrafficEvent oldEvent:s.events)if("FeeStationEnter".equals(oldEvent.stateType))latestEntry=Math.max(latestEntry,oldEvent.eventTimeMillis);if(latestEntry>0&&e.eventTimeMillis>latestEntry){ctx.output(LIVE,JSON.writeValueAsString(s));s=new AggregateState();s.liveVersionNo=previousLiveVersion;resetTrip=true;}}
   if(s.lastEventTime>0&&e.eventTimeMillis>s.lastEventTime&&e.eventTimeMillis-s.lastEventTime>SPLIT_MS){if(!s.events.isEmpty())ctx.output(LIVE,JSON.writeValueAsString(s));s=new AggregateState();s.liveVersionNo=previousLiveVersion;resetTrip=true;}
-  boolean late=s.lastEventTime>0&&e.eventTimeMillis<s.lastEventTime;compact(e);s.events.add(e);s.fingerprints.put(eventKey,payloadHash);s.fingerprints.put(pointKey,payloadHash);trimDedup(s);
+  boolean late=s.lastEventTime>0&&e.eventTimeMillis<s.lastEventTime;if(late)e.qualityFlags="LATE_EVENT";compact(e);s.events.add(e);s.fingerprints.put(eventKey,payloadHash);s.fingerprints.put(pointKey,payloadHash);trimDedup(s);
   s.lastEventTime=Math.max(s.lastEventTime,e.eventTimeMillis);s.lastTouchedProcessingTime=ctx.timerService().currentProcessingTime();s.liveVersionNo++;
   ReadOnlyBroadcastState<String,LocationInfo>dict=ctx.getBroadcastState(DICTIONARY_STATE);long dictVersion=dictionaryVersion(dict);s.dictionaryVersion=dictVersion;
   if(s.events.size()>MAX_POINTS){TrafficEvent removed=s.events.remove(0);ctx.output(DLQ,"trajectory overflow plate="+e.plateKey+" point="+removed.pointUuid);}
   Collections.sort(s.events,new Comparator<TrafficEvent>(){public int compare(TrafficEvent a,TrafficEvent b){int c=Long.compare(a.eventTimeMillis,b.eventTimeMillis);return c!=0?c:a.pointUuid.compareTo(b.pointUuid);}});
-  String reason=dictVersion>s.lastPublishedDictionaryVersion?"DICTIONARY_UPDATE":(late?"LATE_EVENT":"REPLAY");publishIfChanged(s,dict,dictVersion,ctx.timerService().currentWatermark(),reason,out);
+  // Keep the live Redis view current, but defer the durable fitted version until the
+  // per-plate stream has been quiet for 60 seconds. Points arriving inside this grace
+  // period are sorted together before publication.
   if(resetTrip)retryTimer.clear();Long scheduled=retryTimer.value();if(scheduled==null){long t=s.lastTouchedProcessingTime+RETRY_INTERVAL_MS;retryTimer.update(t);ctx.timerService().registerProcessingTimeTimer(t);}
   state.update(s);ctx.output(LIVE,JSON.writeValueAsString(s));
  }
  @Override public void onTimer(long timestamp,OnTimerContext ctx,Collector<TrailRecord>out)throws Exception{
   Long expected=retryTimer.value();if(expected==null||expected.longValue()!=timestamp)return;AggregateState s=state.value();if(s==null||s.events.isEmpty()){retryTimer.clear();return;}long now=ctx.timerService().currentProcessingTime();
+  long quietDeadline=s.lastTouchedProcessingTime+RETRY_INTERVAL_MS;
+  if(now<quietDeadline){retryTimer.update(quietDeadline);ctx.timerService().registerProcessingTimeTimer(quietDeadline);return;}
   if(now-s.lastTouchedProcessingTime>RETRY_WINDOW_MS){retryTimer.clear();return;}
   ReadOnlyBroadcastState<String,LocationInfo>dict=ctx.getBroadcastState(DICTIONARY_STATE);long dictVersion=dictionaryVersion(dict);s.dictionaryVersion=dictVersion;long before=s.versionNo;
   String reason=dictVersion>s.lastPublishedDictionaryVersion?"DICTIONARY_UPDATE":"REPLAY";publishIfChanged(s,dict,dictVersion,ctx.timerService().currentWatermark(),reason,out);

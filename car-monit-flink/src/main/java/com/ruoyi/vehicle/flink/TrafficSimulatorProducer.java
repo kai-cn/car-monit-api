@@ -6,12 +6,12 @@ public class TrafficSimulatorProducer{
  private static final double[][]ROUTE={{118.028922,29.094453},{117.902588,29.104450},{117.784660,29.242621},{117.770189,29.254836},{117.650100,29.310200},{117.520400,29.390100},{117.390200,29.470300},{117.250100,29.550400}};
  private static final char[]ALPHABET="0123456789ABCDEFGHJKLMNPQRSTUVWXYZ".toCharArray();
  public static void main(String[]args)throws Exception{
-  String brokers=env("KAFKA_BOOTSTRAP_SERVERS","localhost:9092"),topic=env("KAFKA_RAW_TOPIC","device-raw-data");int vehicles=Integer.parseInt(env("SIM_VEHICLES","1000")),loops=Integer.parseInt(env("SIM_LOOPS","1"));
+  String brokers=env("KAFKA_BOOTSTRAP_SERVERS","localhost:9092"),topic=env("KAFKA_RAW_TOPIC","device-raw-data");int vehicles=Integer.parseInt(env("SIM_VEHICLES","1000")),loops=Integer.parseInt(env("SIM_LOOPS","1"));String runId=env("SIM_RUN_ID",UUID.randomUUID().toString());
   Properties p=new Properties();p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,brokers);p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,StringSerializer.class.getName());p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,StringSerializer.class.getName());
   p.put(ProducerConfig.ACKS_CONFIG,"all");p.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG,"true");p.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION,"5");p.put(ProducerConfig.LINGER_MS_CONFIG,"10");p.put(ProducerConfig.BATCH_SIZE_CONFIG,"65536");
   KafkaProducer<String,String>producer=new KafkaProducer<String,String>(p);Random random=new Random(20261130L);long sent=0;
   try{for(int loop=0;loop<loops;loop++)for(int v=0;v<vehicles;v++){
-   String plate=plate(loop*vehicles+v);Instant start=Instant.now().minusSeconds(random.nextInt(3600));String trip="sim-"+loop+"-"+v;
+   String plate=plate(loop*vehicles+v);Instant start=Instant.now().minusSeconds(random.nextInt(3600));String trip="sim-"+runId+"-"+loop+"-"+v;
    send(producer,topic,plate,trip,"FeeStationEnter",start,0,random);sent++;
    for(int i=0;i<ROUTE.length;i++){
     Instant t=start.plusSeconds(120+i*420L);String type=i==2?"ProvCapture":i==5?"ServiceAreaCapture":"GantryCapture";

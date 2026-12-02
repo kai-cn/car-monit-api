@@ -15,7 +15,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 ## Versioning and bounded retry
 
 * Keyed state TTL 30 天；每车最多 10,000 个待拼接/轨迹点事件，按事件时间排序；同时按 eventId 和 pointUuid 去重，重复身份但业务内容不同进入 DLQ。
-* 每 60 秒重新尝试拼接最多 7 天内的活跃状态；只在拟合内容或字典富集内容实际变化时产生新版本。超时后停止 retry，原始事件仍可用于离线修复。
+* 每车牌事件按业务时间排序；持久化拟合版本前等待该车牌连续 60 秒无新事件，再执行拼接/重试。持续有事件时顺延静默截止时间；只在拟合内容或字典富集内容实际变化时产生新版本。静默重试最多持续 7 天，超时后停止 retry，原始事件仍可用于离线修复。
 * `trajectory_id` 等于稳定 cid；`version_no` 按每条轨迹实际内容版本递增；`version_uuid` 由 trajectory_id + version_no 确定性生成；记录 `supersedes_version_uuid`、`version_reason`、`content_hash`、`source_watermark`、`job_version`、`dictionary_version`。
 * `zdata_trail_version_uuid_registry` 是不分区 UUID registry，保证 version_uuid 全局唯一且每个 trajectory_id/version_no 只能有一版；`zdata_trail_fitting_version` 保存不可变历史；`zdata_trail_fitting` 是当前最新版本兼容表。
 * Raw/version/latest JDBC sink 批量上限 500 行，5 秒定时 flush，并在 checkpoint 前 flush；同一版本键内容不同会触发数据库约束失败，不静默覆盖。
@@ -29,7 +29,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 ## Simulator volume
 
-每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入七张既有业务表。
+每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID，需断点重放时显式传入相同 SIM_RUN_ID，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入七张既有业务表。
 
 ## Correctness decisions and remaining gates
 
