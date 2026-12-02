@@ -104,13 +104,17 @@ jobs:
           raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
           types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%'")
           mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_key LIKE 'sim-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
+          unmapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND source_type='ServiceAreaCapture' AND plate_key LIKE '赣Z${GITHUB_RUN_ID}%' AND source_table='UNMAPPED_SERVICE_AREA_SOURCE'")
           trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%'")
           versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
-          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0)")
-          echo "raw=$raw source_types=$types mapped_source_tables=$mapped fitting_rows=$trails version_rows=$versions invalid_trails=$invalid"
+          uuids=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_version_uuid_registry r JOIN jl_data01.zdata_trail_fitting_version v ON v.trajectory_id=r.trajectory_id AND v.version_no=r.version_no AND v.version_uuid=r.version_uuid WHERE v.plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
+          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)<3 OR trailtype<>1 OR (entime IS NOT NULL AND extime<entime))")
+          echo "raw=$raw source_types=$types mapped_source_tables=$mapped service_area_unmapped=$unmapped fitting_rows=$trails version_rows=$versions uuid_registry_rows=$uuids invalid_trails=$invalid"
           test "$raw" -ge "$((VEHICLES * 20))"
           test "$types" -ge 8
           test "$mapped" -ge 7
+          test "$unmapped" -ge "$VEHICLES"
           test "$trails" -ge "$VEHICLES"
           test "$versions" -ge "$VEHICLES"
+          test "$uuids" -ge "$VEHICLES"
           test "$invalid" -eq 0
