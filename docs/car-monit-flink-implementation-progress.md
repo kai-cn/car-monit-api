@@ -182,3 +182,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 当前分支 HEAD：`a737f5eeb1324c17c34ebe3b1429d1f77a9df515`。
 
 - DDL contract verifier进一步加强：同时校验 `TrafficEventParser` 的 eventType→physical table 映射与 `TrafficSimulatorProducer.requiredSourceFields` 对 sink 必填列的覆盖，防止 parser、producer、JDBC sink 三处映射漂移。CI run `46829100809` 的 Python DDL/parser/producer contract verifier 与 Java 8 Maven clean verify 均 success。
+
+- BorderWeighing alias 回归测试进一步校验 sourceKey=`datauuid` 与 `checkTime` 的 +08:00 时间解析结果，CI run `46829228713`（DDL contract verifier + Java 8 Maven clean verify）success。
