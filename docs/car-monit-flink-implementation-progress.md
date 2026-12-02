@@ -174,3 +174,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 模拟器测试加强：将实际 payload 生成抽取为可测试的 `buildPayload`，单测现在直接构造八类真实模拟消息并逐字段断言必填源表字段存在，不再仅测试字段清单本身。Java 8 Maven CI run `46828648114`（重构）和 `46828665680`（实际 payload 测试）均 success。
 - 当前分支 HEAD：`1e33f1aa8f8b839be117790d610541d505b024a3`。
+
+- 新增 `verify-source-table-contract.py`，CI 在 Maven 前解析真实 `5.表结构说明` DDL，与七类 simulator source sink 白名单逐列比对，校验 required 字段和 ServiceArea 未映射状态。GitHub CI run `46828765760` 的 DDL verifier 与 Java 8 Maven build/test 均 success。
+- 当前分支代码提交 `94f191a8` 已通过上述 CI；本次检查时分支 HEAD：`94f191a84558ab7fb148cbbf8e7318e1a7f0752c`（后续进度文档提交不改动代码）。
