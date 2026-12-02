@@ -35,16 +35,17 @@ public class TrailAggregateFunction extends KeyedBroadcastProcessFunction<String
   if(now<quietDeadline){retryTimer.update(quietDeadline);ctx.timerService().registerProcessingTimeTimer(quietDeadline);return;}
   if(now-s.lastTouchedProcessingTime>RETRY_WINDOW_MS){retryTimer.clear();return;}
   ReadOnlyBroadcastState<String,LocationInfo>dict=ctx.getBroadcastState(DICTIONARY_STATE);long dictVersion=dictionaryVersion(dict);s.dictionaryVersion=dictVersion;long before=s.versionNo;
-  String reason=dictVersion>s.lastPublishedDictionaryVersion?"DICTIONARY_UPDATE":"REPLAY";publishIfChanged(s,dict,dictVersion,ctx.timerService().currentWatermark(),reason,out);
+  String reason=dictVersion>s.lastPublishedDictionaryVersion?"DICTIONARY_UPDATE":"REPLAY";boolean complete=publishIfChanged(s,dict,dictVersion,ctx.timerService().currentWatermark(),reason,out);
   if(s.versionNo>before){s.liveVersionNo++;state.update(s);ctx.output(LIVE,JSON.writeValueAsString(s));}
+  if(complete){state.update(s);retryTimer.clear();return;}
   long next=now+RETRY_INTERVAL_MS;retryTimer.update(next);ctx.timerService().registerProcessingTimeTimer(next);
  }
- private void publishIfChanged(AggregateState s,ReadOnlyBroadcastState<String,LocationInfo>dict,long dictVersion,long watermark,String reason,Collector<TrailRecord>out)throws Exception{
+ private boolean publishIfChanged(AggregateState s,ReadOnlyBroadcastState<String,LocationInfo>dict,long dictVersion,long watermark,String reason,Collector<TrailRecord>out)throws Exception{
   TrailRecord r=TrailAssembler.assemble(s.events,s.versionNo+1,new TrailAssembler.LocationResolver(){public LocationInfo get(String key)throws Exception{return key==null?null:dict.get(key);}});
-  if(r==null)return;String hash=recordHash(r);if(hash.equals(s.lastPublishedFingerprint))return;long next=s.versionNo+1;
+  if(r==null)return false;String hash=recordHash(r);if(hash.equals(s.lastPublishedFingerprint))return true;long next=s.versionNo+1;
   r.trajectoryId=r.cid;r.versionNo=next;r.versionUuid=versionUuid(r.trajectoryId,next);r.supersedesVersionUuid=s.lastPublishedVersionUuid;r.versionReason=s.versionNo==0?"INITIAL":reason;
   r.pointCount=r.trailpoints.size();r.dictionaryVersion=dictVersion;r.jobVersion=jobVersion;r.contentHash=hash;r.sourceWatermark=watermark==Long.MIN_VALUE?null:Instant.ofEpochMilli(watermark).toString();
-  s.versionNo=next;s.lastPublishedVersionUuid=r.versionUuid;s.lastPublishedFingerprint=hash;s.lastPublishedDictionaryVersion=dictVersion;out.collect(r);
+  s.versionNo=next;s.lastPublishedVersionUuid=r.versionUuid;s.lastPublishedFingerprint=hash;s.lastPublishedDictionaryVersion=dictVersion;out.collect(r);return true;
  }
  private static long entryTime(TrafficEvent e){if("FeeStationEnter".equals(e.stateType))return e.eventTimeMillis;if("FeeStationExit".equals(e.stateType))return payloadTime(e,"entime");return -1L;}
  private static long payloadTime(TrafficEvent e,String key){Object value=e.payload.get(key);if(value==null)return -1L;String s=String.valueOf(value);try{return java.time.Instant.parse(s).toEpochMilli();}catch(Exception ignored){}try{return java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli();}catch(Exception ignored){}try{return java.time.LocalDateTime.parse(s.replace(' ','T')).atZone(java.time.ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli();}catch(Exception ignored){}return -1L;}
