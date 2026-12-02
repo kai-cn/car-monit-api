@@ -140,3 +140,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - Flink 作业通过 `SIMULATOR_SOURCE_TABLE_SINK_ENABLED` 显式开启，并强制要求 `SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING` 与 `SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY`。仅筛选模拟器 INSERT 事件；默认关闭。
 - Runbook 新增 DDL/环境变量/安全限制和七张表预期行数；E2E workflow 增加可选 `verify_source_tables` 输入，逐表对账（门架 6N、省界称重 N、省界抓拍 N、收费站抓拍 N、收费流水 8N、收费站入口 N、收费站出口 N，ledger 19N）。
 - 重要边界：这是一条显式 opt-in 的 staging simulator sink，不是生产 IoTDA 来源表 owner 的替代品。必须在隔离 staging 数据库应用 DDL 004，并重启 Flink job 开启变量后，才能运行物理来源表对账。
+
+- CI 验证：source-table sink 与 checkpoint flush 的构建/单测 CI run `46827337715`、FlinK job wiring run `46827293162`、SQL DDL run `46827277343` 均 success；E2E workflow 增加可选七张来源表核对的 CI run `46827417572` success。以上仍不等于 staging E2E 已执行。
