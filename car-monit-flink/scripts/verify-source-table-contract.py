@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DDL_PATH = ROOT / "5.表结构说明"
 SINK_PATH = ROOT / "car-monit-flink/src/main/java/com/ruoyi/vehicle/flink/SimulatorSourceTableSink.java"
 PARSER_PATH = ROOT / "car-monit-flink/src/main/java/com/ruoyi/vehicle/flink/TrafficEventParser.java"
+PRODUCER_PATH = ROOT / "car-monit-flink/src/main/java/com/ruoyi/vehicle/flink/TrafficSimulatorProducer.java"
 
 def fail(message):
     print("ERROR:", message, file=sys.stderr)
@@ -16,6 +17,7 @@ def fail(message):
 ddl = DDL_PATH.read_text(encoding="utf-8")
 sink = SINK_PATH.read_text(encoding="utf-8")
 parser = PARSER_PATH.read_text(encoding="utf-8")
+producer = PRODUCER_PATH.read_text(encoding="utf-8")
 
 pattern = re.compile(
     r'register\("([^"]+)",\s*"([^"]+)",\s*\n\s*"([^"]+)",\s*\n\s*"([^"]+)"\);'
@@ -23,6 +25,8 @@ pattern = re.compile(
 registrations = list(pattern.finditer(sink))
 parser_mapping_pattern = re.compile(r'if\("([^"]+)"\.equals\(t\)\)return "([^"]+)";')
 parser_mappings = dict(parser_mapping_pattern.findall(parser))
+producer_required_pattern = re.compile(r'if\("([^"]+)"\.equals\(type\)\)return new String\[\]\{([^}]+)\};')
+producer_required = {event: set(re.findall(r'"([^"]+)"', fields)) for event, fields in producer_required_pattern.findall(producer)}
 if len(registrations) != 7:
     fail(f"expected 7 confirmed source-table registrations, found {len(registrations)}")
 
@@ -56,6 +60,8 @@ for match in registrations:
         fail(f"{event_type}: required columns absent from physical DDL: {sorted(set(required)-ddl_columns)}")
     if parser_mappings.get(event_type) != table:
         fail(f"{event_type}: parser maps to {parser_mappings.get(event_type)!r}, expected {table!r}")
+    if not set(required).issubset(producer_required.get(event_type, set())):
+        fail(f"{event_type}: sink-required fields are not guaranteed by simulator payload: {sorted(set(required)-producer_required.get(event_type, set()))}")
 
     print(f"OK {event_type}: {table} ({len(columns)} whitelisted columns, {len(required)} required)")
 
