@@ -21,6 +21,8 @@ pattern = re.compile(
     r'register\("([^"]+)",\s*"([^"]+)",\s*\n\s*"([^"]+)",\s*\n\s*"([^"]+)"\);'
 )
 registrations = list(pattern.finditer(sink))
+parser_mapping_pattern = re.compile(r'if\("([^"]+)"\.equals\(t\)\)return "([^"]+)";')
+parser_mappings = dict(parser_mapping_pattern.findall(parser))
 if len(registrations) != 7:
     fail(f"expected 7 confirmed source-table registrations, found {len(registrations)}")
 
@@ -52,6 +54,8 @@ for match in registrations:
         fail(f"{event_type}: required columns missing from whitelist: {sorted(set(required)-set(columns))}")
     if not set(required).issubset(ddl_columns):
         fail(f"{event_type}: required columns absent from physical DDL: {sorted(set(required)-ddl_columns)}")
+    if parser_mappings.get(event_type) != table:
+        fail(f"{event_type}: parser maps to {parser_mappings.get(event_type)!r}, expected {table!r}")
 
     print(f"OK {event_type}: {table} ({len(columns)} whitelisted columns, {len(required)} required)")
 
