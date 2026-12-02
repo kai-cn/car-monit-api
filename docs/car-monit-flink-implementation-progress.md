@@ -150,3 +150,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 已完成 staging-only 7 张来源表 JDBC sink、事务幂等 ledger、checkpoint flush、可选 E2E 逐表对账工作流；相关 Java/SQL/workflow CI runs `46827244276`、`46827277343`、`46827293162`、`46827337715`、`46827417572` 均 success。
 - 分区 Extend 说明已明确：Bootstrap 执行当月不运行 Extend；从下一个自然月开始每月延伸一次。仍需目标 openGauss 6.0 staging 演练。
 - 生产 IoTDA 写入责任仍未在仓库外确认；staging sink 只消费模拟器 sourceSystem，默认关闭，不可视为生产数据接入完成。
+
+
+## 2026-12-02 JDBC timestamp timezone normalization
+
+- 新增 `GaussDbTime`，统一解析 `Z`、显式 offset、无 offset 本地时间三种格式；无 offset 本地时间按 `Asia/Shanghai` 解释，所有 JDBC `setTimestamp` 均使用显式 Shanghai Calendar，避免依赖 TaskManager JVM 默认时区。
+- 覆盖 raw event landing、latest `zdata_trail_fitting`、immutable version history 和 staging simulator source sink。
+- 新增 `GaussDbTimeTest`：验证 `2026-12-02T10:00:00+08:00`、`2026-12-02T02:00:00Z`、`2026-12-02 10:00:00` 解析为同一 instant，并验证 JDBC Calendar 时区。
+- 仍需在 openGauss 6.0 staging 上核验 timestamp without time zone 的最终显示值及分区边界；单元测试不替代 JDBC 实机验证。
