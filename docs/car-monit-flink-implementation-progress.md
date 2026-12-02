@@ -127,3 +127,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 进一步修正 `TrafficSimulatorProducer` 的省界抓拍消息，补齐实际表中的 `datasource`、`platenumber`、head/side/tail capture time 及 Unix 秒字段；此前已补充省界称重 `datauuid` 和收费站进出口源表字段。
 - 明确：模拟器仍只写 Kafka；尚未创建七张来源表的 Flink JDBC sink。由于多表无唯一约束、主键策略各异，若获批由 Flink 负责写入，必须通过同一事务中的幂等 ledger + 源表插入来避免重放重复；上线前必须确认现有写入 owner，禁止未经协调双写。
 - 本轮变更等待 CI 对应 `ead28d7` 验证；E2E 和 openGauss 真实 catalog 仍未连接执行。
+
+- 新增 `TrafficSimulatorProducer.requiredSourceFields/validateSourcePayload`，每条消息发送 Kafka 前强制校验其来源表物理字段契约；新增 `TrafficSimulatorSourceContractTest` 覆盖八类事件字段契约、缺字段拒绝和未知类型拒绝。该校验只验证模拟消息结构，不代替数据库写入验证。
