@@ -4,9 +4,9 @@
 
 ## Data flow
 
-IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting_version` 不可变版本历史，(3) `jl_data01.zdata_trail_fitting` 最新兼容行，(4) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败、重复身份内容冲突和状态溢出进入 `trail-invalid-dlq`。
+IoTDA / simulator -> Kafka `device-raw-data` -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting_version` 不可变版本历史，(3) `jl_data01.zdata_trail_fitting` 最新兼容行，(4) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败、重复身份内容冲突和状态溢出进入 `trail-invalid-dlq`；旧信封 UPDATE/DELETE 原始消息进入 `trail-correction-dlq`，不会被误当作 INSERT 追加。
 
-Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `datasource=ZdTrails:<type>` 识别来源。UPDATE/DELETE 仍不作为 append-only 点处理，必须进入后续 correction/retract 实现。
+Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `datasource=ZdTrails:<type>` 识别来源。UPDATE/DELETE 暂不做在线 correction/retract；原始消息完整落库后进入 `trail-correction-dlq`，由后续修正/回放任务处理。
 
 ## Dictionary enrichment
 

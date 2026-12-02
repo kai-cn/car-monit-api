@@ -20,6 +20,11 @@ class TrafficEventParserTest{
  }
  @Test void preservesStableRootSourceKeyForRawReconciliation(){String j="{\"stateType\":\"GantryCapture\",\"sourceKey\":\"sim-run-1-GantryCapture-0\",\"eventTime\":\"2026-11-30T10:00:00+08:00\",\"payload\":{\"platenumber\":\"赣K05828\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertEquals("sim-run-1-GantryCapture-0",e.sourceKey);}
  @Test void parsesServiceAreaPlateAndCrossTime(){String j="{\"stateType\":\"ServiceAreaCapture\",\"payload\":{\"plateno\":\"赣K05828\",\"crosstime\":\"2026-11-30T10:00:00+08:00\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertEquals("赣K05828",e.plateKey);assertEquals("UNMAPPED_SERVICE_AREA_SOURCE",e.sourceTable);}
+ @Test void preservesLegacyUpdateAndDeleteOperationsForCorrectionRouting(){
+  TrafficEvent update=TrafficEventParser.parse("{\"operationType\":\"UPDATE\",\"data\":{\"datasource\":\"ZdTrails:GantryCapture\",\"bigId\":\"b1\",\"platenumber\":\"赣K05828\",\"snapshottime\":\"2026-11-30T10:00:00+08:00\"}}");
+  TrafficEvent delete=TrafficEventParser.parse("{\"operationType\":\"DELETE\",\"data\":{\"datasource\":\"ZdTrails:GantryCapture\",\"bigId\":\"b1\",\"platenumber\":\"赣K05828\",\"snapshottime\":\"2026-11-30T10:00:00+08:00\"}}");
+  assertNotNull(update);assertEquals("UPDATE",update.operationType);assertNotNull(delete);assertEquals("DELETE",delete.operationType);
+ }
  @Test void rejectsEventsWithoutBusinessTime(){assertNull(TrafficEventParser.parse("{\"stateType\":\"GantryCapture\",\"payload\":{\"platenumber\":\"赣A12345\"}}"));}
  @Test void parsesEpochSeconds(){String j="{\"stateType\":\"BorderWeighingCapture\",\"payload\":{\"plateNo\":\"赣A12345\",\"checkTimeUnix\":\"1796000000\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertTrue(e.eventTimeMillis>1700000000000L);}
 }
