@@ -85,3 +85,24 @@ Flink 作业自身的 Redis/Kafka/GaussDB 环境变量仍须在 Flink 集群侧�
 - fitting/version 少于 vehicles：检查 FeeStationEnter/Exit 字段、车牌归一化、事件时间、Redis/字典依赖、GaussDB sink 错误日志。
 - quarantine > 0：查看 `iot_traffic_raw_message_quarantine` 的 raw_payload，修复真实 payload 字段映射后重放。
 - correction DLQ 增长：检查上游是否产生 UPDATE/DELETE；需要运行 correction/replay 流程，不能直接当作新增轨迹点。
+
+
+## 8. openGauss 6.0 月分区初始化与滚动维护
+
+当前 `001` raw landing 和 `002` immutable version DDL 均只创建了 `p_default`。持续写入前，应先把默认分区切分为历史兜底分区和按月分区；之后每月把刚结束月份从 `p_default` 切出。分区键分别是 raw 表的 `event_day date` 和版本表的 `extime timestamp(6)`。
+
+仓库提供 SQL 生成器：
+
+```powershell
+# 首次初始化：历史数据留在 p_before_YYYYMM，并预建未来 12 个月分区
+pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Bootstrap -MonthsAhead 12
+
+# 后续每月执行一次：从 p_default 切出刚结束的月份
+pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Extend
+```
+
+脚本只生成 SQL，不连接数据库、不自动执行。生成后必须人工检查目标分区是否已存在、当前是否仍有 `p_default`、分区边界是否符合数据库本地日期，并在维护窗口通过 openGauss 6.0 的 `gsql/psql` 客户端执行。**Bootstrap 只执行一次**；Extend 每个自然月执行一次，重复执行会因分区重名或边界不匹配而失败。不要在存在同名分区时盲目重跑。
+
+切分 `p_default` 会重新分布其中的数据，可能产生显著 I/O、锁等待和 WAL；若默认分区已有大量历史行，先评估维护窗口、磁盘/WAL 空间和备份恢复方案。执行后用客户端的 `\\d+ jl_data01.iot_traffic_raw_event` 与 `\\d+ jl_data01.zdata_trail_fitting_version` 检查分区列表，并抽样确认跨月边界数据仍可查询。保留历史 catch-up 分区，不要直接 DROP；历史归档/清理策略需另行审批。
+
+该生成器依据 openGauss 6.0 的 `ALTER TABLE ... SPLIT PARTITION ... AT (...) INTO (...)` 语法生成命令；仍须在目标 6.0.x 小版本、实际表空间/索引配置上先做 staging 演练。参考：[openGauss 6.0 ALTER TABLE PARTITION](https://docs.opengauss.org/en/docs/6.0.0/docs/SQLReference/alter-table-partition.html)。

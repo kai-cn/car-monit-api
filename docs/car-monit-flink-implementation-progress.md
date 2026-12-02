@@ -92,3 +92,11 @@
 ## 下一步
 
 A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真实 payload，确认 ServiceAreaCapture 候选表和 ProvCapture 时间字段；C. openGauss 6.0 DDL/驱动/分区滚动维护实测；D. 明确七张来源业务表由现有 IoTDA consumer 写入还是新增 JDBC sink；E. 完成 UPDATE/DELETE correction/retract/backfill 和 ES CDC 一致性；F. 逐步扩大 1,000 / 10 万 / 100 万 / 千万级负载；G. 灰度部署、回滚和持续对账。
+
+
+## 2026-12-02 后续推进：openGauss 分区运维脚本
+
+- 复核了当前真实 DDL：`iot_traffic_raw_event.event_day` 为 DATE 分区键，`zdata_trail_fitting_version.extime` 为 TIMESTAMP 分区键；两表当前仅有 `p_default`，此前 runbook 已明确不能长期依赖默认分区。
+- 新增 `car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1`：`Bootstrap` 模式将现有默认分区切为历史 catch-up 分区并预建未来月分区；`Extend` 模式按月从默认分区切出刚结束月份。脚本仅生成 SQL，不接触数据库凭据，也不自动执行。
+- Runbook 已增加首次初始化、每月滚动、维护窗口、数据重分布/WAL 风险及执行后核查说明。SQL 采用 openGauss 6.0 文档定义的 RANGE 分区 SPLIT 语法；必须先在目标 6.0.x staging 演练。
+- 本次未执行生成器或数据库 SQL：当前会话没有 PowerShell/openGauss staging 实例及数据库凭据；不能把脚本存在等同于分区实测通过。
