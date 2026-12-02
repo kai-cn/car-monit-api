@@ -223,3 +223,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 通过遍历当前 Java 源码确认 FlinkTrailJob / TrafficSimulatorProducer 实际读取的环境变量；没有把尚未实现的 `CHECKPOINT_INTERVAL_MS`、`FLINK_PARALLELISM`、Kafka SASL/SSL 等写成可用配置。
 - 发现既有 Flink CI 只执行 Python DDL verifier 和 Java Maven 构建，不解析 PowerShell 运维脚本。新增 PowerShell 7.4 Parser CI 步骤，解析 `car-monit-flink/scripts/*.ps1`，避免 Windows 运维脚本语法错误漏过 Linux Maven CI。
 - 该步骤及变量模板提交后等待 GitHub Actions 验证；真实 staging secrets、服务地址和认证信息仍需环境管理员配置，不生成虚假凭据。
+
+
+## 2026-12-02 部署产物运行时依赖审计
+
+- 审查 `flink-deploy.yml` 后发现它只上传 shaded 应用 JAR；原 Maven 配置却把 Kafka Connector 和 RocksDB State Backend 标为 `provided`，因此无法保证上传的 JAR 自包含所需 connector/backend 类。若 Flink 集群未预装完全匹配的依赖，部署会在类加载阶段失败。
+- 将 `flink-connector-kafka_2.11` 与 `flink-statebackend-rocksdb_2.11` 改为 runtime scope，让 shade 插件将组件类打入应用 JAR；Flink 核心 API/runtime 仍保持 provided，避免与集群核心类重复打包。
+- 新增 CI artifact smoke test，检查最终 JAR 包含 `FlinkKafkaConsumer`、`RocksDBStateBackend`、Jedis 和 PostgreSQL Driver，并检查 Flink 核心 `ExecutionConfig` 未被打入。
+- 本次改动提交后需等待 Maven/PowerShell/artifact CI 结果；尚未执行 Flink REST 部署或集群 classloader 实测。
