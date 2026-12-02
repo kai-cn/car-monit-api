@@ -1,8 +1,8 @@
-param([int]$Vehicles=1000,[string]$Kafka="localhost:9092",[string]$Topic="device-raw-data",[int]$WaitSeconds=180,[string]$RunId="")
+param([int]$Vehicles=1000,[string]$Kafka="localhost:9092",[string]$Topic="device-raw-data",[int]$WaitSeconds=180,[string]$RunId="",[string]$BaseTime="")
 $ErrorActionPreference="Stop"
 foreach($name in @("GAUSSDB_HOST","GAUSSDB_DATABASE","GAUSSDB_USERNAME","GAUSSDB_PASSWORD")){if(-not (Get-Item "Env:$name" -ErrorAction SilentlyContinue)){throw "Missing environment variable $name"}}
 $env:KAFKA_BOOTSTRAP_SERVERS=$Kafka;$env:KAFKA_RAW_TOPIC=$Topic;$env:SIM_VEHICLES="$Vehicles";$env:SIM_LOOPS="1"
-if($RunId){$env:SIM_RUN_ID=$RunId}else{$env:SIM_RUN_ID=[guid]::NewGuid().ToString()}
+if($RunId){$env:SIM_RUN_ID=$RunId}else{$env:SIM_RUN_ID=[guid]::NewGuid().ToString()};if($BaseTime){$env:SIM_BASE_TIME=$BaseTime}
 $safeRunId=($env:SIM_RUN_ID -replace '[^A-Za-z0-9]','');$platePrefix="赣Z"+$safeRunId.Substring(0,[Math]::Min(8,$safeRunId.Length));$env:SIM_PLATE_PREFIX=$platePrefix
 mvn -B -ntp -f car-monit-flink/pom.xml clean package -DskipTests
 if($LASTEXITCODE -ne 0){throw "Build failed"}

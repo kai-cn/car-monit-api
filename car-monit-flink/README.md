@@ -29,7 +29,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 ## Simulator volume
 
-每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID，需断点重放时显式传入相同 SIM_RUN_ID，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入八张既有业务表；当前只保证完整原始 JSON 进入统一 raw landing。
+每辆车产生 20 条事件：1 入口、1 出口、8 收费流水、6 门架抓拍、省界称重/省界抓拍/服务区抓拍/收费站抓拍各 1 条。1,000 万辆车约 2 亿条事件。使用 `scripts/generate-load.ps1 -Vehicles 10000000 -PlatePrefix 赣Z`；每次运行默认生成独立 SIM_RUN_ID 和 SIM_BASE_TIME；需断点重放时必须同时传入相同 SIM_RUN_ID 与 SIM_BASE_TIME，请先确认 Kafka 保留空间、GaussDB 分区容量和 Flink checkpoint 容量。数据进入统一 raw landing，并通过 `source_table` 区分逻辑来源；不会自动写入八张既有业务表；当前只保证完整原始 JSON 进入统一 raw landing。
 
 ## Correctness decisions and remaining gates
 
