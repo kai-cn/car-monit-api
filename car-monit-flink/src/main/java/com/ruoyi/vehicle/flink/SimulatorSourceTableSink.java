@@ -140,7 +140,7 @@ public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> imp
     private void bind(PreparedStatement statement, int index, int sqlType, Object value) throws Exception {
         if (value == null) { statement.setNull(index, sqlType); return; }
         if (sqlType == Types.TIMESTAMP || sqlType == Types.TIMESTAMP_WITH_TIMEZONE) {
-            statement.setTimestamp(index, timestamp(value.toString()));
+            GaussDbTime.setTimestamp(statement, index, timestamp(value.toString()));
         } else if (sqlType == Types.SMALLINT) {
             statement.setShort(index, value instanceof Number ? ((Number)value).shortValue() : Short.parseShort(value.toString()));
         } else if (sqlType == Types.INTEGER) {
@@ -156,36 +156,4 @@ public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> imp
         }
     }
 
-    private Timestamp timestamp(String value) {
-        try { return Timestamp.from(Instant.parse(value)); } catch (Exception ignored) { }
-        try { return Timestamp.from(OffsetDateTime.parse(value).toInstant()); } catch (Exception ignored) { }
-        try { return Timestamp.valueOf(LocalDateTime.parse(value.replace(' ', 'T'))); } catch (Exception ignored) { }
-        throw new IllegalArgumentException("Unsupported timestamp: " + value);
-    }
-
-    private void flush() throws Exception {
-        if (pending == 0) return;
-        try {
-            for (PreparedStatement statement : inserts.values()) statement.executeBatch();
-            connection.commit();
-            pending = 0;
-            for (PreparedStatement statement : inserts.values()) statement.clearBatch();
-        } catch (Exception error) {
-            connection.rollback();
-            for (PreparedStatement statement : inserts.values()) statement.clearBatch();
-            pending = 0;
-            throw error;
-        }
-    }
-
-    @Override public void close() throws Exception {
-        Exception failure = null;
-        try { flush(); } catch (Exception error) { failure = error; }
-        try { if (ledger != null) ledger.close(); } catch (Exception error) { if (failure == null) failure = error; }
-        if (inserts != null) for (PreparedStatement statement : inserts.values()) {
-            try { statement.close(); } catch (Exception error) { if (failure == null) failure = error; }
-        }
-        try { if (connection != null) connection.close(); } catch (Exception error) { if (failure == null) failure = error; }
-        if (failure != null) throw failure;
-    }
-}
+    private Timestamp timestamp(String value) { return GaussDbTime.timestamp(value); }
