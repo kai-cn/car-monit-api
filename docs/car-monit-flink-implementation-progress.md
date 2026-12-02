@@ -171,3 +171,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 大规模 E2E workflow 配置 CI run `46828512379` success；支持数值车辆数/等待秒数/最长 360 分钟超时。当前仍无实际 staging secrets、Kafka/Flink/GaussDB 实例，不能执行手工 workflow_dispatch；千万级数据量仍是待实测目标。
 - 当前分支检查点 HEAD：`1c05600840ec44723368f444ec9789c33db26b12`。
+
+- 模拟器测试加强：将实际 payload 生成抽取为可测试的 `buildPayload`，单测现在直接构造八类真实模拟消息并逐字段断言必填源表字段存在，不再仅测试字段清单本身。Java 8 Maven CI run `46828648114`（重构）和 `46828665680`（实际 payload 测试）均 success。
+- 当前分支 HEAD：`1e33f1aa8f8b839be117790d610541d505b024a3`。
