@@ -27,7 +27,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 
 `mvn -f car-monit-flink/pom.xml clean verify`
 
-先执行 `deploy/sql/001_iot_traffic_raw_event.sql` 和 `deploy/sql/002_zdata_trail_fitting_version.sql`。两份 DDL 的 `p_default` 仅为兜底分区；生产上线前必须按 openGauss 6.0 实际语法建立日/月分区滚动维护，不能让数十亿行长期堆积在单一默认分区。第二份是拟议的 openGauss 6.x 分区 DDL，必须先在目标 minor release 验证 partition/constraint/ON CONFLICT/text[] 行为。使用 `src/main/resources/application-example.env` 配置密钥；必须设置持久化 `FLINK_CHECKPOINT_URI`。Flink 集群须运行 1.13.2，并安装匹配版本的 `flink-connector-kafka_2.11` 和 `flink-statebackend-rocksdb_2.11`。
+先执行 `deploy/sql/001_iot_traffic_raw_event.sql`、`002_zdata_trail_fitting_version.sql` 和 `003_iot_traffic_raw_message_quarantine.sql`。两份 DDL 的 `p_default` 仅为兜底分区；生产上线前必须按 openGauss 6.0 实际语法建立日/月分区滚动维护，不能让数十亿行长期堆积在单一默认分区。第二份是拟议的 openGauss 6.x 分区 DDL，必须先在目标 minor release 验证 partition/constraint/ON CONFLICT/text[] 行为。使用 `src/main/resources/application-example.env` 配置密钥；必须设置持久化 `FLINK_CHECKPOINT_URI`。Flink 集群须运行 1.13.2，并安装匹配版本的 `flink-connector-kafka_2.11` 和 `flink-statebackend-rocksdb_2.11`。
 
 ## Simulator volume
 
