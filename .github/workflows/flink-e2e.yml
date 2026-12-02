@@ -59,6 +59,18 @@ jobs:
         run: java -cp car-monit-flink/target/car-monit-flink-1.0.0.jar com.ruoyi.vehicle.flink.TrafficSimulatorProducer
       - name: Wait for Flink and GaussDB persistence
         run: sleep ${{ inputs.wait_seconds }}
+      - name: Optional authenticated API load test
+        if: ${{ secrets.API_QUERY_URL != '' }}
+        env:
+          API_QUERY_URL: ${{ secrets.API_QUERY_URL }}
+          AUTHORIZATION: ${{ secrets.API_AUTHORIZATION }}
+          RATE: ${{ secrets.API_LOAD_RATE || '20' }}
+          DURATION: ${{ secrets.API_LOAD_DURATION || '2m' }}
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -e API_QUERY_URL -e AUTHORIZATION -e RATE -e DURATION \
+            grafana/k6:0.54.0 run /work/car-monit-flink/scripts/k6-trail-query.js
       - name: Reconcile raw, source coverage, latest trails and versions
         env:
           PGHOST: ${{ secrets.GAUSSDB_HOST }}

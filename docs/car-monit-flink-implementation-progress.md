@@ -59,8 +59,9 @@
 - 分支 HEAD 基线：`3ddfc4575e2f3ea92f06d0880c6a0c63f8d5f771`。
 - 最新 GitHub Actions Flink CI：run `46654458025`，job `build-test` completed/success；修正提交 `dd8417d` 的 CI：run `46786267035` success；sourceKey/parser 修正提交 `64eadb8` 的 CI：run `46786675515` success。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证。
-- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已知物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。未配置环境 secrets 前不宣称已实机运行。
+- 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已知物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
+- 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
