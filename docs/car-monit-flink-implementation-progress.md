@@ -119,3 +119,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 逐表抽取 `5.表结构说明` 的真实列定义，确认七类来源表的主键策略并不一致：门架抓拍和收费流水/收费站出口使用业务 big_id；省界称重、省界抓拍、收费站抓拍、收费站入口使用序列或数据uuid字段；省界称重/抓拍/收费站抓拍/收费站入口并非都存在主键约束。
 - 修正模拟器源 payload：省界称重改为实际 `datauuid` 字段并补充 `dataSource/dataType/axleNum/vehicleWeight/limitWeight/load_time`；收费站入口补 `id/passid/cid/vehicleid/receivetime/load_time` 等真实列；收费站出口补 `id/cid/passid/fee/payfee/transfee/receivetime/load_time`。
 - 此变更只使 Kafka 模拟消息更贴近原表列契约，不代表原始表 JDBC 入库已经实现。真实来源表写入必须在明确 writer ownership 后另行实现；避免 Flink 和 backend 双写冲突。
+
+
+## 2026-12-02 真实来源表 DDL 契约
+
+- 新增 `docs/source-table-ddl-contract.md`，依据仓库 `5.表结构说明` 对七类确认来源表抽取物理字段、主键/序列策略和事件时间列，并单独记录服务区候选表 `ods_cxzt_fwqclls`。
+- 进一步修正 `TrafficSimulatorProducer` 的省界抓拍消息，补齐实际表中的 `datasource`、`platenumber`、head/side/tail capture time 及 Unix 秒字段；此前已补充省界称重 `datauuid` 和收费站进出口源表字段。
+- 明确：模拟器仍只写 Kafka；尚未创建七张来源表的 Flink JDBC sink。由于多表无唯一约束、主键策略各异，若获批由 Flink 负责写入，必须通过同一事务中的幂等 ledger + 源表插入来避免重放重复；上线前必须确认现有写入 owner，禁止未经协调双写。
+- 本轮变更等待 CI 对应 `ead28d7` 验证；E2E 和 openGauss 真实 catalog 仍未连接执行。
