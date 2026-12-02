@@ -38,9 +38,28 @@ public class TrafficSimulatorProducer{
   if("ServiceAreaCapture".equals(type)){d.put("locationCode","servicearea:SA-01");d.put("locationId","SA-01");d.put("plateno",plate);d.put("crosstime",time.toString());d.put("datauuid",sourceId(key));d.put("servicename","江西南城服务区");d.put("devicename","服务区入口模拟抓拍设备");d.put("ipaddress","36.103.142.13");d.put("vehicletype","小型客车");d.put("axles",d.get("lon")+","+d.get("lat"));d.put("load_time",time.plusSeconds(3).toString());}
   if("FeeStationEnter".equals(type)||"FeeStationExit".equals(type)){d.put("locationCode","stationip:36.103.141.12");d.put("locationId","G0045360150030");d.put("deviceip","36.103.141.12");}
   if("FeeStationExit".equals(type))d.put("big_id",sourceId(key));
-  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
+  validateSourcePayload(type,d);\n  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
   e.put("eventTime",time.toString());e.put("ingestTime",Instant.now().toString());e.put("plateRaw","FeeRecord".equals(type)?plate+"_0":plate);e.put("plateKey",plate);e.put("locationCode",d.get("locationCode"));e.put("payload",d);
   p.send(new ProducerRecord<String,String>(topic,plate,JSON.writeValueAsString(e)));
+ }
+
+ static String[] requiredSourceFields(String type){
+  if("GantryCapture".equals(type))return new String[]{"big_id","datasource","deviceid","gantrycode","roadcode","sectioncode","deviceip","snapshottime","snapshottimeunix","platenumber"};
+  if("BorderWeighingCapture".equals(type))return new String[]{"datauuid","dataSource","dataType","plateNo","siteId","location","checkTime","checkTimeUnix","vehicleWeight","limitWeight","axleNum"};
+  if("ProvCapture".equals(type))return new String[]{"guid","datasource","deviceip","headcapturetime","sidecapturetime","tailcapturetime","tailplatenumber","platenumber"};
+  if("StationCapture".equals(type))return new String[]{"datasource","deviceid","deviceip","tollcode","tollname","snapshottime","snapshottimeunix","receivedtime","platenumber","datauuid"};
+  if("FeeRecord".equals(type))return new String[]{"big_id","vehicleplate","transtime"};
+  if("FeeStationEnter".equals(type))return new String[]{"id","passid","cardid","entime","entollstationid","entolllaneid","identifyvehicleid","vehicleid","enaxlecount","enweight","receivetime","load_time"};
+  if("FeeStationExit".equals(type))return new String[]{"big_id","id","passid","entime","extime","entollstationid","extollstationid","envehicleid","exvehicleid","fee","payfee","transfee"};
+  if("ServiceAreaCapture".equals(type))return new String[]{"datauuid","plateno","crosstime","servicename","devicename","ipaddress","vehicletype","axles","load_time"};
+  throw new IllegalArgumentException("Unsupported simulator source type: "+type);
+ }
+ static void validateSourcePayload(String type,Map<String,Object> payload){
+  for(String field:requiredSourceFields(type)){
+   Object value=payload.get(field);
+   if(value==null||(value instanceof String&&((String)value).trim().isEmpty()))
+    throw new IllegalStateException("Simulator payload missing physical source column "+field+" for "+type);
+  }
  }
  private static String sourceId(String key){try{byte[]b=java.security.MessageDigest.getInstance("SHA-256").digest(key.getBytes(java.nio.charset.StandardCharsets.UTF_8));StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format("%02x",v));return s.substring(0,32);}catch(Exception e){throw new IllegalStateException(e);}}
  private static String plate(int n){String prefix=env("SIM_PLATE_PREFIX","赣K");char[]out=new char[5];for(int i=4;i>=0;i--){out[i]=ALPHABET[n%ALPHABET.length];n/=ALPHABET.length;}return prefix+new String(out);}
