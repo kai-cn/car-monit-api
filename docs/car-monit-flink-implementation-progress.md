@@ -10,7 +10,7 @@
 1. 独立 `car-monit-flink` Maven 工程，Java 8 / Flink 1.13.2。
 2. Kafka 标准事件及旧 IoTDA `{operationType,data}` 信封解析。
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
-4. Flink 先按 eventId 全局去重（7 天 TTL），再按 plateKey keyBy；30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；每车牌静默 60 秒后发布持久化拟合版本，静默重试最长 7 天。
+4. Flink 先按 sourceSystem+stateType+eventId 全局去重（7 天 TTL），再按 plateKey keyBy；30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；每车牌静默 60 秒后发布持久化拟合版本，静默重试最长 7 天。
 5. 按 eventId + pointUuid 双键去重；同一身份内容冲突进入 DLQ。
 6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
@@ -40,7 +40,7 @@
 
 每辆模拟车产生 20 条消息：1 入口、1 出口、8 收费流水、6 门架抓拍，以及省界称重、省界抓拍、服务区抓拍、收费站抓拍各 1 条。1,000 万辆车约产生 2 亿条 Kafka 事件，各逻辑来源至少 1,000 万条。
 
-**关键缺口：** 本次可检索到架构设计和开发 Spec，但未检索到用户列出的 `车辆轨迹数据说明文档2.txt`。因此以上来源字段映射仍须对照该数据文件和真实 IoTDA 样例逐字段复核。当前 raw landing 保存带 source_table 标签的完整 JSON，没有把 payload 再映射写入七张已确认来源业务表；ServiceAreaCapture 的候选表 ods_cxzt_fwqclls 尚未与真实 IoTDA 消息契约核验。必须确认由 IoTDA 接入服务继续写，还是新增逐表 JDBC sink，不能把 landing 计数冒充业务表入库数。
+**来源依据与关键缺口：** 已在仓库根目录找到并复核 `车辆轨迹数据说明文档2.txt`、Flink 独立架构 v2、Flink 开发 Spec v2、Backend 查询/导出 Spec 和 8 亿级查询架构。另核对 `car-monit-backend/docs/IoTDA部署与接入说明.md`：现有 IoTDA/Consumer topic 为 `ods-rt-szdn-snapshot-flow`，信封为 `{operationType,data}`，它是旧门架抓拍通道，不代表八类统一数据流。Flink 已支持 `KAFKA_RAW_TOPICS` 多 topic 订阅；生产仍需将八类设备规则统一转发到 `device-raw-data`，或在迁移期并行订阅旧 topic。ServiceAreaCapture 在数据说明和 Spec 中仍为 `/` / 未提供，`ods_cxzt_fwqclls` 只是表结构文档中的候选服务区车辆流水表，尚未与真实 IoTDA payload 对齐。当前 raw landing 保存带 source_table 标签的完整 JSON，没有把 payload 再映射写入七张已确认来源业务表；ServiceAreaCapture 的候选表 ods_cxzt_fwqclls 尚未与真实 IoTDA 消息契约核验。必须确认由 IoTDA 接入服务继续写，还是新增逐表 JDBC sink，不能把 landing 计数冒充业务表入库数。
 
 ## 独立架构判断
 
@@ -56,7 +56,7 @@
 
 ## 2026-12-02 复核与修正
 
-- 当前分支 HEAD：`b98fb5d8f64d23109cbc62335ca67f1ad24df3b0`；轨迹车牌归一化及 text[] JSON 断言核心代码提交 `48f0833` 的 CI run `46788023379` success；模拟器源表 ID 长度修正提交 `5e64638` 的 CI run `46788247032` success；可重放 SIM_BASE_TIME 提交 `b98fb5d` 的 CI run `46788339631` success。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` success。
+- 核心验证提交：车牌归一化/轨迹点 JSON 测试 `48f0833`（CI run `46788023379` success）；模拟器源表 ID 长度修正 `5e64638`（CI run `46788247032` success）；可重放 SIM_BASE_TIME `b98fb5d`（CI run `46788339631` success）；多 topic 订阅 `72c9214`（CI run `46788788441` success）；key-only DELETE 安全归档 `1f8d47e`（CI run `46788858402` success）；全局 eventId 去重 `89b39be`（CI run `46789024282` success）。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` success。
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
@@ -66,6 +66,7 @@
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID` 和 `SIM_BASE_TIME`；要精确重放同一批事件时必须同时设置相同两者。仿真 payload 中的 receivedtime/load_time 改为相对事件时间生成，避免同一 eventId/pointUuid 重放时内容哈希冲突；物理来源表 big_id/datauuid 使用 32 位稳定 sourceId，符合 varchar(50) 限制。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
+- 新增全局 `EventDedupFunction`：按 sourceSystem+stateType+eventId 做 7 天 TTL 去重；同 ID 同业务内容丢弃重复，同 ID 不同业务内容进入 DLQ。指纹忽略 `receivedtime/load_time` 等摄取元数据，避免上游重投时间变化造成误报；车牌状态内保留 pointUuid/eventId 双键兜底。
 - 修正车牌身份一致性：收费流水 `vehicleplate/identifyvehicleid` 的颜色后缀（如 `_0`）只保留在原始 `plateRaw`，拟合主表 `envehicleid/exvehicleid` 和轨迹点 `platenumber` 统一使用归一化 `plateKey`，同时在点 JSON 中保留 `plateRaw`。新增单测验证 `text[]` 中的 JSON 内容。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
 - 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮从 `5.表结构说明` 发现候选服务区车辆流水表 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`；但原始轨迹说明和 Flink Spec 将 ServiceAreaCapture 来源表标为 `/` / 未提供，故代码仍保持 UNMAPPED 占位，不将候选表视为已确认。用户指定的 `车辆轨迹数据说明文档2.txt` 仍未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
@@ -76,7 +77,7 @@
 2. openGauss 6.0 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等实测；当前新增 raw/version 表只有 p_default 兜底分区，生产必须补日/月分区滚动维护。
 3. Kafka/Flink/Redis/GaussDB 实机启动、checkpoint kill/recovery、重复消费和全量对账。
 4. 每张既有来源表及 fitting 表千万级真实落库、API k6 压测和性能基线。
-5. CDC UPDATE/DELETE correction/retract、历史回放、ES CDC 投影和人工修复工作流。
+5. CDC UPDATE/DELETE correction/retract、历史回放、ES CDC 投影和人工修复工作流；当前 UPDATE/DELETE（包括只有 big_id 的 DELETE）已归档并路由 correction DLQ，但尚未执行轨迹撤销/重算。
 6. staging secrets 配置及一次真实 Flink REST 部署演练。
 7. 对 `车辆轨迹数据说明文档2.txt` 的来源字段、设备类型和点位样例完成逐字段复核。
 
