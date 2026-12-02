@@ -160,3 +160,7 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 仍需在 openGauss 6.0 staging 上核验 timestamp without time zone 的最终显示值及分区边界；单元测试不替代 JDBC 实机验证。
 
 - 时区修正 CI：首次重构时误删了 `SimulatorSourceTableSink` 的 flush/close 尾部，导致 `reached end of file while parsing`（run `46827899439`/`46827927586`）；已恢复方法并通过 run `46828013628`（Java 8 `mvn clean verify` success）。`GaussDbTimeTest` 和所有 JDBC sink 的 Asia/Shanghai Calendar 绑定均已纳入本次成功构建。
+
+- 最终时区/来源 sink 修复 CI：`46828139305`（Asia/Shanghai timestamp binding + safe null binding）与 `46828144441`（来源表 batch result 检查）均 success。当前已通过 Java 8 `mvn clean verify` 的相关最新代码提交分别为 `c757b797` 和 `11d1568a`；后续只有文档提交，不改变已验证代码。
+
+- 本次工作流结束时分支 HEAD：`11d1568a3f6769932ad420a23592fa45aae20a0c`。
