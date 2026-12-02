@@ -25,6 +25,13 @@ public class TrafficSimulatorProducer{
   System.out.println("published="+sent+" vehicles="+((long)vehicles*loops)+" loops="+loops);
  }
  private static void send(KafkaProducer<String,String>p,String topic,String plate,String trip,String type,Instant time,int index,Random rnd)throws Exception{
+  String key=trip+":"+type+":"+index;
+  Map<String,Object>d=buildPayload(plate,trip,type,time,index,rnd);
+  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
+  e.put("eventTime",time.toString());e.put("ingestTime",Instant.now().toString());e.put("plateRaw","FeeRecord".equals(type)?plate+"_0":plate);e.put("plateKey",plate);e.put("locationCode",d.get("locationCode"));e.put("payload",d);
+  p.send(new ProducerRecord<String,String>(topic,plate,JSON.writeValueAsString(e)));
+ }
+ static Map<String,Object> buildPayload(String plate,String trip,String type,Instant time,int index,Random rnd)throws Exception{
   Map<String,Object>d=new LinkedHashMap<String,Object>();String key=trip+":"+type+":"+index;d.put("platenumber",plate);d.put("pointUuid",key);
   d.put("locationId","G15173605800"+String.format("%04d",index)+"0010");d.put("locationCode","gantryip:36.103."+((index*7)%200)+"."+((index*13)%240+1));
   d.put("lon",String.valueOf(ROUTE[Math.max(0,Math.min(index,ROUTE.length-1))][0]+(rnd.nextDouble()-.5)*.00015));d.put("lat",String.valueOf(ROUTE[Math.max(0,Math.min(index,ROUTE.length-1))][1]+(rnd.nextDouble()-.5)*.00015));
@@ -39,10 +46,10 @@ public class TrafficSimulatorProducer{
   if("FeeStationEnter".equals(type)||"FeeStationExit".equals(type)){d.put("locationCode","stationip:36.103.141.12");d.put("locationId","G0045360150030");d.put("deviceip","36.103.141.12");}
   if("FeeStationExit".equals(type))d.put("big_id",sourceId(key));
   validateSourcePayload(type,d);
-  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
-  e.put("eventTime",time.toString());e.put("ingestTime",Instant.now().toString());e.put("plateRaw","FeeRecord".equals(type)?plate+"_0":plate);e.put("plateKey",plate);e.put("locationCode",d.get("locationCode"));e.put("payload",d);
-  p.send(new ProducerRecord<String,String>(topic,plate,JSON.writeValueAsString(e)));
+  return d;
+
  }
+
 
  static String[] requiredSourceFields(String type){
   if("GantryCapture".equals(type))return new String[]{"big_id","datasource","deviceid","gantrycode","roadcode","sectioncode","deviceip","snapshottime","snapshottimeunix","platenumber"};
