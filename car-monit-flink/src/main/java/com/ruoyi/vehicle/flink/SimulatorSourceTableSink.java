@@ -161,7 +161,11 @@ public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> imp
     private void flush() throws Exception {
         if (pending == 0) return;
         try {
-            for (PreparedStatement statement : inserts.values()) statement.executeBatch();
+            for (PreparedStatement statement : inserts.values()) {
+                int[] results = statement.executeBatch();
+                for (int result : results) if (result == Statement.EXECUTE_FAILED)
+                    throw new SQLException("Simulator source-table batch reported EXECUTE_FAILED");
+            }
             connection.commit();
             pending = 0;
             for (PreparedStatement statement : inserts.values()) statement.clearBatch();
