@@ -104,3 +104,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 分区脚本复核：修正 Extend 边界，使其在每月运行时向预建窗口末端追加一个月（默认 `下月月初 + MonthsAhead`），避免在 Bootstrap 已预建月份时重复切分已存在边界。
 - 分区脚本提交 `bca5529` 的 Flink CI run `46823426261` 已完成，结果 `success`（Maven `clean verify`）。该 CI 不执行 PowerShell 生成器，也不连接 openGauss；因此仅证明仓库 Java 模块未受影响，脚本解析与分区 SQL 仍待 PowerShell/openGauss staging 验证。
+
+
+## 2026-12-02 后端来源表写入责任审计
+
+- 新增 `docs/source-table-ingestion-audit.md`，直接检查 `kai-cn/car-monit-backend/master` 的 Kafka consumer package：只有 `SnapshotFlowKafkaConsumerV2` 的 `@KafkaListener` 处于启用状态，订阅旧门架 topic `ods-rt-szdn-snapshot-flow`，写 `ods_rt_szdn_snapshot_flow_addcode` 并更新 ES；`SnapshotFlowKafkaConsumer` 和两类 Debezium consumer 的 listener 注解均被注释。
+- `OdsLwzxsfsjFeeRecords01ServiceImpl` 是普通 CRUD Service，不是 Kafka ingestion consumer；已检查的 consumer package 没有 FeeRecord、FeeStationEnter/Exit、省界称重、省界抓拍、收费站抓拍、服务区抓拍的对应活动消费者。
+- 结论：当前可证实的上游写入路径只有门架抓拍。不能假设其余六张源流水表会被现有 backend 自动写入；也不能在未确定 writer ownership 前贸然增加第二个 Flink writer。下一阶段需核对外部 IoTDA 规则/CDC/部署，若确无 writer，再按每张表真实 DDL 和 payload 契约建设幂等 JDBC sink。
+- 该审计仅覆盖公开仓库 `master` 源码，不排除仓库外的 IoTDA 规则、CDC connector 或其他部署。
