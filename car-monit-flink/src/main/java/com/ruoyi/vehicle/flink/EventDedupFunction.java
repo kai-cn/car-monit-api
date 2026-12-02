@@ -28,6 +28,8 @@ public class EventDedupFunction extends KeyedProcessFunction<String,TrafficEvent
   if(previous==null){fingerprintState.update(hash);out.collect(e);return;}
   if(!previous.equals(hash))ctx.output(CONFLICT,e.rawPayload);
  }
+ static String key(TrafficEvent e){return safe(e.sourceSystem)+"|"+safe(e.stateType)+"|"+safe(e.eventId);}
+ private static String safe(String s){return s==null?"":s;}
  static String fingerprint(TrafficEvent e){
   try{String material=e.stateType+"|"+e.plateKey+"|"+e.eventTimeMillis+"|"+e.pointUuid+"|"+JSON.writeValueAsString(e.payload);byte[]b=MessageDigest.getInstance("SHA-256").digest(material.getBytes(StandardCharsets.UTF_8));StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format("%02x",v&0xff));return s.toString();}
   catch(Exception ex){throw new IllegalStateException("Cannot fingerprint event "+e.eventId,ex);}
