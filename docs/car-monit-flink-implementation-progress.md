@@ -158,3 +158,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 覆盖 raw event landing、latest `zdata_trail_fitting`、immutable version history 和 staging simulator source sink。
 - 新增 `GaussDbTimeTest`：验证 `2026-12-02T10:00:00+08:00`、`2026-12-02T02:00:00Z`、`2026-12-02 10:00:00` 解析为同一 instant，并验证 JDBC Calendar 时区。
 - 仍需在 openGauss 6.0 staging 上核验 timestamp without time zone 的最终显示值及分区边界；单元测试不替代 JDBC 实机验证。
+
+- 时区修正 CI：首次重构时误删了 `SimulatorSourceTableSink` 的 flush/close 尾部，导致 `reached end of file while parsing`（run `46827899439`/`46827927586`）；已恢复方法并通过 run `46828013628`（Java 8 `mvn clean verify` success）。`GaussDbTimeTest` 和所有 JDBC sink 的 Asia/Shanghai Calendar 绑定均已纳入本次成功构建。
