@@ -172,9 +172,11 @@ public final class ToolCli {
         boolean seedTrails = Boolean.parseBoolean(opts.getOrDefault("seed-trails", "false"));
         boolean bulkIndexMode = Boolean.parseBoolean(opts.getOrDefault("bulk-index-mode", "false"));
         boolean resume = Boolean.parseBoolean(opts.getOrDefault("resume", "false"));
+        int vehiclePool = Integer.parseInt(opts.getOrDefault("vehicle-pool", "200000"));
         new BulkDataGenerator(opts.get("jdbc-url"), opts.get("jdbc-user"),
                 opts.getOrDefault("jdbc-password", ""), opts.getOrDefault("schema", "jl_data01"),
-                Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails, bulkIndexMode, resume)
+                Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails, bulkIndexMode, resume,
+                vehiclePool)
                 .generate(rows, RoadNetworkFactory.build(), threads);
         return 0;
     }

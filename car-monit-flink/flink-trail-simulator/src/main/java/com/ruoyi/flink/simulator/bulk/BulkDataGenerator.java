@@ -83,19 +83,31 @@ public class BulkDataGenerator {
     private final boolean seedTrails;
     private final boolean bulkIndexMode;
     private final boolean resume;
+    /**
+     * 车辆池大小。真实高速上同一块车牌一年会跑十几到上百趟，若每趟随机新车牌，
+     * 数据集里「一块车牌只有一条轨迹」，按车牌查询的选择性会比真实值乐观一个数量级。
+     * 默认 20 万：1000 万行程 / 20 万车 ≈ 50 趟/车/90 天（≈0.55 趟/天），与路网规模相称。
+     */
+    private final int vehiclePoolSize;
 
     public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
                              long seed, int days, boolean seedTrails) {
-        this(jdbcUrl, user, password, schema, seed, days, seedTrails, false, false);
+        this(jdbcUrl, user, password, schema, seed, days, seedTrails, false, false, 200000);
     }
 
     public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
                              long seed, int days, boolean seedTrails, boolean bulkIndexMode) {
-        this(jdbcUrl, user, password, schema, seed, days, seedTrails, bulkIndexMode, false);
+        this(jdbcUrl, user, password, schema, seed, days, seedTrails, bulkIndexMode, false, 200000);
     }
 
     public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
                              long seed, int days, boolean seedTrails, boolean bulkIndexMode, boolean resume) {
+        this(jdbcUrl, user, password, schema, seed, days, seedTrails, bulkIndexMode, resume, 200000);
+    }
+
+    public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
+                             long seed, int days, boolean seedTrails, boolean bulkIndexMode, boolean resume,
+                             int vehiclePoolSize) {
         this.jdbcUrl = jdbcUrl;
         this.user = user;
         this.password = password;
@@ -105,6 +117,36 @@ public class BulkDataGenerator {
         this.seedTrails = seedTrails;
         this.bulkIndexMode = bulkIndexMode;
         this.resume = resume;
+        this.vehiclePoolSize = Math.max(1000, vehiclePoolSize);
+    }
+
+    /**
+     * 构造固定车辆池：车牌唯一，车型/轴数/载重固定。
+     *
+     * <p>同一块车牌在数据集中会重复出现多次行程，这才是「一辆车跑很多趟」的真实形态；
+     * 也保证了跨表关联（门架/收费/入口/出口/轨迹）落在同一辆车上。
+     */
+    private static VehicleProfile[] buildVehiclePool(Random random, int size) {
+        VehicleProfile[] pool = new VehicleProfile[size];
+        java.util.Set<String> plates = new java.util.HashSet<String>(size * 2);
+        int i = 0;
+        int guard = 0;
+        while (i < size && guard < size * 20) {
+            guard++;
+            VehicleProfile vehicle = VehicleProfile.random(random);
+            if (plates.add(vehicle.getPlateNumber())) {
+                pool[i++] = vehicle;
+            }
+        }
+        if (i < size) {
+            // 极端情况下（车牌空间不足）缩短池子，但不能留 null 导致后续 NPE
+            VehicleProfile[] shorter = new VehicleProfile[i];
+            System.arraycopy(pool, 0, shorter, 0, i);
+            LOG.warn("车辆池仅生成 {} 辆（目标 {}），请检查车牌生成空间", i, size);
+            return shorter;
+        }
+        LOG.info("车辆池就绪：{} 辆（车牌唯一）", size);
+        return pool;
     }
 
     /**
@@ -155,6 +197,9 @@ public class BulkDataGenerator {
         }
         long begin = System.currentTimeMillis();
         int workers = Math.max(1, Math.min(threads, 16));
+        // 车辆池只建一次：每个线程各建 20 万辆车会把堆占满（8×200k 对象），
+        // 实测会让吞吐从 2.7k 行/s 掉到 0.9k 行/s，全花在 GC 上。
+        VehicleProfile[] vehiclePool = buildVehiclePool(new Random(seed), vehiclePoolSize);
         Instant rangeEnd = Instant.now();
         Instant rangeStart = rangeEnd.minusSeconds(days * 86400L);
         if (seedTrails) {
@@ -173,7 +218,7 @@ public class BulkDataGenerator {
             final long workerSeed = seed + i * 7919L;
             futures.add(pool.submit(() -> {
                 try {
-                    runWorker(workerSeed, network, rowsPerTable, counters);
+                    runWorker(workerSeed, network, rowsPerTable, counters, vehiclePool);
                 } catch (Exception e) {
                     throw new IllegalStateException("造数线程失败", e);
                 }
@@ -212,7 +257,7 @@ public class BulkDataGenerator {
     }
 
     private void runWorker(long workerSeed, RoadNetwork network, long rowsPerTable,
-                           Map<String, AtomicLong> counters) throws Exception {
+                           Map<String, AtomicLong> counters, VehicleProfile[] vehiclePool) throws Exception {
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
             tuneForBulkLoad(conn);
@@ -248,7 +293,8 @@ public class BulkDataGenerator {
                     break;
                 }
                 Instant entryTime = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
-                TripPlan plan = planner.plan(random, entryTime);
+                VehicleProfile vehicle = vehiclePool[random.nextInt(vehiclePool.length)];
+                TripPlan plan = planner.plan(random, entryTime, vehicle);
                 if (plan == null) {
                     continue;
                 }

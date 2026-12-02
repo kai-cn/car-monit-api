@@ -141,5 +141,8 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
 - 服务区抓拍按 `ods_cxzt_fwqclls` 接入，字段映射需与现场核对；
 - 千万级造数在 8 GB cgroup 的沙箱里必须降内存跑（PG `shared_buffers=768MB`、生成器 `-Xmx1800m`、
   `--bulk-index-mode=true` 先删索引再 COPY），生产环境按 32 GB+ 直接跑即可，实测吞吐见 08 报告；
+- **车辆池**：`--vehicle-pool`（默认 20 万）决定同一车牌重复出现多少次。设得太小会让
+  「按车牌查询」变成高频热点（一块车牌几十万行），设得太大又退化成「一块车牌一条记录」。
+  1000 万行程 / 20 万车 ≈ 50 趟/车/90 天，与 402 门架的路网规模相称；
 - **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
   沙箱内无 ES 集群，仅完成契约与幂等性设计。

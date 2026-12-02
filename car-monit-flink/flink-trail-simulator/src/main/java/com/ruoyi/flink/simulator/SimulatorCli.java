@@ -69,10 +69,19 @@ public final class SimulatorCli {
             long rows = Long.parseLong(options.getOrDefault("rows", "1000000"));
             int days = Integer.parseInt(options.getOrDefault("days", "90"));
             boolean seedTrails = Boolean.parseBoolean(options.getOrDefault("seed-trails", "false"));
-            new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
+            boolean bulkIndexMode = Boolean.parseBoolean(options.getOrDefault("bulk-index-mode", "false"));
+            boolean resume = Boolean.parseBoolean(options.getOrDefault("resume", "false"));
+            int vehiclePool = Integer.parseInt(options.getOrDefault("vehicle-pool", "200000"));
+            int threads = Integer.parseInt(options.getOrDefault("threads", "0"));
+            BulkDataGenerator generator = new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
-                    Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails)
-                    .generate(rows, network);
+                    Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
+                    bulkIndexMode, resume, vehiclePool);
+            if (threads > 0) {
+                generator.generate(rows, network, threads);
+            } else {
+                generator.generate(rows, network);
+            }
             return;
         }
 

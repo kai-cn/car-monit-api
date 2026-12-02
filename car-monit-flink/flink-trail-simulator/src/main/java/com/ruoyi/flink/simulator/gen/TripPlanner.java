@@ -32,13 +32,26 @@ public class TripPlanner {
     }
 
     /**
-     * 规划一次行程。
+     * 规划一次行程，车辆从随机画像生成（单次行程/单车牌）。
      *
      * @param random    随机源（固定 seed 可复现）
      * @param entryTime 进入高速的时间
      * @return 行程计划；路网数据不足时返回 {@code null}
      */
     public TripPlan plan(Random random, Instant entryTime) {
+        return plan(random, entryTime, null);
+    }
+
+    /**
+     * 规划一次行程，可指定车辆。
+     *
+     * <p>批量造数必须传入车辆池里的车：真实高速上同一块车牌一年会跑十几到上百趟，
+     * 若每趟都随机新车牌，数据集里「一块车牌只有一条轨迹」，按车牌查询的选择性会比真实值
+     * 乐观一个数量级，压测结论就不可信了。
+     *
+     * @param vehicle 指定车辆；为 {@code null} 时随机生成
+     */
+    public TripPlan plan(Random random, Instant entryTime, VehicleProfile vehicle) {
         RoadNetwork.Road road = pickRoad(random);
         if (road == null) {
             return null;
@@ -65,7 +78,7 @@ public class TripPlanner {
         }
 
         TripPlan plan = new TripPlan();
-        plan.setVehicle(VehicleProfile.random(random));
+        plan.setVehicle(vehicle == null ? VehicleProfile.random(random) : vehicle);
         plan.setRoad(road);
         plan.setDirection(direction);
         plan.setEntryToll(entryToll);
