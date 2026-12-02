@@ -62,7 +62,8 @@
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
 - 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已知物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
-- 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
+- 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；若只有收费站出口记录，则从出口记录的 `entime` 恢复入口边界。7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
+- 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。

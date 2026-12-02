@@ -15,7 +15,7 @@ Parser 接受标准事件及旧 IoTDA `{operationType,data}` 信封，通过 `da
 ## Versioning and bounded retry
 
 * Keyed state TTL 30 天；每车最多 10,000 个待拼接/轨迹点事件，按事件时间排序；同时按 eventId 和 pointUuid 去重，重复身份但业务内容不同进入 DLQ。
-* 每车牌事件按业务时间排序；持久化拟合版本前等待该车牌连续 60 秒无新事件，再执行拼接/重试。持续有事件时顺延静默截止时间；新收费站入口或 7 天断链会先尝试收尾旧行程，再切换状态；只在拟合内容或字典富集内容实际变化时产生新版本。静默重试最多持续 7 天，超时后停止 retry，原始事件仍可用于离线修复。
+* 每车牌事件按业务时间排序；只有收到 FeeStationExit 后才启动 60 秒静默窗口，持久化拟合版本前等待该车牌连续 60 秒无新事件。持续有事件时顺延截止时间；新收费站入口或 7 天断链会先尝试收尾旧行程，再切换状态。完整轨迹发布后取消 retry timer；只有出口证据存在但关联仍不完整的状态每 60 秒重试，最多 7 天，避免为所有活跃车牌保留周期定时器。超时后停止 retry，原始事件仍可用于离线修复。
 * `trajectory_id` 等于稳定 cid；`version_no` 按每条轨迹实际内容版本递增；`version_uuid` 由 trajectory_id + version_no 确定性生成；记录 `supersedes_version_uuid`、`version_reason`、`content_hash`、`source_watermark`、`job_version`、`dictionary_version`。
 * `zdata_trail_version_uuid_registry` 是不分区 UUID registry，保证 version_uuid 全局唯一且每个 trajectory_id/version_no 只能有一版；`zdata_trail_fitting_version` 保存不可变历史；`zdata_trail_fitting` 是当前最新版本兼容表。
 * Raw/version/latest JDBC sink 批量上限 500 行，5 秒定时 flush，并在 checkpoint 前 flush；同一版本键内容不同会触发数据库约束失败，不静默覆盖。
