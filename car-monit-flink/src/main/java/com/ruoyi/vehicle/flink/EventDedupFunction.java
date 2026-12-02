@@ -31,7 +31,7 @@ public class EventDedupFunction extends KeyedProcessFunction<String,TrafficEvent
  static String key(TrafficEvent e){return safe(e.sourceSystem)+"|"+safe(e.stateType)+"|"+safe(e.eventId);}
  private static String safe(String s){return s==null?"":s;}
  static String fingerprint(TrafficEvent e){
-  try{Map<String,Object>canonical=new TreeMap<String,Object>();if(e.payload!=null)for(Map.Entry<String,Object>x:e.payload.entrySet())if(x.getKey()!=null&&!VOLATILE_FIELDS.contains(x.getKey().toLowerCase(java.util.Locale.ROOT)))canonical.put(x.getKey(),x.getValue());String material=e.stateType+"|"+e.plateKey+"|"+e.eventTimeMillis+"|"+e.pointUuid+"|"+JSON.writeValueAsString(canonical);byte[]b=MessageDigest.getInstance("SHA-256").digest(material.getBytes(StandardCharsets.UTF_8));StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format("%02x",v&0xff));return s.toString();}
+  try{Map<String,Object>canonical=new TreeMap<String,Object>();if(e.payload!=null)for(Map.Entry<String,Object>x:e.payload.entrySet())if(x.getKey()!=null&&!VOLATILE_FIELDS.contains(x.getKey().toLowerCase(java.util.Locale.ROOT)))canonical.put(x.getKey(),x.getValue());String material=e.stateType+"|"+e.sourceKey+"|"+e.plateRaw+"|"+e.plateKey+"|"+e.eventTimeMillis+"|"+e.pointUuid+"|"+e.locationCode+"|"+e.locationId+"|"+e.directionIn+"|"+JSON.writeValueAsString(canonical);byte[]b=MessageDigest.getInstance("SHA-256").digest(material.getBytes(StandardCharsets.UTF_8));StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format("%02x",v&0xff));return s.toString();}
   catch(Exception ex){throw new IllegalStateException("Cannot fingerprint event "+e.eventId,ex);}
  }
 }
