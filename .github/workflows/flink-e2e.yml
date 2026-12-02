@@ -63,12 +63,23 @@ jobs:
       - name: Optional authenticated API load test
         env:
           API_QUERY_URL: ${{ secrets.API_QUERY_URL }}
+          API_QUERY_METHOD: ${{ secrets.API_QUERY_METHOD || 'GET' }}
+          API_QUERY_BODY: ${{ secrets.API_QUERY_BODY }}
+          SNAPSHOTFLOW_URL: ${{ secrets.API_SNAPSHOTFLOW_URL }}
+          SNAPSHOTFLOW_METHOD: ${{ secrets.API_SNAPSHOTFLOW_METHOD || 'GET' }}
+          SNAPSHOTFLOW_BODY: ${{ secrets.API_SNAPSHOTFLOW_BODY }}
+          FEERECORDS_URL: ${{ secrets.API_FEERECORDS_URL }}
+          FEERECORDS_METHOD: ${{ secrets.API_FEERECORDS_METHOD || 'GET' }}
+          FEERECORDS_BODY: ${{ secrets.API_FEERECORDS_BODY }}
+          CAR_TRACK_URL: ${{ secrets.API_CAR_TRACK_URL }}
+          CAR_TRACK_METHOD: ${{ secrets.API_CAR_TRACK_METHOD || 'GET' }}
+          CAR_TRACK_BODY: ${{ secrets.API_CAR_TRACK_BODY }}
           AUTHORIZATION: ${{ secrets.API_AUTHORIZATION }}
-          RATE: ${{ secrets.API_LOAD_RATE || '20' }}
+          RATE: ${{ secrets.API_LOAD_RATE || '10' }}
           DURATION: ${{ secrets.API_LOAD_DURATION || '2m' }}
         run: |
-          if [ -z "$API_QUERY_URL" ]; then
-            echo "API_QUERY_URL not configured; skipping optional k6 API load test."
+          if [ -z "$API_QUERY_URL$SNAPSHOTFLOW_URL$FEERECORDS_URL$CAR_TRACK_URL" ]; then
+            echo "No API query URLs configured; skipping optional k6 API load test."
             exit 0
           fi
           docker run --rm --network host \
