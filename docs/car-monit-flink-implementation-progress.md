@@ -12,7 +12,7 @@
 3. 8 类来源模拟数据、路线 GPS 点、稳定事件 ID、34 进制唯一测试车牌。
 4. Flink 先按 sourceSystem+stateType+eventId 全局去重（7 天 TTL），再按 plateKey keyBy；30 天 keyed-state TTL、7 天行程切分、10,000 点队列上限、事件时间排序；每车牌静默 60 秒后发布持久化拟合版本，静默重试最长 7 天。
 5. 全局按 sourceSystem+stateType+eventId 做 7 天 TTL 去重，车牌状态内按 eventId+pointUuid 双键兜底；业务内容冲突进入 DLQ。
-6. 原始事件幂等落地；Sink 在 checkpoint snapshot 前 flush/commit。
+6. 原始事件幂等落地；解析失败的原始 Kafka 消息另存 `iot_traffic_raw_message_quarantine`，Sink 在 checkpoint snapshot 前 flush/commit。
 7. `zdata_trail_fitting` 最新行映射，`trailpoints` 写成 text[]。
 8. `zdata_trail_fitting_version` 不可变历史版本 sink；不分区 UUID registry 保证 version_uuid 全局唯一；content_hash 冲突检测。
 9. Raw/version/latest JDBC sinks 批量 500 行/5 秒 flush，并在 checkpoint 前 flush。

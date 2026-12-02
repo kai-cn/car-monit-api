@@ -108,8 +108,9 @@ jobs:
           trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%'")
           versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
           uuids=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_version_uuid_registry r JOIN jl_data01.zdata_trail_fitting_version v ON v.trajectory_id=r.trajectory_id AND v.version_no=r.version_no AND v.version_uuid=r.version_uuid WHERE v.plate_key LIKE '赣Z${GITHUB_RUN_ID}%'")
-          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)<3 OR trailtype<>1 OR (entime IS NOT NULL AND extime<entime))")
-          echo "raw=$raw source_types=$types mapped_source_tables=$mapped service_area_unmapped=$unmapped fitting_rows=$trails version_rows=$versions uuid_registry_rows=$uuids invalid_trails=$invalid"
+          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z${GITHUB_RUN_ID}%' AND (trailpoints IS NULL OR cardinality(trailpoints)<3 OR trailtype IS NULL OR trailtype<>1 OR (entime IS NOT NULL AND extime<entime))")
+          quarantined=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_message_quarantine WHERE raw_payload LIKE '%sim-${GITHUB_RUN_ID}-%'")
+          echo "raw=$raw source_types=$types mapped_source_tables=$mapped service_area_unmapped=$unmapped fitting_rows=$trails version_rows=$versions uuid_registry_rows=$uuids invalid_trails=$invalid quarantined_raw=$quarantined"
           test "$raw" -ge "$((VEHICLES * 20))"
           test "$types" -ge 8
           test "$mapped" -ge 7
@@ -118,3 +119,4 @@ jobs:
           test "$versions" -ge "$VEHICLES"
           test "$uuids" -ge "$VEHICLES"
           test "$invalid" -eq 0
+          test "$quarantined" -eq 0

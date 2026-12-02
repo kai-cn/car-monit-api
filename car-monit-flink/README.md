@@ -4,7 +4,7 @@
 
 ## Data flow
 
-IoTDA / simulator -> Kafka unified `device-raw-data` (+ optional legacy `ods-rt-szdn-snapshot-flow` during migration) -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting_version` 不可变版本历史，(3) `jl_data01.zdata_trail_fitting` 最新兼容行，(4) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败、重复身份内容冲突和状态溢出进入 `trail-invalid-dlq`；旧信封 UPDATE/DELETE 原始消息进入 `trail-correction-dlq`，不会被误当作 INSERT 追加。
+IoTDA / simulator -> Kafka unified `device-raw-data` (+ optional legacy `ods-rt-szdn-snapshot-flow` during migration) -> Flink -> (1) `jl_data01.iot_traffic_raw_event` 完整原始 JSON 落地区，(2) `jl_data01.zdata_trail_fitting_version` 不可变版本历史，(3) `jl_data01.zdata_trail_fitting` 最新兼容行，(4) Redis 活跃轨迹快照（TTL 604800 秒）。解析失败、重复身份内容冲突和状态溢出进入 `trail-invalid-dlq`；无法解析的原始消息同时幂等保存到 `iot_traffic_raw_message_quarantine`；旧信封 UPDATE/DELETE 原始消息进入 `trail-correction-dlq`，不会被误当作 INSERT 追加。
 
 Flink 使用 `KAFKA_RAW_TOPICS` 逗号分隔订阅多个 topic（兼容旧 `KAFKA_RAW_TOPIC` 单 topic 配置）。当前 IoTDA 部署说明中的既有 topic 是 `ods-rt-szdn-snapshot-flow`，它只代表旧门架抓拍通道，不等于八类统一流；生产必须将 IoTDA 规则/转发统一到 `device-raw-data`，迁移期可同时订阅旧 topic。
 

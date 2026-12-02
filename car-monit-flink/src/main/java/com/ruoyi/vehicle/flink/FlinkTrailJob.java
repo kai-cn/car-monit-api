@@ -16,6 +16,7 @@ public class FlinkTrailJob{
   }).name("parse-and-normalize-traffic-event");
   Properties pp=new Properties();pp.setProperty("bootstrap.servers",brokers);pp.setProperty("acks","all");pp.setProperty("enable.idempotence","true");
   parsed.getSideOutput(PARSE_DLQ).addSink(new FlinkKafkaProducer<String>(dlq,new SimpleStringSchema(),pp)).name("parse-dlq");
+  parsed.getSideOutput(PARSE_DLQ).addSink(new RawQuarantineSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-raw-message-quarantine");
   parsed.addSink(new RawEventSink(jdbc,dbUser,dbPass,dbDriver)).name("gaussdb-raw-event-landing").uid("gaussdb-raw-event-landing-v1");
   SingleOutputStreamOperator<TrafficEvent>inserts=parsed.process(new ProcessFunction<TrafficEvent,TrafficEvent>(){
    @Override public void processElement(TrafficEvent e,Context ctx,Collector<TrafficEvent>out){if("INSERT".equals(e.operationType))out.collect(e);else if("UPDATE".equals(e.operationType)||"DELETE".equals(e.operationType))ctx.output(CORRECTION_DLQ,e.rawPayload);else ctx.output(PARSE_DLQ,e.rawPayload);}
