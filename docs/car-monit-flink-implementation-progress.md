@@ -142,3 +142,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 重要边界：这是一条显式 opt-in 的 staging simulator sink，不是生产 IoTDA 来源表 owner 的替代品。必须在隔离 staging 数据库应用 DDL 004，并重启 Flink job 开启变量后，才能运行物理来源表对账。
 
 - CI 验证：source-table sink 与 checkpoint flush 的构建/单测 CI run `46827337715`、FlinK job wiring run `46827293162`、SQL DDL run `46827277343` 均 success；E2E workflow 增加可选七张来源表核对的 CI run `46827417572` success。以上仍不等于 staging E2E 已执行。
+
+
+## 当前分支最新检查点（2026-12-02）
+
+- 最新分支提交：`0d53ad77cde3aa2b701a5578e00215cc87b00e7f`（之后的文档进度提交仍需刷新 HEAD）。
+- 已完成 staging-only 7 张来源表 JDBC sink、事务幂等 ledger、checkpoint flush、可选 E2E 逐表对账工作流；相关 Java/SQL/workflow CI runs `46827244276`、`46827277343`、`46827293162`、`46827337715`、`46827417572` 均 success。
+- 分区 Extend 说明已明确：Bootstrap 执行当月不运行 Extend；从下一个自然月开始每月延伸一次。仍需目标 openGauss 6.0 staging 演练。
+- 生产 IoTDA 写入责任仍未在仓库外确认；staging sink 只消费模拟器 sourceSystem，默认关闭，不可视为生产数据接入完成。
