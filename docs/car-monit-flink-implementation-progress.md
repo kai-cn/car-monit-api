@@ -66,10 +66,10 @@
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID` 和 `SIM_BASE_TIME`；要精确重放同一批事件时必须同时设置相同两者。仿真 payload 中的 receivedtime/load_time 改为相对事件时间生成，避免同一 eventId/pointUuid 重放时内容哈希冲突；物理来源表 big_id/datauuid 使用 32 位稳定 sourceId，符合 varchar(50) 限制。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
-- 新增全局 `EventDedupFunction`：按 sourceSystem+stateType+eventId 做 7 天 TTL 去重；同 ID 同业务内容丢弃重复，同 ID 不同业务内容进入 DLQ。指纹忽略 `receivedtime/load_time` 等摄取元数据，避免上游重投时间变化造成误报；车牌状态内保留 pointUuid/eventId 双键兜底。
+- 新增全局 `EventDedupFunction`：按 sourceSystem+stateType+eventId 做 7 天 TTL 去重；同 ID 同业务内容丢弃重复，同 ID 不同业务内容进入 DLQ。指纹忽略 `receivedtime/load_time` 等摄取元数据，但包含 sourceKey、plateRaw/plateKey、业务时间、pointUuid、locationCode/locationId、direction 及规范化 payload；车牌状态内保留 pointUuid/eventId 双键兜底。
 - 修正车牌身份一致性：收费流水 `vehicleplate/identifyvehicleid` 的颜色后缀（如 `_0`）只保留在原始 `plateRaw`，拟合主表 `envehicleid/exvehicleid` 和轨迹点 `platenumber` 统一使用归一化 `plateKey`，同时在点 JSON 中保留 `plateRaw`。新增单测验证 `text[]` 中的 JSON 内容。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
-- 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮从 `5.表结构说明` 发现候选服务区车辆流水表 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`；但原始轨迹说明和 Flink Spec 将 ServiceAreaCapture 来源表标为 `/` / 未提供，故代码仍保持 UNMAPPED 占位，不将候选表视为已确认。用户指定的 `车辆轨迹数据说明文档2.txt` 仍未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
+- 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮已直接读取 `车辆轨迹数据说明文档2.txt`：ServiceAreaCapture 来源表明确为 `/`；同时在 `5.表结构说明` 发现候选服务区车辆流水表 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`。由于原始轨迹说明和 Flink Spec 均未确认其与 IoTDA ServiceAreaCapture 消息的对应关系，代码保持 UNMAPPED 占位；下一步需要真实 IoTDA ServiceAreaCapture payload 样例确认。
 
 ## 尚未完成（不可宣称实机通过）
 
@@ -79,7 +79,7 @@
 4. 每张既有来源表及 fitting 表千万级真实落库、API k6 压测和性能基线。
 5. CDC UPDATE/DELETE correction/retract、历史回放、ES CDC 投影和人工修复工作流；当前 UPDATE/DELETE（包括只有 big_id 的 DELETE）已归档并路由 correction DLQ，但尚未执行轨迹撤销/重算。
 6. staging secrets 配置及一次真实 Flink REST 部署演练。
-7. 对 `车辆轨迹数据说明文档2.txt` 的来源字段、设备类型和点位样例完成逐字段复核。
+7. 获取真实 IoTDA 八类消息样例，重点确认 ServiceAreaCapture 候选表、ProvCapture 时间字段优先级、车牌颜色码规则及多 Topic 去重键。
 
 ## 验证脚本
 
