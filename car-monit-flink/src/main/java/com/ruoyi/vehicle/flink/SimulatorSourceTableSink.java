@@ -2,6 +2,9 @@ package com.ruoyi.vehicle.flink;
 
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
+import org.apache.flink.runtime.state.FunctionInitializationContext;
+import org.apache.flink.runtime.state.FunctionSnapshotContext;
 
 import java.math.BigDecimal;
 import java.sql.*;
@@ -13,7 +16,7 @@ import java.util.*;
  * It never accepts production sourceSystem values and uses a transactional
  * ledger because several source tables have no declared unique constraint.
  */
-public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> {
+public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> implements CheckpointedFunction {
     private static final String SCHEMA = "jl_data01";
     private static final int FLUSH_SIZE = 500;
     private static final Map<String, String> TABLES = new HashMap<String, String>();
@@ -129,6 +132,10 @@ public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> {
         }
         if (++pending >= FLUSH_SIZE) flush();
     }
+
+    @Override public void initializeState(FunctionInitializationContext context) throws Exception { }
+
+    @Override public void snapshotState(FunctionSnapshotContext context) throws Exception { flush(); }
 
     private void bind(PreparedStatement statement, int index, int sqlType, Object value) throws Exception {
         if (value == null) { statement.setNull(index, sqlType); return; }
