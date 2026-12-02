@@ -19,6 +19,10 @@ function addScenario(name, urlKey, methodKey, bodyKey, rateKey) {
 addScenario('snapshotflow', 'SNAPSHOTFLOW_URL', 'SNAPSHOTFLOW_METHOD', 'SNAPSHOTFLOW_BODY', 'SNAPSHOTFLOW_RATE');
 addScenario('feeRecords', 'FEERECORDS_URL', 'FEERECORDS_METHOD', 'FEERECORDS_BODY', 'FEERECORDS_RATE');
 addScenario('carTrack', 'CAR_TRACK_URL', 'CAR_TRACK_METHOD', 'CAR_TRACK_BODY', 'CAR_TRACK_RATE');
+if (__ENV.REQUIRE_ALL_QUERY_APIS === 'true') {
+  const missing = ['SNAPSHOTFLOW_URL', 'FEERECORDS_URL', 'CAR_TRACK_URL'].filter(key => !__ENV[key]);
+  if (missing.length) throw new Error('Required API endpoint(s) missing: ' + missing.join(', '));
+}
 if (Object.keys(scenarios).length === 0 && __ENV.API_QUERY_URL) {
   scenarios.generic = {
     executor: 'constant-arrival-rate', exec: 'generic',
@@ -28,7 +32,7 @@ if (Object.keys(scenarios).length === 0 && __ENV.API_QUERY_URL) {
 }
 export const options = {
   scenarios,
-  thresholds: { http_req_failed: ['rate<0.01'], http_req_duration: ['p(95)<1500'] }
+  thresholds: { http_req_failed: ['rate<0.01'], checks: ['rate>0.99'], http_req_duration: ['p(95)<1500'] }
 };
 
 function request(name, url, method, body) {

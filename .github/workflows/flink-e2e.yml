@@ -16,7 +16,12 @@ on:
         description: Require the staging-only simulator source-table sink and reconcile all seven physical source tables
         required: true
         type: boolean
-        default: false
+        default: true
+      require_api_load_test:
+        description: Require all three production query endpoints and fail if any is not configured
+        required: true
+        type: boolean
+        default: true
       timeout_minutes:
         description: Workflow timeout (use 360 for large-scale staging runs)
         required: true
@@ -113,7 +118,17 @@ jobs:
           test "${enter}" -ge "${VEHICLES}"
           test "${exit}" -ge "${VEHICLES}"
           test "${ledger}" -ge "$((VEHICLES * 19))"
-      - name: Optional authenticated API load test
+      - name: Validate all three API endpoints for required k6 test
+        if: ${{ inputs.require_api_load_test }}
+        env:
+          SNAPSHOTFLOW_URL: ${{ secrets.API_SNAPSHOTFLOW_URL }}
+          FEERECORDS_URL: ${{ secrets.API_FEERECORDS_URL }}
+          CAR_TRACK_URL: ${{ secrets.API_CAR_TRACK_URL }}
+        run: |
+          for name in SNAPSHOTFLOW_URL FEERECORDS_URL CAR_TRACK_URL; do
+            test -n "${!name}" || { echo "::error::Missing required secret API_${name}"; exit 1; }
+          done
+      - name: Authenticated API load test
         env:
           API_QUERY_URL: ${{ secrets.API_QUERY_URL }}
           API_QUERY_METHOD: ${{ secrets.API_QUERY_METHOD || 'GET' }}
@@ -130,9 +145,10 @@ jobs:
           AUTHORIZATION: ${{ secrets.API_AUTHORIZATION }}
           RATE: ${{ secrets.API_LOAD_RATE || '10' }}
           DURATION: ${{ secrets.API_LOAD_DURATION || '2m' }}
+          REQUIRE_ALL_QUERY_APIS: ${{ inputs.require_api_load_test }}
         run: |
-          if [ -z "$API_QUERY_URL$SNAPSHOTFLOW_URL$FEERECORDS_URL$CAR_TRACK_URL" ]; then
-            echo "No API query URLs configured; skipping optional k6 API load test."
+          if [ -z "$SNAPSHOTFLOW_URL$FEERECORDS_URL$CAR_TRACK_URL$API_QUERY_URL" ]; then
+            echo "No API query URLs configured; skipping k6 API load test."
             exit 0
           fi
           docker run --rm --network host \
@@ -141,7 +157,7 @@ jobs:
             -e SNAPSHOTFLOW_URL -e SNAPSHOTFLOW_METHOD -e SNAPSHOTFLOW_BODY \
             -e FEERECORDS_URL -e FEERECORDS_METHOD -e FEERECORDS_BODY \
             -e CAR_TRACK_URL -e CAR_TRACK_METHOD -e CAR_TRACK_BODY \
-            -e AUTHORIZATION -e RATE -e DURATION \
+            -e AUTHORIZATION -e RATE -e DURATION -e REQUIRE_ALL_QUERY_APIS \
             grafana/k6:0.54.0 run /work/car-monit-flink/scripts/k6-trail-query.js
       - name: Reconcile raw, source coverage, latest trails and versions
         env:

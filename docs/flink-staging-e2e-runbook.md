@@ -155,3 +155,10 @@ The GitHub Actions E2E workflow now automatically applies DDL 004 when `verify_s
 ## 11. Large-scale E2E runs
 
 The manual E2E workflow accepts numeric `vehicles`, `wait_seconds` and `timeout_minutes` inputs. A run with 10,000,000 vehicles emits about 200,000,000 Kafka events; expected physical staging source-table rows are 190,000,000 (ServiceAreaCapture is excluded pending mapping confirmation). For this scale, use an isolated staging database with adequate disk/WAL/partition capacity, pre-provision Kafka retention and Flink checkpoint storage, set `timeout_minutes=360`, and increase `wait_seconds` based on measured throughput. Start with 1,000 and 10,000 vehicle canaries and verify row reconciliation before attempting 10 million. This workflow does not claim that a 10-million-vehicle run has been executed.
+
+
+## 12. E2E 验收门槛（当前 workflow 默认值）
+
+`flink-e2e.yml` 当前默认 `verify_source_tables=true`，并默认 `require_api_load_test=true`。因此一次默认 E2E 必须启用 staging-only simulator physical source sink 并核对七张来源表，同时必须配置三个独立查询端点：`API_SNAPSHOTFLOW_URL`、`API_FEERECORDS_URL`、`API_CAR_TRACK_URL`。缺少任一端点会在 k6 前失败；不得用 `API_QUERY_URL` 单接口模式代替三个接口的完整验收。只有显式把 `require_api_load_test=false` 才允许跳过三接口压测，此类 run 不得标记为完整性能验收。
+
+k6 还会校验 checks 成功率大于 99%、HTTP 失败率低于 1%、p95 小于 1.5 秒。应根据实际 API SLA 调整阈值，但调整必须记录依据，不能为通过测试而放宽。

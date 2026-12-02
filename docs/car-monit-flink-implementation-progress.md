@@ -194,3 +194,11 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 尚未验收：实际 openGauss 6.0 catalog/DDL/driver、真实 Kafka/Flink/Redis/GaussDB E2E、七张表逐表数据对账、10M 车辆/约 200M Kafka events、k6 API 压测、生产 IoTDA 来源表 owner 与 ServiceAreaCapture 正式映射、UPDATE/DELETE correction/backfill、ES CDC。
 - 需要 staging 环境的 GitHub Environment `flink-staging` secrets：`FLINK_REST_URL`、`FLINK_JOB_ID`、`KAFKA_BOOTSTRAP_SERVERS`、`GAUSSDB_HOST`、`GAUSSDB_PORT`、`GAUSSDB_DATABASE`、`GAUSSDB_USERNAME`、`GAUSSDB_PASSWORD`（可选 SSL 参数）；另需 Redis/Kafka/Flink JobManager/TaskManager 环境变量配置。不要把任何密码贴到聊天中。
 - 若启用七表 staging 写入，先在隔离数据库应用 DDL 004，并让 Flink JobManager/TaskManager 设置 `SIMULATOR_SOURCE_TABLE_SINK_ENABLED=true`、`SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING`、`SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY` 后重启作业；再手动运行 `flink-e2e.yml`，设置 `verify_source_tables=true`。千万级批次先做 1k/10k canary。
+
+
+## 2026-12-02 E2E 验收门槛加固
+
+- 检查 `flink-e2e.yml` 发现 `verify_source_tables` 默认 false，且三个查询接口的 k6 URL 均为可选；这会允许一次仅验证 raw/trajectory 的 run 被误读为完整链路验收。
+- 已调整 E2E 默认要求 `verify_source_tables=true`，新增 `require_api_load_test=true`，默认强制提供 snapshotflow、feeRecords、carTrack 三个独立端点；缺少任一端点会在压测前失败，不再以 generic API 代替三条真实查询接口。
+- k6 增加 `checks` 成功率阈值，避免仅有 HTTP transport 成功但业务状态检查失败时仍然通过；HTTP 失败率与 p95 1.5s 阈值保留。
+- 这是验收门槛代码修正，尚未执行 staging E2E；需要 GitHub Environment secrets、真实服务与作业配置。
