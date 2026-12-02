@@ -157,3 +157,30 @@ public class SimulatorSourceTableSink extends RichSinkFunction<TrafficEvent> imp
     }
 
     private Timestamp timestamp(String value) { return GaussDbTime.timestamp(value); }
+
+    private void flush() throws Exception {
+        if (pending == 0) return;
+        try {
+            for (PreparedStatement statement : inserts.values()) statement.executeBatch();
+            connection.commit();
+            pending = 0;
+            for (PreparedStatement statement : inserts.values()) statement.clearBatch();
+        } catch (Exception error) {
+            connection.rollback();
+            for (PreparedStatement statement : inserts.values()) statement.clearBatch();
+            pending = 0;
+            throw error;
+        }
+    }
+
+    @Override public void close() throws Exception {
+        Exception failure = null;
+        try { flush(); } catch (Exception error) { failure = error; }
+        try { if (ledger != null) ledger.close(); } catch (Exception error) { if (failure == null) failure = error; }
+        if (inserts != null) for (PreparedStatement statement : inserts.values()) {
+            try { statement.close(); } catch (Exception error) { if (failure == null) failure = error; }
+        }
+        try { if (connection != null) connection.close(); } catch (Exception error) { if (failure == null) failure = error; }
+        if (failure != null) throw failure;
+    }
+}
