@@ -12,7 +12,7 @@ class TrailAssemblerTest{
  }
  @Test void normalizesFeeColorSuffixForFittedPlateAndKeepsRawPointValue()throws Exception{
   TrafficEvent enter=e("FeeStationEnter","2026-11-30T10:00:00Z","p1");enter.payload.put("entime","2026-11-30T10:00:00Z");enter.payload.put("identifyvehicleid","赣B21E85_0");
-  TrafficEvent fee=e("FeeRecord","2026-11-30T10:10:00Z","p2");fee.plateRaw="赣B21E85_0";fee.payload.put("vehicleplate","赣B21E85_0");
+  TrafficEvent fee=e("FeeRecord","2026-11-30T10:10:00Z","p2");fee.plateKey="赣B21E85";fee.plateRaw="赣B21E85_0";fee.payload.put("vehicleplate","赣B21E85_0");
   TrafficEvent exit=e("FeeStationExit","2026-11-30T11:00:00Z","p3");exit.payload.put("entime","2026-11-30T10:00:00Z");exit.payload.put("envehicleid","赣B21E85_0");exit.payload.put("exvehicleid","赣B21E85_0");
   TrailRecord r=TrailAssembler.assemble(Arrays.asList(enter,fee,exit),1);assertNotNull(r);assertEquals("赣B21E85",r.envehicleid);assertEquals("赣B21E85",r.exvehicleid);assertTrue(r.trailpoints.get(1).contains("\"platenumber\":\"赣B21E85\""));assertTrue(r.trailpoints.get(1).contains("\"plateRaw\":\"赣B21E85_0\""));
  }
