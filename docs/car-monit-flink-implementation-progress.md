@@ -56,7 +56,7 @@
 
 ## 2026-12-02 复核与修正
 
-- 当前分支 HEAD：`c2a384f3f867023b0f366470ee011e5f010d1bcf`；轨迹车牌归一化及 text[] JSON 断言核心代码提交 `48f0833` 的 CI run `46788023379` completed/success。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` completed/success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` completed/success。
+- 当前分支 HEAD：`b98fb5d8f64d23109cbc62335ca67f1ad24df3b0`；轨迹车牌归一化及 text[] JSON 断言核心代码提交 `48f0833` 的 CI run `46788023379` success；模拟器源表 ID 长度修正提交 `5e64638` 的 CI run `46788247032` success；可重放 SIM_BASE_TIME 提交 `b98fb5d` 的 CI run `46788339631` success。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` success。
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
@@ -64,7 +64,7 @@
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
 - 修正行程边界：新收费站入口到达时，先尝试持久化上一段已有完整入口/出口证据的轨迹，再切换到新行程状态；若只有收费站出口记录，则从出口记录的 `entime` 恢复入口边界。7 天断链同样先收尾旧状态。增加当前行程时间下界，超出在线乱序容忍范围的旧事件进入 DLQ/backfill，不得串入新行程。
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
-- 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
+- 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID` 和 `SIM_BASE_TIME`；要精确重放同一批事件时必须同时设置相同两者。仿真 payload 中的 receivedtime/load_time 改为相对事件时间生成，避免同一 eventId/pointUuid 重放时内容哈希冲突；物理来源表 big_id/datauuid 使用 32 位稳定 sourceId，符合 varchar(50) 限制。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
 - 修正车牌身份一致性：收费流水 `vehicleplate/identifyvehicleid` 的颜色后缀（如 `_0`）只保留在原始 `plateRaw`，拟合主表 `envehicleid/exvehicleid` 和轨迹点 `platenumber` 统一使用归一化 `plateKey`，同时在点 JSON 中保留 `plateRaw`。新增单测验证 `text[]` 中的 JSON 内容。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
