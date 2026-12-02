@@ -15,5 +15,7 @@ jobs:
           distribution: temurin
           java-version: '8'
           cache: maven
+      - name: Verify simulator source-table mappings against physical DDL
+        run: python3 car-monit-flink/scripts/verify-source-table-contract.py
       - name: Build and test independent Flink service
         run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify
