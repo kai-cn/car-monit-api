@@ -101,7 +101,7 @@ pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Bootstrap
 pwsh -File car-monit-flink/scripts/New-OpenGaussPartitionSql.ps1 -Mode Extend -MonthsAhead 12
 ```
 
-脚本只生成 SQL，不连接数据库、不自动执行。生成后必须人工检查目标分区是否已存在、当前是否仍有 `p_default`、分区边界是否符合数据库本地日期，并在维护窗口通过 openGauss 6.0 的 `gsql/psql` 客户端执行。**Bootstrap 只执行一次**；Extend 每个自然月执行一次，默认在“下一个月初 + MonthsAhead 月”处切分，避免与 Bootstrap 已预建的月份重叠。例如先预建未来 12 个月，之后每月 Extend 继续补入窗口末尾的一个月。若错过多个维护周期，应先核对 `p_default` 的当前下界，再调整 `MonthsAhead`，不可盲目重复执行；已存在同名分区或边界不在 `p_default` 范围内时 SQL 会失败。
+脚本只生成 SQL，不连接数据库、不自动执行。生成后必须人工检查目标分区是否已存在、当前是否仍有 `p_default`、分区边界是否符合数据库本地日期，并在维护窗口通过 openGauss 6.0 的 `gsql/psql` 客户端执行。**Bootstrap 只执行一次**；不要在 Bootstrap 执行的同一个自然月运行 Extend。Extend 从下一个自然月开始每月执行一次，默认在“下一个月初 + MonthsAhead 月”处切分，向预建窗口末端追加一个月。例如 2026-12 执行 Bootstrap 预建 2027-01 至 2027-12 后，第一次 Extend 应在 2027-01 执行，生成 2028-01 分区；2027-02 再执行则生成 2028-02 分区。若错过多个维护周期，应先核对 `p_default` 的当前下界，再调整 `MonthsAhead`，不可盲目重复执行；已存在同名分区或边界不在 `p_default` 范围内时 SQL 会失败。
 
 切分 `p_default` 会重新分布其中的数据，可能产生显著 I/O、锁等待和 WAL；若默认分区已有大量历史行，先评估维护窗口、磁盘/WAL 空间和备份恢复方案。执行后用客户端的 `\\d+ jl_data01.iot_traffic_raw_event` 与 `\\d+ jl_data01.zdata_trail_fitting_version` 检查分区列表，并抽样确认跨月边界数据仍可查询。保留历史 catch-up 分区，不要直接 DROP；历史归档/清理策略需另行审批。
 
