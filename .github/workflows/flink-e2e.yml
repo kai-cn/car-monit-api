@@ -10,6 +10,11 @@ on:
         description: Maximum wait before checking persisted rows
         required: true
         default: '180'
+      verify_source_tables:
+        description: Require the staging-only simulator source-table sink and reconcile all seven physical source tables
+        required: true
+        type: boolean
+        default: false
 jobs:
   e2e:
     runs-on: ubuntu-latest
@@ -60,6 +65,37 @@ jobs:
         run: java -cp car-monit-flink/target/car-monit-flink-1.0.0.jar com.ruoyi.vehicle.flink.TrafficSimulatorProducer
       - name: Wait for Flink and GaussDB persistence
         run: sleep ${{ inputs.wait_seconds }}
+      - name: Reconcile seven physical source tables (staging sink only)
+        if: ${{ inputs.verify_source_tables }}
+        env:
+          PGHOST: ${{ secrets.GAUSSDB_HOST }}
+          PGPORT: ${{ secrets.GAUSSDB_PORT || '5432' }}
+          PGDATABASE: ${{ secrets.GAUSSDB_DATABASE }}
+          PGUSER: ${{ secrets.GAUSSDB_USERNAME }}
+          PGPASSWORD: ${{ secrets.GAUSSDB_PASSWORD }}
+          PGSSLMODE: ${{ secrets.GAUSSDB_SSLMODE || 'prefer' }}
+          VEHICLES: ${{ inputs.vehicles }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          prefix="赣Z${RUN_ID}%"
+          gantry=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode WHERE platenumber LIKE '${prefix}'")
+          border=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure WHERE \"plateNo\" LIKE '${prefix}'")
+          prov=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode WHERE platenumber LIKE '${prefix}'")
+          station=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode WHERE platenumber LIKE '${prefix}'")
+          fee=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01 WHERE vehicleplate LIKE '${prefix}'")
+          enter=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01 WHERE identifyvehicleid LIKE '${prefix}'")
+          exit=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 WHERE exvehicleid LIKE '${prefix}'")
+          ledger=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_simulator_source_write_ledger WHERE source_system='IOTDA_SIMULATOR' AND event_id LIKE 'SIM:sim-${RUN_ID}-%'")
+          echo "source_rows gantry=${gantry} border=${border} prov=${prov} station=${station} fee=${fee} enter=${enter} exit=${exit} ledger=${ledger}"
+          test "${gantry}" -ge "$((VEHICLES * 6))"
+          test "${border}" -ge "${VEHICLES}"
+          test "${prov}" -ge "${VEHICLES}"
+          test "${station}" -ge "${VEHICLES}"
+          test "${fee}" -ge "$((VEHICLES * 8))"
+          test "${enter}" -ge "${VEHICLES}"
+          test "${exit}" -ge "${VEHICLES}"
+          test "${ledger}" -ge "$((VEHICLES * 19))"
       - name: Optional authenticated API load test
         env:
           API_QUERY_URL: ${{ secrets.API_QUERY_URL }}
