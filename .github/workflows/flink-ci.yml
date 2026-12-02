@@ -1,9 +1,9 @@
 name: Flink service CI
 on:
   push:
-    paths: ['car-monit-flink/**']
+    paths: ['car-monit-flink/**', '.github/workflows/flink-ci.yml', '.github/workflows/flink-deploy.yml', '.github/workflows/flink-e2e.yml']
   pull_request:
-    paths: ['car-monit-flink/**']
+    paths: ['car-monit-flink/**', '.github/workflows/flink-ci.yml', '.github/workflows/flink-deploy.yml', '.github/workflows/flink-e2e.yml']
   workflow_dispatch:
 jobs:
   build-test:
