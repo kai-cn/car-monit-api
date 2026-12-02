@@ -1,0 +1,85 @@
+name: Flink end-to-end verification
+on:
+  workflow_dispatch:
+    inputs:
+      vehicles:
+        description: Number of simulated vehicles (20 events per vehicle)
+        required: true
+        default: '100'
+      wait_seconds:
+        description: Maximum wait before checking persisted rows
+        required: true
+        default: '180'
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    environment: flink-staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client jq
+      - name: Validate required staging secrets
+        env:
+          KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
+          FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
+          FLINK_JOB_ID: ${{ secrets.FLINK_JOB_ID }}
+          GAUSSDB_HOST: ${{ secrets.GAUSSDB_HOST }}
+          GAUSSDB_DATABASE: ${{ secrets.GAUSSDB_DATABASE }}
+          GAUSSDB_USERNAME: ${{ secrets.GAUSSDB_USERNAME }}
+          GAUSSDB_PASSWORD: ${{ secrets.GAUSSDB_PASSWORD }}
+        run: |
+          for name in KAFKA_BOOTSTRAP_SERVERS FLINK_REST_URL FLINK_JOB_ID GAUSSDB_HOST GAUSSDB_DATABASE GAUSSDB_USERNAME GAUSSDB_PASSWORD; do
+            test -n "${!name}" || { echo "::error::Missing secret $name"; exit 1; }
+          done
+      - name: Verify Flink job is running
+        env:
+          FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
+          FLINK_JOB_ID: ${{ secrets.FLINK_JOB_ID }}
+        run: |
+          state=$(curl --fail --silent --show-error "$FLINK_REST_URL/jobs/$FLINK_JOB_ID" | jq -r '.state')
+          test "$state" = "RUNNING" || { echo "::error::Flink job state is $state"; exit 1; }
+      - name: Build simulator
+        run: mvn -B -ntp -f car-monit-flink/pom.xml clean verify
+      - name: Produce deterministic test batch
+        env:
+          KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
+          KAFKA_RAW_TOPIC: ${{ secrets.KAFKA_RAW_TOPIC || 'device-raw-data' }}
+          SIM_VEHICLES: ${{ inputs.vehicles }}
+          SIM_LOOPS: '1'
+          SIM_PLATE_PREFIX: '赣Z'
+          SIM_RUN_ID: ${{ github.run_id }}
+        run: java -cp car-monit-flink/target/car-monit-flink-1.0.0.jar com.ruoyi.vehicle.flink.TrafficSimulatorProducer
+      - name: Wait for Flink and GaussDB persistence
+        run: sleep ${{ inputs.wait_seconds }}
+      - name: Reconcile raw, source coverage, latest trails and versions
+        env:
+          PGHOST: ${{ secrets.GAUSSDB_HOST }}
+          PGPORT: ${{ secrets.GAUSSDB_PORT || '5432' }}
+          PGDATABASE: ${{ secrets.GAUSSDB_DATABASE }}
+          PGUSER: ${{ secrets.GAUSSDB_USERNAME }}
+          PGPASSWORD: ${{ secrets.GAUSSDB_PASSWORD }}
+          PGSSLMODE: ${{ secrets.GAUSSDB_SSLMODE || 'prefer' }}
+          VEHICLES: ${{ inputs.vehicles }}
+        run: |
+          set -euo pipefail
+          raw=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%'")
+          types=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_type) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%'")
+          mapped=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(DISTINCT source_table) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND plate_key LIKE '赣Z%' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%' AND source_table NOT IN ('UNKNOWN','UNMAPPED_SERVICE_AREA_SOURCE')")
+          trails=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND cid IN (SELECT DISTINCT split_part(source_key,':',2) FROM jl_data01.iot_traffic_raw_event WHERE source_system='IOTDA_SIMULATOR' AND source_key LIKE 'SIM-${GITHUB_RUN_ID}-%')")
+          versions=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting_version WHERE plate_key LIKE '赣Z%' AND trajectory_id IN (SELECT trajectory_id FROM jl_data01.zdata_trail_fitting_version WHERE job_version LIKE 'car-monit-flink-%' AND plate_key LIKE '赣Z%')")
+          invalid=$(psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE envehicleid LIKE '赣Z%' AND (trailpoints IS NULL OR cardinality(trailpoints)=0)")
+          echo "raw=$raw source_types=$types mapped_source_tables=$mapped fitting_rows=$trails version_rows=$versions invalid_trails=$invalid"
+          test "$raw" -ge "$((VEHICLES * 20))"
+          test "$types" -ge 8
+          test "$mapped" -ge 7
+          test "$trails" -ge "$VEHICLES"
+          test "$versions" -ge "$VEHICLES"
+          test "$invalid" -eq 0
