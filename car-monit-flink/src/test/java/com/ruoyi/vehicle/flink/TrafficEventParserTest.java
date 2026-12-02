@@ -25,6 +25,7 @@ class TrafficEventParserTest{
   TrafficEvent delete=TrafficEventParser.parse("{\"operationType\":\"DELETE\",\"data\":{\"datasource\":\"ZdTrails:GantryCapture\",\"bigId\":\"b1\",\"platenumber\":\"赣K05828\",\"snapshottime\":\"2026-11-30T10:00:00+08:00\"}}");
   assertNotNull(update);assertEquals("UPDATE",update.operationType);assertNotNull(delete);assertEquals("DELETE",delete.operationType);
  }
+ @Test void acceptsKeyOnlyLegacyDeleteForRawArchiveAndCorrectionDlq(){TrafficEvent e=TrafficEventParser.parse("{\"operationType\":\"DELETE\",\"data\":{\"datasource\":\"ZdTrails:GantryCapture\",\"big_id\":\"legacy-delete-1\"}}");assertNotNull(e);assertEquals("DELETE",e.operationType);assertEquals("legacy-delete-1",e.sourceKey);assertNull(e.plateKey);assertTrue(e.eventTimeMillis>0);}
  @Test void rejectsEventsWithoutBusinessTime(){assertNull(TrafficEventParser.parse("{\"stateType\":\"GantryCapture\",\"payload\":{\"platenumber\":\"赣A12345\"}}"));}
  @Test void parsesEpochSeconds(){String j="{\"stateType\":\"BorderWeighingCapture\",\"payload\":{\"plateNo\":\"赣A12345\",\"checkTimeUnix\":\"1796000000\"}}";TrafficEvent e=TrafficEventParser.parse(j);assertNotNull(e);assertTrue(e.eventTimeMillis>1700000000000L);}
 }
