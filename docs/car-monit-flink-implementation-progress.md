@@ -131,3 +131,12 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 新增 `TrafficSimulatorProducer.requiredSourceFields/validateSourcePayload`，每条消息发送 Kafka 前强制校验其来源表物理字段契约；新增 `TrafficSimulatorSourceContractTest` 覆盖八类事件字段契约、缺字段拒绝和未知类型拒绝。该校验只验证模拟消息结构，不代替数据库写入验证。
 
 - CI 修复记录：第一次提交时源码行尾误写入字面量 `\\n`，导致 `TrafficSimulatorProducer.java` 编译失败（run `46826936984` / `46826975861`）。已修正为真实换行；后续 run `46827011218` 在 Java 8 下执行 `mvn clean verify` 成功，包含新增的 `TrafficSimulatorSourceContractTest`。当前 CI success 仅覆盖构建和单测，不代表连接真实 Kafka/openGauss 的 E2E 完成。
+
+
+## 2026-12-02 staging-only 原始来源表写入链路
+
+- 新增 `SimulatorSourceTableSink`：只接受 `sourceSystem=IOTDA_SIMULATOR`，按固定白名单写入七张已确认物理来源表；服务区事件明确排除。字段类型从 openGauss JDBC `DatabaseMetaData` 读取，缺表/缺列/必填字段缺失会失败关闭，不动态拼接不可信 payload 字段。
+- 新增 `004_iot_simulator_source_write_ledger.sql`，使用 `(source_system,state_type,event_id)` 主键；ledger 和原表写入在同一数据库事务中提交，500 条批量 flush，并在 Flink checkpoint 前 flush。用于隔离 staging 的 Kafka 模拟器重放幂等，不改变生产 IoTDA writer。
+- Flink 作业通过 `SIMULATOR_SOURCE_TABLE_SINK_ENABLED` 显式开启，并强制要求 `SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING` 与 `SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY`。仅筛选模拟器 INSERT 事件；默认关闭。
+- Runbook 新增 DDL/环境变量/安全限制和七张表预期行数；E2E workflow 增加可选 `verify_source_tables` 输入，逐表对账（门架 6N、省界称重 N、省界抓拍 N、收费站抓拍 N、收费流水 8N、收费站入口 N、收费站出口 N，ledger 19N）。
+- 重要边界：这是一条显式 opt-in 的 staging simulator sink，不是生产 IoTDA 来源表 owner 的替代品。必须在隔离 staging 数据库应用 DDL 004，并重启 Flink job 开启变量后，才能运行物理来源表对账。
