@@ -58,7 +58,7 @@
 
 - 分支 HEAD 基线：`3ddfc4575e2f3ea92f06d0880c6a0c63f8d5f771`。
 - 最新 GitHub Actions Flink CI：run `46654458025`，job `build-test` completed/success；修正提交 `dd8417d` 的 CI：run `46786267035` success；sourceKey/parser 修正提交 `64eadb8` 的 CI：run `46786675515` success。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
-- Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；最新包含行程边界与 E2E workflow 修正的 CI run `46787158960` completed/success。
+- Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
 - 新增手动触发的 `flink-e2e.yml` 真实环境验证流水线：要求配置 Kafka、Flink REST/job ID、GaussDB 凭据；执行仿真生产并对 raw、8 类事件、7 类已知物理来源标签、latest、immutable version、UUID registry 和 trailpoints 做对账。可选配置 API_QUERY_URL/AUTHORIZATION 启动 k6 认证接口压测。未配置环境 secrets 前不宣称已实机运行。
 - 修正轨迹持久化发布时机：事件到达后立即更新 Redis live state；GaussDB 拟合版本延迟到同一车牌连续 60 秒无新事件后发布，避免在收费出口事件到达瞬间就发布、随后才到的乱序点只能形成过多修订版本。持续到达的事件会顺延静默截止时间。
