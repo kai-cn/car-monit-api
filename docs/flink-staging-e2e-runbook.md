@@ -142,3 +142,10 @@ For a run with `N` vehicles, expected minimum source rows are:
 | `ods_lwzxsfsj_fee_station_exit_01` | `1 × N` |
 
 The optional workflow input `verify_source_tables=true` enables the physical table reconciliation step. This is separate from the unified raw-event count; passing one does not imply the other passed. The sink is intended for isolated staging data only, not as a replacement for the upstream IoTDA/business ingestion owner.
+
+
+## 10. JDBC timestamp timezone convention
+
+The business tables use `timestamp(6)` without a timezone, while IoTDA events may arrive as UTC instants (`Z`), explicit offsets (`+08:00`) or local date-time strings. The Flink sinks now normalize these values using `Asia/Shanghai` and bind JDBC timestamps with an explicit Shanghai `Calendar`; do not depend on the host/container default timezone. Local timestamps without an offset are interpreted as China Standard Time. This applies to raw landing, latest fitting rows, immutable versions and the staging physical-source sink.
+
+Before production rollout, validate one known event whose payload contains `2026-12-02T10:00:00+08:00` and confirm the corresponding openGauss `timestamp` column reads `2026-12-02 10:00:00`, while the raw event-day partition is `2026-12-02`. Also test a UTC `Z` value and a local timestamp without offset to ensure all three encodings resolve to the same instant.
