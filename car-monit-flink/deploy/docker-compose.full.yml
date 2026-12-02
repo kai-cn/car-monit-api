@@ -26,12 +26,16 @@ services:
       TZ: Asia/Shanghai
     command: >
       postgres
-      -c shared_buffers=4GB
-      -c work_mem=64MB
-      -c maintenance_work_mem=1GB
-      -c max_wal_size=16GB
+      -c shared_buffers=768MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=512MB
+      -c max_wal_size=8GB
       -c min_wal_size=2GB
       -c checkpoint_timeout=30min
+      -c wal_level=minimal
+      -c full_page_writes=off
+      -c archive_mode=off
+      -c max_wal_senders=0
       -c synchronous_commit=off
       -c fsync=off
       -c max_connections=300
@@ -100,7 +104,7 @@ services:
     environment:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: jobmanager
-        jobmanager.memory.process.size: 2048m
+        jobmanager.memory.process.size: 1024m
         parallelism.default: 4
         state.backend: hashmap
         state.checkpoints.dir: file:///opt/flink/checkpoints
@@ -129,7 +133,7 @@ services:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: jobmanager
         taskmanager.numberOfTaskSlots: 4
-        taskmanager.memory.process.size: 3072m
+        taskmanager.memory.process.size: 2048m
         parallelism.default: 4
         state.backend: hashmap
         state.checkpoints.dir: file:///opt/flink/checkpoints

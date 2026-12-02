@@ -69,6 +69,9 @@ public final class ToolCli {
             case "dbcheck":
                 System.exit(DbCompatCli.run(opts));
                 break;
+            case "sql":
+                System.exit(sql(opts));
+                break;
             default:
                 printUsage();
                 System.exit(1);
@@ -102,8 +105,55 @@ public final class ToolCli {
         }
     }
 
-    private static int seedDictionary(Map<String, String> opts) throws Exception {
-        String url = opts.get("jdbc-url");
+    /** 执行单条/多条 SQL 并打印结果，供运维排查与 perf-sql 脚本使用。 */
+    private static int sql(Map<String, String> opts) throws Exception {
+        String statement = opts.get("sql");
+        if (statement == null) {
+            throw new IllegalArgumentException("缺少 --sql");
+        }
+        try (Connection conn = connect(opts);
+             java.sql.Statement st = conn.createStatement()) {
+            boolean hasResultSet = st.execute(statement);
+            int index = 0;
+            while (true) {
+                if (hasResultSet) {
+                    try (java.sql.ResultSet rs = st.getResultSet()) {
+                        java.sql.ResultSetMetaData meta = rs.getMetaData();
+                        int columns = meta.getColumnCount();
+                        StringBuilder header = new StringBuilder();
+                        for (int i = 1; i <= columns; i++) {
+                            if (i > 1) {
+                                header.append(" | ");
+                            }
+                            header.append(meta.getColumnLabel(i));
+                        }
+                        System.out.println(header);
+                        while (rs.next()) {
+                            StringBuilder row = new StringBuilder();
+                            for (int i = 1; i <= columns; i++) {
+                                if (i > 1) {
+                                    row.append(" | ");
+                                }
+                                String value = rs.getString(i);
+                                row.append(value == null ? "" : value);
+                            }
+                            System.out.println(row);
+                        }
+                    }
+                } else {
+                    System.out.println("UPDATE " + st.getUpdateCount());
+                }
+                index++;
+                hasResultSet = st.getMoreResults();
+                if (!hasResultSet && st.getUpdateCount() == -1) {
+                    break;
+                }
+            }
+            return 0;
+        }
+    }
+
+    private static int seedDictionary(Map<String, String> opts) throws Exception {        String url = opts.get("jdbc-url");
         if (url == null) {
             throw new IllegalArgumentException("缺少 --jdbc-url");
         }
@@ -120,9 +170,11 @@ public final class ToolCli {
         int threads = Integer.parseInt(opts.getOrDefault("threads", "2"));
         int days = Integer.parseInt(opts.getOrDefault("days", "90"));
         boolean seedTrails = Boolean.parseBoolean(opts.getOrDefault("seed-trails", "false"));
+        boolean bulkIndexMode = Boolean.parseBoolean(opts.getOrDefault("bulk-index-mode", "false"));
+        boolean resume = Boolean.parseBoolean(opts.getOrDefault("resume", "false"));
         new BulkDataGenerator(opts.get("jdbc-url"), opts.get("jdbc-user"),
                 opts.getOrDefault("jdbc-password", ""), opts.getOrDefault("schema", "jl_data01"),
-                Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails)
+                Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails, bulkIndexMode, resume)
                 .generate(rows, RoadNetworkFactory.build(), threads);
         return 0;
     }
@@ -168,5 +220,6 @@ public final class ToolCli {
         System.out.println("  gen       千万级仿真数据批量生成（写入指定 GaussDB）");
         System.out.println("  gen-local 内嵌 PostgreSQL 验证造数脚本并输出吞吐");
         System.out.println("  dbcheck   目标库兼容性自检（临时 schema 跑 DDL + text[]/upsert/分区/unnest）");
+        System.out.println("  sql       执行 SQL 并打印结果（运维排查/性能基线）");
     }
 }

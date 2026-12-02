@@ -69,6 +69,9 @@ flink run -c com.ruoyi.flink.job.TrailPipelineJob \
 | 服务区抓拍 | 标记"无来源表" | 接入 `ods_cxzt_fwqclls` | 现网 DDL 已存在 |
 | 原始归档 | 无 | `ods_raw_event_archive` 全量 JSON | Kafka 保留期不足以支撑 30 天重建 |
 | Redis 故障 | 不吞异常 | 重试后告警，不 fail job | 缓存不可用不应阻断事实写入 |
+| `trailtype` 口径 | 未定义 | 可配置策略，默认 `cross-province`（两端同属本省=1，否则 0） | 现网 682 条样本反推：两端同省才标 1，跨省标 0 |
+| 重发删除窗口 | 单日 DELETE | `[day-3d-maxTrip, day+1d+3d)` 窗口删除 | 跨天行程重发时旧行不在当日分区，只删当日会留脏数据 |
+| Outbox 幂等 | 无约束 | `event_id` 唯一索引 + `ON CONFLICT DO NOTHING` | At-least-once 重放不应产生重复同步事件 |
 
 完整评审见 [docs/flink/00-架构评审与实现决策.md](../docs/flink/00-架构评审与实现决策.md)。
 
@@ -84,25 +87,59 @@ flink run -c com.ruoyi.flink.job.TrailPipelineJob \
 | [05-CICD](../docs/flink/05-CICD.md) | GitHub Actions 流水线与门禁 |
 | [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) | 完成度、未完成事项、代码地图、接手步骤 |
 | [07-WSL环境与服务清单](../docs/flink/07-WSL环境与服务清单.md) | 本机 WSL 中间件（openGauss/Kafka/Redis/ES）与接真实环境的跑法 |
+| [08-实机全链路与千万级压测报告](../docs/flink/08-实机全链路与千万级压测报告.md) | 独立 Kafka/PG/Redis/Flink 集群全链路实测 + 千万级造数与查询基线 |
 
-## 6. 测试
+## 6. 测试与压测
 
 ```bash
-mvn -f car-monit-flink/pom.xml test          # 单测（车牌/编解码/时间/切分/解析）
-./scripts/run-local-e2e.sh 40 4              # 端到端（内嵌 Kafka + PG）
-JDBC_URL=... ./scripts/verify.sh             # 生产数据一致性校验
+# 单测（车牌/编解码/时间/切分/解析/trailtype 策略）
+mvn -f car-monit-flink/pom.xml test
+
+# 1) 内嵌端到端：内嵌 Kafka + 内嵌 PG，无需任何中间件
+./scripts/run-local-e2e.sh 40 4
+
+# 2) 真集群全链路：docker compose 起 PG/Kafka/Redis/Flink，跑作业 + 模拟器 + 校验
+./scripts/full-link-test.sh --fresh --duration=60 --rate=10 --parallelism=2
+
+# 3) 接口压测（矩阵：1d/7d/31d/365d × 8/32/64 并发）
+./scripts/api-loadtest.sh --base-url='http://127.0.0.1:8080' --quick
+
+# 4) SQL 基线（EXPLAIN ANALYZE：精确/全模糊/纯时间/分区裁剪）
+./scripts/perf-sql.sh
+
+# 5) 本地 CI 全流程（actionlint → mvn verify → e2e → 可选全链路/压测）
+./scripts/ci-local.sh --with-full-link
+
+# 生产数据一致性校验
+JDBC_URL=... ./scripts/verify.sh
+
+# 字典播种（真实 DB → Kafka 广播主题）
+java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar seed-dict \
+  --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi?currentSchema=jl_data01' \
+  --jdbc-user=gaussdb --jdbc-password='***' --kafka-bootstrap=127.0.0.1:9092
 
 # 目标库兼容性自检（临时 schema 跑全部 DDL + text[]/upsert/分区/unnest，跑完即删）
 java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar dbcheck \
   --jdbc-url='jdbc:postgresql://127.0.0.1:5432/RuoYi' --jdbc-user=gaussdb --jdbc-password='***'
+
+# 任意 SQL（查计划/查计数，复用同一 JDBC 栈，验证 GaussDB 驱动行为）
+java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
+  --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi?currentSchema=jl_data01' \
+  --jdbc-user=gaussdb --jdbc-password='***' \
+  --sql='SELECT count(*) FROM zdata_trail_fitting'
 ```
 
 ## 7. 已知限制
 
-- **`trailtype` 口径待业务确认**：现网 0=跨省全程、1=路段（见 `ZdataTrailTracksMapper.xml` 注释），
-  本实现按「有完整收费站出入口=1」推断，跨省车辆可能被判成路段，上线前必须确认；
-- GaussDB 专有语法/驱动行为需在目标环境复核（本机用 PostgreSQL 15 验证）；
+- **`trailtype` 已可配置**：默认 `--trail.type.policy=cross-province`（两端省码相同且等于
+  `--trail.type.home-province`（默认 36）=1，否则 0）；如需旧口径可切 `completeness`（有完整出入口=1）。
+  该默认值由现网 682 条 `zdata_trail_fitting` 样本 + `ZdataTrailTracksMapper.xml` 语义反推，
+  上线前仍需业务确认一次，但不再阻塞联调；
+- GaussDB 专有语法/驱动行为需在目标环境复核（本机用 PostgreSQL 15 验证，`dbcheck` 可一键自检）；
 - 轨迹版本链未落在服务表（服务表只保留最新版），版本追溯依赖 Outbox/独立版本表；
 - 遗留信封的 UPDATE 修正会被去重丢弃（已打标并计入指标），修正流需后续迭代；
 - 服务区抓拍按 `ods_cxzt_fwqclls` 接入，字段映射需与现场核对；
-- 千万级造数与接口压测只完成到 20 万/表与脚本就绪，完整跑批见交接文档第 4 节。
+- 千万级造数在 8 GB cgroup 的沙箱里必须降内存跑（PG `shared_buffers=768MB`、生成器 `-Xmx1800m`、
+  `--bulk-index-mode=true` 先删索引再 COPY），生产环境按 32 GB+ 直接跑即可，实测吞吐见 08 报告；
+- **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
+  沙箱内无 ES 集群，仅完成契约与幂等性设计。

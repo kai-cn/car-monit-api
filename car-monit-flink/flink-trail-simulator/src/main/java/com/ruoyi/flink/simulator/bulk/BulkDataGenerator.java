@@ -11,7 +11,9 @@ package com.ruoyi.flink.simulator.bulk;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.enumtype.StateType;
 import com.ruoyi.flink.common.jdbc.TableSchema;
+import com.ruoyi.flink.common.model.EnterExitInfo;
 import com.ruoyi.flink.common.model.TrailPoint;
+import com.ruoyi.flink.common.model.TrailTypePolicy;
 import com.ruoyi.flink.common.network.RoadNetwork;
 import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Hashing;
@@ -46,6 +48,9 @@ public class BulkDataGenerator {
 
     private static final Logger LOG = LoggerFactory.getLogger(BulkDataGenerator.class);
 
+    /** 路网是江西（36），与作业默认 --trail.type.home-province 保持一致。 */
+    private static final String HOME_PROVINCE = "36";
+
     private static final Map<StateType, String> PRIMARY_KEYS = new EnumMap<StateType, String>(StateType.class);
 
     static {
@@ -76,9 +81,21 @@ public class BulkDataGenerator {
     private final long seed;
     private final int days;
     private final boolean seedTrails;
+    private final boolean bulkIndexMode;
+    private final boolean resume;
 
     public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
                              long seed, int days, boolean seedTrails) {
+        this(jdbcUrl, user, password, schema, seed, days, seedTrails, false, false);
+    }
+
+    public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
+                             long seed, int days, boolean seedTrails, boolean bulkIndexMode) {
+        this(jdbcUrl, user, password, schema, seed, days, seedTrails, bulkIndexMode, false);
+    }
+
+    public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
+                             long seed, int days, boolean seedTrails, boolean bulkIndexMode, boolean resume) {
         this.jdbcUrl = jdbcUrl;
         this.user = user;
         this.password = password;
@@ -86,6 +103,8 @@ public class BulkDataGenerator {
         this.seed = seed;
         this.days = days;
         this.seedTrails = seedTrails;
+        this.bulkIndexMode = bulkIndexMode;
+        this.resume = resume;
     }
 
     /**
@@ -125,6 +144,15 @@ public class BulkDataGenerator {
             counters.put("zdata_trail_fitting", new AtomicLong());
         }
 
+        if (resume) {
+            try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
+                for (String table : tables) {
+                    long existing = countRows(conn, table);
+                    counters.get(table).set(Math.min(existing, rowsPerTable));
+                    LOG.info("断点续跑：{} 已有 {} 行", table, existing);
+                }
+            }
+        }
         long begin = System.currentTimeMillis();
         int workers = Math.max(1, Math.min(threads, 16));
         Instant rangeEnd = Instant.now();
@@ -132,6 +160,11 @@ public class BulkDataGenerator {
         if (seedTrails) {
             try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
                 PartitionMaintenance.ensureAround(conn, rangeStart, rangeEnd);
+            }
+        }
+        if (bulkIndexMode) {
+            try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
+                IndexMaintenance.dropSecondaryIndexes(conn, schema, tables);
             }
         }
         ExecutorService pool = Executors.newFixedThreadPool(workers);
@@ -152,8 +185,15 @@ public class BulkDataGenerator {
             future.get();
         }
 
-        // 稀疏表按行补数：保证「每张流水表都达到目标行数」，同时不破坏核心表的行程自洽性
-        fillSparseTables(network, rowsPerTable, counters);
+        // 稀疏表按行补数：保证「每张流水表都达到目标行数」，同时不破坏核心表的行程自洽性。
+        // 主循环结束后 CPU 已空闲，这里用满线程数——服务区/称重表按行程比例只有 0.2~0.7 行/行程，
+        // 若仍按行程凑数，千万级需要数千万行程（实测 4 线程要跑 5 小时）。
+        fillSparseTables(network, rowsPerTable, counters, workers);
+        if (bulkIndexMode) {
+            try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
+                IndexMaintenance.recreateFromScript(conn, IndexMaintenance.resolveIndexScript());
+            }
+        }
         analyzeTables(tables);
 
         Map<String, Long> written = new LinkedHashMap<String, Long>();
@@ -194,37 +234,54 @@ public class BulkDataGenerator {
 
             long trips = 0;
             while (!coreReached(counters, rowsPerTable)) {
+                // 只构造尚未达标的来源：门架/卡口通常先满，继续构造只会浪费 CPU
+                java.util.EnumSet<StateType> needed = java.util.EnumSet.noneOf(StateType.class);
+                for (StateType type : StateType.values()) {
+                    AtomicLong counter = counters.get(type.table());
+                    if (counter != null && counter.get() < rowsPerTable) {
+                        needed.add(type);
+                    }
+                }
+                boolean needTrail = seedTrails
+                        && counters.get("zdata_trail_fitting").get() < rowsPerTable;
+                if (needed.isEmpty() && !needTrail) {
+                    break;
+                }
                 Instant entryTime = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
                 TripPlan plan = planner.plan(random, entryTime);
                 if (plan == null) {
                     continue;
                 }
-                List<SimEvent> events = factory.build(plan, random, end);
+                List<SimEvent> events = factory.build(plan, random, end, needed);
                 for (SimEvent event : events) {
                     TableSchema tableSchema = schemas.get(event.getStateType());
                     if (tableSchema == null) {
                         continue;
                     }
                     AtomicLong counter = counters.get(event.getStateType().table());
-                    if (counter.get() >= rowsPerTable) {
+                    if (!reserve(counter, rowsPerTable)) {
                         continue;
                     }
                     List<String[]> buffer = buffers.computeIfAbsent(event.getStateType(),
                             k -> new ArrayList<String[]>());
                     buffer.add(tableSchema.textValues(event.getPayload()));
-                    counter.incrementAndGet();
                     if (buffer.size() >= COPY_CHUNK_ROWS) {
                         copyChunk(conn, tableSchema.copySql(), buffer);
+                        // 分批提交：千万级造数耗时长，进程中断时已写入的分片不应回滚
+                        conn.commit();
                     }
                 }
-                if (seedTrails && counters.get("zdata_trail_fitting").get() < rowsPerTable) {
+                if (needTrail && reserve(counters.get("zdata_trail_fitting"), rowsPerTable)) {
                     String[] row = buildTrailRow(plan, trailSchema);
                     if (row != null) {
                         trailBuffer.add(row);
-                        counters.get("zdata_trail_fitting").incrementAndGet();
                         if (trailBuffer.size() >= COPY_CHUNK_ROWS) {
                             copyChunk(conn, trailSchema.copySql(), trailBuffer);
+                            conn.commit();
                         }
+                    } else {
+                        // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
+                        counters.get("zdata_trail_fitting").decrementAndGet();
                     }
                 }
                 trips++;
@@ -283,8 +340,8 @@ public class BulkDataGenerator {
      * 这里复用同一套 payload 工厂逐行生成，保证车牌、车型、称重、位置仍然自洽；
      * 每张表独立线程与连接，避免单线程串行成为千万级造数的瓶颈。
      */
-    private void fillSparseTables(RoadNetwork network, long target, Map<String, AtomicLong> counters)
-            throws Exception {
+    private void fillSparseTables(RoadNetwork network, long target, Map<String, AtomicLong> counters,
+                                  int maxThreads) throws Exception {
         List<StateType> pending = new ArrayList<StateType>();
         for (StateType type : SPARSE_TYPES) {
             AtomicLong counter = counters.get(type.table());
@@ -295,18 +352,25 @@ public class BulkDataGenerator {
         if (pending.isEmpty()) {
             return;
         }
-        ExecutorService pool = Executors.newFixedThreadPool(Math.min(pending.size(), 4));
+        // 线程按「表」均分：每张待补的表并发写入，表内再按 perTable 并行
+        int perTable = Math.max(1, maxThreads / pending.size());
+        int poolSize = perTable * pending.size();
+        LOG.info("稀疏表补数启动：待补 {} 张，线程 {}（目标 {} 行/表）", pending.size(), poolSize, target);
+        ExecutorService pool = Executors.newFixedThreadPool(poolSize);
         List<Future<?>> futures = new ArrayList<Future<?>>();
         for (StateType type : pending) {
             final AtomicLong counter = counters.get(type.table());
-            futures.add(pool.submit(() -> {
-                try {
-                    fillSparseTable(type, network, target, counter);
-                } catch (Exception e) {
-                    throw new IllegalStateException("稀疏表补数失败: " + type.table(), e);
-                }
-                return null;
-            }));
+            for (int k = 0; k < perTable; k++) {
+                final int slot = k;
+                futures.add(pool.submit(() -> {
+                    try {
+                        fillSparseTable(type, network, target, counter, slot);
+                    } catch (Exception e) {
+                        throw new IllegalStateException("稀疏表补数失败: " + type.table(), e);
+                    }
+                    return null;
+                }));
+            }
         }
         pool.shutdown();
         for (Future<?> future : futures) {
@@ -314,12 +378,12 @@ public class BulkDataGenerator {
         }
     }
 
-    private void fillSparseTable(StateType type, RoadNetwork network, long target, AtomicLong counter)
+    private void fillSparseTable(StateType type, RoadNetwork network, long target, AtomicLong counter, int slot)
             throws Exception {
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
             tuneForBulkLoad(conn);
-            Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L));
+            Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
             EventFactory factory = new EventFactory();
             Instant end = Instant.now();
             Instant start = end.minusSeconds(days * 86400L);
@@ -333,8 +397,10 @@ public class BulkDataGenerator {
                 if (event == null) {
                     continue;
                 }
+                if (!reserve(counter, target)) {
+                    break;
+                }
                 buffer.add(tableSchema.textValues(event.getPayload()));
-                counter.incrementAndGet();
                 generated++;
                 if (buffer.size() >= COPY_CHUNK_ROWS) {
                     copyChunk(conn, tableSchema.copySql(), buffer);
@@ -350,6 +416,26 @@ public class BulkDataGenerator {
             }
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
+        }
+    }
+
+    /**
+     * 原子占位：并发 worker 共享同一个计数器，先 getAndIncrement 再判断是否超目标，
+     * 超了立即回退。这样每张表的最终行数严格等于目标值，不会出现 1,000,002 这种偏差。
+     */
+    private boolean reserve(AtomicLong counter, long target) {
+        long assigned = counter.getAndIncrement();
+        if (assigned >= target) {
+            counter.decrementAndGet();
+            return false;
+        }
+        return true;
+    }
+
+    private long countRows(Connection conn, String table) throws Exception {
+        try (java.sql.Statement st = conn.createStatement();
+             java.sql.ResultSet rs = st.executeQuery("SELECT count(*) FROM " + schema + "." + table)) {
+            return rs.next() ? rs.getLong(1) : 0L;
         }
     }
 
@@ -475,8 +561,27 @@ public class BulkDataGenerator {
         row.put("exvehicletype", plan.getVehicle().getVehicleTypeCode());
         row.put("exweight", plan.getVehicle().getWeightKg());
         row.put("trailpoints", arrayLiteral(TrailPointCodec.encodeAll(points)));
-        row.put("trailtype", 1);
+        row.put("trailtype", trailTypeOf(plan));
         return schema.textValues(row);
+    }
+
+    /**
+     * 与 Flink 作业完全一致的口径（{@link TrailTypePolicy#CROSS_PROVINCE}）：
+     * 出入口都在本省 = 1（路段），跨省 / 门架端点 / 不完整 = 0（跨省全程）。
+     *
+     * <p>造数必须复用同一策略，否则「跨省全程屏蔽」（trailtype=0）这类查询在千万级数据集上
+     * 永远返回空，压测数字就是假的。
+     */
+    private int trailTypeOf(TripPlan plan) {
+        EnterExitInfo entry = new EnterExitInfo();
+        entry.setStationId(plan.getEntryToll().getCode());
+        entry.setStationName(plan.getEntryToll().getName());
+        entry.setTime(plan.getEntryTime());
+        EnterExitInfo exit = new EnterExitInfo();
+        exit.setStationId(plan.getExitToll().getCode());
+        exit.setStationName(plan.getExitToll().getName());
+        exit.setTime(plan.getExitTime());
+        return TrailTypePolicy.evaluate(entry, exit, TrailTypePolicy.CROSS_PROVINCE, HOME_PROVINCE);
     }
 
     /** PostgreSQL text[] 字面量：{"a","b"}，元素内部的双引号与反斜杠必须转义。 */

@@ -1,10 +1,13 @@
 # ============================================================================
 # 文件：.github/workflows/flink-ci.yml
-# 用途：car-monit-flink 轨迹链路的构建、单元测试与端到端联调门禁
-# 触发：push/PR 命中 car-monit-flink/**，或手动 dispatch
-# 主要 job：build（编译+单测）、e2e（内嵌 Kafka+PostgreSQL 全链路验证）
-# 说明：e2e 使用真实 Kafka broker 与真实 PostgreSQL 15（GaussDB 兼容方言），
-#       不依赖外部中间件；产物（校验报告/地图预览）随 artifact 归档。
+# 用途：car-monit-flink 轨迹链路的快速门禁（构建 + 单测 + 内嵌全链路）
+#
+# 设计取舍：
+#   - 单测在 JDK 8 与 11 双版本执行：现场是 JDK 8，开发机/容器多用 11，
+#     只用 source/target=1.8 编译并不能发现「JDK 8 运行时缺 API」的问题；
+#   - e2e 使用真实 Kafka broker + 真实 PostgreSQL 15（内嵌进程，非 mock），
+#     不依赖外部服务，保证 PR 阶段可复现；
+#   - 真实 service container 的链路在 flink-full-link.yml，避免每个 PR 都起两套中间件。
 # ============================================================================
 name: flink-ci
 
@@ -28,23 +31,27 @@ permissions:
   contents: read
 
 env:
-  MAVEN_OPTS: "-Xmx2g"
+  MAVEN_OPTS: "-Xmx1536m"
   MAVEN_ARGS: "-B -ntp"
 
 jobs:
-  build:
-    name: build & unit tests
+  unit-tests:
+    name: unit tests (jdk ${{ matrix.java }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["8", "11"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "8"
+          java-version: ${{ matrix.java }}
           cache: maven
 
       - name: Build and test
@@ -54,37 +61,36 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: flink-test-reports
-          path: |
-            car-monit-flink/**/target/surefire-reports/**
+          name: flink-test-reports-jdk${{ matrix.java }}
+          path: car-monit-flink/**/target/surefire-reports/**
           retention-days: 7
           if-no-files-found: ignore
 
   e2e:
-    name: end-to-end pipeline
+    name: embedded kafka + postgres e2e
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    needs: build
+    needs: unit-tests
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      - name: Set up JDK 11
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "8"
+          java-version: "11"
           cache: maven
 
-      - name: Package tools
+      - name: Package
         run: mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} -DskipTests package
 
       - name: Run end-to-end pipeline
         working-directory: car-monit-flink
         run: |
-          java -Dfile.encoding=UTF-8 -Xmx2g \
+          java -Dfile.encoding=UTF-8 -Xmx1536m \
             -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar \
-            e2e --duration=30 --rate=4 --out=target/e2e | tee e2e.log
+            e2e --duration=40 --rate=5 --out=target/e2e | tee e2e.log
 
       - name: Upload e2e evidence
         if: always()
@@ -105,3 +111,10 @@ jobs:
           test -s target/e2e/verify-report.json
           grep -q '"passed":true' target/e2e/verify-report.json
           echo "轨迹链路一致性校验通过"
+
+      - name: Upload job jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: flink-trail-job
+          path: car-monit-flink/flink-trail-job/target/flink-trail-job-1.0.0.jar
+          retention-days: 7

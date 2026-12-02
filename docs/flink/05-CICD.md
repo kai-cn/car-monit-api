@@ -1,32 +1,66 @@
 # CI/CD 说明
 
-- 版本：1.0
+- 版本：2.0（2026-12-02 更新：新增真实中间件全链路门禁、JDK 矩阵、actionlint、本地等价脚本）
 - 日期：2026-12-02
 
 ---
 
-## 1. 流水线
+## 1. 流水线总览
 
-| 文件 | 触发 | 作用 |
-|---|---|---|
-| `.github/workflows/flink-ci.yml` | push/PR 命中 `car-monit-flink/**`；手动 | 构建 + 单测 + 端到端联调 + 证据归档 |
-| `.github/workflows/flink-release.yml` | tag `flink-v*`；手动 | 产出作业/模拟器/工具 jar，可选上传 Release |
+| 文件 | 触发 | 中间件 | 作用 | 时长量级 |
+|---|---|---|---|---|
+| `.github/workflows/flink-ci.yml` | push/PR 命中 `car-monit-flink/**`；手动 | JVM 内嵌 Kafka + PG | 构建 + 单测（JDK 8/11）+ 内嵌 e2e + 证据归档 | 3~5 min |
+| `.github/workflows/flink-full-link.yml` | 同上；手动（可传 API 地址） | **GitHub service containers**：真实 Kafka 3.7 + PG 15 | 真集群全链路 + 造数 smoke + psql 断言 + 可选接口压测 | 8~12 min |
+| `.github/workflows/flink-release.yml` | tag `flink-v*`；手动 | 无 | 产出三个可执行 jar + `deploy/`，可选上传 Release | 2 min |
+
+分工原则：**PR 阶段跑快的（内嵌），合入/夜间跑真的（service containers）**。
+两套都跑会导致每个 PR 起两份中间件，浪费 runner 且拉长反馈。
 
 ### 1.1 flink-ci
 
 ```text
-build (JDK8, mvn clean verify)
-  └── e2e (JDK8, package → java -jar tools e2e --duration=30)
-        ├── 上传 verify-report.txt/json
-        ├── 上传 trail-map-preview.html
-        └── 门禁：grep '"passed":true'
+unit-tests (matrix: JDK 8, JDK 11)  ─┐
+   mvn clean verify                  │ 双版本：现场 JDK 8，容器/开发机多为 11。
+   上传 surefire-reports             │ 只用 source/target=1.8 编译发现不了
+                                     │ 「JDK 8 运行时缺 API」的问题。
+e2e (JDK 11, needs unit-tests)  ─────┘
+   mvn package -DskipTests
+   java -jar tools.jar e2e --duration=40 --rate=5 --out=target/e2e-ci
+   grep -q '"passed":true' target/e2e-ci/verify-report.json   # 门禁
+   上传 verify-report.txt/json + trail-map-preview.html
+   上传 flink-trail-job-1.0.0.jar（供 full-link 复用）
 ```
 
-- 使用内嵌 Kafka 与内嵌 PostgreSQL，不依赖外部中间件，runner 无需 Docker；
-- `e2e` 失败会因 `set -e` + 非零退出码阻断合并；
-- 证据保留 14 天，便于追溯。
+- 内嵌 Kafka 是真实 broker（不是 mock），内嵌 PG 是真实 PostgreSQL 15；
+- `set -e` + 非零退出码阻断合并；证据保留 14 天。
 
-### 1.2 flink-release
+### 1.2 flink-full-link
+
+```text
+build (JDK 11)
+  └── real kafka + postgres e2e
+        services: postgres:15 (health: pg_isready)
+                  apache/kafka:3.7.0 (KRaft 单节点, heap 768m, health: /dev/tcp 探测)
+        java -jar tools.jar e2e-real \
+             --init-db=true --kafka-bootstrap=localhost:9092 \
+             --jdbc-url=... --duration=45 --rate=8 --parallelism=2 --drain=30
+        grep -q '"passed":true'                                     # 门禁
+        bulk generation smoke: 200k/表 × 9 表, threads=2
+        psql 断言：门架/收费/轨迹三表 count > 0 且 trailpoints 非空
+        上传 evidence（报告 + 地图 + 生成日志）
+  └── api load test (optional, 仅 workflow_dispatch 且传了 api_base_url)
+        ./scripts/api-loadtest.sh --base-url=${{ inputs.api_base_url }} --quick
+        上传 loadtest CSV/JSON
+```
+
+关键取舍：
+
+- GitHub runner 约 7 GB 内存，Kafka 堆压到 768 MB、PG `shared_buffers` 256 MB，
+  **性能数字只用于回归对比，不代表生产容量**（生产容量见 08 报告）；
+- `e2e-real` 的 `--init-db=true` 会在容器内建 `jl_data01` schema 与全部分区，无需额外初始化步骤；
+- `--drain=30` 让作业在停止生产后再等 30 s 消费完积压，否则末尾轨迹会缺出口点。
+
+### 1.3 flink-release
 
 - 版本 tag 形如 `flink-v1.0.0`；
 - 产物：`flink-trail-job`、`flink-trail-simulator`、`flink-trail-tools` 三个可执行 jar + `deploy/`；
@@ -36,29 +70,43 @@ build (JDK8, mvn clean verify)
 
 ## 2. 门禁口径
 
-| 门禁 | 判定 |
-|---|---|
-| 编译 | `mvn clean verify` 通过 |
-| 单测 | 车牌规范化、轨迹点编解码、时间解析、切分策略、信封解析全部通过 |
-| 端到端 | `verify-report.json.passed == true` |
-| 契约 | 轨迹点字段齐全、时间单调、坐标完整、速度可达、cid 唯一 |
+| 门禁 | 判定 | 在哪 |
+|---|---|---|
+| 编译 | `mvn clean verify` 通过（JDK 8 与 11 各一次） | flink-ci / full-link |
+| 单测 | 车牌、编解码、时间、切分、信封解析、trailtype 策略全绿 | flink-ci / full-link |
+| 内嵌端到端 | `verify-report.json.passed == true` | flink-ci |
+| 真集群端到端 | 同上，但走真实 Kafka/PG | flink-full-link |
+| 契约 | 轨迹点字段齐全、时间单调、坐标完整、速度可达、cid 唯一、编解码可逆 | 两个 e2e |
+| 造数可用 | 200k/表 smoke 后三张主表非空、`trailpoints` 非空 | flink-full-link |
 
-端到端校验不是"有数据即通过"，具体口径见 `03-端到端验证报告.md` 第 3 节。
+端到端校验不是「有数据即通过」，具体口径见 `03-端到端验证报告.md` 第 3 节。
 
 ---
 
 ## 3. 本地等价命令
 
 ```bash
-# 等价于 CI build
+# 等价于 flink-ci 的 build + 单测
 mvn -f car-monit-flink/pom.xml -B -ntp clean verify
 
-# 等价于 CI e2e
+# 等价于 flink-ci 的 e2e
 cd car-monit-flink
 java -Dfile.encoding=UTF-8 -Xmx2g -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar \
-  e2e --duration=30 --rate=4 --out=target/e2e
-grep -q '"passed":true' target/e2e/verify-report.json
+  e2e --duration=40 --rate=5 --out=target/e2e-ci
+grep -q '"passed":true' target/e2e-ci/verify-report.json
+
+# 等价于 flink-full-link（本地用 docker compose 代替 service containers）
+./scripts/full-link-test.sh --fresh --duration=45 --rate=8 --parallelism=2
+
+# 一键串起 actionlint → mvn verify → e2e →（可选）全链路 →（可选）压测
+./scripts/ci-local.sh --with-full-link
+
+# 只校验 workflow 语法（GitHub 上跑之前先本地过一遍）
+actionlint .github/workflows/flink-*.yml
 ```
+
+`ci-local.sh` 的汇总写到 `car-monit-flink/target/ci-local/summary.txt`，
+每一步的原始输出在同目录的子文件里，便于贴到 PR 描述。
 
 ---
 
@@ -70,12 +118,28 @@ grep -q '"passed":true' target/e2e/verify-report.json
 2. 轨迹作业不需要打进 API 的 fat jar；
 3. 端到端测试需要内嵌 Kafka/PG，与 API 的单测环境隔离。
 
-因此 `flink-ci.yml` 只监听 `car-monit-flink/**`，不影响既有语言流水线。
+因此两个 workflow 都只监听 `car-monit-flink/**`，不影响既有语言流水线。
+`concurrency.cancel-in-progress` 保证同一分支连续 push 时只跑最新一次。
 
 ---
 
-## 5. 后续可增强
+## 5. 本轮验证到什么程度
 
-- 增加 `flink-trail-job` 的 savepoint 升级演练 job（需要 Flink 集群）；
-- 增加 GaussDB 真实环境 e2e（self-hosted runner）；
-- 增加接口压测基线对比（Java loadtest 输出 JSON，历史趋势入库）。
+| 项 | 状态 |
+|---|---|
+| workflow 语法 | `actionlint 1.7.7` 对三个文件全部通过（exit 0） |
+| 每一步命令 | 均在本机等价执行过（含 `e2e-real` 与 200k 造数 smoke） |
+| 在 GitHub 上真实触发 | **未做**——沙箱无 `GITHUB_TOKEN`、`gh` 未登录、`git push` 无凭据 |
+| 本地 CI 串联 | `scripts/ci-local.sh` 可一条命令复现 |
+
+> 不要把「actionlint 通过」当成「CI 通过」。首次推送后必须看一次真实 run，
+> 重点确认 service container 健康检查超时时间与 `upload-artifact` 路径。
+
+---
+
+## 6. 后续可增强
+
+- savepoint 升级演练 job（需要长驻 Flink 集群，GitHub 托管 runner 不适合）；
+- GaussDB 真实环境 e2e（self-hosted runner，需网络可达）；
+- 压测基线趋势入库：把 `ApiLoadTestCli` 的 JSON 与历史对比，回归超过阈值即失败；
+- 造数镜像化：把 10M 造数打成 job，避免每次 CI 重跑 40 分钟。

@@ -50,47 +50,76 @@ public class EventFactory {
      * @param now    当前真实时间，用于计算 ingestTime
      */
     public List<SimEvent> build(TripPlan plan, Random random, Instant now) {
+        return build(plan, random, now, null);
+    }
+
+    /**
+     * 展开一次行程的流水，可裁剪掉已达标来源。
+     *
+     * <p>千万级造数时各表目标行数相同，但一次行程产生的门架/卡口点远多于出入口点。
+     * 若门架表已达标仍继续构造 payload，90% 的 CPU 会浪费在最终被丢弃的对象上。
+     * {@code needed} 为空表示不过滤。</p>
+     *
+     * @param needed 仍需写入的来源集合；null 表示全部
+     */
+    public List<SimEvent> build(TripPlan plan, Random random, Instant now, java.util.Set<StateType> needed) {
         List<SimEvent> events = new ArrayList<SimEvent>();
         for (TripPoint point : plan.getPoints()) {
             switch (point.getKind()) {
                 case TOLL_ENTRY:
-                    addStationEnter(events, plan, point, random, now);
-                    addStationCapture(events, plan, point, random, now, true);
+                    if (need(needed, StateType.FEE_STATION_ENTER)) {
+                        addStationEnter(events, plan, point, random, now);
+                    }
+                    if (need(needed, StateType.STATION_CAPTURE)) {
+                        addStationCapture(events, plan, point, random, now, true);
+                    }
                     break;
                 case TOLL_EXIT:
-                    addStationExit(events, plan, point, random, now);
-                    addStationCapture(events, plan, point, random, now, false);
+                    if (need(needed, StateType.FEE_STATION_EXIT)) {
+                        addStationExit(events, plan, point, random, now);
+                    }
+                    if (need(needed, StateType.STATION_CAPTURE)) {
+                        addStationCapture(events, plan, point, random, now, false);
+                    }
                     break;
                 case SERVICE:
-                    if (point.isCaptured()) {
+                    if (point.isCaptured() && need(needed, StateType.SERVICE_AREA_CAPTURE)) {
                         addServiceArea(events, plan, point, random, now);
                     }
                     break;
                 case BORDER:
-                    addGantryCapture(events, plan, point, random, now);
-                    addFeeRecord(events, plan, point, random, now);
-                    if (random.nextDouble() < PROV_CAPTURE_RATE) {
+                    if (need(needed, StateType.GANTRY_CAPTURE)) {
+                        addGantryCapture(events, plan, point, random, now);
+                    }
+                    if (need(needed, StateType.FEE_RECORD)) {
+                        addFeeRecord(events, plan, point, random, now);
+                    }
+                    if (need(needed, StateType.PROV_CAPTURE) && random.nextDouble() < PROV_CAPTURE_RATE) {
                         addProvCapture(events, plan, point, random, now);
                     }
                     double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
                             || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
                             ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
-                    if (random.nextDouble() < weighRate) {
+                    if (need(needed, StateType.BORDER_WEIGHING) && random.nextDouble() < weighRate) {
                         addBorderWeighing(events, plan, point, random, now);
                     }
                     break;
                 case GANTRY:
                 default:
-                    if (point.isCaptured()) {
+                    if (point.isCaptured() && need(needed, StateType.GANTRY_CAPTURE)) {
                         addGantryCapture(events, plan, point, random, now);
                     }
-                    if (random.nextDouble() < FEE_RECORD_RATE) {
+                    if (need(needed, StateType.FEE_RECORD) && random.nextDouble() < FEE_RECORD_RATE) {
                         addFeeRecord(events, plan, point, random, now);
                     }
                     break;
             }
         }
         return events;
+    }
+
+    private boolean need(java.util.Set<StateType> needed, StateType type) {
+        return needed == null || needed.contains(type);
     }
 
     private void addGantryCapture(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {

@@ -33,7 +33,7 @@ class TrailTypePolicyTest {
     @Test
     void crossProvinceStationTripIsZeroUnderCrossProvincePolicy() {
         // 44 = 广东；出入口都齐全，但属于跨省全程，路段口径应为 0
-        EnterExitInfo entry = station("G0044360150030", "广东华快黄埔站", "2025-10-01T10:00:00Z");
+        EnterExitInfo entry = station("G0035440150030", "广东华快黄埔站", "2025-10-01T10:00:00Z");
         EnterExitInfo exit = station("G0045360150030", "江西昌西南站", "2025-10-01T18:00:00Z");
         assertThat(TrailTypePolicy.evaluate(entry, exit, TrailTypePolicy.CROSS_PROVINCE, "36")).isEqualTo(0);
         // 只认「证据齐全」的口径仍为 1
@@ -63,18 +63,22 @@ class TrailTypePolicyTest {
 
     @Test
     void stationProvinceCodeUsesProductionLayout() {
+        // 现网编码布局：1 位类型 + 4 位路线号 + 2 位省码 + 3 位机构 + 4 位序号，共 14 位。
+        // 注意 G0044360150030 的省码是 36 而不是 44——0044 是路线号，容易被误读成「广东」。
         assertThat(StationCode.provinceCode("G1517360580030")).isEqualTo("36");
         assertThat(StationCode.provinceCode("G0045360150030")).isEqualTo("36");
         assertThat(StationCode.provinceCode("G6011360600010")).isEqualTo("36");
         assertThat(StationCode.provinceCode("S0046360380010")).isEqualTo("36");
-        assertThat(StationCode.provinceCode("G0044360150030")).isEqualTo("44");
+        assertThat(StationCode.provinceCode("G0044360150030")).isEqualTo("36");
+        // 真正的广东站：路线 0035 + 省码 44
+        assertThat(StationCode.provinceCode("G0035440150030")).isEqualTo("44");
         assertThat(StationCode.provinceCode(null)).isNull();
         assertThat(StationCode.provinceCode("G1")).isNull();
     }
 
     @Test
     void emptyHomeProvinceSkipsProvinceCheck() {
-        EnterExitInfo entry = station("G0044360150030", "广东华快黄埔站", "2025-10-01T10:00:00Z");
+        EnterExitInfo entry = station("G0035440150030", "广东华快黄埔站", "2025-10-01T10:00:00Z");
         EnterExitInfo exit = station("G0045360150030", "江西昌西南站", "2025-10-01T18:00:00Z");
         assertThat(TrailTypePolicy.evaluate(entry, exit, TrailTypePolicy.CROSS_PROVINCE, "")).isEqualTo(1);
     }
