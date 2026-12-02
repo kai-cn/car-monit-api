@@ -49,7 +49,7 @@
 - `trajectory_id` 使用稳定 cid；version_no 按实际内容变更递增；version_uuid 确定性生成；不分区 UUID registry 保证全局唯一；相同版本键内容不同则失败，不静默覆盖。
 - keyed state TTL 30 天，最多 10,000 个事件，按 eventId/pointUuid 双键去重；60 秒重试最多持续 7 天，状态溢出 DLQ。
 - 只有入口和出口证据齐全才写 fitting 表；不伪造 extime。
-- 默认去除 plateRaw 的 `_0` 后缀作为 plateKey；颜色是否参与身份需要业务确认。
+- 默认去除 plateRaw 的 `_0` 后缀作为 plateKey；拟合主表的 envehicleid/exvehicleid 和 trailpoints.platenumber 统一使用归一车牌，同时保留原始 plateRaw 便于追溯；颜色是否参与身份需要业务确认。
 - Flink checkpoint + JDBC/Redis 不是分布式事务；raw sink checkpoint 前提交，两个轨迹 sink 幂等重放，Redis liveVersionNo 防止跨行程旧快照覆盖。
 - Redis 字典对象只在 Broadcast State 存一份，不复制到每条 keyed event，避免 RocksDB state 膨胀。
 - Flink 1.13.2/Scala 2.11 是兼容 Java 8 的过渡基线，长期生产应升级。
@@ -72,7 +72,7 @@
 ## 尚未完成（不可宣称实机通过）
 
 1. 逐字段把 raw payload 写回每张既有来源业务表，或确认上游接入/CDC 已负责。
-2. openGauss 6.0 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等实测。
+2. openGauss 6.0 正式驱动、text[] 绑定、分区 DDL、ON CONFLICT 和 cid 并发幂等实测；当前新增 raw/version 表只有 p_default 兜底分区，生产必须补日/月分区滚动维护。
 3. Kafka/Flink/Redis/GaussDB 实机启动、checkpoint kill/recovery、重复消费和全量对账。
 4. 每张既有来源表及 fitting 表千万级真实落库、API k6 压测和性能基线。
 5. CDC UPDATE/DELETE correction/retract、历史回放、ES CDC 投影和人工修复工作流。

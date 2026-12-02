@@ -1,4 +1,5 @@
 -- openGauss 6.x range-partitioned raw landing. Validate DDL on target minor release.
+-- p_default is a safety net only; production must create/split daily or monthly partitions and monitor default-partition growth.
 CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event (
   event_day date NOT NULL,
   event_id varchar(160) NOT NULL,
@@ -15,4 +16,4 @@ CREATE TABLE IF NOT EXISTS jl_data01.iot_traffic_raw_event (
   PARTITION p_default VALUES LESS THAN (MAXVALUE)
 );
 COMMENT ON TABLE jl_data01.iot_traffic_raw_event IS 'IoTDA unified raw-event archive; full source payloads retained for replay and reconciliation';
-COMMENT ON COLUMN jl_data01.iot_traffic_raw_event.source_table IS 'Logical source table from the event contract; ServiceAreaCapture is unmapped until its source schema is supplied';
+COMMENT ON COLUMN jl_data01.iot_traffic_raw_event.source_table IS 'Physical source table resolved from stateType, including ods_cxzt_fwqclls for ServiceAreaCapture';
