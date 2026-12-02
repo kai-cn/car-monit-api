@@ -184,3 +184,13 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - DDL contract verifier进一步加强：同时校验 `TrafficEventParser` 的 eventType→physical table 映射与 `TrafficSimulatorProducer.requiredSourceFields` 对 sink 必填列的覆盖，防止 parser、producer、JDBC sink 三处映射漂移。CI run `46829100809` 的 Python DDL/parser/producer contract verifier 与 Java 8 Maven clean verify 均 success。
 
 - BorderWeighing alias 回归测试进一步校验 sourceKey=`datauuid` 与 `checkTime` 的 +08:00 时间解析结果，CI run `46829228713`（DDL contract verifier + Java 8 Maven clean verify）success。
+
+
+## 2026-12-02 本轮交接状态
+
+- 最新 HEAD（本次交接）：`a6123c947bed936c186fa43c268ea447042e2d88`。
+- 最新成功 CI：`46829228713`，包括 DDL/source mapping contract verifier 与 Java 8 Maven clean verify。
+- 代码阶段已补齐：staging-only 七表 JDBC simulator sink、同事务幂等 ledger、checkpoint flush、时区统一、实际模拟 payload 字段测试、BorderWeighing 历史 datasource alias、DDL/parser/producer 自动一致性检查、可选大规模 E2E workflow。
+- 尚未验收：实际 openGauss 6.0 catalog/DDL/driver、真实 Kafka/Flink/Redis/GaussDB E2E、七张表逐表数据对账、10M 车辆/约 200M Kafka events、k6 API 压测、生产 IoTDA 来源表 owner 与 ServiceAreaCapture 正式映射、UPDATE/DELETE correction/backfill、ES CDC。
+- 需要 staging 环境的 GitHub Environment `flink-staging` secrets：`FLINK_REST_URL`、`FLINK_JOB_ID`、`KAFKA_BOOTSTRAP_SERVERS`、`GAUSSDB_HOST`、`GAUSSDB_PORT`、`GAUSSDB_DATABASE`、`GAUSSDB_USERNAME`、`GAUSSDB_PASSWORD`（可选 SSL 参数）；另需 Redis/Kafka/Flink JobManager/TaskManager 环境变量配置。不要把任何密码贴到聊天中。
+- 若启用七表 staging 写入，先在隔离数据库应用 DDL 004，并让 Flink JobManager/TaskManager 设置 `SIMULATOR_SOURCE_TABLE_SINK_ENABLED=true`、`SIMULATOR_SOURCE_TABLE_SINK_MODE=STAGING`、`SIMULATOR_SOURCE_TABLE_SINK_ACK=I_UNDERSTAND_STAGING_ONLY` 后重启作业；再手动运行 `flink-e2e.yml`，设置 `verify_source_tables=true`。千万级批次先做 1k/10k canary。
