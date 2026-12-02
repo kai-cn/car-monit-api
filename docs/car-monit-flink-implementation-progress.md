@@ -129,3 +129,5 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 - 本轮变更等待 CI 对应 `ead28d7` 验证；E2E 和 openGauss 真实 catalog 仍未连接执行。
 
 - 新增 `TrafficSimulatorProducer.requiredSourceFields/validateSourcePayload`，每条消息发送 Kafka 前强制校验其来源表物理字段契约；新增 `TrafficSimulatorSourceContractTest` 覆盖八类事件字段契约、缺字段拒绝和未知类型拒绝。该校验只验证模拟消息结构，不代替数据库写入验证。
+
+- CI 修复记录：第一次提交时源码行尾误写入字面量 `\\n`，导致 `TrafficSimulatorProducer.java` 编译失败（run `46826936984` / `46826975861`）。已修正为真实换行；后续 run `46827011218` 在 Java 8 下执行 `mvn clean verify` 成功，包含新增的 `TrafficSimulatorSourceContractTest`。当前 CI success 仅覆盖构建和单测，不代表连接真实 Kafka/openGauss 的 E2E 完成。
