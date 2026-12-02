@@ -177,3 +177,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 - 新增 `verify-source-table-contract.py`，CI 在 Maven 前解析真实 `5.表结构说明` DDL，与七类 simulator source sink 白名单逐列比对，校验 required 字段和 ServiceArea 未映射状态。GitHub CI run `46828765760` 的 DDL verifier 与 Java 8 Maven build/test 均 success。
 - 当前分支代码提交 `94f191a8` 已通过上述 CI；本次检查时分支 HEAD：`94f191a84558ab7fb148cbbf8e7318e1a7f0752c`（后续进度文档提交不改动代码）。
+
+- 真实 DDL 反向核查发现 `5.表结构说明` 中省界称重示例的 `dataSource` 值是 `ZdTrails:BorderWeighing`，而 parser 原先只识别 `BorderWeighingCapture`。已增加旧别名归一化及回归测试，防止旧 envelope 被识别为 UNKNOWN；修复 CI run `46828959112`（DDL contract verifier + Maven clean verify）success。
+- 当前分支 HEAD：`a737f5eeb1324c17c34ebe3b1429d1f77a9df515`。
