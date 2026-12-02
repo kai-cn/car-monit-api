@@ -44,6 +44,16 @@ jobs:
           for name in KAFKA_BOOTSTRAP_SERVERS FLINK_REST_URL FLINK_JOB_ID GAUSSDB_HOST GAUSSDB_DATABASE GAUSSDB_USERNAME GAUSSDB_PASSWORD; do
             test -n "${!name}" || { echo "::error::Missing secret $name"; exit 1; }
           done
+      - name: Apply simulator source-table ledger DDL (staging only)
+        if: ${{ inputs.verify_source_tables }}
+        env:
+          PGHOST: ${{ secrets.GAUSSDB_HOST }}
+          PGPORT: ${{ secrets.GAUSSDB_PORT || '5432' }}
+          PGDATABASE: ${{ secrets.GAUSSDB_DATABASE }}
+          PGUSER: ${{ secrets.GAUSSDB_USERNAME }}
+          PGPASSWORD: ${{ secrets.GAUSSDB_PASSWORD }}
+          PGSSLMODE: ${{ secrets.GAUSSDB_SSLMODE || 'prefer' }}
+        run: psql -X -v ON_ERROR_STOP=1 -f car-monit-flink/deploy/sql/004_iot_simulator_source_write_ledger.sql
       - name: Verify Flink job is running
         env:
           FLINK_REST_URL: ${{ secrets.FLINK_REST_URL }}
