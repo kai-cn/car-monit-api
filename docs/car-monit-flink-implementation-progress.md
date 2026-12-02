@@ -56,7 +56,7 @@
 
 ## 2026-12-02 复核与修正
 
-- 核心代码最新验证提交：`130869998e433f17e17a3de7caac62ade4c788f6`；包含服务区字段修正的提交 `9ec6a54` CI run `46787617802` completed/success；随后增加 crosstime 通用 fallback 的提交正在等待 CI。
+- 当前分支 HEAD：`c2a384f3f867023b0f366470ee011e5f010d1bcf`；轨迹车牌归一化及 text[] JSON 断言核心代码提交 `48f0833` 的 CI run `46788023379` completed/success。服务区字段修正提交 `9ec6a54` 的 CI run `46787617802` completed/success；crosstime fallback 提交 `1308699` 的 CI run `46787731829` completed/success。
 - 近期 GitHub Actions Flink CI：run `46786267035`、`46786675515`、`46786799188`、`46787158960`、`46787357043` 均 success；服务区字段与仿真器测试提交 `9ec6a54` 的 CI run `46787617802` success。一次中间 CI（run `46787564734`）因新增测试 JSON fixture 转义错误失败，已修复并由后续 run 验证通过。CI 只执行 `mvn clean verify`，不代表 Kafka/Flink/Redis/GaussDB 实机链路通过。
 - Flink CI 的 path filter 已覆盖 Flink 服务代码及 Flink CI/CD workflow 文件，避免仅修改 E2E workflow 时不触发验证；包含行程边界与 E2E workflow 修正的 CI run `46787158960` success；定时器优化核心代码提交 `cb7a3de` 的 CI run `46787357043` success。
 - 行程边界修正后，下一次 FeeStationEnter 到达会触发旧行程收尾；旧行程若只有 FeeStationExit 事件，则从该事件携带的 `entime` 提取入口时间作为边界证据。
@@ -66,6 +66,7 @@
 - 定时器资源优化：不再为每个活跃车牌持续创建 60 秒定时器；只有收到 FeeStationExit 后才启动 60 秒静默窗口和缺失关联重试。完整轨迹发布后取消 retry timer；未完成但有出口证据的状态才每 60 秒重试，最多 7 天。这样避免 10M 车牌规模下无意义的千万级周期定时器。
 - 修正仿真器事件身份：每次启动默认生成独立 `SIM_RUN_ID`，避免多次运行相同车牌序号时 eventId/pointUuid 重用但业务时间变化；要重放同一批事件时显式设置相同 `SIM_RUN_ID`。
 - 修正 parser 对标准事件根节点 `sourceKey` 的读取：原先只从 payload 的 `big_id/datauuid/guid/id/passid/cid` 推导，仿真器写入的 root sourceKey 会丢失；现在优先读取根节点稳定 sourceKey，供原始事件对账和重放追踪。
+- 修正车牌身份一致性：收费流水 `vehicleplate/identifyvehicleid` 的颜色后缀（如 `_0`）只保留在原始 `plateRaw`，拟合主表 `envehicleid/exvehicleid` 和轨迹点 `platenumber` 统一使用归一化 `plateKey`，同时在点 JSON 中保留 `plateRaw`。新增单测验证 `text[]` 中的 JSON 内容。
 - E2E workflow 为每次 GitHub run 使用独立车牌前缀，按 run_id 隔离 raw、latest 和 version 对账，避免历史压测批次污染当前验收。
 - 复核仓库 `5.表结构说明` 中的八类来源表 DDL，及 `zdata_trail_fitting` 样例：轨迹点数组为 text[]，元素是独立 JSON；收费站入口/出口表包含入口、出口关键字段。本轮从 `5.表结构说明` 确认服务区车辆流水物理表为 `ods_cxzt_fwqclls`，字段 `plateno/crosstime`；服务区类型已从占位映射改为真实表名，解析 `plateno/crosstime` 并纳入八表覆盖断言。用户指定的 `车辆轨迹数据说明文档2.txt` 仍未在可检索文件中找到，字段最终仍需与该文档和真实 IoTDA 消息核对。
 
