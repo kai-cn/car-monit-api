@@ -38,7 +38,8 @@ public class TrafficSimulatorProducer{
   if("ServiceAreaCapture".equals(type)){d.put("locationCode","servicearea:SA-01");d.put("locationId","SA-01");d.put("plateno",plate);d.put("crosstime",time.toString());d.put("datauuid",sourceId(key));d.put("servicename","江西南城服务区");d.put("devicename","服务区入口模拟抓拍设备");d.put("ipaddress","36.103.142.13");d.put("vehicletype","小型客车");d.put("axles",d.get("lon")+","+d.get("lat"));d.put("load_time",time.plusSeconds(3).toString());}
   if("FeeStationEnter".equals(type)||"FeeStationExit".equals(type)){d.put("locationCode","stationip:36.103.141.12");d.put("locationId","G0045360150030");d.put("deviceip","36.103.141.12");}
   if("FeeStationExit".equals(type))d.put("big_id",sourceId(key));
-  validateSourcePayload(type,d);\n  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
+  validateSourcePayload(type,d);
+  Map<String,Object>e=new LinkedHashMap<String,Object>();e.put("schemaVersion",1);e.put("eventId","SIM:"+key);e.put("pointUuid",key);e.put("stateType",type);e.put("sourceSystem","IOTDA_SIMULATOR");e.put("sourceKey",key);e.put("deviceId","SIM-DEVICE-"+index);
   e.put("eventTime",time.toString());e.put("ingestTime",Instant.now().toString());e.put("plateRaw","FeeRecord".equals(type)?plate+"_0":plate);e.put("plateKey",plate);e.put("locationCode",d.get("locationCode"));e.put("payload",d);
   p.send(new ProducerRecord<String,String>(topic,plate,JSON.writeValueAsString(e)));
  }
