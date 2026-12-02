@@ -103,3 +103,4 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 
 - 分区脚本复核：修正 Extend 边界，使其在每月运行时向预建窗口末端追加一个月（默认 `下月月初 + MonthsAhead`），避免在 Bootstrap 已预建月份时重复切分已存在边界。
+- 分区脚本提交 `bca5529` 的 Flink CI run `46823426261` 已完成，结果 `success`（Maven `clean verify`）。该 CI 不执行 PowerShell 生成器，也不连接 openGauss；因此仅证明仓库 Java 模块未受影响，脚本解析与分区 SQL 仍待 PowerShell/openGauss staging 验证。
