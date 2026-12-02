@@ -237,3 +237,6 @@ A. 配置 staging secrets 并真实运行手动 E2E；B. 获取 IoTDA 八类真�
 
 
 - 修复依赖 scope 后的后续提交需补齐 artifact smoke test：先前一次 Git tree 构造以旧 tree 为 base，未保留 JAR smoke 检查段落和变量目录附录；现以当前 HEAD tree 为 base 重新补入，避免覆盖分支已有改动。
+
+
+- JAR smoke test首次执行（run `46864886515`）因 workflow shell 中 grep 正则的引号/锚点被写坏而失败；Maven build 与 PowerShell parser 实际成功。已将检查改为不依赖单引号和正则锚点的 `grep -Fq` 固定字符串匹配，等待 CI 重跑。

@@ -25,9 +25,9 @@ jobs:
       - name: Verify deployable jar contains runtime connectors
         run: |
           jar tf car-monit-flink/target/car-monit-flink-1.0.0.jar > /tmp/flink-jar-contents.txt
-          grep -q '^org/apache/flink/streaming/connectors/kafka/FlinkKafkaConsumer.class /tmp/flink-jar-contents.txt
-          grep -q '^org/apache/flink/contrib/streaming/state/RocksDBStateBackend.class /tmp/flink-jar-contents.txt
-          grep -q '^redis/clients/jedis/Jedis.class /tmp/flink-jar-contents.txt
-          grep -q '^org/postgresql/Driver.class /tmp/flink-jar-contents.txt
-          if grep -q '^org/apache/flink/api/common/ExecutionConfig.class /tmp/flink-jar-contents.txt; then echo 'Flink core runtime must remain provided by the cluster'; exit 1; fi
+          grep -Fq "org/apache/flink/streaming/connectors/kafka/FlinkKafkaConsumer.class" /tmp/flink-jar-contents.txt
+          grep -Fq "org/apache/flink/contrib/streaming/state/RocksDBStateBackend.class" /tmp/flink-jar-contents.txt
+          grep -Fq "redis/clients/jedis/Jedis.class" /tmp/flink-jar-contents.txt
+          grep -Fq "org/postgresql/Driver.class" /tmp/flink-jar-contents.txt
+          if grep -Fq "org/apache/flink/api/common/ExecutionConfig.class" /tmp/flink-jar-contents.txt; then echo 'Flink core runtime must remain provided by the cluster'; exit 1; fi
           echo 'Shaded artifact contains Kafka connector, RocksDB backend, Jedis and PostgreSQL driver; Flink core remains external.'
