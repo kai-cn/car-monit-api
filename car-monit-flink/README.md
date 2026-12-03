@@ -145,8 +145,10 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
 - **车辆池**：`--vehicle-pool`（默认 20 万）决定同一车牌重复出现多少次。设得太小会让
   「按车牌查询」变成高频热点（一块车牌几十万行），设得太大又退化成「一块车牌一条记录」。
   1000 万行程 / 20 万车 ≈ 50 趟/车/90 天，与 402 门架的路网规模相称；
-- **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
-  沙箱内无 ES 集群，仅完成契约与幂等性设计。
+- **ES 检索链路已实现**（`flink-trail-es`，6 个子命令）：`init` 建模板与月索引、
+  `backfill` 重建索引、`relay` 消费 outbox、`reconcile` 对账、`bench` 压测、`doctor` 体检。
+  `docker compose --profile es up -d elasticsearch` 起单节点即可验证，详见
+  [10-ES检索索引与一致性](../docs/flink/10-ES检索索引与一致性.md)。
 - **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
   车辆池版本（`gen10m2` 库）已重造完成并复测，结论不变。GitHub Actions **已在 GitHub 真实触发并通过**
   （`flink-ci` 的 JDK 8/11 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，5 个 job 全绿），
