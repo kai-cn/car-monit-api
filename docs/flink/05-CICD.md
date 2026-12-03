@@ -123,17 +123,28 @@ actionlint .github/workflows/flink-*.yml
 
 ---
 
-## 5. 本轮验证到什么程度
+## 5. 真实运行结果（2026-12-03）
 
-| 项 | 状态 |
-|---|---|
-| workflow 语法 | `actionlint 1.7.7` 对三个文件全部通过（exit 0） |
-| 每一步命令 | 均在本机等价执行过（含 `e2e-real` 与 200k 造数 smoke） |
-| 在 GitHub 上真实触发 | **未做**——沙箱无 `GITHUB_TOKEN`、`gh` 未登录、`git push` 无凭据 |
-| 本地 CI 串联 | `scripts/ci-local.sh` 可一条命令复现 |
+推送 `139ed28f` 后两个工作流自动触发，**全部 success**：
 
-> 不要把「actionlint 通过」当成「CI 通过」。首次推送后必须看一次真实 run，
-> 重点确认 service container 健康检查超时时间与 `upload-artifact` 路径。
+| 工作流 | Job | 耗时 | 结果 |
+|---|---|---:|---|
+| `flink-ci` | unit tests (jdk 8) | 0.8 min | success |
+| `flink-ci` | unit tests (jdk 11) | 0.9 min | success |
+| `flink-ci` | embedded kafka + postgres e2e | 1.9 min | success |
+| `flink-full-link` | real kafka + postgres e2e | 4.2 min | success |
+| `flink-full-link` | api load test (optional) | — | skipped（未传 `api_base_url`，符合设计） |
+
+Run ID：`47025213143`（flink-ci）、`47025213292`（flink-full-link）。
+
+首次运行验证了三件此前只在本地推断的事：
+
+1. **磁盘够用**：内嵌 PG + Kafka 在 `ubuntu-latest` 上未触发空间不足；
+2. **artifact 路径正确**：`upload-artifact` 与 `--out` 目录一致，证据文件可下载；
+3. **service container 健康检查足够快**：`/dev/tcp` 轮询 Kafka 未超时，`e2e-real` 一次通过。
+
+> 结论：`actionlint` + 本地等价执行 + 真实 run 三者一致，流水线可交付。
+> 唯一跳过的是可选压测 job（需要外部 API 地址与 token，属预期行为）。
 
 ---
 

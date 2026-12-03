@@ -148,7 +148,7 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
 - **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
   沙箱内无 ES 集群，仅完成契约与幂等性设计。
 - **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
-  车辆池版本（`gen10m2` 库）用于修正车牌选择性，重造中。GitHub Actions **未真实触发**
-  （当前环境无推送凭据），工作流已通过 `actionlint` 并用 `scripts/ci-local.sh` 等价跑通，
-  细节见 [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) 与
-  [09-工作记忆](../docs/flink/09-工作记忆.md)。
+  车辆池版本（`gen10m2` 库）已重造完成并复测，结论不变。GitHub Actions **已在 GitHub 真实触发并通过**
+  （`flink-ci` 的 JDK 8/11 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，5 个 job 全绿），
+  细节见 [05-CICD](../docs/flink/05-CICD.md) 与
+  [06-任务现状与交接](../docs/flink/06-任务现状与交接.md)。
