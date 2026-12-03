@@ -15,7 +15,7 @@ if ! command -v psql >/dev/null 2>&1; then
   exit 1
 fi
 
-for file in 01-base-tables.sql 02-trail-tables.sql 03-indexes.sql; do
+for file in 01-base-tables.sql 02-trail-tables.sql 03-indexes.sql 04-search-sync.sql; do
   echo "[init-db] 执行 ${file}"
   psql -v ON_ERROR_STOP=1 -f "${SQL_DIR}/${file}"
 done

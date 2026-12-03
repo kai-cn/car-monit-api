@@ -21,6 +21,7 @@
         <module>flink-trail-job</module>
         <module>flink-trail-simulator</module>
         <module>flink-trail-tools</module>
+        <module>flink-trail-es</module>
     </modules>
 
     <properties>
@@ -58,6 +59,11 @@
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>flink-trail-simulator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>flink-trail-es</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

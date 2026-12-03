@@ -69,7 +69,7 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
-      KAFKA_HEAP_OPTS: "-Xmx2g -Xms1g"
+      KAFKA_HEAP_OPTS: "-Xmx1g -Xms512m"
     ports:
       - "9092:9092"
     healthcheck:
@@ -89,6 +89,29 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  # Elasticsearch 只用于「检索摘要索引」验证（设计 §5.2）：默认不启动，
+  # 需要验证 GaussDB→ES 一致性与模糊查询性能时显式启用：
+  #   docker compose -f deploy/docker-compose.full.yml --profile es up -d elasticsearch
+  # 单节点、关闭安全插件，仅测试环境；生产必须开 xpack.security + 3 节点。
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.15
+    container_name: car-monit-es
+    profiles: ["es"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: Asia/Shanghai
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
 
   checkpoint-init:
     image: alpine:3.19
@@ -146,3 +169,4 @@ services:
 volumes:
   pgdata:
   flink-checkpoints:
+  esdata:
