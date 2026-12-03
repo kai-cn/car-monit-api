@@ -88,6 +88,7 @@ flink run -c com.ruoyi.flink.job.TrailPipelineJob \
 | [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) | 完成度、未完成事项、代码地图、接手步骤 |
 | [07-WSL环境与服务清单](../docs/flink/07-WSL环境与服务清单.md) | 本机 WSL 中间件（openGauss/Kafka/Redis/ES）与接真实环境的跑法 |
 | [08-实机全链路与千万级压测报告](../docs/flink/08-实机全链路与千万级压测报告.md) | 独立 Kafka/PG/Redis/Flink 集群全链路实测 + 千万级造数与查询基线 |
+| [09-工作记忆](../docs/flink/09-工作记忆.md) | 环境快照、断点续跑、踩坑清单、未验证假设 |
 
 ## 6. 测试与压测
 
@@ -146,3 +147,8 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
   1000 万行程 / 20 万车 ≈ 50 趟/车/90 天，与 402 门架的路网规模相称；
 - **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
   沙箱内无 ES 集群，仅完成契约与幂等性设计。
+- **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
+  车辆池版本（`gen10m2` 库）用于修正车牌选择性，重造中。GitHub Actions **未真实触发**
+  （当前环境无推送凭据），工作流已通过 `actionlint` 并用 `scripts/ci-local.sh` 等价跑通，
+  细节见 [06-任务现状与交接](../docs/flink/06-任务现状与交接.md) 与
+  [09-工作记忆](../docs/flink/09-工作记忆.md)。
