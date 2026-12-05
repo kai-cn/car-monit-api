@@ -19,11 +19,13 @@
 ### 1.1 flink-ci
 
 ```text
-unit-tests (matrix: JDK 8, JDK 11)  ─┐
-   mvn clean verify                  │ 双版本：现场 JDK 8，容器/开发机多为 11。
-   上传 surefire-reports             │ 只用 source/target=1.8 编译发现不了
-                                     │ 「JDK 8 运行时缺 API」的问题。
-e2e (JDK 11, needs unit-tests)  ─────┘
+unit-tests (matrix: JDK 8 非 CDC / JDK 11 全量) ─┐
+   mvn clean verify                             │ 双版本：现场 JDK 8，容器/开发机多为 11。
+   上传 surefire-reports                        │ 只用 source/target=1.8 编译发现不了
+                                                │ 「JDK 8 运行时缺 API」的问题。
+                                                │ Debezium 2.5 是 Java 11 字节码，
+                                                │ JDK 8 用 -pl '!flink-trail-cdc' 排除 CDC 模块。
+e2e (JDK 11, needs unit-tests)  ────────────────┘
    mvn package -DskipTests
    java -jar tools.jar e2e --duration=40 --rate=5 --out=target/e2e-ci
    grep -q '"passed":true' target/e2e-ci/verify-report.json   # 门禁
@@ -72,7 +74,7 @@ build (JDK 11)
 
 | 门禁 | 判定 | 在哪 |
 |---|---|---|
-| 编译 | `mvn clean verify` 通过（JDK 8 与 11 各一次） | flink-ci / full-link |
+| 编译 | `mvn clean verify` 通过（JDK 11 全量；JDK 8 排除 `flink-trail-cdc`） | flink-ci / full-link |
 | 单测 | 车牌、编解码、时间、切分、信封解析、trailtype 策略全绿 | flink-ci / full-link |
 | 内嵌端到端 | `verify-report.json.passed == true` | flink-ci |
 | 真集群端到端 | 同上，但走真实 Kafka/PG | flink-full-link |
