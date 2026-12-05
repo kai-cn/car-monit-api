@@ -1,0 +1,1 @@
+{"table":"snapshot","mode":"repair","dbCount":54584,"esCount":54584,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":10459,"truncated":false,"beforeMissingInEs":100,"beforeExtraInEs":50,"repairedMissing":100,"repairFailed":0,"deletedExtra":50}

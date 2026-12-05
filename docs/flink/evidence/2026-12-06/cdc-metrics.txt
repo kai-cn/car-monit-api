@@ -1,0 +1,26 @@
+# CDC /metrics 实测输出（2026-12-06 01:29 CST，ES 8.11.3 环境）
+# 场景：复制槽 car_monit_search_sync_v2 重建为 reserved 后，向 ods_cxzt_fwqclls
+#       插入 50 行（datauuid 前缀 cdctest-），等待 12s 后抓取。
+# 说明：以 # 开头的行为原始 /metrics 的 HELP/TYPE 注释，这里保留正文指标。
+
+cdc_published_total 50
+cdc_failed_total 0
+cdc_dlq_total 0
+cdc_event_lag_ms 2309
+cdc_event_lag_ms_p99 2309
+cdc_slot_unconfirmed_bytes{slot="car_monit_search_sync_v2"} 100256
+cdc_slot_retained_bytes{slot="car_monit_search_sync_v2"} 203480
+cdc_slot_active{slot="car_monit_search_sync_v2"} 1
+cdc_slot_wal_status{slot="car_monit_search_sync_v2"} 1.0
+
+# 槽失效闸门（重建槽之前，同一进程启动即退出）：
+# java.lang.IllegalStateException: 复制槽 car_monit_search_sync_v2 的 WAL 已被回收（wal_status=lost）：
+# 停机期间 WAL 超过 max_slot_wal_keep_size，槽无法再从 restart_lsn 续读。
+# 请删除并重建复制槽，然后重跑 es-backfill 全量回灌；确认接受丢数再加 --allow-fresh-start=true
+#   at com.ruoyi.flink.cdc.CdcCaptureMain.assertSlotExists(CdcCaptureMain.java:218)
+
+# Kafka 侧消息（topic=search-sync-v2-flow，v2 契约）：
+# {"schemaVersion":2,"eventId":"cdc:service:80466386696:1","source":"cdc","table":"service",
+#  "operation":"INSERT","primaryKey":"990000000000001","eventTime":"2026-09-23T11:19:33Z",
+#  "eventTimeMillis":1790162373000,"commitTime":"2026-12-05T17:29:35.219Z",
+#  "sourceSeq":80466386696,"payload":{"big_id":990000000000001,"source_table":"service", ...}}
