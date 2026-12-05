@@ -30,6 +30,7 @@ PARALLELISM=4
 FRESH=true
 KEEP=false
 SKIP_BUILD=false
+VERIFY_MINUTES=0
 
 for arg in "$@"; do
   case "$arg" in
@@ -39,6 +40,7 @@ for arg in "$@"; do
     --fresh=*) FRESH="${arg#*=}" ;;
     --keep=*) KEEP="${arg#*=}" ;;
     --skip-build=*) SKIP_BUILD="${arg#*=}" ;;
+    --verify-minutes=*) VERIFY_MINUTES="${arg#*=}" ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "未知参数: $arg"; exit 2 ;;
   esac
@@ -163,7 +165,7 @@ set +e
 java -Dfile.encoding=UTF-8 -Xmx1g -jar "${JAR}" verify \
   --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi?currentSchema=jl_data01' \
   --jdbc-user=gaussdb --jdbc-password=gaussdb \
-  --schema=jl_data01 --report="${OUT_DIR}/verify-report.txt" | tee "${OUT_DIR}/verify-console.log"
+  --schema=jl_data01 --recent-minutes="${VERIFY_MINUTES}" --report="${OUT_DIR}/verify-report.txt" | tee "${OUT_DIR}/verify-console.log"
 VERIFY_EXIT=${PIPESTATUS[0]}
 set -e
 

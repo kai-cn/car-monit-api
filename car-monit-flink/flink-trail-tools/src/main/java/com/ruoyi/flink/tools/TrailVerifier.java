@@ -43,10 +43,17 @@ public class TrailVerifier {
 
     private final Connection connection;
     private final String schema;
+    /** 只扫描最近 N 分钟的轨迹（0=全表）。千万级数据集上全表逐点校验要几十分钟且会撑爆堆。 */
+    private final int recentMinutes;
 
     public TrailVerifier(Connection connection, String schema) {
+        this(connection, schema, 0);
+    }
+
+    public TrailVerifier(Connection connection, String schema, int recentMinutes) {
         this.connection = connection;
         this.schema = schema;
+        this.recentMinutes = Math.max(0, recentMinutes);
     }
 
     public Report verify() throws Exception {
@@ -70,13 +77,21 @@ public class TrailVerifier {
     }
 
     private void verifyRows(Report report) throws Exception {
+        String where = recentMinutes > 0
+                ? " WHERE extime >= now() - interval '" + recentMinutes + " minutes'"
+                : "";
         String sql = "SELECT cid, entime, extime, entollstationid, extollstationid, trailtype, trailpoints"
-                + " FROM " + schema + ".zdata_trail_fitting ORDER BY extime";
+                + " FROM " + schema + ".zdata_trail_fitting" + where + " ORDER BY extime";
+        // 逐行流式读取：默认 fetchSize=0 会把整个结果集（含 text[] 轨迹点）读进堆，
+        // 1000 万行时必然 OOM。autocommit=false 是 PG 驱动启用游标的必要条件。
+        connection.setAutoCommit(false);
         Map<String, Integer> pointTypes = new LinkedHashMap<String, Integer>();
         long totalPoints = 0;
         int trailsWithCoordinates = 0;
         int trails = 0;
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement()) {
+            st.setFetchSize(2000);
+            try (ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 trails++;
                 String cid = rs.getString(1);
@@ -161,7 +176,9 @@ public class TrailVerifier {
                     report.sampleCids.add(cid);
                 }
             }
+            }
         }
+        connection.setAutoCommit(true);
         report.totalPoints = totalPoints;
         report.avgPoints = trails == 0 ? 0D : (double) totalPoints / trails;
         report.pointTypeCounts = pointTypes;
@@ -209,7 +226,8 @@ public class TrailVerifier {
 
     private Map<String, Long> distribution(String sql) throws Exception {
         Map<String, Long> map = new LinkedHashMap<String, Long>();
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 map.put(String.valueOf(rs.getInt(1)), rs.getLong(2));
             }
@@ -218,7 +236,8 @@ public class TrailVerifier {
     }
 
     private long count(String sql) throws Exception {
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
             return rs.next() ? rs.getLong(1) : 0L;
         }
     }

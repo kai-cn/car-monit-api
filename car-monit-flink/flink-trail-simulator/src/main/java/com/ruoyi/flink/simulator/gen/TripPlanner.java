@@ -78,6 +78,7 @@ public class TripPlanner {
         }
 
         TripPlan plan = new TripPlan();
+        plan.setSalt(random.nextLong());
         plan.setVehicle(vehicle == null ? VehicleProfile.random(random) : vehicle);
         plan.setRoad(road);
         plan.setDirection(direction);

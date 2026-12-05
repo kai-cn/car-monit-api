@@ -32,6 +32,21 @@ public class TripPlan implements Serializable {
     private double feeYuan;
     private final List<TripPoint> points = new ArrayList<TripPoint>();
 
+    /**
+     * 行程随机盐。轨迹点 UUID 由「车牌 + 时刻 + 类型」确定性生成，
+     * 同一辆车在同一秒进入同一收费站的两个行程会得到相同 UUID → 相同 cid。
+     * 加入每趟唯一的盐后，cid 在 1000 万级数据集里保持唯一（实测修复前 6 对碰撞）。
+     */
+    private long salt;
+
+    public long getSalt() {
+        return salt;
+    }
+
+    public void setSalt(long salt) {
+        this.salt = salt;
+    }
+
     public VehicleProfile getVehicle() {
         return vehicle;
     }

@@ -73,10 +73,12 @@ public final class SimulatorCli {
             boolean resume = Boolean.parseBoolean(options.getOrDefault("resume", "false"));
             int vehiclePool = Integer.parseInt(options.getOrDefault("vehicle-pool", "200000"));
             int threads = Integer.parseInt(options.getOrDefault("threads", "0"));
+            java.util.Map<String, Long> tableTargets =
+                    BulkDataGenerator.parseTableTargets(options.get("table-rows"));
             BulkDataGenerator generator = new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
                     Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
-                    bulkIndexMode, resume, vehiclePool);
+                    bulkIndexMode, resume, vehiclePool, tableTargets);
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {
