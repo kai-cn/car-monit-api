@@ -75,6 +75,8 @@ public final class CdcMetrics implements AutoCloseable {
     private HttpServer httpServer;
     private volatile boolean versionChecked;
     private volatile boolean hasWalStatus = true;
+    /** 采样失败只告警一次，避免 15s 一条把日志刷满；但不能与列探测共用标志。 */
+    private volatile boolean warnedOnce;
 
     public CdcMetrics(String slot, String jdbcUrl, String user, String password) {
         this.slot = slot;
@@ -164,8 +166,10 @@ public final class CdcMetrics implements AutoCloseable {
                     if (rs.next()) {
                         slotActive.set(rs.getBoolean(1) ? 1 : 0);
                         walStatus.set(withWalStatus ? rs.getString(2) : "n/a");
-                        retainedBytes.set(rs.getLong(3));
-                        unconfirmedBytes.set(rs.getLong(4));
+                        // restart_lsn 为 NULL 时 pg_wal_lsn_diff 返回 NULL，getLong 会读成 0——
+                        // 那会在「槽已失效」时报告「保留 0 字节，很健康」，是最误导的读数
+                        retainedBytes.set(nullToMinusOne(rs, 3));
+                        unconfirmedBytes.set(nullToMinusOne(rs, 4));
                         LOG.info("{{\"metric\":\"cdc_slot\",\"slot\":\"{}\",\"active\":{},\"wal_status\":\"{}\","
                                         + "\"retained_bytes\":{},\"unconfirmed_bytes\":{},\"lag_ms\":{},\"lag_p99_ms\":{}}}",
                                 slot, slotActive.get(), walStatus.get(), retainedBytes.get(),
@@ -180,9 +184,13 @@ public final class CdcMetrics implements AutoCloseable {
                 }
             }
         } catch (Exception e) {
-            if (!versionChecked) {
-                versionChecked = true;
+            // 不能用 versionChecked 做哨兵：它由列探测置位，成功过一次之后就再也不会告警，
+            // 后续真正失败（函数不存在/权限/连接断）会永久静默
+            if (!warnedOnce) {
+                warnedOnce = true;
                 LOG.warn("复制槽指标采样失败（将保持 -1）：{}", e.getMessage());
+            } else {
+                LOG.debug("复制槽指标采样失败: {}", e.getMessage());
             }
         }
     }
@@ -202,6 +210,12 @@ public final class CdcMetrics implements AutoCloseable {
         }
         versionChecked = true;
         return hasWalStatus;
+    }
+
+    /** NULL → -1：指标里的 -1 表示「不可用」，0 表示「真的是 0」。 */
+    private static long nullToMinusOne(ResultSet rs, int column) throws Exception {
+        long value = rs.getLong(column);
+        return rs.wasNull() ? -1L : value;
     }
 
     /** 滑动窗口 p99（样本不足时退化为最大值，避免小样本报 0）。 */

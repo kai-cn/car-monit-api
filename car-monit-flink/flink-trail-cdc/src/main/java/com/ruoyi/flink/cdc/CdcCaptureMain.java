@@ -154,16 +154,21 @@ public final class CdcCaptureMain {
     }
 
     /**
-     * 槽是否已不可续读。三个信号取或：
-     * - wal_status=lost（PG 13+，最直接）；
-     * - restart_lsn 为 NULL（跨版本稳定：WAL 被回收后 PG 会清空它）；
-     * - confirmed_flush_lsn 为 NULL（同上）。
+     * 槽是否已不可续读。判据：
+     * - `wal_status=lost`（PG 13+，最直接）；
+     * - **`restart_lsn IS NULL`**（跨版本充分判据）。
+     *
+     * <p>注意：**不能**要求 `confirmed_flush_lsn` 也为 NULL。实测 PG 15 的 lost 槽是
+     * `restart_lsn=NULL`、`confirmed_flush_lsn=0/1A674B0`（非 NULL）——PG 源码
+     * `slot.c:InvalidatePossiblyObsoleteSlot()` 只清 `restart_lsn`，`confirmed_flush` 全程不动。
+     * 写成「两个都为 NULL」会让本判据在 PG 12 / GaussDB 老内核上**永远不成立**，
+     * 而这正是没有 `wal_status` 列、最需要它的环境。
      */
-    private static boolean isWalLost(String walStatus, String confirmedFlushLsn, String restartLsn) {
+    private static boolean isWalLost(String walStatus, String restartLsn) {
         if ("lost".equalsIgnoreCase(walStatus)) {
             return true;
         }
-        return restartLsn == null && confirmedFlushLsn == null;
+        return restartLsn == null;
     }
 
     /**
@@ -207,7 +212,7 @@ public final class CdcCaptureMain {
             }
             // wal_status 只作为加分项：单独查、失败降级为 null，不影响主判据
             String walStatus = queryWalStatus(conn, slot);
-            if (slotExists && isWalLost(walStatus, confirmedFlushLsn, restartLsn)) {
+            if (slotExists && isWalLost(walStatus, restartLsn)) {
                 if (!allowFreshStart) {
                     throw new IllegalStateException("复制槽 " + slot + " 的 WAL 已被回收"
                             + (walStatus == null ? "" : "（wal_status=" + walStatus + "）")

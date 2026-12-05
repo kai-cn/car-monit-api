@@ -1,0 +1,73 @@
+/*
+ * @description 对账工具的纯函数单测：字段比对规则、时间解析、ES 范围过滤。
+ *              这三处是「报假差异」和「报错时间窗」的高发点，必须有回归网。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-05
+ */
+package com.ruoyi.flink.tools;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ConsistencyCliTest {
+
+    @Test
+    void numberAndStringAreNotEqual() {
+        // Spec §8.3：颜色码 keyword 比较，"0" 与 0 视为不等——类型错误必须报出来
+        assertNotNull(ConsistencyCli.compareValue("platecolorcode", 0, "0"));
+        assertNull(ConsistencyCli.compareValue("platecolorcode", 0, 0));
+    }
+
+    @Test
+    void moneyUsesTolerance() {
+        assertNull(ConsistencyCli.compareValue("fee", 12.345, 12.349));
+        assertNotNull(ConsistencyCli.compareValue("fee", 12.345, 12.36));
+        // 非金额字段不容差
+        assertNotNull(ConsistencyCli.compareValue("laneid", 1, 2));
+    }
+
+    @Test
+    void nullAndMissingAreEquivalent() {
+        assertNull(ConsistencyCli.compareValue("orgname", null, null));
+        assertNotNull(ConsistencyCli.compareValue("orgname", null, "吉安"));
+    }
+
+    @Test
+    void stringIsTrimmed() {
+        assertNull(ConsistencyCli.compareValue("platenumber", " 赣A12345 ", "赣A12345"));
+    }
+
+    @Test
+    void arrayIsOrderSensitive() {
+        assertNull(ConsistencyCli.compareValue("route_gantries", Arrays.asList("a", "b"), Arrays.asList("a", "b")));
+        assertNotNull(ConsistencyCli.compareValue("route_gantries", Arrays.asList("a", "b"), Arrays.asList("b", "a")));
+        assertNotNull(ConsistencyCli.compareValue("route_gantries", Arrays.asList("a"), Arrays.asList("a", "b")));
+    }
+
+    @Test
+    void parseInstantSupportsThreeFormats() {
+        Instant date = ConsistencyCli.parseInstant("2026-12-05", Instant.EPOCH);
+        assertEquals(Instant.parse("2026-12-04T16:00:00Z"), date);   // 上海 00:00
+        Instant datetime = ConsistencyCli.parseInstant("2026-12-05 12:00:00", Instant.EPOCH);
+        assertEquals(Instant.parse("2026-12-05T04:00:00Z"), datetime);
+        Instant millis = ConsistencyCli.parseInstant("1796400000000", Instant.EPOCH);
+        assertEquals(1796400000000L, millis.toEpochMilli());
+        assertEquals(Instant.EPOCH, ConsistencyCli.parseInstant(null, Instant.EPOCH));
+    }
+
+    @Test
+    void rangeFilterIsHalfOpenWithEpochMillis() {
+        String filter = ConsistencyCli.rangeFilter("extime", Instant.ofEpochMilli(1000), Instant.ofEpochMilli(2000));
+        assertTrue(filter.contains("\"gte\":1000"));
+        assertTrue(filter.contains("\"lt\":2000"));
+        // 必须是 epoch_millis：不显式指定格式时 ES 会按日期字符串解析数字，落到 1970 年
+        assertTrue(filter.contains("epoch_millis"));
+    }
+}

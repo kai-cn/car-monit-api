@@ -203,8 +203,14 @@ public final class ConsistencyCli {
         String pk = spec.keyColumn();
         // 轨迹表按 cid 幂等，但历史数据可能一个 cid 多行（跨日重发时旧分区那行删不掉）。
         // ES 只有一份文档，所以 DB 侧必须去重计数，否则这几对重复会让 count 永远报漂移。
-        String countExpr = "trail".equals(spec.logicalName()) ? "count(DISTINCT " + quote(pk) + ")" : "count(*)";
-        String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, " + countExpr + " AS c FROM "
+        boolean trail = "trail".equals(spec.logicalName());
+        // 轨迹表按 cid 幂等，但历史数据可能一个 cid 多行（跨日重发时旧分区那行删不掉）。
+        // 桶内 DISTINCT 只能消掉同小时内的重复；跨桶重复仍会让 dbCount 略大于 ids 的去重数，
+        // 因此额外统计 duplicateKeys，让运维一眼看出漂移是「同步问题」还是「数据重复」。
+        String countExpr = trail ? "count(DISTINCT " + quote(pk) + ")" : "count(*)";
+        String rowsExpr = "count(*)";
+        String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, " + countExpr
+                + " AS c, " + rowsExpr + " AS r FROM "
                 + quote(schema) + "." + quote(spec.physicalTable())
                 + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ? AND "
                 + quote(pk) + " IS NOT NULL GROUP BY 1";
@@ -219,8 +225,10 @@ public final class ConsistencyCli {
                     Timestamp bucket = rs.getTimestamp(1);
                     long key = bucket.toLocalDateTime().atZone(ZONE).toInstant().toEpochMilli();
                     long count = rs.getLong(2);
+                    long rows = rs.getLong(3);
                     dbBuckets.put(key, count);
                     dbTotal += count;
+                    report.duplicateKeys += (rows - count);
                 }
             }
         }
@@ -339,7 +347,8 @@ public final class ConsistencyCli {
             mgetMissing(client, spec, indexPattern, buffer, report, maxDiff);
         }
         report.dbCount = dbTotal;
-        report.unsyncable = nullKeys;
+        // DISTINCT 会把多个 NULL 折叠成 1 行：只有真的扫到 NULL 才补一次精确计数
+        report.unsyncable = nullKeys > 0 ? countUnsyncable(conn, spec, schema, from, to) : 0L;
 
         // ---------- 反向：ES → DB ----------
         String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
@@ -672,7 +681,7 @@ public final class ConsistencyCli {
         return null;
     }
 
-    private static String compareValue(String field, Object dbValue, Object esValue) {
+    static String compareValue(String field, Object dbValue, Object esValue) {
         if (dbValue == null || esValue == null) {
             return dbValue == esValue ? null : field + ": db=" + dbValue + " es=" + esValue;
         }
@@ -808,6 +817,12 @@ public final class ConsistencyCli {
             throw new IllegalStateException("补写 bulk 失败: " + response.errorSummary());
         }
         EsHttpClient.BulkResult result = EsHttpClient.parseBulk(response.body());
+        if (result.getParseError() != null || result.getItems().size() != written) {
+            // 解析失败时 items 为空，会把「一条都没写」算成全部成功——这正是不能虚报的路径
+            throw new IllegalStateException("补写 bulk 响应异常: " + (result.getParseError() == null
+                    ? "items=" + result.getItems().size() + " 与提交 " + written + " 不一致"
+                    : result.getParseError()));
+        }
         int failed = 0;
         int conflict = 0;
         for (EsHttpClient.BulkItemResult item : result.getItems()) {
@@ -826,28 +841,41 @@ public final class ConsistencyCli {
     /**
      * 删除 ES 多余文档。
      *
-     * <p>两个必须的约束：
+     * <p>三个必须的约束：
      * 1) bulk 的 item 级 `_index` 只接受**具体索引名**，通配表达式不会被展开（会 404），
      *    而 `_id` 里只有逻辑表名、算不出月份 → 改用 `_delete_by_query` 的 ids 查询跨索引删除；
-     * 2) 删除不可逆，落盘前对每个主键再做一次**逐条** DB 复核，任一条命中就中止整批——
-     *    `pkType()` 降级、非数值主键等边界都可能把「其实存在」判成「多余」。
+     * 2) 复核必须走 `pk = ANY(?)` + 类型化数组：`setString` 查 bigint 列会直接抛
+     *    `operator does not exist: bigint = character varying`（实测 pgjdbc 42.7.3），
+     *    本库 9 张表里 prov/station/service/fee_enter 四张的主键就是 bigint；
+     * 3) 复核命中只**跳过该条并计数**，不中止整批：CDC 在线写入时，「反向扫描 → 复核」
+     *    之间新增的行会被判成「确实存在」，中止整批会让 repair 永远跑不完。
      */
     private static int deleteExtraDocs(EsHttpClient client, Connection conn, TableSpec spec, String schema,
                                        List<String> ids) throws Exception {
-        List<String> rechecked = new ArrayList<String>();
+        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
         String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + quote(schema) + "."
-                + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ?";
+                + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
+        Set<String> stillExists = new LinkedHashSet<String>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (String key : ids) {
-                ps.setString(1, key);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        throw new IllegalStateException("拒绝删除：主键 " + key + " 在 DB 中确实存在，"
-                                + "说明 extraInEs 判定有误（可能是主键类型降级）。整批已中止，请先修正 pkType 判定");
-                    }
+            ps.setArray(1, (java.sql.Array) ("bigint".equals(pkType)
+                    ? conn.createArrayOf("bigint", toLongArray(ids))
+                    : conn.createArrayOf("varchar", ids.toArray(new String[0]))));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    stillExists.add(rs.getString(1));
                 }
-                rechecked.add(spec.logicalName() + ":" + key);
             }
+        }
+        List<String> rechecked = new ArrayList<String>();
+        for (String key : ids) {
+            if (stillExists.contains(key)) {
+                // 扫描之后才写入的行：不是「多余」，跳过
+                continue;
+            }
+            rechecked.add(spec.logicalName() + ":" + key);
+        }
+        if (stillExists.size() > 0) {
+            LOG.warn("复核发现 {} 条在 DB 中确实存在（多为扫描后新增），已跳过不删", stillExists.size());
         }
         if (rechecked.isEmpty()) {
             return 0;
@@ -873,7 +901,7 @@ public final class ConsistencyCli {
     // 工具
     // ==================================================================================
 
-    private static String rangeFilter(String timeField, Instant from, Instant to) {
+    static String rangeFilter(String timeField, Instant from, Instant to) {
         return "{\"range\":{\"" + timeField + "\":{\"gte\":" + from.toEpochMilli()
                 + ",\"lt\":" + to.toEpochMilli() + ",\"format\":\"epoch_millis\"}}}";
     }
@@ -900,7 +928,7 @@ public final class ConsistencyCli {
         throw new IllegalStateException("无法确定主键类型: " + schema + "." + table + "." + column);
     }
 
-    private static Instant parseInstant(String text, Instant defaultValue) {
+    static Instant parseInstant(String text, Instant defaultValue) {
         if (text == null || text.trim().isEmpty()) {
             return defaultValue;
         }
@@ -947,6 +975,8 @@ public final class ConsistencyCli {
         private boolean truncated;
         private long driftBuckets;
         private long driftDelta;
+        /** 轨迹表：窗口内行数与去重 cid 数之差（跨桶重复）。 */
+        private long duplicateKeys;
         private int repairedMissing;
         private int repairFailed;
         private int deletedExtra;
@@ -981,6 +1011,9 @@ public final class ConsistencyCli {
             if ("count".equals(mode)) {
                 map.put("driftBuckets", driftBuckets);
                 map.put("driftDelta", driftDelta);
+                if (duplicateKeys > 0) {
+                    map.put("duplicateKeys", duplicateKeys);
+                }
                 if (!bucketDiffs.isEmpty()) {
                     map.put("bucketDiffs", bucketDiffs);
                 }

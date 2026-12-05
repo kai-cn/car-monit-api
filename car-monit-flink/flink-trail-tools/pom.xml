@@ -92,6 +92,14 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
         </dependency>
+        <!-- kafka 的测试依赖会传递 junit-jupiter-api 5.8.2（compile），
+             与 5.9.3 的 engine 混用会抛 NoClassDefFoundError: api/io/CleanupMode。
+             直接声明同级依赖，用最近优先把版本钉回 5.9.3。 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
