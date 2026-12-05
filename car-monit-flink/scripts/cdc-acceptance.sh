@@ -15,7 +15,7 @@
 # 前置：PG(逻辑复制) + Kafka + ES 已就绪；deploy/sql/01..05 已执行；三张 v2 模板已安装。
 # 退出码：0 = 全通过；1 = 有用例失败或断言条数不符；2 = 前置条件不满足
 #
-# 断言条数：带 ES 时 15 条，--skip-es 时 13 条。脚本末尾会自校验，
+# 断言条数：带 ES 时 16 条，--skip-es 时 14 条。脚本末尾会自校验，
 #   任何一条被 if 分支静默跳过（历史上 A4 的 `|| PENDING==0` 就是这种恒真分支）都会报错。
 # ============================================================================
 set -uo pipefail
@@ -127,12 +127,13 @@ done
 ok "v2 topic 就绪（flow/fee/trail）"
 
 # ---------------------------------------------------------------------------
-# C1 CDC 采集能起来、建槽，且不会自建新槽（曾因 name/snapshot.mode 缺失一次都没起来）
+# C1 CDC 采集能起来（用**已存在**的复制槽），且不会自建新槽
+#    槽由 deploy/sql/04-cdc-v2.sql 第 3.5 段预建；这里每次删位点文件，验证「无位点文件也能从槽续读」
 # ---------------------------------------------------------------------------
-say "C1 CDC 采集启动与建槽"
+say "C1 CDC 采集启动（槽已存在、无位点文件）"
 # 记录启动前的槽名集合：slot 名写错时 Debezium 会**静默自建**一个从当前 LSN 开始的槽
 # （autocreate.mode 只管 publication，管不住 slot），backfill 期间的变更会永久丢失。
-# 因此「运行后槽集合不变」是独立断言，不能靠 A1「进入流式阶段」代替。
+# 因此「运行后槽集合不变」是独立断言，不能靠「进入流式阶段」代替。
 SLOTS_BEFORE=$(psql_q "select coalesce(string_agg(slot_name, ',' order by slot_name),'') from pg_replication_slots")
 rm -f "$OFFSET_FILE"
 java -jar "$CDC_JAR" --mode=cdc --bootstrap-servers="$KAFKA" \
@@ -160,6 +161,31 @@ if kill -0 "$CDC_PID" 2>/dev/null; then
   ok "CDC 进程存活（失败即退出由 assertAlive 保证，见 C6）"
 else
   bad "CDC 进程存活" "进程已退出，见 $WORK/cdc.log"
+fi
+
+# 位点 LSN 超前于槽位时必须拒绝启动（跨环境搬位点文件的典型事故：静默跳过一段变更）。
+# 这里直接构造一个「只含 lsn 字段」的位点文件——被测的是 CdcCaptureMain.readOffsetLsn + 比较逻辑，
+# 不需要 Debezium 的完整序列化格式（不依赖它是否已 flush 过，用例才稳定）。
+CFL=$(psql_q "select confirmed_flush_lsn::text from pg_replication_slots where slot_name='${SLOT}'")
+if [ -n "$CFL" ]; then
+  python3 - "$CFL" "$WORK/ahead-offsets.dat" <<'PY2'
+import sys
+hi, lo = sys.argv[1].split('/')
+lsn = (int(hi, 16) << 32 | int(lo, 16)) + 100 * 1024 * 1024   # 比槽位超前 100MB
+open(sys.argv[2], 'w', encoding='utf-8').write('{"lsn":%d}' % lsn)
+PY2
+  timeout 60 java -jar "$CDC_JAR" --mode=cdc --bootstrap-servers="$KAFKA" \
+    --jdbc-url="$JDBC_URL" --jdbc-user="$PG_USER" --jdbc-password="$PG_PASSWORD" --schema="$SCHEMA" \
+    --slot="$SLOT" --publication="$PUBLICATION" --offset-file="$WORK/ahead-offsets.dat" \
+    > "$WORK/cdc-ahead.log" 2>&1
+  AHEAD_RC=$?
+  if [ "$AHEAD_RC" -ne 0 ] && grep -q "大于复制槽" "$WORK/cdc-ahead.log"; then
+    ok "位点 LSN 超前于槽位时拒绝启动（rc=${AHEAD_RC}）"
+  else
+    bad "位点 LSN 超前于槽位时拒绝启动" "rc=${AHEAD_RC}，见 $WORK/cdc-ahead.log"
+  fi
+else
+  bad "位点 LSN 超前于槽位时拒绝启动" "取不到 ${SLOT} 的 confirmed_flush_lsn"
 fi
 
 SLOTS_AFTER=$(psql_q "select coalesce(string_agg(slot_name, ',' order by slot_name),'') from pg_replication_slots")
@@ -390,7 +416,7 @@ say "汇总"
 printf '%s\n' "${RESULTS[@]}"
 echo "----------------------------------------"
 TOTAL=$((PASS+FAIL))
-EXPECTED=$([ "$SKIP_ES" = true ] && echo 13 || echo 15)
+EXPECTED=$([ "$SKIP_ES" = true ] && echo 14 || echo 16)
 echo "通过 ${PASS} 项，失败 ${FAIL} 项（共 ${TOTAL}/${EXPECTED}）；日志目录 ${WORK}"
 if [ "$TOTAL" -ne "$EXPECTED" ]; then
   echo "断言条数不符：期望 ${EXPECTED}，实际 ${TOTAL}——有用例被静默跳过，按失败处理" >&2

@@ -68,7 +68,7 @@ public final class CdcCaptureMain {
             String publication = opts.getOrDefault("publication", "search_sync_v2_pub");
             String offsetFile = opts.getOrDefault("offset-file", "/tmp/cdc-offsets.dat");
             DebeziumCapture.ensureParent(offsetFile);
-            assertSlotExists(jdbcUrl, user, password, slot,
+            assertSlotExists(jdbcUrl, user, password, slot, offsetFile,
                     Boolean.parseBoolean(opts.getOrDefault("allow-fresh-start", "false")));
             Properties props = DebeziumCapture.properties(jdbcUrl, user, password, schema, slot, publication, offsetFile);
             DebeziumCapture capture = new DebeziumCapture(props, publisher, new JsonRecordMapper());
@@ -142,30 +142,102 @@ public final class CdcCaptureMain {
      * 含义是明确接受「从当前 LSN 开始，丢掉之前那段」。
      */
     private static void assertSlotExists(String jdbcUrl, String user, String password,
-                                         String slot, boolean allowFreshStart) {
+                                         String slot, String offsetFile, boolean allowFreshStart) {
         boolean slotExists = false;
+        String confirmedFlushLsn = null;
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
              java.sql.PreparedStatement ps = conn.prepareStatement(
-                     "SELECT 1 FROM pg_replication_slots WHERE slot_name = ?")) {
+                     "SELECT confirmed_flush_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
             ps.setString(1, slot);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
-                slotExists = rs.next();
+                if (rs.next()) {
+                    slotExists = true;
+                    confirmedFlushLsn = rs.getString(1);
+                }
             }
         } catch (java.sql.SQLException e) {
             // 连不上库时不必在这里报错：紧接着 Debezium 自己会以更明确的信息失败
             LOG.warn("无法检查复制槽（{}），交由 Debezium 处理", e.getMessage());
             return;
         }
-        if (!slotExists && !allowFreshStart) {
-            throw new IllegalStateException("复制槽 " + slot + " 不存在。Debezium 会自建一个从**当前 LSN**"
-                    + " 开始的槽，backfill 期间的变更会永久丢失且日志无告警。"
-                    + " 请先执行 deploy/sql/04-cdc-v2.sql（第 3.5 段会建槽）；"
-                    + "确认要接受丢数再加 --allow-fresh-start=true");
-        }
         if (!slotExists) {
+            if (!allowFreshStart) {
+                throw new IllegalStateException("复制槽 " + slot + " 不存在。Debezium 会自建一个从**当前 LSN**"
+                        + " 开始的槽，backfill 期间的变更会永久丢失且日志无告警。"
+                        + " 请先执行 deploy/sql/04-cdc-v2.sql（第 3.5 段会建槽）；"
+                        + "确认要接受丢数再加 --allow-fresh-start=true");
+            }
             LOG.warn("复制槽 {} 不存在，已按 --allow-fresh-start 放行：Debezium 将从当前 LSN 自建，"
                     + "此前的变更不会同步", slot);
+            return;
         }
+        // 位点文件存在时，它的 LSN 不能超过槽的 confirmed_flush_lsn：
+        // 超过说明这份位点来自**另一个库/另一次建槽**，Debezium 会从该 LSN 开始等，中间的变更全部跳过，
+        // 而且**一条日志都不打**（实测：把 lsn 设成 current_wal_lsn+100MB，进程照常 Processing messages，
+        // 期间那行 UPDATE 一条都没发出去）。跨环境搬位点文件是最容易踩的一种。
+        long offsetLsn = readOffsetLsn(new java.io.File(offsetFile));
+        if (offsetLsn > 0 && confirmedFlushLsn != null) {
+            long slotLsn = parsePgLsn(confirmedFlushLsn);
+            if (slotLsn > 0 && offsetLsn > slotLsn) {
+                if (!allowFreshStart) {
+                    throw new IllegalStateException("位点文件 " + offsetFile + " 记录的 LSN " + formatLsn(offsetLsn)
+                            + " 大于复制槽 " + slot + " 的 confirmed_flush_lsn " + confirmedFlushLsn
+                            + "：位点很可能来自另一个库/另一次建槽，直接启动会静默跳过这段变更。"
+                            + " 请删除位点文件从槽位续读，或确认接受丢数后加 --allow-fresh-start=true");
+                }
+                LOG.warn("位点 LSN {} 超过槽位 {}，已按 --allow-fresh-start 放行：中间的变更不会同步",
+                        formatLsn(offsetLsn), confirmedFlushLsn);
+            }
+        }
+    }
+
+    /**
+     * 从 Debezium 的文件位点里取 LSN。
+     *
+     * <p>文件是 Java 序列化的 Map，值里嵌着 JSON（`{"lsn":350526380640,...}`）。
+     * 不做反序列化（类路径不在），按 ISO-8859-1 逐字节读再正则取 `lsn`/`lsn_proc`/`lsn_commit` 的最大值——
+     * 只用于「位点是否超前」这一个判断，取不到就返回 -1 跳过检查，不影响启动。
+     */
+    static long readOffsetLsn(java.io.File file) {
+        if (!file.isFile() || file.length() == 0 || file.length() > 8L * 1024 * 1024) {
+            return -1L;
+        }
+        try {
+            byte[] bytes = java.nio.file.Files.readAllBytes(file.toPath());
+            String text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("\"lsn(?:_proc|_commit)?\"\\s*:\\s*(\\d{6,19})").matcher(text);
+            long max = -1L;
+            while (m.find()) {
+                max = Math.max(max, Long.parseLong(m.group(1)));
+            }
+            return max;
+        } catch (Exception e) {
+            LOG.warn("无法解析位点文件 {}（{}），跳过 LSN 超前检查", file, e.getMessage());
+            return -1L;
+        }
+    }
+
+    /** `51/9CFF0C08` → long；解析失败返回 -1。 */
+    static long parsePgLsn(String lsn) {
+        if (lsn == null) {
+            return -1L;
+        }
+        int slash = lsn.indexOf('/');
+        if (slash <= 0) {
+            return -1L;
+        }
+        try {
+            long hi = Long.parseLong(lsn.substring(0, slash), 16);
+            long lo = Long.parseLong(lsn.substring(slash + 1), 16);
+            return (hi << 32) | lo;
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
+    }
+
+    private static String formatLsn(long lsn) {
+        return Long.toHexString(lsn >>> 32).toUpperCase() + "/" + Long.toHexString(lsn & 0xFFFFFFFFL).toUpperCase();
     }
 
     private static Map<String, String> parse(String[] args) {

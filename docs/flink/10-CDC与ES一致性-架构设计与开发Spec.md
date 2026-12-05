@@ -377,9 +377,12 @@ CREATE PUBLICATION search_sync_v2_pub FOR TABLE
 -- 逻辑复制槽：**必须由 DBA 预建**（`deploy/sql/04-cdc-v2.sql` 第 3.5 段已包含，幂等）
 -- 为什么不让 Debezium 自建：slot 缺失时它会从**当前 LSN** 开始，backfill 期间（可能数小时）的变更
 -- 全部静默丢失，日志只有一行 "Creating replication slot"。autocreate.mode 只管 publication，管不住 slot。
-SELECT pg_create_logical_replication_slot('car_monit_search_sync_v2', 'pgoutput');
--- 已存在会报错，重跑时用：
---   SELECT 1 FROM pg_replication_slots WHERE slot_name='car_monit_search_sync_v2';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = 'car_monit_search_sync_v2') THEN
+    PERFORM pg_create_logical_replication_slot('car_monit_search_sync_v2', 'pgoutput');
+  END IF;
+END $$;   -- 幂等；老内核建不了槽时只告警并降级为 Outbox-only（见下）
 
 -- 槽位保护（评审 ⑪/⑫）：16GB ≈ 4.4 小时 @1MB/s；超限 PG 会**作废 slot**（wal_status=lost），不是背压
 ALTER SYSTEM SET max_slot_wal_keep_size = '16GB';
@@ -387,6 +390,10 @@ ALTER SYSTEM SET max_slot_wal_keep_size = '16GB';
 
 > 建槽与启动之间不要拖太久：槽一建好就开始保留 WAL，capture 迟迟不启动会把 `max_slot_wal_keep_size` 吃满。
 > 反过来，先起 capture 再 backfill 是安全的（§6.5）。
+>
+> **老内核/未开逻辑解码的环境**（GaussDB 部分版本）：`04-cdc-v2.sql` 第 3.5 段建槽失败时只发 `WARNING`
+> 并继续执行（publication/触发器/账号仍然要建），此时该实例只能走 **Outbox-only**（§17.B 的回退路径）。
+> 不要因为脚本「跑完了」就以为 CDC 腿可用——看 `WARNING` 与 `pg_replication_slots` 是否真的有槽。
 
 **校验 SQL 必须查索引结构，不能只看 `relreplident`**：
 
@@ -435,8 +442,13 @@ max.queue.size=8192
 
 ### 6.4 位点与重启
 
-- **启动闸门只管一件事：复制槽必须已存在**（由 `04-cdc-v2.sql` 第 3.5 段预建）。
-  slot 缺失时 Debezium 会自建一个从当前 LSN 开始的槽，backfill 期间的变更全丢且无告警；
+- **启动闸门两件事**（都在 `CdcCaptureMain.assertSlotExists`）：
+  ① 复制槽必须已存在（由 `04-cdc-v2.sql` 第 3.5 段预建）——slot 缺失时 Debezium 会自建一个
+  从当前 LSN 开始的槽，backfill 期间的变更全丢且无告警；
+  ② 位点文件里的 `lsn` 不得**大于**槽的 `confirmed_flush_lsn`——超过说明这份位点来自另一个库/另一次建槽，
+  Debezium 会从那个 LSN 开始等，中间的变更全部跳过，而且**一条日志都不打**
+  （实测：把 `lsn` 设成 `pg_current_wal_lsn()+100MB`，进程照常 `Processing messages`，期间那行 UPDATE 一条没发）。
+  跨环境搬位点文件是最容易踩的一种，现在直接拒绝启动并提示「删位点文件从槽续读」；
 - 实现用的是 `DebeziumEngine`（不是 Kafka Connect 的 `SourceTask`），**没有 `RecordCommitter`**：
   位点由引擎按 `offset.flush.interval.ms=5000` 周期 flush 到 `offset.storage.file.filename`；
   回调里抛异常（如 Kafka 发送失败）会让引擎整体失败 → `assertAlive()` → 进程 `exit(1)`，
@@ -788,7 +800,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.sim_change_log (
 
 ### 14.2 集成（compose profile `cdc`）
 
-> **v0.3.5 状态**：C1–C6 已由 `scripts/cdc-acceptance.sh` 覆盖（15 项断言全绿，`--skip-es` 时 13 项，实测见 §20.2）。
+> **v0.3.5 状态**：C1–C6 已由 `scripts/cdc-acceptance.sh` 覆盖（16 项断言全绿，`--skip-es` 时 14 项，实测见 §20.2）。
 > 仍不可自动化的：`consistency`（全量 ids 对账）与 A8/A9 的 2 亿级压测，见 §14.4 的「未覆盖」列。
 
 1. 起 PG(logical)+Kafka+ES；
@@ -812,7 +824,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.sim_change_log (
 
 ### 14.4 验收矩阵（脚本断言编号 C1–C6）
 
-`scripts/cdc-acceptance.sh` 覆盖 **C1–C6，共 15 项断言**（`--skip-es` 时 13 项），任一失败即非 0 退出。
+`scripts/cdc-acceptance.sh` 覆盖 **C1–C6，共 16 项断言**（`--skip-es` 时 14 项），任一失败即非 0 退出。
 断言条数在脚本末尾自校验（`TOTAL == EXPECTED`）：只要有一条被 `if` 分支静默跳过，脚本就报错退出。
 
 > 编号说明：这里用 **C**（check）而不是 A，是因为 §1.4 的 A1–A9 是「业务验收判据」（时延/不丢/幂等/乱序/删除传播…），
@@ -820,7 +832,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.sim_change_log (
 
 | 编号 | 判据 | 断言 | 可执行方式 | 状态 |
 |---|---|---|---|---|
-| C1 | CDC 能启动、建槽、进入流式，且**不新建槽** | 3（流式阶段 / 进程存活 / slot 集合不变） | `scripts/cdc-acceptance.sh` C1 | ✅ 已覆盖 |
+| C1 | CDC 能启动（槽已存在）、进入流式，不新建槽，位点超前会拒绝 | 4（流式阶段 / 进程存活 / 位点超前拒绝 / slot 集合不变） | `scripts/cdc-acceptance.sh` C1 | ✅ 已覆盖 |
 | C2 | 真实变更进对应 topic，DLQ 不增长 | 2（fee offset 增长 / DLQ 不变） | 同上 C2 | ✅ 已覆盖 |
 | C3 | 事件满足 v2 契约（schemaVersion/sourceSeq/payload） | 1（**读本轮 offset 处的新消息**，不用 `--from-beginning`） | 同上 C3 | ✅ 已覆盖 |
 | C4 | Outbox → relay → Kafka（轨迹腿） | 3（本轮有 PENDING / 排空且全 SENT 且 rc∈{0,143} / trail offset 增长） | 同上 C4 | ✅ 已覆盖 |
@@ -973,7 +985,7 @@ java -cp flink-trail-tools/target/flink-trail-tools-1.0.0.jar:flink-trail-search
   com.ruoyi.flink.sync.SearchSyncJob --bootstrap-servers=127.0.0.1:9092 \
   --es=http://127.0.0.1:9200 --group=flink-search-sync-v2
 
-# 6) 验收（C1–C6，15 项断言；无 ES 时加 --skip-es 变 13 项）
+# 6) 验收（C1–C6，16 项断言；无 ES 时加 --skip-es 变 14 项）
 bash scripts/cdc-acceptance.sh
 
 # 未交付（v0.3.5 如实标注，见 §14.4 A7/A9）：
@@ -1019,7 +1031,7 @@ bash scripts/cdc-acceptance.sh
 | ⑬ 时区/别名 | 成立 | `SET TIME ZONE`；~~`_mget` 走读别名~~ **该结论已推翻**：多索引别名 `_mget` 必 400，改索引通配（§8.2） |
 | ⑭ A3 不可执行 | 成立 | 改为"清状态新 job 从 earliest 重放" |
 | ⑮ Flink 状态 10GB | 成立 | **去掉去重状态**，靠分区有序 + `external_gte` |
-| ⑯ 脚本/脱敏缺失 | 成立 | `PlateMasker` 已交付；`scripts/cdc-acceptance.sh` 已在 v0.3.3 交付（v0.3.5 起编号改为 C1–C6、15 项断言） |
+| ⑯ 脚本/脱敏缺失 | 成立 | `PlateMasker` 已交付；`scripts/cdc-acceptance.sh` 已在 v0.3.3 交付（v0.3.5 起编号改为 C1–C6、16 项断言） |
 | ⑰ backfill 时间高估 | 成立 | A9 改 30 分钟 |
 | ⑱ 现网缺唯一索引 | 成立 | §6.2 增加唯一性预检 + `CREATE UNIQUE INDEX CONCURRENTLY` |
 | ⑲ trail cid 不唯一 | 成立 | backfill 按 cid 去重取最新；verifier 用 `DISTINCT cid` |
@@ -1070,7 +1082,7 @@ bash scripts/cdc-acceptance.sh
 | 集成测试（单独门控） | `ES_URL=... KAFKA_BOOTSTRAP=... mvn -o -pl flink-trail-search-sync test -Dtest=EsBulkSinkIT` | **5 通过**。合计 **73**（68 单测 + 5 IT）；`EsBulkSinkIT` 不匹配 surefire 默认的 `*Test` 通配，不设 `ES_URL` 时整类跳过——「68」与「73」的差异就在这里。注意 `target/` 里的陈旧 surefire 报告会让测试数失真，统计前先 `mvn clean` |
 | Sink 真机集成 | `JAVA_HOME=<jdk11> ES_URL=... mvn -o -pl flink-trail-search-sync -am test -Dtest=EsBulkSinkIT -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` | **5/5**：版本收敛（重放/乱序/新版本）、跨月删除、**未挂别名月索引删除**、strict 400→DLQ、空 payload→DLQ |
 | 模板漂移 | `TemplateProjectionDriftTest` | 9 表投影字段全部存在于模板；多一个字段即失败 |
-| CDC 全链路 | `bash scripts/cdc-acceptance.sh` | **15/15**（C1–C6）：建槽（含「不新建槽」）→真实变更→Kafka→契约校验→relay（排空且全 SENT）→sync→ES（`_version==sourceSeq`）→SIGTERM 优雅退出→注入引擎故障后 rc=1 |
+| CDC 全链路 | `bash scripts/cdc-acceptance.sh` | **16/16**（C1–C6）：建槽（含「不新建槽」）→真实变更→Kafka→契约校验→relay（排空且全 SENT）→sync→ES（`_version==sourceSeq`）→SIGTERM 优雅退出→注入引擎故障后 rc=1 |
 | 本地轨迹全链路 | `scripts/run-local-e2e.sh 30 4` | **PASS**，12 项检查全 OK（积压检查在无 relay 的本地链路下按设计关闭）（每次轨迹数/outbox 数随造数随机，不作为判据） |
 | CDC 时间口径 | 插入 `snapshottime='2026-10-31 20:00:00'` → 查 ES | 落 `snapshot-flow-v2-202610`，`snapshottime=1793448000000`（= 上海 20:00），不再偏 8 小时 |
 | DDL 幂等 | `psql -f deploy/sql/05-outbox-v2.sql`、`04-cdc-v2.sql` 各连跑两次 | 均成功；`pg_publication=1`、触发器 8 个 |
@@ -1165,7 +1177,7 @@ bash scripts/cdc-acceptance.sh
 | 14 | 跨月删除事件 key 无单调分量，`X→Y→X→Y` 时第二条 D 被去重吞掉 | 内容相同即 key 相同 | D 事件 key 追加 `search_sync_outbox_v2_delete_seq` | 代码 + DDL |
 | 15 | `es-backfill` 用 `SELECT *` 且无排序 | 未按投影取列 | 只取投影列 + 轨迹按 `extime` 升序（最新最后写，覆盖旧行） | 回灌 21.4 万行 errors=0，文档含 `point_count`/首末点时间 |
 | 16 | DDL 顺序在四个入口不一致（`init-db.sh` 漏 04） | 拆文件时未同步 | 统一为 01→02→03→05→04，04 声明不依赖 05 | 四个入口一致 |
-| 17 | A1–A9 声称「对应脚本用例」但脚本不存在 | 未交付却写成已交付 | 交付 `scripts/cdc-acceptance.sh`（v0.3.5 起编号 C1–C6、15 项断言），A7–A9 在 §14.4 明确标「未覆盖」 | 15/15 PASS |
+| 17 | A1–A9 声称「对应脚本用例」但脚本不存在 | 未交付却写成已交付 | 交付 `scripts/cdc-acceptance.sh`（v0.3.5 起编号 C1–C6、16 项断言），A7–A9 在 §14.4 明确标「未覆盖」 | 16/16 PASS |
 
 > 仍未闭环（已在 §20.4 列明）：`consistency` CLI（A7/A9）、CDC 侧积压指标、`route_gantries` 生产者、2 亿级 A8 压测。
 
@@ -1216,14 +1228,14 @@ bash scripts/cdc-acceptance.sh
 | 3 | §9.3 的建表 DDL 是废弃版本（两份评审 B-1） | 手抄了一份：无 `version` 列、序列起点 `1e12+1`、「relay 取号」注释 | 删除手抄 DDL，改为「权威 DDL 只有 `05-outbox-v2.sql`」，只保留 `sim_change_log` | 按旧 DDL 建表后跑 relay → `column "version" does not exist`，rc=2 |
 | 4 | `autocreate.mode=disabled` 拦不住 slot（可实施 B-2） | 该选项只作用于 publication；PG connector 在 slot 不存在时自建，且从**当前 LSN** 开始 | ① 文档更正；② `CdcCaptureMain` 增加**槽存在性闸门**（不存在即拒绝启动，需 `--allow-fresh-start` 显式放行）；③ 验收新增「slot 集合不变」断言 | 负向：`--slot=review_bogus_slot2` → `EXIT=1`，`pg_replication_slots` 未新增 |
 | 5 | §17.C 的 CDC 命令必失败（可实施 B-3） | 位点文件在 `/tmp`，第二次启动时文件没了而 slot 有进度 → 连续性闸门拒绝；文档没提 `--allow-fresh-start` | 命令改持久路径 `/var/lib/cdc/offsets.dat` 并显式带 `--allow-fresh-start=true` + 说明代价；§6.4 补「位点文件丢失」的机制说明 | 原命令复现 `EXIT=1`；改后能起 |
-| 6 | A1–A6 编号在 §1.4 与 §14.4 指两件事（两份评审 B-2/B-4） | 两处都用 A，含义完全不同；§14.4 还写着「只有标 ✅ 才算已验收」 | §14.4 编号改 **C1–C6**（15 项断言），§1.4 增加「自动化状态」列逐条标 ❌/⚠️/✅；明确「C 系列不覆盖 §1.4 的量化判据」 | 15/15、13/13 实跑；§1.4 的 A1/A2/A8 明确标未自动化 |
+| 6 | A1–A6 编号在 §1.4 与 §14.4 指两件事（两份评审 B-2/B-4） | 两处都用 A，含义完全不同；§14.4 还写着「只有标 ✅ 才算已验收」 | §14.4 编号改 **C1–C6**（16 项断言），§1.4 增加「自动化状态」列逐条标 ❌/⚠️/✅；明确「C 系列不覆盖 §1.4 的量化判据」 | 16/16、14/14 实跑；§1.4 的 A1/A2/A8 明确标未自动化 |
 | 7 | §15 的「`DROP TABLE CASCADE` 会删序列」与实测不符（两份评审 M-4） | 三个序列没有 `OWNED BY`，只是 `DEFAULT` 引用的普通依赖（`pg_depend.deptype='n'`） | 按事实改写：真正会回退版本的是 `DROP SEQUENCE`/`ALTER SEQUENCE RESTART`/`DROP SCHEMA CASCADE`/只还原表的部分恢复；并补「`TRUNCATE` 会丢未发送 PENDING」 | 实测 `DROP TABLE ... CASCADE` 后三个序列仍在、`last_value` 保留 |
 | 8 | `dlq-replay` 无法重放 `fee_enter`/`fee_exit`（架构 I-3） | `TABLE_TOPIC` 只登记 7 张表 | 补两张表 → `search-sync-v2-fee` | 代码核对 + 重放计数 |
 | 9 | bulk delete 会把不存在的月索引「造」出来（架构 I-4） | `resolveIndices` 无条件把当月索引并入删除列表；ES 对 delete 不存在的索引返回 404 但会建索引 | 去掉「无条件补当月」，只删已存在的索引 | 实测 delete 不存在的索引 → 404 + 索引被创建；改后不再产生空索引 |
 | 10 | `deleted` 按 bulk item 计数（架构 m-2） | 一条删除放大成 N 个月索引 item | 每批用 `Set<docId>` 去重，按文档计数 | 代码审查 |
 | 11 | `dlq-replay` 重投丢 key（架构 m-3） | 用了两参 `ProducerRecord` | key 改为 `table:pk`，与在线写入同分区 | 代码审查 |
 | 12 | §6.4 的位点机制描述不存在（可实施 M-6） | 写的是 Kafka Connect 的 `RecordCommitter`，实现是 `DebeziumEngine` | 按实现改写：`offset.flush.interval.ms` + 异常即退出 + 位点不推进 | 代码核对 |
-| 13 | §17.C 缺 sync 作业命令、缺 JDK 11 说明（可实施 M-1/M-5） | — | 补 `SearchSyncJob` 提交命令；开头加 `export JAVA_HOME=<jdk11>` 并说明「运行也要 11」 | 默认 java 20 下 A5 两项失败，切 11 后 15/15 |
+| 13 | §17.C 缺 sync 作业命令、缺 JDK 11 说明（可实施 M-1/M-5） | — | 补 `SearchSyncJob` 提交命令；开头加 `export JAVA_HOME=<jdk11>` 并说明「运行也要 11」 | 默认 java 20 下 C5 两项失败，切 11 后全绿 |
 | 14 | `dlq-replay` 退出码 2 未文档化（可实施 M-2） | `return skipped > 0 ? 2 : 0` | §7.5/§17.C 写明退出码语义；修正 §24#9 的错误证据 | 实测 `扫描 39 / 重放 19 / 跳过 20`，`EXIT=2` |
 | 15 | A3 读消息超时 15s，负载下误报（可实施 M-8） | `docker exec` 起 JVM 在 CPU 竞争下超 15s | 超时放宽到 60s，外层 `timeout` 70/75s | 并发回灌时复现过一次误报，改后未再出现 |
 | 16 | `--fail-after-ms` 是生产代码里的测试钩子（架构 I-6） | 未加防护 | 保留（A6 依赖它，且后果可见不静默），在 §12 与参数注释里标明「验收专用，生产禁用」 | 误传时进程 5s 后 rc=1，日志有明确 ERROR |
@@ -1232,6 +1244,9 @@ bash scripts/cdc-acceptance.sh
 | 18 | §6.5 承诺「`version=0` 保证 backfill 不覆盖增量」与本轮改动冲突（架构 B-5） | 上一版把回填版本改成最大号，并行跑会用旧快照覆盖新值 | 默认模式恢复 `version=0`，并在 §6.5 明确「并行回填禁止 `--overwrite`」 | 文档一致性核对 |
 | 19 | compose 的 `cdc` 服务在本轮加闸门后永远起不来（可实施 N-1） | `04-cdc-v2.sql` 不建槽、位点卷首次为空、命令无放行参数 | `04-cdc-v2.sql` 新增第 3.5 段**预建复制槽**（幂等），compose 注释说明前置；首启无需放行参数 | `psql -f 04-cdc-v2.sql` 重跑输出「逻辑复制槽已存在，跳过」；新库建槽实测成功 |
 | 20 | 文档里没有建槽命令，唯一可执行路径又关掉了防护（可实施 N-2） | §6.2 只有 `CREATE PUBLICATION` | §6.2 补 `pg_create_logical_replication_slot(...)`；§17.C 的 CDC 命令去掉 `--allow-fresh-start=true` | 按 §17.C 第 4 条执行，无放行参数即可起（slot 由 04 建好），日志到 `Processing messages` |
+| 25 | 位点 LSN 超前于槽位时静默跳过一段（架构终审建议） | 位点文件与槽不匹配（跨环境搬运、重建过槽）时，Debezium 从位点 LSN 开始等，中间变更全丢且无日志 | `assertSlotExists` 增加「位点 lsn > 槽 confirmed_flush_lsn 即拒绝」；放行需 `--allow-fresh-start` | 造一个 lsn+100MB 的位点文件 → `EXIT=1`，提示「记录的 LSN 51/A3401A60 大于复制槽」；正常位点仍可启动 |
+| 26 | `04-cdc-v2.sql` 建槽失败会让整个脚本失败，堵死 Outbox-only 回退 | 老内核无逻辑解码 | 建槽包 `EXCEPTION WHEN OTHERS` → 降级为 `WARNING` 继续执行，并提示只能走 Outbox-only | 在已有槽的库重跑：`NOTICE 已存在，跳过`，rc=0 |
+| 27 | `--overwrite` 的「禁止并行」只有文档约束；`VersionPlanner` 缓存跨批不清会 OOM | 无运行时保护；`current` 只增不清 | 加启动 WARN；`prefetch` 每批先 `clear()` | 代码审查 + 960 万行场景推演 |
 | 24 | **位点连续性闸门本身建立在错误前提上**（本轮自查） | 旧假设「位点文件丢了 → Debezium 从当前 WAL 位置开流 → 跳过一段」。实测：只要 slot 在，pgoutput 从 slot 的 `confirmed_flush_lsn` 续读，不跳过任何变更 | 删除该检查，闸门只保留「复制槽必须存在」；`--allow-fresh-start` 语义收窄为「允许 Debezium 自建槽」 | 停采集 → 改一行 → 删位点文件 → 重启：fee offset 48→49，事件 `payfee=151.75` 与库一致；缺槽时 `EXIT=1` 且不新建槽 |
 | 21 | §14.4 仍留 A7–A9，与 §1.4 同号异义（两份评审 N-3） | 只清了 A1–A6 | 删除该表，验收判据只在 §1.4 定义一次 | 全文 `A7/A8/A9` 只剩 §1.4 |
 | 22 | 脚本头注释与 `say` 标签仍是 A1–A6（可实施 N-4） | 改编号时漏改脚本 | 统一改 C0–C6 | `grep 'say "C'` 七处 |
@@ -1244,8 +1259,8 @@ bash scripts/cdc-acceptance.sh
 | 编译 | `JAVA_HOME=<jdk11> mvn -o -DskipTests install` | 6 模块 BUILD SUCCESS |
 | 单测 | `mvn -o test` | 68 通过 |
 | 集成 | `ES_URL=... -Dtest=EsBulkSinkIT` | 5 通过（合计 73） |
-| 验收 | `bash scripts/cdc-acceptance.sh` | **15/15**，rc=0 |
-| 验收（无 ES） | `bash scripts/cdc-acceptance.sh --skip-es` | **13/13**，rc=0 |
+| 验收 | `bash scripts/cdc-acceptance.sh` | **16/16**，rc=0 |
+| 验收（无 ES） | `bash scripts/cdc-acceptance.sh --skip-es` | **14/14**，rc=0 |
 | 槽闸门负向 | `--slot=review_bogus_slot2` | `EXIT=1`，未新建槽 |
 | 回填（默认） | `es-backfill --table=trail --from=2026-12-05 --to=2026-12-06` | `rows=28966 errors=0 skipped=28966`（已存在按规则跳过） |
 | 回填（修复） | 同上 + `--overwrite=true` | `rows=28966 errors=0 skipped=0`，文档 `_version` 在原域内 +1 |

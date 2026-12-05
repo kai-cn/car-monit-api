@@ -64,6 +64,10 @@ public final class EsBackfillCli {
         //   默认 false：version=0 + external_gte，只补「ES 里还没有」的文档，绝不覆盖 —— 上线期与 capture 并行用；
         //   true（--overwrite）：按「当前 _version + 1」写，用于修复已存在的坏文档。
         boolean overwrite = Boolean.parseBoolean(opts.getOrDefault("overwrite", "false"));
+        if (overwrite) {
+            LOG.warn("已启用 --overwrite：将按「当前 _version+1」覆盖已存在文档。"
+                    + "只能在停写窗口使用——与 capture/sync 并行跑会用旧快照盖掉更新的在线写入（§6.5）");
+        }
         // 默认落盘：回灌与 capture 并行时最容易撞 429，没有错误文件就等于静默丢
         String errorFile = opts.getOrDefault("error-file", "out/es-backfill-errors.ndjson");
 
@@ -111,6 +115,12 @@ public final class EsBackfillCli {
             }
         }
         LOG.info("回灌完成：rows={} errors={} skipped(已存在)={}", totalRows, totalErrors, skipped);
+        if (totalRows == 0) {
+            // 空窗口是最容易误读的一种「成功」：rc=0、errors=0，但一行都没读。
+            // 多半是 --from/--to 写错（--to 是开区间，且默认是「明天」）。
+            LOG.warn("本次回灌一行都没读到（from={} to={} table={}）。--to 是开区间，请确认时间窗与表名",
+                    from, to, tableName);
+        }
         if (skipped > 0 && totalErrors == 0) {
             LOG.info("说明：默认模式只补 ES 里缺失的文档，已存在的 {} 条按版本规则跳过（不是失败）。"
                     + "要覆盖已存在文档请加 --overwrite（按当前 _version+1 重写）", skipped);
@@ -340,6 +350,8 @@ public final class EsBackfillCli {
 
         /** 一批文档写之前刷新它们的当前版本（修复模式才发请求）。 */
         void prefetch(List<String[]> docs) throws Exception {
+            // 每批先清空：960 万行全量修复时，缓存不清会一路涨到 OOM
+            current.clear();
             if (!overwrite || docs.isEmpty()) {
                 return;
             }

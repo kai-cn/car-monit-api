@@ -132,8 +132,15 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = 'car_monit_search_sync_v2') THEN
-    PERFORM pg_create_logical_replication_slot('car_monit_search_sync_v2', 'pgoutput');
-    RAISE NOTICE '已创建逻辑复制槽 car_monit_search_sync_v2（pgoutput）';
+    BEGIN
+      PERFORM pg_create_logical_replication_slot('car_monit_search_sync_v2', 'pgoutput');
+      RAISE NOTICE '已创建逻辑复制槽 car_monit_search_sync_v2（pgoutput）';
+    EXCEPTION WHEN OTHERS THEN
+      -- 老内核/未开逻辑解码（GaussDB 部分版本）建不了槽。这里**降级为 WARNING 而不是让整个脚本失败**：
+      -- 这类环境只能走 Outbox-only（§17.B 的回退路径），publication/触发器/账号仍然需要建。
+      -- 但必须显式告警：没有槽就没有 CDC 腿，别让人以为已经建好了。
+      RAISE WARNING '创建逻辑复制槽失败（%），本实例只能走 Outbox-only：%', SQLERRM, '见 Spec §17.B';
+    END;
   ELSE
     RAISE NOTICE '逻辑复制槽 car_monit_search_sync_v2 已存在，跳过';
   END IF;
