@@ -78,6 +78,9 @@ public final class ToolCli {
             case "dbcheck":
                 System.exit(DbCompatCli.run(opts));
                 break;
+            case "consistency":
+                System.exit(ConsistencyCli.run(opts));
+                break;
             case "sql":
                 System.exit(sql(opts));
                 break;
@@ -239,6 +242,7 @@ public final class ToolCli {
         System.out.println("  es-admin  安装 v2 模板、建月索引并维护 -read 读别名");
         System.out.println("  es-backfill 按天游标把存量回灌进 ES（--table/--from/--to/--dry-run）");
         System.out.println("  dlq-replay 把 DLQ 死信按原表重投回 v2 topic（--dry-run 只打印）");
+        System.out.println("  consistency 对账 GaussDB 与 ES（--mode=count|ids|sample|repair）");
         System.out.println("  sql       执行 SQL 并打印结果（运维排查/性能基线）");
     }
 }

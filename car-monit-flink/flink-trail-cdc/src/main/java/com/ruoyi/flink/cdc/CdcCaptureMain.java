@@ -145,14 +145,16 @@ public final class CdcCaptureMain {
                                          String slot, String offsetFile, boolean allowFreshStart) {
         boolean slotExists = false;
         String confirmedFlushLsn = null;
+        String walStatus = null;
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
              java.sql.PreparedStatement ps = conn.prepareStatement(
-                     "SELECT confirmed_flush_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
+                     "SELECT confirmed_flush_lsn::text, wal_status FROM pg_replication_slots WHERE slot_name = ?")) {
             ps.setString(1, slot);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     slotExists = true;
                     confirmedFlushLsn = rs.getString(1);
+                    walStatus = rs.getString(2);
                 }
             }
         } catch (java.sql.SQLException e) {
@@ -170,6 +172,20 @@ public final class CdcCaptureMain {
             LOG.warn("复制槽 {} 不存在，已按 --allow-fresh-start 放行：Debezium 将从当前 LSN 自建，"
                     + "此前的变更不会同步", slot);
             return;
+        }
+        // 槽存在 ≠ 能续读：WAL 被回收后 wal_status 会变成 lost（PG 13+）。
+        // 实测触发条件：CDC 停着 + 大批量造数/回灌，WAL 增长超过 max_slot_wal_keep_size（04 里是 16GB）。
+        // 此时 pgoutput 无法从 restart_lsn 续读，Debezium 会报错退出或（更糟）从当前 LSN 重来，
+        // 两种情况都必须人工确认「重做全量回灌」，不能当成普通重启。
+        if ("lost".equalsIgnoreCase(walStatus) && !allowFreshStart) {
+            throw new IllegalStateException("复制槽 " + slot + " 的 WAL 已被回收（wal_status=lost）："
+                    + "停机期间 WAL 超过 max_slot_wal_keep_size，槽无法再从 restart_lsn 续读。"
+                    + " 请删除并重建复制槽，然后重跑 es-backfill 全量回灌；"
+                    + "确认接受丢数再加 --allow-fresh-start=true");
+        }
+        if ("lost".equalsIgnoreCase(walStatus)) {
+            LOG.warn("复制槽 {} 的 WAL 已被回收（wal_status=lost），已按 --allow-fresh-start 放行："
+                    + "这段变更不会同步，需要重跑全量回灌", slot);
         }
         // 位点文件存在时，它的 LSN 不能超过槽的 confirmed_flush_lsn：
         // 超过说明这份位点来自**另一个库/另一次建槽**，Debezium 会从该 LSN 开始等，中间的变更全部跳过，
