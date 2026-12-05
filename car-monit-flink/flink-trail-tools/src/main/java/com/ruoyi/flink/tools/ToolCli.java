@@ -66,6 +66,12 @@ public final class ToolCli {
             case "gen-local":
                 System.exit(BulkLocalCli.run(opts));
                 break;
+            case "es-admin":
+                System.exit(EsAdminCli.run(opts));
+                break;
+            case "es-backfill":
+                System.exit(EsBackfillCli.run(opts));
+                break;
             case "dbcheck":
                 System.exit(DbCompatCli.run(opts));
                 break;

@@ -1,0 +1,908 @@
+# 10. 流水变更 CDC → ES 同步与一致性校验（架构设计与开发 Spec）
+
+- 版本：v0.3（对应 v0.1/v0.2 两轮独立评审；v0.3 修完 B2 与轨迹三处断点）
+- 日期：2026-12-05
+- 关联：[`高速公路车辆监测系统-8亿级流水查询-独立架构设计.md`](../高速公路车辆监测系统-8亿级流水查询-独立架构设计.md) §5.2/§6、
+  [`00-架构评审与实现决策.md`](00-架构评审与实现决策.md)、[`08-实机全链路与千万级压测报告.md`](08-实机全链路与千万级压测报告.md)
+- 范围：变更模拟器、变更捕获（CDC/Outbox）、Kafka 事件契约、同步消费、ES 索引、DB↔ES 一致性校验、部署与验收
+- 不在范围：查询 API 改造、ES 查询 DSL、导出链路
+
+---
+
+## 1. 背景、现状与边界
+
+### 1.1 仓库现状（评审后核实，v0.1 此处有误）
+
+| 能力 | 事实 | 位置 |
+|---|---|---|
+| 已有 Outbox 同步链路 | `OutboxRelayService` 轮询 `search_sync_outbox` → Kafka `search-sync`；`SearchSyncConsumer`（group `search-sync-api`）→ `EsBulkIndexer` | `pro-business-api/.../v3/sync/` |
+| 已有 ES 模板 | `snapshot_flow_template.json` / `fee_records_template.json` / `trail_fitting_template.json`，字段名是**物理列风格**（`snapshottime/platenumber/platecolorcode/laneid/pileno`） | `pro-business-api/src/main/resources/es/v3/` |
+| 已有对账/死信表 | `search_sync_dlq`（含 13 条 `resolved=false` 真实死信）、`search_sync_reconcile`、`search_sync_checkpoint` | 现网 DDL `docs/jl_data01-26-11-30.sql` |
+| 已有写入语义 | `_id = big_id / cid`，**不带 version**；删除不带 version | `EsBulkIndexer` |
+| 缺口 | ① 无行级变更捕获（ODS 由外部系统写，改不了写入方）；② 无乱序/重放保护；③ 无 DB↔ES 对账工具；④ 无变更模拟 | — |
+
+**结论：本 Spec 不是"从零建同步"，而是"在不破坏既有链路的前提下，新增 CDC 采集 + 带版本的第二条消费链路（v2）+ 对账 + 变更模拟"。**
+
+### 1.2 本期需求
+
+1. 流水记录变更模拟（车牌纠正、费用调整、轨迹重算、重复清理、迟到插入）；
+2. CDC 模块监听 DB 提交日志，捕获 8 类 ODS 流水的增删改；
+3. 变更同步到 ES，支持乱序、重复、删除、跨月、部分失败；
+4. DB↔ES 一致性校验（定量、可修复）；
+5. 2 亿门架数据集上的全链路实测与报告。
+
+### 1.3 与既有链路的关系（新增，评审 B6）
+
+| 维度 | 既有链路（legacy） | 本期 v2 |
+|---|---|---|
+| Topic | `search-sync` | **`search-sync-v2`** |
+| 消费组 | `search-sync-api`（Spring） | `flink-search-sync-v2`（Flink） |
+| 索引 | `snapshot-flow-*` / `fee-records-*` / `trail-fitting-*` | **`snapshot-flow-v2-*`** 等 |
+| `_id` | `big_id` / `cid` | **`{logicalTable}:{pk}`** |
+| 版本 | 无 | `sourceSeq` + `external_gte` |
+| 轨迹事件表 | `search_sync_outbox`（legacy relay 独占） | **`search_sync_outbox_v2`**（v2 relay 独占，sink 双写） |
+| DLQ | DB 表 `search_sync_dlq` | Kafka `search-sync-v2-dlq` |
+| 对账 | `search_sync_reconcile`（桶计数） | 独立 verifier（count/ids/sample/repair） |
+
+**共存原则**：v2 只写 `*-v2-*` 索引，不碰 legacy topic/索引/表；两套并行运行，用对账结果证明一致后，
+再按 §15 切换读别名与 API 配置，最后停 legacy。**禁止两个消费者同时写同一索引**（实测：无版本的
+`PUT` 会把 `external_gte` 的 `_version` 重置为 2，版本空间被摧毁）。
+
+### 1.4 验收标准（可量化，评审 I8 修订）
+
+| 编号 | 验收项 | 阈值 | 测量方法 |
+|---|---|---|---|
+| A1 | 变更可见时延 | P95 ≤10s，P99 ≤30s | 事件 `commitTime` 与 ES `_search` 首次命中时间差；同时输出 `ingestTime` 规避时钟漂移 |
+| A2 | 不丢 | 注入 5,000 条变更，最终一致率 100% | `sim_change_log` 计数 vs verifier `ids` 差异 0 |
+| A3 | 幂等 | 同一批事件重投 3 次，文档数/内容不变 | `kafka-consumer-groups --reset-offsets` 重放 |
+| A4 | 乱序 | 人为倒序投递同一主键 10 条事件，最终为最大 `sourceSeq` | 单测 + 集成 |
+| A5 | 删除传播 | DELETE 后 404；**等待 70s 后重放旧 INSERT 仍 404** | 集成（覆盖 tombstone GC） |
+| A6 | 部分失败 | 1 条 mapping 错误不拖垮 1000 条批次，进 DLQ 且可重放 | 集成 |
+| A7 | 对账 | 轨迹 963.5 万全量 `ids` 差异 0；注入 100 条漂移全部检出 | verifier 报告 |
+| A8 | 恢复 | 杀作业/ES 重启后 10 分钟内追平 | 集成 |
+| A9 | 可重建 | 2,000 万文档从 0 回灌 ≤30 分钟（实测 21k docs/s） | backfill 计时 |
+
+### 1.5 非目标
+
+- 不做跨库强一致；不让 ES 反向覆盖 DB；
+- 不在沙箱对 2 亿门架做全量索引（磁盘/堆不允许，见 §11）；
+- 不改 legacy 链路代码；v2 切换是部署动作，不是本期代码范围。
+
+---
+
+## 2. 事实与约束（实测）
+
+### 2.1 数据库事实
+
+| 事实 | 影响 |
+|---|---|
+| 9 张表**无主键** | CDC 依赖唯一索引 + `REPLICA IDENTITY` |
+| 8 张 ODS 表有唯一 `big_id`（NOT NULL）；称重表唯一键 `datauuid`（**可空**） | 7 表可用 `USING INDEX`；称重需 `FULL` 或补 `NOT NULL` |
+| `prov/station/service/enter` 的 `big_id` 是 **int8 序列**，三表数值区间大量重叠（实测 station 1.7964e15–1.7964e15、service 同区间） | **`_id` 必须带表命名空间**，否则跨表覆盖 |
+| `zdata_trail_fitting` 日分区、`cid` 非全局唯一、写入为删+插 | 轨迹走 Outbox，不走 CDC |
+| 全部时间列是 `timestamp(6) without time zone` | 契约统一 epoch millis，按 Asia/Shanghai 解释 |
+| 现网存在 `snapshottime IS NULL` 的行（36 行，已备份） | 需 `unsyncable` 计数与 `*-unknown` 兜底 |
+| 当前 `wal_level=logical`（已改）、`max_wal_senders=10`、`max_replication_slots=10` | CDC 前置已具备 |
+
+### 2.2 环境事实
+
+| 事实 | 影响 |
+|---|---|
+| cgroup 8GB；PG 191GB 数据、ES 512MB 堆 | 三者不能同时满载；按 §14.3 分阶段执行 |
+| 磁盘剩余约 60GB | v2 只索引「轨迹全量 + 收费全量 + 门架 1 天」约 2,000 万文档 |
+| ES 8.11.3 单节点已起（security off，测试） | bulk 实测 21k docs/s（1,000 条/批） |
+| 已有 Kafka 3.7 / Flink 1.17.2 | 复用 |
+
+### 2.3 GaussDB 兼容性（R1）
+
+逻辑解码能力随版本/部署形态差异大。**上线前必须**在目标库执行 §17.B 能力探测；任一项不满足，
+v2 降级为 **Outbox-only**（ODS 由上游改造或由同步工具补写 outbox），契约与消费链路不变。
+
+---
+
+## 3. 架构决策（ADR）
+
+### ADR-01　捕获：ODS 走 CDC，轨迹走 Outbox，统一 v2 契约
+
+| 方案 | 结论 |
+|---|---|
+| 全量 CDC | 否：轨迹分区表无全局键，解码成本高 |
+| 全量 Outbox | 否：ODS 由外部系统写，无法同事务写 outbox |
+| **混合（ODS CDC + 轨迹 Outbox）** | **采纳** |
+
+约束下沉到 **(topic, 索引, `_id` 命名空间, 消费组)** 四层，而不是"表"：
+同一 `(索引, _id)` 只能有一个写入者；v2 与 legacy 物理隔离（§1.3）。
+
+### ADR-02　传输：`search-sync-v2`，按索引拆 3 个 topic
+
+| Topic | 内容 | 分区 |
+|---|---|---|
+| `search-sync-v2-flow` | snapshot/prov/station/service/weight | 6 |
+| `search-sync-v2-fee` | fee/fee_enter/fee_exit | 3 |
+| `search-sync-v2-trail` | trail | 3 |
+
+拆分理由（评审 I3.2）：不同事件源的 `sourceSeq` 不可比，物理隔离避免"同一分区混源"；
+同时便于按索引独立扩分区/限流。key = `{table}:{pk}`，同文档有序。
+
+### ADR-03　消费：新增 Flink 作业，不改 legacy Spring 消费者
+
+- v2 独立消费组，checkpoint 管理 offset；legacy 继续跑，互不影响；
+- 自研 bulk sink（逐条检查 `items[]`、DLQ、checkpoint flush），不用官方 connector；
+- 切换后 legacy 消费者下线，v2 成为唯一写入者（§15）。
+
+### ADR-04　ES：复用既有模板字段，v2 索引 + 读别名
+
+- 索引：`snapshot-flow-v2-YYYYMM`、`fee-records-v2-YYYYMM`、`trail-fitting-v2-YYYYMM`；
+- **字段名与既有模板完全一致**（`snapshottime/platenumber/plate_norm/platecolorcode/laneid/pileno/fee(double)`），
+  保证切换后 API 查询不用改 DSL；
+- 新增字段仅 `source_table`（keyword，区分 5 类抓拍）与 `route_truncated`（boolean）；
+- `dynamic: strict`、`gc_deletes: 7d`、`refresh_interval: 5s`、测试 0 副本；
+- 迟到数据按业务时间写历史月索引，**不使用写别名**（显式取代 `decisions-v3` D5 的"写别名=当月"）。
+
+### ADR-05　一致性：至少一次 + 外部版本 + 独立对账
+
+- ES 写入/删除均带 `version=sourceSeq, version_type=external_gte`；
+- `sourceSeq` 同源单调（CDC=LSN，Outbox=id）；
+- 对账不复用同步日志，独立扫描 DB 与 ES。
+
+### ADR-06　变更模拟：DB 侧真实 DML + 审计表
+
+- 只有真实 DML 能同时验证 WAL 解码、索引维护、CDC 位点；
+- 测试库白名单 + 专用账号 + 审计表，生产禁用（§9.4）。
+
+---
+
+## 4. 总体架构
+
+```text
+ 8 类 ODS 流水 ──► GaussDB/PG ──WAL(pgoutput)──► cdc-capture(Debezium)──┐
+                                                                        │
+ Flink 轨迹作业 ──► zdata_trail_fitting ──同事务──► search_sync_outbox_v2 ─┤ outbox-relay-v2
+                                                                        ▼
+                                                     Kafka: search-sync-v2-{flow,fee,trail}
+                                                                        │
+                                                          Flink: search-sync-v2-job
+                                                                        │
+                                                     ┌──────────────────┴─────────┐
+                                                     ▼                            ▼
+                                                ES Bulk Sink                 DLQ topic
+                                                     │
+                                                     ▼
+                                    Elasticsearch（*-v2-YYYYMM + *-v2-read）
+                                                     │
+                                    consistency-verifier（count/ids/sample/repair）
+```
+
+部署单元：
+
+| 单元 | 形态 | 说明 |
+|---|---|---|
+| `flink-trail-cdc` | 独立 Java 进程 | Debezium Embedded + Kafka Producer；1 副本 |
+| `flink-trail-search-sync` | Flink 作业 | 3 个 source（按 topic），并行度 2–4 |
+| `consistency-verifier` | CLI（`flink-trail-tools`） | 不常驻 |
+| `mutation-simulator` | CLI（`flink-trail-simulator mutate`） | 测试专用 |
+| `es-backfill` | CLI（`flink-trail-tools`） | 首次/重建 |
+
+---
+
+## 5. 数据契约
+
+### 5.1 ChangeEvent v2
+
+```json
+{
+  "schemaVersion": 2,
+  "eventId": "cdc:snapshot:0/16B6A2C0:1234567",
+  "source": "cdc",
+  "table": "snapshot",
+  "operation": "UPDATE",
+  "primaryKey": "G003544015003020261205102300001",
+  "eventTime": "2026-12-05T10:23:00.123+08:00",
+  "eventTimeMillis": 1796456580123,
+  "commitTime": "2026-12-05T10:23:01.456+08:00",
+  "sourceSeq": 146512345678,
+  "payload": {"big_id": "...", "snapshottime": 1796456580123, "...": "..."},
+  "before": {"snapshottime": 1796370180123}
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `table` | 逻辑表：`snapshot/fee/trail/prov/station/service/weight/fee_enter/fee_exit` |
+| `operation` | `INSERT/UPDATE/DELETE` |
+| `eventTimeMillis` | **权威**业务时间，epoch millis（Asia/Shanghai 解释 DB timestamp） |
+| `sourceSeq` | 版本号；CDC=WAL LSN（long），Outbox=outbox.id |
+| `payload` | 目标文档（字段名与既有模板一致）；DELETE 为 null |
+
+`eventTime` 字符串仅用于排障，消费端只读 `eventTimeMillis`（评审 B4）。
+
+> v0.2 的 `previousEventTimeMillis` 已删除：实测 `REPLICA IDENTITY USING INDEX` 下 UPDATE 事件**没有 old tuple**，
+> DELETE 的 old tuple 只有主键，旧业务时间在 pgoutput 层不可得（评审 B2）。删除路由改 §5.2 的有界多月删除。
+
+### 5.2 顺序、去重、版本与墓碑
+
+1. Kafka key=`table:pk`，同文档同分区有序；
+2. **不维护去重状态**：同分区有序，重放重复由 ES 版本吸收。2 亿 key 的 `ValueState` 需 10GB+，
+   与 8GB 沙箱冲突（评审 ⑮）；去掉状态后 TM 1.5GB 足够；
+3. ES `version=sourceSeq, version_type=external_gte`；
+4. **删除路由（评审 B2）**：`USING INDEX` 下 pgoutput 的 DELETE old tuple 只有主键
+   （实测：43 列中仅 `big_id` 有值，`snapshottime` 为 null），拿不到旧月份。因此 DELETE 采用
+   **有界多月删除**：作业启动时从读别名解析该表所有月索引并缓存，删除时对每个索引各发一条同版本
+   delete，`404`/`index_not_found` 视为成功。删除是低频操作，36 个月 × 1 条 = 36 个 bulk item，成本可接受；
+5. **业务时间不可变（评审 B2）**：`USING INDEX` 下 UPDATE 事件**没有 old tuple**（实测 `no-old-tuple`），
+   无法检测时间变化。8 张 CDC 表统一加触发器禁止 UPDATE 业务时间列（§6.2）；迟到数据用 INSERT；
+6. **墓碑**：`gc_deletes=7d`，Kafka 保留 ≤7 天；超过 7 天的重放不允许。A5b 验证 forcemerge 后仍 404；
+7. `sourceSeq` 跨源不可比：v2 按 topic 隔离源，禁止同索引混源。
+
+### 5.3 表 → 索引 / `_id` / 事件源（评审 B1）
+
+| 逻辑表 | 物理表 | 业务时间列 | `_id` | 索引 | 源 |
+|---|---|---|---|---|---|
+| `snapshot` | `ods_rt_szdn_snapshot_flow_addcode` | `snapshottime` | `snapshot:{big_id}` | `snapshot-flow-v2-*` | CDC |
+| `prov` | `..._provcapture_addcode` | `headcapturetime` | `prov:{big_id}` | `snapshot-flow-v2-*` | CDC |
+| `station` | `..._stationcapture_addcode` | `snapshottime` | `station:{big_id}` | `snapshot-flow-v2-*` | CDC |
+| `service` | `ods_cxzt_fwqclls` | `crosstime` | `service:{big_id}` | `snapshot-flow-v2-*` | CDC |
+| `weight` | `..._weight_newstructure` | `checkTime` | `weight:{datauuid}` | `snapshot-flow-v2-*` | CDC |
+| `fee` | `ods_lwzxsfsj_fee_records_01` | `transtime` | `fee:{big_id}` | `fee-records-v2-*` | CDC |
+| `fee_enter` | `..._fee_station_enter_01` | `entime` | `fee_enter:{big_id}` | `fee-records-v2-*` | CDC |
+| `fee_exit` | `..._fee_station_exit_01` | `extime` | `fee_exit:{big_id}` | `fee-records-v2-*` | CDC |
+| `trail` | `zdata_trail_fitting` | `extime` | `trail:{cid}`（backfill 按 cid 去重取最新 `extime`；verifier 用 `DISTINCT cid`） | `trail-fitting-v2-*` | **Outbox v2** |
+
+`_id` 带表前缀是**硬要求**：`prov/station/service` 的 `big_id` 实测落在同一数值区间。
+
+### 5.4 投影矩阵（评审 §4.1：9 张表列名不同）
+
+| 逻辑表 | 车牌列 → `platenumber` | 时间列 → `snapshottime`/`transtime` | 其他映射 |
+|---|---|---|---|
+| snapshot | `platenumber` | `snapshottime` | 原样：`platecolorcode/laneid/pileno/orgcode/gantrycode/...` |
+| prov | `platenumber` | `headcapturetime` | `gantryid → gantrycode`；`platecolorcode` 原样 |
+| station | `platenumber` | `snapshottime` | `tollcode/orgcode/laneid/datasource` |
+| service | `plateno → platenumber` | `crosstime` | `servicename → gantryname` |
+| weight | `plateNo → platenumber` | `checkTime` | `plateColorCode`：纯数字 → `platecolorcode`(short)；非数字 → `platecolor`(keyword)，二者不混用 |
+| fee | `vehicleplate` | `transtime` | `plate_core/plate_color_code/plate_raw` 由解析器生成 |
+| fee_enter | `vehicleid` | `entime` | `entollstationid` 等 |
+| fee_exit | `envehicleid` | `extime` | 出入口站、车型、重量、费用 |
+| trail | `envehicleid` | `extime` | `point_count/route_gantries/route_sections` 来自 outbox payload |
+
+所有表统一补 `source_table` 字段（逻辑表名），便于跨表筛选与对账。
+
+**类型转换（评审 ⑩）**：`decimal.handling.mode=double`（目标 mapping 金额/经纬度都是 double）；
+Debezium 时间戳是**微秒**，进入文档前统一 `/1000` 转毫秒；`siteId/laneid` 等 varchar 数值列显式转 int，
+非数值置空并计数，不能把字符串塞进 `short/integer` 字段（strict 会整条拒绝）。
+
+### 5.5 ES 模板（v2）
+
+在既有模板基础上复制并做**五处**改动（评审 ⑨）：
+
+1. `index_patterns` → `*-v2-*`；
+2. `number_of_replicas` → `0`（单节点测试；生产 ≥1）；
+3. **删除 `index.lifecycle.name`**（`traffic_hot_warm_cold` 的 warm 阶段要求 `data:warm` 属性，单节点没有，ILM 会持续报错）；
+4. `settings.index.gc_deletes = "7d"`；
+5. mapping 增加 `source_table`（keyword）、`route_truncated`（boolean，仅 trail）。
+
+其余字段名/类型**逐字复用**（`fee/payfee/discountfee` 为 `double`，`plate_color_code` 为 `keyword`），
+避免切换后 API DSL 失效（评审 B6/§4.2）。
+
+---
+
+## 6. 变更捕获模块 `flink-trail-cdc`
+
+### 6.1 职责
+
+1. Debezium Embedded（`pgoutput`）读取 8 张 ODS 表；
+2. `snapshot.mode=no_data`（存量由 backfill 负责）；
+3. 映射为 §5.1 契约，按表路由到 3 个 topic；
+4. 位点存文件（测试）/ Kafka（生产）；重启至少一次；
+5. 输出 lag/速率/错误指标。
+
+### 6.2 前置条件（DBA 执行；**顺序：先探测 → 再预检 → 再 DDL**）
+
+> 评审 ⑱：现网 dump `docs/jl_data01-26-11-30.sql` 里**没有** `uq_*_big_id`（只有含可空列的 4 列复合唯一键）。
+> 因此必须先建唯一索引，再做 `REPLICA IDENTITY`；`ALTER ... USING INDEX` 引用不存在的索引会直接失败。
+> 评审 ⑫：`max_slot_wal_keep_size` 是 PG13+ GUC，GaussDB 老内核可能没有，`ALTER SYSTEM` 会失败——
+> 能力探测（§17.B）必须排在所有 DDL 之前，不满足直接走 Outbox-only。
+
+```sql
+-- 0) 唯一性预检：返回任意一行就停止（重复主键会让唯一索引创建失败）
+SELECT big_id, count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode
+GROUP BY 1 HAVING count(*) > 1 LIMIT 1;
+-- 8 张表逐张执行；称重表查 datauuid（允许 NULL，但非 NULL 必须唯一）
+
+-- 0.1) 补唯一索引（低峰期 CONCURRENTLY；现网缺失）
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS uq_gantry_big_id
+  ON jl_data01.ods_rt_szdn_snapshot_flow_addcode (big_id);
+-- 其余 6 张同理；索引名与 deploy/sql/03-indexes.sql 保持一致
+
+CREATE ROLE cdc_reader LOGIN REPLICATION PASSWORD '***';
+GRANT USAGE ON SCHEMA jl_data01 TO cdc_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA jl_data01 TO cdc_reader;
+
+-- 7 张有 NOT NULL 唯一 big_id 的表
+ALTER TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode        REPLICA IDENTITY USING INDEX uq_gantry_big_id;
+ALTER TABLE jl_data01.ods_lwzxsfsj_fee_records_01               REPLICA IDENTITY USING INDEX uq_fee_records_big_id;
+ALTER TABLE jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode REPLICA IDENTITY USING INDEX uq_prov_big_id;
+ALTER TABLE jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode REPLICA IDENTITY USING INDEX uq_station_big_id;
+ALTER TABLE jl_data01.ods_lwzxsfsj_fee_station_enter_01         REPLICA IDENTITY USING INDEX uq_fee_station_enter_big_id;
+ALTER TABLE jl_data01.ods_lwzxsfsj_fee_station_exit_01          REPLICA IDENTITY USING INDEX uq_fee_station_exit_big_id;
+ALTER TABLE jl_data01.ods_cxzt_fwqclls                          REPLICA IDENTITY USING INDEX uq_service_area_big_id;
+-- 称重：datauuid 可空，唯一索引不能作 replica identity → FULL（或先补 NOT NULL）
+ALTER TABLE jl_data01.ods_szdn_province_border_vehicle_weight_newstructure REPLICA IDENTITY FULL;
+
+-- 业务时间不可变（评审 B2）：UPDATE 的 old tuple 不可得，只能从源头禁止改时间
+CREATE OR REPLACE FUNCTION jl_data01.forbid_biz_time_change() RETURNS trigger AS $$
+BEGIN
+  IF NEW.snapshottime IS DISTINCT FROM OLD.snapshottime THEN
+    RAISE EXCEPTION 'business time is immutable: %.snapshottime', TG_TABLE_NAME;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+-- 每张表按自己的时间列生成一个 BEFORE UPDATE 触发器（prov=headcapturetime、service=crosstime、
+-- weight=checkTime、fee=transtime、fee_enter=entime、fee_exit=extime）
+
+CREATE PUBLICATION search_sync_v2_pub FOR TABLE
+  jl_data01.ods_rt_szdn_snapshot_flow_addcode,
+  jl_data01.ods_lwzxsfsj_fee_records_01,
+  jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode,
+  jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode,
+  jl_data01.ods_lwzxsfsj_fee_station_enter_01,
+  jl_data01.ods_lwzxsfsj_fee_station_exit_01,
+  jl_data01.ods_cxzt_fwqclls,
+  jl_data01.ods_szdn_province_border_vehicle_weight_newstructure;
+
+-- 槽位保护（评审 ⑪/⑫）：16GB ≈ 4.4 小时 @1MB/s；超限 PG 会**作废 slot**（wal_status=lost），不是背压
+ALTER SYSTEM SET max_slot_wal_keep_size = '16GB';
+```
+
+**校验 SQL 必须查索引结构，不能只看 `relreplident`**：
+
+```sql
+SELECT c.relname, c.relreplident, i.indisunique, i.indpred IS NULL AS not_partial,
+       i.indexprs IS NULL AS not_expr, a.attnotnull
+FROM pg_class c
+JOIN pg_index i ON i.indrelid = c.oid
+JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = i.indkey[0]
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname='jl_data01' AND c.relname IN (...);
+-- 期望：relreplident='i'，indisunique=t，not_partial=t，not_expr=t，attnotnull=t
+```
+
+称重表 `datauuid IS NULL` 的行：**不可寻址**，捕获侧跳过并计数 `unsyncable`，对账报告单列，
+不计入"一致率 100%"的分母（评审 I2）。
+
+### 6.3 Debezium 配置（关键项）
+
+```properties
+plugin.name=pgoutput
+slot.name=car_monit_search_sync_v2
+publication.name=search_sync_v2_pub
+publication.autocreate.mode=disabled
+slot.drop.on.stop=false
+snapshot.mode=no_data
+table.include.list=jl_data01.ods_rt_szdn_snapshot_flow_addcode,...
+decimal.handling.mode=double
+time.precision.mode=adaptive_time_microseconds
+heartbeat.interval.ms=10000
+max.batch.size=2048
+max.queue.size=8192
+```
+
+- `publication.autocreate.mode=disabled`：禁止 Debezium 自建 publication/slot（否则会从启动时刻开始，丢掉 backfill 期间的变更）；
+- `slot.drop.on.stop=false`：作业重启不丢位点；
+- `decimal.handling.mode=double`：目标 mapping 的金额/经纬度都是 double；用 string 会让 `lon/lat` 变成字符串，strict 直接拒绝。
+- `time.precision.mode=adaptive_time_microseconds`：Debezium 输出**微秒**，映射层必须 `/1000` 转毫秒（§5.4）。
+
+### 6.4 位点与重启
+
+- 位点只在 `producer.send().get()` 成功后由 `RecordCommitter.markProcessed` 提交；
+- `offset.flush.interval.ms=5000`；
+- 崩溃重放 → 重复 → 由版本/墓碑吸收；
+- 监控 `pg_replication_slots.confirmed_flush_lsn` 落后 `pg_current_wal_lsn()` 的字节数，
+  >512MB 告警、>1.5GB 停止 backfill（让 capture 追上）。
+
+### 6.5 引导顺序（评审 I4 重写）
+
+```text
+1. DBA 建 publication + slot，记录 consistent_point
+2. 立刻启动 capture（写 Kafka，事件在 topic 里排队；此时 ES 可以还没建好）
+3. 并行执行 backfill（version=0），与 capture 同时跑
+4. backfill 完成后启动/确认 sync 作业，从最早 offset 消费
+5. 对账：ids 模式覆盖 backfill 窗口，差异 0 后进入常态
+```
+
+理由：slot 建好后不消费会持续堆 WAL（2 亿库 backfill 数小时，足以打满 60GB 磁盘）。
+先启动 capture 把 WAL 转成 Kafka，是唯一不会撑爆 DB 的顺序；`version=0` 保证 backfill 不会覆盖增量，
+增量事件也不会被存量覆盖。**v0.1 的"先回灌再开流"顺序作废。**
+
+### 6.6 背压与错误
+
+- Kafka 发送失败：指数退避 10 次，仍失败**降速拉取 + 告警**；槽位积压受 `max_slot_wal_keep_size=16GB` 保护，
+  超过上限 PG 会作废 slot（`wal_status=lost`），此时必须走 §15 重建流程，不能假装还在追；
+- 映射失败（缺主键/时间、字段超长）：同步写 DLQ（`send().get()`），附原始 JSON 与错误；
+- DDL 加列：strict mapping 拒绝 → DLQ；流程要求先改模板再改表。
+
+---
+
+## 7. 同步作业 `flink-trail-search-sync`
+
+### 7.1 拓扑
+
+```text
+KafkaSource(3 topics, group=flink-search-sync-v2)
+  → parse+validate（不合法 → DLQ，不静默 filter）
+  → keyBy(table:pk)
+  → BulkBuffer(500 条 / 5MB / 1s)
+  → EsBulkSink（HTTP，逐条 items 检查）
+  → checkpoint 对齐
+```
+
+### 7.2 去重与顺序
+
+- **不设 `ValueState` 去重**：2 亿 key × 8B + 哈希开销 ≈10GB，8GB 沙箱不可行（评审 ⑮）；
+  同 key 同分区保证有序，重放重复由 `external_gte` 吸收；
+- 删除：按 §5.2 第 4 条对缓存的月索引列表逐个 delete（同版本），404 视为成功；
+- 业务时间不可变（触发器保证），不存在"改月份"的 UPDATE。
+
+### 7.3 Bulk 与部分失败
+
+```json
+{"delete":{"_index":"snapshot-flow-v2-202611","_id":"snapshot:X","version":146512345678,"version_type":"external_gte"}}
+{"index":{"_index":"snapshot-flow-v2-202612","_id":"snapshot:X","version":146512345678,"version_type":"external_gte"}}
+{"big_id":"X","snapshottime":1796456580123,...}
+```
+
+| 结果 | 处理 |
+|---|---|
+| 2xx | 成功 |
+| 409 version_conflict | 成功（已有更新版本） |
+| 404 delete | 成功（本就不存在） |
+| 429/5xx | 单条重试 5 次；仍失败**抛异常 → 作业重启 → 从 checkpoint 重放**（不是"不提交 offset"） |
+| 400/403 mapping | 同步写 DLQ（`send().get()`），成功后继续 |
+
+### 7.4 Checkpoint 语义（评审 I6）
+
+- Sink 实现 `CheckpointedFunction`；
+- `snapshotState` 时 flush 在途 bulk，**超时 30s 即抛异常让 checkpoint 失败**（绝不无限等待）；
+- 恢复后从 checkpoint 重放，重复由版本吸收；不承诺 exactly-once，承诺"不丢 + 最终一致"；
+- DLQ 写入必须在 `snapshotState` 之前完成（同步 send）。
+
+### 7.5 DLQ
+
+- Topic `search-sync-v2-dlq`，value 含原始事件、`errorType/errorReason`、`attempts`、`consumer`；
+- 重放 CLI：`dlq-replay --dry-run`，确认后按原 topic 重投；
+- **不新建 DB 死信表**（避免与 legacy `search_sync_dlq` 两套）。
+
+### 7.6 指标
+
+`consumed/indexed/deleted/dedup_drop/bulk_retry/dlq/lag_ms(p99)/ingest_lag_ms`。
+`lag_ms = now - commitTime` 受时钟漂移影响，同时输出 `ingest_lag_ms = now - captureTime`。
+
+---
+
+## 8. 一致性校验 `consistency-verifier`
+
+### 8.1 模式（评审 I5 修订）
+
+| 模式 | 方法 | 能发现 | 不能发现 |
+|---|---|---|---|
+| `count` | 单次扫描 `GROUP BY date_trunc('hour', t)` 与 ES 同桶 count 对比 | 基数漂移、整段缺失 | 内容错误、删一条补一条 |
+| `ids` | **双向批量成员检查**（非排序归并） | 缺失/多余文档 | 字段错误 |
+| `sample` | 随机主键双向抽样，字段级比对 | 字段错误/类型错误 | 全量缺失 |
+| `repair` | 按 `ids` 报告补写/删除 | 修复缺失/多余 | 修不了字段错误（除非重写整行） |
+
+`count` 必须**一次扫描出所有桶**：
+
+```sql
+SET TIME ZONE 'Asia/Shanghai';   -- 评审 ⑬：会话时区不固定会让桶边界与 ES 差 8 小时
+SELECT date_trunc('hour', snapshottime) AS bucket, count(*)
+FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode
+WHERE snapshottime >= ? AND snapshottime < ?
+GROUP BY 1 ORDER BY 1;
+```
+
+（v0.1 的"每桶一次 count(*)"在 2 亿表上是 N×118 秒，作废。）
+
+### 8.2 `ids` 算法（评审 B5：不做排序归并）
+
+```text
+正向（DB→ES）：
+  读 DB 一批 5,000 个 (table,pk)（按时间索引扫描，不排序）
+  → ES _mget（_source:false），缺失者记 missing_in_es
+反向（ES→DB）：
+  ES PIT + search_after 每批 5,000 个 _id（_source:false）
+  → DB `WHERE (table,pk) IN (...)`（或按表分组 `pk = ANY(?)`），不存在者记 extra_in_es
+```
+
+- 不依赖 DB/ES 的排序一致性，天然规避 int8 数值序 vs keyword 字典序问题；
+- `_mget` 必须打**读别名**（`snapshot-flow-v2-read`），否则跨月文档会被判缺失（评审 ⑬）；
+- 内存 O(batch)；10M 轨迹预计 6–10 分钟（ES 侧实测 2M/40s）；
+- `_id` 统一为 `{table}:{pk}`，DB 侧拼同样字符串；
+- 差异输出上限 10,000，`truncated=true` 时退出码 4（区别于真差异 2）。
+
+### 8.3 字段比对（评审 I5.3–I5.5）
+
+| 类型 | 规则 |
+|---|---|
+| 字符串 | 精确相等（trim 后）；`platenumber` 比原始值，`plate_norm` 比规范化值 |
+| 时间 | epoch millis 精确相等（DB timestamp 按 Asia/Shanghai 解释） |
+| 金额 | `double` 比较，容差 0.005（既有 mapping 是 double，不是 scaled_float） |
+| 数组 | 顺序敏感；`route_truncated=true` 时只比前 200 个 |
+| null | DB NULL 与 ES 字段缺失等价；**ES 显式 null 也等价**（实测 ES 接受 null） |
+| 颜色码 | `keyword` 字符串比较（"0" 与 0 视为不等，映射层统一转字符串） |
+
+### 8.4 报告与退出码
+
+```json
+{"table":"trail","mode":"ids","dbCount":9635000,"esCount":9635000,
+ "missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,
+ "elapsedMs":420000,"truncated":false}
+```
+
+`0` 一致；`2` 有差异；`3` 执行错误；`4` 差异超上限被截断。
+
+### 8.5 修复
+
+- `missing_in_es`：从 DB 读整行重投影，`version=0` 写入（不会覆盖更新版本）；
+- `extra_in_es`：默认只报告；`--delete-extra` 才删除；
+- `fieldMismatch`：不支持原地修（版本会拒绝），需按"删除 + 重写"或等待下一次变更；
+- 修复后必须重跑 `ids` 归零。
+
+---
+
+## 9. 变更模拟器（`mutate`）
+
+### 9.1 变更类型（评审 §4.8 增补）
+
+> **轨迹三类变更必须同事务写 `search_sync_outbox_v2`**（评审 ②）：轨迹是 Outbox-only，不走 CDC；
+> 模拟器直接 DML 而不写 outbox，会让 35% 的变更对同步链路不可见。`op` 用 `I/U/D`，
+> `event_id` 用 `cid:extime:op:hash`，满足唯一索引。
+
+| 类型 | 概率 | 操作 | 验证点 |
+|---|---:|---|---|
+| `plate_fix` | 25% | UPDATE 门架/收费车牌 | UPDATE + ngram 字段 |
+| `fee_adjust` | 15% | UPDATE 收费金额 | double 精度 |
+| `trailtype_fix` | 10% | UPDATE 轨迹 `trailtype` | 摘要更新 |
+| `trail_replan` | 15% | DELETE 旧 cid + INSERT 新 cid | 删除传播 |
+| **`trail_rewrite`** | 10% | **同 cid** 改 `trailpoints`（删+插） | 真实覆盖场景（评审 §4.8） |
+| `late_insert` | 15% | INSERT 1–7 天前流水 | 历史月索引 |
+| `delete_purge` | 10% | DELETE 随机流水 | 删除与墓碑 |
+
+### 9.2 事务与速率
+
+- 每批 `--batch=50` 单事务；`--rate=100` 令牌桶；`--seed` 可复现；
+- 只改热区（最近 `--hot-days=7`），按时间索引定位，不做全表随机。
+
+### 9.3 审计表
+
+```sql
+CREATE TABLE IF NOT EXISTS jl_data01.sim_change_log (
+  id bigserial PRIMARY KEY,
+  change_time timestamptz NOT NULL DEFAULT now(),
+  table_name text NOT NULL, pk text NOT NULL, op text NOT NULL, detail jsonb
+);
+
+-- v2 专用 outbox：与 legacy 的 search_sync_outbox 物理隔离，避免两个 relay 抢单（评审 ④）
+CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
+  id bigserial PRIMARY KEY,
+  event_id varchar(64) NOT NULL UNIQUE,
+  table_name varchar(64) NOT NULL,
+  pk varchar(100) NOT NULL,
+  op varchar(8) NOT NULL,
+  event_time timestamp(6) NOT NULL,
+  payload text,
+  schema_version int4 NOT NULL DEFAULT 2,
+  status varchar(16) NOT NULL DEFAULT 'PENDING',
+  retry_count int4 NOT NULL DEFAULT 0,
+  last_error varchar(500),
+  created_at timestamp(6) NOT NULL DEFAULT now(),
+  sent_at timestamp(6)
+);
+```
+
+### 9.4 安全边界（评审 I9.4）
+
+- 必须 `--allow-mutations=true`；
+- 库名白名单 + **专用 DML 账号**（只对 `jl_data01` 有 INSERT/UPDATE/DELETE，无 DDL）；
+- 必须存在 `sim_change_log`；
+- 所有 DML 带主键等值条件；禁止全表更新；
+- 生产环境通过"独立实例/端口"隔离，而不是只靠库名。
+
+---
+
+## 10. 故障模型
+
+| 故障 | 恢复 |
+|---|---|
+| ES 宕机 | sink 重试→失败则作业重启；Kafka 积压；ES 恢复后追平 |
+| Kafka 宕机 | capture 停止拉取，槽位积压（受 `max_slot_wal_keep_size=2GB` 保护） |
+| capture 崩溃 | 从最后位点重放 |
+| sync 崩溃 | 从 checkpoint 重放 |
+| 槽位被删/作废（`wal_status=lost`） | 停作业→重建 slot→**按时间窗**回灌（不做 2 亿全量）→重启 |
+| 表结构变更 | 先改 v2 模板，再 DDL |
+| 毒丸 | DLQ + replay |
+| 版本回退 | 理论不可能；出现即 seq 生成 bug，告警并停写 |
+
+---
+
+## 11. 容量（评审 I7：区分磁盘与堆）
+
+### 11.1 单文档与索引膨胀（待实测 V5）
+
+| 表 | 字段数 | 实测/估算单文档 | 月增文档 | 月增磁盘（0 副本） |
+|---|---:|---:|---:|---:|
+| 门架 | 46 | **153B（实测 10 万行）** | 6,700 万 | **≈10.2GB** |
+| 收费 | 53 | ~180B（估算） | 270 万 | ≈0.5GB |
+| 轨迹 | 27 | ~220B（估算） | 330 万 | ≈0.7GB |
+
+> 实测方法：取 1 天门架 10 万行，按 v3 模板（`best_compression`、0 副本）bulk 后读 `_stats/store`，
+> `store.size / docs.count = 153B`。含 ngram 倒排与 doc_values，已计入。
+> 结论：2 亿门架全量约 **30.6GB**（0 副本），不是 v0.1 估算的 100GB；但仍需为 merge 预留 ≈1 倍临时空间，
+> 沙箱 60GB 余量下不做全量，按 §11.2 窗口索引。
+
+### 11.2 沙箱测试范围（确定性命令）
+
+| 索引 | 范围 | 文档数 |
+|---|---|---:|
+| `trail-fitting-v2-*` | 全部 963.5 万 | 963 万 |
+| `fee-records-v2-*` | 全部 800 万 | 800 万 |
+| `snapshot-flow-v2-*` | **`snapshottime >= date_trunc('day', now()) - interval '1 day'`** 的门架 | ≈222 万 |
+| 合计 | — | ≈2,000 万 |
+
+门架 2 亿**不做全量索引**：全量约 30.6GB，加上 merge 临时空间与 backfill 3 小时的时间成本，
+在 60GB 余量的沙箱里风险过高。报告必须写明"窗口索引"，不得宣称全量。
+
+### 11.3 吞吐
+
+- capture ≥2,000 事件/s（批量 send + 异步完成跟踪，不是每条 `get()`）；
+- sync ≥1,000 docs/s；实测 ES bulk 21k docs/s（1,000 条/批）；
+- 端到端 P99 ≤30s（含 refresh 5s）。
+
+### 11.4 8GB 执行顺序（评审 I7.4）
+
+1. 只起 PG + ES，跑 backfill（ES 独占内存）；
+2. backfill 完成、forcemerge 后，起 Kafka + capture；
+3. 最后起 Flink sync（TM 1536m；**无 dedupe 状态**，不需要 RocksDB，堆压力可控）；
+4. mutate 与对账错峰执行；任何阶段 `docker stats` 监控，OOM 即降并行度。
+
+---
+
+## 12. 安全与合规
+
+- ES 测试环境无鉴权仅限沙箱；生产 TLS + 最小权限账号（只允许 index/delete 目标索引）；
+- 车牌：`platenumber/vehicleplate` 设 `index:false`，但 `_source` 仍明文 → **生产需字段级安全或脱敏**
+  （评审 I9.2）；本期在报告中标注为遗留风险；
+- Kafka 事件含整行投影，生产 SASL/ACL；
+- CDC 账号只读 + REPLICATION；
+- 日志/DLQ 打印车牌时统一 `PlateMasker`（赣A***5）。
+
+---
+
+## 13. 可观测性
+
+| 指标 | 阈值 |
+|---|---|
+| `cdc_lag_bytes` | >512MB 告警；>1.5GB 停 backfill |
+| `sync_lag_ms_p99` | >30s 持续 5min |
+| `dlq_total` | >0 立即 |
+| `consistency_diff` | >0（小时级） |
+| `slot_wal_status` | `unreserved` 告警 |
+
+---
+
+## 14. 测试计划
+
+### 14.1 单元
+
+- 投影矩阵 9 表（含大小写列名 `plateNo/checkTime`）；
+- 时区边界：`2026-12-01 00:00:00` 与 `2026-11-30 23:59:59.999999` 的索引名/epoch；
+- 版本序列：重复/乱序/删除/复活（70s 后）；
+- bulk 解析：200/207/409/404/429/400；
+- `_id` 命名空间：5 张抓拍表同 `big_id` 不碰撞。
+
+### 14.2 集成（compose profile `cdc`）
+
+1. 起 PG(logical)+Kafka+ES；
+2. 建模板/索引；backfill 1 万行；
+3. 起 capture+sync；`mutate --total=5000`；
+4. 对账全绿；故障注入：停 ES 30s、杀作业、DLQ 毒丸、重放、跨月 UPDATE、tombstone 70s 重放；
+5. 8GB 下分阶段执行，记录内存峰值。
+
+### 14.3 全链路（2 亿数据集）
+
+| 步骤 | 内容 |
+|---|---|
+| 1 | 建 publication/slot；**先起 capture**；并行 backfill（轨迹/收费全量 + 门架 1 天） |
+| 2 | 起 sync；`mutate --total=200000 --rate=100` |
+| 3 | 记录 lag P50/P95/P99、吞吐、DLQ=0 |
+| 4 | `ids` 全量对账（轨迹/收费/门架 1 天）+ `sample 2000` |
+| 5 | 注入 100 条漂移（删文档/改字段），验证检出与修复 |
+
+### 14.4 验收矩阵
+
+A1–A9 每条对应 `scripts/cdc-acceptance.sh` 中的一个可执行用例与期望输出。
+
+---
+
+## 15. 上线、回滚、迁移
+
+**v2 双跑**
+
+1. 建 v2 索引/模板；backfill；capture + sync 追平；
+2. 对账连续 24h 差异 0；
+3. 灰度：把 1% 查询流量指向 `*-v2-read`（API 配置切换）；
+4. 全量切读 → 停 legacy `SearchSyncConsumer` → 观察 7 天 → 删除 legacy 索引。
+
+**回滚**：读别名切回 legacy；v2 索引保留只读；capture 可停（槽位保留 24h）。
+
+**重建**：新 `*-v3` 索引 → backfill → 追平 → 别名切换（v2 保留 7 天）。
+
+**与 v3 分区迁移的时序（评审 I2）**：`decisions-v3` D3 若把表改为 `(pk, time)` 分区，
+`big_id` 单列唯一索引将不存在，`USING INDEX` 失效 → 必须在那之前完成 v2 切换，
+或接受 `REPLICA IDENTITY FULL` 的 WAL 放大。**v2 上线排在分区迁移之前。**
+
+---
+
+## 16. 风险与未决
+
+| # | 风险 | 缓解 |
+|---|---|---|
+| R1 | GaussDB 不支持 pgoutput/publication | 能力探测；降级 Outbox-only |
+| R2 | 槽位积压撑爆磁盘 | `max_slot_wal_keep_size=2GB` + 先起 capture |
+| R3 | ES 单节点不代表生产 | 报告标注；生产 3 节点压测另做 |
+| R4 | 车牌明文入 ES | 字段级安全/脱敏（遗留） |
+| R5 | 迟到数据写历史月 | 月索引保留可写；ILM 只读阶段需协调 |
+| R6 | 大事务产生巨量事件 | 模拟器限速；生产拆批 |
+| R7 | 字段漂移 | strict + DLQ + DDL 流程 |
+| R8 | 2 亿全量不可行 | 窗口索引，报告写明 |
+
+**未决**：Q1 生产 ES 版本（7.17/8.x）；Q2 v2 切换后 legacy 死信 13 条如何处理；Q3 `route_gantries` 成本收益；Q4 自动修复是否默认开启。
+
+---
+
+## 17. 附录
+
+### A. 配置片段
+
+```yaml
+elasticsearch:
+  image: elasticsearch:8.11.3
+  environment:
+    - discovery.type=single-node
+    - xpack.security.enabled=false
+    - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    - cluster.routing.allocation.disk.threshold_enabled=false
+```
+
+### B. GaussDB 能力探测
+
+```sql
+SHOW wal_level;                       -- logical
+SHOW max_replication_slots;           -- ≥10
+SHOW max_slot_wal_keep_size;          -- 2GB
+SELECT * FROM pg_replication_slots;
+SELECT proname FROM pg_proc WHERE proname IN
+  ('pg_create_logical_replication_slot','pg_logical_slot_get_changes');
+SELECT * FROM pg_publication;
+-- 称重表含无长度 varchar，需单独验证解码
+```
+
+### C. 命令
+
+```bash
+java -jar flink-trail-tools.jar es-admin create-v2 --es=http://127.0.0.1:9200 --months=3
+java -jar flink-trail-tools.jar es-backfill --table=trail --from=2026-09-01 --to=2026-12-06
+java -jar flink-trail-simulator.jar --mode=mutate --rate=100 --total=200000 --allow-mutations=true
+java -jar flink-trail-tools.jar consistency --mode=ids --table=trail --from=... --to=...
+```
+
+---
+
+## 18. 评审响应（v0.1 → v0.2）
+
+| 编号 | 结论 | 处置 |
+|---|---|---|
+| B1 `_id` 撞车 | 成立（实测 big_id 区间重叠） | `_id={table}:{pk}`；§5.3 表 |
+| B2 跨月旧文档残留 | 成立 | `previousEventTimeMillis` + 同版本 delete+index（已实测可行） |
+| B3 墓碑 60s 复活 | 成立（实测 70s 复活） | `gc_deletes=7d` + A5 用例 |
+| B4 时区偏 8 小时 | 成立 | 契约只认 `eventTimeMillis`；§14.1 边界单测 |
+| B5 排序口径不一致 | 成立 | `ids` 改双向批量成员检查，不排序 |
+| B6 与既有链路冲突 | 成立 | v2 物理隔离（topic/索引/消费组/DLQ）+ §15 迁移 |
+| I1 约束粒度 | 采纳 | 约束下沉到 (topic,索引,_id,消费组) |
+| I2 称重 NULL/FULL | 采纳 | `unsyncable` 计数；建议补 NOT NULL；v2 先于分区迁移 |
+| I3 eventId/时间列 | 采纳 | eventId 不承诺跨重启稳定；按表列时间；NULL 时间落 unknown |
+| I4 引导顺序/WAL | 采纳 | 先起 capture 再 backfill；`max_slot_wal_keep_size`；禁用自建 slot |
+| I5 count/sample 规则 | 采纳 | 单次 GROUP BY；null 等价；金额 double；数组截断 |
+| I6 DLQ/checkpoint | 采纳 | DLQ 同步写；flush 超时失败；抛异常而非"不提交 offset" |
+| I7 容量/8GB | 采纳 | 区分磁盘/堆；分阶段执行；A9 改 60min |
+| I8 验收可度量 | 采纳 | §1.4 每条给测量方法；补 12 条测试 |
+| I9 运维/安全 | 采纳 | 槽位上限、脱敏、ES 快照、专用账号、写别名裁决 |
+
+### v0.2 复核意见响应（→ v0.3）
+
+| 编号 | 结论 | 处置 |
+|---|---|---|
+| ① B2 取不到旧时间 | 成立（V3 实测 UPDATE 无 old tuple、DELETE 仅主键） | 删除 `previousEventTimeMillis`；DELETE 有界多月删除；业务时间不可变触发器 |
+| ② 轨迹变更不写 outbox | 成立 | 模拟器轨迹三类变更同事务写 `search_sync_outbox_v2` |
+| ③ 轨迹无 DELETE 事件 | 成立 | `TrailFittingJdbcSink` 用 `DELETE ... RETURNING cid,extime` 生成 `op=D` 事件 |
+| ④ v2 与 legacy 抢 outbox | 成立 | 新增 `search_sync_outbox_v2`，sink 双写；两个 relay 各读各表 |
+| ⑤ 轨迹 payload 缺 4 字段 | 成立 | sink 写入时补齐 `route_gantries/route_sections/first_capture_time/last_capture_time` |
+| ⑥ FULL 的 PII/WAL | 成立 | capture 不向 Kafka 发送 `before`；FULL 只用于本地取 key/time |
+| ⑦ platecolorcode 类型冲突 | 成立（V5：称重仅 "1"/"2"） | 数值→short，非数值→`platecolor` keyword，不混用 |
+| ⑧ 投影矩阵不足 | 成立 | 新建 v2 投影注册表（9 表 + 类型转换），不复用 legacy `TrafficDocumentBuilder` |
+| ⑨ 模板还差两处 | 成立 | replicas=0、删除 ILM 设置（§5.5 五处改动） |
+| ⑩ 微秒/字符串 | 成立 | `decimal.handling.mode=double`；时间微秒 `/1000` |
+| ⑪ 2GB 槽位太小 | 成立 | 改 16GB；说明 `lost` 语义 |
+| ⑫ GUC 可能不存在 | 成立 | 能力探测前置；缺失则跳过并告警 |
+| ⑬ 时区/别名 | 成立 | `SET TIME ZONE`；`_mget` 走读别名 |
+| ⑭ A3 不可执行 | 成立 | 改为"清状态新 job 从 earliest 重放" |
+| ⑮ Flink 状态 10GB | 成立 | **去掉去重状态**，靠分区有序 + `external_gte` |
+| ⑯ 脚本/脱敏缺失 | 成立 | 新增 `scripts/cdc-acceptance.sh`、`PlateMasker` |
+| ⑰ backfill 时间高估 | 成立 | A9 改 30 分钟 |
+| ⑱ 现网缺唯一索引 | 成立 | §6.2 增加唯一性预检 + `CREATE UNIQUE INDEX CONCURRENTLY` |
+| ⑲ trail cid 不唯一 | 成立 | backfill 按 cid 去重取最新；verifier 用 `DISTINCT cid` |
+| ⑳ 墓碑持久性 | 部分成立 | `gc_deletes=7d` + 禁止 >7 天重放；A5b forcemerge/重启复验 |
+
+### 待复核
+
+- 无阻塞项；V1–V5 已完成（§19），可进入实现。
+
+
+---
+
+## 19. 实现前置验证结果（V1–V5，2026-12-05 实测）
+
+| # | 验证 | 结果 | 结论 |
+|---|---|---|---|
+| V1 | PG 能力 | `wal_level=logical`、`max_wal_senders=10`、`max_replication_slots=10`；`max_slot_wal_keep_size` GUC 存在（默认 -1） | 沙箱可跑 CDC；**GaussDB 未验证**，上线前按 §17.B 探测，缺失则 Outbox-only |
+| V2 | 主键唯一性 | `prov/station/service/enter/exit` 的 `big_id` 重复行均为 0；沙箱有 `uq_*_big_id`，**现网 dump 没有** | 现网必须先 `CREATE UNIQUE INDEX CONCURRENTLY`（§6.2 0.1） |
+| V3 | pgoutput old tuple | `USING INDEX` 下：UPDATE **无 old tuple**；DELETE 的 K 元组 43 列中仅 `big_id` 有值，`snapshottime` 为 null | 证实 B2：旧月份不可得 → 有界多月删除 + 业务时间不可变触发器 |
+| V4 | 墓碑持久性 | `gc_deletes=7d`：delete(v=101) 后 75s，index(v=100) 返回 409；forcemerge 后仍 409 | 7 天墓碑有效（ES 8.11.3 实测） |
+| V5 | 字段与体积 | 称重 `plateColorCode` 仅 "1"/"2"（纯数字）；10 万门架真实行 bulk 后 `store.size=14.6MB`，**153B/文档** | `platecolorcode` 可按 short 映射；月增约 10.2GB，不是 v0.1 的 100GB |
+
+> V4 的 ES 重启场景未做（重启会清空测试索引，意义有限）；A5b 在集成测试中用 `_forcemerge` + 重启容器复验。
+
+---
+
+## 20. 本轮实现与验证记录（2026-12-05）
+
+### 20.1 已落地
+
+| 模块/文件 | 内容 |
+|---|---|
+| `flink-trail-common/.../search/` | `TableSpec/SearchTables`（9 表注册表）、`SearchDocumentMapper`（投影）、`EsHttpClient`（bulk + 逐条解析） |
+| `flink-trail-common/.../cdc/` | `ChangeEvent`（v2 契约）、`ChangeEventBuilder` |
+| `flink-trail-cdc/` | Debezium Embedded（pgoutput）+ Outbox Relay（`search_sync_outbox_v2`）+ `CdcCaptureMain` |
+| `flink-trail-search-sync/` | `EventParseFunction`（校验→DLQ）、`EsBulkSink`（外部版本、跨月删除、部分失败、checkpoint flush、指标）、`SearchSyncJob` |
+| `flink-trail-tools/` | `es-admin`（模板/月索引/读别名）、`es-backfill`（按天游标回灌） |
+| `deploy/es/` | 3 个 v2 index template（`dynamic: strict`、`gc_deletes=7d`） |
+| `deploy/sql/04-cdc-v2.sql` | Outbox v2 表、REPLICA IDENTITY、业务时间不可变触发器、publication、复制账号 |
+| `deploy/docker-compose.full.yml` | 新增 `elasticsearch`、`es-init`；`--profile cdc` 下的 `cdc`、`search-sync-submit` |
+
+### 20.2 验证结果
+
+| 验证 | 命令 | 结果 |
+|---|---|---|
+| 单元测试 | `mvn -o test` | **55 通过**（common 41 / job 6 / simulator 4 / sync 4），BUILD SUCCESS |
+| Sink 真机集成 | `ES_URL=... mvn -pl flink-trail-search-sync test -Dtest=EsBulkSinkIT` | **4/4**：版本收敛（重放/乱序/新版本）、跨月删除、strict 400→DLQ、空 payload→DLQ |
+| 模板漂移 | `TemplateProjectionDriftTest` | 9 表投影字段全部存在于模板；多一个字段即失败 |
+| Outbox 全链路 | 手工：`outbox_v2` → relay → Kafka → `SearchSyncJob` → ES | 文档 `trail:C-TEST-1`，`_version=1`，`source_table=trail`、`plate_norm`、`point_count` 正确 |
+| DDL 幂等 | `psql -f deploy/sql/04-cdc-v2.sql` 连跑两次 | 均成功；`pg_publication=1`、触发器 8 个 |
+| 业务时间不可变 | `UPDATE ... SET crosstime=...` | 被拒：`business time is immutable`；改其他列正常 |
+
+### 20.3 本轮修掉的「静默丢数据」缺陷
+
+| # | 缺陷 | 后果 | 发现方式 |
+|---|---|---|---|
+| 1 | 投影多写模板未定义的 `table` 字段 | strict 下**每条文档 400**，全量进 DLQ | 模板漂移单测 |
+| 2 | `schemaVersion` 默认 1，消费端要求 2 | 全量事件被判非法 | 契约单测 |
+| 3 | Builder 读投影里不存在的 `business_time` | 所有 INSERT/UPDATE 构造为 null，**静默丢** | 契约单测 |
+| 4 | Backfill `_id` 未带逻辑表前缀 | 与 CDC 写出两份同主键文档 | 代码核对（§5.3 硬要求） |
+| 5 | 轨迹作业写 `search_sync_outbox`，relay 读 `_v2` | 轨迹永不同步到 ES | Outbox 全链路实测 |
+| 6 | `isDelete()` 被 Jackson 序列化成 `"delete":false` | 契约漂移（消费端容忍但不应出现） | IT 日志 |
+
+### 20.4 未完成（下一轮）
+
+- §8 一致性校验 CLI：`count/ids/sample/repair` 四模式尚未实现（现有 `verify` 只校验 ODS/轨迹表）；
+- §7.5 DLQ 重放 CLI `dlq-replay --dry-run`；
+- §14.4 验收脚本 `scripts/cdc-acceptance.sh`（A1–A9）；
+- `lag_ms` 当前是「最近一条」gauge，p99 需要 histogram（Flink 无内置，需自建或落 Prometheus）；
+- GaussDB 实机未验证（沙箱为 PG 15），`max_slot_wal_keep_size` 与 pgoutput 行为待现场复核。

@@ -18,6 +18,7 @@ import com.ruoyi.flink.simulator.gen.EventFactory;
 import com.ruoyi.flink.simulator.gen.SimEvent;
 import com.ruoyi.flink.simulator.gen.TripPlan;
 import com.ruoyi.flink.simulator.gen.TripPlanner;
+import com.ruoyi.flink.simulator.mutate.MutationSimulator;
 import com.ruoyi.flink.simulator.network.RoadNetworkFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +64,31 @@ public final class SimulatorCli {
                     options.getOrDefault("jdbc-password", "")).seed(network);
             LOG.info("字典已写入数据库，共 {} 条", count);
             return;
+        }
+
+        if ("mutate".equals(mode)) {
+            boolean allow = Boolean.parseBoolean(options.getOrDefault("allow-mutations", "false"));
+            if (!allow) {
+                throw new IllegalArgumentException("变更模拟会改写真实数据，必须显式 --allow-mutations=true");
+            }
+            String tables = options.getOrDefault("tables", "gantry,fee,trail");
+            java.util.List<String> tableList = new java.util.ArrayList<String>();
+            for (String t : tables.split(",")) {
+                if (!t.trim().isEmpty()) {
+                    tableList.add(t.trim());
+                }
+            }
+            MutationSimulator simulator = new MutationSimulator(
+                    options.get("jdbc-url"), options.get("jdbc-user"),
+                    options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
+                    Double.parseDouble(options.getOrDefault("rate", "10")),
+                    Long.parseLong(options.getOrDefault("total", "0")),
+                    Long.parseLong(options.getOrDefault("duration", "0")) * 1000L,
+                    Integer.parseInt(options.getOrDefault("batch", "20")),
+                    Integer.parseInt(options.getOrDefault("hot-days", "7")),
+                    Long.parseLong(options.getOrDefault("seed", "20261205")),
+                    tableList);
+            System.exit(simulator.run());
         }
 
         if ("bulk".equals(mode)) {

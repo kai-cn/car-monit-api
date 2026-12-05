@@ -1,7 +1,7 @@
 /*
  * @description 轨迹落库 Sink。写入语义为「按 cid 幂等 upsert」：
  *              同一 cid 先删当天分区旧行再插入新行，checkpoint 重放、补点重发都不会产生重复轨迹。
- *              与事实行同事务写 search_sync_outbox，保证 GaussDB→ES 的一致性有据可依
+ *              与事实行同事务写 search_sync_outbox_v2，保证 GaussDB→ES 的一致性有据可依
  *              （ES 是派生索引，绝不能由 Flink 双写）。
  * @author deepseek-v4.1-flash
  * @date 2026-12-02
@@ -84,8 +84,8 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         outboxEnabled = options.getBoolean("sink.outbox.enabled");
         if (outboxEnabled) {
             outboxStmt = connection.prepareStatement(
-                    "INSERT INTO " + schema + ".search_sync_outbox (event_id, table_name, pk, op, event_time,"
-                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')"
+                    "INSERT INTO " + schema + ".search_sync_outbox_v2 (event_id, table_name, pk, op, event_time,"
+                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,2,'PENDING')"
                             + " ON CONFLICT (event_id) DO NOTHING");
         }
         buffer = new ArrayList<TrailFittingRow>(batchSize);
@@ -249,8 +249,8 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
                         + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
         if (outboxEnabled) {
             outboxStmt = connection.prepareStatement(
-                    "INSERT INTO " + schema + ".search_sync_outbox (event_id, table_name, pk, op, event_time,"
-                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,1,'PENDING')"
+                    "INSERT INTO " + schema + ".search_sync_outbox_v2 (event_id, table_name, pk, op, event_time,"
+                            + " payload, schema_version, status) VALUES (?,?,?,?,?,?,2,'PENDING')"
                             + " ON CONFLICT (event_id) DO NOTHING");
         }
     }

@@ -32,12 +32,13 @@ services:
       -c max_wal_size=8GB
       -c min_wal_size=2GB
       -c checkpoint_timeout=30min
-      -c wal_level=minimal
+      -c wal_level=logical
       -c full_page_writes=off
       -c archive_mode=off
-      -c max_wal_senders=0
+      -c max_wal_senders=10
       -c synchronous_commit=off
       -c fsync=off
+      -c max_replication_slots=10
       -c max_connections=300
       -c timezone=Asia/Shanghai
     ports:
@@ -143,6 +144,114 @@ services:
     depends_on:
       - jobmanager
 
+  elasticsearch:
+    image: elasticsearch:8.11.3
+    container_name: car-monit-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - cluster.routing.allocation.disk.threshold_enabled=false
+      - TZ=Asia/Shanghai
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # 一次性任务：装模板 + 建当月/上月索引 + 读别名（与 deploy/es 同源，避免 mapping 漂移）
+  es-init:
+    image: eclipse-temurin:11-jre
+    container_name: car-monit-es-init
+    command:
+      - java
+      - -cp
+      - /opt/tools/flink-trail-tools-1.0.0.jar
+      - com.ruoyi.flink.tools.ToolCli
+      - es-admin
+      - --es
+      - http://elasticsearch:9200
+      - --templates
+      - /opt/es
+      - --months
+      - "2"
+    volumes:
+      - ../flink-trail-tools/target:/opt/tools:ro
+      - ../deploy/es:/opt/es:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: "no"
+
+  # CDC 采集（profile cdc）：需要先手工执行 deploy/sql/04-cdc-v2.sql（publication/槽位前置）
+  cdc:
+    profiles: ["cdc"]
+    image: eclipse-temurin:11-jre
+    container_name: car-monit-cdc
+    command:
+      - java
+      - -jar
+      - /opt/cdc/flink-trail-cdc-1.0.0.jar
+      - --mode
+      - cdc
+      - --bootstrap-servers
+      - kafka:29092
+      - --jdbc-url
+      - jdbc:postgresql://postgres:5432/ruoyi
+      - --jdbc-user
+      - gaussdb
+      - --jdbc-password
+      - gaussdb
+      - --slot
+      - car_monit_search_sync_v2
+      - --publication
+      - search_sync_v2_pub
+      - --offset-file
+      - /data/cdc/offsets.dat
+    volumes:
+      - ../flink-trail-cdc/target:/opt/cdc:ro
+      - cdc-offsets:/data/cdc
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 同步作业提交（profile cdc）：fat jar 已排除 Flink 运行时，由集群提供
+  search-sync-submit:
+    profiles: ["cdc"]
+    image: flink:1.17.2-scala_2.12-java11
+    container_name: car-monit-sync-submit
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        flink run -m jobmanager:8081 -d -c com.ruoyi.flink.sync.SearchSyncJob
+        /opt/flink/usrlib/flink-trail-search-sync-1.0.0.jar
+        --bootstrap-servers kafka:29092 --es http://elasticsearch:9200
+    volumes:
+      - ../flink-trail-search-sync/target:/opt/flink/usrlib:ro
+    depends_on:
+      jobmanager:
+        condition: service_started
+      es-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+
 volumes:
   pgdata:
   flink-checkpoints:
+  esdata:
+  cdc-offsets:

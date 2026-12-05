@@ -11,9 +11,12 @@
 ```text
 car-monit-flink/
 ├── flink-trail-common/      共享模型、轨迹点编解码、车牌规范化、路网字典、切分策略
+│                            + search（v2 投影/ES 客户端）、cdc（ChangeEvent 契约）
 ├── flink-trail-job/         Flink 作业（Kafka Source → 解析 → 字典 → 聚合 → ODS/轨迹/Redis/DLQ）
+├── flink-trail-cdc/         Debezium(pgoutput) / Outbox Relay → search-sync-v2 topic
+├── flink-trail-search-sync/ Kafka → ES bulk 同步（外部版本、跨月删除、DLQ、checkpoint）
 ├── flink-trail-simulator/   Kafka 模拟生产者、批量造数、字典播种
-├── flink-trail-tools/       端到端联调、一致性校验、地图预览、接口压测
+├── flink-trail-tools/       端到端联调、一致性校验、ES 运维/回灌、地图预览、接口压测
 ├── deploy/sql/              建表/分区/索引/归档/Outbox DDL
 └── scripts/                 联调、造数、压测、校验、初始化脚本
 ```

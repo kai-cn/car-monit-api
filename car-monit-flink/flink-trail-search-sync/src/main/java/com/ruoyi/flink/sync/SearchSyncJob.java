@@ -1,0 +1,77 @@
+/*
+ * @description v2 同步作业入口：Kafka(3 topics) → 解析校验 → keyBy(table:pk) → ES bulk sink。
+ *              不维护去重状态（2 亿 key 会撑爆堆），重复/乱序由 ES external_gte 吸收。
+ * @author deepseek-v4.1-flash
+ * @date 2026-12-05
+ * @usage
+ *   flink run -c com.ruoyi.flink.sync.SearchSyncJob flink-trail-search-sync.jar \
+ *     --bootstrap-servers=kafka:29092 --es=http://elasticsearch:9200
+ */
+package com.ruoyi.flink.sync;
+
+import com.ruoyi.flink.common.cdc.ChangeEvent;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.common.serialization.SimpleStringSchema;
+import org.apache.flink.connector.kafka.source.KafkaSource;
+import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
+import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.streaming.api.datastream.DataStream;
+import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.api.java.utils.ParameterTool;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * 同步作业。
+ */
+public final class SearchSyncJob {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SearchSyncJob.class);
+
+    private SearchSyncJob() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        ParameterTool params = ParameterTool.fromArgs(args);
+        String bootstrap = params.get("bootstrap-servers", "127.0.0.1:9092");
+        String topics = params.get("topics", "search-sync-v2-flow,search-sync-v2-fee,search-sync-v2-trail");
+        String group = params.get("group", "flink-search-sync-v2");
+        String es = params.get("es", "http://127.0.0.1:9200");
+        String esUser = params.get("es-user", "");
+        String esPassword = params.get("es-password", "");
+        String dlqTopic = params.get("dlq-topic", "search-sync-v2-dlq");
+        int batch = params.getInt("batch", 500);
+        long flushMs = params.getLong("flush-ms", 1000);
+        long checkpointMs = params.getLong("checkpoint-ms", 30000);
+
+        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+        env.enableCheckpointing(checkpointMs, CheckpointingMode.EXACTLY_ONCE);
+        env.getCheckpointConfig().setMinPauseBetweenCheckpoints(10000);
+        env.getCheckpointConfig().setCheckpointTimeout(120000);
+        env.getCheckpointConfig().setMaxConcurrentCheckpoints(1);
+
+        KafkaSource<String> source = KafkaSource.<String>builder()
+                .setBootstrapServers(bootstrap)
+                .setTopics(topics.split(","))
+                .setGroupId(group)
+                .setStartingOffsets(OffsetsInitializer.committedOffsets(
+                        org.apache.kafka.clients.consumer.OffsetResetStrategy.EARLIEST))
+                .setValueOnlyDeserializer(new SimpleStringSchema())
+                .setProperty("partition.discovery.interval.ms", "60000")
+                .build();
+
+        DataStream<String> raw = env.fromSource(source, WatermarkStrategy.noWatermarks(), "kafka-search-sync-v2");
+        SingleOutputStreamOperator<ChangeEvent> events = raw
+                .process(new EventParseFunction(bootstrap, dlqTopic))
+                .name("parse-validate").uid("parse-validate");
+
+        events.keyBy(e -> e.getTable() + ":" + e.getPrimaryKey())
+                .addSink(new EsBulkSink(es, esUser, esPassword, bootstrap, dlqTopic, batch, flushMs))
+                .name("es-bulk-sink").uid("es-bulk-sink")
+                .setParallelism(params.getInt("sink-parallelism", 4));
+
+        LOG.info("提交作业 search-sync-v2: bootstrap={}, topics={}, es={}", bootstrap, topics, es);
+        env.execute("search-sync-v2");
+    }
+}
