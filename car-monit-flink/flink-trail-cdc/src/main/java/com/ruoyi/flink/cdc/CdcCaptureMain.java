@@ -68,7 +68,7 @@ public final class CdcCaptureMain {
             String publication = opts.getOrDefault("publication", "search_sync_v2_pub");
             String offsetFile = opts.getOrDefault("offset-file", "/tmp/cdc-offsets.dat");
             DebeziumCapture.ensureParent(offsetFile);
-            assertOffsetContinuity(jdbcUrl, user, password, slot, offsetFile,
+            assertSlotExists(jdbcUrl, user, password, slot,
                     Boolean.parseBoolean(opts.getOrDefault("allow-fresh-start", "false")));
             Properties props = DebeziumCapture.properties(jdbcUrl, user, password, schema, slot, publication, offsetFile);
             DebeziumCapture capture = new DebeziumCapture(props, publisher, new JsonRecordMapper());
@@ -124,48 +124,47 @@ public final class CdcCaptureMain {
     }
 
     /**
-     * 位点连续性闸门。两种静默丢数场景都要在这里挡住：
+     * 启动闸门：**复制槽必须由 DBA 预建**（`deploy/sql/04-cdc-v2.sql` 第 3.5 段）。
      *
-     * <p>① **slot 不存在**：`publication.autocreate.mode=disabled` 只约束 publication，
-     * PG connector 在 slot 不存在时会自己 `CREATE_REPLICATION_SLOT`，且从**当前 LSN** 开始。
-     * 于是 slot 名打错一个字符 / 换了环境，就会静默丢掉 backfill 期间的全部变更，
-     * 日志里只有一行 "Creating replication slot"，验收也照样绿（复审 B-2）。
-     * 因此 slot 必须由 DBA 预先建好（§6.2），不存在就拒绝启动。
+     * <p>为什么必须挡：PG connector 在 slot 不存在时会自己 `CREATE_REPLICATION_SLOT`，
+     * 且从**当前 LSN** 开始 —— backfill 期间（可能几小时）的变更全部静默丢失，
+     * 日志里只有一行 "Creating replication slot"，没有任何告警。
+     * `publication.autocreate.mode=disabled` 只管 publication，管不住 slot。
      *
-     * <p>② **位点文件丢失但 slot 有进度**：Debezium 会从当前 WAL 位置开流，中间这段被跳过。
+     * <p>**位点文件丢失不再是拒绝条件**（v0.3.5 实测推翻旧假设）：
+     * 只要 slot 还在，pgoutput 就从 slot 的 `confirmed_flush_lsn` 续读，不会跳过任何变更。
+     * 实测：停采集 → 改一行 → 删位点文件 → 重启，该变更仍被发出（fee offset 48→49，
+     * 事件里 `payfee` 与库一致）。所以旧版「位点文件不存在就拒绝启动」是误伤，
+     * 已删除——它会把每次换机器/清 /tmp 都变成启动失败，并逼人加放行参数，
+     * 反而把下面这个真正危险的检查关掉。
      *
-     * <p>两种情况都只能由人确认后加 `--allow-fresh-start=true` 放行，代价是明确承认「丢掉这段」。
+     * <p>确需让 Debezium 自建槽（例如空环境试跑）时加 `--allow-fresh-start=true`，
+     * 含义是明确接受「从当前 LSN 开始，丢掉之前那段」。
      */
-    private static void assertOffsetContinuity(String jdbcUrl, String user, String password,
-                                               String slot, String offsetFile, boolean allowFreshStart) {
-        String confirmedFlushLsn = null;
+    private static void assertSlotExists(String jdbcUrl, String user, String password,
+                                         String slot, boolean allowFreshStart) {
         boolean slotExists = false;
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
              java.sql.PreparedStatement ps = conn.prepareStatement(
-                     "SELECT confirmed_flush_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
+                     "SELECT 1 FROM pg_replication_slots WHERE slot_name = ?")) {
             ps.setString(1, slot);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    slotExists = true;
-                    confirmedFlushLsn = rs.getString(1);
-                }
+                slotExists = rs.next();
             }
         } catch (java.sql.SQLException e) {
-            LOG.warn("无法检查 slot（{}），按首次启动处理", e.getMessage());
+            // 连不上库时不必在这里报错：紧接着 Debezium 自己会以更明确的信息失败
+            LOG.warn("无法检查复制槽（{}），交由 Debezium 处理", e.getMessage());
             return;
         }
         if (!slotExists && !allowFreshStart) {
             throw new IllegalStateException("复制槽 " + slot + " 不存在。Debezium 会自建一个从**当前 LSN**"
                     + " 开始的槽，backfill 期间的变更会永久丢失且日志无告警。"
-                    + " 请先按 §6.2 由 DBA 创建 publication 与 slot；确认要接受丢数再加 --allow-fresh-start=true");
+                    + " 请先执行 deploy/sql/04-cdc-v2.sql（第 3.5 段会建槽）；"
+                    + "确认要接受丢数再加 --allow-fresh-start=true");
         }
-        if (allowFreshStart || new java.io.File(offsetFile).exists()) {
-            return;
-        }
-        if (confirmedFlushLsn != null) {
-            throw new IllegalStateException("位点文件 " + offsetFile + " 不存在，但 slot " + slot
-                    + " 已有 confirmed_flush_lsn=" + confirmedFlushLsn
-                    + "；直接启动会跳过一段 WAL。确认要放弃该段请加 --allow-fresh-start=true");
+        if (!slotExists) {
+            LOG.warn("复制槽 {} 不存在，已按 --allow-fresh-start 放行：Debezium 将从当前 LSN 自建，"
+                    + "此前的变更不会同步", slot);
         }
     }
 

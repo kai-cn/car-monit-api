@@ -39,6 +39,9 @@ import java.util.Map;
 public final class EsBackfillCli {
 
     private static final Logger LOG = LoggerFactory.getLogger(EsBackfillCli.class);
+
+    /** 默认模式下「文档已存在」被跳过的条数（409），与真正的错误分开统计。 */
+    private static long skipped = 0L;
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
     private EsBackfillCli() {
@@ -57,6 +60,10 @@ public final class EsBackfillCli {
         int batch = Integer.parseInt(opts.getOrDefault("batch", "1000"));
         int chunkDays = Integer.parseInt(opts.getOrDefault("chunk-days", "1"));
         boolean dryRun = Boolean.parseBoolean(opts.getOrDefault("dry-run", "false"));
+        // 回填有两种语义，必须显式区分（详见 VersionPlanner 的注释）：
+        //   默认 false：version=0 + external_gte，只补「ES 里还没有」的文档，绝不覆盖 —— 上线期与 capture 并行用；
+        //   true（--overwrite）：按「当前 _version + 1」写，用于修复已存在的坏文档。
+        boolean overwrite = Boolean.parseBoolean(opts.getOrDefault("overwrite", "false"));
         // 默认落盘：回灌与 capture 并行时最容易撞 429，没有错误文件就等于静默丢
         String errorFile = opts.getOrDefault("error-file", "out/es-backfill-errors.ndjson");
 
@@ -92,7 +99,7 @@ public final class EsBackfillCli {
                         end = to;
                     }
                     long[] stat = backfillChunk(client, spec, schema, jdbcUrl, user, password,
-                            day, end, batch, dryRun, errors);
+                            day, end, batch, dryRun, overwrite, errors);
                     totalRows += stat[0];
                     totalErrors += stat[1];
                     LOG.info("  {} [{}, {}) rows={} errors={}", spec.logicalName(), day, end, stat[0], stat[1]);
@@ -103,14 +110,18 @@ public final class EsBackfillCli {
                 errors.close();
             }
         }
-        LOG.info("回灌完成：rows={} errors={}", totalRows, totalErrors);
+        LOG.info("回灌完成：rows={} errors={} skipped(已存在)={}", totalRows, totalErrors, skipped);
+        if (skipped > 0 && totalErrors == 0) {
+            LOG.info("说明：默认模式只补 ES 里缺失的文档，已存在的 {} 条按版本规则跳过（不是失败）。"
+                    + "要覆盖已存在文档请加 --overwrite（按当前 _version+1 重写）", skipped);
+        }
         return totalErrors == 0 ? 0 : 2;
     }
 
     private static long[] backfillChunk(EsHttpClient client, TableSpec spec, String schema,
                                         String jdbcUrl, String user, String password,
                                         LocalDate from, LocalDate to, int batch, boolean dryRun,
-                                        Writer errors) throws Exception {
+                                        boolean overwrite, Writer errors) throws Exception {
         // 标识符必须加双引号：weight 的业务时间列是驼峰 "checkTime"，不加引号 PG 会折叠成 checktime 直接报错。
         // 只取投影需要的列 + 主键/时间列：SELECT * 会把 trailpoints(text[]) 这类大字段整条读回来，
         // 2000 万行下纯属浪费内存和网络。
@@ -142,16 +153,15 @@ public final class EsBackfillCli {
         }
         long rows = 0;
         long failed = 0;
-        StringBuilder bulk = new StringBuilder();
+        List<String[]> buf = new ArrayList<String[]>();
+        List<String> docs = new ArrayList<String>();
         int pending = 0;
+        // 版本策略见 run() 的 --overwrite 说明：默认 0（只补缺失，绝不覆盖），
+        // 修复模式按「当前 _version + 1」发号（保留原有版本域，不会把 CDC 的 LSN 版本永久压死）。
+        VersionPlanner versions = new VersionPlanner(client, overwrite);
 
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
-            // 回填也必须写**能压过 ES 里现有版本**的版本号。
-            // 原实现写 `version:0 + external_gte`：目标文档已存在时 _version >= 1，必然 409，
-            // 而 flush() 又把 409 当成功 → errors=0、rc=0，运维以为修好了，实际一条都没写进去。
-            // 取号源与在线写入相同（outbox 的 version 序列），保证回填版本 > 任何历史版本。
-            VersionSeq versions = new VersionSeq(conn, schema);
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setFetchSize(2000);
                 ps.setTimestamp(1, Timestamp.valueOf(from.atStartOfDay()));
@@ -190,14 +200,15 @@ public final class EsBackfillCli {
                             }
                             continue;
                         }
-                        bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
-                                .append(escape(id)).append("\",\"version\":").append(versions.next())
-                                .append(",\"version_type\":\"external_gte\"}}\n");
-                        bulk.append(Json.write(doc)).append('\n');
+                        // 先攒「索引/ID/文档」，到批边界再统一取版本、拼 bulk：
+                        // 修复模式要按批 mget 当前版本，逐条 mget 会把回填拖慢一个数量级。
+                        buf.add(new String[]{index, id});
+                        docs.add(Json.write(doc));
                         pending++;
                         if (pending >= batch) {
-                            failed += flush(client, bulk, errors);
-                            bulk.setLength(0);
+                            failed += writeBatch(client, versions, buf, docs, errors);
+                            buf.clear();
+                            docs.clear();
                             pending = 0;
                             if (rows % 50000 == 0) {
                                 LOG.info("  ... {} rows", rows);
@@ -210,12 +221,33 @@ public final class EsBackfillCli {
             }
         }
         if (pending > 0) {
-            failed += flush(client, bulk, errors);
+            failed += writeBatch(client, versions, buf, docs, errors);
         }
         return new long[]{rows, failed};
     }
 
-    private static int flush(EsHttpClient client, StringBuilder bulk, Writer errors) throws Exception {
+    /**
+     * 攒够一批后：取版本 → 拼 bulk → 发送。
+     * 修复模式在这里做一次 `_mget`（批大小个 id，一次请求），默认模式不发请求。
+     */
+    private static int writeBatch(EsHttpClient client, VersionPlanner versions,
+                                  List<String[]> buf, List<String> docs, Writer errors) throws Exception {
+        versions.prefetch(buf);
+        StringBuilder bulk = new StringBuilder(buf.size() * 400);
+        for (int i = 0; i < buf.size(); i++) {
+            String index = buf.get(i)[0];
+            String id = buf.get(i)[1];
+            long version = versions.versionOf(index, id);
+            bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
+                    .append(escape(id)).append("\",\"version\":").append(version)
+                    .append(",\"version_type\":\"external_gte\"}}\n");
+            bulk.append(docs.get(i)).append('\n');
+        }
+        return flush(client, bulk, errors, versions.overwrite);
+    }
+
+    private static int flush(EsHttpClient client, StringBuilder bulk, Writer errors,
+                             boolean overwrite) throws Exception {
         EsHttpClient.BulkResult result = null;
         long backoff = 500L;
         for (int attempt = 1; attempt <= 5; attempt++) {
@@ -251,66 +283,105 @@ public final class EsBackfillCli {
         }
         int failed = 0;
         for (EsHttpClient.BulkItemResult item : result.getItems()) {
-            // 409 不再当成功：回填的版本来自单调序列，正常**不可能**出现 version_conflict；
-            // 一旦出现说明序列被重置过（版本回退），必须让调用方看到非 0 退出码，而不是 errors=0 静默通过。
-            if (!item.isSuccess()) {
-                failed++;
-                errors.write(Json.write(item) + "\n");
+            if (item.isSuccess()) {
+                continue;
             }
+            if (item.isVersionConflict() && !overwrite) {
+                // 默认模式写的是 version=0：目标文档已存在 → 409 是**预期行为**（我们只补缺失的），
+                // 不是错误。计入 skipped（日志里报数），既不算失败、也不算「修好了」。
+                // 这是 B-3 的关键区分：老代码把 409 一律当成功，于是「什么都没写」也报 errors=0。
+                skipped++;
+                continue;
+            }
+            // 修复模式下的 409 = 我们 mget 之后又被更新的在线写入抢先，属于真失败（要重跑）；
+            // 其余 4xx/5xx 同样是失败。都写 error-file 并让退出码非 0。
+            failed++;
+            errors.write(Json.write(item) + "\n");
         }
         return failed;
     }
 
     /**
-     * 版本号发号器：批量从 {@code search_sync_outbox_v2_version_seq} 取值。
+     * 版本号规划：回填有**两种语义**，必须分开，否则一定出事。
      *
-     * <p>为什么回填要动这个序列：ES 的 external_gte 只接受「版本 >= 当前」的写入。
-     * 回填的语义是「用库里的最新行覆盖 ES」，必须赢过任何在线写入留下的版本，
-     * 因此只能用同一个单调源发号。副作用是回填过的文档 {@code _version} 不再等于源端 sourceSeq，
-     * 所以 §8 对账只比字段、不比版本号。
+     * <p>**默认（`--overwrite=false`）**：`version=0 + external_gte`。
+     * ES 只接受「版本 ≥ 当前」的写入，0 永远小于已有文档的版本 → 只对**不存在的文档**生效。
+     * 这正是「上线期与 capture 并行回填」需要的：回填不可能用旧快照覆盖刚写进去的新值（§6.5）。
+     * 代价：它修不了已存在的文档（这正是修复场景需要下面那种模式的原因）。
      *
-     * <p>一次取 512 个，避免每行一次 round-trip（960 万行下差 20 分钟）。
+     * <p>**修复（`--overwrite=true`）**：先用 `_mget` 读当前 `_version`，再写 `当前+1`。
+     * 为什么不用「从 outbox 的 version 序列取一个 1e14 的大号」——那是 v0.3.5 第一版的错误做法：
+     * CDC 腿的 `sourceSeq` 是 WAL LSN（~3.5e11 量级），回填 fee/flow 后所有后续在线事件的版本都比 1e14 小，
+     * 会被 external_gte 永久拒掉（要追平得等 100TB WAL）。「当前+1」保留原有版本域，
+     * 既能覆盖目标文档，又不会把在线事件挡在门外。
+     *
+     * <p>修复模式仍是「尽力」语义：如果在我们 mget 之后有更新的在线写入落地，写入会 409，
+     * 计为失败并落 error-file——**看得见的失败**，不是静默空操作。
      */
-    private static final class VersionSeq {
-        private final Connection conn;
-        private final String sequence;
-        private long[] cache = new long[0];
-        private int pos = 0;
+    private static final class VersionPlanner {
+        private final EsHttpClient client;
+        private final boolean overwrite;
+        /** 本批「索引/ID → 当前版本」，由 prefetch 填充，避免逐条 mget。 */
+        private final Map<String, Long> current = new java.util.HashMap<String, Long>();
 
-        VersionSeq(Connection conn, String schema) {
-            this.conn = conn;
-            this.sequence = quote(schema) + ".search_sync_outbox_v2_version_seq";
+        VersionPlanner(EsHttpClient client, boolean overwrite) {
+            this.client = client;
+            this.overwrite = overwrite;
         }
 
-        long next() throws Exception {
-            if (pos >= cache.length) {
-                cache = fetch(512);
-                pos = 0;
+        /** 默认模式恒返回 0；修复模式按批 mget 当前版本，返回「当前+1」（不存在则 1）。 */
+        long versionOf(String index, String id) {
+            if (!overwrite) {
+                return 0L;
             }
-            return cache[pos++];
+            Long v = current.get(index + "/" + id);
+            return v == null ? 1L : v.longValue() + 1L;
         }
 
-        private long[] fetch(int n) throws Exception {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT nextval('" + sequence + "') FROM generate_series(1,?)")) {
-                ps.setInt(1, n);
-                try (ResultSet rs = ps.executeQuery()) {
-                    long[] values = new long[n];
-                    int i = 0;
-                    while (rs.next()) {
-                        values[i++] = rs.getLong(1);
-                    }
-                    long[] trimmed = new long[i];
-                    System.arraycopy(values, 0, trimmed, 0, i);
-                    return trimmed;
+        /** 一批文档写之前刷新它们的当前版本（修复模式才发请求）。 */
+        void prefetch(List<String[]> docs) throws Exception {
+            if (!overwrite || docs.isEmpty()) {
+                return;
+            }
+            StringBuilder body = new StringBuilder("{\"docs\":[");
+            for (int i = 0; i < docs.size(); i++) {
+                if (i > 0) {
+                    body.append(',');
                 }
-            } catch (java.sql.SQLException e) {
-                throw new IllegalStateException("取不到版本序列 " + sequence
-                        + "（先执行 deploy/sql/05-outbox-v2.sql）。"
-                        + "回填必须写比 ES 现有版本更大的版本号，否则会 409 静默不写入: " + e.getMessage(), e);
+                body.append("{\"_index\":\"").append(docs.get(i)[0]).append("\",\"_id\":\"")
+                        .append(escape(docs.get(i)[1])).append("\",\"_source\":false}");
+            }
+            body.append("]}");
+            EsHttpClient.Response r = client.postJson("/_mget", body.toString());
+            if (!r.ok()) {
+                throw new IllegalStateException("_mget 取当前版本失败: " + r.errorSummary());
+            }
+            Map<String, Object> root = Json.mapper().readValue(r.body(), Map.class);
+            Object docsNode = root.get("docs");
+            if (!(docsNode instanceof List)) {
+                throw new IllegalStateException("_mget 响应缺少 docs[]");
+            }
+            int i = 0;
+            for (Object node : (List<?>) docsNode) {
+                if (i >= docs.size()) {
+                    break;
+                }
+                String key = docs.get(i)[0] + "/" + docs.get(i)[1];
+                i++;
+                if (!(node instanceof Map)) {
+                    continue;
+                }
+                Map<?, ?> doc = (Map<?, ?>) node;
+                Object version = doc.get("_version");
+                if (Boolean.TRUE.equals(doc.get("found")) && version instanceof Number) {
+                    current.put(key, ((Number) version).longValue());
+                } else {
+                    current.remove(key);
+                }
             }
         }
     }
+
 
     private static String quote(String identifier) {
         return "\"" + identifier.replace("\"", "\"\"") + "\"";

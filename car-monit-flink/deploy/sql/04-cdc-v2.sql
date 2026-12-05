@@ -119,6 +119,27 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
+-- 3.5) 逻辑复制槽：**必须由 DBA 预建**
+--
+-- 为什么不让 Debezium 自建：PG connector 在 slot 不存在时会自己
+-- CREATE_REPLICATION_SLOT，且从**当前 LSN** 开始 —— backfill 期间（可能几小时）的变更
+-- 全部静默丢失，日志里只有一行 "Creating replication slot"，没有任何告警。
+-- `publication.autocreate.mode=disabled` 只管 publication，管不住 slot。
+--
+-- 预建槽的第二个好处：从建槽这一刻起 WAL 就开始保留，capture 晚几分钟启动也不丢。
+-- 代价：capture 长期不启动会让 WAL 堆积，上限由 max_slot_wal_keep_size（见第 6 段）控制。
+-- ---------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = 'car_monit_search_sync_v2') THEN
+    PERFORM pg_create_logical_replication_slot('car_monit_search_sync_v2', 'pgoutput');
+    RAISE NOTICE '已创建逻辑复制槽 car_monit_search_sync_v2（pgoutput）';
+  ELSE
+    RAISE NOTICE '逻辑复制槽 car_monit_search_sync_v2 已存在，跳过';
+  END IF;
+END $$;
+
+-- ---------------------------------------------------------------------------
 -- 4) 复制账号（最小权限：只读 + REPLICATION）
 --    生产请改成强密码，并通过环境变量注入 Debezium，不要写进仓库。
 -- ---------------------------------------------------------------------------

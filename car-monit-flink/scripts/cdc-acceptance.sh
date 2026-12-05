@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# CDC → Outbox → Kafka → Flink → ES 验收脚本（对应 Spec §14.4 的 A1–A6）
+# CDC → Outbox → Kafka → Flink → ES 验收脚本（对应 Spec §14.4 的 C1–C6）
 #
 # 为什么要有这个脚本：
 #   §14.4 曾经写「A1–A9 每条对应 cdc-acceptance.sh 里的一个可执行用例」，但脚本根本不存在，
@@ -100,14 +100,17 @@ wait_slot_idle() {
 }
 
 # ---------------------------------------------------------------------------
-# A0 前置条件
+# C0 前置条件
 # ---------------------------------------------------------------------------
-say "A0 前置条件"
+say "C0 前置条件"
 psql_q "select 1" >/dev/null || { echo "无法连接 PostgreSQL ${PG_HOST}:${PG_PORT}/${PG_DB}" >&2; exit 2; }
 [ "$(psql_q "show wal_level")" = "logical" ] || { echo "wal_level 不是 logical，CDC 无法工作" >&2; exit 2; }
 [ "$(psql_q "select count(*) from ${SCHEMA}.search_sync_outbox_v2")" != "" ] \
   || { echo "缺少 ${SCHEMA}.search_sync_outbox_v2，先执行 deploy/sql/05-outbox-v2.sql" >&2; exit 2; }
-ok "PostgreSQL 可达且 wal_level=logical，outbox_v2 表存在"
+# 复制槽必须已由 deploy/sql/04-cdc-v2.sql 预建：缺槽时 Debezium 会自建并从当前 LSN 开流（静默丢数）
+[ "$(psql_q "select count(*) from pg_replication_slots where slot_name='${SLOT}'")" = "1" ] \
+  || { echo "缺少复制槽 ${SLOT}，先执行 deploy/sql/04-cdc-v2.sql（第 3.5 段）" >&2; exit 2; }
+ok "PostgreSQL 可达且 wal_level=logical，outbox_v2 表存在，复制槽 ${SLOT} 已就绪"
 
 [ -f "$CDC_JAR" ] || { echo "缺少 $CDC_JAR，先 mvn -DskipTests package" >&2; exit 2; }
 
@@ -124,9 +127,9 @@ done
 ok "v2 topic 就绪（flow/fee/trail）"
 
 # ---------------------------------------------------------------------------
-# A1 CDC 采集能起来并建槽（曾因 name/snapshot.mode 缺失一次都没起来）
+# C1 CDC 采集能起来、建槽，且不会自建新槽（曾因 name/snapshot.mode 缺失一次都没起来）
 # ---------------------------------------------------------------------------
-say "A1 CDC 采集启动与建槽"
+say "C1 CDC 采集启动与建槽"
 # 记录启动前的槽名集合：slot 名写错时 Debezium 会**静默自建**一个从当前 LSN 开始的槽
 # （autocreate.mode 只管 publication，管不住 slot），backfill 期间的变更会永久丢失。
 # 因此「运行后槽集合不变」是独立断言，不能靠 A1「进入流式阶段」代替。
@@ -136,7 +139,7 @@ java -jar "$CDC_JAR" --mode=cdc --bootstrap-servers="$KAFKA" \
   --jdbc-url="$JDBC_URL" \
   --jdbc-user="$PG_USER" --jdbc-password="$PG_PASSWORD" --schema="$SCHEMA" \
   --slot="$SLOT" --publication="$PUBLICATION" --offset-file="$OFFSET_FILE" \
-  --allow-fresh-start=true > "$WORK/cdc.log" 2>&1 &
+  > "$WORK/cdc.log" 2>&1 &
 CDC_PID=$!
 cleanup() { kill "$CDC_PID" >/dev/null 2>&1; wait "$CDC_PID" 2>/dev/null; }
 trap cleanup EXIT
@@ -154,7 +157,7 @@ fi
 # 失败必须让进程退出（B-3）：引擎挂了进程还在，容器会一直 Up 而没数据。
 # 这里必须带 else 分支——原来只有 if 没有 else，进程死了就一条断言都不记，条数对不上也看不出来。
 if kill -0 "$CDC_PID" 2>/dev/null; then
-  ok "CDC 进程存活（失败即退出由 assertAlive 保证，见 A6）"
+  ok "CDC 进程存活（失败即退出由 assertAlive 保证，见 C6）"
 else
   bad "CDC 进程存活" "进程已退出，见 $WORK/cdc.log"
 fi
@@ -169,7 +172,7 @@ fi
 # ---------------------------------------------------------------------------
 # A2 真实变更被捕获并发出（不是进 DLQ）
 # ---------------------------------------------------------------------------
-say "A2 真实变更 → Kafka"
+say "C2 真实变更 → Kafka"
 BEFORE_FEE=$(kafka_offsets search-sync-v2-fee)
 BEFORE_DLQ=$(kafka_offsets search-sync-v2-dlq)
 ROW=$(psql_q "select big_id from ${SCHEMA}.ods_lwzxsfsj_fee_records_01 limit 1")
@@ -199,7 +202,7 @@ fi
 # ---------------------------------------------------------------------------
 # A3 事件契约符合 v2（必须读本轮新产生的消息）
 # ---------------------------------------------------------------------------
-say "A3 事件契约"
+say "C3 事件契约"
 MSG=$(kafka_consume_at search-sync-v2-fee "${BEFORE_FEE:-0}")
 if [ -z "$MSG" ]; then
   bad "A3 事件契约" "offset ${BEFORE_FEE:-0} 处取不到本轮事件"
@@ -232,7 +235,7 @@ fi
 #   ② relay 真的把 PENDING 排空且进程正常（退出码 2 表示 relay 抛异常，见 CdcCaptureMain）；
 #   ③ trail topic offset 真的增长了——只验库内状态会被「标记 SENT 但没发出去」骗过。
 # ---------------------------------------------------------------------------
-say "A4 Outbox relay"
+say "C4 Outbox relay"
 BEFORE_TRAIL=$(kafka_offsets search-sync-v2-trail)
 # 只看本轮新建的行（id > MAX_ID）：库里可能留着上一轮的 PENDING/FAILED 残行，
 # 用全表计数会让「排空」和「已发送」两个断言被历史数据带偏（首版就被 2 条手测残行骗过）。
@@ -291,9 +294,9 @@ fi
 # A5 消费端写入 ES（外部版本 = sourceSeq）
 # ---------------------------------------------------------------------------
 if [ "$SKIP_ES" = true ]; then
-  say "A5 ES 落库（--skip-es 跳过）"
+  say "C5 ES 落库（--skip-es 跳过）"
 else
-  say "A5 ES 落库"
+  say "C5 ES 落库"
   if ! curl -sf -m 3 "$ES_URL" >/dev/null; then
     bad "ES 可达" "$ES_URL 无响应"
     bad "ES 文档存在且 _version == sourceSeq" "ES 不可达"
@@ -347,7 +350,7 @@ fi
 #   ② 引擎死亡但 JVM 不动：进程必须自己以非 0 退出（B-3 的核心，容器 restart 才能触发）。
 #      用 --fail-after-ms 注入确定性故障，而不是杀进程——杀进程只验证了信号处理。
 # ---------------------------------------------------------------------------
-say "A6 失败可观测"
+say "C6 失败可观测"
 kill "$CDC_PID" >/dev/null 2>&1
 for _ in $(seq 1 15); do kill -0 "$CDC_PID" 2>/dev/null || break; sleep 1; done
 if kill -0 "$CDC_PID" 2>/dev/null; then

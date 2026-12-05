@@ -194,7 +194,11 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # CDC 采集（profile cdc）：需要先手工执行 deploy/sql/05-outbox-v2.sql + 04-cdc-v2.sql（表/publication 前置）
+  # CDC 采集（profile cdc）：需要先手工执行 deploy/sql/05-outbox-v2.sql + 04-cdc-v2.sql。
+  # 04 的第 3.5 段会**预建逻辑复制槽**：这是启动的前提——slot 缺失时 Debezium 会自建一个
+  # 从当前 LSN 开始的槽，backfill 期间的变更会静默丢失，而进程启动时会因「槽不存在」直接拒绝。
+  # 位点文件在命名卷 cdc-offsets 里，容器重建不丢；若卷被清空且槽已有进度，
+  # 需要人工确认后加 --allow-fresh-start=true（含义是接受丢掉那段 WAL）。
   cdc:
     profiles: ["cdc"]
     image: eclipse-temurin:11-jre
