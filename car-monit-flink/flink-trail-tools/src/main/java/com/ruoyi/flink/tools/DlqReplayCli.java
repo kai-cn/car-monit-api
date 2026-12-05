@@ -52,6 +52,10 @@ public final class DlqReplayCli {
         TABLE_TOPIC.put("weight", "search-sync-v2-flow");
         TABLE_TOPIC.put("service", "search-sync-v2-flow");
         TABLE_TOPIC.put("fee", "search-sync-v2-fee");
+        // 入口/出口流水同样是 fee 索引的源（SearchTables 里是独立逻辑表），
+        // 漏登记会让它们的 event 型死信被当成「不可路由」永久跳过（复审 I-3）。
+        TABLE_TOPIC.put("fee_enter", "search-sync-v2-fee");
+        TABLE_TOPIC.put("fee_exit", "search-sync-v2-fee");
         TABLE_TOPIC.put("trail", "search-sync-v2-trail");
     }
 
@@ -107,13 +111,18 @@ public final class DlqReplayCli {
                     String errorType = null;
                     String targetTopic = null;
                     String payload = null;
+                    String eventKey = null;
                     try {
                         Map<String, Object> map = Json.read(body, Map.class);
                         errorType = map.get("errorType") == null ? null : String.valueOf(map.get("errorType"));
                         Object event = map.get("event");
                         if (event instanceof Map) {
                             Object table = ((Map<?, ?>) event).get("table");
+                            Object pk = ((Map<?, ?>) event).get("primaryKey");
                             targetTopic = table == null ? null : TABLE_TOPIC.get(String.valueOf(table));
+                            if (table != null && pk != null) {
+                                eventKey = table + ":" + pk;
+                            }
                             payload = Json.write(event);
                         }
                     } catch (Exception e) {
@@ -134,7 +143,10 @@ public final class DlqReplayCli {
                         replayed++;
                         continue;
                     }
-                    producer.send(new ProducerRecord<String, String>(targetTopic, payload)).get(15, TimeUnit.SECONDS);
+                    // key 必须与在线写入一致（table:pk）：否则重放的事件会落到别的分区，
+                    // 与同文档的新事件不再同分区有序，版本比较之外又多一层乱序（§5.2 第 1 条）。
+                    producer.send(new ProducerRecord<String, String>(targetTopic, eventKey, payload))
+                            .get(15, TimeUnit.SECONDS);
                     replayed++;
                     byTopic.merge(targetTopic, 1, Integer::sum);
                 }

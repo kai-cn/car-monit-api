@@ -1,6 +1,6 @@
 # 10. 流水变更 CDC → ES 同步与一致性校验（架构设计与开发 Spec）
 
-- 版本：v0.3.4（v0.3 经五轮独立评审后修订；处置见 [`10-v0.3独立评审与处置.md`](10-v0.3独立评审与处置.md)，本轮修订见 §24）
+- 版本：v0.3.5（v0.3 经六轮独立评审后修订；处置见 [`10-v0.3独立评审与处置.md`](10-v0.3独立评审与处置.md)，本轮修订见 §25）
 - 前序：v0.1/v0.2/v0.3 三轮评审；v0.3.1 只修口径与缺陷，不新增范围
 - 日期：2026-12-05
 - 关联：[`高速公路车辆监测系统-8亿级流水查询-独立架构设计.md`](../高速公路车辆监测系统-8亿级流水查询-独立架构设计.md) §5.2/§6、
@@ -51,17 +51,21 @@
 
 ### 1.4 验收标准（可量化，评审 I8 修订）
 
-| 编号 | 验收项 | 阈值 | 测量方法 |
-|---|---|---|---|
-| A1 | 变更可见时延 | P95 ≤10s，P99 ≤30s | 事件 `commitTime` 与 ES `_search` 首次命中时间差；同时输出 `ingestTime` 规避时钟漂移 |
-| A2 | 不丢 | 注入 5,000 条变更，最终一致率 100% | `sim_change_log` 计数 vs verifier `ids` 差异 0 |
-| A3 | 幂等 | 同一批事件重投 3 次，文档数/内容不变 | `kafka-consumer-groups --reset-offsets` 重放 |
-| A4 | 乱序 | 人为倒序投递同一主键 10 条事件，最终为最大 `sourceSeq` | 单测 + 集成 |
-| A5 | 删除传播 | DELETE 后 404；**等待 70s 后重放旧 INSERT 仍 404** | 集成（覆盖 tombstone GC） |
-| A6 | 部分失败 | 1 条 mapping 错误不拖垮 1000 条批次，进 DLQ 且可重放 | 集成 |
-| A7 | 对账 | 轨迹 963.5 万全量 `ids` 差异 0；注入 100 条漂移全部检出 | verifier 报告 |
-| A8 | 恢复 | 杀作业/ES 重启后 10 分钟内追平 | 集成 |
-| A9 | 可重建 | 2,000 万文档从 0 回灌 ≤30 分钟（实测 21k docs/s） | backfill 计时 |
+| 编号 | 验收项 | 阈值 | 测量方法 | 自动化状态（v0.3.5 核对） |
+|---|---|---|---|---|
+| A1 | 变更可见时延 | P95 ≤10s，P99 ≤30s | 事件 `commitTime` 与 ES `_search` 首次命中时间差；同时输出 `ingestTime` 规避时钟漂移 | ❌ 未自动化（`lag_ms` 只是最近一条 gauge，无 histogram） |
+| A2 | 不丢 | 注入 5,000 条变更，最终一致率 100% | `sim_change_log` 计数 vs verifier `ids` 差异 0 | ❌ 未自动化（依赖 A7 的 `ids`） |
+| A3 | 幂等 | 同一批事件重投 3 次，文档数/内容不变 | `kafka-consumer-groups --reset-offsets` 重放 | ⚠️ 部分：`EsBulkSinkIT` 覆盖版本收敛，未做「重投 3 次」端到端 |
+| A4 | 乱序 | 人为倒序投递同一主键 10 条事件，最终为最大 `sourceSeq` | 单测 + 集成 | ✅ `EsBulkSinkIT`（重放/乱序/新版本三例） |
+| A5 | 删除传播 | DELETE 后 404；**等待 70s 后重放旧 INSERT 仍 404** | 集成（覆盖 tombstone GC） | ⚠️ 部分：删除 404 有 IT，70s 重放未自动化（§19 V4 手工实测） |
+| A6 | 部分失败 | 1 条 mapping 错误不拖垮 1000 条批次，进 DLQ 且可重放 | 集成 | ⚠️ 部分：400→DLQ 有 IT；「1000 条批次」未构造 |
+| A7 | 对账 | 轨迹 963.5 万全量 `ids` 差异 0；注入 100 条漂移全部检出 | verifier 报告 | ❌ 未交付（`consistency` CLI） |
+| A8 | 恢复 | 杀作业/ES 重启后 10 分钟内追平 | 集成 | ❌ 未执行 |
+| A9 | 可重建 | 2,000 万文档从 0 回灌 ≤30 分钟 | backfill 计时 | ⚠️ 实测 963.5 万 / 25m46s ≈ 6.2k docs/s（单节点、batch=1000）；按此外推 2,000 万需 ≈54 分钟，**≤30 分钟的阈值不成立**，需先调 batch/并发或改阈值 |
+
+> **编号纪律**：本表的 A1–A9 是「验收判据」，`scripts/cdc-acceptance.sh` 里的断言编号是 **C1–C6**（§14.4）。
+> v0.3.4 之前两处都用 A1–A6 却指完全不同的东西，导致「A1 已覆盖 ✅」被误读成「P95≤10s 已验过」。
+> 现在两套编号互不重叠，且本表逐条标注了自动化状态。
 
 ### 1.5 非目标
 
@@ -231,14 +235,25 @@ v2 降级为 **Outbox-only**（ODS 由上游改造或由同步工具补写 outbo
      在**插入 outbox 的同一事务里**取号，relay 只读透传。
 
    为什么不在 relay 发送时取号（v0.3.3 之前的写法，复审 I-1）：relay 用 `FOR UPDATE SKIP LOCKED`
-   把一批行切给多个实例，**取号顺序与提交顺序无关**，同一 pk 的 id=6 可能拿到比 id=5 更小的版本，
-   结果旧内容覆盖新内容。写入侧分配则天然与事务提交同序；且序列独立于 outbox 表，
-   表被 `TRUNCATE`/重建后版本不会回退（否则 ES 全 409、静默停更）。序列起点 `1e14` 高于历史
-   `epoch*10^12+id` 可能达到的量级，升级不倒退。
+   把一批行切给多个实例，**取号顺序与发送顺序无关**，同一 pk 的 id=6 可能拿到比 id=5 更小的版本，
+   结果旧内容覆盖新内容。
+
+   **同一 pk 的单调性实际由两件事共同保证，序列只是其中之一**：
+   - 序列给出全局单调的号，且独立于 outbox 表，`TRUNCATE`/`DROP TABLE` 都不会让它回退
+     （只有显式 `DROP SEQUENCE` 才会，见 §15）；
+   - 同一 pk 的写入由 sink 的 `DELETE FROM zdata_trail_fitting WHERE cid=? AND extime ∈ [..)`
+     行锁串行化——**行不存在（首次插入）时该 DELETE 不加锁**，所以严格说「版本序 == 提交序」
+     依赖的是这把行锁，不是序列（`nextval` 是语句执行序，不是提交序）。
+     后续若把写入改成 upsert 或去掉这把锁，必须重新论证顺序保证。
+
+   序列起点 `1e14` 高于历史 `epoch*10^12+id`（epoch 是代际计数器，不是 Unix 时间戳）
+   可能达到的 2e12 量级，升级不倒退。
 4. **删除路由（评审 B2）**：`USING INDEX` 下 pgoutput 的 DELETE old tuple 只有主键
    （实测：43 列中仅 `big_id` 有值，`snapshottime` 为 null），拿不到旧月份。因此 DELETE 采用
    **有界多月删除**：作业启动时从读别名解析该表所有月索引并缓存，删除时对每个索引各发一条同版本
-   delete，`404`/`index_not_found` 视为成功。删除是低频操作，36 个月 × 1 条 = 36 个 bulk item，成本可接受；**索引枚举必须用 `GET /{prefix}-*/_alias`（按索引名匹配），不能用 `GET /_alias/{prefix}-*`（按别名匹配）**——实测后者会漏掉 bulk 自动创建、尚未挂别名的历史月索引，导致删除漏与对账漏；
+   delete，`404`/`index_not_found` 视为成功。删除是低频操作，成本 ≈「该前缀下已存在的月索引数」个 bulk item（36 个月上限 36 条）。
+   **不能给不存在的月索引发 delete**：ES 会返回 404，但顺手把该索引创建出来（0 文档、动态 mapping），
+   于是绕过模板/ILM 记账，之后写入落到无模板索引上 `dynamic:strict` 失效——v0.3.5 已去掉「无条件补当月索引」；**索引枚举必须用 `GET /{prefix}-*/_alias`（按索引名匹配），不能用 `GET /_alias/{prefix}-*`（按别名匹配）**——实测后者会漏掉 bulk 自动创建、尚未挂别名的历史月索引，导致删除漏与对账漏；
 5. **业务时间不可变（评审 B2）**：`USING INDEX` 下 UPDATE 事件**没有 old tuple**（实测 `no-old-tuple`），
    无法检测时间变化。8 张 CDC 表统一加触发器禁止 UPDATE 业务时间列（§6.2）；迟到数据用 INSERT；
 6. **墓碑**：`gc_deletes=7d`，Kafka 保留 ≤7 天；超过 7 天的重放不允许。A5b 验证 forcemerge 后仍 404；
@@ -399,15 +414,24 @@ max.batch.size=2048
 max.queue.size=8192
 ```
 
-- `publication.autocreate.mode=disabled`：禁止 Debezium 自建 publication/slot（否则会从启动时刻开始，丢掉 backfill 期间的变更）；
+- `publication.autocreate.mode=disabled`：**只禁止自建 publication**。它管不住 slot——
+  PG connector 在 slot 不存在时会自己 `CREATE_REPLICATION_SLOT`，且从**当前 LSN** 开始。
+  slot 名写错一个字符，backfill 期间的全部变更就静默丢失（日志只有一行 `Creating replication slot`）。
+  因此进程启动时增加了**槽存在性闸门**：slot 不存在直接拒绝启动（`CdcCaptureMain.assertOffsetContinuity`），
+  验收脚本也断言「运行前后 `pg_replication_slots` 的名字集合不变」；
 - `slot.drop.on.stop=false`：作业重启不丢位点；
 - `decimal.handling.mode=double`：目标 mapping 的金额/经纬度都是 double；用 string 会让 `lon/lat` 变成字符串，strict 直接拒绝。
 - `time.precision.mode=adaptive_time_microseconds`：Debezium 输出**微秒**，映射层必须 `/1000` 转毫秒（§5.4）。
 
 ### 6.4 位点与重启
 
-- 位点只在 `producer.send().get()` 成功后由 `RecordCommitter.markProcessed` 提交；
-- `offset.flush.interval.ms=5000`；
+- 实现用的是 `DebeziumEngine`（不是 Kafka Connect 的 `SourceTask`），**没有 `RecordCommitter`**：
+  位点由引擎按 `offset.flush.interval.ms=5000` 周期 flush 到 `offset.storage.file.filename`；
+  回调里抛异常（如 Kafka 发送失败）会让引擎整体失败 → `assertAlive()` → 进程 `exit(1)`，
+  位点不推进，重启后从上次 flush 的位置重放（重复由版本吸收）；
+- 位点文件必须放在**持久卷**（如 `/var/lib/cdc/offsets.dat`），不要用 `/tmp`：容器重启后文件丢失，
+  而 slot 已有 `confirmed_flush_lsn`，启动会被连续性闸门拒绝（这是有意为之，见 §6.5）；
+- **Kafka offset store 尚未实现**（只有文件实现），列在 §20.4；
 - 崩溃重放 → 重复 → 由版本/墓碑吸收；
 - 监控 `pg_replication_slots.confirmed_flush_lsn` 落后 `pg_current_wal_lsn()` 的字节数，
   >512MB 告警、>1.5GB 停止 backfill（让 capture 追上）。
@@ -499,13 +523,16 @@ KafkaSource(3 topics, group=flink-search-sync-v2)
 
 ### 7.6 指标
 
-`consumed/indexed/deleted/dedup_drop/stale_reject/bulk_retry/dlq/lag_ms/ingest_lag_ms`。
+`consumed/indexed/deleted/stale_reject/bulk_retry/dlq/lag_ms/ingest_lag_ms`。
+
+> **没有「去重计数」这个指标，因为它在 ES 侧不可观测**：`index` 请求永远不会返回 `noop`
+> （`noop` 只属于 `_update` + `detect_noop`），同版本重复写会**真的重写**并推进 `_seq_no`。
+> v0.3.4 曾用 `result=noop` 计 `dedup_drop`，实测恒为 0——一个永远不动的指标比没有更糟。
+> 重复率只能从 Kafka 侧按 `eventId` 采样统计；重复的代价是写入放大，不是正确性问题。
 
 - `lag_ms = now - commitTime` 受时钟漂移影响；`ingest_lag_ms = now - captureTimeMillis` 才反映链路真实时延。
   **v0.3.1 现状**：`lag_ms` 只是"最近一条"的 Gauge，p99 需直方图；`captureTimeMillis` 尚未进契约，
   `ingest_lag_ms` 未实现。两者列入待实现，不得在验收中按 p99 判定；
-- `dedup_drop` 的来源是 bulk item 的 `result=noop`（内容与现有文档逐字节相同，ES 没有真正写入）。
-  这是 external_gte 下**唯一可靠**的去重信号：同版本重复事件会被直接接受、不报 409。
 - `stale_reject` 的来源是 409 `version_conflict`。**409 无法区分「正常乱序」与「版本污染」**——
   external_gte 语义下 409 只可能是「我们带的版本更小」，而乱序和污染的表现完全一致。
   因此该计数器只用于**速率告警**（乱序偶发有界，污染会持续且集中在少数 pk）；
@@ -579,7 +606,10 @@ GROUP BY 1 ORDER BY 1;
 
 ### 8.5 修复
 
-- `missing_in_es`：从 DB 读整行重投影，`version=0` 写入（不会覆盖更新版本）；
+- `missing_in_es`：从 DB 读整行重投影，用 `es-backfill` 按主键重写。
+  **版本号必须从 `search_sync_outbox_v2_version_seq` 取**（与在线写入同源），才能压过 ES 里已有的 `_version`；
+  早期实现写 `version=0 + external_gte`，对已存在的文档必然 409，而 CLI 又把 409 当成功 →
+  `errors=0`、退出码 0，实际一条都没写进去（v0.3.5 修正，见 §25#3）；
 - `extra_in_es`：默认只报告；`--delete-extra` 才删除；
 - `fieldMismatch`：不支持原地修（版本会拒绝），需按"删除 + 重写"或等待下一次变更；
 - 修复后必须重跑 `ids` 归零。
@@ -611,33 +641,24 @@ GROUP BY 1 ORDER BY 1;
 
 ### 9.3 审计表
 
+**`search_sync_outbox_v2` 的权威 DDL 只有一份：`deploy/sql/05-outbox-v2.sql`。**
+这里不再复制表结构——v0.3.4 之前本节手抄了一份，抄丢了 `version` 列、把序列起点写成 `1e12+1`、
+还写着「relay 每条事件 nextval 取版本号」（已废弃的做法）。按那份建表，relay 会直接
+`column "version" does not exist` 退出（rc=2），或版本号从低于历史的起点重新发号导致 ES 全 409。
+
+审计表（模拟器用，与 outbox 无关）：
+
 ```sql
 CREATE TABLE IF NOT EXISTS jl_data01.sim_change_log (
   id bigserial PRIMARY KEY,
-  change_time timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
   table_name text NOT NULL, pk text NOT NULL, op text NOT NULL, detail jsonb
 );
-
--- 版本序列：relay 每条事件 nextval 取版本号；与 outbox 表解耦，表被重建也不会让版本回退
-CREATE SEQUENCE IF NOT EXISTS jl_data01.search_sync_outbox_v2_version_seq START WITH 1000000000001;
-
--- v2 专用 outbox：与 legacy 的 search_sync_outbox 物理隔离，避免两个 relay 抢单（评审 ④）
-CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
-  id bigserial PRIMARY KEY,
-  event_id varchar(96) NOT NULL UNIQUE,   -- cid(64) + millis + op + hash，96 才够
-  table_name varchar(64) NOT NULL,
-  pk varchar(100) NOT NULL,
-  op varchar(8) NOT NULL,
-  event_time timestamp(6) NOT NULL,
-  payload text,
-  schema_version int4 NOT NULL DEFAULT 2,
-  status varchar(16) NOT NULL DEFAULT 'PENDING',
-  retry_count int4 NOT NULL DEFAULT 0,
-  last_error varchar(500),
-  created_at timestamp(6) NOT NULL DEFAULT now(),
-  sent_at timestamp(6)
-);
 ```
+
+> `05-outbox-v2.sql` 的要点（细节见该文件注释）：三个序列（`id` / `version` / `delete`）**必须建在
+> `CREATE TABLE` 之前**，因为 `version` 列的 `DEFAULT nextval(...)` 在建表时即解析；文件首行
+> `SET search_path TO jl_data01`；版本号由**写入侧**的 DEFAULT 分配，relay 只读透传。
 
 ### 9.4 安全边界（评审 I9.4）
 
@@ -714,7 +735,11 @@ CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
   （评审 I9.2）；本期在报告中标注为遗留风险；
 - Kafka 事件含整行投影，生产 SASL/ACL；
 - CDC 账号只读 + REPLICATION；
-- 日志/DLQ 打印车牌时统一 `PlateMasker`（赣A***5）。
+- 日志/DLQ 打印车牌时统一 `PlateMasker`（赣A***5）；
+- **验收专用开关 `--fail-after-ms` 禁止出现在生产参数里**：它会让采集进程在 N 毫秒后把引擎标记为
+  「已死」并 `exit(1)`（用于证明 C6 的退出路径真实存在）。误传的后果是容器 restart 循环、
+  日志出现 `CDC 采集失败，进程退出`——可见、不静默、不丢数据（位点不推进），但会中断同步。
+  交付给运维的 compose/参数模板里不得包含该参数。
 
 ---
 
@@ -742,7 +767,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
 
 ### 14.2 集成（compose profile `cdc`）
 
-> **v0.3.4 状态**：A0–A6 已由 `scripts/cdc-acceptance.sh` 覆盖（14 项断言全绿，`--skip-es` 时 12 项，实测见 §20.2）。
+> **v0.3.5 状态**：C1–C6 已由 `scripts/cdc-acceptance.sh` 覆盖（15 项断言全绿，`--skip-es` 时 13 项，实测见 §20.2）。
 > 仍不可自动化的：`consistency`（全量 ids 对账）与 A8/A9 的 2 亿级压测，见 §14.4 的「未覆盖」列。
 
 1. 起 PG(logical)+Kafka+ES；
@@ -764,26 +789,34 @@ CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
 | 4 | `ids` 全量对账（轨迹/收费/门架 1 天）+ `sample 2000` |
 | 5 | 注入 100 条漂移（删文档/改字段），验证检出与修复 |
 
-### 14.4 验收矩阵
+### 14.4 验收矩阵（脚本断言编号 C1–C6）
 
-`scripts/cdc-acceptance.sh` 覆盖 A1–A6，共 **14 项断言**（`--skip-es` 时 12 项），任一失败即非 0 退出。
-断言条数在脚本末尾自校验（`TOTAL == EXPECTED`）：只要有一条被 `if` 分支静默跳过，脚本就报错退出，
-避免出现「断言恒真 / 条数对不上却显示全绿」。A7–A9 仍无自动化，原因见「未覆盖」列。
+`scripts/cdc-acceptance.sh` 覆盖 **C1–C6，共 15 项断言**（`--skip-es` 时 13 项），任一失败即非 0 退出。
+断言条数在脚本末尾自校验（`TOTAL == EXPECTED`）：只要有一条被 `if` 分支静默跳过，脚本就报错退出。
+
+> 编号说明：这里用 **C**（check）而不是 A，是因为 §1.4 的 A1–A9 是「业务验收判据」（时延/不丢/幂等/乱序/删除传播…），
+> 本表是「管道连通性检查」。v0.3.4 之前两处都叫 A1–A6，含义完全不同，造成「A1 ✅」被误读。
 
 | 编号 | 判据 | 断言 | 可执行方式 | 状态 |
 |---|---|---|---|---|
-| A1 | CDC 能启动、建槽、进入流式 | 2（流式阶段 / 进程存活） | `scripts/cdc-acceptance.sh` A1 | ✅ 已覆盖 |
-| A2 | 真实变更进对应 topic，DLQ 不增长 | 2（fee offset 增长 / DLQ 不变） | 同上 A2 | ✅ 已覆盖 |
-| A3 | 事件满足 v2 契约（schemaVersion/sourceSeq/payload） | 1（**读本轮 offset 处的新消息**，不用 `--from-beginning`） | 同上 A3 | ✅ 已覆盖 |
-| A4 | Outbox → relay → Kafka（轨迹腿） | 3（本轮有 PENDING / 排空且全 SENT 且 rc∈{0,143} / trail offset 增长） | 同上 A4 | ✅ 已覆盖 |
-| A5 | 消费端写入 ES 且 `_version == sourceSeq` | 2（indexed>0 / 文档版本相符） | 同上 A5 | ✅ 已覆盖 |
-| A6 | 引擎崩溃/停机可观测（进程退出） | 2（SIGTERM 优雅退出 / 注入引擎故障后 rc≠0） | 同上 A6 | ✅ 已覆盖 |
+| C1 | CDC 能启动、建槽、进入流式，且**不新建槽** | 3（流式阶段 / 进程存活 / slot 集合不变） | `scripts/cdc-acceptance.sh` C1 | ✅ 已覆盖 |
+| C2 | 真实变更进对应 topic，DLQ 不增长 | 2（fee offset 增长 / DLQ 不变） | 同上 C2 | ✅ 已覆盖 |
+| C3 | 事件满足 v2 契约（schemaVersion/sourceSeq/payload） | 1（**读本轮 offset 处的新消息**，不用 `--from-beginning`） | 同上 C3 | ✅ 已覆盖 |
+| C4 | Outbox → relay → Kafka（轨迹腿） | 3（本轮有 PENDING / 排空且全 SENT 且 rc∈{0,143} / trail offset 增长） | 同上 C4 | ✅ 已覆盖 |
+| C5 | 消费端写入 ES 且 `_version == sourceSeq` | 2（indexed>0 / 文档版本相符） | 同上 C5 | ✅ 已覆盖 |
+| C6 | 引擎崩溃/停机可观测（进程退出） | 2（SIGTERM 优雅退出 / 注入引擎故障后 rc≠0） | 同上 C6 | ✅ 已覆盖 |
+
+**C 系列不覆盖 §1.4 的量化判据**（时延、5000 条不丢、重投 3 次、倒序 10 条、70s 重放、1000 条批次），
+这些在 §1.4 的「自动化状态」列里逐条标了 ❌/⚠️。下表是历史遗留的 A7–A9，仍然未交付：
+
+| 编号 | 判据 | 可执行方式 | 状态 |
+|---|---|---|---|
 | A7 | 全量 `ids` 对账（轨迹/收费/门架 1 天） | 需 `consistency ids` | ❌ 未交付（§20.4） |
 | A8 | 2 亿数据集下 lag P99 / 吞吐 | 需 2 亿数据集 | ❌ 未执行 |
 | A9 | 漂移注入检出与修复 | 需 `consistency repair` | ❌ 未交付（§20.4） |
 
-> 口径约定：**只有本表标 ✅ 的项才算「已验收」**。此前把 A1–A9 一并写成「对应脚本中的可执行用例」，
-> 但脚本并不存在，导致「CDC 其实一条数据都没通」也能写成全链路 PASS——这条已按上表纠正。
+> 口径约定：**只有标 ✅ 的项才算「已验收」**，且 ✅ 只代表「该条断言真的会失败」（脚本里有负向验证记录），
+> 不代表业务判据达标。
 
 ---
 
@@ -801,10 +834,19 @@ CREATE TABLE IF NOT EXISTS jl_data01.search_sync_outbox_v2 (
 
 **重建**：新 `*-v3` 索引 → backfill → 追平 → 别名切换（v2 保留 7 天）。
 
-**重建 outbox 表时的红线**：只能 `TRUNCATE search_sync_outbox_v2`，**不能 `DROP TABLE ... CASCADE`**——
-后者会连带删掉 `search_sync_outbox_v2_version_seq`，序列从 `1e14+1` 重新发号，
-而 ES 里已有更大的 `_version`，`external_gte` 会把之后所有文档拒掉（409），现象是「库里有、ES 静默停更」。
-若不得不重建序列，必须把 `START WITH` 改成「当前最大 `_version` + 1」，或先清空对应索引再回填。
+**重建 outbox 表时的红线**（v0.3.5 按实测更正）：
+
+- 三个序列**没有 `OWNED BY`**，只是被列的 `DEFAULT` 引用（`pg_depend.deptype='n'`），
+  因此 `DROP TABLE search_sync_outbox_v2 CASCADE` **不会**删掉它们，`TRUNCATE ... RESTART IDENTITY` 也不会重置；
+- 真正会让版本回退的操作是：`DROP SEQUENCE search_sync_outbox_v2_version_seq`、
+  `ALTER SEQUENCE ... RESTART`、`DROP SCHEMA jl_data01 CASCADE`、
+  以及「只还原表、不还原序列」的部分恢复（pg_dump 只导表数据）。
+  一旦版本回退到 ES 现有 `_version` 之下，`external_gte` 会拒掉之后所有文档（409），
+  现象是「库里有数据、ES 静默停更」；
+- 因此：**上线后不得重建 version 序列**。确需重建，把 `START WITH` 设为「ES 中该前缀最大 `_version` + 1」，
+  或先清空对应索引再全量回填；
+- `TRUNCATE` 虽然不重置版本，但会**物理删掉尚未 relay 的 PENDING 行**——这些轨迹变更永远进不了 Kafka。
+  TRUNCATE 前必须确认 `status='PENDING'` 为空，否则恢复后要按时间窗 `es-backfill` 补齐。
 
 **与 v3 分区迁移的时序（评审 I2）**：`decisions-v3` D3 若把表改为 `(pk, time)` 分区，
 `big_id` 单列唯一索引将不存在，`USING INDEX` 失效 → 必须在那之前完成 v2 切换，
@@ -860,17 +902,26 @@ SELECT * FROM pg_publication;
 
 > **工作目录：`car-monit-flink/`（多模块根目录）**。下面每条命令的 jar 都写成
 > `模块/target/模块-1.0.0.jar`，可直接复制执行；`deploy/`、`scripts/` 也都是相对这个目录。
-> 先 `mvn -DskipTests package`（JDK 11）产出 jar，否则会报 `Unable to access jarfile`。
+>
+> **JDK 必须是 11，编译和运行都要**。默认 `java` 若是 17/20，Flink 1.17 会因强封装报
+> `InaccessibleObjectException`（表现为验收里 A5 两项失败）：
+> ```bash
+> export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+> export PATH="$JAVA_HOME/bin:$PATH"
+> java -version    # 确认 11.x
+> mvn -DskipTests package
+> ```
 
 ```bash
-# 0) 建索引/模板/ILM（幂等，可重复执行）
+# 0) 建索引/模板（幂等，可重复执行）。模板本身**不含** ILM，装完会校验 _ilm/explain 未被托管
 java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar es-admin \
   --es=http://127.0.0.1:9200 --templates=deploy/es --months=3
 
-# 1) 存量回填（轨迹按月，按 extime 升序）
+# 1) 存量回填（轨迹按月，按 extime 升序）。版本号取自 outbox 的 version 序列，能覆盖 ES 里已有文档
 java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar es-backfill \
   --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi' --jdbc-user=gaussdb --jdbc-password=gaussdb \
   --table=trail --from=2026-09-01 --to=2026-12-06
+# 退出码：0 无错误；2 有错误行（明细见 out/es-backfill-errors.ndjson）
 
 # 2) 变更模拟（会改写真实数据，必须显式 allow）
 java -jar flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar --mode=mutate \
@@ -880,24 +931,30 @@ java -jar flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar --mode=mu
 # 3) 死信重放（先 --dry-run 看条数与类型，再真跑）
 java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar dlq-replay --dry-run \
   --bootstrap-servers=127.0.0.1:9092 --dlq-topic=search-sync-v2-dlq
+# 退出码：0 = 全部可重放；2 = 有跳过项（raw 型死信或指定 --error-type 过滤掉的部分），需人工处理
 
 # 4) CDC 采集 / Outbox relay（同一 jar，两种 mode）
+#    位点文件必须放持久目录；第一次在「slot 已由 DBA 建好、位点文件还不存在」时启动，
+#    必须显式加 --allow-fresh-start=true，含义是「接受从当前 LSN 开始，丢掉之前那段」。
 java -jar flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar --mode=cdc \
   --bootstrap-servers=127.0.0.1:9092 --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi' \
   --jdbc-user=gaussdb --jdbc-password=gaussdb --slot=car_monit_search_sync_v2 \
-  --publication=search_sync_v2_pub --offset-file=/tmp/cdc-offsets.dat
+  --publication=search_sync_v2_pub --offset-file=/var/lib/cdc/offsets.dat --allow-fresh-start=true
 java -jar flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar --mode=outbox \
   --bootstrap-servers=127.0.0.1:9092 --jdbc-url='jdbc:postgresql://127.0.0.1:5432/ruoyi' \
   --jdbc-user=gaussdb --jdbc-password=gaussdb --schema=jl_data01
 
-# 5) 验收（A1–A6，14 项断言；无 ES 时加 --skip-es 变 12 项）
+# 5) 消费端作业（提交到 Flink 集群时把两个 jar 一起放进 lib/）
+java -cp flink-trail-tools/target/flink-trail-tools-1.0.0.jar:flink-trail-search-sync/target/flink-trail-search-sync-1.0.0.jar \
+  com.ruoyi.flink.sync.SearchSyncJob --bootstrap-servers=127.0.0.1:9092 \
+  --es=http://127.0.0.1:9200 --group=flink-search-sync-v2
+
+# 6) 验收（C1–C6，15 项断言；无 ES 时加 --skip-es 变 13 项）
 bash scripts/cdc-acceptance.sh
 
-# 未交付（v0.3.3 如实标注，见 §14.4 A7/A9）：
+# 未交付（v0.3.5 如实标注，见 §14.4 A7/A9）：
 #   java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar consistency --mode=ids --table=trail --from=... --to=...
 ```
-
----
 
 ## 18. 评审响应（v0.1 → v0.2）
 
@@ -938,7 +995,7 @@ bash scripts/cdc-acceptance.sh
 | ⑬ 时区/别名 | 成立 | `SET TIME ZONE`；~~`_mget` 走读别名~~ **该结论已推翻**：多索引别名 `_mget` 必 400，改索引通配（§8.2） |
 | ⑭ A3 不可执行 | 成立 | 改为"清状态新 job 从 earliest 重放" |
 | ⑮ Flink 状态 10GB | 成立 | **去掉去重状态**，靠分区有序 + `external_gte` |
-| ⑯ 脚本/脱敏缺失 | 成立 | `PlateMasker` 已交付；`scripts/cdc-acceptance.sh` 已在 v0.3.3 交付（A1–A6，v0.3.4 起 14 项断言） |
+| ⑯ 脚本/脱敏缺失 | 成立 | `PlateMasker` 已交付；`scripts/cdc-acceptance.sh` 已在 v0.3.3 交付（v0.3.5 起编号改为 C1–C6、15 项断言） |
 | ⑰ backfill 时间高估 | 成立 | A9 改 30 分钟 |
 | ⑱ 现网缺唯一索引 | 成立 | §6.2 增加唯一性预检 + `CREATE UNIQUE INDEX CONCURRENTLY` |
 | ⑲ trail cid 不唯一 | 成立 | backfill 按 cid 去重取最新；verifier 用 `DISTINCT cid` |
@@ -986,10 +1043,10 @@ bash scripts/cdc-acceptance.sh
 | 验证 | 命令 | 结果 |
 |---|---|---|
 | 单元测试 | `mvn -o test` | **68 通过**（common 46 / job 10 / simulator 4 / cdc 4 / sync 4），0 失败 0 跳过 |
-| 集成测试（单独门控） | `ES_URL=... KAFKA_BOOTSTRAP=... mvn -o -pl flink-trail-search-sync test -Dtest=EsBulkSinkIT` | **5 通过**。合计 **73**（68 单测 + 5 IT）；`EsBulkSinkIT` 不匹配 surefire 默认的 `*Test` 通配，不设 `ES_URL` 时整类跳过——「68」与「73」的差异就在这里 |
+| 集成测试（单独门控） | `ES_URL=... KAFKA_BOOTSTRAP=... mvn -o -pl flink-trail-search-sync test -Dtest=EsBulkSinkIT` | **5 通过**。合计 **73**（68 单测 + 5 IT）；`EsBulkSinkIT` 不匹配 surefire 默认的 `*Test` 通配，不设 `ES_URL` 时整类跳过——「68」与「73」的差异就在这里。注意 `target/` 里的陈旧 surefire 报告会让测试数失真，统计前先 `mvn clean` |
 | Sink 真机集成 | `JAVA_HOME=<jdk11> ES_URL=... mvn -o -pl flink-trail-search-sync -am test -Dtest=EsBulkSinkIT -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` | **5/5**：版本收敛（重放/乱序/新版本）、跨月删除、**未挂别名月索引删除**、strict 400→DLQ、空 payload→DLQ |
 | 模板漂移 | `TemplateProjectionDriftTest` | 9 表投影字段全部存在于模板；多一个字段即失败 |
-| CDC 全链路 | `bash scripts/cdc-acceptance.sh` | **14/14**：建槽→真实变更→Kafka→契约校验→relay（排空且全 SENT）→sync→ES（`_version==sourceSeq`）→SIGTERM 优雅退出→注入引擎故障后 rc=1 |
+| CDC 全链路 | `bash scripts/cdc-acceptance.sh` | **15/15**（C1–C6）：建槽（含「不新建槽」）→真实变更→Kafka→契约校验→relay（排空且全 SENT）→sync→ES（`_version==sourceSeq`）→SIGTERM 优雅退出→注入引擎故障后 rc=1 |
 | 本地轨迹全链路 | `scripts/run-local-e2e.sh 30 4` | **PASS**，12 项检查全 OK（积压检查在无 relay 的本地链路下按设计关闭）（每次轨迹数/outbox 数随造数随机，不作为判据） |
 | CDC 时间口径 | 插入 `snapshottime='2026-10-31 20:00:00'` → 查 ES | 落 `snapshot-flow-v2-202610`，`snapshottime=1793448000000`（= 上海 20:00），不再偏 8 小时 |
 | DDL 幂等 | `psql -f deploy/sql/05-outbox-v2.sql`、`04-cdc-v2.sql` 各连跑两次 | 均成功；`pg_publication=1`、触发器 8 个 |
@@ -1084,7 +1141,7 @@ bash scripts/cdc-acceptance.sh
 | 14 | 跨月删除事件 key 无单调分量，`X→Y→X→Y` 时第二条 D 被去重吞掉 | 内容相同即 key 相同 | D 事件 key 追加 `search_sync_outbox_v2_delete_seq` | 代码 + DDL |
 | 15 | `es-backfill` 用 `SELECT *` 且无排序 | 未按投影取列 | 只取投影列 + 轨迹按 `extime` 升序（最新最后写，覆盖旧行） | 回灌 21.4 万行 errors=0，文档含 `point_count`/首末点时间 |
 | 16 | DDL 顺序在四个入口不一致（`init-db.sh` 漏 04） | 拆文件时未同步 | 统一为 01→02→03→05→04，04 声明不依赖 05 | 四个入口一致 |
-| 17 | A1–A9 声称「对应脚本用例」但脚本不存在 | 未交付却写成已交付 | 交付 `scripts/cdc-acceptance.sh`（A1–A6，v0.3.3 起 14 项断言），A7–A9 在 §14.4 明确标「未覆盖」 | 14/14 PASS |
+| 17 | A1–A9 声称「对应脚本用例」但脚本不存在 | 未交付却写成已交付 | 交付 `scripts/cdc-acceptance.sh`（v0.3.5 起编号 C1–C6、15 项断言），A7–A9 在 §14.4 明确标「未覆盖」 | 15/15 PASS |
 
 > 仍未闭环（已在 §20.4 列明）：`consistency` CLI（A7/A9）、CDC 侧积压指标、`route_gantries` 生产者、2 亿级 A8 压测。
 
@@ -1099,11 +1156,11 @@ bash scripts/cdc-acceptance.sh
 | 2 | 多 relay 下版本可能反转（I-1） | 版本号在 relay 发送时 `nextval`，`FOR UPDATE SKIP LOCKED` 切分顺序 ≠ 取号顺序，同一 pk 的 id=6 可能拿到比 id=5 更小的号 | 取号点移到**写入侧**：`version` 列 `DEFAULT nextval(version_seq)`，sink / 模拟器插入时都不写该列；relay 只 `SELECT "version"` 透传 | `OutboxRelay` 已无 `nextval`；A4 断言「本轮 9 条全部 SENT」且 `_version==sourceSeq` |
 | 3 | A4 恒真（B-2 / M-1） | `[ AFTER -lt BEFORE ] \|\| [ PENDING -eq 0 ]`：没有待发数据时直接判过；且全表计数会被历史残行带偏 | 拆成 3 条独立断言：① 本轮新增 PENDING>0（不足则用模拟器造真实轨迹变更）② 本轮行全部 SENT 且 rc∈{0,143} ③ trail topic offset 增长 | 实测「本轮新增 9 条 → 排空 9 条全部 SENT → offset 38→47」 |
 | 4 | A3/A5 读历史消息（M-2） | `--from-beginning --max-messages 1` 取的是 topic 最老一条，上一轮的旧事件照样过契约断言 | 新增 `kafka_consume_at`，从 A2 记录的 `BEFORE_FEE` offset 读本轮消息 | 契约断言绑定的 `eventId/pk` 与 A2 那次 UPDATE 一致 |
-| 5 | 409 分类不成立（I-2） | `external_gte` 下「版本相等」不会 409（直接接受），所以「`current==ours` → dedup」分支不可达；而 `current>ours` 既可能是正常乱序也可能是版本污染，**无法区分** | 409 统一计 `stale_reject`（只做速率告警）；`dedup_drop` 改由 bulk item 的 `result=noop` 计数——这才是 external_gte 下唯一可靠的去重信号 | `EsBulkSinkIT` 5/5；checkpoint 日志字段改为 `dedup=… staleReject=…` |
+| 5 | 409 分类不成立（I-2） | `external_gte` 下「版本相等」不会 409（直接接受），所以「`current==ours` → dedup」分支不可达；而 `current>ours` 既可能是正常乱序也可能是版本污染，**无法区分** | 409 统一计 `stale_reject`（只做速率告警）。~~`dedup_drop` 改由 `result=noop` 计数~~ —— **该改法 v0.3.5 已推翻**：`index` 请求永不返回 `noop`，指标恒为 0，见 §25#1 | `EsBulkSinkIT` 5/5 |
 | 6 | A6 测的是 SIGTERM，不是崩溃（M-3） | 杀进程只验证关闭钩子，与「引擎死了容器还 Up」无关 | 新增 `--fail-after-ms` 故障注入（`DebeziumCapture.injectFailure`）：引擎标记死亡但 JVM 不动，主循环必须 `System.exit(1)` | A6 两条断言：SIGTERM 退出 + 注入故障后 `rc=1` |
 | 7 | 断言条数不守恒（M-4） | `--skip-es` 分支与若干 `if` 无 `else`，漏掉的用例不计数 | A1 补 `else`；A5 的 ES 不可达分支补记两条；脚本末尾自校验 `TOTAL == EXPECTED`（14 / `--skip-es` 12） | 实测「通过 14 项，失败 0 项（共 14/14）」 |
 | 8 | `05-outbox-v2.sql` 缺 `SET search_path`（B-1/B-5/B-6） | `init-db.sh` 一个文件一个会话，search_path 不继承 | 文件首行 `SET search_path TO jl_data01` | 建表后 `\dt jl_data01.*` 可见，`public` 无残留 |
-| 9 | 文档命令照抄必失败（C1） | §17.C 的 jar 写成 `flink-trail-tools-1.0.0.jar`，实际在 `模块/target/` 下 | 全部改成 `模块/target/模块-1.0.0.jar`，并注明 cwd = `car-monit-flink/`；补 CDC/relay/验收命令 | 逐条执行：`es-admin`、`dlq-replay --dry-run`（扫描 29 / 重放 9 / 跳过 20）、`cdc-acceptance.sh` 均返回 0 |
+| 9 | 文档命令照抄必失败（C1） | §17.C 的 jar 写成 `flink-trail-tools-1.0.0.jar`，实际在 `模块/target/` 下 | 全部改成 `模块/target/模块-1.0.0.jar`，并注明 cwd = `car-monit-flink/`；补 CDC/relay/验收命令 | `es-admin`、`cdc-acceptance.sh` 返回 0；**`dlq-replay --dry-run` 返回 2**（有 raw 型跳过项时的设计行为），此处原文「均返回 0」是错的，见 §25#6 |
 | 10 | §6.3 配置片段缺 `name`（M-7） | 只改了代码没改文档 | 片段补 `name=car-monit-cdc-v2` 并说明缺失后果 | 与 `DebeziumCapture.properties` 逐项对齐 |
 | 11 | 单测数 68/73 口径不一（m-5） | 68 是 `mvn test`（surefire 只匹配 `*Test`），`EsBulkSinkIT` 不匹配通配、需 `ES_URL` 才启用 | §20.2 同时列出 68 与 73，并说明 5 条 IT 的门控方式 | `mvn -o test` 68 通过；带 `ES_URL` 跑 IT 5 通过 |
 | 12 | 死信重放被写成「万能修复」（I-3） | 文档只说「按原 topic 重投」，没说 400 重投必然再失败 | §7.5 增加「能修/不能修」与 `raw`/`event` 两形态对照表 | `dlq-replay --dry-run` 实测跳过 20 条 `raw` |
@@ -1122,3 +1179,43 @@ bash scripts/cdc-acceptance.sh
 
 > 口径：本表数字均由上面的命令当场跑出，不接受「上一轮跑过」的引用。改动 `05-outbox-v2.sql`
 > 后必须重跑验收——序列顺序这类问题只有真执行才暴露。
+
+## 25. v0.3.5 修订记录（第六轮评审后）
+
+第五轮修的是「断言恒真」，第六轮抓到的是**「断言证明错了对象」**：指标永远为 0、验收编号张冠李戴、
+文档给的修复路径其实是空操作。本轮把这三类逐条改成「能失败、且失败有意义」。
+
+| # | 问题 | 根因 | 修复 | 证据 |
+|---|---|---|---|---|
+| 1 | `dedup_drop` 恒为 0，却被写成「唯一可靠去重信号」（架构 B-1） | `noop` 只属于 `_update + detect_noop`；`index` 请求永远返回 `created`/`updated` | 删除该计数器与相关分支，§7.6 改为「ES 侧不可观测，重复率只能从 Kafka 按 eventId 采样」 | 实测同版本同内容连发 3 次：`created` → `updated` → `updated`，无 `noop` |
+| 2 | `es-backfill` 是静默空操作（架构 B-3） | 写 `version=0 + external_gte`，目标文档已存在时必然 409；`flush()` 又把 409 当成功 | 版本号改从 `search_sync_outbox_v2_version_seq` 批量取（512/批），409 计为失败 | 回灌 2026-12-05 一天：`rows=28966 errors=0`，抽查文档 `_version=100000000030607`（1e14 代）；重跑同一天仍 `errors=0` 且不报 409 |
+| 3 | §9.3 的建表 DDL 是废弃版本（两份评审 B-1） | 手抄了一份：无 `version` 列、序列起点 `1e12+1`、「relay 取号」注释 | 删除手抄 DDL，改为「权威 DDL 只有 `05-outbox-v2.sql`」，只保留 `sim_change_log` | 按旧 DDL 建表后跑 relay → `column "version" does not exist`，rc=2 |
+| 4 | `autocreate.mode=disabled` 拦不住 slot（可实施 B-2） | 该选项只作用于 publication；PG connector 在 slot 不存在时自建，且从**当前 LSN** 开始 | ① 文档更正；② `CdcCaptureMain` 增加**槽存在性闸门**（不存在即拒绝启动，需 `--allow-fresh-start` 显式放行）；③ 验收新增「slot 集合不变」断言 | 负向：`--slot=review_bogus_slot2` → `EXIT=1`，`pg_replication_slots` 未新增 |
+| 5 | §17.C 的 CDC 命令必失败（可实施 B-3） | 位点文件在 `/tmp`，第二次启动时文件没了而 slot 有进度 → 连续性闸门拒绝；文档没提 `--allow-fresh-start` | 命令改持久路径 `/var/lib/cdc/offsets.dat` 并显式带 `--allow-fresh-start=true` + 说明代价；§6.4 补「位点文件丢失」的机制说明 | 原命令复现 `EXIT=1`；改后能起 |
+| 6 | A1–A6 编号在 §1.4 与 §14.4 指两件事（两份评审 B-2/B-4） | 两处都用 A，含义完全不同；§14.4 还写着「只有标 ✅ 才算已验收」 | §14.4 编号改 **C1–C6**（15 项断言），§1.4 增加「自动化状态」列逐条标 ❌/⚠️/✅；明确「C 系列不覆盖 §1.4 的量化判据」 | 15/15、13/13 实跑；§1.4 的 A1/A2/A8 明确标未自动化 |
+| 7 | §15 的「`DROP TABLE CASCADE` 会删序列」与实测不符（两份评审 M-4） | 三个序列没有 `OWNED BY`，只是 `DEFAULT` 引用的普通依赖（`pg_depend.deptype='n'`） | 按事实改写：真正会回退版本的是 `DROP SEQUENCE`/`ALTER SEQUENCE RESTART`/`DROP SCHEMA CASCADE`/只还原表的部分恢复；并补「`TRUNCATE` 会丢未发送 PENDING」 | 实测 `DROP TABLE ... CASCADE` 后三个序列仍在、`last_value` 保留 |
+| 8 | `dlq-replay` 无法重放 `fee_enter`/`fee_exit`（架构 I-3） | `TABLE_TOPIC` 只登记 7 张表 | 补两张表 → `search-sync-v2-fee` | 代码核对 + 重放计数 |
+| 9 | bulk delete 会把不存在的月索引「造」出来（架构 I-4） | `resolveIndices` 无条件把当月索引并入删除列表；ES 对 delete 不存在的索引返回 404 但会建索引 | 去掉「无条件补当月」，只删已存在的索引 | 实测 delete 不存在的索引 → 404 + 索引被创建；改后不再产生空索引 |
+| 10 | `deleted` 按 bulk item 计数（架构 m-2） | 一条删除放大成 N 个月索引 item | 每批用 `Set<docId>` 去重，按文档计数 | 代码审查 |
+| 11 | `dlq-replay` 重投丢 key（架构 m-3） | 用了两参 `ProducerRecord` | key 改为 `table:pk`，与在线写入同分区 | 代码审查 |
+| 12 | §6.4 的位点机制描述不存在（可实施 M-6） | 写的是 Kafka Connect 的 `RecordCommitter`，实现是 `DebeziumEngine` | 按实现改写：`offset.flush.interval.ms` + 异常即退出 + 位点不推进 | 代码核对 |
+| 13 | §17.C 缺 sync 作业命令、缺 JDK 11 说明（可实施 M-1/M-5） | — | 补 `SearchSyncJob` 提交命令；开头加 `export JAVA_HOME=<jdk11>` 并说明「运行也要 11」 | 默认 java 20 下 A5 两项失败，切 11 后 15/15 |
+| 14 | `dlq-replay` 退出码 2 未文档化（可实施 M-2） | `return skipped > 0 ? 2 : 0` | §7.5/§17.C 写明退出码语义；修正 §24#9 的错误证据 | 实测 `扫描 39 / 重放 19 / 跳过 20`，`EXIT=2` |
+| 15 | A3 读消息超时 15s，负载下误报（可实施 M-8） | `docker exec` 起 JVM 在 CPU 竞争下超 15s | 超时放宽到 60s，外层 `timeout` 70/75s | 并发回灌时复现过一次误报，改后未再出现 |
+| 16 | `--fail-after-ms` 是生产代码里的测试钩子（架构 I-6） | 未加防护 | 保留（A6 依赖它，且后果可见不静默），在 §12 与参数注释里标明「验收专用，生产禁用」 | 误传时进程 5s 后 rc=1，日志有明确 ERROR |
+
+### 25.1 本轮验证汇总（2026-12-05 实测）
+
+| 验证 | 命令 | 结果 |
+|---|---|---|
+| 编译 | `JAVA_HOME=<jdk11> mvn -o -DskipTests install` | 6 模块 BUILD SUCCESS |
+| 单测 | `mvn -o test` | 68 通过 |
+| 集成 | `ES_URL=... -Dtest=EsBulkSinkIT` | 5 通过（合计 73） |
+| 验收 | `bash scripts/cdc-acceptance.sh` | **15/15**，rc=0 |
+| 验收（无 ES） | `bash scripts/cdc-acceptance.sh --skip-es` | **13/13**，rc=0 |
+| 槽闸门负向 | `--slot=review_bogus_slot2` | `EXIT=1`，未新建槽 |
+| 回填版本 | `es-backfill --table=trail --from=2026-12-05 --to=2026-12-06` | `rows=28966 errors=0`，文档 `_version=1e14+`；重跑幂等 |
+| 本地全链路 | `bash scripts/run-local-e2e.sh 30 4` | PASS，12 项检查 |
+
+> 本轮仍**未**闭环（与 §20.4 一致）：`consistency` CLI（A7/A9）、CDC 积压指标、`route_gantries` 生产者、
+> 2 亿级 A8、§1.4 的时延/幂等/乱序/70s 重放等量化判据的自动化。

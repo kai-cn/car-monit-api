@@ -147,6 +147,11 @@ public final class EsBackfillCli {
 
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
+            // 回填也必须写**能压过 ES 里现有版本**的版本号。
+            // 原实现写 `version:0 + external_gte`：目标文档已存在时 _version >= 1，必然 409，
+            // 而 flush() 又把 409 当成功 → errors=0、rc=0，运维以为修好了，实际一条都没写进去。
+            // 取号源与在线写入相同（outbox 的 version 序列），保证回填版本 > 任何历史版本。
+            VersionSeq versions = new VersionSeq(conn, schema);
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setFetchSize(2000);
                 ps.setTimestamp(1, Timestamp.valueOf(from.atStartOfDay()));
@@ -186,7 +191,8 @@ public final class EsBackfillCli {
                             continue;
                         }
                         bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
-                                .append(escape(id)).append("\",\"version\":0,\"version_type\":\"external_gte\"}}\n");
+                                .append(escape(id)).append("\",\"version\":").append(versions.next())
+                                .append(",\"version_type\":\"external_gte\"}}\n");
                         bulk.append(Json.write(doc)).append('\n');
                         pending++;
                         if (pending >= batch) {
@@ -215,7 +221,7 @@ public final class EsBackfillCli {
         for (int attempt = 1; attempt <= 5; attempt++) {
             EsHttpClient.Response r = client.bulk(bulk.toString());
             if (r.status() == 429 || r.status() >= 500) {
-                // 与 capture 并行回灌时 429 很常见；整批重发是安全的（version=0 + external_gte 幂等）
+                // 与 capture 并行回灌时 429 很常见；整批重发是安全的（同批同版本 + external_gte，重复写收敛）
                 LOG.warn("bulk 限流/服务端错误 {}，{}ms 后重试 {}/5", r.status(), backoff, attempt);
                 Thread.sleep(backoff);
                 backoff = Math.min(backoff * 2, 8000L);
@@ -245,12 +251,65 @@ public final class EsBackfillCli {
         }
         int failed = 0;
         for (EsHttpClient.BulkItemResult item : result.getItems()) {
-            if (!item.isSuccess() && !item.isVersionConflict()) {
+            // 409 不再当成功：回填的版本来自单调序列，正常**不可能**出现 version_conflict；
+            // 一旦出现说明序列被重置过（版本回退），必须让调用方看到非 0 退出码，而不是 errors=0 静默通过。
+            if (!item.isSuccess()) {
                 failed++;
                 errors.write(Json.write(item) + "\n");
             }
         }
         return failed;
+    }
+
+    /**
+     * 版本号发号器：批量从 {@code search_sync_outbox_v2_version_seq} 取值。
+     *
+     * <p>为什么回填要动这个序列：ES 的 external_gte 只接受「版本 >= 当前」的写入。
+     * 回填的语义是「用库里的最新行覆盖 ES」，必须赢过任何在线写入留下的版本，
+     * 因此只能用同一个单调源发号。副作用是回填过的文档 {@code _version} 不再等于源端 sourceSeq，
+     * 所以 §8 对账只比字段、不比版本号。
+     *
+     * <p>一次取 512 个，避免每行一次 round-trip（960 万行下差 20 分钟）。
+     */
+    private static final class VersionSeq {
+        private final Connection conn;
+        private final String sequence;
+        private long[] cache = new long[0];
+        private int pos = 0;
+
+        VersionSeq(Connection conn, String schema) {
+            this.conn = conn;
+            this.sequence = quote(schema) + ".search_sync_outbox_v2_version_seq";
+        }
+
+        long next() throws Exception {
+            if (pos >= cache.length) {
+                cache = fetch(512);
+                pos = 0;
+            }
+            return cache[pos++];
+        }
+
+        private long[] fetch(int n) throws Exception {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT nextval('" + sequence + "') FROM generate_series(1,?)")) {
+                ps.setInt(1, n);
+                try (ResultSet rs = ps.executeQuery()) {
+                    long[] values = new long[n];
+                    int i = 0;
+                    while (rs.next()) {
+                        values[i++] = rs.getLong(1);
+                    }
+                    long[] trimmed = new long[i];
+                    System.arraycopy(values, 0, trimmed, 0, i);
+                    return trimmed;
+                }
+            } catch (java.sql.SQLException e) {
+                throw new IllegalStateException("取不到版本序列 " + sequence
+                        + "（先执行 deploy/sql/05-outbox-v2.sql）。"
+                        + "回填必须写比 ES 现有版本更大的版本号，否则会 409 静默不写入: " + e.getMessage(), e);
+            }
+        }
     }
 
     private static String quote(String identifier) {

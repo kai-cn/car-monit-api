@@ -71,11 +71,10 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     private transient List<ChangeEvent> buffer;
     private transient Map<String, CachedIndices> indexCache;
     private transient long lastFlushAt;
-    /** §7.6 指标：consumed/indexed/deleted/dedup_drop/bulk_retry/dlq。 */
+    /** §7.6 指标：consumed/indexed/deleted/stale_reject/bulk_retry/dlq。 */
     private transient Counter consumed;
     private transient Counter indexed;
     private transient Counter deleted;
-    private transient Counter dedupDrop;
     private transient Counter staleReject;
     private transient Counter bulkRetry;
     private transient Counter dlqCount;
@@ -105,9 +104,10 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
         consumed = metrics.counter("consumed");
         indexed = metrics.counter("indexed");
         deleted = metrics.counter("deleted");
-        dedupDrop = metrics.counter("dedup_drop");
-        // 与 dedup_drop 分开：这个计数器非 0 说明有事件被更大版本挡住，
-        // 正常乱序也会命中（不是故障），看的是**速率**是否长期不归零
+        // 409 计数：说明有事件被更大版本挡住。正常乱序也会命中（不是故障），看**速率**。
+        // 注意：没有「重复事件被吸收」的计数器——index 请求在 ES 侧不返回 noop
+        // （noop 只属于 _update + detect_noop），同版本重复写会真的重写并推进 _seq_no，
+        // 服务端不提供任何可观测的去重信号。重复率只能从 Kafka 侧按 eventId 采样，见 §7.6。
         staleReject = metrics.counter("stale_reject");
         bulkRetry = metrics.counter("bulk_retry");
         dlqCount = metrics.counter("dlq");
@@ -223,15 +223,17 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
             throw new IllegalStateException("bulk 响应条数不匹配: 请求 " + refs.size()
                     + " 条，返回 " + result.getItems().size() + " 条");
         }
+        // 一条删除会按「该前缀下所有月索引」放大成多个 bulk item（其余 404），
+        // 计数器要按**文档**算，不能按 item 算，否则一条删除会让 deleted 涨 4~36。
+        java.util.Set<String> deletedDocs = new java.util.HashSet<String>();
         for (int i = 0; i < refs.size(); i++) {
             RequestRef ref = refs.get(i);
             EsHttpClient.BulkItemResult item = result.getItems().get(i);
             if (item.isSuccess()) {
                 if ("delete".equals(ref.op)) {
-                    deleted.inc();
-                } else if ("noop".equals(item.getResult())) {
-                    // 内容与现有文档逐字节一致，ES 没有真正写入：这才是「重复事件被吸收」。
-                    dedupDrop.inc();
+                    if (deletedDocs.add(ref.id)) {
+                        deleted.inc();
+                    }
                 } else {
                     indexed.inc();
                 }
@@ -259,7 +261,10 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
                 continue;
             }
             if (item.isDeleteNotFound()) {
-                deleted.inc();        // 本就不存在
+                // 本就不存在：同一条删除在别的月索引里已经命中，这里不再重复计数
+                if (deletedDocs.add(ref.id)) {
+                    deleted.inc();
+                }
                 continue;
             }
             if (item.isRetryable()) {
@@ -316,8 +321,13 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
                     }
                     return;
                 }
-                if (one.isVersionConflict() || one.isDeleteNotFound()) {
-                    dedupDrop.inc();
+                if (one.isVersionConflict()) {
+                    // 重试后仍 409 = 期间被更高版本抢先写入，事件已过期，属于正常收敛（见 send() 的注释）
+                    staleReject.inc();
+                    return;
+                }
+                if (one.isDeleteNotFound()) {
+                    deleted.inc();
                     return;
                 }
             }
@@ -368,10 +378,10 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
         } catch (java.io.IOException e) {
             throw new IllegalStateException("解析 " + spec.indexPrefix() + " 月索引异常: " + e.getMessage(), e);
         }
-        String currentMonth = spec.indexFor(YearMonth.now(BUSINESS_ZONE).toString().replace("-", ""));
-        if (!indices.contains(currentMonth)) {
-            indices.add(currentMonth);
-        }
+        // 这里**不能**无条件补当月索引：ES 对 delete 一个不存在的索引会返回 404，
+        // 但会顺手把该索引创建出来（0 文档、动态 mapping），于是
+        //   ① 绕过了 es-admin 的模板/ILM 记账；② 之后写入落到无模板索引，dynamic:strict 失效。
+        // 当月索引不存在 = 该月还没有任何文档，本来就没有可删的，跳过即可。
         java.util.Collections.sort(indices);
         return indices;
     }
@@ -421,9 +431,9 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     public void snapshotState(FunctionSnapshotContext context) throws Exception {
         long deadline = System.currentTimeMillis() + FLUSH_TIMEOUT_MS;
         flush(deadline);
-        LOG.info("checkpoint {} flush 完成: consumed={} indexed={} deleted={} dedup={} staleReject={} retry={} dlq={} lagMs={}",
+        LOG.info("checkpoint {} flush 完成: consumed={} indexed={} deleted={} staleReject={} retry={} dlq={} lagMs={}",
                 context.getCheckpointId(), consumed.getCount(), indexed.getCount(), deleted.getCount(),
-                dedupDrop.getCount(), staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount(), lagMs);
+                staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount(), lagMs);
     }
 
     @Override
@@ -445,9 +455,9 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
                     lost, e.getMessage(), e);
         }
         // 收尾时把累计计数打出来，便于和 checkpoint 日志对账，确认没有静默丢弃
-        LOG.info("EsBulkSink 关闭: consumed={} indexed={} deleted={} dedup={} staleReject={} retry={} dlq={}",
+        LOG.info("EsBulkSink 关闭: consumed={} indexed={} deleted={} staleReject={} retry={} dlq={}",
                 consumed.getCount(), indexed.getCount(), deleted.getCount(),
-                dedupDrop.getCount(), staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount());
+                staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount());
         if (dlq != null) {
             dlq.flush();
             dlq.close(java.time.Duration.ofSeconds(5));

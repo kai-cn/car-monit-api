@@ -124,28 +124,48 @@ public final class CdcCaptureMain {
     }
 
     /**
-     * 位点连续性闸门：snapshot.mode=no_data 时，如果位点文件丢了但 slot 的 confirmed_flush_lsn 还在，
-     * Debezium 会从"当前 WAL 位置"开流，中间这段变更被静默跳过（v0.3 评审 B8）。
-     * 因此：位点文件不存在但 slot 已有进度时拒绝启动，必须人工确认后加 --allow-fresh-start=true。
+     * 位点连续性闸门。两种静默丢数场景都要在这里挡住：
+     *
+     * <p>① **slot 不存在**：`publication.autocreate.mode=disabled` 只约束 publication，
+     * PG connector 在 slot 不存在时会自己 `CREATE_REPLICATION_SLOT`，且从**当前 LSN** 开始。
+     * 于是 slot 名打错一个字符 / 换了环境，就会静默丢掉 backfill 期间的全部变更，
+     * 日志里只有一行 "Creating replication slot"，验收也照样绿（复审 B-2）。
+     * 因此 slot 必须由 DBA 预先建好（§6.2），不存在就拒绝启动。
+     *
+     * <p>② **位点文件丢失但 slot 有进度**：Debezium 会从当前 WAL 位置开流，中间这段被跳过。
+     *
+     * <p>两种情况都只能由人确认后加 `--allow-fresh-start=true` 放行，代价是明确承认「丢掉这段」。
      */
     private static void assertOffsetContinuity(String jdbcUrl, String user, String password,
                                                String slot, String offsetFile, boolean allowFreshStart) {
-        if (allowFreshStart || new java.io.File(offsetFile).exists()) {
-            return;
-        }
+        String confirmedFlushLsn = null;
+        boolean slotExists = false;
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
              java.sql.PreparedStatement ps = conn.prepareStatement(
                      "SELECT confirmed_flush_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
             ps.setString(1, slot);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next() && rs.getString(1) != null) {
-                    throw new IllegalStateException("位点文件 " + offsetFile + " 不存在，但 slot " + slot
-                            + " 已有 confirmed_flush_lsn=" + rs.getString(1)
-                            + "；直接启动会跳过一段 WAL。确认要放弃该段请加 --allow-fresh-start=true");
+                if (rs.next()) {
+                    slotExists = true;
+                    confirmedFlushLsn = rs.getString(1);
                 }
             }
         } catch (java.sql.SQLException e) {
-            LOG.warn("无法检查 slot 位点（{}），按首次启动处理", e.getMessage());
+            LOG.warn("无法检查 slot（{}），按首次启动处理", e.getMessage());
+            return;
+        }
+        if (!slotExists && !allowFreshStart) {
+            throw new IllegalStateException("复制槽 " + slot + " 不存在。Debezium 会自建一个从**当前 LSN**"
+                    + " 开始的槽，backfill 期间的变更会永久丢失且日志无告警。"
+                    + " 请先按 §6.2 由 DBA 创建 publication 与 slot；确认要接受丢数再加 --allow-fresh-start=true");
+        }
+        if (allowFreshStart || new java.io.File(offsetFile).exists()) {
+            return;
+        }
+        if (confirmedFlushLsn != null) {
+            throw new IllegalStateException("位点文件 " + offsetFile + " 不存在，但 slot " + slot
+                    + " 已有 confirmed_flush_lsn=" + confirmedFlushLsn
+                    + "；直接启动会跳过一段 WAL。确认要放弃该段请加 --allow-fresh-start=true");
         }
     }
 
