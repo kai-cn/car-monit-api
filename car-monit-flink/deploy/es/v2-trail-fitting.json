@@ -1,0 +1,155 @@
+{
+  "index_patterns": [
+    "trail-fitting-v2-*"
+  ],
+  "priority": 100,
+  "version": 3,
+  "_meta": {
+    "description": "V2 CDC/Outbox 同步索引；字段与 v3 模板一致，仅加 source_table 与 gc_deletes",
+    "design": "docs/flink/10 §5.5"
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "5s",
+      "index.codec": "best_compression",
+      "index.max_result_window": 10000,
+      "index.mapping.total_fields.limit": 200,
+      "analysis": {
+        "tokenizer": {
+          "plate_ngram_tokenizer": {
+            "type": "ngram",
+            "min_gram": 2,
+            "max_gram": 3,
+            "token_chars": [
+              "letter",
+              "digit"
+            ]
+          }
+        },
+        "analyzer": {
+          "plate_ngram": {
+            "type": "custom",
+            "tokenizer": "plate_ngram_tokenizer",
+            "filter": [
+              "lowercase"
+            ]
+          }
+        }
+      },
+      "index.gc_deletes": "7d"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "date_detection": false,
+      "numeric_detection": false,
+      "_source": {
+        "excludes": [
+          "trailpoints"
+        ]
+      },
+      "properties": {
+        "cid": {
+          "type": "keyword"
+        },
+        "extime": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "entime": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "first_capture_time": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "last_capture_time": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "plate_norm": {
+          "type": "keyword",
+          "fields": {
+            "ngram": {
+              "type": "text",
+              "analyzer": "plate_ngram"
+            }
+          }
+        },
+        "envehicleid": {
+          "type": "keyword",
+          "index": false,
+          "doc_values": false
+        },
+        "exvehicleid": {
+          "type": "keyword",
+          "index": false,
+          "doc_values": false
+        },
+        "enaxlecount": {
+          "type": "integer"
+        },
+        "envehicleclass": {
+          "type": "integer"
+        },
+        "envehicletype": {
+          "type": "integer"
+        },
+        "exvehicleclass": {
+          "type": "integer"
+        },
+        "exvehicletype": {
+          "type": "integer"
+        },
+        "enweight": {
+          "type": "long"
+        },
+        "exweight": {
+          "type": "long"
+        },
+        "entolllaneid": {
+          "type": "keyword"
+        },
+        "extolllaneid": {
+          "type": "keyword"
+        },
+        "entollstationid": {
+          "type": "keyword"
+        },
+        "extollstationid": {
+          "type": "keyword"
+        },
+        "entollstationname": {
+          "type": "keyword",
+          "index": false,
+          "doc_values": false
+        },
+        "extollstationname": {
+          "type": "keyword",
+          "index": false,
+          "doc_values": false
+        },
+        "trailtype": {
+          "type": "integer"
+        },
+        "point_count": {
+          "type": "integer"
+        },
+        "route_sections": {
+          "type": "keyword"
+        },
+        "route_gantries": {
+          "type": "keyword"
+        },
+        "source_table": {
+          "type": "keyword"
+        },
+        "route_truncated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

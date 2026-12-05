@@ -11,10 +11,13 @@
 ```text
 car-monit-flink/
 ├── flink-trail-common/      共享模型、轨迹点编解码、车牌规范化、路网字典、切分策略
+│                            + search（v2 投影/ES 客户端）、cdc（ChangeEvent 契约）
 ├── flink-trail-job/         Flink 作业（Kafka Source → 解析 → 字典 → 聚合 → ODS/轨迹/Redis/DLQ）
+├── flink-trail-cdc/         Debezium(pgoutput) / Outbox Relay → search-sync-v2 topic
+├── flink-trail-search-sync/ Kafka → ES bulk 同步（外部版本、跨月删除、DLQ、checkpoint）
 ├── flink-trail-simulator/   Kafka 模拟生产者、批量造数、字典播种
-├── flink-trail-tools/       端到端联调、一致性校验、地图预览、接口压测
-├── deploy/sql/              建表/分区/索引/归档/Outbox DDL
+├── flink-trail-tools/       端到端联调、一致性校验、ES 运维/回灌、地图预览、接口压测
+├── deploy/sql/              建表/分区/索引/归档/Outbox（01..05，04 为 CDC 侧前置）
 └── scripts/                 联调、造数、压测、校验、初始化脚本
 ```
 
@@ -145,10 +148,12 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
 - **车辆池**：`--vehicle-pool`（默认 20 万）决定同一车牌重复出现多少次。设得太小会让
   「按车牌查询」变成高频热点（一块车牌几十万行），设得太大又退化成「一块车牌一条记录」。
   1000 万行程 / 20 万车 ≈ 50 趟/车/90 天，与 402 门架的路网规模相称；
-- **ES 检索链路已实现**（`flink-trail-es`，6 个子命令）：`init` 建模板与月索引、
-  `backfill` 重建索引、`relay` 消费 outbox、`reconcile` 对账、`bench` 压测、`doctor` 体检。
-  `docker compose --profile es up -d elasticsearch` 起单节点即可验证，详见
-  [10-ES检索索引与一致性](../docs/flink/10-ES检索索引与一致性.md)。
+- **ES 二次索引消费者**：v2 链路已落地并实测（`search_sync_outbox_v2` → `OutboxRelay` → Kafka →
+  `SearchSyncJob` → ES 8.11）。事务内写 outbox、`sourceSeq` 作外部版本、`external_gte` 吸收重复与乱序，
+  跨月改时间会先发 `D`（旧月）再发 `U`（新月）。单机验证：`EsBulkSinkIT` 5/5、本地 E2E `verify` 全项 OK；
+  生产部署仍需 `deploy/sql/05-outbox-v2.sql` + `04-cdc-v2.sql`（见 §17）。
+- **一致性对账与检索压测**：`ToolCli consistency|bench|doctor` 三个子命令，按时间桶比对 GaussDB 与 ES
+  条数（差异落 `search_sync_reconcile`）、按五种真实查询形态量 P50/P95、一屏体检集群/别名/outbox/DLQ。
 - **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
   车辆池版本（`gen10m2` 库）已重造完成并复测，结论不变。GitHub Actions **已在 GitHub 真实触发并通过**
   （`flink-ci` 的 JDK 8/11 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，5 个 job 全绿），

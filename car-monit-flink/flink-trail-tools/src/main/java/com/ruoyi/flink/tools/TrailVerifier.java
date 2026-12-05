@@ -43,10 +43,28 @@ public class TrailVerifier {
 
     private final Connection connection;
     private final String schema;
+    /** 只扫描最近 N 分钟的轨迹（0=全表）。千万级数据集上全表逐点校验要几十分钟且会撑爆堆。 */
+    private final int recentMinutes;
+    /** 默认要求 outbox 无积压；只有「链路上没跑 relay」的本地 E2E 会关掉。 */
+    private boolean requireOutboxDrained = true;
 
     public TrailVerifier(Connection connection, String schema) {
+        this(connection, schema, 0);
+    }
+
+    public TrailVerifier(Connection connection, String schema, int recentMinutes) {
         this.connection = connection;
         this.schema = schema;
+        this.recentMinutes = Math.max(0, recentMinutes);
+    }
+
+    /**
+     * 是否要求 outbox 已全部发出。本地 E2E 只跑「模拟器 → Kafka → Flink → 轨迹表」，
+     * 没有 relay 进程，事件必然停在 PENDING；那种场景下把「无积压」当失败会误报。
+     */
+    public TrailVerifier requireOutboxDrained(boolean required) {
+        this.requireOutboxDrained = required;
+        return this;
     }
 
     public Report verify() throws Exception {
@@ -61,8 +79,12 @@ public class TrailVerifier {
         report.typeDistribution = distribution("SELECT trailtype, count(*) FROM " + schema
                 + ".zdata_trail_fitting GROUP BY trailtype");
         report.archiveCount = safeCount("SELECT count(*) FROM " + schema + ".ods_raw_event_archive");
+        // v2 口径：v2 outbox 与轨迹行同事务写入，事件只承载轨迹表变更，可按 table_name 精确过滤。
+        // 注意 safeCount 会把「表不存在」吞成 -1，因此调用方必须区分「0 行」和「表缺失」。
         report.outboxCount = safeCount("SELECT count(*) FROM " + schema
-                + ".search_sync_outbox WHERE table_name = 'zdata_trail_fitting'");
+                + ".search_sync_outbox_v2 WHERE table_name = 'zdata_trail_fitting'");
+        report.outboxPending = safeCount("SELECT count(*) FROM " + schema
+                + ".search_sync_outbox_v2 WHERE table_name = 'zdata_trail_fitting' AND status = 'PENDING'");
 
         verifyRows(report);
         buildChecks(report);
@@ -70,13 +92,21 @@ public class TrailVerifier {
     }
 
     private void verifyRows(Report report) throws Exception {
+        String where = recentMinutes > 0
+                ? " WHERE extime >= now() - interval '" + recentMinutes + " minutes'"
+                : "";
         String sql = "SELECT cid, entime, extime, entollstationid, extollstationid, trailtype, trailpoints"
-                + " FROM " + schema + ".zdata_trail_fitting ORDER BY extime";
+                + " FROM " + schema + ".zdata_trail_fitting" + where + " ORDER BY extime";
+        // 逐行流式读取：默认 fetchSize=0 会把整个结果集（含 text[] 轨迹点）读进堆，
+        // 1000 万行时必然 OOM。autocommit=false 是 PG 驱动启用游标的必要条件。
+        connection.setAutoCommit(false);
         Map<String, Integer> pointTypes = new LinkedHashMap<String, Integer>();
         long totalPoints = 0;
         int trailsWithCoordinates = 0;
         int trails = 0;
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement()) {
+            st.setFetchSize(2000);
+            try (ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 trails++;
                 String cid = rs.getString(1);
@@ -161,7 +191,9 @@ public class TrailVerifier {
                     report.sampleCids.add(cid);
                 }
             }
+            }
         }
+        connection.setAutoCommit(true);
         report.totalPoints = totalPoints;
         report.avgPoints = trails == 0 ? 0D : (double) totalPoints / trails;
         report.pointTypeCounts = pointTypes;
@@ -186,6 +218,12 @@ public class TrailVerifier {
         report.checks.put("相邻点速度物理可达", !report.errors.containsKey("IMPLAUSIBLE_SPEED"));
         report.checks.put("完整轨迹具备出入口证据", !report.errors.containsKey("INCOMPLETE_TYPE1"));
         report.checks.put("轨迹点覆盖多源类型", report.pointTypeCounts.size() >= 4);
+        // outbox 是 ES 侧唯一的事件来源：行数为 -1 表示表缺失（迁移未执行），0 表示没有任何变更事件，
+        // 两种情况都不能算通过；PENDING 未清空则说明 relay 没把事件发出去，ES 会静默落后。
+        report.checks.put("Outbox 已产生变更事件", report.outboxCount > 0);
+        if (requireOutboxDrained) {
+            report.checks.put("Outbox 无积压（relay 已发完）", report.outboxPending == 0);
+        }
         report.passed = report.checks.values().stream().allMatch(Boolean::booleanValue);
     }
 
@@ -209,7 +247,8 @@ public class TrailVerifier {
 
     private Map<String, Long> distribution(String sql) throws Exception {
         Map<String, Long> map = new LinkedHashMap<String, Long>();
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 map.put(String.valueOf(rs.getInt(1)), rs.getLong(2));
             }
@@ -218,7 +257,8 @@ public class TrailVerifier {
     }
 
     private long count(String sql) throws Exception {
-        try (Statement st = connection.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
             return rs.next() ? rs.getLong(1) : 0L;
         }
     }
@@ -260,6 +300,7 @@ public class TrailVerifier {
         public long trailRowsScanned;
         public long archiveCount;
         public long outboxCount;
+        public long outboxPending;
         public Map<String, Long> typeDistribution = new LinkedHashMap<String, Long>();
         public Map<String, Integer> pointTypeCounts = new LinkedHashMap<String, Integer>();
         public Map<String, Boolean> checks = new LinkedHashMap<String, Boolean>();
@@ -279,7 +320,8 @@ public class TrailVerifier {
                     trailCount, distinctCid, duplicateCid));
             sb.append(String.format("轨迹点总数: %d，平均点数: %.1f，含坐标轨迹: %d/%d%n",
                     totalPoints, avgPoints, trailsWithCoordinates, trailRowsScanned));
-            sb.append(String.format("原始归档行数: %d，Outbox 行数: %d%n", archiveCount, outboxCount));
+            sb.append(String.format("原始归档行数: %d，Outbox 行数: %d（待发 %d）%n",
+                    archiveCount, outboxCount, outboxPending));
             sb.append("轨迹类型分布: ").append(typeDistribution).append('\n');
             sb.append("轨迹点来源分布: ").append(pointTypeCounts).append('\n');
             sb.append("检查项:\n");
@@ -306,6 +348,8 @@ public class TrailVerifier {
             map.put("trailCount", trailCount);
             map.put("distinctCid", distinctCid);
             map.put("duplicateCid", duplicateCid);
+            map.put("outboxCount", outboxCount);
+            map.put("outboxPending", outboxPending);
             map.put("totalPoints", totalPoints);
             map.put("avgPoints", avgPoints);
             map.put("typeDistribution", typeDistribution);

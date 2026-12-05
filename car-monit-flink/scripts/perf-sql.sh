@@ -69,7 +69,14 @@ SELECT platenumber FROM ${SCHEMA}.ods_rt_szdn_snapshot_flow_addcode
 WHERE snapshottime >= (SELECT max(snapshottime) FROM ${SCHEMA}.ods_rt_szdn_snapshot_flow_addcode) - interval '2 hour'
 LIMIT 1")
 PLATE=${PLATE:-赣A00001}
-echo "样例车牌: ${PLATE}" | tee "${OUT_DIR}/summary.txt"
+# 收费流水的 vehicleplate 在现网样本里带颜色后缀（赣A011U2_0），
+# 用车牌前缀匹配前必须先取车牌主体，否则会扫完整个时间窗却 0 行命中。
+FEE_PLATE=$(query_value "
+SELECT split_part(vehicleplate, '_', 1) FROM ${SCHEMA}.ods_lwzxsfsj_fee_records_01
+WHERE transtime >= (SELECT max(transtime) FROM ${SCHEMA}.ods_lwzxsfsj_fee_records_01) - interval '2 hour'
+LIMIT 1")
+FEE_PLATE=${FEE_PLATE:-${PLATE}}
+echo "样例车牌: 门架=${PLATE} 收费=${FEE_PLATE}" | tee "${OUT_DIR}/summary.txt"
 
 run_sql "00-row-counts" "
 SELECT 'gantry' t, count(*) FROM ${SCHEMA}.ods_rt_szdn_snapshot_flow_addcode
@@ -103,7 +110,7 @@ ORDER BY snapshottime DESC LIMIT 20;"
 
 run_sql "04-fee-plate-prefix-31d" "
 EXPLAIN (ANALYZE, BUFFERS, TIMING) SELECT * FROM ${SCHEMA}.ods_lwzxsfsj_fee_records_01
-WHERE transtime >= now() - interval '31 day' AND vehicleplate LIKE '${PLATE}%'
+WHERE transtime >= now() - interval '31 day' AND vehicleplate LIKE '${FEE_PLATE}%'
 ORDER BY transtime DESC LIMIT 20;"
 
 run_sql "05-trail-plate-31d" "

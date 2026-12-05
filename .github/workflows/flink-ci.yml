@@ -5,6 +5,8 @@
 # 设计取舍：
 #   - 单测在 JDK 8 与 11 双版本执行：现场是 JDK 8，开发机/容器多用 11，
 #     只用 source/target=1.8 编译并不能发现「JDK 8 运行时缺 API」的问题；
+#   - 例外：Debezium 2.5 的 class 文件是 55.0（Java 11），flink-trail-cdc 在 JDK 8 下
+#     无法编译，因此 JDK 8 任务用 -pl '!flink-trail-cdc' 只验非 CDC 模块，全量构建由 JDK 11 覆盖；
 #   - e2e 使用真实 Kafka broker + 真实 PostgreSQL 15（内嵌进程，非 mock），
 #     不依赖外部服务，保证 PR 阶段可复现；
 #   - 真实 service container 的链路在 flink-full-link.yml，避免每个 PR 都起两套中间件。
@@ -36,13 +38,21 @@ env:
 
 jobs:
   unit-tests:
-    name: unit tests (jdk ${{ matrix.java }})
+    name: unit tests (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        java: ["8", "11"]
+        include:
+          # Debezium 2.5 的 class 文件是 55.0（Java 11），JDK 8 无法编译 flink-trail-cdc。
+          # 现场仍有 JDK 8，故保留「非 CDC 模块」的 8 兼容性门禁；全量构建由 JDK 11 覆盖。
+          - java: "8"
+            label: "jdk 8, non-CDC"
+            modules: "-pl !flink-trail-cdc"
+          - java: "11"
+            label: "jdk 11, all modules"
+            modules: ""
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,7 +65,7 @@ jobs:
           cache: maven
 
       - name: Build and test
-        run: mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} clean verify
+        run: mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} ${{ matrix.modules }} clean verify
 
       - name: Upload test reports
         if: always()

@@ -66,6 +66,15 @@ public final class ToolCli {
             case "gen-local":
                 System.exit(BulkLocalCli.run(opts));
                 break;
+            case "es-admin":
+                System.exit(EsAdminCli.run(opts));
+                break;
+            case "es-backfill":
+                System.exit(EsBackfillCli.run(opts));
+                break;
+            case "dlq-replay":
+                System.exit(DlqReplayCli.run(opts));
+                break;
             case "dbcheck":
                 System.exit(DbCompatCli.run(opts));
                 break;
@@ -80,7 +89,9 @@ public final class ToolCli {
 
     private static int verify(Map<String, String> opts) throws Exception {
         try (Connection conn = connect(opts)) {
-            TrailVerifier.Report report = new TrailVerifier(conn, opts.getOrDefault("schema", "jl_data01")).verify();
+            int recentMinutes = Integer.parseInt(opts.getOrDefault("recent-minutes", "0"));
+            TrailVerifier.Report report = new TrailVerifier(conn,
+                    opts.getOrDefault("schema", "jl_data01"), recentMinutes).verify();
             String text = report.toText();
             System.out.println(text);
             String reportPath = opts.get("report");
@@ -166,17 +177,20 @@ public final class ToolCli {
         return 0;
     }
 
-    private static int generate(Map<String, String> opts) throws Exception {        long rows = Long.parseLong(opts.getOrDefault("rows", "1000000"));
+    private static int generate(Map<String, String> opts) throws Exception {
+        long rows = Long.parseLong(opts.getOrDefault("rows", "1000000"));
         int threads = Integer.parseInt(opts.getOrDefault("threads", "2"));
         int days = Integer.parseInt(opts.getOrDefault("days", "90"));
         boolean seedTrails = Boolean.parseBoolean(opts.getOrDefault("seed-trails", "false"));
         boolean bulkIndexMode = Boolean.parseBoolean(opts.getOrDefault("bulk-index-mode", "false"));
         boolean resume = Boolean.parseBoolean(opts.getOrDefault("resume", "false"));
         int vehiclePool = Integer.parseInt(opts.getOrDefault("vehicle-pool", "200000"));
+        java.util.Map<String, Long> tableTargets =
+                BulkDataGenerator.parseTableTargets(opts.get("table-rows"));
         new BulkDataGenerator(opts.get("jdbc-url"), opts.get("jdbc-user"),
                 opts.getOrDefault("jdbc-password", ""), opts.getOrDefault("schema", "jl_data01"),
                 Long.parseLong(opts.getOrDefault("seed", "20261202")), days, seedTrails, bulkIndexMode, resume,
-                vehiclePool)
+                vehiclePool, tableTargets)
                 .generate(rows, RoadNetworkFactory.build(), threads);
         return 0;
     }
@@ -216,12 +230,15 @@ public final class ToolCli {
         System.out.println("  e2e       内嵌 Kafka + PostgreSQL 跑通完整轨迹链路");
         System.out.println("  e2e-real  使用外部 Kafka/PostgreSQL/Redis 跑通完整轨迹链路（CI/现场）");
         System.out.println("  seed-dict 向目标库播种路网字典（门架/收费站/服务区/IP）");
-        System.out.println("  verify    校验轨迹表与流水表一致性");
+        System.out.println("  verify    校验轨迹表与流水表一致性（--recent-minutes=N 只逐点校验最近 N 分钟）");
         System.out.println("  map       生成轨迹地图预览 HTML");
         System.out.println("  loadtest  接口压测");
         System.out.println("  gen       千万级仿真数据批量生成（写入指定 GaussDB）");
         System.out.println("  gen-local 内嵌 PostgreSQL 验证造数脚本并输出吞吐");
         System.out.println("  dbcheck   目标库兼容性自检（临时 schema 跑 DDL + text[]/upsert/分区/unnest）");
+        System.out.println("  es-admin  安装 v2 模板、建月索引并维护 -read 读别名");
+        System.out.println("  es-backfill 按天游标把存量回灌进 ES（--table/--from/--to/--dry-run）");
+        System.out.println("  dlq-replay 把 DLQ 死信按原表重投回 v2 topic（--dry-run 只打印）");
         System.out.println("  sql       执行 SQL 并打印结果（运维排查/性能基线）");
     }
 }

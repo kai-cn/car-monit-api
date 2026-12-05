@@ -18,6 +18,7 @@ import com.ruoyi.flink.simulator.gen.EventFactory;
 import com.ruoyi.flink.simulator.gen.SimEvent;
 import com.ruoyi.flink.simulator.gen.TripPlan;
 import com.ruoyi.flink.simulator.gen.TripPlanner;
+import com.ruoyi.flink.simulator.mutate.MutationSimulator;
 import com.ruoyi.flink.simulator.network.RoadNetworkFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,12 +42,22 @@ public final class SimulatorCli {
 
     private static final Logger LOG = LoggerFactory.getLogger(SimulatorCli.class);
 
+    /** 支持的模式白名单。 */
+    private static final java.util.Set<String> MODES = new java.util.LinkedHashSet<String>(java.util.Arrays.asList(
+            "produce", "dump-network", "seed-dictionary", "mutate", "bulk"));
+
     private SimulatorCli() {
     }
 
     public static void main(String[] args) throws Exception {
         Map<String, String> options = parse(args);
         String mode = options.getOrDefault("mode", "produce");
+        // 未知 mode 必须报错退出：默认落到 produce 会直接往 Kafka 灌数据，
+        // 参数拼错（例如 --help 被当成未知参数）时很容易误触发生产流量。
+        if (!MODES.contains(mode)) {
+            System.err.println("未知 --mode=" + mode + "，可选: " + MODES);
+            System.exit(2);
+        }
 
         RoadNetwork network = loadNetwork(options);
 
@@ -65,6 +76,31 @@ public final class SimulatorCli {
             return;
         }
 
+        if ("mutate".equals(mode)) {
+            boolean allow = Boolean.parseBoolean(options.getOrDefault("allow-mutations", "false"));
+            if (!allow) {
+                throw new IllegalArgumentException("变更模拟会改写真实数据，必须显式 --allow-mutations=true");
+            }
+            String tables = options.getOrDefault("tables", "gantry,fee,trail");
+            java.util.List<String> tableList = new java.util.ArrayList<String>();
+            for (String t : tables.split(",")) {
+                if (!t.trim().isEmpty()) {
+                    tableList.add(t.trim());
+                }
+            }
+            MutationSimulator simulator = new MutationSimulator(
+                    options.get("jdbc-url"), options.get("jdbc-user"),
+                    options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
+                    Double.parseDouble(options.getOrDefault("rate", "10")),
+                    Long.parseLong(options.getOrDefault("total", "0")),
+                    Long.parseLong(options.getOrDefault("duration", "0")) * 1000L,
+                    Integer.parseInt(options.getOrDefault("batch", "20")),
+                    Integer.parseInt(options.getOrDefault("hot-days", "7")),
+                    Long.parseLong(options.getOrDefault("seed", "20261205")),
+                    tableList);
+            System.exit(simulator.run());
+        }
+
         if ("bulk".equals(mode)) {
             long rows = Long.parseLong(options.getOrDefault("rows", "1000000"));
             int days = Integer.parseInt(options.getOrDefault("days", "90"));
@@ -73,10 +109,12 @@ public final class SimulatorCli {
             boolean resume = Boolean.parseBoolean(options.getOrDefault("resume", "false"));
             int vehiclePool = Integer.parseInt(options.getOrDefault("vehicle-pool", "200000"));
             int threads = Integer.parseInt(options.getOrDefault("threads", "0"));
+            java.util.Map<String, Long> tableTargets =
+                    BulkDataGenerator.parseTableTargets(options.get("table-rows"));
             BulkDataGenerator generator = new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
                     Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
-                    bulkIndexMode, resume, vehiclePool);
+                    bulkIndexMode, resume, vehiclePool, tableTargets);
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {
