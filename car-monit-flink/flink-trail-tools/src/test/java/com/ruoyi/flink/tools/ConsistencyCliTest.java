@@ -6,6 +6,8 @@
  */
 package com.ruoyi.flink.tools;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -72,5 +74,35 @@ class ConsistencyCliTest {
         assertTrue(filter.contains("\"lt\":2000"));
         // 必须是 epoch_millis：不显式指定格式时 ES 会按日期字符串解析数字，落到 1970 年
         assertTrue(filter.contains("epoch_millis"));
+    }
+
+    @Test
+    void idsQueryBodyCarriesAllIdsAndSize() {
+        // size 必须等于 id 数：默认 size=10 时，一批 5000 个 id 只有 10 条能命中，
+        // 其余 4990 条会被误判成「ES 缺失」——这正是 v0.3 实测踩到的全量误报。
+        ObjectNode body = ConsistencyCli.idsQueryBody(Arrays.asList("snapshot:1", "snapshot:2"), false);
+        assertEquals(2, body.path("size").asInt());
+        assertEquals(false, body.path("_source").asBoolean(true));
+        assertEquals(false, body.path("track_total_hits").asBoolean(true));
+        JsonNode values = body.path("query").path("ids").path("values");
+        assertEquals(2, values.size());
+        assertEquals("snapshot:1", values.get(0).asText());
+        assertEquals("snapshot:2", values.get(1).asText());
+    }
+
+    @Test
+    void idsQueryBodyKeepsSourceWhenComparingFields() {
+        ObjectNode body = ConsistencyCli.idsQueryBody(Arrays.asList("snapshot:1"), true);
+        assertEquals(true, body.path("_source").asBoolean(false));
+    }
+
+    @Test
+    void collectMissingReturnsDbKeysNotDocIds() {
+        // repair 拿返回值回写 DB，必须是主键本身，不能是带表名前缀的 ES _id
+        java.util.List<String> keys = Arrays.asList("11", "22", "33");
+        java.util.List<String> docIds = Arrays.asList("snapshot:11", "snapshot:22", "snapshot:33");
+        java.util.List<String> missing = ConsistencyCli.collectMissing(keys, docIds,
+                new java.util.LinkedHashSet<String>(Arrays.asList("snapshot:22")));
+        assertEquals(Arrays.asList("11", "33"), missing);
     }
 }

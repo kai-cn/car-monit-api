@@ -1,7 +1,7 @@
 /*
  * @description 一致性对账 CLI（Spec §8 / 验收 A7、A9）。四种模式：
  *              count  —— 单次扫描按小时分桶，DB 与 ES 桶计数比对（能发现整段缺失/基数漂移）；
- *              ids    —— 双向批量成员检查（DB→ES 用 _mget，ES→DB 用 PIT + search_after），
+ *              ids    —— 双向批量成员检查（DB→ES 用 _search + ids 查询，ES→DB 用 PIT + search_after），
  *                        不做排序归并，天然规避 int8 数值序与 keyword 字典序不一致；
  *              sample —— 随机时间点取样 + 字段级比对（发现字段错误/类型错误）；
  *              repair —— 按 ids 结果补写缺失文档 / 删除多余文档，修完必须重跑 ids 归零。
@@ -9,8 +9,10 @@
  *              设计取舍：
  *              1) 不复用 es-backfill 的「按天分段」——对账要的是同一时间窗内的一次性视图，
  *                 分段会让边界上的差异被重复统计；
- *              2) `_mget` 必须打索引通配（`prefix-*`），不能打读别名：别名关联多索引时 ES 直接 400
- *                 （`alias [...] has more than one index associated with it`），这是 v0.2 的实测结论；
+ *              2) 不用 `_mget` 做 DB→ES 存在性判定：ES 8 的 `_mget` 只接受单个具体索引，
+ *                 路径里的通配/逗号列表会被当成字面索引名，逐条返回 index_not_found_exception，
+ *                 把全量数据误报成「ES 缺失」（v0.3 实测 ES 8.11.3 复现，会触发 repair 全表重写）。
+ *                 改用 `_search` + ids 查询：支持通配，返回命中集合，未命中即缺失；
  *              3) 差异列表有上限（--max-diff，默认 10000），超限置 truncated=true 并返回 4，
  *                 与「真的有差异」的 2 区分开——CI 里这两种情况的处置完全不同；
  *              4) 内存必须真的是 O(batch)：轨迹表按 cid 去重下沉到 SQL（DISTINCT），
@@ -358,38 +360,89 @@ public final class ConsistencyCli {
         return report;
     }
 
-    /** DB→ES：一批主键一次 _mget，缺失者计入 missingInEs。 */
+    /** DB→ES：一批主键查一次 _search(ids)，缺失者计入 missingInEs。 */
     private static void mgetMissing(EsHttpClient client, TableSpec spec, String indexPattern,
                                     List<String> keys, Report report, int maxDiff) throws Exception {
-        ObjectNode body = Json.newObject();
-        ArrayNode ids = body.putArray("ids");
+        List<String> docIds = new ArrayList<String>(keys.size());
         for (String key : keys) {
-            ids.add(spec.logicalName() + ":" + key);
+            docIds.add(spec.logicalName() + ":" + key);
         }
-        EsHttpClient.Response response = client.postJson("/" + indexPattern + "/_mget?_source=false", Json.write(body));
-        if (!response.ok()) {
-            // 索引尚未创建是「ES 侧完全没同步」的合法状态，不能当成执行错误
+        Map<String, JsonNode> found = fetchExisting(client, indexPattern, docIds, false);
+        for (String key : collectMissing(keys, docIds, found.keySet())) {
+            recordMissing(report, key, maxDiff);
+        }
+    }
+
+    /**
+     * 按文档 _id 批量取回已存在的文档。
+     *
+     * <p>为什么不用 _mget：ES 8 的 _mget 只接受**单个具体索引**，路径里的通配符或逗号列表
+     * 会被当成字面索引名，逐条返回 index_not_found_exception（实测 ES 8.11.3：
+     * 请求 {@code /snapshot-flow-v2-*}{@code /_mget} 与 {@code /a,b/_mget} 均报 no such index）。
+     * 若只看 {@code found} 字段而不看 {@code error}，会把全量数据误判为「ES 缺失」——
+     * 这个误报会直接触发 repair 重写全表。改用 _search + ids 查询：它支持通配与多索引，
+     * 返回的是命中集合，未命中的即缺失。
+     *
+     * @param withSource 是否需要 _source（sample 模式要比字段，ids 模式只要存在性）
+     * @return 文档 _id → _source（withSource=false 时为 NullNode）
+     */
+    static Map<String, JsonNode> fetchExisting(EsHttpClient client, String indexPattern,
+                                               List<String> docIds, boolean withSource) throws Exception {
+        Map<String, JsonNode> found = new LinkedHashMap<String, JsonNode>();
+        // terms 查询体积随 id 数线性增长，单批上限 2000：5000 个 _id 的 body 约 300 KB，
+        // 再大容易撞到 http.max_content_length 且收益有限。
+        int chunk = 2000;
+        for (int start = 0; start < docIds.size(); start += chunk) {
+            List<String> slice = docIds.subList(start, Math.min(start + chunk, docIds.size()));
+            EsHttpClient.Response response = client.postJson("/" + indexPattern + "/_search",
+                    Json.write(idsQueryBody(slice, withSource)));
             if (response.status() == 404) {
-                LOG.warn("索引 {} 不存在，全部记为缺失", indexPattern);
-                for (String key : keys) {
-                    recordMissing(report, key, maxDiff);
-                }
-                return;
+                // 索引尚未创建是「ES 侧完全没同步」的合法状态，不能当成执行错误
+                LOG.warn("索引 {} 不存在，本批全部记为缺失", indexPattern);
+                continue;
             }
-            throw new IllegalStateException("_mget 失败: " + response.errorSummary());
-        }
-        JsonNode docs = Json.readTree(response.body()).path("docs");
-        if (docs.size() != keys.size()) {
-            // 依赖「响应顺序与请求一致」的地方很多，长度对不上时宁可报错，不要错位统计
-            throw new IllegalStateException("_mget 响应条数 " + docs.size() + " 与请求 " + keys.size() + " 不一致");
-        }
-        int index = 0;
-        for (JsonNode doc : docs) {
-            String key = keys.get(index++);
-            if (!doc.path("found").asBoolean(false)) {
-                recordMissing(report, key, maxDiff);
+            if (!response.ok()) {
+                throw new IllegalStateException("_search(ids) 失败: " + response.errorSummary());
+            }
+            JsonNode hits = Json.readTree(response.body()).path("hits").path("hits");
+            if (hits.size() > slice.size()) {
+                throw new IllegalStateException("_search(ids) 命中 " + hits.size() + " 条，超过请求 " + slice.size());
+            }
+            for (JsonNode hit : hits) {
+                found.put(hit.path("_id").asText(), hit.path("_source"));
             }
         }
+        return found;
+    }
+
+    /** 构造 ids 查询体：只取 _id，不要排序与总数（对账不关心顺序，关掉能省一次全量计数）。 */
+    static ObjectNode idsQueryBody(List<String> docIds, boolean withSource) {
+        ObjectNode body = Json.newObject();
+        body.put("size", docIds.size());
+        body.put("track_total_hits", false);
+        body.put("_source", withSource);
+        ArrayNode values = body.putObject("query").putObject("ids").putArray("values");
+        for (String id : docIds) {
+            values.add(id);
+        }
+        return body;
+    }
+
+    /**
+     * 从请求主键里挑出 ES 未命中的那些（按 DB 侧主键返回，便于 repair 直接回写）。
+     *
+     * @param keys   DB 侧主键
+     * @param docIds 与 keys 一一对应的 ES 文档 _id
+     * @param found  实际命中的文档 _id 集合
+     */
+    static List<String> collectMissing(List<String> keys, List<String> docIds, java.util.Set<String> found) {
+        List<String> missing = new ArrayList<String>();
+        for (int i = 0; i < keys.size(); i++) {
+            if (!found.contains(docIds.get(i))) {
+                missing.add(keys.get(i));
+            }
+        }
+        return missing;
     }
 
     private static void recordMissing(Report report, String key, int maxDiff) {
@@ -561,25 +614,10 @@ public final class ConsistencyCli {
         if (ids.isEmpty()) {
             return report;
         }
-        ObjectNode body = Json.newObject();
-        ArrayNode idArray = body.putArray("ids");
+        // 同样不能用 _mget（不吃通配），走 _search(ids) 并取回 _source 做字段比对
+        Map<String, JsonNode> docs = fetchExisting(client, spec.indexPrefix() + "-*", ids, true);
         for (String id : ids) {
-            idArray.add(id);
-        }
-        EsHttpClient.Response response = client.postJson("/" + spec.indexPrefix() + "-*/_mget", Json.write(body));
-        if (!response.ok()) {
-            if (response.status() == 404) {
-                report.missingInEs = ids.size();
-                report.missingSample.addAll(ids);
-                return report;
-            }
-            throw new IllegalStateException("_mget 失败: " + response.errorSummary());
-        }
-        JsonNode docs = Json.readTree(response.body()).path("docs");
-        int i = 0;
-        for (JsonNode docNode : docs) {
-            String id = ids.get(i++);
-            if (!docNode.path("found").asBoolean(false)) {
+            if (!docs.containsKey(id)) {
                 report.missingInEs++;
                 if (report.missingSample.size() < maxDiff) {
                     report.missingSample.add(id);
@@ -589,7 +627,7 @@ public final class ConsistencyCli {
                 continue;
             }
             @SuppressWarnings("unchecked")
-            Map<String, Object> esDoc = Json.mapper().convertValue(docNode.path("_source"), Map.class);
+            Map<String, Object> esDoc = Json.mapper().convertValue(docs.get(id), Map.class);
             String diff = compareFields(byId.get(id), esDoc);
             if (diff != null) {
                 report.fieldMismatch++;
@@ -601,6 +639,9 @@ public final class ConsistencyCli {
                 }
             }
         }
+        // sample 模式的 esCount 语义是「实际取回并比对过的文档数」，
+        // 留 0 会让报告看起来像「ES 是空的」，与 missingInEs=0 自相矛盾。
+        report.esCount = ids.size() - report.missingInEs;
         return report;
     }
 
@@ -743,6 +784,14 @@ public final class ConsistencyCli {
         if (deleteExtra && !before.extraSample.isEmpty()) {
             deletedExtra = deleteExtraDocs(client, conn, spec, schema, before.extraSample);
         }
+        if (!before.missingSample.isEmpty() || deletedExtra > 0) {
+            // ES 是近实时：bulk 写完默认要等 refresh_interval（1s）才可搜。
+            // 不显式刷新就立刻重跑 ids，会把刚补好的文档又判成缺失（实测 100 条里 35 条误报）。
+            EsHttpClient.Response refreshed = client.postJson("/" + spec.indexPrefix() + "-*/_refresh", "");
+            if (!refreshed.ok()) {
+                LOG.warn("refresh 失败，修复后复查可能含近实时误报: {}", refreshed.errorSummary());
+            }
+        }
         // 修复后重跑：这是唯一能证明「修好了」的证据，不能只看写入计数
         Report after = idsMode(client, conn, spec, schema, from, to, batch, maxDiff);
         after.mode = "repair";
@@ -756,7 +805,12 @@ public final class ConsistencyCli {
     }
 
     /**
-     * 从 DB 读整行重投影后补写，version=0 + external_gte：只补缺失，不会覆盖已有文档。
+     * 从 DB 读整行重投影后补写。
+     *
+     * <p>首选 version=0 + external_gte：只补缺失，不会覆盖已有文档。
+     * 但被删除过的文档在 ES 里留有墓碑版本（current version 高于 0），external_gte 会拒绝，
+     * 因此对 409 的条目再查一次 ES：确实不存在的用无条件 index 重建（无在线文档可覆盖），
+     * 仍存在的才算真正的并发冲突。
      *
      * @return [成功写入数, 失败数]；成功数不能把 409/失败算进去，否则报告会虚报修复量
      */
@@ -783,6 +837,9 @@ public final class ConsistencyCli {
         String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
                 + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
         StringBuilder bulk = new StringBuilder(keys.size() * 512);
+        List<String> docIds = new ArrayList<String>(keys.size());
+        List<String> docIndexes = new ArrayList<String>(keys.size());
+        List<String> docBodies = new ArrayList<String>(keys.size());
         int written = 0;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setFetchSize(2000);
@@ -803,9 +860,13 @@ public final class ConsistencyCli {
                     }
                     String index = SearchDocumentMapper.indexName(spec, time);
                     String id = SearchDocumentMapper.docId(spec, doc);
+                    String body = Json.write(doc);
                     bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":")
                             .append(Json.write(id)).append(",\"version\":0,\"version_type\":\"external_gte\"}}\n");
-                    bulk.append(Json.write(doc)).append('\n');
+                    bulk.append(body).append('\n');
+                    docIds.add(id);
+                    docIndexes.add(index);
+                    docBodies.add(body);
                     written++;
                 }
             }
@@ -824,18 +885,67 @@ public final class ConsistencyCli {
                     ? "items=" + result.getItems().size() + " 与提交 " + written + " 不一致"
                     : result.getParseError()));
         }
-        int failed = 0;
+        int failedFirst = 0;
         int conflict = 0;
+        List<Integer> conflicted = new ArrayList<Integer>();
+        int pos = 0;
         for (EsHttpClient.BulkItemResult item : result.getItems()) {
             if (item.isVersionConflict()) {
-                // 我们读完之后又被在线写入抢先：文档已存在，不算修好也不算失败
-                conflict++;
+                conflicted.add(pos);
             } else if (!item.isSuccess()) {
-                failed++;
+                failedFirst++;
+            }
+            pos++;
+        }
+        // 409 有两种完全不同的含义，必须分开：
+        //   a) 在线写入抢先 → 文档真的在，算冲突，不能重复写；
+        //   b) 墓碑版本冲突 → 文档被删过，ES 保留删除时的版本号（current version 1），
+        //      而 repair 固定提交 version=0，external_gte 判定 0 < 1 直接拒绝。
+        //      这种情况文档其实不存在，不重建就永远修不好（且会误报「已存在」）。
+        // 判据只能是再查一次 ES：真不存在的，用无条件 index 重建（此时没有在线文档可覆盖）。
+        int restored = 0;
+        int retryFailed = 0;
+        if (!conflicted.isEmpty()) {
+            List<String> conflictedIds = new ArrayList<String>(conflicted.size());
+            for (Integer p : conflicted) {
+                conflictedIds.add(docIds.get(p));
+            }
+            Map<String, JsonNode> alive = fetchExisting(client, spec.indexPrefix() + "-*", conflictedIds, false);
+            StringBuilder retry = new StringBuilder();
+            int retryCount = 0;
+            for (Integer p : conflicted) {
+                if (alive.containsKey(docIds.get(p))) {
+                    conflict++;
+                    continue;
+                }
+                retry.append("{\"index\":{\"_index\":\"").append(docIndexes.get(p)).append("\",\"_id\":")
+                        .append(Json.write(docIds.get(p))).append("}}\n");
+                retry.append(docBodies.get(p)).append('\n');
+                retryCount++;
+            }
+            if (retryCount > 0) {
+                EsHttpClient.Response retryResponse = client.bulk(retry.toString());
+                if (!retryResponse.ok()) {
+                    throw new IllegalStateException("墓碑重建 bulk 失败: " + retryResponse.errorSummary());
+                }
+                EsHttpClient.BulkResult retryResult = EsHttpClient.parseBulk(retryResponse.body());
+                if (retryResult.getParseError() != null || retryResult.getItems().size() != retryCount) {
+                    throw new IllegalStateException("墓碑重建响应异常: items=" + retryResult.getItems().size()
+                            + " 与提交 " + retryCount + " 不一致");
+                }
+                for (EsHttpClient.BulkItemResult item : retryResult.getItems()) {
+                    if (item.isSuccess()) {
+                        restored++;
+                    } else {
+                        retryFailed++;
+                    }
+                }
             }
         }
-        int success = written - failed - conflict;
-        LOG.info("补写完成: 读到 {} 条，成功 {}，已存在(409) {}，失败 {}", written, success, conflict, failed);
+        int failed = failedFirst + retryFailed;
+        int success = written - conflicted.size() - failedFirst + restored;
+        LOG.info("补写完成: 读到 {} 条，新建 {}，墓碑重建 {}，已存在(409) {}，失败 {}",
+                written, success - restored, restored, conflict, failed);
         return new int[]{success, failed};
     }
 
