@@ -63,7 +63,10 @@ public final class RealE2ECli {
         if (Boolean.parseBoolean(opts.getOrDefault("init-db", "false"))) {
             File sqlDir = resolveSqlDir(opts.get("sql-dir"));
             try (Connection conn = DriverManager.getConnection(jdbcUrl, jdbcUser, jdbcPassword)) {
-                for (String file : new String[]{"01-base-tables.sql", "02-trail-tables.sql", "03-indexes.sql"}) {
+                // 05 必须一起执行：轨迹 Sink 与事实行同事务写 outbox，
+                // 缺表会让整个事务回滚（表现为「流水有数、轨迹表 0 行」）。
+                for (String file : new String[]{"01-base-tables.sql", "02-trail-tables.sql",
+                        "03-indexes.sql", "05-outbox-v2.sql"}) {
                     SqlRunner.executeFile(conn, new File(sqlDir, file));
                 }
             }
@@ -113,7 +116,10 @@ public final class RealE2ECli {
         }
 
         try (Connection conn = DriverManager.getConnection(jdbcUrl, jdbcUser, jdbcPassword)) {
-            TrailVerifier.Report report = new TrailVerifier(conn, schema).verify();
+            // 本链路止于「轨迹表 + Outbox」，没有 relay 进程，事件必然停在 PENDING；
+            // 「无积压」在这里没有意义，关掉以免把正常结果判成 FAIL（relay 由 cdc-acceptance.sh 覆盖）
+            TrailVerifier.Report report = new TrailVerifier(conn, schema)
+                    .requireOutboxDrained(false).verify();
             String text = report.toText();
             System.out.println(text);
             Files.write(new File(outDir, "verify-report.txt").toPath(), text.getBytes(StandardCharsets.UTF_8));
