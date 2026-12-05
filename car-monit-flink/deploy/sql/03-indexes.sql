@@ -88,3 +88,50 @@ CREATE INDEX IF NOT EXISTS idx_outbox_status
 -- 现网若已存在重复 event_id，需先按 event_id 去重再建唯一索引，否则会失败。
 CREATE UNIQUE INDEX IF NOT EXISTS uq_outbox_event_id
   ON search_sync_outbox (event_id);
+
+-- ---------------------------------------------------------------------------
+-- 五、主键与 REPLICA IDENTITY（逻辑复制 / CDC 的前提，别删）
+-- ---------------------------------------------------------------------------
+-- 只建唯一索引不够：pg_class.relreplident 仍是 'i'，但没有任何索引被标记为
+-- replica identity，PG 判定该表「没有 replica identity」。一旦表进了 publication
+-- 且 publish 含 delete/update（默认含），源库会直接拒绝写入：
+--   ERROR: cannot delete from table "..." because it does not have a replica identity
+--          and publishes deletes
+-- 后果不是 CDC 报错，而是**业务侧的 DELETE/UPDATE 全部失败**，且 CDC 永远收不到
+-- 更新/删除事件，ES 只能新增不能改删。
+--
+-- ADD CONSTRAINT ... PRIMARY KEY USING INDEX 复用上面的唯一索引：不重建、不额外耗时，
+-- 只是把索引「认领」为主键。随后 REPLICA IDENTITY DEFAULT 让 PG 用主键做身份标识。
+DO $$
+DECLARE
+  pair text[];
+BEGIN
+  FOREACH pair SLICE 1 IN ARRAY ARRAY[
+    ['ods_rt_szdn_snapshot_flow_addcode', 'pk_gantry_big_id', 'uq_gantry_big_id'],
+    ['ods_rt_szdn_snapshot_flow_provcapture_addcode', 'pk_prov_big_id', 'uq_prov_big_id'],
+    ['ods_rt_szdn_snapshot_flow_stationcapture_addcode', 'pk_station_big_id', 'uq_station_big_id'],
+    ['ods_lwzxsfsj_fee_records_01', 'pk_fee_records_big_id', 'uq_fee_records_big_id'],
+    ['ods_lwzxsfsj_fee_station_enter_01', 'pk_fee_station_enter_big_id', 'uq_fee_station_enter_big_id'],
+    ['ods_lwzxsfsj_fee_station_exit_01', 'pk_fee_station_exit_big_id', 'uq_fee_station_exit_big_id'],
+    ['ods_cxzt_fwqclls', 'pk_service_area_big_id', 'uq_service_area_big_id']
+  ]
+  LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = pair[2]) THEN
+      EXECUTE format('ALTER TABLE %I ADD CONSTRAINT %I PRIMARY KEY USING INDEX %I',
+                     pair[1], pair[2], pair[3]);
+    END IF;
+    EXECUTE format('ALTER TABLE %I REPLICA IDENTITY DEFAULT', pair[1]);
+  END LOOP;
+END $$;
+
+-- 过磅表的主键是 datauuid（唯一索引建在 datauuid 上，非 big_id）
+ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure
+  ALTER COLUMN datauuid SET NOT NULL;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_border_datauuid') THEN
+    ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure
+      ADD CONSTRAINT pk_border_datauuid PRIMARY KEY USING INDEX uq_border_weighing_datauuid;
+  END IF;
+END $$;
+ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure REPLICA IDENTITY DEFAULT;

@@ -87,7 +87,9 @@ START7_MS=$((END_MS - 7*86400000))
 START31_MS=$((END_MS - 31*86400000))
 START365_MS=$((END_MS - 365*86400000))
 
-fmt() { date -d "@$(($1/1000))" '+%Y-%m-%d %H:%M:%S'; }
+# 时间参数必须 URL 编码：HTTP 请求行里不能出现空格，裸空格会被 Tomcat 直接 400。
+# 后端 Mapper 用 to_timestamp(...,'yyyy-mm-dd HH24:MI:SS') 严格解析，所以只能编码不能换成 T 分隔。
+fmt() { date -d "@$(($1/1000))" '+%Y-%m-%d%%20%H:%M:%S'; }
 
 echo "压测输出目录: ${OUT_DIR}" | tee "${OUT_DIR}/summary.txt"
 {
@@ -119,14 +121,14 @@ for w in "${WINDOWS[@]}"; do
     run_case "fee-${w}-plate" "${BASE_URL}/base/feerecords/list" \
       "pageNum=1&pageSize=20&inApplyTime1=${BT}&inApplyTime2=${ET}&vehicleplate=\${plate}" "${t}"
     # 轨迹：时间窗 + 车牌
-    run_case "track-${w}-plate" "${BASE_URL}/carTrackQueryByCarNo" \
+    run_case "track-${w}-plate" "${BASE_URL}/base/sysutil/carTrackQueryByCarNo" \
       "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&carNo=\${plate}" "${t}"
     # 维度名称模糊（仅 7d 档，避免矩阵爆炸）
     if [[ "$w" == "7d" ]]; then
       run_case "snapshot-${w}-org" "${BASE_URL}/base/snapshotflow/list" \
-        "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&orgname=吉安" "${t}"
+        "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&orgname=%E5%90%89%E5%AE%89" "${t}"
       run_case "fee-${w}-section" "${BASE_URL}/base/feerecords/list" \
-        "pageNum=1&pageSize=20&inApplyTime1=${BT}&inApplyTime2=${ET}&sectionname=东" "${t}"
+        "pageNum=1&pageSize=20&inApplyTime1=${BT}&inApplyTime2=${ET}&sectionname=%E4%B8%9C" "${t}"
     fi
   done
 done
