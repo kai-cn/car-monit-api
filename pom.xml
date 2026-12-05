@@ -31,7 +31,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mysql-connector-java.version>8.0.27</mysql-connector-java.version>
         <dynamic-datasource-spring-boot-starter.version>3.4.0</dynamic-datasource-spring-boot-starter.version>
-        <spring-kafka.version>2.5.15.RELEASE</spring-kafka.version>
+        <!-- 与 Spring Boot 2.7.18 的 KafkaAutoConfiguration 对齐：Boot 2.7 期望 2.8.x，
+             钉在 2.5.15 会让 KafkaAutoConfiguration 内省时抛
+             NoClassDefFoundError: org/springframework/kafka/retrytopic/RetryTopicConfiguration，
+             pro-business-api 直接起不来（实测）。该属性名与 Boot BOM 的占位符同名，
+             写在这里会覆盖 BOM 的受管版本，因此必须写成与 Boot 匹配的版本。 -->
+        <spring-kafka.version>2.8.11</spring-kafka.version>
         <!-- RocketMQ版本 -->
         <rocketmq.version>2.2.3</rocketmq.version>
         <!-- RabbitMQ版本 -->
