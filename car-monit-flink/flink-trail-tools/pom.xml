@@ -99,6 +99,9 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
             <version>${junit.version}</version>
+            <!-- 仅用于版本仲裁：kafka 测试依赖会传递 5.8.2（compile），必须用 test 作用域，
+                 否则会把 junit 打进 shaded 生产包 -->
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.assertj</groupId>

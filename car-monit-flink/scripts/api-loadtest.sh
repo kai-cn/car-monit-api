@@ -28,6 +28,7 @@ TOKEN=""
 QUICK=false
 DURATION=60
 PLATE_POOL=500
+PLATE_FILE=""
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT_DIR="${MODULE_DIR}/target/loadtest/${STAMP}"
 
@@ -38,6 +39,7 @@ for arg in "$@"; do
     --quick=*) QUICK="${arg#*=}" ;;
     --duration=*) DURATION="${arg#*=}" ;;
     --plate-pool=*) PLATE_POOL="${arg#*=}" ;;
+    --plate-file=*) PLATE_FILE="${arg#*=}" ;;
     -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "未知参数: $arg"; exit 2 ;;
   esac
@@ -46,6 +48,9 @@ done
 mkdir -p "${OUT_DIR}"
 HEADERS=""
 if [[ -n "${TOKEN}" ]]; then HEADERS="X-Internal-Token:${TOKEN}"; fi
+# 车牌文件用数组传递：`${VAR:+--opt="$VAR"}` 里的引号是字面量，会把引号一起塞进参数
+PLATE_ARG=()
+if [[ -n "${PLATE_FILE}" ]]; then PLATE_ARG=(--plate-file="${PLATE_FILE}"); fi
 
 if [[ "${QUICK}" == "true" ]]; then
   WINDOWS=("1d" "7d")
@@ -68,6 +73,7 @@ run_case() {
     --warmup=10 \
     --ramp=5 \
     --plate-pool="${PLATE_POOL}" \
+    "${PLATE_ARG[@]}" \
     --label="${name}-t${threads}" \
     --summary-csv="${OUT_DIR}/summary.csv" \
     --csv="${OUT_DIR}/${name}-t${threads}.csv" \
@@ -102,21 +108,25 @@ for w in "${WINDOWS[@]}"; do
   ET="$(fmt "$END_MS")"
 
   for t in "${THREADS[@]}"; do
+    # 参数名必须与后端 Mapper/VO 对齐，否则时间窗被静默忽略、查询退化成全表扫描：
+    #   门架 applyTime1/applyTime2 + platenumber
+    #   收费 inApplyTime1/inApplyTime2 + vehicleplate（Mapper 用的是 inApplyTime*）
+    #   轨迹 carNo + applyTime1/applyTime2（CarParaVO）
     # 门架：时间窗 + 车牌片段（最常见的模糊检索）
     run_case "snapshot-${w}-plate" "${BASE_URL}/base/snapshotflow/list" \
-      "pageNum=1&pageSize=20&beginTime=${BT}&endTime=${ET}&platenumber=\${plate}" "${t}"
+      "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&platenumber=\${plate}" "${t}"
     # 收费：时间窗 + 车牌片段
     run_case "fee-${w}-plate" "${BASE_URL}/base/feerecords/list" \
-      "pageNum=1&pageSize=20&beginTime=${BT}&endTime=${ET}&vehicleplate=\${plate}" "${t}"
+      "pageNum=1&pageSize=20&inApplyTime1=${BT}&inApplyTime2=${ET}&vehicleplate=\${plate}" "${t}"
     # 轨迹：时间窗 + 车牌
     run_case "track-${w}-plate" "${BASE_URL}/carTrackQueryByCarNo" \
-      "pageNum=1&pageSize=20&beginTime=${BT}&endTime=${ET}&envehicleid=\${plate}" "${t}"
+      "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&carNo=\${plate}" "${t}"
     # 维度名称模糊（仅 7d 档，避免矩阵爆炸）
     if [[ "$w" == "7d" ]]; then
       run_case "snapshot-${w}-org" "${BASE_URL}/base/snapshotflow/list" \
-        "pageNum=1&pageSize=20&beginTime=${BT}&endTime=${ET}&orgname=吉安" "${t}"
+        "pageNum=1&pageSize=20&applyTime1=${BT}&applyTime2=${ET}&orgname=吉安" "${t}"
       run_case "fee-${w}-section" "${BASE_URL}/base/feerecords/list" \
-        "pageNum=1&pageSize=20&beginTime=${BT}&endTime=${ET}&sectionname=东" "${t}"
+        "pageNum=1&pageSize=20&inApplyTime1=${BT}&inApplyTime2=${ET}&sectionname=东" "${t}"
     fi
   done
 done

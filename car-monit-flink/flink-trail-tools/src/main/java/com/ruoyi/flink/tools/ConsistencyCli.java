@@ -205,8 +205,9 @@ public final class ConsistencyCli {
         // ES 只有一份文档，所以 DB 侧必须去重计数，否则这几对重复会让 count 永远报漂移。
         boolean trail = "trail".equals(spec.logicalName());
         // 轨迹表按 cid 幂等，但历史数据可能一个 cid 多行（跨日重发时旧分区那行删不掉）。
-        // 桶内 DISTINCT 只能消掉同小时内的重复；跨桶重复仍会让 dbCount 略大于 ids 的去重数，
-        // 因此额外统计 duplicateKeys，让运维一眼看出漂移是「同步问题」还是「数据重复」。
+        // 桶内 DISTINCT 只能消掉同小时内的重复；跨桶重复仍会让 dbCount 略大于 ids 的去重数。
+        // duplicateKeys 统计的是**桶内**重复（与 dbCount 同口径），用于判断漂移是否由数据重复引起；
+        // 跨桶重复只能靠 ids 模式发现（那里是窗口级 DISTINCT）。
         String countExpr = trail ? "count(DISTINCT " + quote(pk) + ")" : "count(*)";
         String rowsExpr = "count(*)";
         String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, " + countExpr
@@ -877,6 +878,12 @@ public final class ConsistencyCli {
         if (stillExists.size() > 0) {
             LOG.warn("复核发现 {} 条在 DB 中确实存在（多为扫描后新增），已跳过不删", stillExists.size());
         }
+        // 系统性误判保护：若大半「多余」其实都存在，说明 extraInEs 的判定口径出了问题
+        // （主键类型/文本格式/schema），此时继续删就是数据销毁。宁可整批拒绝。
+        if (ids.size() >= 10 && stillExists.size() * 2 > ids.size()) {
+            throw new IllegalStateException("拒绝删除：复核命中 " + stillExists.size() + "/" + ids.size()
+                    + " 条，超过半数，疑似 extraInEs 判定口径错误。整批已中止");
+        }
         if (rechecked.isEmpty()) {
             return 0;
         }
@@ -975,7 +982,7 @@ public final class ConsistencyCli {
         private boolean truncated;
         private long driftBuckets;
         private long driftDelta;
-        /** 轨迹表：窗口内行数与去重 cid 数之差（跨桶重复）。 */
+        /** 轨迹表：同一小时桶内「行数 − 去重 cid 数」之和。跨桶重复不计入（需 ids 模式判定）。 */
         private long duplicateKeys;
         private int repairedMissing;
         private int repairFailed;

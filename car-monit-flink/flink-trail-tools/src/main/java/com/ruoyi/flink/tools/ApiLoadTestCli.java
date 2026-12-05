@@ -67,7 +67,11 @@ public final class ApiLoadTestCli {
         int timeoutMs = Integer.parseInt(opts.getOrDefault("timeout", "10000"));
         String method = opts.getOrDefault("method", bodyTemplate == null ? "GET" : "POST");
         Map<String, String> headers = parseHeaders(opts.get("headers"));
-        String[] plates = buildPlatePool(Integer.parseInt(opts.getOrDefault("plate-pool", "1")));
+        // 车牌池必须来自真实数据：随机拼出来的车牌查询会全部命中 0 行，
+        // 压测测到的是「空结果路径」，比不压还危险（看起来很快）。
+        String[] plates = opts.get("plate-file") != null
+                ? readPlateFile(opts.get("plate-file"), Integer.parseInt(opts.getOrDefault("plate-pool", "1")))
+                : buildPlatePool(Integer.parseInt(opts.getOrDefault("plate-pool", "1")));
         final String bodyTemplateFinal = bodyTemplate;
         String csvPath = opts.get("csv");
         String jsonPath = opts.get("json");
@@ -302,6 +306,33 @@ public final class ApiLoadTestCli {
             }
         }
         return headers;
+    }
+
+    /** 从文件读真实车牌（每行一个，忽略空行与 # 注释），不足时循环补齐。 */
+    private static String[] readPlateFile(String path, int size) throws Exception {
+        java.util.List<String> lines = new java.util.ArrayList<String>();
+        java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.io.FileInputStream(path), java.nio.charset.StandardCharsets.UTF_8));
+        try {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String value = line.trim();
+                if (!value.isEmpty() && !value.startsWith("#")) {
+                    lines.add(value);
+                }
+            }
+        } finally {
+            reader.close();
+        }
+        if (lines.isEmpty()) {
+            throw new IllegalArgumentException("车牌文件为空: " + path);
+        }
+        int count = Math.max(1, size);
+        String[] plates = new String[count];
+        for (int i = 0; i < count; i++) {
+            plates[i] = lines.get(i % lines.size());
+        }
+        return plates;
     }
 
     private static String[] buildPlatePool(int size) {

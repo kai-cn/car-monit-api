@@ -29,8 +29,8 @@ class ConsistencyCliTest {
     void moneyUsesTolerance() {
         assertNull(ConsistencyCli.compareValue("fee", 12.345, 12.349));
         assertNotNull(ConsistencyCli.compareValue("fee", 12.345, 12.36));
-        // 非金额字段不容差
-        assertNotNull(ConsistencyCli.compareValue("laneid", 1, 2));
+        // 非金额字段不容差：1.0 vs 1.004 的差在金额容差内，若把容差误用到所有数值字段就会漏报
+        assertNotNull(ConsistencyCli.compareValue("laneid", 1.0, 1.004));
     }
 
     @Test
@@ -57,6 +57,9 @@ class ConsistencyCliTest {
         assertEquals(Instant.parse("2026-12-04T16:00:00Z"), date);   // 上海 00:00
         Instant datetime = ConsistencyCli.parseInstant("2026-12-05 12:00:00", Instant.EPOCH);
         assertEquals(Instant.parse("2026-12-05T04:00:00Z"), datetime);
+        // T 分隔（前端常这么传）
+        assertEquals(Instant.parse("2026-12-05T04:00:00Z"),
+                ConsistencyCli.parseInstant("2026-12-05T12:00:00", Instant.EPOCH));
         Instant millis = ConsistencyCli.parseInstant("1796400000000", Instant.EPOCH);
         assertEquals(1796400000000L, millis.toEpochMilli());
         assertEquals(Instant.EPOCH, ConsistencyCli.parseInstant(null, Instant.EPOCH));
