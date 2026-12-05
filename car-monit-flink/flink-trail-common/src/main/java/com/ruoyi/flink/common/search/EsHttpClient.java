@@ -73,6 +73,14 @@ public final class EsHttpClient {
         return execute("DELETE", path, null, null);
     }
 
+    /**
+     * 带 body 的 DELETE。ES 的 `DELETE /_pit` 要求 body 里给 `{"id": "..."}`，
+     * 不带 body 会 400（`[id] is required`）—— 调用方若把异常吞掉，PIT 就永远不释放。
+     */
+    public Response deleteJson(String path, String json) throws IOException {
+        return execute("DELETE", path, json, "application/json");
+    }
+
     public Response bulk(String ndjson) throws IOException {
         return execute("POST", "/_bulk", ndjson, "application/x-ndjson");
     }

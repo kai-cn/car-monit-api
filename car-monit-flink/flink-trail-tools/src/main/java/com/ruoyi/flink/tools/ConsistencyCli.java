@@ -3,7 +3,7 @@
  *              count  —— 单次扫描按小时分桶，DB 与 ES 桶计数比对（能发现整段缺失/基数漂移）；
  *              ids    —— 双向批量成员检查（DB→ES 用 _mget，ES→DB 用 PIT + search_after），
  *                        不做排序归并，天然规避 int8 数值序与 keyword 字典序不一致；
- *              sample —— 随机主键双向抽样 + 字段级比对（发现字段错误/类型错误）；
+ *              sample —— 随机时间点取样 + 字段级比对（发现字段错误/类型错误）；
  *              repair —— 按 ids 结果补写缺失文档 / 删除多余文档，修完必须重跑 ids 归零。
  *
  *              设计取舍：
@@ -12,7 +12,9 @@
  *              2) `_mget` 必须打索引通配（`prefix-*`），不能打读别名：别名关联多索引时 ES 直接 400
  *                 （`alias [...] has more than one index associated with it`），这是 v0.2 的实测结论；
  *              3) 差异列表有上限（--max-diff，默认 10000），超限置 truncated=true 并返回 4，
- *                 与「真的有差异」的 2 区分开——CI 里这两种情况的处置完全不同。
+ *                 与「真的有差异」的 2 区分开——CI 里这两种情况的处置完全不同；
+ *              4) 内存必须真的是 O(batch)：轨迹表按 cid 去重下沉到 SQL（DISTINCT），
+ *                 不在进程里攒 Set —— 963 万主键的 Set 约 1.2 GB，与 `-Xmx1500m` 的启动参数冲突。
  * @author deepseek-v4.1-flash
  * @date 2026-12-05
  * @usage
@@ -22,11 +24,13 @@
  */
 package com.ruoyi.flink.tools;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
-import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Json;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +45,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -48,11 +53,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -82,7 +87,18 @@ public final class ConsistencyCli {
     private ConsistencyCli() {
     }
 
-    public static int run(Map<String, String> opts) throws Exception {
+    public static int run(Map<String, String> opts) {
+        try {
+            return execute(opts);
+        } catch (Throwable t) {
+            // 必须收敛成 3：ToolCli 是 `System.exit(run(opts))`，异常逃出去会让 JVM 以 1 退出，
+            // 而 1 在 CI 里没有约定，会被当成「未知失败」而不是「环境/参数问题」。
+            LOG.error("对账执行失败: {}", t.getMessage(), t);
+            return RC_ERROR;
+        }
+    }
+
+    private static int execute(Map<String, String> opts) throws Exception {
         String mode = opts.getOrDefault("mode", "count");
         String tableName = opts.getOrDefault("table", "trail");
         String jdbcUrl = opts.get("jdbc-url");
@@ -97,6 +113,8 @@ public final class ConsistencyCli {
         int maxDiff = Integer.parseInt(opts.getOrDefault("max-diff", "10000"));
         boolean deleteExtra = Boolean.parseBoolean(opts.getOrDefault("delete-extra", "false"));
         int sampleSize = Integer.parseInt(opts.getOrDefault("samples", "200"));
+        // 固定种子便于复现；但反复用同一个种子会永远抽同一批行，CI 里应轮换
+        long seed = Long.parseLong(opts.getOrDefault("seed", "20261205"));
 
         Instant to = parseInstant(opts.get("to"), Instant.now());
         Instant from = parseInstant(opts.get("from"), to.minusSeconds(86400L));
@@ -120,18 +138,21 @@ public final class ConsistencyCli {
         int rc = RC_OK;
 
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
-            // 会话时区必须固定：不固定会让 date_trunc 的桶边界与 ES 的 +08:00 差 8 小时
-            conn.createStatement().execute("SET TIME ZONE 'Asia/Shanghai'");
+            // 时间列是无时区 timestamp（语义上是 Asia/Shanghai 墙上时间），date_trunc 本身不看会话时区；
+            // 这里显式设置是为了防御 timestamptz 列与函数默认值，并让同会话内的 to_char/区间比较口径一致。
+            try (Statement st = conn.createStatement()) {
+                st.execute("SET TIME ZONE 'Asia/Shanghai'");
+            }
             conn.setAutoCommit(false);
             for (TableSpec spec : specs) {
                 long begin = System.currentTimeMillis();
                 Report report;
                 if ("count".equals(mode)) {
-                    report = countMode(client, conn, spec, schema, from, to, batch);
+                    report = countMode(client, conn, spec, schema, from, to);
                 } else if ("ids".equals(mode)) {
                     report = idsMode(client, conn, spec, schema, from, to, batch, maxDiff);
                 } else if ("sample".equals(mode)) {
-                    report = sampleMode(client, conn, spec, schema, from, to, sampleSize, maxDiff);
+                    report = sampleMode(client, conn, spec, schema, from, to, sampleSize, maxDiff, seed);
                 } else if ("repair".equals(mode)) {
                     report = repairMode(client, conn, spec, schema, from, to, batch, maxDiff, deleteExtra);
                 } else {
@@ -176,12 +197,17 @@ public final class ConsistencyCli {
     // ==================================================================================
 
     private static Report countMode(EsHttpClient client, Connection conn, TableSpec spec, String schema,
-                                    Instant from, Instant to, int batch) throws Exception {
+                                    Instant from, Instant to) throws Exception {
         Report report = new Report(spec.logicalName(), "count");
         String timeColumn = spec.timeColumn();
-        String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, count(*) AS c FROM "
+        String pk = spec.keyColumn();
+        // 轨迹表按 cid 幂等，但历史数据可能一个 cid 多行（跨日重发时旧分区那行删不掉）。
+        // ES 只有一份文档，所以 DB 侧必须去重计数，否则这几对重复会让 count 永远报漂移。
+        String countExpr = "trail".equals(spec.logicalName()) ? "count(DISTINCT " + quote(pk) + ")" : "count(*)";
+        String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, " + countExpr + " AS c FROM "
                 + quote(schema) + "." + quote(spec.physicalTable())
-                + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ? GROUP BY 1";
+                + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ? AND "
+                + quote(pk) + " IS NOT NULL GROUP BY 1";
         Map<Long, Long> dbBuckets = new TreeMap<Long, Long>();
         long dbTotal = 0L;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -198,23 +224,32 @@ public final class ConsistencyCli {
                 }
             }
         }
+        // 主键为空的行无法同步（投影必然返回 null），单列出来，不能计入「一致率」分母
+        report.unsyncable = countUnsyncable(conn, spec, schema, from, to);
 
         String timeField = SearchDocumentMapper.timeFieldOf(spec);
-        String body = "{\"size\":0,\"track_total_hits\":true,"
-                + "\"query\":{\"bool\":{\"filter\":[{\"term\":{\"source_table\":\"" + spec.logicalName() + "\"}},"
-                + rangeFilter(timeField, from, to) + "]}},"
-                + "\"aggs\":{\"h\":{\"date_histogram\":{\"field\":\"" + timeField + "\","
-                + "\"fixed_interval\":\"1h\",\"time_zone\":\"+08:00\",\"min_doc_count\":0}}}}";
-        EsHttpClient.Response response = client.postJson("/" + spec.indexPrefix() + "-*/_search?ignore_unavailable=true", body);
+        ObjectNode body = Json.newObject();
+        body.put("size", 0);
+        body.put("track_total_hits", true);
+        ObjectNode query = body.putObject("query").putObject("bool");
+        ArrayNode filters = query.putArray("filter");
+        filters.addObject().putObject("term").put("source_table", spec.logicalName());
+        filters.add(Json.readTree(rangeFilter(timeField, from, to)));
+        ObjectNode histogram = body.putObject("aggs").putObject("h").putObject("date_histogram");
+        histogram.put("field", timeField);
+        histogram.put("fixed_interval", "1h");
+        histogram.put("time_zone", "+08:00");
+        histogram.put("min_doc_count", 0);
+
+        EsHttpClient.Response response = client.postJson(
+                "/" + spec.indexPrefix() + "-*/_search?ignore_unavailable=true", Json.write(body));
         if (!response.ok()) {
             throw new IllegalStateException("ES count 查询失败: " + response.errorSummary());
         }
         Map<Long, Long> esBuckets = new TreeMap<Long, Long>();
-        long esTotal = 0L;
-        com.fasterxml.jackson.databind.JsonNode root = Json.readTree(response.body());
-        esTotal = root.path("hits").path("total").path("value").asLong(0L);
-        com.fasterxml.jackson.databind.JsonNode buckets = root.path("aggregations").path("h").path("buckets");
-        for (com.fasterxml.jackson.databind.JsonNode bucket : buckets) {
+        JsonNode root = Json.readTree(response.body());
+        long esTotal = root.path("hits").path("total").path("value").asLong(0L);
+        for (JsonNode bucket : root.path("aggregations").path("h").path("buckets")) {
             long key = bucket.path("key").asLong();
             long count = bucket.path("doc_count").asLong();
             if (count > 0) {
@@ -246,6 +281,21 @@ public final class ConsistencyCli {
         return report;
     }
 
+    /** 窗口内主键为空的行数：这些行永远进不了 ES，必须单列。 */
+    private static long countUnsyncable(Connection conn, TableSpec spec, String schema,
+                                        Instant from, Instant to) throws Exception {
+        String sql = "SELECT count(*) FROM " + quote(schema) + "." + quote(spec.physicalTable())
+                + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ? AND "
+                + quote(spec.keyColumn()) + " IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.ofInstant(from, ZONE)));
+            ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.ofInstant(to, ZONE)));
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        }
+    }
+
     // ==================================================================================
     // ids：双向批量成员检查
     // ==================================================================================
@@ -256,13 +306,15 @@ public final class ConsistencyCli {
         String indexPattern = spec.indexPrefix() + "-*";
         String timeColumn = spec.timeColumn();
         String pk = spec.keyColumn();
-
-        // ---------- 正向：DB → ES ----------
-        String sql = "SELECT " + quote(pk) + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        // 轨迹表一个 cid 可能多行，去重下沉到 SQL；其余表主键唯一，DISTINCT 只会白白多一次排序
+        String select = "trail".equals(spec.logicalName())
+                ? "SELECT DISTINCT " + quote(pk)
+                : "SELECT " + quote(pk);
+        String sql = select + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
                 + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ?";
         long dbTotal = 0L;
+        long nullKeys = 0L;
         List<String> buffer = new ArrayList<String>(batch);
-        Set<String> seen = new LinkedHashSet<String>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setFetchSize(batch);
             ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.ofInstant(from, ZONE)));
@@ -271,11 +323,7 @@ public final class ConsistencyCli {
                 while (rs.next()) {
                     String key = rs.getString(1);
                     if (key == null) {
-                        continue;
-                    }
-                    // 同批去重：轨迹表历史上可能一个 cid 多行（幂等 upsert 之前的数据），
-                    // ES 里只有一份文档，不去重会把「1 条缺失」放大成 N 条。
-                    if (!seen.add(key)) {
+                        nullKeys++;
                         continue;
                     }
                     dbTotal++;
@@ -291,9 +339,11 @@ public final class ConsistencyCli {
             mgetMissing(client, spec, indexPattern, buffer, report, maxDiff);
         }
         report.dbCount = dbTotal;
+        report.unsyncable = nullKeys;
 
         // ---------- 反向：ES → DB ----------
-        long esTotal = reverseScan(client, conn, spec, schema, indexPattern, from, to, batch, report, maxDiff);
+        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
+        long esTotal = reverseScan(client, conn, spec, schema, indexPattern, from, to, batch, report, maxDiff, pkType);
         report.esCount = esTotal;
         return report;
     }
@@ -301,38 +351,38 @@ public final class ConsistencyCli {
     /** DB→ES：一批主键一次 _mget，缺失者计入 missingInEs。 */
     private static void mgetMissing(EsHttpClient client, TableSpec spec, String indexPattern,
                                     List<String> keys, Report report, int maxDiff) throws Exception {
-        StringBuilder body = new StringBuilder(keys.size() * 32 + 16);
-        body.append("{\"ids\":[");
-        for (int i = 0; i < keys.size(); i++) {
-            if (i > 0) {
-                body.append(',');
-            }
-            body.append('"').append(escape(spec.logicalName() + ":" + keys.get(i))).append('"');
+        ObjectNode body = Json.newObject();
+        ArrayNode ids = body.putArray("ids");
+        for (String key : keys) {
+            ids.add(spec.logicalName() + ":" + key);
         }
-        body.append("]}");
-        EsHttpClient.Response response = client.postJson("/" + indexPattern + "/_mget?_source=false", body.toString());
+        EsHttpClient.Response response = client.postJson("/" + indexPattern + "/_mget?_source=false", Json.write(body));
         if (!response.ok()) {
             // 索引尚未创建是「ES 侧完全没同步」的合法状态，不能当成执行错误
             if (response.status() == 404) {
                 LOG.warn("索引 {} 不存在，全部记为缺失", indexPattern);
                 for (String key : keys) {
-                    recordMissing(report, spec, key, maxDiff);
+                    recordMissing(report, key, maxDiff);
                 }
                 return;
             }
             throw new IllegalStateException("_mget 失败: " + response.errorSummary());
         }
-        com.fasterxml.jackson.databind.JsonNode docs = Json.readTree(response.body()).path("docs");
+        JsonNode docs = Json.readTree(response.body()).path("docs");
+        if (docs.size() != keys.size()) {
+            // 依赖「响应顺序与请求一致」的地方很多，长度对不上时宁可报错，不要错位统计
+            throw new IllegalStateException("_mget 响应条数 " + docs.size() + " 与请求 " + keys.size() + " 不一致");
+        }
         int index = 0;
-        for (com.fasterxml.jackson.databind.JsonNode doc : docs) {
+        for (JsonNode doc : docs) {
             String key = keys.get(index++);
             if (!doc.path("found").asBoolean(false)) {
-                recordMissing(report, spec, key, maxDiff);
+                recordMissing(report, key, maxDiff);
             }
         }
     }
 
-    private static void recordMissing(Report report, TableSpec spec, String key, int maxDiff) {
+    private static void recordMissing(Report report, String key, int maxDiff) {
         report.missingInEs++;
         if (report.missingSample.size() < maxDiff) {
             report.missingSample.add(key);
@@ -348,8 +398,7 @@ public final class ConsistencyCli {
      */
     private static long reverseScan(EsHttpClient client, Connection conn, TableSpec spec, String schema,
                                     String indexPattern, Instant from, Instant to, int batch,
-                                    Report report, int maxDiff) throws Exception {
-        String pitId;
+                                    Report report, int maxDiff, String pkType) throws Exception {
         EsHttpClient.Response pit = client.postJson("/" + indexPattern + "/_pit?keep_alive=5m", "");
         if (pit.status() == 404) {
             LOG.warn("索引 {} 不存在，跳过反向扫描", indexPattern);
@@ -358,62 +407,75 @@ public final class ConsistencyCli {
         if (!pit.ok()) {
             throw new IllegalStateException("打开 PIT 失败: " + pit.errorSummary());
         }
-        pitId = Json.readTree(pit.body()).path("id").asText();
+        String pitId = Json.readTree(pit.body()).path("id").asText();
 
         String timeField = SearchDocumentMapper.timeFieldOf(spec);
         long total = 0L;
         List<String> ids = new ArrayList<String>(batch);
+        // search_after 的取值是 sort 数组本身（`[12345]`），拼 body 时不能再包一层 []，
+        // 否则变成 [[12345]]，ES 会解析成 null 游标并报 400——超过一批就必然触发。
         String searchAfter = null;
-        while (true) {
-            StringBuilder body = new StringBuilder(512);
-            body.append("{\"size\":").append(batch).append(",\"track_total_hits\":false,\"_source\":false,")
-                    .append("\"query\":{\"bool\":{\"filter\":[{\"term\":{\"source_table\":\"")
-                    .append(spec.logicalName()).append("\"}},")
-                    .append(rangeFilter(timeField, from, to)).append("]}},")
-                    .append("\"sort\":[{\"_shard_doc\":\"asc\"}],")
-                    .append("\"pit\":{\"id\":\"").append(escape(pitId)).append("\",\"keep_alive\":\"5m\"}");
-            if (searchAfter != null) {
-                body.append(",\"search_after\":[").append(searchAfter).append(']');
-            }
-            body.append('}');
-            EsHttpClient.Response response = client.postJson("/_search", body.toString());
-            if (!response.ok()) {
-                throw new IllegalStateException("PIT search 失败: " + response.errorSummary());
-            }
-            com.fasterxml.jackson.databind.JsonNode root = Json.readTree(response.body());
-            String nextPit = root.path("pit_id").asText(null);
-            if (nextPit != null && !nextPit.isEmpty()) {
-                pitId = nextPit;
-            }
-            com.fasterxml.jackson.databind.JsonNode hits = root.path("hits").path("hits");
-            if (hits.size() == 0) {
-                break;
-            }
-            ids.clear();
-            String lastSort = null;
-            for (com.fasterxml.jackson.databind.JsonNode hit : hits) {
-                ids.add(hit.path("_id").asText());
-                lastSort = hit.path("sort").toString();
-            }
-            total += ids.size();
-            checkExtra(conn, spec, schema, ids, report, maxDiff);
-            searchAfter = lastSort;
-            if (hits.size() < batch) {
-                break;
-            }
-        }
-        // 释放 PIT：失败不影响结论，只是多占 5 分钟堆外内存
         try {
-            client.delete("/_pit");
-        } catch (Exception ignored) {
-            LOG.debug("PIT 释放失败（忽略）", ignored);
+            while (true) {
+                ObjectNode body = Json.newObject();
+                body.put("size", batch);
+                body.put("track_total_hits", false);
+                body.put("_source", false);
+                ObjectNode query = body.putObject("query").putObject("bool");
+                ArrayNode filters = query.putArray("filter");
+                filters.addObject().putObject("term").put("source_table", spec.logicalName());
+                filters.add(Json.readTree(rangeFilter(timeField, from, to)));
+                body.putArray("sort").addObject().put("_shard_doc", "asc");
+                ObjectNode pitNode = body.putObject("pit");
+                pitNode.put("id", pitId);
+                pitNode.put("keep_alive", "5m");
+                if (searchAfter != null) {
+                    body.set("search_after", Json.readTree(searchAfter));
+                }
+                EsHttpClient.Response response = client.postJson("/_search", Json.write(body));
+                if (!response.ok()) {
+                    throw new IllegalStateException("PIT search 失败: " + response.errorSummary());
+                }
+                JsonNode root = Json.readTree(response.body());
+                String nextPit = root.path("pit_id").asText(null);
+                if (nextPit != null && !nextPit.isEmpty()) {
+                    pitId = nextPit;
+                }
+                JsonNode hits = root.path("hits").path("hits");
+                if (hits.size() == 0) {
+                    break;
+                }
+                ids.clear();
+                for (JsonNode hit : hits) {
+                    ids.add(hit.path("_id").asText());
+                    searchAfter = hit.path("sort").toString();
+                }
+                total += ids.size();
+                checkExtra(conn, spec, schema, ids, report, maxDiff, pkType);
+                if (hits.size() < batch) {
+                    break;
+                }
+            }
+        } finally {
+            // ES 关闭 PIT 要求 DELETE + body({"id":...})；不带 body 会 400。
+            // 必须放在 finally：抛异常时泄漏的 PIT 会一直占着 shard 的 search context。
+            try {
+                ObjectNode close = Json.newObject();
+                close.put("id", pitId);
+                EsHttpClient.Response r = client.deleteJson("/_pit", Json.write(close));
+                if (!r.ok()) {
+                    LOG.warn("PIT 释放失败（{}）: {}", pitId, r.errorSummary());
+                }
+            } catch (Exception e) {
+                LOG.warn("PIT 释放异常（{}）: {}", pitId, e.getMessage());
+            }
         }
         return total;
     }
 
     /** 一批 ES _id 回 DB 判存在，不存在者计入 extraInEs。 */
     private static void checkExtra(Connection conn, TableSpec spec, String schema, List<String> ids,
-                                   Report report, int maxDiff) throws Exception {
+                                   Report report, int maxDiff, String pkType) throws Exception {
         List<String> keys = new ArrayList<String>(ids.size());
         String prefix = spec.logicalName() + ":";
         for (String id : ids) {
@@ -424,15 +486,13 @@ public final class ConsistencyCli {
         if (keys.isEmpty()) {
             return;
         }
-        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
         String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + quote(schema) + "."
                 + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
         Set<String> existing = new LinkedHashSet<String>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            Object array = "bigint".equals(pkType)
+            ps.setArray(1, (java.sql.Array) ("bigint".equals(pkType)
                     ? conn.createArrayOf("bigint", toLongArray(keys))
-                    : conn.createArrayOf("varchar", keys.toArray(new String[0]));
-            ps.setArray(1, (java.sql.Array) array);
+                    : conn.createArrayOf("varchar", keys.toArray(new String[0]))));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     existing.add(rs.getString(1));
@@ -465,13 +525,13 @@ public final class ConsistencyCli {
     }
 
     // ==================================================================================
-    // sample：随机主键 + 字段级比对
+    // sample：随机时间点取样 + 字段级比对
     // ==================================================================================
 
     private static Report sampleMode(EsHttpClient client, Connection conn, TableSpec spec, String schema,
-                                     Instant from, Instant to, int sampleSize, int maxDiff) throws Exception {
+                                     Instant from, Instant to, int sampleSize, int maxDiff, long seed) throws Exception {
         Report report = new Report(spec.logicalName(), "sample");
-        List<Map<String, Object>> rows = randomRows(conn, spec, schema, from, to, sampleSize);
+        List<Map<String, Object>> rows = randomRows(conn, spec, schema, from, to, sampleSize, seed);
         report.dbCount = rows.size();
         if (rows.isEmpty()) {
             return report;
@@ -481,6 +541,7 @@ public final class ConsistencyCli {
         for (Map<String, Object> row : rows) {
             Map<String, Object> doc = SearchDocumentMapper.toDocument(spec, row);
             if (doc == null) {
+                report.unsyncable++;
                 continue;
             }
             String id = SearchDocumentMapper.docId(spec, doc);
@@ -490,16 +551,12 @@ public final class ConsistencyCli {
         if (ids.isEmpty()) {
             return report;
         }
-        StringBuilder body = new StringBuilder(ids.size() * 32 + 16);
-        body.append("{\"ids\":[");
-        for (int i = 0; i < ids.size(); i++) {
-            if (i > 0) {
-                body.append(',');
-            }
-            body.append('"').append(escape(ids.get(i))).append('"');
+        ObjectNode body = Json.newObject();
+        ArrayNode idArray = body.putArray("ids");
+        for (String id : ids) {
+            idArray.add(id);
         }
-        body.append("]}");
-        EsHttpClient.Response response = client.postJson("/" + spec.indexPrefix() + "-*/_mget", body.toString());
+        EsHttpClient.Response response = client.postJson("/" + spec.indexPrefix() + "-*/_mget", Json.write(body));
         if (!response.ok()) {
             if (response.status() == 404) {
                 report.missingInEs = ids.size();
@@ -508,9 +565,9 @@ public final class ConsistencyCli {
             }
             throw new IllegalStateException("_mget 失败: " + response.errorSummary());
         }
-        com.fasterxml.jackson.databind.JsonNode docs = Json.readTree(response.body()).path("docs");
+        JsonNode docs = Json.readTree(response.body()).path("docs");
         int i = 0;
-        for (com.fasterxml.jackson.databind.JsonNode docNode : docs) {
+        for (JsonNode docNode : docs) {
             String id = ids.get(i++);
             if (!docNode.path("found").asBoolean(false)) {
                 report.missingInEs++;
@@ -539,9 +596,9 @@ public final class ConsistencyCli {
 
     /** 随机取 N 行：随机时间点 + 时间索引上取第一条，避免 `ORDER BY random()` 全表扫。 */
     private static List<Map<String, Object>> randomRows(Connection conn, TableSpec spec, String schema,
-                                                        Instant from, Instant to, int sampleSize) throws Exception {
+                                                        Instant from, Instant to, int sampleSize, long seed) throws Exception {
         long span = to.toEpochMilli() - from.toEpochMilli();
-        java.util.Random random = new java.util.Random(20261205L);
+        Random random = new Random(seed);
         List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
         StringBuilder cols = new StringBuilder();
         java.util.LinkedHashSet<String> needed = new java.util.LinkedHashSet<String>();
@@ -560,14 +617,16 @@ public final class ConsistencyCli {
             cols.append(quote(c)).append(',');
         }
         cols.setLength(cols.length() - 1);
+        // 上下界都必须有：只写下界会取到窗口之外的第一行，那些行本来就没回灌，会报成假缺失
         String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
-                + " WHERE " + quote(spec.timeColumn()) + " >= ? ORDER BY " + quote(spec.timeColumn())
-                + " LIMIT 1";
+                + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ?"
+                + " ORDER BY " + quote(spec.timeColumn()) + " LIMIT 1";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setFetchSize(1);
             for (int n = 0; n < sampleSize; n++) {
                 Instant point = Instant.ofEpochMilli(from.toEpochMilli() + (long) (random.nextDouble() * span));
                 ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.ofInstant(point, ZONE)));
+                ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.ofInstant(to, ZONE)));
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
                         continue;
@@ -587,6 +646,9 @@ public final class ConsistencyCli {
     /**
      * 字段比对。返回 null 表示一致；否则返回首个差异描述。
      * 规则见 Spec §8.3：字符串精确（trim）、时间 epoch millis、金额容差 0.005、null 与缺失等价。
+     *
+     * <p>已知边界：`route_gantries` 等数组字段目前没有生产者，整体列入白名单不做比对；
+     * `route_truncated=true` 时只比前 200 个的规则等生产者上线后再实现（见 11 文档 §6）。
      */
     private static String compareFields(Map<String, Object> dbDoc, Map<String, Object> esDoc) {
         for (Map.Entry<String, Object> entry : dbDoc.entrySet()) {
@@ -614,7 +676,15 @@ public final class ConsistencyCli {
         if (dbValue == null || esValue == null) {
             return dbValue == esValue ? null : field + ": db=" + dbValue + " es=" + esValue;
         }
-        if (dbValue instanceof Number && esValue instanceof Number) {
+        boolean dbNumber = dbValue instanceof Number;
+        boolean esNumber = esValue instanceof Number;
+        if (dbNumber != esNumber) {
+            // 类型错误必须报出来：Spec §8.3 明确「"0" 与 0 视为不等」，
+            // 统一 String.valueOf 会把这类映射错误洗成「一致」，sample 就失去意义了。
+            return field + ": type mismatch db=" + dbValue.getClass().getSimpleName()
+                    + "(" + dbValue + ") es=" + esValue.getClass().getSimpleName() + "(" + esValue + ")";
+        }
+        if (dbNumber) {
             double a = ((Number) dbValue).doubleValue();
             double b = ((Number) esValue).doubleValue();
             boolean money = "fee".equals(field) || "payfee".equals(field) || "discountfee".equals(field)
@@ -650,28 +720,38 @@ public final class ConsistencyCli {
                                      boolean deleteExtra) throws Exception {
         // 先跑一遍 ids 拿到差异清单，再动手修；修完重跑 ids，报告里同时给出「修前/修后」
         Report before = idsMode(client, conn, spec, schema, from, to, batch, maxDiff);
-        int repairedMissing = 0;
+        if (before.truncated) {
+            LOG.warn("差异超过 --max-diff={}，本轮只修前 {} 条；剩余差异需要调大上限后重跑",
+                    maxDiff, before.missingSample.size());
+        }
+        int[] repaired = new int[]{0, 0};
         int deletedExtra = 0;
 
         if (!before.missingSample.isEmpty()) {
-            repairedMissing = writeMissing(client, conn, spec, schema, before.missingSample);
+            repaired = writeMissing(client, conn, spec, schema, before.missingSample);
         }
         if (deleteExtra && !before.extraSample.isEmpty()) {
-            deletedExtra = deleteExtraDocs(client, spec, before.extraSample);
+            deletedExtra = deleteExtraDocs(client, conn, spec, schema, before.extraSample);
         }
         // 修复后重跑：这是唯一能证明「修好了」的证据，不能只看写入计数
         Report after = idsMode(client, conn, spec, schema, from, to, batch, maxDiff);
         after.mode = "repair";
-        after.repairedMissing = repairedMissing;
+        after.repairedMissing = repaired[0];
+        after.repairFailed = repaired[1];
         after.deletedExtra = deletedExtra;
         after.beforeMissingInEs = before.missingInEs;
         after.beforeExtraInEs = before.extraInEs;
+        after.unsyncable = Math.max(after.unsyncable, before.unsyncable);
         return after;
     }
 
-    /** 从 DB 读整行重投影后补写，version=0 + external_gte：只补缺失，不会覆盖已有文档。 */
-    private static int writeMissing(EsHttpClient client, Connection conn, TableSpec spec, String schema,
-                                    List<String> keys) throws Exception {
+    /**
+     * 从 DB 读整行重投影后补写，version=0 + external_gte：只补缺失，不会覆盖已有文档。
+     *
+     * @return [成功写入数, 失败数]；成功数不能把 409/失败算进去，否则报告会虚报修复量
+     */
+    private static int[] writeMissing(EsHttpClient client, Connection conn, TableSpec spec, String schema,
+                                      List<String> keys) throws Exception {
         StringBuilder cols = new StringBuilder();
         java.util.LinkedHashSet<String> needed = new java.util.LinkedHashSet<String>();
         needed.add(spec.keyColumn());
@@ -696,10 +776,9 @@ public final class ConsistencyCli {
         int written = 0;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setFetchSize(2000);
-            Object array = "bigint".equals(pkType)
+            ps.setArray(1, (java.sql.Array) ("bigint".equals(pkType)
                     ? conn.createArrayOf("bigint", toLongArray(keys))
-                    : conn.createArrayOf("varchar", keys.toArray(new String[0]));
-            ps.setArray(1, (java.sql.Array) array);
+                    : conn.createArrayOf("varchar", keys.toArray(new String[0]))));
             try (ResultSet rs = ps.executeQuery()) {
                 ResultSetMetaData md = rs.getMetaData();
                 while (rs.next()) {
@@ -714,50 +793,79 @@ public final class ConsistencyCli {
                     }
                     String index = SearchDocumentMapper.indexName(spec, time);
                     String id = SearchDocumentMapper.docId(spec, doc);
-                    bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
-                            .append(escape(id)).append("\",\"version\":0,\"version_type\":\"external_gte\"}}\n");
+                    bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":")
+                            .append(Json.write(id)).append(",\"version\":0,\"version_type\":\"external_gte\"}}\n");
                     bulk.append(Json.write(doc)).append('\n');
                     written++;
                 }
             }
         }
-        if (written > 0) {
-            EsHttpClient.Response response = client.bulk(bulk.toString());
-            if (!response.ok()) {
-                throw new IllegalStateException("补写 bulk 失败: " + response.errorSummary());
-            }
-            EsHttpClient.BulkResult result = EsHttpClient.parseBulk(response.body());
-            int failed = 0;
-            for (EsHttpClient.BulkItemResult item : result.getItems()) {
-                if (!item.isSuccess() && !item.isVersionConflict()) {
-                    failed++;
-                }
-            }
-            if (failed > 0) {
-                LOG.warn("补写有 {} 条失败（其余已写入）", failed);
-            }
-            LOG.info("补写完成: 读到 {} 条，提交 {} 条，失败 {}", written, written, failed);
-        }
-        return written;
-    }
-
-    private static int deleteExtraDocs(EsHttpClient client, TableSpec spec, List<String> ids) throws Exception {
-        StringBuilder bulk = new StringBuilder(ids.size() * 64);
-        for (String id : ids) {
-            bulk.append("{\"delete\":{\"_index\":\"").append(spec.indexPrefix()).append("-*\",\"_id\":\"")
-                    .append(escape(id)).append("\"}}\n");
+        if (written == 0) {
+            return new int[]{0, 0};
         }
         EsHttpClient.Response response = client.bulk(bulk.toString());
         if (!response.ok()) {
-            throw new IllegalStateException("删除 bulk 失败: " + response.errorSummary());
+            throw new IllegalStateException("补写 bulk 失败: " + response.errorSummary());
         }
-        int deleted = 0;
-        for (EsHttpClient.BulkItemResult item : EsHttpClient.parseBulk(response.body()).getItems()) {
-            if (item.isSuccess() || item.isDeleteNotFound()) {
-                deleted++;
+        EsHttpClient.BulkResult result = EsHttpClient.parseBulk(response.body());
+        int failed = 0;
+        int conflict = 0;
+        for (EsHttpClient.BulkItemResult item : result.getItems()) {
+            if (item.isVersionConflict()) {
+                // 我们读完之后又被在线写入抢先：文档已存在，不算修好也不算失败
+                conflict++;
+            } else if (!item.isSuccess()) {
+                failed++;
             }
         }
-        LOG.info("删除多余文档 {} 条", deleted);
+        int success = written - failed - conflict;
+        LOG.info("补写完成: 读到 {} 条，成功 {}，已存在(409) {}，失败 {}", written, success, conflict, failed);
+        return new int[]{success, failed};
+    }
+
+    /**
+     * 删除 ES 多余文档。
+     *
+     * <p>两个必须的约束：
+     * 1) bulk 的 item 级 `_index` 只接受**具体索引名**，通配表达式不会被展开（会 404），
+     *    而 `_id` 里只有逻辑表名、算不出月份 → 改用 `_delete_by_query` 的 ids 查询跨索引删除；
+     * 2) 删除不可逆，落盘前对每个主键再做一次**逐条** DB 复核，任一条命中就中止整批——
+     *    `pkType()` 降级、非数值主键等边界都可能把「其实存在」判成「多余」。
+     */
+    private static int deleteExtraDocs(EsHttpClient client, Connection conn, TableSpec spec, String schema,
+                                       List<String> ids) throws Exception {
+        List<String> rechecked = new ArrayList<String>();
+        String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + quote(schema) + "."
+                + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (String key : ids) {
+                ps.setString(1, key);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        throw new IllegalStateException("拒绝删除：主键 " + key + " 在 DB 中确实存在，"
+                                + "说明 extraInEs 判定有误（可能是主键类型降级）。整批已中止，请先修正 pkType 判定");
+                    }
+                }
+                rechecked.add(spec.logicalName() + ":" + key);
+            }
+        }
+        if (rechecked.isEmpty()) {
+            return 0;
+        }
+        ObjectNode body = Json.newObject();
+        ArrayNode values = body.putObject("query").putObject("ids").putArray("values");
+        for (String id : rechecked) {
+            values.add(id);
+        }
+        body.put("conflicts", "proceed");
+        EsHttpClient.Response response = client.postJson(
+                "/" + spec.indexPrefix() + "-*/_delete_by_query?refresh=true&ignore_unavailable=true",
+                Json.write(body));
+        if (!response.ok()) {
+            throw new IllegalStateException("_delete_by_query 失败: " + response.errorSummary());
+        }
+        int deleted = Json.readTree(response.body()).path("deleted").asInt(0);
+        LOG.info("删除多余文档 {} 条（提交 {} 条）", deleted, rechecked.size());
         return deleted;
     }
 
@@ -783,10 +891,13 @@ public final class ConsistencyCli {
                     if (type != null && (type.contains("int") || type.contains("numeric"))) {
                         return "bigint";
                     }
+                    return "varchar";
                 }
             }
         }
-        return "varchar";
+        // 查不到就报错：静默降级成 varchar 会让 bigint 列走隐式转换（全表扫），
+        // 更糟的是在 delete-extra 路径上把「存在」判成「多余」。
+        throw new IllegalStateException("无法确定主键类型: " + schema + "." + table + "." + column);
     }
 
     private static Instant parseInstant(String text, Instant defaultValue) {
@@ -803,16 +914,13 @@ public final class ConsistencyCli {
             }
             return LocalDateTime.parse(value.replace('T', ' '), DATETIME).atZone(ZONE).toInstant();
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("无法解析时间: " + text + "（支持 yyyy-MM-dd / yyyy-MM-dd HH:mm:ss / epoch millis）", e);
+            throw new IllegalArgumentException("无法解析时间: " + text
+                    + "（支持 yyyy-MM-dd / yyyy-MM-dd HH:mm:ss / epoch millis）", e);
         }
     }
 
     private static String quote(String identifier) {
         return "\"" + identifier.replace("\"", "\"\"") + "\"";
-    }
-
-    private static String escape(String text) {
-        return text.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static List<Map<String, Object>> reportList(List<Report> reports) {
@@ -827,17 +935,20 @@ public final class ConsistencyCli {
     private static final class Report {
         private final String table;
         private String mode;
+        /** 各模式语义不同：count=行数(轨迹为去重 cid)、ids/repair=去重主键数、sample=抽样行数。 */
         private long dbCount;
         private long esCount;
         private long missingInEs;
         private long extraInEs;
         private long fieldMismatch;
+        /** 主键为空、投影必然失败的行；单列出来，不计入一致率分母。 */
         private long unsyncable;
         private long elapsedMs;
         private boolean truncated;
         private long driftBuckets;
         private long driftDelta;
         private int repairedMissing;
+        private int repairFailed;
         private int deletedExtra;
         private long beforeMissingInEs;
         private long beforeExtraInEs;
@@ -882,15 +993,14 @@ public final class ConsistencyCli {
                     map.put("extraSample", head(extraSample, 20));
                 }
             }
-            if ("sample".equals(mode)) {
-                if (!fieldDiffs.isEmpty()) {
-                    map.put("fieldDiffs", fieldDiffs);
-                }
+            if ("sample".equals(mode) && !fieldDiffs.isEmpty()) {
+                map.put("fieldDiffs", fieldDiffs);
             }
             if ("repair".equals(mode)) {
                 map.put("beforeMissingInEs", beforeMissingInEs);
                 map.put("beforeExtraInEs", beforeExtraInEs);
                 map.put("repairedMissing", repairedMissing);
+                map.put("repairFailed", repairFailed);
                 map.put("deletedExtra", deletedExtra);
             }
             return map;

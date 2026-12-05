@@ -46,7 +46,10 @@ public final class CdcCaptureMain {
         String schema = opts.getOrDefault("schema", "jl_data01");
 
         EventPublisher publisher = new EventPublisher(bootstrap, flowTopic, feeTopic, trailTopic, dlqTopic);
+        int metricsPort = Integer.parseInt(opts.getOrDefault("metrics-port", "0"));
+        long metricsInterval = Long.parseLong(opts.getOrDefault("metrics-interval", "15"));
         final AutoCloseable closeable;
+        final CdcMetrics metrics;
 
         if ("outbox".equals(mode)) {
             int batch = Integer.parseInt(opts.getOrDefault("batch", "200"));
@@ -62,6 +65,9 @@ public final class CdcCaptureMain {
             thread.setDaemon(false);
             thread.start();
             closeable = relay;
+            // outbox 模式没有复制槽，只暴露发布计数与时延
+            metrics = new CdcMetrics(null, jdbcUrl, user, password);
+            metrics.start(metricsInterval, metricsPort);
             LOG.info("运行模式: outbox");
         } else {
             String slot = opts.getOrDefault("slot", "car_monit_search_sync_v2");
@@ -71,7 +77,9 @@ public final class CdcCaptureMain {
             assertSlotExists(jdbcUrl, user, password, slot, offsetFile,
                     Boolean.parseBoolean(opts.getOrDefault("allow-fresh-start", "false")));
             Properties props = DebeziumCapture.properties(jdbcUrl, user, password, schema, slot, publication, offsetFile);
-            DebeziumCapture capture = new DebeziumCapture(props, publisher, new JsonRecordMapper());
+            metrics = new CdcMetrics(slot, jdbcUrl, user, password);
+            metrics.start(metricsInterval, metricsPort);
+            DebeziumCapture capture = new DebeziumCapture(props, publisher, new JsonRecordMapper(), metrics);
             capture.start();
             // 验收用故障注入（A6）：N 毫秒后把引擎标记为「已死」，但**不退出进程**，
             // 用来证明主循环的 assertAlive 真的会让进程以非 0 退出（B-3）。
@@ -104,6 +112,11 @@ public final class CdcCaptureMain {
             } catch (Exception ignored) {
                 // ignore
             }
+            try {
+                metrics.close();
+            } catch (Exception ignored) {
+                // ignore
+            }
             publisher.close();
         }));
         // 主线程不能 join 自己（原来那样会永久阻塞），必须周期性检查子组件存活：
@@ -121,6 +134,36 @@ public final class CdcCaptureMain {
                 }
             }
         }
+    }
+
+    /**
+     * 查 wal_status（PG 13+）。列不存在或权限不足时返回 null，由调用方降级。
+     * 单独一个方法是为了让「老内核没有该列」不会拖垮主判据的 SQL。
+     */
+    private static String queryWalStatus(java.sql.Connection conn, String slot) {
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                "SELECT wal_status FROM pg_replication_slots WHERE slot_name = ?")) {
+            ps.setString(1, slot);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        } catch (java.sql.SQLException e) {
+            // PG 12 及以下没有该列；不是错误
+            return null;
+        }
+    }
+
+    /**
+     * 槽是否已不可续读。三个信号取或：
+     * - wal_status=lost（PG 13+，最直接）；
+     * - restart_lsn 为 NULL（跨版本稳定：WAL 被回收后 PG 会清空它）；
+     * - confirmed_flush_lsn 为 NULL（同上）。
+     */
+    private static boolean isWalLost(String walStatus, String confirmedFlushLsn, String restartLsn) {
+        if ("lost".equalsIgnoreCase(walStatus)) {
+            return true;
+        }
+        return restartLsn == null && confirmedFlushLsn == null;
     }
 
     /**
@@ -145,17 +188,39 @@ public final class CdcCaptureMain {
                                          String slot, String offsetFile, boolean allowFreshStart) {
         boolean slotExists = false;
         String confirmedFlushLsn = null;
-        String walStatus = null;
-        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
-             java.sql.PreparedStatement ps = conn.prepareStatement(
-                     "SELECT confirmed_flush_lsn::text, wal_status FROM pg_replication_slots WHERE slot_name = ?")) {
-            ps.setString(1, slot);
-            try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    slotExists = true;
-                    confirmedFlushLsn = rs.getString(1);
-                    walStatus = rs.getString(2);
+        String restartLsn = null;
+        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password)) {
+            // 主判据必须用**全版本可用**的列：wal_status 是 PG 13 才有的，
+            // GaussDB 老内核与 PG 12 上直接查会抛「列不存在」，被 catch 吞掉后
+            // 整个闸门（含槽存在性、位点超前检查）会被静默跳过——比不加检查更危险。
+            // restart_lsn IS NULL 才是跨版本稳定的「WAL 已被回收」信号。
+            try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                    "SELECT confirmed_flush_lsn::text, restart_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
+                ps.setString(1, slot);
+                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        slotExists = true;
+                        confirmedFlushLsn = rs.getString(1);
+                        restartLsn = rs.getString(2);
+                    }
                 }
+            }
+            // wal_status 只作为加分项：单独查、失败降级为 null，不影响主判据
+            String walStatus = queryWalStatus(conn, slot);
+            if (slotExists && isWalLost(walStatus, confirmedFlushLsn, restartLsn)) {
+                if (!allowFreshStart) {
+                    throw new IllegalStateException("复制槽 " + slot + " 的 WAL 已被回收"
+                            + (walStatus == null ? "" : "（wal_status=" + walStatus + "）")
+                            + "：停机期间 WAL 超过 max_slot_wal_keep_size，槽无法再从 restart_lsn 续读。"
+                            + " 请删除并重建复制槽，然后重跑 es-backfill 全量回灌；"
+                            + "确认接受丢数再加 --allow-fresh-start=true");
+                }
+                LOG.warn("复制槽 {} 的 WAL 已被回收，已按 --allow-fresh-start 放行："
+                        + "这段变更不会同步，需要重跑全量回灌", slot);
+            } else if ("unreserved".equalsIgnoreCase(walStatus) || "extended".equalsIgnoreCase(walStatus)) {
+                // 还没丢，但下一次 checkpoint 就可能回收：这是「该扩容/该拉起 CDC」的预警
+                LOG.warn("复制槽 {} 处于 {} 状态，WAL 随时可能被回收，请尽快恢复消费或调大 "
+                        + "max_slot_wal_keep_size", slot, walStatus);
             }
         } catch (java.sql.SQLException e) {
             // 连不上库时不必在这里报错：紧接着 Debezium 自己会以更明确的信息失败
@@ -172,20 +237,6 @@ public final class CdcCaptureMain {
             LOG.warn("复制槽 {} 不存在，已按 --allow-fresh-start 放行：Debezium 将从当前 LSN 自建，"
                     + "此前的变更不会同步", slot);
             return;
-        }
-        // 槽存在 ≠ 能续读：WAL 被回收后 wal_status 会变成 lost（PG 13+）。
-        // 实测触发条件：CDC 停着 + 大批量造数/回灌，WAL 增长超过 max_slot_wal_keep_size（04 里是 16GB）。
-        // 此时 pgoutput 无法从 restart_lsn 续读，Debezium 会报错退出或（更糟）从当前 LSN 重来，
-        // 两种情况都必须人工确认「重做全量回灌」，不能当成普通重启。
-        if ("lost".equalsIgnoreCase(walStatus) && !allowFreshStart) {
-            throw new IllegalStateException("复制槽 " + slot + " 的 WAL 已被回收（wal_status=lost）："
-                    + "停机期间 WAL 超过 max_slot_wal_keep_size，槽无法再从 restart_lsn 续读。"
-                    + " 请删除并重建复制槽，然后重跑 es-backfill 全量回灌；"
-                    + "确认接受丢数再加 --allow-fresh-start=true");
-        }
-        if ("lost".equalsIgnoreCase(walStatus)) {
-            LOG.warn("复制槽 {} 的 WAL 已被回收（wal_status=lost），已按 --allow-fresh-start 放行："
-                    + "这段变更不会同步，需要重跑全量回灌", slot);
         }
         // 位点文件存在时，它的 LSN 不能超过槽的 confirmed_flush_lsn：
         // 超过说明这份位点来自**另一个库/另一次建槽**，Debezium 会从该 LSN 开始等，中间的变更全部跳过，

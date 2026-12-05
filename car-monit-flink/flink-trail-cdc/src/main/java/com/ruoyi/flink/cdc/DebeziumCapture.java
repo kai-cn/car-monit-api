@@ -49,7 +49,16 @@ public final class DebeziumCapture implements AutoCloseable {
     private final java.util.concurrent.atomic.AtomicReference<Throwable> failure =
             new java.util.concurrent.atomic.AtomicReference<Throwable>();
 
+    /** 指标为可选项：单元测试与最小化部署不需要它，传 null 时全部降级为 no-op。 */
+    private final CdcMetrics metrics;
+
     public DebeziumCapture(Properties props, EventPublisher publisher, JsonRecordMapper mapper) {
+        this(props, publisher, mapper, null);
+    }
+
+    public DebeziumCapture(Properties props, EventPublisher publisher, JsonRecordMapper mapper,
+                           CdcMetrics metrics) {
+        this.metrics = metrics;
         this.engine = DebeziumEngine.create(Json.class)
                 .using(props)
                 .notifying(record -> onRecord(record, publisher, mapper))
@@ -125,11 +134,19 @@ public final class DebeziumCapture implements AutoCloseable {
             LOG.error("解析变更失败: {}", e.getMessage());
             publishDlqOrStop(publisher, value, "mapping_error", e.getMessage());
             failed.incrementAndGet();
+            if (metrics != null) {
+                metrics.recordFailed();
+                metrics.recordDlq();
+            }
             return;
         }
         if (event == null) {
             publishDlqOrStop(publisher, value, "unmapped_record", "table not registered or missing key/time");
             failed.incrementAndGet();
+            if (metrics != null) {
+                metrics.recordFailed();
+                metrics.recordDlq();
+            }
             return;
         }
         try {
@@ -140,9 +157,31 @@ public final class DebeziumCapture implements AutoCloseable {
             throw new IllegalStateException("Kafka 发送失败，停止采集以保留位点: " + e.getMessage(), e);
         }
         long n = ok.incrementAndGet();
+        if (metrics != null) {
+            metrics.recordPublished(lagMillis(event));
+        }
         if (n % 1000 == 0) {
             LOG.info("已发布 {} 条事件，失败 {}", n, failed.get());
         }
+    }
+
+    /**
+     * 事件时延：now - commitTime。commitTime 解析失败时退回业务时间，
+     * 两者都不可用时返回 -1（不计入 p99，避免把「没有时间戳」当成 0 延迟）。
+     */
+    private static long lagMillis(ChangeEvent event) {
+        long now = System.currentTimeMillis();
+        if (event.getCommitTime() != null) {
+            try {
+                return now - com.ruoyi.flink.common.time.TimeSupport.parse(event.getCommitTime()).toEpochMilli();
+            } catch (RuntimeException ignored) {
+                // 落到业务时间
+            }
+        }
+        if (event.getEventTimeMillis() > 0) {
+            return now - event.getEventTimeMillis();
+        }
+        return -1L;
     }
 
     private void publishDlqOrStop(EventPublisher publisher, String raw, String type, String reason) {
