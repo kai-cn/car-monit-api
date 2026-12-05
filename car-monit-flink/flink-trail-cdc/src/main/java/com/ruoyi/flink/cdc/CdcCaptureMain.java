@@ -68,9 +68,31 @@ public final class CdcCaptureMain {
             String publication = opts.getOrDefault("publication", "search_sync_v2_pub");
             String offsetFile = opts.getOrDefault("offset-file", "/tmp/cdc-offsets.dat");
             DebeziumCapture.ensureParent(offsetFile);
+            assertOffsetContinuity(jdbcUrl, user, password, slot, offsetFile,
+                    Boolean.parseBoolean(opts.getOrDefault("allow-fresh-start", "false")));
             Properties props = DebeziumCapture.properties(jdbcUrl, user, password, schema, slot, publication, offsetFile);
             DebeziumCapture capture = new DebeziumCapture(props, publisher, new JsonRecordMapper());
             capture.start();
+            // 验收用故障注入（A6）：N 毫秒后把引擎标记为「已死」，但**不退出进程**，
+            // 用来证明主循环的 assertAlive 真的会让进程以非 0 退出（B-3）。
+            // 不加这个参数时行为与生产完全一致。
+            String failAfterMs = opts.get("fail-after-ms");
+            if (failAfterMs != null) {
+                final long delay = Long.parseLong(failAfterMs);
+                Thread injector = new Thread(() -> {
+                    try {
+                        Thread.sleep(delay);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    capture.injectFailure(new IllegalStateException(
+                            "故障注入：引擎在 " + delay + "ms 后停止（验收用例 A6）"));
+                }, "fault-injector");
+                injector.setDaemon(true);
+                injector.start();
+                LOG.warn("已启用故障注入：{}ms 后模拟引擎死亡", delay);
+            }
             closeable = capture;
             LOG.info("运行模式: cdc, slot={}, publication={}", slot, publication);
         }
@@ -84,7 +106,47 @@ public final class CdcCaptureMain {
             }
             publisher.close();
         }));
-        Thread.currentThread().join();
+        // 主线程不能 join 自己（原来那样会永久阻塞），必须周期性检查子组件存活：
+        // CDC 引擎失败后进程要退出，让 compose restart / 告警看到异常，而不是「容器 Up 但没数据」。
+        while (true) {
+            Thread.sleep(1000L);
+            if (closeable instanceof DebeziumCapture) {
+                try {
+                    ((DebeziumCapture) closeable).assertAlive();
+                } catch (RuntimeException e) {
+                    // 只抛异常不够：线程池/关闭钩子可能仍持有非守护线程，进程会继续存活。
+                    // 必须显式 System.exit，让容器 restart 与告警看到「异常退出」。
+                    LOG.error("CDC 采集失败，进程退出: {}", e.getMessage(), e);
+                    System.exit(1);
+                }
+            }
+        }
+    }
+
+    /**
+     * 位点连续性闸门：snapshot.mode=no_data 时，如果位点文件丢了但 slot 的 confirmed_flush_lsn 还在，
+     * Debezium 会从"当前 WAL 位置"开流，中间这段变更被静默跳过（v0.3 评审 B8）。
+     * 因此：位点文件不存在但 slot 已有进度时拒绝启动，必须人工确认后加 --allow-fresh-start=true。
+     */
+    private static void assertOffsetContinuity(String jdbcUrl, String user, String password,
+                                               String slot, String offsetFile, boolean allowFreshStart) {
+        if (allowFreshStart || new java.io.File(offsetFile).exists()) {
+            return;
+        }
+        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
+             java.sql.PreparedStatement ps = conn.prepareStatement(
+                     "SELECT confirmed_flush_lsn::text FROM pg_replication_slots WHERE slot_name = ?")) {
+            ps.setString(1, slot);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getString(1) != null) {
+                    throw new IllegalStateException("位点文件 " + offsetFile + " 不存在，但 slot " + slot
+                            + " 已有 confirmed_flush_lsn=" + rs.getString(1)
+                            + "；直接启动会跳过一段 WAL。确认要放弃该段请加 --allow-fresh-start=true");
+                }
+            }
+        } catch (java.sql.SQLException e) {
+            LOG.warn("无法检查 slot 位点（{}），按首次启动处理", e.getMessage());
+        }
     }
 
     private static Map<String, String> parse(String[] args) {

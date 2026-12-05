@@ -26,6 +26,17 @@ public final class JsonRecordMapper {
     @SuppressWarnings("unchecked")
     public ChangeEvent map(String json) throws Exception {
         Map<String, Object> root = Json.mapper().readValue(json, Map.class);
+        // Debezium 的 JSON converter 给的是信封 {schema, payload}，真正的 op/source/after 在 payload 里。
+        // 之前直接读 root.source，永远取不到 → 每条真实变更都被判 unmapped_record 丢进 DLQ，
+        // 表现是「CDC 进程在跑、slot 在推进、ES 一条数据都没有」。必须显式拆信封。
+        Object payload = root.get("payload");
+        if (payload instanceof Map && root.containsKey("schema")) {
+            root = (Map<String, Object>) payload;
+        }
+        if (root == null) {
+            // 墓碑（DELETE 且 tombstones.on.delete=false 时不会出现）与心跳都走这里
+            return null;
+        }
         Map<String, Object> source = (Map<String, Object>) root.get("source");
         if (source == null) {
             return null;

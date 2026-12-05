@@ -52,6 +52,12 @@ class TemplateProjectionDriftTest {
                     .as("表 %s 的投影字段未在模板 %s 中定义（strict 下会 400 进 DLQ）",
                             spec.logicalName(), TEMPLATE_FILES.get(spec.indexPrefix()))
                     .isEmpty();
+
+            if ("weight".equals(spec.logicalName())) {
+                // 实测 vehicleTypeCode 全为非数值（X9/X30/...），必须走 keyword，不能塞 short cartypecode
+                assertThat(doc).containsKey("vehicletypecode");
+                assertThat(doc).doesNotContainKey("cartypecode");
+            }
         }
     }
 

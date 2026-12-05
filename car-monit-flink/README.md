@@ -17,7 +17,7 @@ car-monit-flink/
 ├── flink-trail-search-sync/ Kafka → ES bulk 同步（外部版本、跨月删除、DLQ、checkpoint）
 ├── flink-trail-simulator/   Kafka 模拟生产者、批量造数、字典播种
 ├── flink-trail-tools/       端到端联调、一致性校验、ES 运维/回灌、地图预览、接口压测
-├── deploy/sql/              建表/分区/索引/归档/Outbox DDL
+├── deploy/sql/              建表/分区/索引/归档/Outbox（01..05，04 为 CDC 侧前置）
 └── scripts/                 联调、造数、压测、校验、初始化脚本
 ```
 
@@ -148,8 +148,10 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
 - **车辆池**：`--vehicle-pool`（默认 20 万）决定同一车牌重复出现多少次。设得太小会让
   「按车牌查询」变成高频热点（一块车牌几十万行），设得太大又退化成「一块车牌一条记录」。
   1000 万行程 / 20 万车 ≈ 50 趟/车/90 天，与 402 门架的路网规模相称；
-- **ES 二次索引消费者未实现**（P2）：`search_sync_outbox` 已按事务写入且幂等，消费者是独立部署项，
-  沙箱内无 ES 集群，仅完成契约与幂等性设计。
+- **ES 二次索引消费者**：v2 链路已落地并实测（`search_sync_outbox_v2` → `OutboxRelay` → Kafka →
+  `SearchSyncJob` → ES 8.11）。事务内写 outbox、`sourceSeq` 作外部版本、`external_gte` 吸收重复与乱序，
+  跨月改时间会先发 `D`（旧月）再发 `U`（新月）。单机验证：`EsBulkSinkIT` 5/5、本地 E2E `verify` 全项 OK；
+  生产部署仍需 `deploy/sql/05-outbox-v2.sql` + `04-cdc-v2.sql`（见 §17）。
 - **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
   车辆池版本（`gen10m2` 库）已重造完成并复测，结论不变。GitHub Actions **已在 GitHub 真实触发并通过**
   （`flink-ci` 的 JDK 8/11 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，5 个 job 全绿），

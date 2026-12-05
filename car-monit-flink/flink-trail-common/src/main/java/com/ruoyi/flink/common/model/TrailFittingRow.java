@@ -208,4 +208,36 @@ public class TrailFittingRow implements Serializable {
     public void setPreviousExtime(Instant previousExtime) {
         this.previousExtime = previousExtime;
     }
+
+    /**
+     * 按「表列名 → 值」导出，供 outbox payload 与文档投影共用。
+     * <p>刻意不返回 POJO 字段名（如 enaxlecount 对应列名一致，但时间要转成
+     * {@code yyyy-MM-dd HH:mm:ss} 的无时区字符串，才能被 {@code TimeSupport.parse}
+     * 按 Asia/Shanghai 还原）。trailpoints 不导出——ES 不存这个 text[] 大字段。
+     * <p>返回的是「全量列」，调用方再按投影注册表裁剪；这样新增列时不会出现
+     * 「表里写了、ES 里没有」而链路毫无报错的情况。
+     */
+    public java.util.Map<String, Object> toColumnMap() {
+        java.util.Map<String, Object> map = new java.util.LinkedHashMap<String, Object>();
+        map.put("cid", cid);
+        map.put("enaxlecount", enaxlecount);
+        map.put("entime", com.ruoyi.flink.common.time.TimeSupport.formatDbTime(entime));
+        map.put("entolllaneid", entolllaneid);
+        map.put("entollstationid", entollstationid);
+        map.put("entollstationname", entollstationname);
+        map.put("envehicleclass", envehicleclass);
+        map.put("envehicleid", envehicleid);
+        map.put("envehicletype", envehicletype);
+        map.put("enweight", enweight);
+        map.put("extime", com.ruoyi.flink.common.time.TimeSupport.formatDbTime(extime));
+        map.put("extolllaneid", extolllaneid);
+        map.put("extollstationid", extollstationid);
+        map.put("extollstationname", extollstationname);
+        map.put("exvehicleclass", exvehicleclass);
+        map.put("exvehicleid", exvehicleid);
+        map.put("exvehicletype", exvehicletype);
+        map.put("exweight", exweight);
+        map.put("trailtype", trailtype);
+        return map;
+    }
 }

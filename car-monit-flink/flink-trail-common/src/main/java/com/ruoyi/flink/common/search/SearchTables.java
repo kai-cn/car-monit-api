@@ -98,32 +98,27 @@ public final class SearchTables {
                         "plateColorCode", "platecolorcode",
                         "checkTime", "snapshottime",
                         "dataSource", "datasource",
-                        "vehicleTypeCode", "cartypecode",
+                        // 实测取值 X9/X30/X31/X11/X20 全为非数值，不能映射到 short cartypecode（会被逐条丢弃）
+                        "vehicleTypeCode", "vehicletypecode",
                         "siteId", "siteid"),
                 none()));
 
+        // 收费流水表只有「入口侧」信息：extime/ex* 系列、站点 id/名称这些列在
+        // ods_lwzxsfsj_fee_records_01 里**根本不存在**（该表用 entollstationhex 表示入口站）。
+        // 早先按模板字段名硬映射了 10 个不存在的列，投影时被 null 跳过 → ES 里这些字段永远为空、
+        // 且没有任何报错（strict 模板只拒多不拒少）。这里只映射真实存在的列。
         specs.add(spec("fee", "ods_lwzxsfsj_fee_records_01",
                 "big_id", "transtime", "fee-records-v2", "vehicleplate", null,
                 map("big_id", "big_id",
                         "vehicleplate", "vehicleplate",
                         "transtime", "transtime",
                         "entime", "entime",
-                        "extime", "extime",
                         "lastgantrytime", "lastgantrytime",
                         "fee", "fee",
                         "payfee", "payfee",
                         "discountfee", "discountfee",
                         "feemileage", "feemileage",
-                        "envehicleclass", "envehicleclass",
-                        "exvehicleclass", "exvehicleclass",
-                        "enweight", "enweight",
-                        "exweight", "exweight",
-                        "entollstationid", "entollstationid",
-                        "entollstationname", "entollstationname",
-                        "extollstationid", "extollstationid",
-                        "extollstationname", "extollstationname",
                         "entolllaneid", "entolllaneid",
-                        "extolllaneid", "extolllaneid",
                         "gantryid", "gantryid",
                         "dealstatus", "dealstatus",
                         "passstate", "passstate"),

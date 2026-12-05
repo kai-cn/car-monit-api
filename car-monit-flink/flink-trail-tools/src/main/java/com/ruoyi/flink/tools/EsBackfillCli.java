@@ -57,7 +57,8 @@ public final class EsBackfillCli {
         int batch = Integer.parseInt(opts.getOrDefault("batch", "1000"));
         int chunkDays = Integer.parseInt(opts.getOrDefault("chunk-days", "1"));
         boolean dryRun = Boolean.parseBoolean(opts.getOrDefault("dry-run", "false"));
-        String errorFile = opts.get("error-file");
+        // 默认落盘：回灌与 capture 并行时最容易撞 429，没有错误文件就等于静默丢
+        String errorFile = opts.getOrDefault("error-file", "out/es-backfill-errors.ndjson");
 
         LocalDate to = parseDate(opts.get("to"), LocalDate.now(ZONE).plusDays(1));
         LocalDate from = parseDate(opts.get("from"), to.minusDays(1));
@@ -74,8 +75,11 @@ public final class EsBackfillCli {
         }
 
         EsHttpClient client = new EsHttpClient(es, opts.get("es-user"), opts.get("es-password"));
-        Writer errors = errorFile == null ? null
-                : new OutputStreamWriter(new FileOutputStream(errorFile, true), StandardCharsets.UTF_8);
+        java.io.File errorTarget = new java.io.File(errorFile);
+        if (errorTarget.getParentFile() != null) {
+            errorTarget.getParentFile().mkdirs();
+        }
+        Writer errors = new OutputStreamWriter(new FileOutputStream(errorTarget, true), StandardCharsets.UTF_8);
 
         long totalRows = 0;
         long totalErrors = 0;
@@ -107,8 +111,35 @@ public final class EsBackfillCli {
                                         String jdbcUrl, String user, String password,
                                         LocalDate from, LocalDate to, int batch, boolean dryRun,
                                         Writer errors) throws Exception {
-        String sql = "SELECT * FROM " + schema + "." + spec.physicalTable()
-                + " WHERE " + spec.timeColumn() + " >= ? AND " + spec.timeColumn() + " < ?";
+        // 标识符必须加双引号：weight 的业务时间列是驼峰 "checkTime"，不加引号 PG 会折叠成 checktime 直接报错。
+        // 只取投影需要的列 + 主键/时间列：SELECT * 会把 trailpoints(text[]) 这类大字段整条读回来，
+        // 2000 万行下纯属浪费内存和网络。
+        StringBuilder cols = new StringBuilder();
+        java.util.LinkedHashSet<String> needed = new java.util.LinkedHashSet<String>();
+        needed.add(spec.keyColumn());
+        needed.add(spec.timeColumn());
+        needed.addAll(spec.fieldMap().keySet());
+        if (spec.plateColumn() != null) {
+            needed.add(spec.plateColumn());
+        }
+        if ("trail".equals(spec.logicalName())) {
+            // 轨迹文档要 point_count/首末点时间，但只需要数组长度和两端，不读整列
+            cols.append("coalesce(array_length(trailpoints,1),0) as point_count,")
+                    .append("(trailpoints[1]::json->>'captureTime') as first_capture_time,")
+                    .append("(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_capture_time,");
+        }
+        for (String c : needed) {
+            cols.append(quote(c)).append(',');
+        }
+        cols.setLength(cols.length() - 1);
+        String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+                + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ?";
+        if ("trail".equals(spec.logicalName())) {
+            // 轨迹表按 cid 正常只有一行（幂等 upsert），但历史数据/跨月修订可能留下多行。
+            // external_gte 下同版本可覆盖，bulk 又按请求顺序应用，所以必须让**最新那行排在最后**：
+            // 按 extime 升序 → 后写的覆盖先写的，最终留下最新一行（§5.3）。
+            sql += " ORDER BY " + quote(spec.keyColumn()) + ", " + quote(spec.timeColumn()) + " ASC";
+        }
         long rows = 0;
         long failed = 0;
         StringBuilder bulk = new StringBuilder();
@@ -179,24 +210,51 @@ public final class EsBackfillCli {
     }
 
     private static int flush(EsHttpClient client, StringBuilder bulk, Writer errors) throws Exception {
-        EsHttpClient.Response r = client.bulk(bulk.toString());
-        if (!r.ok()) {
-            throw new IllegalStateException("bulk 失败: " + r.errorSummary());
+        EsHttpClient.BulkResult result = null;
+        long backoff = 500L;
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            EsHttpClient.Response r = client.bulk(bulk.toString());
+            if (r.status() == 429 || r.status() >= 500) {
+                // 与 capture 并行回灌时 429 很常见；整批重发是安全的（version=0 + external_gte 幂等）
+                LOG.warn("bulk 限流/服务端错误 {}，{}ms 后重试 {}/5", r.status(), backoff, attempt);
+                Thread.sleep(backoff);
+                backoff = Math.min(backoff * 2, 8000L);
+                continue;
+            }
+            if (!r.ok()) {
+                throw new IllegalStateException("bulk 失败: " + r.errorSummary());
+            }
+            result = EsHttpClient.parseBulk(r.body());
+            if (result.getParseError() != null) {
+                throw new IllegalStateException("bulk 响应无法解析: " + result.getParseError());
+            }
+            boolean retryable = false;
+            for (EsHttpClient.BulkItemResult item : result.getItems()) {
+                retryable = retryable || item.isRetryable();
+            }
+            if (!retryable) {
+                break;
+            }
+            LOG.warn("bulk 含可重试失败项，{}ms 后整批重试 {}/5", backoff, attempt);
+            Thread.sleep(backoff);
+            backoff = Math.min(backoff * 2, 8000L);
+            result = null;
         }
-        EsHttpClient.BulkResult result = EsHttpClient.parseBulk(r.body());
-        if (result.getParseError() != null) {
-            throw new IllegalStateException("bulk 响应无法解析: " + result.getParseError());
+        if (result == null) {
+            throw new IllegalStateException("bulk 重试 5 次仍失败（429/5xx），请降低 --batch 或错峰重跑");
         }
         int failed = 0;
         for (EsHttpClient.BulkItemResult item : result.getItems()) {
             if (!item.isSuccess() && !item.isVersionConflict()) {
                 failed++;
-                if (errors != null) {
-                    errors.write(Json.write(item) + "\n");
-                }
+                errors.write(Json.write(item) + "\n");
             }
         }
         return failed;
+    }
+
+    private static String quote(String identifier) {
+        return "\"" + identifier.replace("\"", "\"\"") + "\"";
     }
 
     private static Map<String, Object> errorRecord(TableSpec spec, Map<String, Object> row, String reason) {

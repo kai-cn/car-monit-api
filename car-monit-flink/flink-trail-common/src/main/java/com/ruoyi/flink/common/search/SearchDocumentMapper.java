@@ -219,7 +219,10 @@ public final class SearchDocumentMapper {
             return null;
         }
         if (value instanceof Timestamp) {
-            return ((Timestamp) value).getTime();
+            // JDBC 的 timestamp without time zone 没有时区，Timestamp.getTime() 按 JVM 默认时区解释：
+            // CI/容器常用 UTC，会整体偏 8 小时（月初/月末还会落错月索引）。必须显式按业务时区落 epoch。
+            return ((Timestamp) value).toLocalDateTime()
+                    .atZone(TimeSupport.BUSINESS_ZONE).toInstant().toEpochMilli();
         }
         if (value instanceof Instant) {
             return ((Instant) value).toEpochMilli();
@@ -235,13 +238,22 @@ public final class SearchDocumentMapper {
         }
         if (value instanceof Number) {
             long v = ((Number) value).longValue();
+            long utcMillis;
             if (v > 100000000000000L) {
-                return v / 1000L;   // Debezium MicroTimestamp（微秒）
+                utcMillis = v / 1000L;   // Debezium MicroTimestamp（微秒）
+            } else if (v > 100000000000L) {
+                utcMillis = v;           // 毫秒
+            } else {
+                utcMillis = v * 1000L;   // 秒
             }
-            if (v > 100000000000L) {
-                return v;           // 毫秒
-            }
-            return v * 1000L;       // 秒
+            // 关键：Debezium 把「无时区 timestamp」当成 UTC 编码成 epoch。
+            // 数据库里 snapshottime='2026-10-31 20:00:00' 是**上海本地时间**，
+            // Debezium 给出的却是 2026-10-31T20:00:00Z 的 epoch，直接当绝对时刻用会整体早 8 小时
+            // （实测：该行被写进 202611 索引，正确应为 202610；月末 16:00–24:00 的行会集体跨月）。
+            // 因此先按 UTC 还原「墙上时间」，再按业务时区重新锚定。
+            // 走 JDBC 的 Timestamp 分支不受影响（那边本来就是本地时间语义）。
+            return LocalDateTime.ofInstant(Instant.ofEpochMilli(utcMillis), java.time.ZoneOffset.UTC)
+                    .atZone(TimeSupport.BUSINESS_ZONE).toInstant().toEpochMilli();
         }
         String text = String.valueOf(value).trim();
         if (text.isEmpty()) {

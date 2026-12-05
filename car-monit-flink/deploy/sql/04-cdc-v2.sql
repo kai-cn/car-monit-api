@@ -2,10 +2,13 @@
 -- v2 变更捕获前置条件（DBA 执行；顺序：探测 → 预检 → DDL）
 --
 -- @description
---   1) 补 v2 Outbox 表（轨迹表由 Flink 作业同事务写入，relay 轮询后发 Kafka）；
---   2) 为 8 张 ODS 表设置 REPLICA IDENTITY（USING INDEX，称重表因 datauuid 可空用 FULL）；
---   3) 业务时间列加不可变触发器（USING INDEX 下 UPDATE 没有 old tuple，只能从源头禁止改时间）；
---   4) 建 publication（pgoutput）与最小权限复制账号。
+--   1) 为 8 张 ODS 表设置 REPLICA IDENTITY（USING INDEX，称重表因 datauuid 可空用 FULL）；
+--   2) 业务时间列加不可变触发器（USING INDEX 下 UPDATE 没有 old tuple，只能从源头禁止改时间）；
+--   3) 建 publication（pgoutput）与最小权限复制账号；
+--   4) 模拟器审计表 + 复制槽 WAL 上限。
+--
+--   注意：v2 Outbox 表在 05-outbox-v2.sql；本文件**不依赖**它，两者顺序可互换，
+--        但建议按 01→02→03→05→04 执行（先表结构，再 CDC 前置）。
 --
 --   执行前提：wal_level=logical、max_replication_slots>=10（§17.B 能力探测先跑）。
 --   GaussDB 老内核若没有 max_slot_wal_keep_size，跳过文件末尾的 ALTER SYSTEM 即可。
@@ -38,35 +41,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_service_area_big_id
   ON ods_cxzt_fwqclls (big_id);
 
 -- ---------------------------------------------------------------------------
--- 1) Outbox v2
---    与事实行同事务写入；relay 用 FOR UPDATE SKIP LOCKED 批量取 PENDING。
---    event_id 唯一 → 作业重放不会产生重复事件（ON CONFLICT DO NOTHING）。
--- ---------------------------------------------------------------------------
-CREATE SEQUENCE IF NOT EXISTS search_sync_outbox_v2_id_seq START 1;
-
-CREATE TABLE IF NOT EXISTS search_sync_outbox_v2 (
-  "id" int8 NOT NULL DEFAULT nextval('search_sync_outbox_v2_id_seq'::regclass),
-  "event_id" varchar(96) NOT NULL,
-  "table_name" varchar(64) NOT NULL,
-  "pk" varchar(100) NOT NULL,
-  "op" varchar(8) NOT NULL,
-  "event_time" timestamp(6) NOT NULL,
-  "payload" text,
-  "schema_version" int4 NOT NULL DEFAULT 2,
-  "status" varchar(16) NOT NULL DEFAULT 'PENDING',
-  "retry_count" int4 NOT NULL DEFAULT 0,
-  "last_error" varchar(500),
-  "created_at" timestamp(6) NOT NULL DEFAULT now(),
-  "sent_at" timestamp(6),
-  CONSTRAINT search_sync_outbox_v2_pkey PRIMARY KEY ("id")
-);
-COMMENT ON TABLE search_sync_outbox_v2 IS 'v2 Outbox：轨迹行与事件同事务写入，relay 发 Kafka 后置 SENT';
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_outbox_v2_event_id ON search_sync_outbox_v2 ("event_id");
-CREATE INDEX IF NOT EXISTS idx_outbox_v2_pending ON search_sync_outbox_v2 ("status", "id");
-
--- ---------------------------------------------------------------------------
--- 2) REPLICA IDENTITY
+-- 1) REPLICA IDENTITY
 --    USING INDEX 要求索引：唯一、非部分、非表达式、键列 NOT NULL。
 --    称重表 datauuid 可空 → 只能用 FULL（WAL 放大，但该表量级最小）。
 -- ---------------------------------------------------------------------------
@@ -80,7 +55,7 @@ ALTER TABLE ods_cxzt_fwqclls REPLICA IDENTITY USING INDEX uq_service_area_big_id
 ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure REPLICA IDENTITY FULL;
 
 -- ---------------------------------------------------------------------------
--- 3) 业务时间不可变
+-- 2) 业务时间不可变
 --    用 to_jsonb 取列值，避免为 8 张表各写一个函数；UPDATE 是低频路径，开销可接受。
 --    DELETE 不触发（DELETE 没有 NEW）。
 -- ---------------------------------------------------------------------------
@@ -126,7 +101,7 @@ CREATE TRIGGER trg_immutable_biz_time BEFORE UPDATE ON ods_lwzxsfsj_fee_station_
   FOR EACH ROW EXECUTE FUNCTION forbid_biz_time_change('extime');
 
 -- ---------------------------------------------------------------------------
--- 4) Publication（8 张 ODS 表；轨迹走 Outbox，不在 publication 内）
+-- 3) Publication（8 张 ODS 表；轨迹走 Outbox，不在 publication 内）
 -- ---------------------------------------------------------------------------
 DO $$
 BEGIN
@@ -144,7 +119,7 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
--- 5) 复制账号（最小权限：只读 + REPLICATION）
+-- 4) 复制账号（最小权限：只读 + REPLICATION）
 --    生产请改成强密码，并通过环境变量注入 Debezium，不要写进仓库。
 -- ---------------------------------------------------------------------------
 DO $$
@@ -157,10 +132,25 @@ GRANT USAGE ON SCHEMA jl_data01 TO cdc_reader;
 GRANT SELECT ON ALL TABLES IN SCHEMA jl_data01 TO cdc_reader;
 
 -- ---------------------------------------------------------------------------
--- 6) 槽位保护：超限 PG 会直接作废 slot（wal_status=lost），不是背压。
---    GaussDB 老内核无此 GUC 时忽略本行。
+-- 5) 模拟器审计表（mutate 的安全闸门：表不存在则拒绝执行）
 -- ---------------------------------------------------------------------------
--- ALTER SYSTEM SET max_slot_wal_keep_size = '16GB';
+CREATE TABLE IF NOT EXISTS sim_change_log (
+  "id" bigserial PRIMARY KEY,
+  "table_name" varchar(64) NOT NULL,
+  "pk" varchar(100) NOT NULL,
+  "op" varchar(8) NOT NULL,
+  "detail" jsonb,
+  "created_at" timestamp(6) NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sim_change_log_created ON sim_change_log ("created_at");
+COMMENT ON TABLE sim_change_log IS '变更模拟审计：每次 DML 一行，供 A2 对账与排障';
+
+-- ---------------------------------------------------------------------------
+-- 6) 槽位保护：超限 PG 会直接作废 slot（wal_status=lost），不是背压。
+--    16GB ≈ 4.4 小时 @1MB/s。GaussDB 老内核无此 GUC 时，跳过本段并在监控侧兜底。
+-- ---------------------------------------------------------------------------
+ALTER SYSTEM SET max_slot_wal_keep_size = '16GB';
+SELECT pg_reload_conf();
 
 -- ---------------------------------------------------------------------------
 -- 7) 校验：必须查索引结构，不能只看 relreplident

@@ -76,6 +76,7 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     private transient Counter indexed;
     private transient Counter deleted;
     private transient Counter dedupDrop;
+    private transient Counter staleReject;
     private transient Counter bulkRetry;
     private transient Counter dlqCount;
     /** 最近一条事件的 ingest 延迟（now - commitTime），受时钟漂移影响，只作趋势。 */
@@ -105,6 +106,9 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
         indexed = metrics.counter("indexed");
         deleted = metrics.counter("deleted");
         dedupDrop = metrics.counter("dedup_drop");
+        // 与 dedup_drop 分开：这个计数器非 0 说明有事件被更大版本挡住，
+        // 正常乱序也会命中（不是故障），看的是**速率**是否长期不归零
+        staleReject = metrics.counter("stale_reject");
         bulkRetry = metrics.counter("bulk_retry");
         dlqCount = metrics.counter("dlq");
         metrics.gauge("lag_ms", new Gauge<Long>() {
@@ -153,6 +157,8 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     private void writeBatch(List<ChangeEvent> chunk) throws Exception {
         StringBuilder ndjson = new StringBuilder(chunk.size() * 400);
         List<RequestRef> refs = new ArrayList<RequestRef>(chunk.size());
+        // 按 UTF-8 字节计（不是字符数）：中文车牌/地址下一个字符 3 字节，按 length() 会低估 3 倍
+        long bytes = 0L;
 
         for (ChangeEvent event : chunk) {
             TableSpec spec = SearchTables.byLogical(event.getTable());
@@ -169,7 +175,9 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
             if (event.isDelete()) {
                 // 旧月份不可知：对该表所有月索引各发一条同版本 delete，404 视为成功
                 for (String index : indicesOf(spec)) {
-                    ndjson.append(BulkRequestBuilder.deleteAction(index, docId, event.getSourceSeq()));
+                    String action = BulkRequestBuilder.deleteAction(index, docId, event.getSourceSeq());
+                    ndjson.append(action);
+                    bytes += action.length();
                     refs.add(new RequestRef("delete", index, docId, event));
                 }
                 continue;
@@ -180,13 +188,16 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
                 continue;
             }
             String index = SearchDocumentMapper.indexName(spec, event.getEventTimeMillis());
-            ndjson.append(BulkRequestBuilder.indexAction(index, docId, event.getSourceSeq()));
-            ndjson.append(Json.write(doc)).append('\n');
+            String action = BulkRequestBuilder.indexAction(index, docId, event.getSourceSeq());
+            String source = Json.write(doc);
+            ndjson.append(action).append(source).append('\n');
+            bytes += action.length() + source.getBytes(java.nio.charset.StandardCharsets.UTF_8).length + 1;
             refs.add(new RequestRef("index", index, docId, event));
 
-            if (ndjson.length() >= MAX_BULK_BYTES) {
+            if (bytes >= MAX_BULK_BYTES) {
                 send(ndjson, refs);
                 ndjson.setLength(0);
+                bytes = 0L;
                 refs = new ArrayList<RequestRef>(chunk.size());
             }
         }
@@ -218,13 +229,33 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
             if (item.isSuccess()) {
                 if ("delete".equals(ref.op)) {
                     deleted.inc();
+                } else if ("noop".equals(item.getResult())) {
+                    // 内容与现有文档逐字节一致，ES 没有真正写入：这才是「重复事件被吸收」。
+                    dedupDrop.inc();
                 } else {
                     indexed.inc();
                 }
                 continue;
             }
             if (item.isVersionConflict()) {
-                dedupDrop.inc();      // 已有更新版本，重复/乱序收敛
+                // external_gte 的语义是「version >= 当前版本才写入」，所以 409 只可能是一种情况：
+                // 我们带的版本比库里小（current > ours）；相等时 ES 直接接受，不会 409。
+                //
+                // 因此 409 **不能**用来区分「正常乱序」和「版本被污染」——两者的响应完全一样：
+                //   · 正常乱序：v10 比 v11 晚到（多分区/重放/并发），被挡住是对的，最终一致；
+                //   · 版本污染：别的生产者发了更大的号（多 relay 抢跑、outbox 重建后回退），
+                //     该 pk 会永久停更，但现象与乱序一模一样。
+                // 这里只计数 + 采样，不做因果判断；真污染靠两条独立手段发现：
+                //   ① §8 对账（源端 sourceSeq vs 文档 _version 不一致即污染）；
+                //   ② 写入侧约束「同一 pk 的 version 必须单调」，版本在 outbox 写入时由序列分配（§5.2）。
+                // 告警看 stale_reject 的**速率**：乱序是偶发、有界；污染会持续且集中在少数 pk。
+                staleReject.inc();
+                long current = parseCurrentVersion(item.getErrorReason());
+                if (staleReject.getCount() <= 5) {
+                    LOG.warn("事件被更高版本挡住：docId={} 现有版本 {} > 本次 {}（source={}）；"
+                                    + "偶发为正常乱序，持续出现需查版本单调性",
+                            ref.id, current, ref.event.getSourceSeq(), ref.event.getSource());
+                }
                 continue;
             }
             if (item.isDeleteNotFound()) {
@@ -244,6 +275,27 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     /**
      * 429/5xx 单条重试 5 次；仍失败抛异常 → 作业重启 → 从 checkpoint 重放（§7.3）。
      */
+    /** 从 409 的 reason 里取「current version [N]」；取不到返回 -1。 */
+    private static long parseCurrentVersion(String reason) {
+        if (reason == null) {
+            return -1L;
+        }
+        int at = reason.indexOf("current version [");
+        if (at < 0) {
+            return -1L;
+        }
+        int start = at + "current version [".length();
+        int end = reason.indexOf(']', start);
+        if (end < 0) {
+            return -1L;
+        }
+        try {
+            return Long.parseLong(reason.substring(start, end).trim());
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
+    }
+
     private void retry(RequestRef ref, EsHttpClient.BulkItemResult item) throws Exception {
         long backoff = 200L;
         for (int attempt = 1; attempt <= 5; attempt++) {
@@ -300,15 +352,21 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     private List<String> resolveIndices(TableSpec spec) {
         List<String> indices = new ArrayList<String>();
         try {
-            EsHttpClient.Response response = client.get("/_alias/" + spec.indexPrefix() + "-*");
+            // 必须按「索引名」通配枚举（/{prefix}-*/_alias），不能按别名枚举（/_alias/{prefix}-*）：
+            // backfill/bulk 会自动创建历史月索引，它们可能还没挂别名，按别名查会漏掉 → 删除漏、对账漏。
+            EsHttpClient.Response response = client.get("/" + spec.indexPrefix() + "-*/_alias");
             if (response.ok()) {
                 Map<String, Object> aliases = Json.mapper().readValue(response.body(), Map.class);
                 indices.addAll(aliases.keySet());
             } else if (response.status() != 404) {
-                LOG.warn("解析 {} 月索引失败，退化为当月单索引: {}", spec.indexPrefix(), response.errorSummary());
+                // 404 = 还没有任何月索引，正常。其它失败必须抛：删除是低频路径，
+                // 退化到「当月单索引」会让其它月的同 _id 文档永久残留，而且是静默的。
+                // 抛出去让 checkpoint 重放，比「起得来但删不干净」正确。
+                throw new IllegalStateException("解析 " + spec.indexPrefix() + " 月索引失败: "
+                        + response.status() + " " + response.errorSummary());
             }
-        } catch (Exception e) {
-            LOG.warn("解析 {} 月索引异常，退化为当月单索引: {}", spec.indexPrefix(), e.getMessage());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("解析 " + spec.indexPrefix() + " 月索引异常: " + e.getMessage(), e);
         }
         String currentMonth = spec.indexFor(YearMonth.now(BUSINESS_ZONE).toString().replace("-", ""));
         if (!indices.contains(currentMonth)) {
@@ -363,9 +421,9 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     public void snapshotState(FunctionSnapshotContext context) throws Exception {
         long deadline = System.currentTimeMillis() + FLUSH_TIMEOUT_MS;
         flush(deadline);
-        LOG.info("checkpoint {} flush 完成: consumed={} indexed={} deleted={} dedup={} retry={} dlq={} lagMs={}",
+        LOG.info("checkpoint {} flush 完成: consumed={} indexed={} deleted={} dedup={} staleReject={} retry={} dlq={} lagMs={}",
                 context.getCheckpointId(), consumed.getCount(), indexed.getCount(), deleted.getCount(),
-                dedupDrop.getCount(), bulkRetry.getCount(), dlqCount.getCount(), lagMs);
+                dedupDrop.getCount(), staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount(), lagMs);
     }
 
     @Override
@@ -380,8 +438,16 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
                 flush(System.currentTimeMillis() + FLUSH_TIMEOUT_MS);
             }
         } catch (Exception e) {
-            LOG.warn("关闭前 flush 失败: {}", e.getMessage());
+            // 关闭前 flush 失败意味着这批事件随算子一起消失，且没有 checkpoint 能再重放它们。
+            // 只打一行 warn（原来的写法）会把「丢了多少条」藏起来，必须带上条数并升到 ERROR。
+            int lost = buffer == null ? 0 : buffer.size();
+            LOG.error("关闭前 flush 失败，{} 条事件未写入 ES（这批数据不会被 checkpoint 重放）: {}",
+                    lost, e.getMessage(), e);
         }
+        // 收尾时把累计计数打出来，便于和 checkpoint 日志对账，确认没有静默丢弃
+        LOG.info("EsBulkSink 关闭: consumed={} indexed={} deleted={} dedup={} staleReject={} retry={} dlq={}",
+                consumed.getCount(), indexed.getCount(), deleted.getCount(),
+                dedupDrop.getCount(), staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount());
         if (dlq != null) {
             dlq.flush();
             dlq.close(java.time.Duration.ofSeconds(5));

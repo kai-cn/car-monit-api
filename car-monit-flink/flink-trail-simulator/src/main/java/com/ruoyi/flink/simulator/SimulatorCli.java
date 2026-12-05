@@ -42,12 +42,22 @@ public final class SimulatorCli {
 
     private static final Logger LOG = LoggerFactory.getLogger(SimulatorCli.class);
 
+    /** 支持的模式白名单。 */
+    private static final java.util.Set<String> MODES = new java.util.LinkedHashSet<String>(java.util.Arrays.asList(
+            "produce", "dump-network", "seed-dictionary", "mutate", "bulk"));
+
     private SimulatorCli() {
     }
 
     public static void main(String[] args) throws Exception {
         Map<String, String> options = parse(args);
         String mode = options.getOrDefault("mode", "produce");
+        // 未知 mode 必须报错退出：默认落到 produce 会直接往 Kafka 灌数据，
+        // 参数拼错（例如 --help 被当成未知参数）时很容易误触发生产流量。
+        if (!MODES.contains(mode)) {
+            System.err.println("未知 --mode=" + mode + "，可选: " + MODES);
+            System.exit(2);
+        }
 
         RoadNetwork network = loadNetwork(options);
 

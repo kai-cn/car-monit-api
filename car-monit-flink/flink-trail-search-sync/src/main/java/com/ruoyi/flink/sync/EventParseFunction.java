@@ -58,38 +58,58 @@ public final class EventParseFunction extends ProcessFunction<String, ChangeEven
             toDlq(value, "parse_error", e.getMessage());
             return;
         }
-        String invalid = validate(event);
+        Invalid invalid = validate(event);
         if (invalid != null) {
-            toDlq(value, "invalid_event", invalid);
+            // 用 errorType 区分「JSON 都解析不了」和「字段不合契约」，运维看 DLQ 就能判断是生产端还是消费端问题
+            toDlq(value, invalid.type, invalid.reason);
             return;
         }
         out.collect(event);
     }
 
-    private String validate(ChangeEvent event) {
+    private Invalid validate(ChangeEvent event) {
         if (event == null) {
-            return "null event";
+            return new Invalid("invalid_event", "null event");
         }
         if (event.getSchemaVersion() != 2) {
-            return "unsupported schemaVersion=" + event.getSchemaVersion();
+            return new Invalid("invalid_event", "unsupported schemaVersion=" + event.getSchemaVersion());
         }
         if (SearchTables.byLogical(event.getTable()) == null) {
-            return "unknown table=" + event.getTable();
+            return new Invalid("invalid_event", "unknown table=" + event.getTable());
         }
         String op = event.getOperation();
         if (!"INSERT".equals(op) && !"UPDATE".equals(op) && !"DELETE".equals(op)) {
-            return "bad operation=" + op;
+            return new Invalid("invalid_event", "bad operation=" + op);
         }
         if (event.getPrimaryKey() == null || event.getPrimaryKey().isEmpty()) {
-            return "missing primaryKey";
+            return new Invalid("invalid_event", "missing primaryKey");
+        }
+        // sourceSeq 直接当 ES 的 version 用（external_gte）。字段缺失时 Jackson 会留 0，
+        // 而 version=0 的写入在 external_gte 下「永远不冲突」，等于绕过了乱序保护；
+        // 反过来若沿用 v1 outbox 的裸 id，又会与 epoch 化后的新 seq 撞在同一个版本空间里。
+        // 这里在解析阶段就拦掉，避免坏事件一路走到 EsBulkSink 才被逐条 DLQ。
+        if (event.getSourceSeq() <= 0) {
+            return new Invalid("bad_source_seq",
+                    "bad sourceSeq=" + event.getSourceSeq() + "（生产端未设置版本号）");
         }
         if (event.getEventTimeMillis() <= 0) {
-            return "bad eventTimeMillis";
+            return new Invalid("invalid_event", "bad eventTimeMillis");
         }
         if (!"DELETE".equals(op) && (event.getPayload() == null || event.getPayload().isEmpty())) {
-            return "missing payload";
+            return new Invalid("invalid_event", "missing payload");
         }
         return null;
+    }
+
+    /** 校验失败结果：类型用于 DLQ 分流，原因用于排障。 */
+    private static final class Invalid {
+        private final String type;
+        private final String reason;
+
+        private Invalid(String type, String reason) {
+            this.type = type;
+            this.reason = reason;
+        }
     }
 
     private void toDlq(String raw, String type, String reason) {

@@ -110,6 +110,25 @@ class EsBulkSinkIT {
     }
 
     @Test
+    void shouldDeleteFromUnaliasedMonthIndex() throws Exception {
+        String pk = "IT-" + UUID.randomUUID();
+        String id = "snapshot:" + pk;
+        createdIds.add(id);
+
+        // 关键回归：bulk/backfill 自动创建的历史月索引通常没挂 -read 别名。
+        // 若实现用 /_alias/{prefix}-* 枚举，会漏掉它，删除后旧文档永久残留（v0.3 评审 B3）。
+        String unaliased = SNAPSHOT.indexFor("202601");
+        es.putJson("/" + unaliased, "{}");
+        es.putJson("/" + unaliased + "/_doc/" + id + "?refresh=true", Json.write(doc(pk, "粤B50001")));
+        assertThat(versionOf(unaliased, pk)).isNotNull();
+
+        runSink(Collections.singletonList(event(pk, 500L, null, "DELETE")));
+
+        assertThat(versionOf(unaliased, pk)).isNull();
+        es.delete("/" + unaliased);
+    }
+
+    @Test
     void shouldRouteStrictMappingFailureToDlq() throws Exception {
         String pk = "IT-" + UUID.randomUUID();
         createdIds.add("snapshot:" + pk);

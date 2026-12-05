@@ -134,7 +134,7 @@ services:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: jobmanager
         taskmanager.numberOfTaskSlots: 4
-        taskmanager.memory.process.size: 2048m
+        taskmanager.memory.process.size: 1536m
         parallelism.default: 4
         state.backend: hashmap
         state.checkpoints.dir: file:///opt/flink/checkpoints
@@ -185,7 +185,7 @@ services:
       - --templates
       - /opt/es
       - --months
-      - "2"
+      - "3"
     volumes:
       - ../flink-trail-tools/target:/opt/tools:ro
       - ../deploy/es:/opt/es:ro
@@ -194,34 +194,54 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # CDC 采集（profile cdc）：需要先手工执行 deploy/sql/04-cdc-v2.sql（publication/槽位前置）
+  # CDC 采集（profile cdc）：需要先手工执行 deploy/sql/05-outbox-v2.sql + 04-cdc-v2.sql（表/publication 前置）
   cdc:
     profiles: ["cdc"]
     image: eclipse-temurin:11-jre
     container_name: car-monit-cdc
+    # 参数必须用 --k=v：CdcCaptureMain.parse 只解析等号形式（v0.3 评审 B3）
     command:
       - java
       - -jar
       - /opt/cdc/flink-trail-cdc-1.0.0.jar
-      - --mode
-      - cdc
-      - --bootstrap-servers
-      - kafka:29092
-      - --jdbc-url
-      - jdbc:postgresql://postgres:5432/ruoyi
-      - --jdbc-user
-      - gaussdb
-      - --jdbc-password
-      - gaussdb
-      - --slot
-      - car_monit_search_sync_v2
-      - --publication
-      - search_sync_v2_pub
-      - --offset-file
-      - /data/cdc/offsets.dat
+      - --mode=cdc
+      - --bootstrap-servers=kafka:29092
+      - --jdbc-url=jdbc:postgresql://postgres:5432/ruoyi
+      - --jdbc-user=gaussdb
+      - --jdbc-password=gaussdb
+      - --slot=car_monit_search_sync_v2
+      - --publication=search_sync_v2_pub
+      - --offset-file=/data/cdc/offsets.dat
+    environment:
+      - TZ=Asia/Shanghai
     volumes:
       - ../flink-trail-cdc/target:/opt/cdc:ro
       - cdc-offsets:/data/cdc
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 轨迹 Outbox Relay（profile cdc）：轨迹不走 CDC，必须单独起 outbox 模式
+  outbox-relay:
+    profiles: ["cdc"]
+    image: eclipse-temurin:11-jre
+    container_name: car-monit-outbox-relay
+    command:
+      - java
+      - -jar
+      - /opt/cdc/flink-trail-cdc-1.0.0.jar
+      - --mode=outbox
+      - --bootstrap-servers=kafka:29092
+      - --jdbc-url=jdbc:postgresql://postgres:5432/ruoyi
+      - --jdbc-user=gaussdb
+      - --jdbc-password=gaussdb
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ../flink-trail-cdc/target:/opt/cdc:ro
     depends_on:
       postgres:
         condition: service_healthy

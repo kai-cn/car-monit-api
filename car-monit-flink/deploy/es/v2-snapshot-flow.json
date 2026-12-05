@@ -16,7 +16,6 @@
       "index.codec": "best_compression",
       "index.max_result_window": 10000,
       "index.mapping.total_fields.limit": 200,
-      "index.lifecycle.name": "traffic_hot_warm_cold",
       "analysis": {
         "tokenizer": {
           "plate_ngram_tokenizer": {
@@ -209,6 +208,9 @@
           "doc_values": false
         },
         "source_table": {
+          "type": "keyword"
+        },
+        "vehicletypecode": {
           "type": "keyword"
         }
       }

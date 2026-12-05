@@ -55,7 +55,7 @@ public final class E2ECli {
         try (EmbeddedPg pg = EmbeddedPg.start()) {
             LOG.info("内嵌 PostgreSQL 已启动: {}", pg.jdbcUrl());
             try (Connection conn = pg.connection()) {
-                for (String file : new String[]{"01-base-tables.sql", "02-trail-tables.sql", "03-indexes.sql"}) {
+                for (String file : new String[]{"01-base-tables.sql", "02-trail-tables.sql", "03-indexes.sql", "05-outbox-v2.sql"}) {
                     SqlRunner.executeFile(conn, new File(sqlDir, file));
                 }
             }
@@ -107,7 +107,10 @@ public final class E2ECli {
                 }
 
                 try (Connection conn = pg.connection()) {
-                    TrailVerifier.Report report = new TrailVerifier(conn, "jl_data01").verify();
+                    // 本地 E2E 链路止于「轨迹表 + Outbox」，没有 relay 进程，事件必然停在 PENDING；
+                    // 「无积压」这条在这里没有意义，关掉以免把正常结果判成 FAIL
+                    TrailVerifier.Report report = new TrailVerifier(conn, "jl_data01")
+                            .requireOutboxDrained(false).verify();
                     String text = report.toText();
                     System.out.println(text);
                     Files.write(new File(outDir, "verify-report.txt").toPath(), text.getBytes(StandardCharsets.UTF_8));

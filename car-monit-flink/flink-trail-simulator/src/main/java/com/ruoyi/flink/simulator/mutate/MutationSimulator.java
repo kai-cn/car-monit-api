@@ -7,6 +7,9 @@
  */
 package com.ruoyi.flink.simulator.mutate;
 
+import com.ruoyi.flink.common.cdc.OutboxEventId;
+import com.ruoyi.flink.common.cdc.TrailOutboxPayload;
+import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.util.Json;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -279,6 +282,7 @@ public final class MutationSimulator {
                 return false;
             }
         }
+        outboxTrail(conn, (String) row[0], (Timestamp) row[1], "U");
         journal(conn, "zdata_trail_fitting", (String) row[0], "UPDATE", "trailtype flip");
         return true;
     }
@@ -313,6 +317,9 @@ public final class MutationSimulator {
             ps.setTimestamp(2, extime);
             ps.executeUpdate();
         }
+        // 轨迹是 Outbox-only：DML 不写 outbox，ES 永远看不到这次重算（v0.3 评审 B1）
+        outboxTrail(conn, cid, extime, "D");
+        outboxTrail(conn, newCid, extime, "U");
         journal(conn, "zdata_trail_fitting", cid, "DELETE", "replan -> " + newCid);
         journal(conn, "zdata_trail_fitting", newCid, "INSERT", "replan from " + cid);
         return true;
@@ -400,6 +407,77 @@ public final class MutationSimulator {
     private Timestamp randomHotTime() {
         long offsetMs = (long) (random.nextDouble() * hotDays * 86400000L);
         return Timestamp.from(Instant.now().minus(offsetMs, ChronoUnit.MILLIS));
+    }
+
+    /**
+     * 轨迹变更必须与 DML 同事务写 outbox_v2：轨迹不走 CDC，缺这一行 ES 就永远看不到。
+     * DELETE 传 null payload；U 的 payload 是 ES 摘要（与 Flink sink 的 outboxPayload 同口径）。
+     */
+    private void outboxTrail(Connection conn, String cid, Timestamp extime, String op) throws Exception {
+        String payload = "D".equals(op) ? null : trailPayload(conn, cid, extime);
+        if (!"D".equals(op) && payload == null) {
+            LOG.warn("轨迹 {} 在 {} 不存在，跳过 outbox", cid, extime);
+            return;
+        }
+        // 不写 version 列：由表 DEFAULT nextval(version_seq) 分配，与 Flink sink 走同一条路径，
+        // 模拟器造的变更与真实写入的版本序一致（否则回放时会因版本偏小而 409 丢更新）。
+        try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
+                + ".search_sync_outbox_v2(event_id,table_name,pk,op,event_time,payload,schema_version,status)"
+                + " values (?,?,?,?,?,?,2,'PENDING') on conflict (event_id) do nothing")) {
+            // extime 是 timestamp without time zone，Timestamp.getTime() 按 JVM 默认时区解释；
+            // 换台机器（UTC 容器）会算出不同的 event_id，同一次变更就变成两条事件
+            ps.setString(1, OutboxEventId.of(cid, SearchDocumentMapper.toEpochMillis(extime), op, payload));
+            ps.setString(2, "zdata_trail_fitting");
+            ps.setString(3, cid);
+            ps.setString(4, op);
+            ps.setTimestamp(5, extime);
+            ps.setString(6, payload);
+            ps.executeUpdate();
+        }
+    }
+
+    /**
+     * 取一行轨迹的 ES 摘要。列清单与 Flink sink 共用 {@link TrailOutboxPayload}，
+     * 不再各写一份——否则模拟器造出来的文档会缺站 ID/重量/车道，检索时表现为「只有模拟变更的行查不到」。
+     */
+    private String trailPayload(Connection conn, String cid, Timestamp extime) throws Exception {
+        StringBuilder cols = new StringBuilder();
+        for (String column : TrailOutboxPayload.requiredColumns()) {
+            if (cols.length() > 0) {
+                cols.append(',');
+            }
+            cols.append('"').append(column).append('"');
+        }
+        // 首末点时间直接从数组两端取，避免把整条轨迹读回内存
+        String sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"
+                + "(trailpoints[1]::json->>'captureTime') as first_time,"
+                + "(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_time"
+                + " from " + schema + ".zdata_trail_fitting where cid=? and extime=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, cid);
+            ps.setTimestamp(2, extime);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                Map<String, Object> columns = new LinkedHashMap<String, Object>();
+                for (String column : TrailOutboxPayload.requiredColumns()) {
+                    Object value = rs.getObject(column);
+                    // 时间列转成无时区字符串，下游按 Asia/Shanghai 还原（与 sink 的 toColumnMap 一致）
+                    if (value instanceof Timestamp) {
+                        value = dbTime((Timestamp) value);
+                    }
+                    columns.put(column, value);
+                }
+                return TrailOutboxPayload.of(columns, rs.getInt("point_count"),
+                        rs.getString("first_time"), rs.getString("last_time"));
+            }
+        }
+    }
+
+    private static String dbTime(Timestamp value) {
+        return value == null ? null : value.toLocalDateTime()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
     }
 
     private void journal(Connection conn, String table, String pk, String op, String detail) throws Exception {

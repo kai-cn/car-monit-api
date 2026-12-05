@@ -113,6 +113,10 @@ public final class EsHttpClient {
                 r.setIndex(str(detail.get("_index")));
                 r.setId(str(detail.get("_id")));
                 r.setStatus(detail.get("status") == null ? 0 : ((Number) detail.get("status")).intValue());
+                // result: created / updated / deleted / noop / not_found
+                // noop 是「内容与现有文档完全一致，没有实际写入」——这是唯一可靠的去重信号：
+                // external_gte 下同版本重复事件会被直接接受（不报 409），只能靠 noop 识别。
+                r.setResult(str(detail.get("result")));
                 Object error = detail.get("error");
                 if (error instanceof Map) {
                     Map<String, Object> err = (Map<String, Object>) error;
@@ -241,6 +245,7 @@ public final class EsHttpClient {
         private String index;
         private String id;
         private int status;
+        private String result;
         private String errorType;
         private String errorReason;
 
@@ -274,6 +279,15 @@ public final class EsHttpClient {
 
         public void setStatus(int status) {
             this.status = status;
+        }
+
+        /** bulk item 的 result 字段：created / updated / deleted / noop / not_found。 */
+        public String getResult() {
+            return result;
+        }
+
+        public void setResult(String result) {
+            this.result = result;
         }
 
         public String getErrorType() {

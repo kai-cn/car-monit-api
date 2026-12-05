@@ -27,6 +27,11 @@ import java.util.Set;
  */
 public final class EsAdminCli {
 
+    /** ES 用 400 + resource_already_exists_exception 表示「索引已存在」。 */
+    private static boolean isAlreadyExists(EsHttpClient.Response r) {
+        return r.body() != null && r.body().contains("resource_already_exists_exception");
+    }
+
     private static final Logger LOG = LoggerFactory.getLogger(EsAdminCli.class);
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
@@ -52,18 +57,31 @@ public final class EsAdminCli {
             for (int i = 0; i < months; i++) {
                 String index = prefix + "-" + now.minusMonths(i).toString().replace("-", "");
                 EsHttpClient.Response r = client.putJson("/" + index, "{}");
-                if (r.ok() || r.status() == 400) {
-                    LOG.info("索引就绪: {} ({})", index, r.status());
+                if (r.ok()) {
+                    LOG.info("索引已创建: {}", index);
+                } else if (r.status() == 400 && isAlreadyExists(r)) {
+                    // 只有「已存在」可以当成功；其它 400（mapping 写错、参数非法）必须失败，
+                    // 否则模板有问题时这里会打印「索引就绪」，真正的原因被吞掉。
+                    LOG.info("索引已存在: {}", index);
                 } else {
-                    LOG.error("建索引失败 {}: {}", index, r.errorSummary());
+                    LOG.error("建索引失败 {} ({}): {}", index, r.status(), r.errorSummary());
                     return 3;
                 }
             }
             String alias = prefix + "-read";
+            // 只给「本次建的月」挂别名不够：backfill/bulk 会自动创建更早月份的索引，
+            // 这些索引不在别名里 → 查询与对账都看不到，删除也会漏。这里以索引名通配枚举后统一挂。
+            java.util.TreeSet<String> aliasTargets = new java.util.TreeSet<String>();
+            for (int i = 0; i < months; i++) {
+                aliasTargets.add(prefix + "-" + now.minusMonths(i).toString().replace("-", ""));
+            }
+            EsHttpClient.Response existing = client.get("/" + prefix + "-*");
+            if (existing.ok()) {
+                aliasTargets.addAll(Json.mapper().readValue(existing.body(), Map.class).keySet());
+            }
             StringBuilder actions = new StringBuilder("{\"actions\":[");
             boolean first = true;
-            for (int i = 0; i < months; i++) {
-                String index = prefix + "-" + now.minusMonths(i).toString().replace("-", "");
+            for (String index : aliasTargets) {
                 if (!first) {
                     actions.append(',');
                 }
@@ -76,10 +94,10 @@ public final class EsAdminCli {
                 LOG.error("别名失败 {}: {}", alias, r.errorSummary());
                 return 3;
             }
-            LOG.info("别名就绪: {} → {} 个月索引", alias, months);
+            LOG.info("别名就绪: {} → {} 个索引", alias, aliasTargets.size());
         }
         LOG.info("es-admin 完成：{} 个索引前缀 × {} 个月", prefixes.size(), months);
-        return 0;
+        return verifyIlmNotManaged(client);
     }
 
     private static void installTemplates(EsHttpClient client, String dir) throws Exception {
@@ -92,11 +110,59 @@ public final class EsAdminCli {
             String body = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
             // 校验 JSON，避免把坏模板装进集群
             Json.readTree(body);
+            if (body.contains("index.lifecycle.name")) {
+                // 单节点没有 data:warm，且 v2 索引的保留策略与 legacy 不同：
+                // 带 ILM 会让索引进入永久 error 态，策略一旦被补建还可能按 legacy 保留期删数据
+                throw new IllegalStateException("模板 " + name + " 不允许设置 index.lifecycle.name（§5.5）");
+            }
             EsHttpClient.Response r = client.putJson("/_index_template/" + name, body);
             if (!r.ok()) {
                 throw new IllegalStateException("安装模板失败 " + name + ": " + r.errorSummary());
             }
             LOG.info("模板已安装: {}", name);
         }
+    }
+
+    /**
+     * 装完模板后必须回读 `_ilm/explain`：只检查「模板文本里没有 index.lifecycle.name」不够，
+     * 集群里可能残留旧策略绑定（或有人手工 PUT 了 settings）。一旦被 ILM 接管，
+     * 索引会按 legacy 保留期被删，表现为「数据自己消失」。
+     */
+    private static int verifyIlmNotManaged(EsHttpClient client) throws Exception {
+        int bad = 0;
+        for (TableSpec spec : SearchTables.all()) {
+            String index = spec.indexPrefix() + "-*";
+            EsHttpClient.Response r = client.get("/" + index + "/_ilm/explain");
+            if (r.status() == 404) {
+                continue;
+            }
+            if (!r.ok()) {
+                LOG.error("查询 _ilm/explain 失败 {} ({}): {}", index, r.status(), r.errorSummary());
+                bad++;
+                continue;
+            }
+            Map<String, Object> body = Json.mapper().readValue(r.body(), Map.class);
+            Object indices = body.get("indices");
+            if (!(indices instanceof Map)) {
+                continue;
+            }
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) indices).entrySet()) {
+                Object v = e.getValue();
+                if (!(v instanceof Map)) {
+                    continue;
+                }
+                Object managed = ((Map<?, ?>) v).get("managed");
+                if (Boolean.TRUE.equals(managed)) {
+                    LOG.error("索引 {} 被 ILM 接管（managed=true），会被按策略删除", e.getKey());
+                    bad++;
+                }
+            }
+        }
+        if (bad > 0) {
+            LOG.error("有 {} 个索引处于 ILM 管理下，必须解除后重跑", bad);
+            return 4;
+        }
+        LOG.info("ILM 校验通过：v2 索引均未被生命周期策略接管");
+        return 0;
     }
 }

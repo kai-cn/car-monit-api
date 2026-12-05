@@ -91,6 +91,22 @@ class ChangeEventBuilderTest {
         assertThat(SearchDocumentMapper.businessTimeOf(SNAPSHOT, new LinkedHashMap<String, Object>())).isNull();
     }
 
+    @Test
+    void shouldInterpretJdbcTimestampInBusinessZoneUnderUtcJvm() {
+        java.util.TimeZone original = java.util.TimeZone.getDefault();
+        try {
+            // 容器/CI 默认 UTC；若实现用 Timestamp.getTime()，这里会偏 8 小时
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+            java.sql.Timestamp timestamp = java.sql.Timestamp.valueOf("2026-12-01 00:30:00");
+            long expected = LocalDateTime.of(2026, 12, 1, 0, 30)
+                    .atZone(ZONE).toInstant().toEpochMilli();
+
+            assertThat(SearchDocumentMapper.toEpochMillis(timestamp)).isEqualTo(expected);
+        } finally {
+            java.util.TimeZone.setDefault(original);
+        }
+    }
+
     private static Map<String, Object> row(String bigId, LocalDateTime time) {
         Map<String, Object> row = new LinkedHashMap<String, Object>();
         row.put("big_id", bigId);
