@@ -171,10 +171,28 @@ public class UnifiedQueryService {
                                      Map<String, String> fuzzyFields, DataSource ds) {
         // 条件 1：任意模糊字段非空
         if (fuzzyFields != null) {
+            boolean anyNonEmpty = false;
+            boolean anyEsUnsearchable = false;
+            Map<String, String> translation = buildFieldTranslation(ds);
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
-                if (e.getValue() != null && !e.getValue().isEmpty()) {
-                    return true;
+                if (e.getValue() == null || e.getValue().isEmpty()) {
+                    continue;
                 }
+                anyNonEmpty = true;
+                // ES 翻译值为 null = 该维度在 ES 索引不可检索（如轨迹 tollname：
+                // entollstationname/extollstationname 在模板里 index:false）。
+                // 只要请求里含**任一** ES 不可检索维度就整单走 MySQL 降级：
+                // 若走 ES 并静默跳过该维度，boolQuery 只剩其它条件，会返回「加了收费站
+                // 过滤却未按收费站过滤」的假结果——这比报错或降级更危险（独立审核 A-B3）。
+                // MySQL 路径对真实物理列用 like 过滤，对物理表无列的维度(route_*)跳过并告警，
+                // 虽是有损降级，但不会返回与请求条件不符的假结果。
+                String physical = translation.getOrDefault(e.getKey(), e.getKey());
+                if (physical == null) {
+                    anyEsUnsearchable = true;
+                }
+            }
+            if (anyNonEmpty) {
+                return !anyEsUnsearchable;
             }
         }
         // 条件 2：时间跨度 > esForceDays（粗略判断，避免误差不影响路由选择）
@@ -226,6 +244,14 @@ public class UnifiedQueryService {
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
                 if (e.getValue() == null || e.getValue().isEmpty()) continue;
                 String physicalField = translation.getOrDefault(e.getKey(), e.getKey());
+                // 逻辑维度被显式标记为 ES 不可检索（映射值为 null，如轨迹的 tollname：
+                // entollstationname/extollstationname 在 v2/v3 模板里 index:false）。
+                // 路由层 shouldRouteToEs 已保证含此类维度的请求走 MySQL；这里 fail-fast 抛异常，
+                // 由 query() 的 catch 兜底降级 MySQL，杜绝「静默跳过 → 返回未过滤假结果」（A-B3）。
+                if (physicalField == null) {
+                    throw new IllegalStateException(
+                            "维度 " + e.getKey() + " 在 " + ds + " 的 ES 索引不可检索，需 MySQL 降级过滤");
+                }
                 boolQuery.must(buildFuzzyQuery(physicalField, e.getValue()));
             }
         }
@@ -288,6 +314,18 @@ public class UnifiedQueryService {
         // （ES 的 wildcard 会逐元素匹配，等价于「数组里任一项模糊命中」）
         // 先转义用户输入里的 wildcard 元字符，避免 '*'/'?' 变成全量扫描（正则 dos + 结果跑偏）
         if (fieldName.startsWith("route_")) {
+            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+        }
+        // plate_norm 是 v2/v3 模板里的 keyword 字段，只有 .ngram 子字段、**没有 .keyword**。
+        // 老式字段（text + .keyword + .ngram）的通用分支对它不成立：1-2 字符拼 .keyword 会
+        // 查不存在的子字段恒 0 命中，>=7 字符也走不到下面的 term 精确分支。独立审核 A-B2。
+        if ("plate_norm".equals(fieldName)) {
+            if (value.length() >= 7) {
+                return QueryBuilders.termQuery(fieldName, value);
+            }
+            if (value.length() >= 3) {
+                return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+            }
             return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
         }
         // 完整编号类（>= 7 字符）：精确匹配
@@ -400,7 +438,12 @@ public class UnifiedQueryService {
      * 说明：收费流水表的车牌物理字段为 vehicleplate，轨迹表的车辆编号物理字段为 envehicleid，
      * 对外统一以 platenumber 作为通用查询入参，在此翻译为对应物理字段。
      */
-    private static Map<String, String> buildFieldTranslation(DataSource ds) {
+    /**
+     * 逻辑字段 -> ES 物理字段映射。公开给 UnifiedExportService 复用，保证查询与导出
+     * 对用户传入的逻辑名（platenumber/sectionname/tollname…）翻译口径一致。
+     * 返回 null 表示该维度在 ES 索引不可检索（如轨迹 tollname），调用方须走降级或报错。
+     */
+    public static Map<String, String> buildFieldTranslation(DataSource ds) {
         Map<String, String> m = new java.util.HashMap<>();
         m.put("orgname", "orgname");
         m.put("sectionname", "sectionname");
@@ -415,16 +458,20 @@ public class UnifiedQueryService {
                 m.put("platenumber", "vehicleplate");
                 break;
             case TRAIL:
-                // 轨迹表物理上只有出入口站点，没有 org/section/road/gantry 列。
-                // 这五个通用维度只能查「途经摘要」数组（Flink sink 从轨迹点派生写入 ES）；
-                // 不做这层翻译的话，前端传了参数也会打到不存在的字段上，静默返回 0 条。
-                m.put("platenumber", "envehicleid");
+                // 轨迹查询走 v2 读别名（见 resolveIndexName），该索引的字段契约见
+                // deploy/es/v2-trail-fitting.json。这里只映射「确实可检索」的字段：
+                //   - 车牌：envehicleid 在 v2/v3 模板是 index:false，必须改用 plate_norm
+                //     （keyword + ngram 子字段）；否则切索引后车牌查询会静默 0 命中。
+                //   - 途经维度：Flink sink 从轨迹点派生写入 route_* keyword 数组，可直接 wildcard。
+                //   - 收费站：entollstationname/extollstationname 在模板里 index:false，
+                //     ES 侧不可检索，映射为 null 由调用方跳过并告警（独立审核 A-B2）；
+                //     该维度由 MySQL 降级路径用真实物理列 like 覆盖。
+                m.put("platenumber", "plate_norm");
                 m.put("sectionname", "route_sections");
                 m.put("gantryname", "route_gantries");
                 m.put("roadname", "route_roads");
                 m.put("orgname", "route_orgs");
-                // 轨迹的「收费站」就是入口/出口站，两个字段任一命中即可
-                m.put("tollname", "entollstationname|extollstationname");
+                m.put("tollname", null);
                 break;
             default:
                 break;
@@ -479,7 +526,9 @@ public class UnifiedQueryService {
         switch (ds) {
             case SNAPSHOT: return indexManageService.getSnapshotIndex();
             case FEE:      return indexManageService.getFeeIndex();
-            case TRAIL:    return indexManageService.getTrailIndex();
+            // 轨迹查询走 v2 读别名：途经摘要 route_* 只写入 trail-fitting-v2-*，
+            // 老逻辑索引 trail_fitting 上没有这些字段（独立审核 B-B1）。
+            case TRAIL:    return indexManageService.getTrailQueryIndex();
             default: throw new IllegalArgumentException("未知数据源: " + ds);
         }
     }

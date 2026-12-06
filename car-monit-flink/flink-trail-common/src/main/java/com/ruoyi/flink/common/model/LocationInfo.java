@@ -83,7 +83,12 @@ public class LocationInfo implements Serializable {
         if (other.type != null && other.type != Type.UNKNOWN && this.type != Type.BORDER) {
             this.type = other.type;
         }
-        this.name = prefer(other.name, this.name);
+        // BORDER 的 name 来自路网快照的 borderName（fromGantry 把「赣粤省界（寻乌）」
+        // 存在 name 里）；数据库侧没有省界语义，这里若用普通门架名覆盖会丢掉省界显示名。
+        // 与上面的 type 保护保持一致：BORDER 的 name 也不被 DB 叠加覆盖。独立审核 A-B4。
+        if (this.type != Type.BORDER) {
+            this.name = prefer(other.name, this.name);
+        }
         this.sectionCode = prefer(other.sectionCode, this.sectionCode);
         this.sectionName = prefer(other.sectionName, this.sectionName);
         this.roadCode = prefer(other.roadCode, this.roadCode);

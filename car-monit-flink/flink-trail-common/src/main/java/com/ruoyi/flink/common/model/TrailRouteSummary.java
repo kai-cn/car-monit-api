@@ -93,11 +93,17 @@ public final class TrailRouteSummary {
             if (roadName != null && !roadName.isEmpty() && !roadNames.contains(roadName)
                     && roadNames.size() < MAX_ENTRIES) {
                 roadNames.add(roadName);
+            } else if (roadName != null && !roadName.isEmpty() && !roadNames.contains(roadName)) {
+                // 与 sections/gantries 同构：数组已满且出现新值时必须置 truncated，
+                // 否则前端会误以为途经路线只有前 64 项。独立审核 A-B1。
+                truncated = true;
             }
             String orgName = info.getOrgName();
             if (orgName != null && !orgName.isEmpty() && !orgNames.contains(orgName)
                     && orgNames.size() < MAX_ENTRIES) {
                 orgNames.add(orgName);
+            } else if (orgName != null && !orgName.isEmpty() && !orgNames.contains(orgName)) {
+                truncated = true;
             }
             if (info.getType() == LocationInfo.Type.GANTRY || info.getType() == LocationInfo.Type.BORDER) {
                 String name = info.getName();

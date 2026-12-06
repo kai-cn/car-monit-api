@@ -1,0 +1,9 @@
+== 1. DB 侧：route_* 按 cid 去重的覆盖率（修复后 203 条完整行程）==
+203|203|203|203|203
+== 2. 老逻辑索引 trail_fitting 不可达（404），v2 读别名可达（200）==
+trail_fitting -> HTTP 404
+trail-fitting-v2-read -> HTTP 200
+== 3. v2 读别名 route_* wildcard 命中（模拟 UnifiedQueryService TRAIL 查询）==
+route_sections ~ *广昌-瑞金* hits = 1
+提示：tollname 的 entollstationname/extollstationname 在 v2/v3 模板 index:false，
+      ES 路径已跳过并告警；按收费站过滤走 MySQL 降级路径（真实物理列 like）。

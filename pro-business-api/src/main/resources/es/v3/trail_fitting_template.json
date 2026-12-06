@@ -3,7 +3,7 @@
   "priority": 100,
   "version": 3,
   "_meta": {
-    "description": "V3 trail monthly index: plate_norm from envehicleid + route summary, no trailpoints",
+    "description": "V3 trail monthly index: plate_norm from envehicleid + capture window, no trailpoints, no route_* (V3 backfill cannot derive names from code-only trailpoints; route_* is produced by the Flink v2 sink into trail-fitting-v2-*)",
     "source_table": "jl_data01.zdata_trail_fitting",
     "design": "architecture-traffic-query-design.md v1.3 §5.8.4 / §8.2"
   },
@@ -84,11 +84,7 @@
         "entollstationname": { "type": "keyword", "index": false, "doc_values": false },
         "extollstationname": { "type": "keyword", "index": false, "doc_values": false },
         "trailtype": { "type": "integer" },
-        "point_count": { "type": "integer" },
-        "route_sections": { "type": "keyword" },
-        "route_gantries": { "type": "keyword" },
-        "route_roads": { "type": "keyword" },
-        "route_orgs": { "type": "keyword" }
+        "point_count": { "type": "integer" }
       }
     }
   }

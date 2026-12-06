@@ -25,3 +25,10 @@
 
 这两档的有效数据在 `loadtest-longwindow-120s-timeout.csv`（31d）与正文 §6.3 的单请求
 测量（365d，snapshot 28.9 s / fee 28.6 s / track 0.79 s）。
+
+## 2026-12-08 补充（对抗审核修复复验）
+
+route_* 查询可达性与覆盖率的复验证据在 `../2026-12-08/`（`verify_route_query.sh`
+可复算，`verify-route-query.txt` 为运行留存）：修复后按 cid 去重覆盖率 203/203，
+v2 读别名 200 / 老索引 `trail_fitting` 404，route_* wildcard 命中。旧的
+「3563 outbox / 3537 gantries」是修复前误切态数据，勿再引用。

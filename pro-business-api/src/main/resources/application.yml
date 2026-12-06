@@ -206,6 +206,11 @@ elasticsearch:
     snapshot: snapshot_flow
     fee: fee_records
     trail: trail_fitting
+    # 轨迹查询专用读别名：Flink v2 outbox 把途经摘要(route_*)写入 trail-fitting-v2-*，
+    # 老逻辑索引 trail_fitting 上没有这些派生字段。UnifiedQueryService 查询与
+    # UnifiedExportService 导出走 v2 读别名才能命中 route_*；写入/对账仍用上面的 trail
+    # 索引名，二者分离避免破坏同步链路。
+    trail-query: trail-fitting-v2-read
     # 索引分片/副本（按 3+ 节点集群设计）
     shards: 6
     replicas: 1

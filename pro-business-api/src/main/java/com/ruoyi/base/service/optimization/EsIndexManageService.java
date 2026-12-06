@@ -75,6 +75,16 @@ public class EsIndexManageService {
     @Value("${elasticsearch.index.trail:trail_fitting}")
     private String trailIndex;
 
+    /**
+     * 轨迹查询专用读别名。Flink v2 outbox 把途经摘要(route_*)写入 trail-fitting-v2-*，
+     * 老逻辑索引 trail_fitting 上没有这些派生字段；交互式查询/导出读 v2 别名才能命中 route_*。
+     * 写入与对账仍用 trailIndex（见 06 文档 §14.4）。
+     * 默认值直接给 v2 读别名（而非 trailIndex）：未同步新增配置的环境回退到 trail_fitting
+     * 是实测 404 的索引，只会更糟；route_* 只存在于 v2 索引。
+     */
+    @Value("${elasticsearch.index.trail-query:trail-fitting-v2-read}")
+    private String trailQueryIndex;
+
     /** 索引创建时的分片数（按 ES 集群 3+ 节点场景，建议 6-12） */
     @Value("${elasticsearch.index.shards:6}")
     private int numberOfShards;
@@ -339,6 +349,8 @@ public class EsIndexManageService {
     public String getSnapshotIndex() { return snapshotIndex; }
     public String getFeeIndex()     { return feeIndex;     }
     public String getTrailIndex()   { return trailIndex;   }
+    /** 轨迹查询/导出专用读别名（详见字段注释）；写入与对账仍用 getTrailIndex()。 */
+    public String getTrailQueryIndex() { return trailQueryIndex; }
     public String getIlmPolicyName() { return ilmPolicyName; }
 
     /**

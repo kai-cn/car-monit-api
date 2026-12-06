@@ -698,8 +698,9 @@ public final class ConsistencyCli {
      * 字段比对。返回 null 表示一致；否则返回首个差异描述。
      * 规则见 Spec §8.3：字符串精确（trim）、时间 epoch millis、金额容差 0.005、null 与缺失等价。
      *
-     * <p>已知边界：`route_gantries` 等数组字段目前没有生产者，整体列入白名单不做比对；
-     * `route_truncated=true` 时只比前 200 个的规则等生产者上线后再实现（见 11 文档 §6）。
+     * <p>已知边界：`route_gantries` 等数组字段由 Flink sink 从轨迹点派生写入 ES，
+     * GaussDB 侧没有对应物理列，故仍列入白名单不做逐字段比对（不是「没有生产者」）；
+     * `route_truncated=true` 时只比前 200 个的规则待实现（见 11 文档 §6）。
      */
     private static String compareFields(Map<String, Object> dbDoc, Map<String, Object> esDoc) {
         for (Map.Entry<String, Object> entry : dbDoc.entrySet()) {

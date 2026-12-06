@@ -119,7 +119,9 @@ public class UnifiedExportService {
         m.put(UnifiedQueryService.DataSource.TRAIL, Arrays.asList(
                 "cid", "envehicleid", "exvehicleid",
                 "entollstationname", "extollstationname",
-                "entime", "extime", "envehicleclass", "exvehicleclass"
+                "entime", "extime", "envehicleclass", "exvehicleclass",
+                // v2 读别名独有的途经摘要字段（Flink sink 派生），一并导出
+                "route_sections", "route_gantries", "route_roads", "route_orgs", "route_truncated"
         ));
         COLUMNS = Collections.unmodifiableMap(m);
     }
@@ -215,10 +217,21 @@ public class UnifiedExportService {
         boolQuery.filter(buildTimeRange(ds, startTime, endTime));
 
         if (fuzzyFields != null) {
+            // 与 UnifiedQueryService 共用同一份逻辑名→物理名翻译表，保证按 platenumber/
+            // sectionname/tollname 等逻辑名导出的口径与查询一致（独立复审 B-B1）。
+            Map<String, String> translation = UnifiedQueryService.buildFieldTranslation(ds);
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
                 if (e.getValue() == null || e.getValue().isEmpty()) continue;
+                String physical = translation.getOrDefault(e.getKey(), e.getKey());
+                if (physical == null) {
+                    // 导出没有 MySQL 降级路径：对 ES 不可检索维度（如轨迹 tollname，
+                    // entollstationname/extollstationname 是 index:false）必须 fail-fast，
+                    // 任务标记 FAILED 并记录原因，绝不能静默导出未按该维度过滤的数据。
+                    throw new IllegalArgumentException(
+                            "导出维度 " + e.getKey() + " 在 " + ds + " 的 ES 索引不可检索，暂不支持按该维度导出");
+                }
                 // 智能模糊策略（与 UnifiedQueryService 统一）
-                boolQuery.must(buildFuzzyQuery(e.getKey(), e.getValue()));
+                boolQuery.must(buildFuzzyQuery(physical, e.getValue()));
             }
         }
 
@@ -331,9 +344,26 @@ public class UnifiedExportService {
     }
 
     /**
-     * 智能模糊查询（与 UnifiedQueryService.buildFuzzyQuery 保持一致）
+     * 智能模糊查询（与 UnifiedQueryService.buildFuzzyQuery 保持一致）。
+     * 轨迹导出走 v2 读别名，其字段契约见 deploy/es/v2-trail-fitting.json：
+     * route_* 是 keyword 数组、plate_norm 是 keyword+ngram，二者都没有 .keyword 子字段。
      */
     private QueryBuilder buildFuzzyQuery(String fieldName, String value) {
+        // 途经摘要数组：keyword 数组直接对元素 wildcard（逐元素匹配）
+        if (fieldName.startsWith("route_")) {
+            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+        }
+        // plate_norm：v2/v3 模板里是 keyword + .ngram，没有 .keyword
+        if ("plate_norm".equals(fieldName)) {
+            if (value.length() >= 7) {
+                return QueryBuilders.termQuery(fieldName, value);
+            }
+            if (value.length() >= 3) {
+                return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+            }
+            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+        }
+        // 老式字段（text + .keyword + .ngram），snapshot/fee 索引
         if (value.length() >= 7 && (fieldName.equals("platenumber")
                 || fieldName.equals("gantrycode")
                 || fieldName.equals("sectioncode"))) {
@@ -342,14 +372,21 @@ public class UnifiedExportService {
         if (value.length() >= 3) {
             return QueryBuilders.matchQuery(fieldName + ".ngram", value);
         }
-        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + value + "*");
+        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
+    }
+
+    /** 转义 wildcard 元字符，与 UnifiedQueryService 保持一致。 */
+    private static String escapeWildcard(String value) {
+        return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
     }
 
     private String resolveIndexName(UnifiedQueryService.DataSource ds) {
         switch (ds) {
             case SNAPSHOT: return indexManageService.getSnapshotIndex();
             case FEE:      return indexManageService.getFeeIndex();
-            case TRAIL:    return indexManageService.getTrailIndex();
+            // 轨迹导出走 v2 读别名：老逻辑索引 trail_fitting 实测 404，导出端点必然失败；
+            // route_* 派生字段也只在 trail-fitting-v2-* 上（独立复审 B-B1）。
+            case TRAIL:    return indexManageService.getTrailQueryIndex();
             default: throw new IllegalArgumentException("未知数据源: " + ds);
         }
     }

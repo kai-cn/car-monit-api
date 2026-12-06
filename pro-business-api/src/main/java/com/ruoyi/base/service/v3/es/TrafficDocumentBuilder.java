@@ -18,7 +18,6 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -71,8 +70,7 @@ public class TrafficDocumentBuilder {
             "plate_norm", "envehicleid", "exvehicleid", "enaxlecount", "envehicleclass",
             "envehicletype", "exvehicleclass", "exvehicletype", "enweight", "exweight",
             "entolllaneid", "extolllaneid", "entollstationid", "extollstationid",
-            "entollstationname", "extollstationname", "trailtype", "point_count",
-            "route_sections", "route_gantries", "route_roads", "route_orgs"
+            "entollstationname", "extollstationname", "trailtype", "point_count"
     ));
 
     private static final Set<String> DATE_FIELDS = new HashSet<>(Arrays.asList(
@@ -139,27 +137,17 @@ public class TrafficDocumentBuilder {
         doc.put("envehicleid", rawPlate);
         doc.put("plate_norm", core == null || core.isEmpty() ? plateParser.normalize(rawPlate) : core);
 
-        // 轨迹摘要：若上游已提供则不重复解析
+        // 轨迹点只用于派生「点数 + 首末采集时间」。途经摘要（route_*）不在 V3 回查路径
+        // 生成：trailpoints 契约只有 sectionCode/orgCode/locationCode 编码，没有名称，
+        // 而 route_* 的语义是「按名称模糊查」。V3 若硬填只会得到四个恒空数组——
+        // 字段有声明却永远无值，是假交付。route_* 由 Flink v2 sink 从带名称的字典派生
+        // 后写入 trail-fitting-v2-*，查询侧按 v2 读别名检索。独立审核 A-B3 / B-B3。
         List<String> points = extractPoints(row.get("trailpoints"));
         if (!doc.containsKey("point_count")) {
             doc.put("point_count", points.size());
         }
-        if (!doc.containsKey("route_sections") || !doc.containsKey("route_gantries")
-                || !doc.containsKey("route_roads") || !doc.containsKey("route_orgs")
-                || !doc.containsKey("first_capture_time") || !doc.containsKey("last_capture_time")) {
+        if (!doc.containsKey("first_capture_time") || !doc.containsKey("last_capture_time")) {
             TrailSummary summary = summarize(points);
-            if (!doc.containsKey("route_sections")) {
-                doc.put("route_sections", summary.sections);
-            }
-            if (!doc.containsKey("route_gantries")) {
-                doc.put("route_gantries", summary.gantries);
-            }
-            if (!doc.containsKey("route_roads")) {
-                doc.put("route_roads", summary.roads);
-            }
-            if (!doc.containsKey("route_orgs")) {
-                doc.put("route_orgs", summary.orgs);
-            }
             if (!doc.containsKey("first_capture_time") && summary.firstMillis != null) {
                 doc.put("first_capture_time", summary.firstMillis);
             }
@@ -318,21 +306,15 @@ public class TrafficDocumentBuilder {
     }
 
     /**
-     * 轨迹点 → 途经摘要（兜底路径）。
-     * <p>只接受**名称**字段：route_sections/route_gantries/route_roads/route_orgs 的语义是
-     * 「给前端按名称模糊查」，往里写 sectionCode/locationId 会让同一字段在不同来源的文档里
-     * 一半是名称一半是编码——查询按名称永远命中不了编码，排查时又看不出问题在哪。
-     * 正常链路由 Flink sink 直接产出名称数组，这里只处理历史/补算数据。</p>
+     * 轨迹点 → 采集时间窗口（首末 captureTime）。
+     * <p>只从轨迹点契约里真实存在的 {@code captureTime} 派生时间窗口；途经摘要 route_*
+     * 不在本路径生成（契约只有编码没有名称，详见 buildTrail 注释）。</p>
      */
     private TrailSummary summarize(List<String> points) {
         TrailSummary summary = new TrailSummary();
         for (String point : points) {
             try {
                 JSONObject json = JSON.parseObject(point);
-                addIfPresent(summary.sections, json.getString("sectionName"));
-                addIfPresent(summary.gantries, json.getString("gantryName"));
-                addIfPresent(summary.roads, json.getString("roadName"));
-                addIfPresent(summary.orgs, json.getString("orgName"));
                 Long millis = toEpochMillis(json.getString("captureTime"));
                 if (millis != null) {
                     if (summary.firstMillis == null || millis < summary.firstMillis) {
@@ -349,21 +331,11 @@ public class TrafficDocumentBuilder {
         return summary;
     }
 
-    private static void addIfPresent(Set<String> target, String value) {
-        if (value != null && !value.isEmpty()) {
-            target.add(value);
-        }
-    }
-
     private String asString(Object value) {
         return value == null ? "" : String.valueOf(value);
     }
 
     private static class TrailSummary {
-        private final Set<String> sections = new LinkedHashSet<>();
-        private final Set<String> gantries = new LinkedHashSet<>();
-        private final Set<String> roads = new LinkedHashSet<>();
-        private final Set<String> orgs = new LinkedHashSet<>();
         private Long firstMillis;
         private Long lastMillis;
     }
