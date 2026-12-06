@@ -42,8 +42,16 @@ public final class IndexMaintenance {
     public static List<String> dropSecondaryIndexes(Connection conn, String schema, List<String> tables)
             throws Exception {
         List<String> dropped = new ArrayList<String>();
-        String sql = "SELECT indexname FROM pg_indexes WHERE schemaname = ? AND tablename = ?"
-                + " AND indexname NOT LIKE '%_pkey'";
+        // 只删除「普通索引」：由 PRIMARY KEY / UNIQUE / EXCLUDE 约束支撑的索引不能直接 DROP INDEX，
+        // PostgreSQL 会报 "cannot drop index ... because constraint ... requires it"。
+        // 早先按 indexname NOT LIKE '%_pkey' 过滤，遇到现网命名 pk_* 的主键（01-base-tables.sql
+        // 已统一补主键）会在造数启动阶段直接失败，且把已建的库留在「索引已删一半」的状态。
+        String sql = "SELECT ic.relname FROM pg_index i"
+                + " JOIN pg_class ic ON ic.oid = i.indexrelid"
+                + " JOIN pg_class tc ON tc.oid = i.indrelid"
+                + " JOIN pg_namespace n ON n.oid = tc.relnamespace"
+                + " WHERE n.nspname = ? AND tc.relname = ?"
+                + "   AND NOT EXISTS (SELECT 1 FROM pg_constraint con WHERE con.conindid = i.indexrelid)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (String table : tables) {
                 List<String> names = new ArrayList<String>();

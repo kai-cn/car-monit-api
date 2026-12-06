@@ -15,22 +15,32 @@ SET search_path TO jl_data01;
 -- ---------------------------------------------------------------------------
 -- 现网 DDL 的主键是独立 ALTER TABLE 语句，裁剪后未随建表语句带入；
 -- 这里统一用唯一索引补齐，ON CONFLICT 只要求存在唯一索引，不要求是主键。
-CREATE UNIQUE INDEX IF NOT EXISTS uq_gantry_big_id
-  ON ods_rt_szdn_snapshot_flow_addcode (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_prov_big_id
-  ON ods_rt_szdn_snapshot_flow_provcapture_addcode (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_station_big_id
-  ON ods_rt_szdn_snapshot_flow_stationcapture_addcode (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_fee_records_big_id
-  ON ods_lwzxsfsj_fee_records_01 (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_fee_station_exit_big_id
-  ON ods_lwzxsfsj_fee_station_exit_01 (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_service_area_big_id
-  ON ods_cxzt_fwqclls (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_fee_station_enter_big_id
-  ON ods_lwzxsfsj_fee_station_enter_01 (big_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_border_weighing_datauuid
-  ON ods_szdn_province_border_vehicle_weight_newstructure (datauuid);
+--
+-- 注意：本脚本必须可重复执行（init-db.sh 会重跑）。第五段会用
+-- `ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY USING INDEX` 把 uq_* 索引「认领」为主键，
+-- 该索引随之改名为 pk_*。若这里继续无条件 CREATE UNIQUE INDEX，第二次执行就会在
+-- 同一列上再建一个完全重复的唯一索引：8 亿级表上等于多一份索引空间 + 每次写入双倍维护。
+-- 因此改为：已存在对应主键约束时跳过创建。
+DO $$
+DECLARE
+  item text[];
+BEGIN
+  FOREACH item SLICE 1 IN ARRAY ARRAY[
+    ['ods_rt_szdn_snapshot_flow_addcode',             'uq_gantry_big_id',            'big_id',   'pk_gantry_big_id'],
+    ['ods_rt_szdn_snapshot_flow_provcapture_addcode', 'uq_prov_big_id',              'big_id',   'pk_prov_big_id'],
+    ['ods_rt_szdn_snapshot_flow_stationcapture_addcode','uq_station_big_id',         'big_id',   'pk_station_big_id'],
+    ['ods_lwzxsfsj_fee_records_01',                   'uq_fee_records_big_id',       'big_id',   'pk_fee_records_big_id'],
+    ['ods_lwzxsfsj_fee_station_exit_01',              'uq_fee_station_exit_big_id',  'big_id',   'pk_fee_station_exit_big_id'],
+    ['ods_cxzt_fwqclls',                              'uq_service_area_big_id',      'big_id',   'pk_service_area_big_id'],
+    ['ods_lwzxsfsj_fee_station_enter_01',             'uq_fee_station_enter_big_id', 'big_id',   'pk_fee_station_enter_big_id'],
+    ['ods_szdn_province_border_vehicle_weight_newstructure', 'uq_border_weighing_datauuid', 'datauuid', 'pk_border_datauuid']
+  ]
+  LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = item[4]) THEN
+      EXECUTE format('CREATE UNIQUE INDEX IF NOT EXISTS %I ON %I (%I)', item[2], item[1], item[3]);
+    END IF;
+  END LOOP;
+END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_service_area_datauuid
   ON ods_cxzt_fwqclls (datauuid);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_gantry_code
@@ -41,12 +51,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_toll_code
 -- ---------------------------------------------------------------------------
 -- 二、流水表查询索引（时间范围 + 车牌模糊）
 -- ---------------------------------------------------------------------------
+-- 门架表 2 亿行：时间范围是最高频条件，但 B-tree(snapshottime DESC, big_id) 在
+-- 200M 行上约 5~7 GB，且每次 COPY 都要随机维护。门架流水按时间近似追加，
+-- BRIN 的 min/max 摘要对这种分布最有效（索引只有 MB 级），范围扫描仍能裁剪到少量数据块。
+-- 生产 8 亿级同样建议 BRIN；若业务需要「按时间倒序取最新 N 条」的低延迟，再单独评估
+-- 分区表 + 每分区 B-tree，而不是在单表上堆一个巨型 B-tree。
 CREATE INDEX IF NOT EXISTS idx_gantry_snapshottime
-  ON ods_rt_szdn_snapshot_flow_addcode (snapshottime DESC, big_id);
+  ON ods_rt_szdn_snapshot_flow_addcode USING BRIN (snapshottime) WITH (pages_per_range = 32);
 CREATE INDEX IF NOT EXISTS idx_gantry_plate_time
   ON ods_rt_szdn_snapshot_flow_addcode (platenumber, snapshottime DESC);
-CREATE INDEX IF NOT EXISTS idx_gantry_org_time
-  ON ods_rt_szdn_snapshot_flow_addcode (orgcode, snapshottime DESC);
+-- 注意：不再建 (orgcode, snapshottime) B-tree。orgcode 只有个位数取值，选择性极低，
+-- 8 亿级上它既不能把扫描量降下来，又要占数 GB 空间、拖慢每一次写入。
+-- 机构/路段/门架等维度过滤按架构设计走「码表 contains → 编码集合 → ES terms」，
+-- 精确 orgcode 条件由 BRIN 时间裁剪 + 结果过滤完成。
 
 CREATE INDEX IF NOT EXISTS idx_fee_records_transtime
   ON ods_lwzxsfsj_fee_records_01 (transtime DESC, big_id);
