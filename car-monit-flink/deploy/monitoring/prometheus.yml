@@ -1,0 +1,16 @@
+# Prometheus 抓取配置：CDC 指标（CdcCaptureMain --metrics-port=9100）
+# 用法：prometheus --config.file=deploy/monitoring/prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - cdc-alerts.yml
+
+scrape_configs:
+  - job_name: car-monit-cdc
+    static_configs:
+      # 容器内跑：cdc 是 compose 服务名；裸机改成 127.0.0.1:9100
+      - targets: ["cdc:9100"]
+        labels:
+          service: car-monit-cdc

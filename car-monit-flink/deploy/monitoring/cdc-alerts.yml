@@ -1,0 +1,61 @@
+# CDC → Kafka 链路的告警规则。
+# 指标由 CdcCaptureMain 的 /metrics 暴露（deploy/monitoring/prometheus.yml 抓取）。
+groups:
+  - name: car-monit-cdc
+    rules:
+      - alert: CdcSlotLost
+        expr: cdc_slot_wal_status <= 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "复制槽不可续读（wal_status <= 0）"
+          description: >-
+            槽 {{ $labels.slot }} 的 wal_status 为 {{ $value }}（1=reserved 0.5=extended
+            0.2=unreserved 0=lost -1=missing）。lost 意味着 WAL 已被回收，必须重建槽并全量回灌，
+            重启 CDC 不会恢复。
+
+      - alert: CdcSlotUnconfirmedHigh
+        expr: cdc_slot_unconfirmed_bytes > 512 * 1024 * 1024
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CDC 消费积压超过 512 MB"
+          description: "槽 {{ $labels.slot }} 未确认 WAL {{ $value | humanize1024 }}B，检查同步作业是否存活/反压。"
+
+      - alert: CdcSlotRetainedHigh
+        expr: cdc_slot_retained_bytes > 12 * 1024 * 1024 * 1024
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "复制槽保留 WAL 超过 12 GB（上限 16 GB）"
+          description: "槽 {{ $labels.slot }} 保留 {{ $value | humanize1024 }}B；继续增长会被 PostgreSQL 作废。"
+
+      - alert: CdcLagP99High
+        expr: cdc_event_lag_ms_p99 > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CDC 事件时延 p99 > 10s"
+          description: "p99 = {{ $value }} ms，检查数据库写入压力与 Kafka 可用性。"
+
+      - alert: CdcDlqIncreased
+        expr: increase(cdc_dlq_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5 分钟内有事件进入 DLQ"
+          description: "新增 {{ $value }} 条；先 dlq-replay --dry-run 看类型，再决定重放或修映射。"
+
+      - alert: CdcNoEventsWhileActive
+        expr: rate(cdc_published_total[10m]) == 0 and cdc_slot_active == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "槽被占用但 10 分钟无事件发布"
+          description: "可能源库无变更，也可能采集卡住；结合 cdc_event_lag_ms 与源库写入量判断。"
