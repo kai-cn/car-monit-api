@@ -7,6 +7,7 @@
 |---|---|---|
 | `a7-count.json` | 轨迹全量 `consistency --mode=count` | DB 9,635,000 = ES 9,635,000；driftBuckets 0；29.4 s |
 | `a7-ids.json` | 轨迹全量 `consistency --mode=ids`（A7 判据） | missing 0 / extra 0 / fieldMismatch 0；41.1 min |
+| `a7-sample.json` | 500 条字段抽样 `consistency --mode=sample` | 499 条命中、fieldMismatch 0；7.7 s |
 | `a8-recovery.log` | ES 停机 21 s，故障期间持续产生变更（A8） | 恢复后 **14 s** 追平；20/20 故障期主键落到 ES；作业 RUNNING |
 | `a9-backfill-parallel.log` | 9,635,000 行并行回灌（A9） | **772 s / 12,480 rows/s**；errors 0 |
 | `api-index-test.txt` | 对账索引口径单测 | 2 tests, 0 failures |
