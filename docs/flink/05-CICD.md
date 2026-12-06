@@ -12,7 +12,7 @@
 | `.github/workflows/flink-ci.yml` | push/PR 命中 `car-monit-flink/**`；手动 | JVM 内嵌 Kafka + PG | 构建 + 单测（JDK 8/11）+ 内嵌 e2e + 证据归档 | 3~5 min |
 | `.github/workflows/flink-full-link.yml` | 同上；手动（可传 API 地址） | **GitHub service containers**：真实 Kafka 3.7 + PG 15 | 真集群全链路 + 造数 smoke + psql 断言 + 可选接口压测 | 8~12 min |
 | `.github/workflows/flink-release.yml` | tag `flink-v*`；手动 | 无 | 产出三个可执行 jar + `deploy/`，可选上传 Release | 2 min |
-| `.github/workflows/api-unit-tests.yml` | push/PR 命中 `pro-business-api/**`、`pro-base-common/**`、根 `pom.xml`；手动 | 无 | `mvn -pl pro-business-api -am test`（JDK 8，21 个纯函数用例）+ surefire 报告 | 2~4 min |
+| `.github/workflows/api-unit-tests.yml` | push/PR 命中 `pro-business-api/**`、`pro-base-common/**`、根 `pom.xml`；手动 | 无 | `mvn -pl pro-business-api -am test`（JDK 8，21 个纯函数用例）+ surefire 报告 | 首次 7 min（冷缓存），缓存命中后 2~4 min |
 
 分工原则：**PR 阶段跑快的（内嵌），合入/夜间跑真的（service containers）**。
 两套都跑会导致每个 PR 起两份中间件，浪费 runner 且拉长反馈。
@@ -150,6 +150,19 @@ Run ID：`47025213143`（flink-ci）、`47025213292`（flink-full-link）。
 > 唯一跳过的是可选压测 job（需要外部 API 地址与 token，属预期行为）。
 
 ---
+
+## 5.1 `api-unit-tests` 首次真跑（2026-12-07）
+
+| 项 | 值 |
+|---|---|
+| Run ID | `47680347029`（commit `9723f2fb`） |
+| 结论 | **success** |
+| 耗时 | 7 分 20 秒（17:38:32Z → 17:45:52Z）；本地同命令 2 分钟，差异在 Maven 冷缓存 |
+| 用例 | 21 个，Failures 0 / Errors 0 |
+
+这一步补上了此前的门禁缺口：根 pom 把 `skipTests` 设为 `true`，`_java.yml` 又显式带
+`-DskipTests`，API 单测从未在 CI 执行过；现在由模块级 `skipTests=false` 覆盖，
+`mvn -DskipTests package` 仍可跳过（user property 优先），不影响现有打包。
 
 ## 6. 后续可增强
 

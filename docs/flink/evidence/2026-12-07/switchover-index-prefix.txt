@@ -1,0 +1,82 @@
+# 新旧链路切换验证（索引前缀覆盖）
+
+环境：ES 8.11.3（单节点）+ PG 15 + pro-business-api（TRAFFIC_QUERY_ENGINE=es，端口 9902）
+时间：2026-12-07 01:49 ~ 01:57 UTC
+
+## 1. 模板安装（pattern 收窄 + 模板挂 -read 别名 + 补齐字段）
+
+```text
+PUT /_index_template/snapshot-flow-template  -> 200 {"acknowledged":true}
+PUT /_index_template/fee-records-template     -> 200 {"acknowledged":true}
+PUT /_index_template/trail-fitting-template   -> 200 {"acknowledged":true}
+
+GET /_index_template/snapshot-flow-template
+  index_patterns: ["snapshot-flow-20*"]   # 不再匹配 snapshot-flow-v2-*
+  template.aliases: {"snapshot-flow-read": {}}
+  mappings.properties: 47 个（= v2 的 47，补齐 source_table / vehicletypecode）
+```
+
+## 2. 索引重建（模板生效）
+
+```text
+DELETE snapshot-flow-202612 / fee-records-202612 / trail-fitting-202612
+PUT    snapshot-flow-202612 / fee-records-202612 / trail-fitting-202612
+
+GET /snapshot-flow-202612/_mapping
+  fields=47  big_id={"type":"keyword"}  snapshottime={"type":"date"}
+GET /snapshot-flow-202612/_alias
+  aliases=["snapshot-flow-read"]        # 由模板自动挂上，无需手工 add
+```
+
+## 3. 回灌（带 --index-prefix）
+
+```text
+$ java -jar flink-trail-tools-1.0.0.jar es-backfill --table=snapshot \
+    --from=2026-12-06 --to=2026-12-07 --index-prefix=snapshot=snapshot-flow ...
+INFO ToolCli - 索引前缀已覆盖: {snapshot=snapshot-flow, prov=snapshot-flow-v2, station=snapshot-flow-v2,
+  service=snapshot-flow-v2, weight=snapshot-flow-v2, fee=fee-records-v2, fee_enter=fee-records-v2,
+  fee_exit=fee-records-v2, trail=trail-fitting-v2}
+INFO EsBackfillCli -   snapshot [2026-12-06, 2026-12-07) rows=66 errors=0
+INFO EsBackfillCli - 回灌完成：rows=66 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=66
+
+$ GET /snapshot-flow-202612/_count
+{"count":66,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+```
+
+## 4. 切读（别名从 v2 移到 v3）
+
+```text
+POST /_aliases
+  remove: snapshot-flow-read <- snapshot-flow-v2-202512 ... 202612（13 个）
+  add   : snapshot-flow-read -> snapshot-flow-202612
+{"acknowledged":true}
+GET /_alias/snapshot-flow-read -> ["snapshot-flow-202612"]
+```
+
+## 5. v3 API 查询（切换后）
+
+```text
+POST /api/v3/traffic/list  {"table":"snapshot","startTime":"2026-12-06 00:00:00","endTime":"2026-12-07 00:00:00"}
+  -> code=200 total=66 rows=3
+     {gantryname=宜春互通-宜丰枢纽门架K120, roadcode=G45, big_id=1796475497084445, ...}
+
+POST /api/v3/traffic/list  {..., "plate":"鄂C60HP0"}
+  -> code=200 total=5
+
+GET /api/v3/es/readiness
+  -> ready=true  "ES 可读且三表读别名/当月索引均存在"
+```
+
+## 6. 踩坑：先建索引后装模板（503）
+
+```text
+POST /api/v3/traffic/list -> 503
+  "ES 查询异常（模糊查询禁止回退 GaussDB）：search_phase_execution_exception, all shards failed"
+
+GET /snapshot-flow-read/_search?error_trace=true
+  illegal_argument_exception: Fielddata is disabled on [big_id] in [snapshot-flow-202612].
+  Text fields are not optimised for ... sorting.
+
+根因：索引建于模板之前，动态映射把 big_id 推断成 text；v3 查询按 big_id 排序。
+处理：删索引重建（模板已在），big_id=keyword，查询恢复 200/total=66。
+```

@@ -38,7 +38,7 @@
 |---|---|---|
 | Topic | `search-sync` | **`search-sync-v2`** |
 | 消费组 | `search-sync-api`（Spring） | `flink-search-sync-v2`（Flink） |
-| 索引 | `snapshot-flow-*` / `fee-records-*` / `trail-fitting-*` | **`snapshot-flow-v2-*`** 等 |
+| 索引 | `snapshot-flow-*` / `fee-records-*` / `trail-fitting-*` | **`snapshot-flow-v2-*`** 等（切换时可用 `--index-prefix` 改回 v3 基名，见 02 §9） |
 | `_id` | `big_id` / `cid` | **`{logicalTable}:{pk}`** |
 | 版本 | 无 | `sourceSeq` + `external_gte` |
 | 轨迹事件表 | `search_sync_outbox`（legacy relay 独占） | **`search_sync_outbox_v2`**（v2 relay 独占，sink 双写） |

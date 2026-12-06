@@ -85,3 +85,23 @@ v3 的 `currentIndexExists` 检查 `{indexBase}-{yyyyMM}`（如 `trail-fitting-2
 
 生产切换时必须先统一命名/别名（这正是「新旧链路切换」待办的一部分），
 否则引擎会按设计自动回退 legacy。
+
+---
+
+## 新旧链路切换验证（`switchover-index-prefix.txt`）
+
+上一节「环境注意」里的临时做法（`*-read` 指 v2 索引 + 空 `*-202612`）本轮被**正式方案**取代：
+同步作业/回灌工具支持 `--index-prefix`，写入直接落到 v3 索引；v3 模板收窄 pattern 并自带
+`-read` 别名。真机链路：
+
+```text
+es-backfill --index-prefix=snapshot=snapshot-flow   -> rows=66 errors=0
+GET snapshot-flow-202612/_count                     -> 66（big_id=keyword，47 字段）
+_aliases: snapshot-flow-read -> snapshot-flow-202612（从 13 个 v2 索引摘除）
+POST /api/v3/traffic/list (12-06 全天)               -> code=200 total=66
+POST /api/v3/traffic/list + plate=鄂C60HP0           -> code=200 total=5
+GET  /api/v3/es/readiness                            -> ready=true
+```
+
+同时记录一个**上线前必查**的坑：索引若先于模板创建，`big_id` 会被动态映射成 `text`，
+v3 按 `big_id` 排序直接 `all shards failed`（API 503），只能删索引重建。
