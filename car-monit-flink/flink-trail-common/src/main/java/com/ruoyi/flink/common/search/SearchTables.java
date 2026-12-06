@@ -229,11 +229,14 @@ public final class SearchTables {
     // ============================================================
 
     /**
-     * 解析 {@code --index-prefix=snapshot=snapshot-flow,fee=fee-records,trail=trail-fitting}。
+     * 解析 {@code --index-prefix=...}，两种键都接受：
+     * <ul>
+     *   <li>逻辑表名：{@code snapshot=snapshot-flow}（只切这一类抓拍）</li>
+     *   <li>旧索引前缀：{@code snapshot-flow-v2=snapshot-flow}（一次覆盖该前缀下所有逻辑表）</li>
+     * </ul>
      *
-     * <p>只接受已注册的逻辑表名；空串/null 返回空 Map（表示不覆盖）。
-     * 解析失败直接抛 IllegalArgumentException：索引前缀写错的后果是「数据写进没人读的索引」，
-     * 静默降级比启动失败危险得多。</p>
+     * <p>空串/null 返回空 Map（表示不覆盖）。解析失败直接抛 IllegalArgumentException：
+     * 索引前缀写错的后果是「数据写进没人读的索引」，静默降级比启动失败危险得多。</p>
      */
     public static Map<String, String> parseIndexPrefixOverrides(String spec) {
         Map<String, String> overrides = new LinkedHashMap<String, String>();
@@ -284,9 +287,9 @@ public final class SearchTables {
     }
 
     /** ES 索引名前缀合法性：小写、不以 {@code - _ +} 开头、不含 {@code \ / * ? " < > | , # :} 与空格。 */
-    private static void checkIndexPrefix(String logical, String prefix) {
+    private static void checkIndexPrefix(String key, String prefix) {
         if (prefix.isEmpty()) {
-            throw new IllegalArgumentException("逻辑表 " + logical + " 的索引前缀不能为空");
+            throw new IllegalArgumentException(key + " 的索引前缀不能为空");
         }
         if (!prefix.equals(prefix.toLowerCase(java.util.Locale.ROOT))) {
             throw new IllegalArgumentException("索引前缀必须小写: " + prefix);
