@@ -115,12 +115,47 @@ class TrailOutboxPayloadTest {
 
     /** 没有字典时不能凭空造字段：ES 模板 strict，写错字段整条文档 400。 */
     @Test
-    void payloadWithoutDictionaryMustNotInventRouteFields() throws Exception {
-        JsonNode payload = Json.readTree(TrailFittingJdbcSink.outboxPayload(fullRow(), null));
+    void payloadWithoutDictionaryMustNotInventRouteFields() throws Exception {        JsonNode payload = Json.readTree(TrailFittingJdbcSink.outboxPayload(fullRow(), null));
         assertThat(payload.has("route_gantries")).isFalse();
         assertThat(payload.has("route_sections")).isFalse();
         assertThat(payload.has("route_roads")).isFalse();
         assertThat(payload.has("route_orgs")).isFalse();
+    }
+
+    /**
+     * 收费站必须进 payload 的派生数组。
+     * <p>entollstationname/extollstationname 在 v2 模板是 index:false——文档里有值但查不到，
+     * 于是「按收费站查轨迹」在 ES 侧恒 0 命中，导出直接不支持。派生 route_tolls 是唯一能让
+     * 查询与导出同时落地的方式，这个用例把它钉住。
+     */
+    @Test
+    void payloadMustCarryTollStations() throws Exception {
+        JsonNode payload = Json.readTree(TrailFittingJdbcSink.outboxPayload(fullRow(), dictionary()));
+
+        assertThat(payload.get("route_tolls")).isNotNull();
+        assertThat(payload.get("route_tolls").size()).isEqualTo(2);
+        assertThat(payload.get("route_tolls").get(0).asText()).isEqualTo("入口站");
+        assertThat(payload.get("route_tolls").get(1).asText()).isEqualTo("出口站");
+    }
+
+    /** 出入口同名（绕城短途）只留一项，避免同一站名在数组里重复。 */
+    @Test
+    void tollStationsMustDeduplicate() {
+        java.util.Map<String, Object> row = new java.util.LinkedHashMap<String, Object>();
+        row.put("entollstationname", "南昌北");
+        row.put("extollstationname", "南昌北");
+        assertThat(SearchDocumentMapper.tollNames(row)).containsExactly("南昌北");
+    }
+
+    /** 空串按「没有值」处理：模拟器会写 ""，当成站名会造出空 term，把「无信息」伪装成「命中空站」。 */
+    @Test
+    void blankTollStationsMustNotCreateField() {
+        java.util.Map<String, Object> row = new java.util.LinkedHashMap<String, Object>();
+        row.put("entollstationname", "");
+        row.put("extollstationname", "   ");
+        assertThat(SearchDocumentMapper.tollNames(row)).isNull();
+
+        assertThat(SearchDocumentMapper.tollNames(new java.util.LinkedHashMap<String, Object>())).isNull();
     }
 
     private static Dictionary dictionary() {

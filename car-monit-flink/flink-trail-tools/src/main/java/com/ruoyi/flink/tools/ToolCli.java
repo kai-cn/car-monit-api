@@ -72,6 +72,9 @@ public final class ToolCli {
             case "es-backfill":
                 System.exit(EsBackfillCli.run(opts));
                 break;
+            case "es-derive":
+                System.exit(EsDeriveFieldCli.run(opts));
+                break;
             case "dlq-replay":
                 System.exit(DlqReplayCli.run(opts));
                 break;
@@ -239,8 +242,9 @@ public final class ToolCli {
         System.out.println("  gen       千万级仿真数据批量生成（写入指定 GaussDB）");
         System.out.println("  gen-local 内嵌 PostgreSQL 验证造数脚本并输出吞吐");
         System.out.println("  dbcheck   目标库兼容性自检（临时 schema 跑 DDL + text[]/upsert/分区/unnest）");
-        System.out.println("  es-admin  安装 v2 模板、建月索引并维护 -read 读别名");
+        System.out.println("  es-admin  安装 v2 模板、建月索引并维护 -read 读别名（--sync-mapping 给存量索引补新字段）");
         System.out.println("  es-backfill 按天游标把存量回灌进 ES（--table/--from/--to/--dry-run）");
+        System.out.println("  es-derive  给存量文档补派生字段且不改版本（--table=trail --field=route_tolls）");
         System.out.println("  dlq-replay 把 DLQ 死信按原表重投回 v2 topic（--dry-run 只打印）");
         System.out.println("  consistency 对账 GaussDB 与 ES（--mode=count|ids|sample|repair）");
         System.out.println("  sql       执行 SQL 并打印结果（运维排查/性能基线）");

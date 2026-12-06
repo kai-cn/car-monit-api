@@ -1,0 +1,24 @@
+=== 2026-12-06 夜：tollname 闭环新增单测 ===
+
+Flink（mvn -o -DskipTests=false install，JDK 11）:
+  flink-trail-common  50 tests, 0 failures（含 TemplateProjectionDriftTest 1）
+  flink-trail-job     15 tests, 0 failures（TrailOutboxPayloadTest 9，新增 3：
+                       payloadMustCarryTollStations / tollStationsMustDeduplicate /
+                       blankTollStationsMustNotCreateField）
+  flink-trail-simulator 5 tests, 0 failures
+  flink-trail-tools   12 tests, 0 failures（EsDeriveFieldCliTest 2，新增 2：
+                       withFieldMustKeepExistingFields / withFieldMustNotAliasSource）
+  flink-trail-search-sync 7 tests, 0 failures
+  合计 99 tests, 0 failures, 0 errors（原 94 + 5）
+
+API（mvn -o -pl pro-business-api -am -DskipTests=false -Dtest=... test，JDK 11）:
+  UnifiedQueryServiceFieldTranslationTest 3 tests, 0 failures
+    trailTollNameMapsToDerivedArray
+    noDimensionIsMarkedUnsearchable
+    snapshotAndFeeKeepPhysicalFields
+
+=== 关键断言 ===
+- TRAIL tollname → route_tolls（不再是 null）
+- 四类数据源无「ES 不可检索」维度（null 会导致导出 FAILED）
+- payload 必须带 route_tolls，空串不造 term，同名站去重
+- es-derive 补字段不改 _source 其它字段（route_* 保留）、不改入参

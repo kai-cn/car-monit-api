@@ -1,0 +1,24 @@
+{
+  "index": "trail-fitting-v2-read",
+  "queriedAt": "2026-12-06 22:40 +08:00",
+  "totalDocs": 9635000,
+  "docsWithRouteTolls": 9635000,
+  "coverage": "100%",
+  "wildcardTerm": "*景德镇北*",
+  "esHits": 481624,
+  "dbHitsLike": 481624,
+  "dbEsDelta": 0,
+  "sample": {
+    "id": "trail:1325e1929815781438985d9fb2e63b34",
+    "version": 0,
+    "source": {
+      "cid": "1325e1929815781438985d9fb2e63b34",
+      "entollstationname": "广东平远站",
+      "extollstationname": "景德镇北收费站",
+      "route_tolls": [
+        "广东平远站",
+        "景德镇北收费站"
+      ]
+    }
+  }
+}

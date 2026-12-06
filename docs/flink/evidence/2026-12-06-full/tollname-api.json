@@ -1,0 +1,38 @@
+{
+  "queriedAt": "2026-12-06 22:43 +08:00",
+  "baseUrl": "http://127.0.0.1:9902",
+  "api": "pro-business-api-1.0.jar（JDK 11 + jaxb-api 2.3.1 bootclasspath）",
+  "query": {
+    "endpoint": "GET /api/v1/unified/trail/list",
+    "params": {
+      "startTime": "2026-09-01 00:00:00",
+      "endTime": "2026-12-31 23:59:59",
+      "fuzzyFields.tollname": "景德镇北",
+      "pageNum": 1,
+      "pageSize": 5
+    },
+    "http": 200,
+    "code": 200,
+    "elapsedSeconds": 0.512,
+    "rows": 5,
+    "firstRows": [
+      {"cid": "259f6641795bc440f4631861037cff4c", "entollstationname": "景德镇北收费站", "extollstationname": "寻乌南收费站"},
+      {"cid": "82fee89152556dd822e4b8f41a6570e2", "entollstationname": "景德镇北收费站", "extollstationname": "广东平远站"},
+      {"cid": "6d04f6b5f9a2e80e57e9760dc9180005", "entollstationname": "景德镇北收费站", "extollstationname": "寻乌南收费站"}
+    ],
+    "note": "此前该维度在 ES 侧恒 0 命中、查询被迫降级 MySQL；本次走 ES route_tolls wildcard"
+  },
+  "export": {
+    "endpoint": "POST /api/v1/unified/trail/export/submit",
+    "body": {"tollname": "景德镇北"},
+    "taskId": "8e107e61-a342-4629-a24f-f14875918a70",
+    "status": "COMPLETED",
+    "totalExported": 481624,
+    "filePartCount": 5,
+    "costSeconds": 62,
+    "dbLikeCount": 481624,
+    "esWildcardCount": 481624,
+    "delta": 0,
+    "note": "此前按 tollname 导出会任务 FAILED（ES 不可检索且无降级路径）；本次成功导出且与 DB/ES 计数完全一致"
+  }
+}

@@ -9,6 +9,7 @@ package com.ruoyi.flink.tools;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ruoyi.flink.common.util.Json;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,10 +44,19 @@ public final class EsAdminCli {
         String templates = opts.getOrDefault("templates", "deploy/es");
         int months = Integer.parseInt(opts.getOrDefault("months", "3"));
         boolean skipTemplates = Boolean.parseBoolean(opts.getOrDefault("skip-templates", "false"));
+        boolean syncMapping = Boolean.parseBoolean(opts.getOrDefault("sync-mapping", "false"));
 
         EsHttpClient client = new EsHttpClient(es, opts.get("es-user"), opts.get("es-password"));
         if (!skipTemplates) {
             installTemplates(client, templates);
+        }
+        if (syncMapping) {
+            // 模板只对「新建索引」生效：已存在的月索引不会自动长出新增字段，
+            // 而 v2 模板是 dynamic=strict —— 少一个字段就是 400，事件整条进 DLQ。
+            int rc = syncMappings(client, templates);
+            if (rc != 0) {
+                return rc;
+            }
         }
         Set<String> prefixes = new LinkedHashSet<String>();
         for (TableSpec spec : SearchTables.all()) {
@@ -98,6 +108,49 @@ public final class EsAdminCli {
         }
         LOG.info("es-admin 完成：{} 个索引前缀 × {} 个月", prefixes.size(), months);
         return verifyIlmNotManaged(client);
+    }
+
+    /**
+     * 把模板里的字段补到**已存在**的月索引上。
+     * <p>只做「新增字段」：PUT 整份 properties 对同名同定义的字段是幂等的；
+     * 若有人改了已有字段的 type/index 选项，ES 会拒绝并在这里报错——这正是我们要的，
+     * 因为那种改动必须走重建索引，不能靠这条命令糊过去。
+     */
+    private static int syncMappings(EsHttpClient client, String dir) throws Exception {
+        File[] files = new File(dir).listFiles((d, name) -> name.endsWith(".json"));
+        if (files == null || files.length == 0) {
+            throw new IllegalArgumentException("模板目录为空: " + dir);
+        }
+        int rc = 0;
+        for (File f : files) {
+            JsonNode template = Json.readTree(
+                    new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            JsonNode properties = template.path("template").path("mappings").path("properties");
+            if (!properties.isObject()) {
+                continue;
+            }
+            for (JsonNode pattern : template.path("index_patterns")) {
+                String indexPattern = pattern.asText();
+                EsHttpClient.Response existing = client.get("/" + indexPattern);
+                if (!existing.ok()) {
+                    LOG.info("没有匹配 {} 的索引，跳过补映射", indexPattern);
+                    continue;
+                }
+                Map<String, Object> indices = Json.mapper().readValue(existing.body(), Map.class);
+                for (String index : indices.keySet()) {
+                    String body = "{\"properties\":" + properties.toString() + "}";
+                    EsHttpClient.Response r = client.putJson("/" + index + "/_mapping", body);
+                    if (r.ok()) {
+                        LOG.info("映射已同步: {}", index);
+                    } else {
+                        // 已有字段定义冲突/别名不可写等：必须失败，不能静默跳过
+                        LOG.error("补映射失败 {} ({}): {}", index, r.status(), r.errorSummary());
+                        rc = 3;
+                    }
+                }
+            }
+        }
+        return rc;
     }
 
     private static void installTemplates(EsHttpClient client, String dir) throws Exception {

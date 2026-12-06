@@ -11,6 +11,10 @@
 | `a8-recovery.log` | ES 停机 21 s，故障期间持续产生变更（A8） | 恢复后 **14 s** 追平；20/20 故障期主键落到 ES；作业 RUNNING |
 | `a9-backfill-parallel.log` | 9,635,000 行并行回灌（A9） | **772 s / 12,480 rows/s**；errors 0 |
 | `api-index-test.txt` | 对账索引口径单测 | 2 tests, 0 failures |
+| `tollname-derive.log` | 存量 4 个月索引补 `route_tolls`（保版本写回） | 9,635,000 条全部补齐；冲突 0 / 失败 0；_version 不变 |
+| `tollname-es.json` | `route_tolls` 字段与检索实测 | 全量 9,635,000 条有值；按站名 wildcard 命中；抽样 version 未变 |
+| `tollname-unit.txt` | 新增单测汇总 | Flink 99 tests + API 3 tests，0 failures |
+| `tollname-api.json` | 真实 API 按收费站查询 + 导出 | 查询 200/0.51s；导出 COMPLETED **481,624** 行，与 DB/ES 计数 delta 0 |
 
 ## A9 口径说明
 
@@ -41,4 +45,23 @@ java -cp flink-trail-tools/target/flink-trail-tools-1.0.0.jar com.ruoyi.flink.to
 
 # A8
 bash scripts/a8-recovery-test.sh --mode=es --duration=30 --rate=20
+```
+
+## tollname ES 检索/导出（v0.4）
+
+```bash
+# 1) 新字段下发到存量索引（模板只对新建索引生效）
+java -cp flink-trail-tools/target/flink-trail-tools-1.0.0.jar com.ruoyi.flink.tools.ToolCli \
+  es-admin --sync-mapping --months=4
+
+# 2) 存量文档补派生字段（按原版本 external_gte 写回，可重复执行）
+for m in 202609 202610 202611 202612; do
+  java -Xmx512m -cp flink-trail-tools/target/flink-trail-tools-1.0.0.jar \
+    com.ruoyi.flink.tools.ToolCli es-derive --index=trail-fitting-v2-$m \
+    --table=trail --field=route_tolls --batch=500
+done
+
+# 3) 验证：带字段文档数应等于全量
+curl -s 'http://127.0.0.1:9200/trail-fitting-v2-read/_count' -H 'Content-Type: application/json' \
+  -d '{"query":{"exists":{"field":"route_tolls"}}}'
 ```

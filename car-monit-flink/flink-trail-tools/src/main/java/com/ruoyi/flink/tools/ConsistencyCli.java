@@ -82,9 +82,15 @@ public final class ConsistencyCli {
     public static final int RC_ERROR = 3;
     public static final int RC_TRUNCATED = 4;
 
-    /** ES 文档里允许存在、但 DB 投影不会产生的字段（payload 透传字段）。 */
+    /**
+     * ES 文档里允许存在、但 DB 投影不会产生的字段（payload 透传字段）。
+     * <p>这些字段由 Flink sink 从轨迹点/收费站列派生（route_gantries 等），DB 侧没有对应列，
+     * 抽样比对时必须跳过——否则「派生字段有值」会被误判成「DB 与 ES 字段不一致」。
+     * route_roads/route_orgs 此前漏登记，只是因为当时数据集里这四个数组都是空的才没暴露。
+     */
     private static final Set<String> ES_ONLY_FIELDS = new LinkedHashSet<String>(java.util.Arrays.asList(
-            "route_gantries", "route_sections", "route_truncated"));
+            "route_gantries", "route_sections", "route_roads", "route_orgs",
+            "route_tolls", "route_truncated"));
 
     private ConsistencyCli() {
     }

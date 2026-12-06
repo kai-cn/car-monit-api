@@ -179,8 +179,8 @@ public class UnifiedQueryService {
                     continue;
                 }
                 anyNonEmpty = true;
-                // ES 翻译值为 null = 该维度在 ES 索引不可检索（如轨迹 tollname：
-                // entollstationname/extollstationname 在模板里 index:false）。
+                // ES 翻译值为 null = 该维度在 ES 索引不可检索（当前四类数据源均无此类维度，
+                // 保留该分支是为了防止后续新增字段时再次出现「静默跳过」）。
                 // 只要请求里含**任一** ES 不可检索维度就整单走 MySQL 降级：
                 // 若走 ES 并静默跳过该维度，boolQuery 只剩其它条件，会返回「加了收费站
                 // 过滤却未按收费站过滤」的假结果——这比报错或降级更危险（独立审核 A-B3）。
@@ -244,10 +244,10 @@ public class UnifiedQueryService {
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
                 if (e.getValue() == null || e.getValue().isEmpty()) continue;
                 String physicalField = translation.getOrDefault(e.getKey(), e.getKey());
-                // 逻辑维度被显式标记为 ES 不可检索（映射值为 null，如轨迹的 tollname：
-                // entollstationname/extollstationname 在 v2/v3 模板里 index:false）。
-                // 路由层 shouldRouteToEs 已保证含此类维度的请求走 MySQL；这里 fail-fast 抛异常，
-                // 由 query() 的 catch 兜底降级 MySQL，杜绝「静默跳过 → 返回未过滤假结果」（A-B3）。
+                // 逻辑维度被显式标记为 ES 不可检索（映射值为 null；轨迹的 tollname 自 v0.4 起
+                // 改走派生数组 route_tolls，已不再是此类）。路由层 shouldRouteToEs 保证含此类维度的
+                // 请求走 MySQL；这里 fail-fast 抛异常，由 query() 的 catch 兜底降级 MySQL，
+                // 杜绝「静默跳过 → 返回未过滤假结果」（A-B3）。
                 if (physicalField == null) {
                     throw new IllegalStateException(
                             "维度 " + e.getKey() + " 在 " + ds + " 的 ES 索引不可检索，需 MySQL 降级过滤");
@@ -441,7 +441,7 @@ public class UnifiedQueryService {
     /**
      * 逻辑字段 -> ES 物理字段映射。公开给 UnifiedExportService 复用，保证查询与导出
      * 对用户传入的逻辑名（platenumber/sectionname/tollname…）翻译口径一致。
-     * 返回 null 表示该维度在 ES 索引不可检索（如轨迹 tollname），调用方须走降级或报错。
+     * 返回 null 表示该维度在 ES 索引不可检索，调用方须走降级或报错（当前无此类维度）。
      */
     public static Map<String, String> buildFieldTranslation(DataSource ds) {
         Map<String, String> m = new java.util.HashMap<>();
@@ -464,14 +464,14 @@ public class UnifiedQueryService {
                 //     （keyword + ngram 子字段）；否则切索引后车牌查询会静默 0 命中。
                 //   - 途经维度：Flink sink 从轨迹点派生写入 route_* keyword 数组，可直接 wildcard。
                 //   - 收费站：entollstationname/extollstationname 在模板里 index:false，
-                //     ES 侧不可检索，映射为 null 由调用方跳过并告警（独立审核 A-B2）；
-                //     该维度由 MySQL 降级路径用真实物理列 like 覆盖。
+                //     但 Flink 会把出入口站名派生写入 route_tolls keyword 数组（与 route_* 同构），
+                //     因此查询与导出都能走 ES；只有 ES 不可用时才由 MySQL 降级路径用真实列 like 兜底。
                 m.put("platenumber", "plate_norm");
                 m.put("sectionname", "route_sections");
                 m.put("gantryname", "route_gantries");
                 m.put("roadname", "route_roads");
                 m.put("orgname", "route_orgs");
-                m.put("tollname", null);
+                m.put("tollname", "route_tolls");
                 break;
             default:
                 break;

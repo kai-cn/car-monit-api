@@ -224,9 +224,9 @@ public class UnifiedExportService {
                 if (e.getValue() == null || e.getValue().isEmpty()) continue;
                 String physical = translation.getOrDefault(e.getKey(), e.getKey());
                 if (physical == null) {
-                    // 导出没有 MySQL 降级路径：对 ES 不可检索维度（如轨迹 tollname，
-                    // entollstationname/extollstationname 是 index:false）必须 fail-fast，
+                    // 导出没有 MySQL 降级路径：对 ES 不可检索维度必须 fail-fast，
                     // 任务标记 FAILED 并记录原因，绝不能静默导出未按该维度过滤的数据。
+                    // （轨迹 tollname 自 v0.4 起有派生数组 route_tolls，已不属于此类。）
                     throw new IllegalArgumentException(
                             "导出维度 " + e.getKey() + " 在 " + ds + " 的 ES 索引不可检索，暂不支持按该维度导出");
                 }

@@ -149,6 +149,9 @@
         "route_gantries": {
           "type": "keyword"
         },
+        "route_tolls": {
+          "type": "keyword"
+        },
         "source_table": {
           "type": "keyword"
         },

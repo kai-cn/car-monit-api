@@ -1,0 +1,12 @@
+=== 存量补齐（es-derive，2026-12-06 22:22–22:38，单进程 -Xmx512m batch=500） ===
+202612: scanned=456712 updated=456712 conflict=0 failed=0（51s）
+EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=2646489 写入=2646489 已有=0 空值=0 冲突=0 失败=0 批次=5293
+EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=3320156 写入=3320156 已有=0 空值=0 冲突=0 失败=0 批次=6641
+EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=3211643 写入=3211643 已有=0 空值=0 冲突=0 失败=0 批次=6424
+202609: scanned=2646489 updated=2646489 conflict=0 failed=0（约4m43s）
+202610: scanned=3320156 updated=3320156 conflict=0 failed=0（约5m36s）
+合计: 456712+2646489+3320156+3211643 = 9635000 条；失败 0 / 冲突 0
+
+=== 写回策略 ===
+_version 不变（external_gte + 原版本；存量回灌文档 version=0，等号写回合法）
+route_gantries/route_sections/route_roads/route_orgs 等字段原样保留
