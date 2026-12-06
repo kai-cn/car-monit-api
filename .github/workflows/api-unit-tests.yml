@@ -1,0 +1,67 @@
+# ============================================================================
+# 文件：.github/workflows/api-unit-tests.yml
+# 用途：pro-business-api 单元测试门禁。
+#
+# 背景（P2-5）：根 pom 为了历史打包习惯把 skipTests 设成 true，pro-business-api
+# 的单测在 `mvn package` 下默认被跳过；`_java.yml` 又显式带 `-DskipTests`，
+# 所以这些用例此前从未在 CI 跑过。本工作流只做一件事：用 JDK 8 跑
+# `mvn -pl pro-business-api -am test`，用例都是纯函数/字段翻译，不需要中间件。
+#
+# 触发范围刻意收窄到 API 模块与根 pom，避免每次 Flink 改动都多跑一个 job。
+# ============================================================================
+name: api-unit-tests
+
+on:
+  push:
+    branches: ["iot-flink-deepseek", "master", "main"]
+    paths:
+      - "pro-business-api/**"
+      - "pro-base-common/**"
+      - "pom.xml"
+      - ".github/workflows/api-unit-tests.yml"
+  pull_request:
+    paths:
+      - "pro-business-api/**"
+      - "pro-base-common/**"
+      - "pom.xml"
+      - ".github/workflows/api-unit-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: api-unit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: unit tests (jdk 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-api-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-api-${{ runner.os }}-
+            maven-${{ runner.os }}-
+
+      - name: Run API unit tests
+        run: mvn -B -ntp -pl pro-business-api -am test
+
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-surefire-reports
+          path: pro-business-api/target/surefire-reports/**
+          if-no-files-found: ignore
+          retention-days: 7
