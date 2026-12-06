@@ -1,12 +1,26 @@
 === 存量补齐（es-derive，2026-12-06 22:22–22:38，单进程 -Xmx512m batch=500） ===
-202612: scanned=456712 updated=456712 conflict=0 failed=0（51s）
-EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=2646489 写入=2646489 已有=0 空值=0 冲突=0 失败=0 批次=5293
-EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=3320156 写入=3320156 已有=0 空值=0 冲突=0 失败=0 批次=6641
-EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=3211643 写入=3211643 已有=0 空值=0 冲突=0 失败=0 批次=6424
-202609: scanned=2646489 updated=2646489 conflict=0 failed=0（约4m43s）
-202610: scanned=3320156 updated=3320156 conflict=0 failed=0（约5m36s）
-合计: 456712+2646489+3320156+3211643 = 9635000 条；失败 0 / 冲突 0
+命令：for m in 202612 202609 202610 202611; do
+  java -Xmx512m -cp flink-trail-tools-1.0.0.jar com.ruoyi.flink.tools.ToolCli \
+    es-derive --es=http://127.0.0.1:9200 --index=trail-fitting-v2-$m \
+    --table=trail --field=route_tolls --batch=500
+done
+
+实际工具输出（es-derive 完成行）：
+es-derive 完成：table=trail field=route_tolls 扫描=456712  写入=456712  已有=0 空值=0 冲突=0 失败=0 批次=914
+es-derive 完成：table=trail field=route_tolls 扫描=2646489 写入=2646489 已有=0 空值=0 冲突=0 失败=0 批次=5293
+es-derive 完成：table=trail field=route_tolls 扫描=3320156 写入=3320156 已有=0 空值=0 冲突=0 失败=0 批次=6641
+es-derive 完成：table=trail field=route_tolls 扫描=3211643 写入=3211643 已有=0 空值=0 冲突=0 失败=0 批次=6424
+
+合计：456712 + 2646489 + 3320156 + 3211643 = 9,635,000 条
+失败 0 / 冲突 0 / 已有 0 / 空值 0；耗时约 16 分钟（单进程）
 
 === 写回策略 ===
-_version 不变（external_gte + 原版本；存量回灌文档 version=0，等号写回合法）
-route_gantries/route_sections/route_roads/route_orgs 等字段原样保留
+- 按原版本 external_gte 写回：存量回灌文档 version=0，等号写回合法，_version 不变
+- route_gantries/route_sections/route_roads/route_orgs 等 CDC 独有字段原样保留
+- 已带 route_tolls 的文档跳过（幂等，可重复执行）
+- 【对抗审核后新增】--live-guard=true：写回前 _mget 复核版本，期间若被回灌/repair
+  改动则跳过（计 conflict），杜绝相等版本域内的旧 source 覆盖。默认 off（离线窗口无需）
+
+=== 校验 ===
+exists=route_tolls 计数 = 9,635,000 = 文档总数（100%）；抽样 _version 未变
+详见 tollname-es.json

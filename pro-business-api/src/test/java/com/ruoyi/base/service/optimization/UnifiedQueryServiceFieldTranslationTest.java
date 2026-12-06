@@ -1,11 +1,13 @@
 package com.ruoyi.base.service.optimization;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 锁定轨迹维度的 ES 字段翻译口径。
@@ -44,6 +46,22 @@ class UnifiedQueryServiceFieldTranslationTest {
                 assertNotNull(translation.get(field), ds + " 的维度 " + field + " 未映射到 ES 字段");
             }
         }
+    }
+
+    /**
+     * P1-3：降级路径的 LIKE 必须把 %/_/\ 按字面匹配，与 ES wildcard 语义一致。
+     * 否则「景德镇_北」在 ES 只匹配字面下划线、在 DB 却匹配「景德镇X北」，两条路径结果集不同。
+     */
+    @Test
+    void fallbackLikeEscapesWildcardMetacharacters() {
+        // 下划线/百分号/反斜杠都按字面匹配，两侧补 % 表示「包含」
+        assertEquals("%景德镇\\_北%", UnifiedQueryService.likePattern("景德镇_北"));
+        assertEquals("%景德镇\\%北%", UnifiedQueryService.likePattern("景德镇%北"));
+        assertEquals("%A\\\\B%", UnifiedQueryService.likePattern("A\\B"));
+        // applyLike 生成的 SQL 片段必须带 ESCAPE 子句
+        QueryWrapper qw = new QueryWrapper();
+        UnifiedQueryService.applyLike(qw, "entollstationname", "景德镇_北");
+        assertTrue(qw.getSqlSegment().contains("ESCAPE"), qw.getSqlSegment());
     }
 
     /** 快照/收费流水仍用物理列名，不能被轨迹的派生映射带跑偏。 */

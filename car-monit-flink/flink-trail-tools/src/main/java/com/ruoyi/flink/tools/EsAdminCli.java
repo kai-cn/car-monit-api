@@ -50,14 +50,6 @@ public final class EsAdminCli {
         if (!skipTemplates) {
             installTemplates(client, templates);
         }
-        if (syncMapping) {
-            // 模板只对「新建索引」生效：已存在的月索引不会自动长出新增字段，
-            // 而 v2 模板是 dynamic=strict —— 少一个字段就是 400，事件整条进 DLQ。
-            int rc = syncMappings(client, templates);
-            if (rc != 0) {
-                return rc;
-            }
-        }
         Set<String> prefixes = new LinkedHashSet<String>();
         for (TableSpec spec : SearchTables.all()) {
             prefixes.add(spec.indexPrefix());
@@ -106,6 +98,15 @@ public final class EsAdminCli {
             }
             LOG.info("别名就绪: {} → {} 个索引", alias, aliasTargets.size());
         }
+        if (syncMapping) {
+            // 必须在「建索引 + 挂别名」之后：模板只对新建索引生效，已存在的月索引不会自动
+            // 长出新增字段；v2 模板 dynamic=strict，少一个字段就是 400、事件整条进 DLQ。
+            // 放在这里也保证补映射时索引一定已存在。
+            int rc = syncMappings(client, templates);
+            if (rc != 0) {
+                return rc;
+            }
+        }
         LOG.info("es-admin 完成：{} 个索引前缀 × {} 个月", prefixes.size(), months);
         return verifyIlmNotManaged(client);
     }
@@ -131,19 +132,26 @@ public final class EsAdminCli {
             }
             for (JsonNode pattern : template.path("index_patterns")) {
                 String indexPattern = pattern.asText();
-                EsHttpClient.Response existing = client.get("/" + indexPattern);
+                // 用 _cat/indices 只拿「具体索引名」：GET /{pattern} 在部分 ES 版本/配置下
+                // 会把同名的读别名（如 xxx-read）也作为顶层 key 返回，对别名 PUT _mapping
+                // 可能失败或被拒绝。补映射必须落在真实索引上。
+                EsHttpClient.Response existing = client.get(
+                        "/_cat/indices/" + indexPattern + "?h=index&expand_wildcards=open");
                 if (!existing.ok()) {
                     LOG.info("没有匹配 {} 的索引，跳过补映射", indexPattern);
                     continue;
                 }
-                Map<String, Object> indices = Json.mapper().readValue(existing.body(), Map.class);
-                for (String index : indices.keySet()) {
+                for (String line : existing.body().split("\\r?\\n")) {
+                    String index = line.trim();
+                    if (index.isEmpty()) {
+                        continue;
+                    }
                     String body = "{\"properties\":" + properties.toString() + "}";
                     EsHttpClient.Response r = client.putJson("/" + index + "/_mapping", body);
                     if (r.ok()) {
                         LOG.info("映射已同步: {}", index);
                     } else {
-                        // 已有字段定义冲突/别名不可写等：必须失败，不能静默跳过
+                        // 已有字段定义冲突/索引只读等：必须失败，不能静默跳过
                         LOG.error("补映射失败 {} ({}): {}", index, r.status(), r.errorSummary());
                         rc = 3;
                     }

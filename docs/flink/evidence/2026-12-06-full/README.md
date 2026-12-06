@@ -13,8 +13,9 @@
 | `api-index-test.txt` | 对账索引口径单测 | 2 tests, 0 failures |
 | `tollname-derive.log` | 存量 4 个月索引补 `route_tolls`（保版本写回） | 9,635,000 条全部补齐；冲突 0 / 失败 0；_version 不变 |
 | `tollname-es.json` | `route_tolls` 字段与检索实测 | 全量 9,635,000 条有值；按站名 wildcard 命中；抽样 version 未变 |
-| `tollname-unit.txt` | 新增单测汇总 | Flink 99 tests + API 3 tests，0 failures |
+| `tollname-unit.txt` | 单测汇总（含审核修复） | Flink 105 tests + API 4 tests，0 failures |
 | `tollname-api.json` | 真实 API 按收费站查询 + 导出 | 查询 200/0.51s；导出 COMPLETED **481,624** 行，与 DB/ES 计数 delta 0 |
+| `adversarial-audit-response.md` | 对抗审核逐条复验与修复记录 | 3×P1 修复（sync-mapping 顺序 / live-guard / LIKE 转义），P2/P3 分项处理 |
 
 ## A9 口径说明
 

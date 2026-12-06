@@ -7,6 +7,14 @@
  *              _version 不变、route_* 等 CDC 独有字段原样保留，可反复执行（已带字段的跳过）。
  *              注意存量文档可能是 version=0（回灌写入），等版本写回是允许的（external_gte 含等号）；
  *              若期间 CDC 已写到更大版本，会得到 409——计入冲突而不覆盖，重跑即可补上。
+ *
+ *              并发风险（--live-guard）：external_gte 对「相等版本」也接受覆盖。若补字段的同时
+ *              还有别的 writer 也用 version=0 写同一文档（回灌 es-backfill 默认模式、consistency
+ *              repair 补缺失都是 version=0），双方读到同一个旧版本、都成功写回，后写者会用旧
+ *              _source 覆盖先写者的新内容。二者都是离线运维工具，正常不会与 es-derive 并行；
+ *              但为防误操作，加 --live-guard=true 后写回前会按 _id 重新读一次当前 _version，
+ *              与 scroll 时不一致就跳过（计入 conflict），杜绝相等版本域内的覆盖。默认 false
+ *              是因为在全量 963 万补字段场景多一轮 GET 成本过高，离线窗口内用不上。
  * @author deepseek-v4.1-flash
  * @date 2026-12-06
  */
@@ -56,6 +64,7 @@ public final class EsDeriveFieldCli {
         int batch = Integer.parseInt(opts.getOrDefault("batch", "1000"));
         long limit = Long.parseLong(opts.getOrDefault("limit", "0"));
         boolean dryRun = Boolean.parseBoolean(opts.getOrDefault("dry-run", "false"));
+        boolean liveGuard = Boolean.parseBoolean(opts.getOrDefault("live-guard", "false"));
 
         if (!"trail".equals(table) || !"route_tolls".equals(field)) {
             throw new IllegalArgumentException(
@@ -82,7 +91,9 @@ public final class EsDeriveFieldCli {
                     long version = hit.path("_version").asLong(0L);
                     @SuppressWarnings("unchecked")
                     Map<String, Object> source = Json.read(hit.path("_source").toString(), Map.class);
-                    if (source.containsKey(field)) {
+                    // 只有「已有且非空」才算派生过：历史脏数据可能有 route_tolls: [] 或 null，
+                    // 那不是「已派生」，必须重算，否则这批文档永远拿不到收费站信息（P2-2）。
+                    if (alreadyDerived(source.get(field))) {
                         stats.already++;
                         continue;
                     }
@@ -99,6 +110,11 @@ public final class EsDeriveFieldCli {
                         continue;
                     }
                     pending.add(new Doc(docIndex, id, version, withField(source, field, tolls)));
+                }
+                if (liveGuard && !dryRun && !pending.isEmpty()) {
+                    // 写回前按 _id 复核当前版本：期间若有别的 writer（回灌/repair）写过，
+                    // 版本会变，这批文档本轮跳过，杜绝相等版本域内的旧 source 覆盖。
+                    filterVersionChanged(client, pending, stats);
                 }
                 if (!dryRun && !pending.isEmpty()) {
                     stats.updated += writeBatch(client, pending, stats);
@@ -128,6 +144,77 @@ public final class EsDeriveFieldCli {
         Map<String, Object> copy = new LinkedHashMap<String, Object>(source);
         copy.put(field, value);
         return copy;
+    }
+
+    /** 字段已存在且「有内容」才算派生过；null/空串/空集合都当未派生，需要重算。 */
+    static boolean alreadyDerived(Object value) {
+        if (value == null) {
+            return false;
+        }
+        if (value instanceof String) {
+            return !((String) value).trim().isEmpty();
+        }
+        if (value instanceof java.util.Collection) {
+            return !((java.util.Collection<?>) value).isEmpty();
+        }
+        if (value instanceof Map) {
+            return !((Map<?, ?>) value).isEmpty();
+        }
+        return true;
+    }
+
+    /**
+     * --live-guard：写回前按 _id 重新读当前版本，移除「版本已被改动」的文档。
+     * <p>用 bulk 的 multi-get（_mget）一次拿回整批，避免 N 次单独 GET。
+     * 版本不一致的计入 conflict（与 bulk 409 同口径），本轮不写、下轮重跑时由
+     * 「未带字段」条件自然补上。
+     */
+    private static void filterVersionChanged(EsHttpClient client, List<Doc> pending, Stats stats)
+            throws IOException {
+        StringBuilder body = new StringBuilder(pending.size() * 96);
+        body.append("{\"docs\":[");
+        for (int i = 0; i < pending.size(); i++) {
+            if (i > 0) {
+                body.append(',');
+            }
+            Doc d = pending.get(i);
+            body.append("{\"_index\":\"").append(d.index).append("\",\"_id\":\"")
+                    .append(escape(d.id)).append("\"}");
+        }
+        body.append("]}");
+        EsHttpClient.Response resp = client.postJson("/_mget", body.toString());
+        if (!resp.ok()) {
+            // 预检失败不能当作「版本没变」放行——那会退化成无保护的覆盖；整批跳过让人看见。
+            LOG.error("live-guard 预检失败（{} 条全部跳过本轮）: {}", pending.size(), resp.errorSummary());
+            stats.conflict += pending.size();
+            pending.clear();
+            return;
+        }
+        JsonNode root = Json.readTree(resp.body());
+        JsonNode docs = root.path("docs");
+        if (docs.size() != pending.size()) {
+            LOG.error("live-guard 预检返回数与请求不符（{} vs {}），整批跳过本轮",
+                    docs.size(), pending.size());
+            stats.conflict += pending.size();
+            pending.clear();
+            return;
+        }
+        // 用 keep 列表重建，避免边遍历边 remove 导致的索引错位
+        List<Doc> kept = new ArrayList<Doc>(pending.size());
+        for (int i = 0; i < pending.size() && i < docs.size(); i++) {
+            JsonNode found = docs.get(i);
+            Doc candidate = pending.get(i);
+            boolean exists = found.path("found").asBoolean(false);
+            long currentVersion = found.path("_version").asLong(-1L);
+            if (!exists || currentVersion != candidate.version) {
+                // 文档已被删除或版本已变：本轮跳过，不覆盖、不复活。
+                stats.conflict++;
+            } else {
+                kept.add(candidate);
+            }
+        }
+        pending.clear();
+        pending.addAll(kept);
     }
 
     /**

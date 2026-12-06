@@ -83,10 +83,12 @@ public final class ConsistencyCli {
     public static final int RC_TRUNCATED = 4;
 
     /**
-     * ES 文档里允许存在、但 DB 投影不会产生的字段（payload 透传字段）。
-     * <p>这些字段由 Flink sink 从轨迹点/收费站列派生（route_gantries 等），DB 侧没有对应列，
+     * ES 文档里有、但 GaussDB 侧没有对应物理列、因而 DB 投影不会产生的字段。
+     * <p>这些字段由 Flink sink / SearchDocumentMapper 从轨迹点或收费站列派生
+     * （route_gantries、route_sections、route_roads、route_orgs、route_tolls、route_truncated），
      * 抽样比对时必须跳过——否则「派生字段有值」会被误判成「DB 与 ES 字段不一致」。
-     * route_roads/route_orgs 此前漏登记，只是因为当时数据集里这四个数组都是空的才没暴露。
+     * 注意：它们**有生产者**（不是无主字段）；白名单的判据是「DB 无对应列」，不是「没人写」。
+     * route_roads/route_orgs/route_tolls 此前漏登记，只是因为当时数据集里这些数组都为空才没暴露。
      */
     private static final Set<String> ES_ONLY_FIELDS = new LinkedHashSet<String>(java.util.Arrays.asList(
             "route_gantries", "route_sections", "route_roads", "route_orgs",
@@ -704,9 +706,9 @@ public final class ConsistencyCli {
      * 字段比对。返回 null 表示一致；否则返回首个差异描述。
      * 规则见 Spec §8.3：字符串精确（trim）、时间 epoch millis、金额容差 0.005、null 与缺失等价。
      *
-     * <p>已知边界：`route_gantries` 等数组字段由 Flink sink 从轨迹点派生写入 ES，
-     * GaussDB 侧没有对应物理列，故仍列入白名单不做逐字段比对（不是「没有生产者」）；
-     * `route_truncated=true` 时只比前 200 个的规则待实现（见 11 文档 §6）。
+     * <p>已知边界：`route_gantries` / `route_tolls` 等派生数组由 Flink 写入 ES，
+     * GaussDB 侧没有对应物理列，故列入白名单不做逐字段比对（白名单判据是「DB 无对应列」，
+     * 这些字段都有生产者）；`route_truncated=true` 时只比前 200 个的规则待实现（见 11 文档 §6）。
      */
     private static String compareFields(Map<String, Object> dbDoc, Map<String, Object> esDoc) {
         for (Map.Entry<String, Object> entry : dbDoc.entrySet()) {

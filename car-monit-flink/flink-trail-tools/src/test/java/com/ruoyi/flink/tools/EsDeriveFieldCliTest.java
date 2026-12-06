@@ -47,4 +47,17 @@ class EsDeriveFieldCliTest {
         merged.put("cid", "C-2");
         assertEquals("C-1", source.get("cid"));
     }
+
+    /** P2-2：历史脏数据里的空数组/null/空串不算「已派生」，必须重算。 */
+    @Test
+    void emptyOrNullFieldMustCountAsNotDerived() {
+        org.junit.jupiter.api.Assertions.assertFalse(EsDeriveFieldCli.alreadyDerived(null));
+        org.junit.jupiter.api.Assertions.assertFalse(EsDeriveFieldCli.alreadyDerived(""));
+        org.junit.jupiter.api.Assertions.assertFalse(EsDeriveFieldCli.alreadyDerived("   "));
+        org.junit.jupiter.api.Assertions.assertFalse(EsDeriveFieldCli.alreadyDerived(Arrays.asList()));
+        org.junit.jupiter.api.Assertions.assertFalse(EsDeriveFieldCli.alreadyDerived(new LinkedHashMap<String, Object>()));
+        // 有内容的才算派生过
+        org.junit.jupiter.api.Assertions.assertTrue(EsDeriveFieldCli.alreadyDerived(Arrays.asList("站A")));
+        org.junit.jupiter.api.Assertions.assertTrue(EsDeriveFieldCli.alreadyDerived("站A"));
+    }
 }

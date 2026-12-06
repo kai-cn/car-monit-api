@@ -347,6 +347,22 @@ public class UnifiedQueryService {
         return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
     }
 
+    /**
+     * MySQL/GaussDB 降级路径的模糊匹配：把 %、_、\ 按字面匹配，与 ES wildcard 语义对齐。
+     * <p>列名来自 buildMysqlFieldTranslation 的静态映射（非用户输入），用 {0} 绑定值防注入；
+     * ESCAPE '\' 让转义字符生效（GaussDB/PG 的 standard_conforming_strings=on 下合法）。
+     */
+    static void applyLike(com.baomidou.mybatisplus.core.conditions.query.QueryWrapper qw,
+                          String column, String value) {
+        qw.apply(column + " LIKE {0} ESCAPE '\\'", likePattern(value));
+    }
+
+    /** 生成 LIKE 绑定值：%/_/\ 字面化，两侧补 %，与 ES wildcard 的「包含」语义一致。 */
+    static String likePattern(String value) {
+        String escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return "%" + escaped + "%";
+    }
+
     // ============================================================
     // MySQL 降级查询实现
     // ============================================================
@@ -395,8 +411,11 @@ public class UnifiedQueryService {
                     continue;
                 }
                 String[] columns = physical.split("\\|");
+                // LIKE 的 % 和 _ 是通配符，但 ES 的 wildcard 里它们只是字面字符（只有 * ? 是元字符）。
+                // 为让「同一模糊词在 ES 主路径与 MySQL 降级路径返回同一集合」，这里把用户输入里的
+                // %/_/\ 转义成字面量并显式 ESCAPE '\'，与 ES 侧 escapeWildcard 的语义对齐（独立审核 P1-3）。
                 if (columns.length == 1) {
-                    qw.like(columns[0], e.getValue());
+                    applyLike(qw, columns[0], e.getValue());
                 } else {
                     // 多候选列命中任一即可：(c1 like v OR c2 like v)，用 and 包住避免污染外层条件
                     final String value = e.getValue();
@@ -408,7 +427,7 @@ public class UnifiedQueryService {
                                         if (i > 0) {
                                             w.or();
                                         }
-                                        w.like(columns[i], value);
+                                        applyLike(w, columns[i], value);
                                     }
                                 }
                             };
