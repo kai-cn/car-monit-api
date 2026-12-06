@@ -1,0 +1,32 @@
+# Prometheus 真实抓取验证（2026-12-07 01:37 CST）
+# 配置：deploy/monitoring/prometheus.yml（target 改 127.0.0.1:9100）+ cdc-alerts.yml
+
+## /api/v1/targets
+job=car-monit-cdc health=up lastScrape=2026-12-07T01:37:41.233444965+08:00
+
+## /api/v1/query
+cdc_slot_wal_status          = 1
+cdc_published_total          = 50
+cdc_failed_total             = 0
+cdc_dlq_total                = 0
+cdc_event_lag_ms             = 86534091
+
+## /api/v1/rules（6 条，health 全部 ok）
+car-monit-cdc    CdcSlotLost                health=ok   state=inactive
+car-monit-cdc    CdcSlotUnconfirmedHigh     health=ok   state=inactive
+car-monit-cdc    CdcSlotRetainedHigh        health=ok   state=inactive
+car-monit-cdc    CdcLagP99High              health=ok   state=pending
+car-monit-cdc    CdcDlqIncreased            health=ok   state=inactive
+car-monit-cdc    CdcNoEventsWhileActive     health=ok   state=inactive
+
+## promtool
+Checking /workspace/car-monit-api/car-monit-flink/deploy/monitoring/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /workspace/car-monit-api/car-monit-flink/deploy/monitoring/prometheus.yml is valid prometheus config file syntax
+
+Checking /workspace/car-monit-api/car-monit-flink/deploy/monitoring/cdc-alerts.yml
+  SUCCESS: 6 rules found
+
+Checking /workspace/car-monit-api/car-monit-flink/deploy/monitoring/cdc-alerts.yml
+  SUCCESS: 6 rules found
+
