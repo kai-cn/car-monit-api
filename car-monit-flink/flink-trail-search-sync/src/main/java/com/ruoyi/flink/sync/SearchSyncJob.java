@@ -33,7 +33,10 @@ public final class SearchSyncJob {
     }
 
     public static void main(String[] args) throws Exception {
-        ParameterTool params = ParameterTool.fromArgs(args);
+        // Flink 的 ParameterTool 只认 `--key value`，不认 `--key=value`：
+        // 后者会被整体忽略并静默回落默认值（实测：作业连 127.0.0.1:9092 而不是 kafka:29092，
+        // 表现为「作业 RUNNING、零消费、零报错」）。这里统一归一化，两种写法都支持。
+        ParameterTool params = ParameterTool.fromArgs(normalizeArgs(args));
         String bootstrap = params.get("bootstrap-servers", "127.0.0.1:9092");
         String topics = params.get("topics", "search-sync-v2-flow,search-sync-v2-fee,search-sync-v2-trail");
         String group = params.get("group", "flink-search-sync-v2");
@@ -73,5 +76,22 @@ public final class SearchSyncJob {
 
         LOG.info("提交作业 search-sync-v2: bootstrap={}, topics={}, es={}", bootstrap, topics, es);
         env.execute("search-sync-v2");
+    }
+
+    /** 把 `--key=value` 拆成 `--key value`，其余参数原样保留。 */
+    static String[] normalizeArgs(String[] args) {
+        java.util.List<String> out = new java.util.ArrayList<String>(args.length * 2);
+        for (String arg : args) {
+            if (arg != null && arg.startsWith("--")) {
+                int eq = arg.indexOf('=');
+                if (eq > 2) {
+                    out.add(arg.substring(0, eq));
+                    out.add(arg.substring(eq + 1));
+                    continue;
+                }
+            }
+            out.add(arg);
+        }
+        return out.toArray(new String[0]);
     }
 }

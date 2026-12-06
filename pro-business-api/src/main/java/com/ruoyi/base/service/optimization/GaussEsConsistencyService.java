@@ -260,11 +260,14 @@ public class GaussEsConsistencyService {
         return response.getHits().getTotalHits().value;
     }
 
-    private String resolveIndexName(UnifiedQueryService.DataSource ds) {
+    // package-private 便于单测锁定「对账必须查 v2 读别名」的口径
+    String resolveIndexName(UnifiedQueryService.DataSource ds) {
         switch (ds) {
             case SNAPSHOT: return indexManageService.getSnapshotIndex();
             case FEE:      return indexManageService.getFeeIndex();
-            case TRAIL:    return indexManageService.getTrailIndex();
+            // 对账必须查 v2 读别名：Flink v2 写入 trail-fitting-v2-*，老逻辑索引 trail_fitting
+            // 上没有这些文档（实测 404），用 trailIndex 会让 trail 对账恒为「ES 缺失」。
+            case TRAIL:    return indexManageService.getTrailQueryIndex();
             default: throw new IllegalArgumentException("未知数据源: " + ds);
         }
     }
