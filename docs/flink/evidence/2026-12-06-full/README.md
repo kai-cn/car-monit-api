@@ -15,7 +15,10 @@
 | `tollname-es.json` | `route_tolls` 字段与检索实测 | 全量 9,635,000 条有值；按站名 wildcard 命中；抽样 version 未变 |
 | `tollname-unit.txt` | 单测汇总（含审核修复） | Flink 105 tests + API 4 tests，0 failures |
 | `tollname-api.json` | 真实 API 按收费站查询 + 导出 | 查询 200/0.51s；导出 COMPLETED **481,624** 行，与 DB/ES 计数 delta 0 |
-| `adversarial-audit-response.md` | 对抗审核逐条复验与修复记录 | 3×P1 修复（sync-mapping 顺序 / live-guard / LIKE 转义），P2/P3 分项处理 |
+| `adversarial-audit-response.md` | 对抗审核逐条复验与修复记录 | 14 条：已修 7 / 部分修复 1 / 残留 6；3×P1 修复（sync-mapping 顺序 / live-guard / LIKE 转义），P3-5（历史路径未翻译 tollname）本轮补记 |
+
+> 审核结论：**未全部修复**。残留 6 项：P2-1、P2-3、P2-5、P3-3、P3-4、P3-5；
+> 详见 `adversarial-audit-response.md` 与 `docs/flink/06-任务现状与交接.md` §15.9。
 
 ## A9 口径说明
 
