@@ -12,6 +12,7 @@
 | `.github/workflows/flink-ci.yml` | push/PR 命中 `car-monit-flink/**`；手动 | JVM 内嵌 Kafka + PG | 构建 + 单测（JDK 8/11）+ 内嵌 e2e + 证据归档 | 3~5 min |
 | `.github/workflows/flink-full-link.yml` | 同上；手动（可传 API 地址） | **GitHub service containers**：真实 Kafka 3.7 + PG 15 | 真集群全链路 + 造数 smoke + psql 断言 + 可选接口压测 | 8~12 min |
 | `.github/workflows/flink-release.yml` | tag `flink-v*`；手动 | 无 | 产出三个可执行 jar + `deploy/`，可选上传 Release | 2 min |
+| `.github/workflows/api-unit-tests.yml` | push/PR 命中 `pro-business-api/**`、`pro-base-common/**`、根 `pom.xml`；手动 | 无 | `mvn -pl pro-business-api -am test`（JDK 8，21 个纯函数用例）+ surefire 报告 | 2~4 min |
 
 分工原则：**PR 阶段跑快的（内嵌），合入/夜间跑真的（service containers）**。
 两套都跑会导致每个 PR 起两份中间件，浪费 runner 且拉长反馈。
