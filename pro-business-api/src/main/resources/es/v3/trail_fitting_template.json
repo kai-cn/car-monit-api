@@ -86,7 +86,9 @@
         "trailtype": { "type": "integer" },
         "point_count": { "type": "integer" },
         "route_sections": { "type": "keyword" },
-        "route_gantries": { "type": "keyword" }
+        "route_gantries": { "type": "keyword" },
+        "route_roads": { "type": "keyword" },
+        "route_orgs": { "type": "keyword" }
       }
     }
   }

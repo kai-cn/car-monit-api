@@ -9,7 +9,10 @@
 package com.ruoyi.flink.job.sink;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ruoyi.flink.common.dict.Dictionary;
+import com.ruoyi.flink.common.model.LocationInfo;
 import com.ruoyi.flink.common.model.TrailFittingRow;
+import com.ruoyi.flink.common.network.RoadNetwork;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
@@ -92,6 +95,48 @@ class TrailOutboxPayloadTest {
         assertThat(unknown).as("文档字段未在 strict 模板中定义，会被 400 拒绝").isEmpty();
     }
 
+    /**
+     * 途经摘要必须真的进 payload。
+     * <p>这段曾经踩过坑：摘要在聚合算子算好挂在 TrailFittingRow 的 transient 字段上，
+     * 跨算子序列化时被丢掉，outbox 里 0 条带 route_gantries，链路上没有任何报错，
+     * 表现为「按路段/门架查轨迹永远查不到」。现在由 sink 自己按 trailpoints 重算，
+     * 这个用例把「重算后确实写进 payload」钉住。</p>
+     */
+    @Test
+    void payloadMustCarryRouteSummary() throws Exception {
+        JsonNode payload = Json.readTree(TrailFittingJdbcSink.outboxPayload(fullRow(), dictionary()));
+
+        assertThat(payload.get("route_gantries")).isNotNull();
+        assertThat(payload.get("route_gantries").get(0).asText()).isEqualTo("门架一");
+        assertThat(payload.get("route_sections").get(0).asText()).isEqualTo("路段一");
+        assertThat(payload.get("route_roads").get(0).asText()).isEqualTo("济广高速公路");
+        assertThat(payload.get("route_orgs").get(0).asText()).isEqualTo("景德镇管理中心");
+    }
+
+    /** 没有字典时不能凭空造字段：ES 模板 strict，写错字段整条文档 400。 */
+    @Test
+    void payloadWithoutDictionaryMustNotInventRouteFields() throws Exception {
+        JsonNode payload = Json.readTree(TrailFittingJdbcSink.outboxPayload(fullRow(), null));
+        assertThat(payload.has("route_gantries")).isFalse();
+        assertThat(payload.has("route_sections")).isFalse();
+        assertThat(payload.has("route_roads")).isFalse();
+        assertThat(payload.has("route_orgs")).isFalse();
+    }
+
+    private static Dictionary dictionary() {
+        Dictionary dictionary = new Dictionary(1L);
+        RoadNetwork.Gantry gantry = new RoadNetwork.Gantry();
+        gantry.setCode("G1");
+        gantry.setName("门架一");
+        gantry.setSectionName("路段一");
+        gantry.setRoadName("济广高速公路");
+        gantry.setOrgName("景德镇管理中心");
+        gantry.setLon(113.1D);
+        gantry.setLat(23.1D);
+        dictionary.registerGantry(gantry, LocationInfo.fromGantry(gantry));
+        return dictionary;
+    }
+
     private static TrailFittingRow fullRow() {        TrailFittingRow row = new TrailFittingRow();
         row.setCid("C-1");
         row.setEnvehicleid("粤B12345");
@@ -113,8 +158,8 @@ class TrailOutboxPayloadTest {
         row.setExweight(47500);
         row.setTrailtype(1);
         row.setTrailpoints(new String[]{
-                "{\"captureTime\":\"2026-12-05T09:00:00.000+08:00\",\"stateType\":\"gantry\","
-                        + "\"platenumber\":\"粤B12345\",\"locationCode\":\"G1\",\"pointUuid\":\"u1\"}",
+                "{\"captureTime\":\"2026-12-05T09:00:00.000+08:00\",\"stateType\":\"ZdTrails:GantryCapture\","
+                        + "\"platenumber\":\"粤B12345\",\"locationId\":\"G1\",\"pointUuid\":\"u1\"}",
                 "{\"captureTime\":\"2026-12-05T10:00:00.000+08:00\",\"stateType\":\"exit\","
                         + "\"platenumber\":\"粤B12345\",\"locationCode\":\"S-2\",\"pointUuid\":\"u2\"}"});
         return row;

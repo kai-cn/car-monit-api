@@ -69,6 +69,47 @@ public class LocationInfo implements Serializable {
         return info;
     }
 
+    /**
+     * 用另一份字典项「补全」当前项：只覆盖对方确实有值的字段。
+     * <p>为什么不是整项替换：数据库字典的查询是 LEFT JOIN，路段/管理中心的维表缺行时
+     * {@code section_name}/{@code org_name} 会是 null；整项替换会把路网快照里本来正确的
+     * 名称清空。实测症状是「route_sections 一直是 0 条」，而链路上没有任何报错。
+     * 另外数据库侧没有省界标记，替换还会把 BORDER 降级成 GANTRY、丢掉 borderName。</p>
+     */
+    public void overlayFrom(LocationInfo other) {
+        if (other == null) {
+            return;
+        }
+        if (other.type != null && other.type != Type.UNKNOWN && this.type != Type.BORDER) {
+            this.type = other.type;
+        }
+        this.name = prefer(other.name, this.name);
+        this.sectionCode = prefer(other.sectionCode, this.sectionCode);
+        this.sectionName = prefer(other.sectionName, this.sectionName);
+        this.roadCode = prefer(other.roadCode, this.roadCode);
+        this.roadName = prefer(other.roadName, this.roadName);
+        this.orgCode = prefer(other.orgCode, this.orgCode);
+        this.orgName = prefer(other.orgName, this.orgName);
+        this.tollCode = prefer(other.tollCode, this.tollCode);
+        this.tollName = prefer(other.tollName, this.tollName);
+        this.pileNo = prefer(other.pileNo, this.pileNo);
+        if (other.lon != 0D && other.lat != 0D) {
+            this.lon = other.lon;
+            this.lat = other.lat;
+        }
+        if (other.direction != 0) {
+            this.direction = other.direction;
+        }
+        if (other.mileageKm != 0D) {
+            this.mileageKm = other.mileageKm;
+        }
+        this.resolved = this.resolved || other.resolved;
+    }
+
+    private static String prefer(String candidate, String current) {
+        return candidate == null || candidate.isEmpty() ? current : candidate;
+    }
+
     public static LocationInfo fromToll(RoadNetwork.TollStation t) {
         LocationInfo info = new LocationInfo();
         info.locationId = t.getCode();

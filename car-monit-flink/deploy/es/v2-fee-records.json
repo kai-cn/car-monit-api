@@ -2,7 +2,7 @@
   "index_patterns": [
     "fee-records-v2-*"
   ],
-  "priority": 100,
+  "priority": 200,
   "version": 3,
   "_meta": {
     "description": "V2 CDC/Outbox 同步索引；字段与 v3 模板一致，仅加 source_table 与 gc_deletes",

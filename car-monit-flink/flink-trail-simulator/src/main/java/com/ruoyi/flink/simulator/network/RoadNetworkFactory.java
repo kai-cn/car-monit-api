@@ -124,6 +124,8 @@ public final class RoadNetworkFactory {
         int sectionCount = road.getSections().size();
 
         int seq = 0;
+        RoadNetwork.Gantry lastUp = null;
+        RoadNetwork.Gantry lastDown = null;
         double nextGantryAt = 2000D;
         while (nextGantryAt < totalMeters - 1000D) {
             int idx = RoadGeometry.indexAt(cumulative, nextGantryAt);
@@ -138,16 +140,25 @@ public final class RoadNetworkFactory {
             RoadNetwork.Gantry up = gantry(road, section, seq, nextGantryAt, point, 0, name);
             RoadNetwork.Gantry down = gantry(road, section, seq, nextGantryAt, point, 1,
                     nextCity + "互通-" + city + "枢纽门架K" + km);
-            if (nextGantryAt / totalMeters > 0.93D) {
-                up.setBorder(true);
-                up.setBorderName(borderName(road.getCode()));
-                down.setBorder(true);
-                down.setBorderName(borderName(road.getCode()));
-            }
             network.getGantries().add(up);
             network.getGantries().add(down);
+            // 省界断面每方向只有一个。早先按「最后 7% 里程」批量标记，导致同一条路上
+            // 十几个门架共用同一个省界名：字典里这些门架的名字全变成「赣浙省界（玉山）」，
+            // 轨迹的 route_gantries 去重后只剩 1 项，按门架名查轨迹直接失效。
+            lastUp = up;
+            lastDown = down;
             seq++;
             nextGantryAt += GANTRY_SPACING_M + random.nextInt(2500);
+        }
+
+        // 只把「最靠近路网末端」的那一对门架作为省界断面
+        if (lastUp != null) {
+            lastUp.setBorder(true);
+            lastUp.setBorderName(borderName(road.getCode()));
+        }
+        if (lastDown != null) {
+            lastDown.setBorder(true);
+            lastDown.setBorderName(borderName(road.getCode()));
         }
 
         for (int i = 0; i <= sectionCount; i++) {

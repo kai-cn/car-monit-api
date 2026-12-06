@@ -156,6 +156,10 @@ public final class SimulatorCli {
         long events = 0;
         long lastLogEvents = 0;
         List<Pending> delayed = new ArrayList<Pending>();
+        // 同一车牌的时间线必须串行：真实车辆不可能同时跑两趟。
+        // 不维护这张表时，小车辆池 + 高速率会让同车牌拿到多条重叠行程，
+        // 聚合出的轨迹会出现「10 秒瞬移 3.6 km」，校验直接判「速度物理不可达」。
+        Map<String, Instant> vehicleBusyUntil = new java.util.HashMap<String, Instant>();
         double carry = 0D;
 
         LOG.info("开始产生模拟流水: bootstrap={}, topic={}, rate={} trips/s, duration={}s, timeScale={}",
@@ -186,9 +190,19 @@ public final class SimulatorCli {
                 for (int i = 0; i < batch; i++) {
                     Instant entryTime = simulatedNow.minusSeconds(random.nextInt(600));
                     TripPlan plan = planner.plan(random, entryTime);
+                    // 先重试换一辆车（代价低、不打乱时间分布），仍冲突再整体平移
+                    for (int attempt = 0; attempt < 3 && plan != null && overlaps(plan, vehicleBusyUntil); attempt++) {
+                        plan = planner.plan(random, entryTime);
+                    }
                     if (plan == null) {
                         continue;
                     }
+                    Instant busyUntil = vehicleBusyUntil.get(plan.getVehicle().getPlateCore());
+                    if (busyUntil != null && plan.getEntryTime().isBefore(busyUntil)) {
+                        plan.shiftSeconds(java.time.Duration.between(plan.getEntryTime(), busyUntil).getSeconds() + 60L);
+                    }
+                    vehicleBusyUntil.put(plan.getVehicle().getPlateCore(),
+                            plan.getExitTime() == null ? plan.getEntryTime() : plan.getExitTime());
                     List<SimEvent> tripEvents = factory.build(plan, random, Instant.now());
                     for (SimEvent event : tripEvents) {
                         boolean duplicate = random.nextDouble() < dupRate;
@@ -291,5 +305,14 @@ public final class SimulatorCli {
             this.event = event;
             this.dueAt = dueAt;
         }
+    }
+
+    /** 该行程是否与车辆已有时间线重叠（entry 早于该车上一趟结束即视为重叠）。 */
+    private static boolean overlaps(TripPlan plan, Map<String, Instant> busyUntil) {
+        if (plan == null || plan.getVehicle() == null) {
+            return false;
+        }
+        Instant busy = busyUntil.get(plan.getVehicle().getPlateCore());
+        return busy != null && plan.getEntryTime().isBefore(busy);
     }
 }

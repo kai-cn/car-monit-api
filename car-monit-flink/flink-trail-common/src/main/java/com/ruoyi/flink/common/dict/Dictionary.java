@@ -118,6 +118,29 @@ public class Dictionary implements Serializable {
         return null;
     }
 
+    /**
+     * 按设施编码解析（轨迹点里存的是 locationId，不是 locationCode）。
+     * <p>顺序不能反：门架与收费站编码可能同形，先门架后收费站能保证「门架序列」不被收费站污染。</p>
+     */
+    public LocationInfo resolveByLocationId(String locationId) {
+        if (locationId == null || locationId.isEmpty()) {
+            return null;
+        }
+        LocationInfo info = byLocationCode.get(locationId);
+        if (info != null) {
+            return info;
+        }
+        info = byGantryCode.get(locationId);
+        if (info != null) {
+            return info;
+        }
+        info = byTollCode.get(locationId);
+        if (info != null) {
+            return info;
+        }
+        return byServiceCode.get(locationId);
+    }
+
     /** 注册单个门架（数据库字典增量装载使用）。 */
     public void registerGantry(RoadNetwork.Gantry g, LocationInfo info) {
         byGantryCode.put(g.getCode(), info);
@@ -152,6 +175,33 @@ public class Dictionary implements Serializable {
     }
 
     /** 用另一份字典覆盖当前字典的同名条目（数据库优先于本地快照）。 */
+    /**
+     * 按字段合并另一份字典（对方有值的字段覆盖，缺值字段保留原值）。
+     * <p>与 {@link #putAll} 的区别：putAll 是整项替换，用于「同一份快照的全量覆盖」；
+     * overlayAll 用于「数据库增量补全快照」，避免维表缺行时把已有名称清空。</p>
+     */
+    public void overlayAll(Dictionary other) {
+        overlay(byLocationCode, other.byLocationCode);
+        overlay(byGantryCode, other.byGantryCode);
+        overlay(byGantryIp, other.byGantryIp);
+        overlay(byTollCode, other.byTollCode);
+        overlay(byTollIp, other.byTollIp);
+        overlay(byServiceCode, other.byServiceCode);
+        overlay(byServiceIp, other.byServiceIp);
+        this.version = Math.max(this.version, other.version);
+    }
+
+    private static void overlay(Map<String, LocationInfo> base, Map<String, LocationInfo> extra) {
+        for (Map.Entry<String, LocationInfo> entry : extra.entrySet()) {
+            LocationInfo current = base.get(entry.getKey());
+            if (current == null) {
+                base.put(entry.getKey(), entry.getValue());
+            } else {
+                current.overlayFrom(entry.getValue());
+            }
+        }
+    }
+
     public void putAll(Dictionary other) {
         byLocationCode.putAll(other.byLocationCode);
         byGantryCode.putAll(other.byGantryCode);

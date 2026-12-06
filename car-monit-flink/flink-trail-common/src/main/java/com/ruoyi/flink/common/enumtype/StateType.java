@@ -151,6 +151,20 @@ public enum StateType {
         return entryEvidence;
     }
 
+    /**
+     * 是否为「独立的行程起点信号」：只代表车辆新进入高速，而非行程中途的抓拍/计费点。
+     *
+     * <p>判定口径：{@code entryEvidence && !capturePoint}。目前只有收费站入口流水
+     * （{@link #FEE_STATION_ENTER}）满足——它不产生轨迹点，纯粹标记起点。
+     * 与之相对，{@link #FEE_RECORD}（卡口计费交易）虽然也携带入口信息、被标为
+     * {@code entryEvidence=true}，但它本身是行程中途的抓拍点；若用它判定「又来了一趟」，
+     * 一条正常行程内的多次计费流水会把轨迹误切成多个 cid，地图上表现为断裂/瞬移。
+     * 聚合器的二次入场切分必须用本方法而不是 {@link #isEntryEvidence()}。</p>
+     */
+    public boolean isStandaloneEntrySignal() {
+        return entryEvidence && !capturePoint;
+    }
+
     /** 该来源能否作为「行程已驶出高速」的证据。 */
     public boolean isExitEvidence() {
         return exitEvidence;

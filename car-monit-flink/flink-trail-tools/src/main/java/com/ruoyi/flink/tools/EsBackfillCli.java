@@ -42,6 +42,8 @@ public final class EsBackfillCli {
 
     /** 默认模式下「文档已存在」被跳过的条数（409），与真正的错误分开统计。 */
     private static long skipped = 0L;
+    /** 墓碑/版本冲突后抬版本重试成功的条数（只在结束时汇总打印，避免每批刷屏）。 */
+    private static long retried = 0L;
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
     private EsBackfillCli() {
@@ -114,7 +116,8 @@ public final class EsBackfillCli {
                 errors.close();
             }
         }
-        LOG.info("回灌完成：rows={} errors={} skipped(已存在)={}", totalRows, totalErrors, skipped);
+        LOG.info("回灌完成：rows={} errors={} skipped(已存在)={} retried(墓碑抬版本)={}",
+                totalRows, totalErrors, skipped, retried);
         if (totalRows == 0) {
             // 空窗口是最容易误读的一种「成功」：rc=0、errors=0，但一行都没读。
             // 多半是 --from/--to 写错（--to 是开区间，且默认是「明天」）。
@@ -243,22 +246,90 @@ public final class EsBackfillCli {
     private static int writeBatch(EsHttpClient client, VersionPlanner versions,
                                   List<String[]> buf, List<String> docs, Writer errors) throws Exception {
         versions.prefetch(buf);
-        StringBuilder bulk = new StringBuilder(buf.size() * 400);
+        List<Integer> pending = new ArrayList<Integer>(buf.size());
         for (int i = 0; i < buf.size(); i++) {
-            String index = buf.get(i)[0];
-            String id = buf.get(i)[1];
-            long version = versions.versionOf(index, id);
-            bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
-                    .append(escape(id)).append("\",\"version\":").append(version)
-                    .append(",\"version_type\":\"external_gte\"}}\n");
-            bulk.append(docs.get(i)).append('\n');
+            pending.add(Integer.valueOf(i));
         }
-        return flush(client, bulk, errors, versions.overwrite);
+        int failed = 0;
+        // 墓碑重试：ES 删除文档后只在段里留 tombstone，_mget 对墓碑返回 found=false，
+        // 于是「当前+1」会退化成 1，写入继续 409 —— 也就是说「先删再回灌」永远修不好。
+        // 墓碑的真实版本只出现在 409 的 reason 里（current version [N]），所以只能「撞一次再抬版本」。
+        for (int round = 0; round < 4 && !pending.isEmpty(); round++) {
+            StringBuilder bulk = new StringBuilder(pending.size() * 400);
+            for (Integer idx : pending) {
+                String index = buf.get(idx)[0];
+                String id = buf.get(idx)[1];
+                bulk.append("{\"index\":{\"_index\":\"").append(index).append("\",\"_id\":\"")
+                        .append(escape(id)).append("\",\"version\":").append(versions.versionOf(index, id))
+                        .append(",\"version_type\":\"external_gte\"}}\n");
+                bulk.append(docs.get(idx)).append('\n');
+            }
+            EsHttpClient.BulkResult result = send(client, bulk, versions.overwrite);
+            List<Integer> retry = new ArrayList<Integer>();
+            List<EsHttpClient.BulkItemResult> items = result.getItems();
+            for (int k = 0; k < pending.size(); k++) {
+                int idx = pending.get(k).intValue();
+                EsHttpClient.BulkItemResult item = k < items.size() ? items.get(k) : null;
+                if (item == null) {
+                    failed++;
+                    continue;
+                }
+                if (item.isSuccess()) {
+                    continue;
+                }
+                if (item.isVersionConflict()) {
+                    long current = currentVersionOf(item, versions.versionOf(buf.get(idx)[0], buf.get(idx)[1]));
+                    if (versions.overwrite) {
+                        // 抬到「墓碑/在线写入的真实版本 + 1」后重发
+                        versions.remember(buf.get(idx)[0], buf.get(idx)[1], current);
+                        retry.add(Integer.valueOf(idx));
+                    } else {
+                        // 默认模式写 version=0：文档（或墓碑）已存在 → 409 是预期，只补缺失，不算失败
+                        skipped++;
+                    }
+                    continue;
+                }
+                failed++;
+                errors.write(Json.write(item) + "\n");
+            }
+            retried += pending.size() - retry.size();
+            pending = retry;
+        }
+        // 4 轮后仍冲突：真实失败，必须让调用方看到
+        for (Integer idx : pending) {
+            failed++;
+            errors.write("{\"reason\":\"version conflict after retries\",\"id\":\""
+                    + escape(buf.get(idx)[1]) + "\"}\n");
+        }
+        return failed;
     }
 
-    private static int flush(EsHttpClient client, StringBuilder bulk, Writer errors,
-                             boolean overwrite) throws Exception {
-        EsHttpClient.BulkResult result = null;
+    /**
+     * 从 409 的 reason 里取出真实当前版本：{@code version conflict, current version [7] is higher ...}。
+     * 解析失败时退回调用方给的兜底值——宁可多试一轮，也不要静默当作成功。
+     */
+    private static long currentVersionOf(EsHttpClient.BulkItemResult item, long fallback) {
+        String reason = item.getErrorReason();
+        if (reason != null) {
+            int start = reason.indexOf("current version [");
+            if (start >= 0) {
+                int from = start + "current version [".length();
+                int to = reason.indexOf(']', from);
+                if (to > from) {
+                    try {
+                        return Long.parseLong(reason.substring(from, to).trim());
+                    } catch (NumberFormatException ignored) {
+                        // 落到兜底
+                    }
+                }
+            }
+        }
+        return fallback;
+    }
+
+    /** 发送一批 bulk，429/5xx 整批退避重试；返回可解析的 BulkResult。 */
+    private static EsHttpClient.BulkResult send(EsHttpClient client, StringBuilder bulk, boolean overwrite)
+            throws Exception {
         long backoff = 500L;
         for (int attempt = 1; attempt <= 5; attempt++) {
             EsHttpClient.Response r = client.bulk(bulk.toString());
@@ -272,7 +343,7 @@ public final class EsBackfillCli {
             if (!r.ok()) {
                 throw new IllegalStateException("bulk 失败: " + r.errorSummary());
             }
-            result = EsHttpClient.parseBulk(r.body());
+            EsHttpClient.BulkResult result = EsHttpClient.parseBulk(r.body());
             if (result.getParseError() != null) {
                 throw new IllegalStateException("bulk 响应无法解析: " + result.getParseError());
             }
@@ -281,34 +352,13 @@ public final class EsBackfillCli {
                 retryable = retryable || item.isRetryable();
             }
             if (!retryable) {
-                break;
+                return result;
             }
             LOG.warn("bulk 含可重试失败项，{}ms 后整批重试 {}/5", backoff, attempt);
             Thread.sleep(backoff);
             backoff = Math.min(backoff * 2, 8000L);
-            result = null;
         }
-        if (result == null) {
-            throw new IllegalStateException("bulk 重试 5 次仍失败（429/5xx），请降低 --batch 或错峰重跑");
-        }
-        int failed = 0;
-        for (EsHttpClient.BulkItemResult item : result.getItems()) {
-            if (item.isSuccess()) {
-                continue;
-            }
-            if (item.isVersionConflict() && !overwrite) {
-                // 默认模式写的是 version=0：目标文档已存在 → 409 是**预期行为**（我们只补缺失的），
-                // 不是错误。计入 skipped（日志里报数），既不算失败、也不算「修好了」。
-                // 这是 B-3 的关键区分：老代码把 409 一律当成功，于是「什么都没写」也报 errors=0。
-                skipped++;
-                continue;
-            }
-            // 修复模式下的 409 = 我们 mget 之后又被更新的在线写入抢先，属于真失败（要重跑）；
-            // 其余 4xx/5xx 同样是失败。都写 error-file 并让退出码非 0。
-            failed++;
-            errors.write(Json.write(item) + "\n");
-        }
-        return failed;
+        throw new IllegalStateException("bulk 重试 5 次仍失败（429/5xx），请降低 --batch 或错峰重跑");
     }
 
     /**
@@ -346,6 +396,11 @@ public final class EsBackfillCli {
             }
             Long v = current.get(index + "/" + id);
             return v == null ? 1L : v.longValue() + 1L;
+        }
+
+        /** 记录一次「真实当前版本」，供墓碑重试抬版本用。 */
+        void remember(String index, String id, long version) {
+            current.put(index + "/" + id, Long.valueOf(version));
         }
 
         /** 一批文档写之前刷新它们的当前版本（修复模式才发请求）。 */

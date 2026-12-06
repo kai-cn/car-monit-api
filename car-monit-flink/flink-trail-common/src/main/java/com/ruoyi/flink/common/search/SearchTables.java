@@ -176,7 +176,8 @@ public final class SearchTables {
                         "extollstationname", "extollstationname",
                         "trailtype", "trailtype"),
                 Arrays.asList("point_count", "first_capture_time", "last_capture_time",
-                        "route_gantries", "route_sections", "route_truncated")));
+                        "route_gantries", "route_sections", "route_roads", "route_orgs",
+                        "route_truncated")));
 
         ALL = Collections.unmodifiableList(specs);
         Map<String, TableSpec> byLogical = new LinkedHashMap<String, TableSpec>();

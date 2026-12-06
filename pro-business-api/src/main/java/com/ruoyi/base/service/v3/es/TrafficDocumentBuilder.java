@@ -72,7 +72,7 @@ public class TrafficDocumentBuilder {
             "envehicletype", "exvehicleclass", "exvehicletype", "enweight", "exweight",
             "entolllaneid", "extolllaneid", "entollstationid", "extollstationid",
             "entollstationname", "extollstationname", "trailtype", "point_count",
-            "route_sections", "route_gantries"
+            "route_sections", "route_gantries", "route_roads", "route_orgs"
     ));
 
     private static final Set<String> DATE_FIELDS = new HashSet<>(Arrays.asList(
@@ -145,6 +145,7 @@ public class TrafficDocumentBuilder {
             doc.put("point_count", points.size());
         }
         if (!doc.containsKey("route_sections") || !doc.containsKey("route_gantries")
+                || !doc.containsKey("route_roads") || !doc.containsKey("route_orgs")
                 || !doc.containsKey("first_capture_time") || !doc.containsKey("last_capture_time")) {
             TrailSummary summary = summarize(points);
             if (!doc.containsKey("route_sections")) {
@@ -152,6 +153,12 @@ public class TrafficDocumentBuilder {
             }
             if (!doc.containsKey("route_gantries")) {
                 doc.put("route_gantries", summary.gantries);
+            }
+            if (!doc.containsKey("route_roads")) {
+                doc.put("route_roads", summary.roads);
+            }
+            if (!doc.containsKey("route_orgs")) {
+                doc.put("route_orgs", summary.orgs);
             }
             if (!doc.containsKey("first_capture_time") && summary.firstMillis != null) {
                 doc.put("first_capture_time", summary.firstMillis);
@@ -310,23 +317,22 @@ public class TrafficDocumentBuilder {
         }
     }
 
+    /**
+     * 轨迹点 → 途经摘要（兜底路径）。
+     * <p>只接受**名称**字段：route_sections/route_gantries/route_roads/route_orgs 的语义是
+     * 「给前端按名称模糊查」，往里写 sectionCode/locationId 会让同一字段在不同来源的文档里
+     * 一半是名称一半是编码——查询按名称永远命中不了编码，排查时又看不出问题在哪。
+     * 正常链路由 Flink sink 直接产出名称数组，这里只处理历史/补算数据。</p>
+     */
     private TrailSummary summarize(List<String> points) {
         TrailSummary summary = new TrailSummary();
         for (String point : points) {
             try {
                 JSONObject json = JSON.parseObject(point);
-                String sectionCode = json.getString("sectionCode");
-                String orgCode = json.getString("orgCode");
-                String locationId = json.getString("locationId");
-                if (sectionCode != null && !sectionCode.isEmpty()) {
-                    summary.sections.add(sectionCode);
-                }
-                if (locationId != null && !locationId.isEmpty()) {
-                    summary.gantries.add(locationId);
-                } else if (orgCode != null && !orgCode.isEmpty()) {
-                    // 无 locationId 时以 orgCode 兜底，避免丢失组织维度
-                    summary.gantries.add(orgCode);
-                }
+                addIfPresent(summary.sections, json.getString("sectionName"));
+                addIfPresent(summary.gantries, json.getString("gantryName"));
+                addIfPresent(summary.roads, json.getString("roadName"));
+                addIfPresent(summary.orgs, json.getString("orgName"));
                 Long millis = toEpochMillis(json.getString("captureTime"));
                 if (millis != null) {
                     if (summary.firstMillis == null || millis < summary.firstMillis) {
@@ -343,6 +349,12 @@ public class TrafficDocumentBuilder {
         return summary;
     }
 
+    private static void addIfPresent(Set<String> target, String value) {
+        if (value != null && !value.isEmpty()) {
+            target.add(value);
+        }
+    }
+
     private String asString(Object value) {
         return value == null ? "" : String.valueOf(value);
     }
@@ -350,6 +362,8 @@ public class TrafficDocumentBuilder {
     private static class TrailSummary {
         private final Set<String> sections = new LinkedHashSet<>();
         private final Set<String> gantries = new LinkedHashSet<>();
+        private final Set<String> roads = new LinkedHashSet<>();
+        private final Set<String> orgs = new LinkedHashSet<>();
         private Long firstMillis;
         private Long lastMillis;
     }

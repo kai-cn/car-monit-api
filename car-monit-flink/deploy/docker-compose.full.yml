@@ -70,7 +70,7 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
-      KAFKA_HEAP_OPTS: "-Xmx2g -Xms1g"
+      KAFKA_HEAP_OPTS: "-Xmx1g -Xms512m"
     ports:
       - "9092:9092"
     healthcheck:
@@ -153,10 +153,9 @@ services:
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
       - cluster.routing.allocation.disk.threshold_enabled=false
       - TZ=Asia/Shanghai
+    # 不设 memlock：它只对 bootstrap.memory_lock=true 有意义，而这里用的是堆内 512m 且未锁内存。
+    # 在 rootless / 受限 cgroup 环境里 soft=-1 会直接让容器起不来（rlimit type 8: operation not permitted）。
     ulimits:
-      memlock:
-        soft: -1
-        hard: -1
       nofile:
         soft: 65536
         hard: 65536

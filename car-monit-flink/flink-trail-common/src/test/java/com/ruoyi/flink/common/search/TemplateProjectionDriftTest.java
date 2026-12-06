@@ -79,7 +79,7 @@ class TemplateProjectionDriftTest {
         row.put(spec.keyColumn(), "K-1");
         row.put(spec.timeColumn(), LocalDateTime.of(2026, 12, 5, 10, 23, 0));
         for (String field : spec.passthroughFields()) {
-            if ("route_gantries".equals(field) || "route_sections".equals(field)) {
+            if (field.startsWith("route_") && !"route_truncated".equals(field)) {
                 row.put(field, Arrays.asList("G1", "G2"));
             } else {
                 row.put(field, 2);

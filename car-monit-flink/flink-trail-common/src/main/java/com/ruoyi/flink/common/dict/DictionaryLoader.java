@@ -203,7 +203,8 @@ public final class DictionaryLoader {
     public static Dictionary merge(Dictionary base, Dictionary override) {
         Dictionary merged = new Dictionary(Math.max(base.getVersion(), override.getVersion()));
         merged.putAll(base);
-        merged.putAll(override);
+        // 字段级合并而非整项替换：数据库维表缺行时不能让快照里的路段/管理中心名称变 null
+        merged.overlayAll(override);
         return merged;
     }
 

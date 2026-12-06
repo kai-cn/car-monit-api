@@ -64,6 +64,13 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
     private transient boolean outboxEnabled;
     /** open() 里解析一次，flush() 里拼限定名用（序列名必须带 schema）。 */
     private transient String schema;
+    /**
+     * 位置字典：把轨迹点编码折算成「途经门架/路段名称」。
+     * <p>必须在这里加载而不是在聚合算子算好带下来：{@code TrailFittingRow} 要跨算子序列化，
+     * 途经摘要若挂在 transient 字段上会在网络传输时被丢掉（实测 outbox 里 0 条带 route_gantries，
+     * 但链路上没有任何报错）。sink 手上有 trailpoints，重算一次是最省事且不会丢的做法。</p>
+     */
+    private transient com.ruoyi.flink.common.dict.Dictionary dictionary;
 
     public TrailFittingJdbcSink(PipelineOptions options) {
         this.options = options;
@@ -87,6 +94,10 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
                         + " exvehicletype, exweight, trailpoints, trailtype)"
                         + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
         outboxEnabled = options.getBoolean("sink.outbox.enabled");
+        if (outboxEnabled) {
+            dictionary = com.ruoyi.flink.common.dict.DictionaryLoader.load(options);
+            LOG.info("轨迹 Sink 启动: 字典条目={}", dictionary == null ? -1 : dictionary.size());
+        }
         if (outboxEnabled) {
             // 列清单里**故意没有 version**：版本号由表定义 DEFAULT nextval(version_seq) 在写入侧分配，
             // 这样版本序 == 事务提交序，且序列不随 outbox 表重建而回退（relay 只读不改）。
@@ -191,7 +202,7 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
             insertStmt.addBatch();
 
             if (outboxEnabled) {
-                String payload = outboxPayload(row);
+                String payload = outboxPayload(row, dictionary);
                 if (previous != null && !monthKey(previous).equals(monthKey(extime))) {
                     // 旧月先删、新月后写：outbox id 递增，sink 按序应用，最终只保留新月文档
                     // 带上序列值：同一 cid 的 extime 来回改时，内容相同的第二条 D 不会被去重吞掉
@@ -252,11 +263,27 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
      * 而链路上没有任何报错（strict 模板只拒绝「多字段」，不拒绝「少字段」）。
      */
     static String outboxPayload(TrailFittingRow row) {
+        return outboxPayload(row, null);
+    }
+
+    /**
+     * @param dictionary 位置字典；为 null 时跳过途经摘要（单测里不需要，也不该因此失败）
+     */
+    static String outboxPayload(TrailFittingRow row, com.ruoyi.flink.common.dict.Dictionary dictionary) {
         String[] points = row.getTrailpoints();
+        com.ruoyi.flink.common.model.TrailRouteSummary route = dictionary == null || points == null
+                ? com.ruoyi.flink.common.model.TrailRouteSummary.empty()
+                : com.ruoyi.flink.common.model.TrailRouteSummary.of(
+                        com.ruoyi.flink.common.codec.TrailPointCodec.decodeAll(points), dictionary);
         return TrailOutboxPayload.of(row.toColumnMap(),
                 points == null ? 0 : points.length,
                 edgePointTime(points, true),
-                edgePointTime(points, false));
+                edgePointTime(points, false),
+                route.gantries(),
+                route.sections(),
+                route.roads(),
+                route.orgs(),
+                route.truncated());
     }
 
     private static String edgePointTime(String[] points, boolean first) {

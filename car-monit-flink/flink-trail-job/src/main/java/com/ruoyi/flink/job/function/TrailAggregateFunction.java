@@ -99,6 +99,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
 
     @Override
     public void open(Configuration parameters) {
+
         StateTtlConfig ttl = StateTtlConfig.newBuilder(Time.days(options.getLong("job.state.ttl.days")))
                 .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
                 .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
@@ -149,6 +150,16 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             lateCounter.inc();
             emitLate(ctx, event, "TOO_OLD", "事件时间早于当前轨迹起点超过切分窗口");
             return;
+        } else if (isSecondEntry(meta, event)) {
+            // 同一辆车在「上一趟还没闭合」时又出现了入场事件：真实数据里出口漏拍很常见，
+            // 若不开新趟，两趟的点会按时间插进同一条 cid，地图上就是「同车瞬移」
+            // （实测出现过 9.1 km / 51 s）。判定条件要求已经真正上路（点数 ≥ 2），
+            // 这样同一趟的「入场站 + 站级抓拍」两条入场证据不会互相触发切分。
+            publish(meta, out, now, true);
+            closedCounter.inc();
+            resetPoints();
+            meta = newTrail(event);
+            createdCounter.inc();
         } else if (shouldSplit(meta, event)) {
             publish(meta, out, now, true);
             closedCounter.inc();
@@ -227,6 +238,24 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
     private boolean shouldSplit(TrailMeta meta, StandardEvent event) {
         return TrailSplitPolicy.shouldSplit(meta, event.getCaptureTime(), splitGapMs,
                 maxDurationMs, reopenWindowMs, maxPoints);
+    }
+
+    /**
+     * 是否属于「上一趟还没结束就又入场」。
+     * <p>只认入场证据、且该事件时间晚于当前轨迹最后一个点——时间上「在未来」的入场
+     * 不可能是补点，只能是新一趟。</p>
+     */
+    private boolean isSecondEntry(TrailMeta meta, StandardEvent event) {
+        // 只认「独立行程起点信号」（收费站入口流水）。不能用 isEntryEvidence()：
+        // FEE_RECORD（卡口计费）也是 entryEvidence，但它是行程中途的抓拍点，
+        // 用它判定会把一趟正常行程切成多段（独立审核 B1）。
+        if (!event.getStateType().isStandaloneEntrySignal() || meta.getEntry() == null) {
+            return false;
+        }
+        if (meta.getPointCount() < 2 || meta.getLastPointTime() == null) {
+            return false;
+        }
+        return event.getCaptureTime().isAfter(meta.getLastPointTime());
     }
 
     private boolean isTooOld(TrailMeta meta, StandardEvent event) {

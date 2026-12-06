@@ -95,6 +95,31 @@ public class TripPlan implements Serializable {
         this.entryTime = entryTime;
     }
 
+    /**
+     * 整体平移行程时间。
+     * <p>用途：同一块车牌不可能同时跑两趟。模拟器按速率发车时会为随机车辆生成「过去 10 分钟内」
+     * 的行程，车速快/池子小时同一车牌会拿到多条时间重叠的行程；聚合后表现为「同车 10 秒瞬移 3.6 km」
+     * （校验项「相邻点速度物理可达」会直接判失败）。发现冲突时把整趟平移到该车空闲之后，
+     * 比「丢弃这趟」更保吞吐，也不会把行程时间改到未来之外太多。</p>
+     */
+    public void shiftSeconds(long seconds) {
+        if (seconds <= 0) {
+            return;
+        }
+        java.time.Duration delta = java.time.Duration.ofSeconds(seconds);
+        if (entryTime != null) {
+            entryTime = entryTime.plus(delta);
+        }
+        if (exitTime != null) {
+            exitTime = exitTime.plus(delta);
+        }
+        for (TripPoint point : points) {
+            if (point.getTime() != null) {
+                point.setTime(point.getTime().plus(delta));
+            }
+        }
+    }
+
     public Instant getExitTime() {
         return exitTime;
     }

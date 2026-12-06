@@ -1831,8 +1831,7 @@
     "ip" : "36.135.0.95",
     "mileageKm" : 487.809,
     "seq" : 47,
-    "border" : true,
-    "borderName" : "赣粤省界（寻乌）"
+    "border" : false
   }, {
     "code" : "G00353600500471010",
     "name" : "寻乌互通-寻乌枢纽门架K487",
@@ -1850,8 +1849,7 @@
     "ip" : "36.135.0.96",
     "mileageKm" : 487.809,
     "seq" : 47,
-    "border" : true,
-    "borderName" : "赣粤省界（寻乌）"
+    "border" : false
   }, {
     "code" : "G00353600500480010",
     "name" : "寻乌互通-寻乌枢纽门架K498",
@@ -1869,8 +1867,7 @@
     "ip" : "36.135.0.97",
     "mileageKm" : 498.963,
     "seq" : 48,
-    "border" : true,
-    "borderName" : "赣粤省界（寻乌）"
+    "border" : false
   }, {
     "code" : "G00353600500481010",
     "name" : "寻乌互通-寻乌枢纽门架K498",
@@ -1888,8 +1885,7 @@
     "ip" : "36.135.0.98",
     "mileageKm" : 498.963,
     "seq" : 48,
-    "border" : true,
-    "borderName" : "赣粤省界（寻乌）"
+    "border" : false
   }, {
     "code" : "G00353600500490010",
     "name" : "寻乌互通-寻乌枢纽门架K508",
@@ -3745,8 +3741,7 @@
     "ip" : "36.120.0.101",
     "mileageKm" : 511.31,
     "seq" : 50,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500501010",
     "name" : "萍乡互通-宜春枢纽门架K511",
@@ -3764,8 +3759,7 @@
     "ip" : "36.120.0.102",
     "mileageKm" : 511.31,
     "seq" : 50,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500510010",
     "name" : "萍乡互通-萍乡枢纽门架K521",
@@ -3783,8 +3777,7 @@
     "ip" : "36.120.0.103",
     "mileageKm" : 521.263,
     "seq" : 51,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500511010",
     "name" : "萍乡互通-萍乡枢纽门架K521",
@@ -3802,8 +3795,7 @@
     "ip" : "36.120.0.104",
     "mileageKm" : 521.263,
     "seq" : 51,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500520010",
     "name" : "萍乡互通-萍乡枢纽门架K530",
@@ -3821,8 +3813,7 @@
     "ip" : "36.120.0.105",
     "mileageKm" : 530.471,
     "seq" : 52,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500521010",
     "name" : "萍乡互通-萍乡枢纽门架K530",
@@ -3840,8 +3831,7 @@
     "ip" : "36.120.0.106",
     "mileageKm" : 530.471,
     "seq" : 52,
-    "border" : true,
-    "borderName" : "赣浙省界（玉山）"
+    "border" : false
   }, {
     "code" : "G00603600500530010",
     "name" : "萍乡互通-萍乡枢纽门架K541",
@@ -4941,8 +4931,7 @@
     "ip" : "36.130.0.59",
     "mileageKm" : 293.456,
     "seq" : 29,
-    "border" : true,
-    "borderName" : "赣闽省界（黎川）"
+    "border" : false
   }, {
     "code" : "G00703600300291010",
     "name" : "黎川互通-黎川枢纽门架K293",
@@ -4960,8 +4949,7 @@
     "ip" : "36.130.0.60",
     "mileageKm" : 293.456,
     "seq" : 29,
-    "border" : true,
-    "borderName" : "赣闽省界（黎川）"
+    "border" : false
   }, {
     "code" : "G00703600300300010",
     "name" : "黎川互通-黎川枢纽门架K303",
@@ -6817,8 +6805,7 @@
     "ip" : "36.105.0.101",
     "mileageKm" : 524.032,
     "seq" : 50,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500501010",
     "name" : "龙南互通-信丰枢纽门架K524",
@@ -6836,8 +6823,7 @@
     "ip" : "36.105.0.102",
     "mileageKm" : 524.032,
     "seq" : 50,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500510010",
     "name" : "龙南互通-龙南枢纽门架K533",
@@ -6855,8 +6841,7 @@
     "ip" : "36.105.0.103",
     "mileageKm" : 533.886,
     "seq" : 51,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500511010",
     "name" : "龙南互通-龙南枢纽门架K533",
@@ -6874,8 +6859,7 @@
     "ip" : "36.105.0.104",
     "mileageKm" : 533.886,
     "seq" : 51,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500520010",
     "name" : "龙南互通-龙南枢纽门架K544",
@@ -6893,8 +6877,7 @@
     "ip" : "36.105.0.105",
     "mileageKm" : 544.585,
     "seq" : 52,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500521010",
     "name" : "龙南互通-龙南枢纽门架K544",
@@ -6912,8 +6895,7 @@
     "ip" : "36.105.0.106",
     "mileageKm" : 544.585,
     "seq" : 52,
-    "border" : true,
-    "borderName" : "赣粤省界（龙南）"
+    "border" : false
   }, {
     "code" : "G00453600500530010",
     "name" : "龙南互通-龙南枢纽门架K555",

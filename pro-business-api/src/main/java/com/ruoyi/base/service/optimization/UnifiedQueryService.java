@@ -276,6 +276,20 @@ public class UnifiedQueryService {
      *      否则 match 会报错。索引管理服务已确保 mapping 完整。
      */
     private QueryBuilder buildFuzzyQuery(String fieldName, String value) {
+        // 多字段或查询：轨迹的 tollname 对应入口站 + 出口站，命中任一即可
+        if (fieldName.indexOf('|') >= 0) {
+            BoolQueryBuilder either = QueryBuilders.boolQuery();
+            for (String field : fieldName.split("\\|")) {
+                either.should(buildFuzzyQuery(field, value));
+            }
+            return either.minimumShouldMatch(1);
+        }
+        // 途经摘要数组：keyword 数组没有 .keyword/.ngram 子字段，只能直接对数组元素做 wildcard
+        // （ES 的 wildcard 会逐元素匹配，等价于「数组里任一项模糊命中」）
+        // 先转义用户输入里的 wildcard 元字符，避免 '*'/'?' 变成全量扫描（正则 dos + 结果跑偏）
+        if (fieldName.startsWith("route_")) {
+            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+        }
         // 完整编号类（>= 7 字符）：精确匹配
         if (value.length() >= 7 && (fieldName.equals("platenumber")
                 || fieldName.equals("gantrycode")
@@ -287,7 +301,12 @@ public class UnifiedQueryService {
             return QueryBuilders.matchQuery(fieldName + ".ngram", value);
         }
         // 1-2 字符：wildcard 兜底
-        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + value + "*");
+        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
+    }
+
+    /** 转义 wildcard 查询中的元字符，用户输入的 * ? \ 按字面匹配。 */
+    private static String escapeWildcard(String value) {
+        return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
     }
 
     // ============================================================
@@ -310,7 +329,10 @@ public class UnifiedQueryService {
                                     Map<String, String> fuzzyFields,
                                     int pageNum, int pageSize) {
         String timeField = resolveTimeField(ds);
-        Map<String, String> translation = buildFieldTranslation(ds);
+        // 不能用 ES 的 buildFieldTranslation：它把 TRAIL 维度映射到 ES 派生字段
+        // （route_sections 等）和「entollstationname|extollstationname」复合串，
+        // 直接套到 SQL 上会产生非法列名（独立审核 B3）。MySQL 降级走物理列专用映射。
+        Map<String, String> translation = buildMysqlFieldTranslation(ds);
 
         // 使用裸类型 QueryWrapper 以兼容三张表的不同实体类型（运行期安全，编译期 unchecked）
         // Raw QueryWrapper to share logic across 3 entity types (runtime-safe, compile unchecked).
@@ -323,12 +345,37 @@ public class UnifiedQueryService {
         if (endTime != null && !endTime.isEmpty()) {
             qw.le(timeField, new java.sql.Timestamp(parseToMillis(endTime)));
         }
-        // 模糊字段（翻译为物理字段后走 like）
+        // 模糊字段（翻译为物理字段后走 like）；同一维度的多个来源（入口站|出口站）拆成 OR
         if (fuzzyFields != null) {
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
                 if (e.getValue() == null || e.getValue().isEmpty()) continue;
-                String physical = translation.getOrDefault(e.getKey(), e.getKey());
-                qw.like(physical, e.getValue());
+                String physical = translation.get(e.getKey());
+                if (physical == null) {
+                    // 该维度在物理表里不存在（轨迹的 org/section/road/gantry 只存在于 ES
+                    // 派生数组），降级路径无法过滤。跳过并告警，而不是当列名查导致整条 SQL 报错。
+                    log.warn("[统一查询-MySQL降级] 维度 {} 在 {} 物理表无对应列，已跳过", e.getKey(), ds);
+                    continue;
+                }
+                String[] columns = physical.split("\\|");
+                if (columns.length == 1) {
+                    qw.like(columns[0], e.getValue());
+                } else {
+                    // 多候选列命中任一即可：(c1 like v OR c2 like v)，用 and 包住避免污染外层条件
+                    final String value = e.getValue();
+                    java.util.function.Consumer<com.baomidou.mybatisplus.core.conditions.query.QueryWrapper> orGroup =
+                            new java.util.function.Consumer<com.baomidou.mybatisplus.core.conditions.query.QueryWrapper>() {
+                                @Override
+                                public void accept(com.baomidou.mybatisplus.core.conditions.query.QueryWrapper w) {
+                                    for (int i = 0; i < columns.length; i++) {
+                                        if (i > 0) {
+                                            w.or();
+                                        }
+                                        w.like(columns[i], value);
+                                    }
+                                }
+                            };
+                    qw.and(orGroup);
+                }
             }
         }
         qw.last("LIMIT 1000"); // 降级路径限量，防止全表拉爆内存
@@ -368,8 +415,55 @@ public class UnifiedQueryService {
                 m.put("platenumber", "vehicleplate");
                 break;
             case TRAIL:
-                // 轨迹表仅支持 platenumber，物理字段为入口车辆编号
+                // 轨迹表物理上只有出入口站点，没有 org/section/road/gantry 列。
+                // 这五个通用维度只能查「途经摘要」数组（Flink sink 从轨迹点派生写入 ES）；
+                // 不做这层翻译的话，前端传了参数也会打到不存在的字段上，静默返回 0 条。
                 m.put("platenumber", "envehicleid");
+                m.put("sectionname", "route_sections");
+                m.put("gantryname", "route_gantries");
+                m.put("roadname", "route_roads");
+                m.put("orgname", "route_orgs");
+                // 轨迹的「收费站」就是入口/出口站，两个字段任一命中即可
+                m.put("tollname", "entollstationname|extollstationname");
+                break;
+            default:
+                break;
+        }
+        return m;
+    }
+
+    /**
+     * MySQL/关系库降级路径的「逻辑字段 -> 物理列」翻译表。
+     * <p>与 ES 版 {@link #buildFieldTranslation} 分开的原因：ES 里轨迹的 org/section/road/gantry
+     * 是由 Flink 从轨迹点派生写入的 route_* 数组，物理表并没有这些列；把 ES 翻译直接套到 SQL 上
+     * 会生成非法列名，整条查询报错。降级路径只认物理表真实存在的列，无法支持的维度返回 null
+     * （由调用方跳过并告警）。tollname 在轨迹表对应入口站+出口站两个物理列，用 '|' 分隔表示
+     * 「任一命中」，调用方拆成 OR。</p>
+     */
+    private static Map<String, String> buildMysqlFieldTranslation(DataSource ds) {
+        Map<String, String> m = new java.util.HashMap<>();
+        switch (ds) {
+            case SNAPSHOT:
+                // 门架抓拍表：这几个维度都是物理列（实体里均有对应字段）
+                m.put("platenumber", "platenumber");
+                m.put("orgname", "orgname");
+                m.put("sectionname", "sectionname");
+                m.put("roadname", "roadname");
+                m.put("gantryname", "gantryname");
+                m.put("tollname", "tollname");
+                break;
+            case FEE:
+                // 收费流水表：只有车牌是真实物理列。orgname/sectionname/roadname/
+                // gantryname/tollname 在实体里都是 @TableField(exist=false)（仅请求参数
+                // 绑定用），物理表无这些列——它们在 ES 里由文档构建器派生，降级路径
+                // 无法过滤，必须跳过（复审 B3：套到 SQL 会生成非法列名）。
+                m.put("platenumber", "vehicleplate");
+                break;
+            case TRAIL:
+                m.put("platenumber", "envehicleid");
+                // 轨迹表只有出入口站点两个真实列；org/section/road/gantry 仅存于 ES 派生数组，
+                // 这里不映射 -> 调用方跳过（ES 路径仍可用，降级是有损的，日志会告警）
+                m.put("tollname", "entollstationname|extollstationname");
                 break;
             default:
                 break;

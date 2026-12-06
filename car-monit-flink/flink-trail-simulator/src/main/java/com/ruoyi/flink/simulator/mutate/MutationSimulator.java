@@ -52,6 +52,9 @@ public final class MutationSimulator {
     private final List<String> tables;
 
     private final Random random;
+
+    /** 路网字典单例：构建一次约几十毫秒，但变更模拟器是逐行调用，不能每行都建。 */
+    private static volatile com.ruoyi.flink.common.dict.Dictionary DICTIONARY;
     private final AtomicLong[] counters = new AtomicLong[6];
     private final AtomicLong journaled = new AtomicLong();
 
@@ -451,7 +454,8 @@ public final class MutationSimulator {
         // 首末点时间直接从数组两端取，避免把整条轨迹读回内存
         String sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"
                 + "(trailpoints[1]::json->>'captureTime') as first_time,"
-                + "(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_time"
+                + "(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_time,"
+                + "trailpoints"
                 + " from " + schema + ".zdata_trail_fitting where cid=? and extime=?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, cid);
@@ -469,10 +473,34 @@ public final class MutationSimulator {
                     }
                     columns.put(column, value);
                 }
+                // 途经摘要必须与 Flink sink 用同一份实现：否则「模拟变更过的轨迹」
+                // 在 ES 里会丢掉 route_gantries/route_sections，按路段/门架查不到。
+                java.sql.Array pointArray = rs.getArray("trailpoints");
+                java.util.List<com.ruoyi.flink.common.model.TrailPoint> points =
+                        pointArray == null
+                                ? java.util.Collections.<com.ruoyi.flink.common.model.TrailPoint>emptyList()
+                                : com.ruoyi.flink.common.codec.TrailPointCodec.decodeAll(
+                                        (String[]) pointArray.getArray());
+                com.ruoyi.flink.common.model.TrailRouteSummary route =
+                        com.ruoyi.flink.common.model.TrailRouteSummary.of(points, dictionary());
                 return TrailOutboxPayload.of(columns, rs.getInt("point_count"),
-                        rs.getString("first_time"), rs.getString("last_time"));
+                        rs.getString("first_time"), rs.getString("last_time"),
+                        route.gantries(), route.sections(), route.roads(), route.orgs(), route.truncated());
             }
         }
+    }
+
+    /** 与 Flink 侧同源的本地路网字典（classpath 快照），只用于把编码折算成名称。 */
+    private static com.ruoyi.flink.common.dict.Dictionary dictionary() {
+        com.ruoyi.flink.common.dict.Dictionary cached = DICTIONARY;
+        if (cached == null) {
+            cached = com.ruoyi.flink.common.dict.DictionaryLoader.fromClasspath("/road-network.json");
+            if (cached == null) {
+                cached = new com.ruoyi.flink.common.dict.Dictionary(0);
+            }
+            DICTIONARY = cached;
+        }
+        return cached;
     }
 
     private static String dbTime(Timestamp value) {
