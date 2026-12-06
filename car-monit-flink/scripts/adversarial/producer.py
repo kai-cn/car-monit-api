@@ -48,7 +48,22 @@ CASE_PLATES = {
     "huge": "赣Y90010",
     "boundary": "赣Y90011",
     "deleted": "赣Y90012",
+    "badtype": "赣Y90013",
 }
+
+
+_SEQ = [0]
+
+
+def num_id():
+    """生成 16 位十进制数字 ID。
+
+    注意：`ods_lwzxsfsj_fee_station_enter_01.big_id` 等列是 bigint，
+    非数字 ID 会让 RawOdsJdbcSink 的整批 INSERT 失败（见 BUG-06），
+    因此「正常用例」必须使用数字 ID，只有专门的 badtype 用例才故意用非数字。
+    """
+    _SEQ[0] += 1
+    return "%d%06d" % (int(time.time() * 1000), _SEQ[0] % 1000000)
 
 
 def now():
@@ -81,7 +96,7 @@ def envelope(state_type, plate, ts, payload, point_uuid=None, source_key=None, e
 
 
 def gantry(plate, ts, gantry_code="G151736058000810010", ip="36.103.130.67", big_id=None):
-    big_id = big_id or uuid.uuid4().hex[:18]
+    big_id = big_id or num_id()
     return envelope("GantryCapture", plate, ts, {
         "big_id": big_id,
         "datauuid": big_id,
@@ -97,7 +112,7 @@ def gantry(plate, ts, gantry_code="G151736058000810010", ip="36.103.130.67", big
 
 
 def enter(plate, ts, station="36010001"):
-    pid = uuid.uuid4().hex[:18]
+    pid = num_id()
     return envelope("FeeStationEnter", plate, ts, {
         "id": pid, "big_id": pid, "entime": fmt(ts),
         "envehicleid": plate, "identifyvehicleid": plate,
@@ -108,7 +123,7 @@ def enter(plate, ts, station="36010001"):
 
 
 def exit_(plate, ts, station="36010002"):
-    pid = uuid.uuid4().hex[:18]
+    pid = num_id()
     return envelope("FeeStationExit", plate, ts, {
         "id": pid, "big_id": pid, "extime": fmt(ts), "entime": fmt(ts - timedelta(minutes=30)),
         "envehicleid": plate, "exvehicleid": plate,
@@ -198,7 +213,8 @@ def case_reopen():
     msgs = [enter(plate, base), gantry(plate, base + timedelta(minutes=20)),
             exit_(plate, base + timedelta(minutes=40))]
     # 出口闭合后 30 分钟，又来一条门架（无入口）——应开新轨迹，不能并入上一趟
-    msgs.append(gantry(plate, base + timedelta(minutes=70)))
+    # 间隔 3h > reopen-window(2h)，才构成「应开新轨迹」的场景
+    msgs.append(gantry(plate, base + timedelta(hours=3)))
     return msgs
 
 
@@ -225,12 +241,30 @@ def case_deleted():
     return [{"operationType": "DELETE", "data": data}]
 
 
+def case_badtype():
+    """毒丸用例：big_id 为非数字字符串，而目标列是 bigint。
+
+    预期（正确实现）：单条进 DLQ，作业继续；
+    实测（当前实现）：整批 INSERT 失败 → IllegalStateException → 作业 FAILED 并无限重试。
+    该用例会杀死作业，必须单独执行，不能放进 all。
+    """
+    plate = CASE_PLATES["badtype"]
+    ts = now() - timedelta(minutes=3)
+    msg = enter(plate, ts)
+    msg["payload"]["big_id"] = "not-a-number-" + uuid.uuid4().hex[:6]
+    msg["payload"]["id"] = msg["payload"]["big_id"]
+    return [msg]
+
+
 CASES = {
     "dup": case_dup, "ooo": case_ooo, "old": case_old, "noplate": case_noplate,
     "badjson": case_badjson, "legacy": case_legacy, "noentry": case_noentry,
     "crossmonth": case_crossmonth, "reopen": case_reopen, "huge": case_huge,
-    "boundary": case_boundary, "deleted": case_deleted,
+    "boundary": case_boundary, "deleted": case_deleted, "badtype": case_badtype,
 }
+
+# 会杀死作业的毒丸用例，必须单独执行
+POISON_CASES = ("badtype", "huge")
 
 
 def pg():
@@ -246,7 +280,7 @@ def count_trails(plate):
 def trail_rows(plate):
     with pg() as c, c.cursor() as cur:
         cur.execute("SELECT cid, entime, extime, envehicleid, trailtype, "
-                    "coalesce(array_length(trailpoints,1),0), trailpoints "
+                    "coalesce(array_length(trailpoints,1),0) AS point_count, trailpoints "
                     "FROM %s.zdata_trail_fitting WHERE envehicleid = %%s ORDER BY extime" % SCHEMA, (plate,))
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
@@ -268,16 +302,29 @@ def count_ods(table, plate_col, plate):
         return cur.fetchone()[0]
 
 
-def dlq_messages(seconds=3):
+def dlq_messages(seconds=3, max_records=2000):
+    """读取 DLQ 历史消息。
+
+    注意：必须从 earliest 读。之前用 latest 会让断言在作业早已消费完之后读到 0 条，
+    把「已正确进 DLQ」误判成「未进 DLQ」（实测 noplate/badjson/deleted 三个用例假失败）。
+    """
     consumer = KafkaConsumer(DLQ_TOPIC, bootstrap_servers=BOOTSTRAP.split(","),
-                             auto_offset_reset="latest", enable_auto_commit=False,
+                             auto_offset_reset="earliest", enable_auto_commit=False,
                              consumer_timeout_ms=seconds * 1000,
                              value_deserializer=lambda v: v.decode("utf-8", "replace"))
     out = []
-    for msg in consumer:
-        out.append(msg.value)
-    consumer.close()
+    try:
+        for msg in consumer:
+            out.append(msg.value)
+            if len(out) >= max_records:
+                break
+    finally:
+        consumer.close()
     return out
+
+
+def dlq_for_plate(plate, seconds=3):
+    return [d for d in dlq_messages(seconds) if plate and plate in d]
 
 
 def assert_case(case):
@@ -302,15 +349,17 @@ def assert_case(case):
         return ok, details
     if case == "old":
         rows = trail_rows(plate)
-        details.update(trails=len(rows), rows=[{k: r[k] for k in ("cid", "entime", "extime")} for r in rows])
-        # 400 天前的点必须进 late DLQ，不得并入当前轨迹
-        return len(rows) == 1 and all(r["entime"] is None or r["entime"].year >= 2026 for r in rows), details
+        details.update(trails=len(rows),
+                       rows=[{k: r[k] for k in ("cid", "entime", "extime", "point_count")} for r in rows])
+        # 400 天前的点不得并入当前轨迹：只剩「入口 + 3 分钟前门架」两个点
+        return (len(rows) == 1 and rows[0]["point_count"] == 2
+                and all(r["entime"] is None or r["entime"].year >= 2026 for r in rows)), details
     if case == "noentry":
         rows = trail_rows_by_point(plate)
         details.update(trails=len(rows), envehicleid=[r["envehicleid"] for r in rows],
-                       points=[r["point_count"] for r in rows])
-        # 期望：无入口也应保留车牌（当前实现可能为 NULL → 失败即缺陷）
-        return len(rows) == 1 and rows[0]["envehicleid"] == plate, details
+                       points=[r["point_count"] for r in rows],
+                       note="无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到")
+        return len(rows) == 1 and rows[0]["envehicleid"] == plate and rows[0]["point_count"] == 4, details
     if case == "crossmonth":
         rows = trail_rows(plate)
         details.update(trails=len(rows), extime=[str(r["extime"]) for r in rows])
@@ -323,19 +372,20 @@ def assert_case(case):
         # 出口后 30 分钟的新门架应开新轨迹（2 条）
         return len(rows) == 2, details
     if case == "noplate":
-        dlq = dlq_messages(2)
-        details.update(dlq_count=len(dlq), sample=dlq[:2])
-        return len(dlq) >= 1, details
+        dlq = [d for d in dlq_messages(2) if "INVALID_PLATE" in d]
+        details.update(dlq_count=len(dlq), sample=[d[:160] for d in dlq[:2]])
+        return len(dlq) >= 3, details
     if case == "badjson":
-        dlq = dlq_messages(2)
-        details.update(dlq_count=len(dlq), sample=dlq[:2])
+        dlq = [d for d in dlq_messages(2) if "PARSE_ERROR" in d or "MISSING_PAYLOAD" in d]
+        details.update(dlq_count=len(dlq), sample=[d[:160] for d in dlq[:2]])
         return len(dlq) >= 2, details
     if case == "legacy":
         ods = count_ods("ods_rt_szdn_snapshot_flow_addcode", "platenumber", plate)
-        rows = trail_rows(plate)
-        details.update(ods=ods, trails=len(rows))
-        # INSERT 入库 1 条；UPDATE 同 pointUuid 去重；DELETE 被拒绝
-        return ods == 1 and len(rows) == 1, details
+        rows = trail_rows_by_point(plate)
+        details.update(ods=ods, trails=len(rows),
+                       envehicleid=[r["envehicleid"] for r in rows])
+        # INSERT 入库 1 条；UPDATE 同 pointUuid 去重；DELETE 被拒绝；车牌必须回填
+        return ods == 1 and len(rows) == 1 and rows[0]["envehicleid"] == plate, details
     if case == "boundary":
         rows = trail_rows(plate)
         details.update(trails=len(rows))
@@ -347,6 +397,11 @@ def assert_case(case):
         details.update(ods=ods, dlq_count=len(dlq))
         return ods == 1 or len(dlq) >= 1, details
     if case == "deleted":
+        dlq = [d for d in dlq_messages(2) if "UNSUPPORTED_DELETE" in d]
+        details.update(dlq_count=len(dlq), sample=[d[:160] for d in dlq[:2]])
+        return len(dlq) >= 1, details
+    if case == "badtype":
+        # 正确实现：该条进 DLQ，且作业仍在运行（同批其他流水不受影响）
         dlq = dlq_messages(2)
         details.update(dlq_count=len(dlq), sample=dlq[:2])
         return len(dlq) >= 1, details
@@ -360,7 +415,12 @@ def main():
     ap.add_argument("--wait", type=int, default=8, help="发送后等待 Flink 处理秒数")
     args = ap.parse_args()
 
-    cases = list(CASES) if args.case == "all" else [args.case]
+    if args.case == "all":
+        cases = [c for c in CASES if c not in POISON_CASES]
+    elif args.case == "poison":
+        cases = list(POISON_CASES)
+    else:
+        cases = [args.case]
     results = []
     for case in cases:
         if case not in CASES:

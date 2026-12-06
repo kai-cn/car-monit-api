@@ -51,12 +51,33 @@ public class CopyWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * 追加一个字段。
+     *
+     * <p>先做一次「是否含需要转义的字符」扫描，绝大多数业务字段（车牌、门架编码、时间串）
+     * 不含 \t\n\r\\ ，可以整串 append 走 StringBuilder 的数组复制快路径；
+     * 只有少量字段才逐字符转义。造数热路径上这是 3~5 倍的差距。</p>
+     */
     private void appendEscaped(String value) {
         if (value == null) {
             buffer.append("\\N");
             return;
         }
-        for (int i = 0; i < value.length(); i++) {
+        int length = value.length();
+        int plain = 0;
+        while (plain < length) {
+            char c = value.charAt(plain);
+            if (c == '\\' || c == '\t' || c == '\n' || c == '\r') {
+                break;
+            }
+            plain++;
+        }
+        if (plain == length) {
+            buffer.append(value);
+            return;
+        }
+        buffer.append(value, 0, plain);
+        for (int i = plain; i < length; i++) {
             char c = value.charAt(i);
             switch (c) {
                 case '\\':

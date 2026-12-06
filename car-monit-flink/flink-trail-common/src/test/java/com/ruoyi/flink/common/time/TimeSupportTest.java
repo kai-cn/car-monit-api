@@ -42,4 +42,16 @@ class TimeSupportTest {
         assertThat(TimeSupport.parse("2025/10/01 10:05")).isNull();
         assertThat(TimeSupport.parse(null)).isNull();
     }
+
+    /**
+     * 无入口流水的轨迹 entime 为空是合法状态（BUG-05 场景），格式化必须容忍 null。
+     * 旧实现直接 DateTimeFormatter.format(null) → NullPointerException: temporal，
+     * 由 RedisLiveTrailSink:86 抛到算子层，直接把整个作业打成 FAILED（BUG-09）。
+     */
+    @Test
+    void formatPointTimeShouldTolerateNull() {
+        assertThat(TimeSupport.formatPointTime(null)).isNull();
+        assertThat(TimeSupport.formatDbTime(null)).isNull();
+        assertThat(TimeSupport.toTimestamp(null)).isNull();
+    }
 }

@@ -1,0 +1,9 @@
+DROP TABLE
+CREATE TABLE
+ selected_by_old_filter 
+------------------------
+ pk_t1_id
+(1 row)
+
+ERROR:  cannot drop index bugcheck.pk_t1_id because constraint pk_t1_id on table bugcheck.t1 requires it
+HINT:  You can drop constraint pk_t1_id on table bugcheck.t1 instead.

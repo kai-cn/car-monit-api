@@ -398,6 +398,12 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             row.setEnvehicletype(entry.getVehicleType());
             row.setEnweight(entry.getWeight());
             row.setEnaxlecount(entry.getAxleCount());
+        } else {
+            // 无入口证据（入口设备故障 / 补传超窗口 / 只抓到门架的跨省行程）时，车牌仍必须落库。
+            // 否则轨迹行 envehicleid 为 NULL，而 API 的按车牌查轨迹是 `WHERE envehicleid = ?`
+            // （ZdataTrailTracksMapper.xml:140），这批轨迹会"写了但永远查不到"。
+            // plateKey 就是规范化后的车牌，与 API 侧 `t.envehicleid plateKey` 同一语义。
+            row.setEnvehicleid(meta.getPlateKey());
         }
         EnterExitInfo exit = meta.getExit();
         if (exit != null) {

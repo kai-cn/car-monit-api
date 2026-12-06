@@ -1,0 +1,63 @@
+[fix-regression] 2026-12-07T02:06+08:00  branch=iot-flink-deepseek
+环境：Flink 1.17.2 单机集群（jm 1 + tm 1），job ce3ddaf4d7a17fdea995014c35cff7df，
+      启动 2026-12-07 01:56:08，jar 构建 01:56:01（含下列三项修复）。
+数据：jl_data01，门架 200,000,000 + 其余 8 表各 10,000,000。
+
+本次回归的三个缺陷：
+  BUG-05 无入口行程 envehicleid 为 NULL（TrailAggregateFunction:406 回填 plateKey）
+  BUG-06 单条脏数据打死作业（RawOdsJdbcSink 批量失败降级逐条 + 拒绝计数）
+  BUG-09 空 entime 触发 NPE 打死作业（TimeSupport.formatPointTime 容忍 null
+         + RedisLiveTrailSink.invoke try/catch 兜底）
+
+── 1) BUG-05 回归：noentry 用例（4 条门架、无入口流水）────────────────────────
+$ python3 scripts/adversarial/producer.py send-assert --case noentry --wait 45
+{"case": "noentry", "sent": 4, "plate": "赣Y90007"}
+{"case": "noentry", "passed": true, "details": {"trails": 1,
+ "envehicleid": ["赣Y90007"], "points": [4],
+ "note": "无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到"}}
+{"summary": {"total": 1, "failed": []}}
+结论：PASS。修复前同一用例 envehicleid 为空（见 2026-12-06-adversarial/bug05-null-envehicleid.txt）。
+
+── 2) BUG-06 回归：badtype 毒丸（big_id='not-a-number-bd123d' 进 bigint 列）──────
+$ python3 scripts/adversarial/producer.py send --case badtype --wait 25
+{"case": "badtype", "sent": 1, "plate": "赣Y90013"}
+
+TM 日志（docker logs cmt-flink-tm，UTC+8 02:03:43）：
+ERROR RawOdsJdbcSink - 原始流水批量写入失败，降级逐条重试: size=187,
+  err=Batch entry 7 INSERT INTO jl_data01.ods_lwzxsfsj_fee_station_enter_01 (...) was aborted:
+  ERROR: invalid input syntax for type bigint: "not-a-number-bd123d"
+ERROR RawOdsJdbcSink - 原始流水被拒绝（已隔离，不影响同批其他记录）:
+  eventId=IOTDA:FeeStationEnter:not-a-number-bd123d, stateType=FEE_STATION_ENTER,
+  plate=赣Y90013, kafka=device-raw-data-38732,
+  err=ERROR: invalid input syntax for type bigint: "not-a-number-bd123d"
+WARN  RawOdsJdbcSink - 原始流水降级写入完成: 成功=186, 拒绝=1
+
+$ curl -s http://127.0.0.1:8081/jobs/overview
+ce3ddaf4 RUNNING 13 / 14        # 作业未失败，未触发重启
+4d1968d2 FAILED  0 / 14         # 修复前的作业（01:54:26→01:55:05）
+结论：PASS。同批 186 条正常流水保住，毒丸被隔离并留下 eventId/车牌/Kafka 位点。
+
+── 3) BUG-09 回归：空 entime 不再打死作业 ──────────────────────────────────
+修复前（01:54:32~01:55:05，job 4d1968d2）连续 4 次：
+  java.lang.NullPointerException: temporal
+    at java.time.format.DateTimeFormatter.formatTo(Unknown Source)
+    at com.ruoyi.flink.common.time.TimeSupport.formatPointTime(TimeSupport.java:84)
+    at com.ruoyi.flink.job.sink.RedisLiveTrailSink.invoke(RedisLiveTrailSink.java:86)
+  → 重启 3 次耗尽，作业 FAILED。
+
+修复后（01:56:08 起，job ce3ddaf4）：
+$ docker logs --since 2026-12-06T17:56:08Z cmt-flink-tm | grep -c NullPointerException
+0
+$ docker logs --since 2026-12-06T17:56:08Z cmt-flink-tm | grep -c " ERROR "
+2                                # 仅上面 badtype 的两条预期日志
+$ curl -s .../jobs/ce3ddaf4...
+state RUNNING  duration_s 479  read-records 113,006（ODS 与轨迹算子）
+$ docker exec cmt-redis redis-cli dbsize
+12378
+结论：PASS。空 entime 轨迹照常落库，Redis 旁路失败只计数并告警，不影响主链路。
+
+── 4) 已知未闭环（不要当成已修）─────────────────────────────────────────────
+- BUG-06 的拒绝记录目前只落日志 + `raw.rows.rejected` 指标，**未写 DLQ 主题**，
+  也未实现「同一 pointUuid 连续失败 N 次熔断」；跨作业重启后仍会重新消费同一条毒丸。
+- BUG-07 迟到事件仍静默丢弃（无 DLQ / 无指标）。
+- BUG-05 修复只覆盖新写入；历史 13 行 `envehicleid IS NULL` 需一次性回填（见 13 §6）。

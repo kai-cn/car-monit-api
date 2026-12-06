@@ -1,0 +1,10 @@
+[verify] 2026-12-07T01:43:03+08:00 schema=jl_data01
+gantry_rows|200000000
+trail_rows|10000000
+fee_rows|10000000
+prov_rows|10000000
+station_rows|10000000
+enter_rows|10000000
+exit_rows|10000000
+weight_rows|10000000
+service_rows|10000000

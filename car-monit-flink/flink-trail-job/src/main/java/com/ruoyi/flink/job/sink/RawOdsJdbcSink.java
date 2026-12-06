@@ -62,6 +62,7 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
     private transient List<StandardEvent> buffer;
     private transient long lastFlushAt;
     private transient Counter writtenCounter;
+    private transient Counter rejectedCounter;
     private transient boolean archiveEnabled;
 
     public RawOdsJdbcSink(PipelineOptions options) {
@@ -107,6 +108,7 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         buffer = new ArrayList<StandardEvent>(batchSize);
         lastFlushAt = System.currentTimeMillis();
         writtenCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.written");
+        rejectedCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.rejected");
     }
 
     @Override
@@ -122,37 +124,113 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         if (buffer.isEmpty()) {
             return;
         }
+        List<StandardEvent> pending = new ArrayList<StandardEvent>(buffer);
+        buffer.clear();
         try {
-            Map<StateType, List<StandardEvent>> grouped = new EnumMap<StateType, List<StandardEvent>>(StateType.class);
-            for (StandardEvent event : buffer) {
-                grouped.computeIfAbsent(event.getStateType(), k -> new ArrayList<StandardEvent>()).add(event);
-            }
-            for (Map.Entry<StateType, List<StandardEvent>> entry : grouped.entrySet()) {
-                PreparedStatement ps = statements.get(entry.getKey());
-                TableSchema schema = schemas.get(entry.getKey());
-                if (ps == null) {
-                    continue;
-                }
-                for (StandardEvent event : entry.getValue()) {
-                    bind(ps, schema.values(event.getPayload()));
-                    ps.addBatch();
-                    if (archiveEnabled) {
-                        bindArchive(event);
-                    }
-                }
-                ps.executeBatch();
-            }
-            if (archiveEnabled) {
-                archiveStmt.executeBatch();
-            }
+            writeBatch(pending);
             connection.commit();
-            writtenCounter.inc(buffer.size());
-            buffer.clear();
+            writtenCounter.inc(pending.size());
             lastFlushAt = System.currentTimeMillis();
         } catch (SQLException e) {
-            LOG.error("原始流水写入失败: {}", e.getMessage());
+            // 批量写入失败：整批已随事务回滚。此处**不能**直接抛出让作业失败——
+            // 只要一条脏数据（例如 big_id 非数字、字段超长）就能让整批 200 条正常流水一起丢，
+            // 且 checkpoint 回放会把同一条毒丸再次读出，形成无限失败循环（实测 BUG-06）。
+            // 降级为逐条写入：把坏记录隔离出来，好记录照常入库。
+            LOG.error("原始流水批量写入失败，降级逐条重试: size={}, err={}", pending.size(), e.getMessage());
+            safeRollback();
+            // executeBatch 失败后语句里的批次仍然存在，必须清空：
+            // 否则下一轮 addBatch 会把这条毒丸一起带上，形成"每 200 条重试一次"的慢性死亡。
+            clearBatches();
+            int ok = 0;
+            int rejected = 0;
+            for (StandardEvent event : pending) {
+                try {
+                    writeOne(event);
+                    connection.commit();
+                    ok++;
+                } catch (SQLException one) {
+                    rejected++;
+                    safeRollback();
+                    rejectedCounter.inc();
+                    // 脏数据必须留下可定位的痕迹：eventId + 车牌 + 来源 + 原始异常
+                    LOG.error("原始流水被拒绝（已隔离，不影响同批其他记录）: eventId={}, stateType={}, plate={}, kafka={}-{}, err={}",
+                            event.getEventId(), event.getStateType(), event.getPlateRaw(),
+                            event.getKafkaTopic(), event.getKafkaOffset(), one.getMessage());
+                }
+            }
+            writtenCounter.inc(ok);
+            lastFlushAt = System.currentTimeMillis();
+            if (rejected > 0 && ok == 0) {
+                // 整批都是脏数据时仍然失败：这不是单条毒丸，而是系统性错误（表结构漂移/权限/连接）
+                throw new IllegalStateException("原始流水整批写入失败，请检查表结构与权限", e);
+            }
+            LOG.warn("原始流水降级写入完成: 成功={}, 拒绝={}", ok, rejected);
+        }
+    }
+
+    private void writeBatch(List<StandardEvent> events) throws SQLException {
+        Map<StateType, List<StandardEvent>> grouped = new EnumMap<StateType, List<StandardEvent>>(StateType.class);
+        for (StandardEvent event : events) {
+            grouped.computeIfAbsent(event.getStateType(), k -> new ArrayList<StandardEvent>()).add(event);
+        }
+        for (Map.Entry<StateType, List<StandardEvent>> entry : grouped.entrySet()) {
+            PreparedStatement ps = statements.get(entry.getKey());
+            TableSchema schema = schemas.get(entry.getKey());
+            if (ps == null) {
+                continue;
+            }
+            for (StandardEvent event : entry.getValue()) {
+                bind(ps, schema.values(event.getPayload()));
+                ps.addBatch();
+                if (archiveEnabled) {
+                    bindArchive(event);
+                }
+            }
+            ps.executeBatch();
+        }
+        if (archiveEnabled) {
+            archiveStmt.executeBatch();
+        }
+    }
+
+    /** 单条写入（降级路径）。归档表同样单条写，避免归档失败连带业务行回滚。 */
+    private void writeOne(StandardEvent event) throws SQLException {
+        PreparedStatement ps = statements.get(event.getStateType());
+        TableSchema schema = schemas.get(event.getStateType());
+        if (ps == null) {
+            return;
+        }
+        bind(ps, schema.values(event.getPayload()));
+        ps.executeUpdate();
+        if (archiveEnabled) {
+            bindArchive(event);
+            archiveStmt.executeBatch();
+        }
+    }
+
+    private void safeRollback() {
+        try {
             connection.rollback();
-            throw new IllegalStateException("原始流水写入失败，作业将失败以触发 checkpoint 回放", e);
+        } catch (SQLException ignore) {
+            // 连接已断开时由上层重启恢复，这里不再二次抛出
+        }
+    }
+
+    /** 清空所有语句的待执行批次，用于 executeBatch 失败后的降级路径。 */
+    private void clearBatches() {
+        for (PreparedStatement ps : statements.values()) {
+            try {
+                ps.clearBatch();
+            } catch (SQLException ignore) {
+                // 单条语句清空失败不影响其他语句
+            }
+        }
+        if (archiveStmt != null) {
+            try {
+                archiveStmt.clearBatch();
+            } catch (SQLException ignore) {
+                // 同上
+            }
         }
     }
 

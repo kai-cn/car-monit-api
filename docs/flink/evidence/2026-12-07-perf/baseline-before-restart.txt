@@ -1,0 +1,11 @@
+ ods_rt_szdn_snapshot_flow_addcode                    | 127285112 |  161758579
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |   6533355 |    9823432
+ ods_lwzxsfsj_fee_station_enter_01                    |   6371680 |    8031696
+ ods_lwzxsfsj_fee_station_exit_01                     |   6371623 |    7936736
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |   3640952 |    4601059
+ ods_szdn_province_border_vehicle_weight_newstructure |    930284 |    1190339
+ ods_cxzt_fwqclls                                     |    930283 |    1175346
+ ods_raw_event_archive                                |     67190 |      67195
+ ods_lwzxsfsj_fee_records_01                          |     27822 |      27082
+ search_sync_outbox_v2                                |      6001 |       6001
+

@@ -1,0 +1,13 @@
+NOTICE:  table "t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "uq_t2_big_id" to "pk_t2_big_id"
+ALTER TABLE
+CREATE INDEX
+  indexname   |                               indexdef                               
+--------------+----------------------------------------------------------------------
+ pk_t2_big_id | CREATE UNIQUE INDEX pk_t2_big_id ON bugcheck.t2 USING btree (big_id)
+ uq_t2_big_id | CREATE UNIQUE INDEX uq_t2_big_id ON bugcheck.t2 USING btree (big_id)
+(2 rows)
+

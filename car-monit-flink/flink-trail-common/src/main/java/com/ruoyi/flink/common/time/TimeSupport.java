@@ -79,9 +79,16 @@ public final class TimeSupport {
         return Instant.ofEpochSecond(seconds);
     }
 
-    /** 格式化为轨迹点契约时间（带 +08:00 偏移）。 */
+    /**
+     * 格式化为轨迹点契约时间（带 +08:00 偏移）。
+     *
+     * <p>必须容忍 null：轨迹的入口/出口时间在「只有门架证据、没有入口流水」时本来就为空
+     * （见 BUG-05）。旧实现直接 {@code POINT_TIME.format(null)}，抛
+     * {@code NullPointerException: temporal}，而调用点 {@code RedisLiveTrailSink:86}
+     * 在 try/catch 之外，一条无入口的轨迹就能把整个 Flink 作业打成 FAILED（实测 BUG-09）。</p>
+     */
     public static String formatPointTime(Instant instant) {
-        return POINT_TIME.format(instant);
+        return instant == null ? null : POINT_TIME.format(instant);
     }
 
     /** 格式化为数据库 timestamp 字符串（无时区）。 */

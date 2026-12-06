@@ -73,6 +73,19 @@ public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
 
     @Override
     public void invoke(TrailFittingRow row, Context context) {
+        try {
+            writeLive(row);
+        } catch (RuntimeException e) {
+            // 缓存旁路不得杀死作业：轨迹表与 outbox 已经落库，Redis 只是加速副本。
+            // 实测（BUG-09）：一条 entime 为空的轨迹会让 TimeSupport.formatPointTime 抛
+            // NullPointerException: temporal，而该调用在原来的 try/catch 之外，
+            // 结果是作业 FAILED → 重启 → 同一条数据再次触发，形成死循环。
+            rejected.inc();
+            LOG.warn("实时轨迹写入 Redis 失败，已跳过该条: cid={}, err={}", row.getCid(), e.toString());
+        }
+    }
+
+    private void writeLive(TrailFittingRow row) {
         String plateKey = row.getExvehicleid() != null ? row.getExvehicleid() : row.getEnvehicleid();
         if (plateKey == null) {
             return;

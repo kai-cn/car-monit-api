@@ -1,0 +1,544 @@
+2026-12-07 00:59:59
+Full thread dump OpenJDK 64-Bit Server VM (11.0.25+9 mixed mode):
+
+Threads class SMR info:
+_java_thread_list=0x00007f4c5c059500, length=30, elements={
+0x00007f4dfc027000, 0x00007f4dfc336000, 0x00007f4dfc33a000, 0x00007f4dfc34f000,
+0x00007f4dfc351000, 0x00007f4dfc353800, 0x00007f4dfc355800, 0x00007f4dfc357800,
+0x00007f4dfc3d9000, 0x00007f4dfc7cc800, 0x00007f4dfc610000, 0x00007f4dfc611800,
+0x00007f4dfc613800, 0x00007f4dfc615000, 0x00007f4dfc616800, 0x00007f4dfc433000,
+0x00007f4dfc435000, 0x00007f4dfc436800, 0x00007f4dfc438800, 0x00007f4dfc43a800,
+0x00007f4dfc43c000, 0x00007f4dfc43e000, 0x00007f4dfc43f800, 0x00007f4dfc441800,
+0x00007f4dfc7ee000, 0x00007f4dfc7f0000, 0x00007f4db0001000, 0x00007f4da40b4000,
+0x00007f4da4094000, 0x00007f4c40001000
+}
+
+"main" #1 prio=5 os_prio=0 cpu=910.49ms elapsed=612.84s tid=0x00007f4dfc027000 nid=0x4926c waiting on condition  [0x00007f4e01315000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.25/Native Method)
+	- parking to wait for  <0x00000007642b1828> (a java.util.concurrent.FutureTask)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.25/LockSupport.java:194)
+	at java.util.concurrent.FutureTask.awaitDone(java.base@11.0.25/FutureTask.java:447)
+	at java.util.concurrent.FutureTask.get(java.base@11.0.25/FutureTask.java:190)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.generate(BulkDataGenerator.java:305)
+	at com.ruoyi.flink.tools.ToolCli.generate(ToolCli.java:200)
+	at com.ruoyi.flink.tools.ToolCli.main(ToolCli.java:64)
+
+"Reference Handler" #2 daemon prio=10 os_prio=0 cpu=2.11ms elapsed=612.82s tid=0x00007f4dfc336000 nid=0x49273 waiting on condition  [0x00007f4e00afd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@11.0.25/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@11.0.25/Reference.java:241)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@11.0.25/Reference.java:213)
+
+"Finalizer" #3 daemon prio=8 os_prio=0 cpu=0.41ms elapsed=612.82s tid=0x00007f4dfc33a000 nid=0x49274 in Object.wait()  [0x00007f4e006fd000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.25/Native Method)
+	- waiting on <0x00000007660c3920> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.25/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x00000007660c3920> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.25/ReferenceQueue.java:176)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@11.0.25/Finalizer.java:170)
+
+"Signal Dispatcher" #4 daemon prio=9 os_prio=0 cpu=0.39ms elapsed=612.82s tid=0x00007f4dfc34f000 nid=0x49275 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #5 daemon prio=9 os_prio=0 cpu=0.07ms elapsed=612.82s tid=0x00007f4dfc351000 nid=0x49276 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #6 daemon prio=9 os_prio=0 cpu=4839.95ms elapsed=612.82s tid=0x00007f4dfc353800 nid=0x49277 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #16 daemon prio=9 os_prio=0 cpu=714.86ms elapsed=612.82s tid=0x00007f4dfc355800 nid=0x49278 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Sweeper thread" #21 daemon prio=9 os_prio=0 cpu=12.70ms elapsed=612.82s tid=0x00007f4dfc357800 nid=0x49279 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #22 daemon prio=8 os_prio=0 cpu=4.95ms elapsed=612.79s tid=0x00007f4dfc3d9000 nid=0x4927c in Object.wait()  [0x00007f4dd0a0b000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.25/Native Method)
+	- waiting on <no object reference available>
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.25/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x0000000765f550f0> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@11.0.25/CleanerImpl.java:148)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+	at jdk.internal.misc.InnocuousThread.run(java.base@11.0.25/InnocuousThread.java:161)
+
+"PostgreSQL-JDBC-Cleaner" #25 daemon prio=5 os_prio=0 cpu=5.84ms elapsed=611.96s tid=0x00007f4dfc7cc800 nid=0x49293 in Object.wait()  [0x00007f4dd04fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.25/Native Method)
+	- waiting on <no object reference available>
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.25/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x0000000765f73358> (a java.lang.ref.ReferenceQueue$Lock)
+	at org.postgresql.util.LazyCleaner$1.run(LazyCleaner.java:129)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-1" #26 prio=5 os_prio=0 cpu=27394.89ms elapsed=427.62s tid=0x00007f4dfc610000 nid=0x4a9d6 runnable  [0x00007f4d87ffd000]
+   java.lang.Thread.State: RUNNABLE
+	at com.ruoyi.flink.simulator.gen.EventFactory.addStationEnter(EventFactory.java:452)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:71)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-2" #27 prio=5 os_prio=0 cpu=27093.49ms elapsed=427.62s tid=0x00007f4dfc611800 nid=0x4a9d7 waiting for monitor entry  [0x00007f4dd01fe000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:544)
+	- waiting to lock <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:110)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-3" #28 prio=5 os_prio=0 cpu=27471.95ms elapsed=427.62s tid=0x00007f4dfc613800 nid=0x4a9d8 runnable  [0x00007f4d87efe000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-4" #29 prio=5 os_prio=0 cpu=28419.30ms elapsed=427.62s tid=0x00007f4dfc615000 nid=0x4a9d9 runnable  [0x00007f4dd05fe000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-5" #30 prio=5 os_prio=0 cpu=27005.48ms elapsed=427.62s tid=0x00007f4dfc616800 nid=0x4a9da runnable  [0x00007f4d87afd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:401)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-6" #31 prio=5 os_prio=0 cpu=26823.73ms elapsed=427.62s tid=0x00007f4dfc433000 nid=0x4a9db waiting for monitor entry  [0x00007f4d876fd000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:544)
+	- waiting to lock <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:92)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-7" #32 prio=5 os_prio=0 cpu=27520.03ms elapsed=427.62s tid=0x00007f4dfc435000 nid=0x4a9dc runnable  [0x00007f4d862f4000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.StringCoding.encodeUTF8_UTF16(java.base@11.0.25/StringCoding.java:975)
+	at java.lang.StringCoding.encodeUTF8(java.base@11.0.25/StringCoding.java:907)
+	at java.lang.StringCoding.encode(java.base@11.0.25/StringCoding.java:449)
+	at java.lang.String.getBytes(java.base@11.0.25/String.java:964)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.flush(CopyWriter.java:105)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.write(CopyWriter.java:50)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:434)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-8" #33 prio=5 os_prio=0 cpu=26828.93ms elapsed=427.62s tid=0x00007f4dfc436800 nid=0x4a9dd runnable  [0x00007f4d85efd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:401)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-9" #34 prio=5 os_prio=0 cpu=26931.27ms elapsed=427.62s tid=0x00007f4dfc438800 nid=0x4a9de runnable  [0x00007f4d840e5000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-10" #35 prio=5 os_prio=0 cpu=26750.11ms elapsed=427.62s tid=0x00007f4dfc43a800 nid=0x4a9df runnable  [0x00007f4cf7efd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-11" #36 prio=5 os_prio=0 cpu=28558.37ms elapsed=427.62s tid=0x00007f4dfc43c000 nid=0x4a9e0 runnable  [0x00007f4cf7e7d000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-12" #37 prio=5 os_prio=0 cpu=28696.21ms elapsed=427.62s tid=0x00007f4dfc43e000 nid=0x4a9e1 waiting for monitor entry  [0x00007f4cf7dfd000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:544)
+	- waiting to lock <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:110)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-13" #38 prio=5 os_prio=0 cpu=28116.99ms elapsed=427.62s tid=0x00007f4dfc43f800 nid=0x4a9e3 waiting for monitor entry  [0x00007f4cf7d7d000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:544)
+	- waiting to lock <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:92)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-14" #39 prio=5 os_prio=0 cpu=28001.26ms elapsed=427.62s tid=0x00007f4dfc441800 nid=0x4a9e4 runnable  [0x00007f4cf7cfd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.net.SocketInputStream.socketRead0(java.base@11.0.25/Native Method)
+	at java.net.SocketInputStream.socketRead(java.base@11.0.25/SocketInputStream.java:115)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:168)
+	at java.net.SocketInputStream.read(java.base@11.0.25/SocketInputStream.java:140)
+	at org.postgresql.core.VisibleBufferedInputStream.readMore(VisibleBufferedInputStream.java:162)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:129)
+	at org.postgresql.core.VisibleBufferedInputStream.ensureBytes(VisibleBufferedInputStream.java:114)
+	at org.postgresql.core.VisibleBufferedInputStream.read(VisibleBufferedInputStream.java:74)
+	at org.postgresql.core.PGStream.receiveChar(PGStream.java:467)
+	at org.postgresql.core.v3.QueryExecutorImpl.processCopyResults(QueryExecutorImpl.java:1273)
+	at org.postgresql.core.v3.QueryExecutorImpl.endCopy(QueryExecutorImpl.java:1106)
+	at org.postgresql.core.v3.CopyInImpl.endCopy(CopyInImpl.java:53)
+	at com.ruoyi.flink.simulator.bulk.CopyWriter.close(CopyWriter.java:122)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.copyChunk(BulkDataGenerator.java:436)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:390)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-15" #40 prio=5 os_prio=0 cpu=27220.51ms elapsed=427.62s tid=0x00007f4dfc7ee000 nid=0x4a9e6 waiting for monitor entry  [0x00007f4cf7c7d000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:544)
+	- waiting to lock <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:110)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"pool-2-thread-16" #41 prio=5 os_prio=0 cpu=26816.72ms elapsed=427.62s tid=0x00007f4dfc7f0000 nid=0x4a9e8 runnable  [0x00007f4cf7bfd000]
+   java.lang.Thread.State: RUNNABLE
+	at java.io.FileInputStream.readBytes(java.base@11.0.25/Native Method)
+	at java.io.FileInputStream.read(java.base@11.0.25/FileInputStream.java:279)
+	at java.io.FilterInputStream.read(java.base@11.0.25/FilterInputStream.java:133)
+	at sun.security.provider.NativePRNG$RandomIO.readFully(java.base@11.0.25/NativePRNG.java:424)
+	at sun.security.provider.NativePRNG$RandomIO.ensureBufferValid(java.base@11.0.25/NativePRNG.java:526)
+	at sun.security.provider.NativePRNG$RandomIO.implNextBytes(java.base@11.0.25/NativePRNG.java:545)
+	- locked <0x00000007641326d8> (a java.lang.Object)
+	at sun.security.provider.NativePRNG.engineNextBytes(java.base@11.0.25/NativePRNG.java:220)
+	at java.security.SecureRandom.nextBytes(java.base@11.0.25/SecureRandom.java:751)
+	at java.util.UUID.randomUUID(java.base@11.0.25/UUID.java:150)
+	at com.ruoyi.flink.simulator.gen.EventFactory.addGantryCapture(EventFactory.java:172)
+	at com.ruoyi.flink.simulator.gen.EventFactory.build(EventFactory.java:110)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.runWorker(BulkDataGenerator.java:376)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator.lambda$generate$0(BulkDataGenerator.java:296)
+	at com.ruoyi.flink.simulator.bulk.BulkDataGenerator$$Lambda$129/0x00000008001f2840.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@11.0.25/FutureTask.java:264)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.25/ThreadPoolExecutor.java:1128)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.25/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"Attach Listener" #42 daemon prio=9 os_prio=0 cpu=306.47ms elapsed=171.19s tid=0x00007f4db0001000 nid=0x4c4b2 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"JFR Recorder Thread" #43 daemon prio=5 os_prio=0 cpu=9.60ms elapsed=170.29s tid=0x00007f4da40b4000 nid=0x4c4b6 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"JFR Periodic Tasks" #44 daemon prio=9 os_prio=0 cpu=138.02ms elapsed=168.29s tid=0x00007f4da4094000 nid=0x4c4e5 in Object.wait()  [0x00007f4cf5e72000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.25/Native Method)
+	- waiting on <no object reference available>
+	at jdk.jfr.internal.PlatformRecorder.takeNap(jdk.jfr@11.0.25/PlatformRecorder.java:448)
+	- waiting to re-lock in wait() <0x000000076cd7a190> (a jdk.jfr.internal.JVM$ChunkRotationMonitor)
+	at jdk.jfr.internal.PlatformRecorder.periodicTask(jdk.jfr@11.0.25/PlatformRecorder.java:441)
+	at jdk.jfr.internal.PlatformRecorder.lambda$startDiskMonitor$1(jdk.jfr@11.0.25/PlatformRecorder.java:386)
+	at jdk.jfr.internal.PlatformRecorder$$Lambda$246/0x000000080019e840.run(jdk.jfr@11.0.25/Unknown Source)
+	at java.lang.Thread.run(java.base@11.0.25/Thread.java:829)
+
+"JFR Recording Scheduler" #47 daemon prio=9 os_prio=0 cpu=36.58ms elapsed=168.19s tid=0x00007f4c40001000 nid=0x4c4e7 in Object.wait()  [0x00007f4cf5d72000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.25/Native Method)
+	- waiting on <0x0000000767588830> (a java.util.TaskQueue)
+	at java.lang.Object.wait(java.base@11.0.25/Object.java:328)
+	at java.util.TimerThread.mainLoop(java.base@11.0.25/Timer.java:527)
+	- waiting to re-lock in wait() <0x0000000767588830> (a java.util.TaskQueue)
+	at java.util.TimerThread.run(java.base@11.0.25/Timer.java:506)
+
+"VM Thread" os_prio=0 cpu=2828.68ms elapsed=612.83s tid=0x00007f4dfc32e000 nid=0x49272 runnable  
+
+"GC Thread#0" os_prio=0 cpu=11913.94ms elapsed=612.84s tid=0x00007f4dfc041800 nid=0x4926d runnable  
+
+"GC Thread#1" os_prio=0 cpu=12019.79ms elapsed=612.17s tid=0x00007f4dc4001000 nid=0x49283 runnable  
+
+"GC Thread#2" os_prio=0 cpu=11990.41ms elapsed=612.17s tid=0x00007f4dc4002800 nid=0x49284 runnable  
+
+"GC Thread#3" os_prio=0 cpu=11894.84ms elapsed=612.17s tid=0x00007f4dc4004000 nid=0x49285 runnable  
+
+"GC Thread#4" os_prio=0 cpu=11796.03ms elapsed=612.17s tid=0x00007f4dc4006000 nid=0x49286 runnable  
+
+"GC Thread#5" os_prio=0 cpu=11937.94ms elapsed=612.17s tid=0x00007f4dc4007800 nid=0x49287 runnable  
+
+"GC Thread#6" os_prio=0 cpu=11814.97ms elapsed=612.17s tid=0x00007f4dc4009000 nid=0x49288 runnable  
+
+"GC Thread#7" os_prio=0 cpu=11866.21ms elapsed=612.17s tid=0x00007f4dc400a800 nid=0x49289 runnable  
+
+"GC Thread#8" os_prio=0 cpu=11976.64ms elapsed=612.17s tid=0x00007f4dc400c000 nid=0x4928a runnable  
+
+"GC Thread#9" os_prio=0 cpu=12028.24ms elapsed=612.17s tid=0x00007f4dc400d800 nid=0x4928b runnable  
+
+"GC Thread#10" os_prio=0 cpu=12080.23ms elapsed=612.17s tid=0x00007f4dc400f000 nid=0x4928c runnable  
+
+"GC Thread#11" os_prio=0 cpu=11794.54ms elapsed=612.17s tid=0x00007f4dc4010800 nid=0x4928d runnable  
+
+"GC Thread#12" os_prio=0 cpu=11834.35ms elapsed=427.30s tid=0x00007f4dc401c000 nid=0x4a9ff runnable  
+
+"GC Thread#13" os_prio=0 cpu=11812.65ms elapsed=427.30s tid=0x00007f4dc401d800 nid=0x4aa00 runnable  
+
+"GC Thread#14" os_prio=0 cpu=11906.91ms elapsed=427.30s tid=0x00007f4dc401f000 nid=0x4aa01 runnable  
+
+"GC Thread#15" os_prio=0 cpu=11983.26ms elapsed=427.30s tid=0x00007f4dc4020800 nid=0x4aa03 runnable  
+
+"GC Thread#16" os_prio=0 cpu=11857.59ms elapsed=427.30s tid=0x00007f4dc4022000 nid=0x4aa04 runnable  
+
+"GC Thread#17" os_prio=0 cpu=11968.24ms elapsed=427.30s tid=0x00007f4dc4023800 nid=0x4aa05 runnable  
+
+"GC Thread#18" os_prio=0 cpu=11975.81ms elapsed=427.30s tid=0x00007f4dc4025000 nid=0x4aa06 runnable  
+
+"GC Thread#19" os_prio=0 cpu=12105.20ms elapsed=427.30s tid=0x00007f4dc4026800 nid=0x4aa07 runnable  
+
+"GC Thread#20" os_prio=0 cpu=11819.70ms elapsed=427.30s tid=0x00007f4dc4028800 nid=0x4aa08 runnable  
+
+"GC Thread#21" os_prio=0 cpu=11928.86ms elapsed=427.30s tid=0x00007f4dc402a000 nid=0x4aa09 runnable  
+
+"GC Thread#22" os_prio=0 cpu=11935.52ms elapsed=427.30s tid=0x00007f4dc402c000 nid=0x4aa0a runnable  
+
+"G1 Main Marker" os_prio=0 cpu=89.62ms elapsed=612.84s tid=0x00007f4dfc080000 nid=0x4926e runnable  
+
+"G1 Conc#0" os_prio=0 cpu=34218.33ms elapsed=612.84s tid=0x00007f4dfc081800 nid=0x4926f runnable  
+
+"G1 Conc#1" os_prio=0 cpu=34033.62ms elapsed=611.97s tid=0x00007f4dd4001000 nid=0x4928f runnable  
+
+"G1 Conc#2" os_prio=0 cpu=33878.32ms elapsed=611.97s tid=0x00007f4dd4002800 nid=0x49290 runnable  
+
+"G1 Conc#3" os_prio=0 cpu=34136.69ms elapsed=611.97s tid=0x00007f4dd4004000 nid=0x49291 runnable  
+
+"G1 Conc#4" os_prio=0 cpu=34042.69ms elapsed=611.97s tid=0x00007f4dd4006000 nid=0x49292 runnable  
+
+"G1 Conc#5" os_prio=0 cpu=33973.38ms elapsed=611.96s tid=0x00007f4dd4007800 nid=0x49294 runnable  
+
+"G1 Refine#0" os_prio=0 cpu=497.21ms elapsed=612.84s tid=0x00007f4dfc291800 nid=0x49270 runnable  
+
+"G1 Refine#1" os_prio=0 cpu=310.80ms elapsed=427.80s tid=0x00007f4dc8001000 nid=0x4a9ba runnable  
+
+"G1 Refine#2" os_prio=0 cpu=203.34ms elapsed=427.80s tid=0x00007f4d8004d800 nid=0x4a9bb runnable  
+
+"G1 Refine#3" os_prio=0 cpu=145.60ms elapsed=427.80s tid=0x00007f4d901c2800 nid=0x4a9bc runnable  
+
+"G1 Refine#4" os_prio=0 cpu=116.82ms elapsed=427.80s tid=0x00007f4d940d0800 nid=0x4a9bd runnable  
+
+"G1 Refine#5" os_prio=0 cpu=81.53ms elapsed=427.80s tid=0x00007f4d88003000 nid=0x4a9be runnable  
+
+"G1 Refine#6" os_prio=0 cpu=61.18ms elapsed=427.80s tid=0x00007f4d78077000 nid=0x4a9bf runnable  
+
+"G1 Refine#7" os_prio=0 cpu=42.40ms elapsed=427.80s tid=0x00007f4d30001000 nid=0x4a9c0 runnable  
+
+"G1 Refine#8" os_prio=0 cpu=35.47ms elapsed=427.80s tid=0x00007f4d34001000 nid=0x4a9c1 runnable  
+
+"G1 Refine#9" os_prio=0 cpu=22.89ms elapsed=427.80s tid=0x00007f4d28001000 nid=0x4a9c2 runnable  
+
+"G1 Refine#10" os_prio=0 cpu=19.55ms elapsed=427.80s tid=0x00007f4d2c001000 nid=0x4a9c3 runnable  
+
+"G1 Refine#11" os_prio=0 cpu=17.58ms elapsed=427.80s tid=0x00007f4d20001000 nid=0x4a9c4 runnable  
+
+"G1 Refine#12" os_prio=0 cpu=12.68ms elapsed=427.80s tid=0x00007f4d24001000 nid=0x4a9c5 runnable  
+
+"G1 Refine#13" os_prio=0 cpu=15.36ms elapsed=427.80s tid=0x00007f4d18001000 nid=0x4a9c6 runnable  
+
+"G1 Refine#14" os_prio=0 cpu=9.59ms elapsed=427.80s tid=0x00007f4d1c001000 nid=0x4a9c7 runnable  
+
+"G1 Refine#15" os_prio=0 cpu=7.24ms elapsed=427.80s tid=0x00007f4d10001000 nid=0x4a9c8 runnable  
+
+"G1 Refine#16" os_prio=0 cpu=7.64ms elapsed=427.80s tid=0x00007f4d14001000 nid=0x4a9c9 runnable  
+
+"G1 Refine#17" os_prio=0 cpu=6.19ms elapsed=427.80s tid=0x00007f4d08001000 nid=0x4a9ca runnable  
+
+"G1 Refine#18" os_prio=0 cpu=4.80ms elapsed=427.80s tid=0x00007f4d0c001000 nid=0x4a9cb runnable  
+
+"G1 Refine#19" os_prio=0 cpu=3.93ms elapsed=427.80s tid=0x00007f4d00001000 nid=0x4a9cc runnable  
+
+"G1 Refine#20" os_prio=0 cpu=3.66ms elapsed=427.80s tid=0x00007f4d04001000 nid=0x4a9cd runnable  
+
+"G1 Refine#21" os_prio=0 cpu=3.17ms elapsed=427.80s tid=0x00007f4cf8001000 nid=0x4a9ce runnable  
+
+"G1 Refine#22" os_prio=0 cpu=3.13ms elapsed=427.80s tid=0x00007f4cfc001000 nid=0x4a9cf runnable  
+
+"G1 Young RemSet Sampling" os_prio=0 cpu=127.96ms elapsed=612.84s tid=0x00007f4dfc293000 nid=0x49271 runnable  
+"VM Periodic Task Thread" os_prio=0 cpu=202.93ms elapsed=612.80s tid=0x00007f4dfc3d0800 nid=0x4927b waiting on condition  
+
+JNI global refs: 58, weak refs: 0
+

@@ -1,0 +1,14 @@
+2026-12-06 17:54:31,040 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - trail-aggregate -> (Sink: trail-fitting-sink, Sink: redis-live-sink) (1/4) (af4b15cfcc10619b9f
+2026-12-06 17:54:32,358 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - trail-aggregate -> (Sink: trail-fitting-sink, Sink: redis-live-sink) (1/4) (af4b15cfcc10619b9f
+java.lang.NullPointerException: temporal
+	at java.util.Objects.requireNonNull(Unknown Source) ~[?:?]
+	at java.time.format.DateTimeFormatter.formatTo(Unknown Source) ~[?:?]
+	at java.time.format.DateTimeFormatter.format(Unknown Source) ~[?:?]
+	at com.ruoyi.flink.common.time.TimeSupport.formatPointTime(TimeSupport.java:84) ~[?:?]
+	at com.ruoyi.flink.job.sink.RedisLiveTrailSink.invoke(RedisLiveTrailSink.java:86) ~[?:?]
+	at com.ruoyi.flink.job.sink.RedisLiveTrailSink.invoke(RedisLiveTrailSink.java:34) ~[?:?]
+	at org.apache.flink.streaming.api.operators.StreamSink.processElement(StreamSink.java:54) ~[flink-dist-1.17.2.jar:1.17.2]
+	at org.apache.flink.streaming.runtime.tasks.CopyingChainingOutput.pushToOperator(CopyingChainingOutput.java:75) ~[flink-dist-1.17.2.jar:1.17.2]
+--
+2026-12-06 17:54:43,248 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - trail-aggregate -> (Sink: trail-fitting-sink, Sink: redis-live-sink) (4/4) (af4b15cfcc10619b9f
+2026-12-06 17:54:43,635 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - trail-aggregate -> (Sink: trail-fitting-sink, Sink: redis-live-sink) (1/4) (af4b15cfcc10619b9f

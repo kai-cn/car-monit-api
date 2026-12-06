@@ -1,0 +1,12 @@
+{"case": "dup", "passed": true, "details": {"ods": 1, "trails": 1, "cids": ["c41d78eab11f2ab15895086de9f5af3c"]}}
+{"case": "ooo", "passed": true, "details": {"trails": 1, "point_times": ["2026-12-06T22:45:57.000+08:00", "2026-12-06T22:55:57.000+08:00", "2026-12-06T23:05:57.000+08:00", "2026-12-06T23:15:57.000+08:00"]}}
+{"case": "old", "passed": true, "details": {"trails": 1, "rows": [{"cid": "3157d18ba12c9b274833074027511812", "entime": "2026-12-06 23:17:57", "extime": "2026-12-06 23:22:57", "point_count": 2}]}}
+{"case": "noplate", "passed": true, "details": {"dlq_count": 3, "sample": ["{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796570757910000010\\\", \\\"pointUuid\\\": \\\"1796570757910000010\\\", \\\"stateType\\\": \\\"GantryCap", "{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796570757910000011\\\", \\\"pointUuid\\\": \\\"1796570757910000011\\\", \\\"stateType\\\": \\\"GantryCap"]}}
+{"case": "badjson", "passed": true, "details": {"dlq_count": 2, "sample": ["{\"rawMessage\":\"{not-json\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":2,\"kafkaOffset\":875,\"errorCode\":\"PARSE_ERROR\",\"errorMessage\":\"JSON 解析失败: JSON 解析失败\",\"f", "{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"stateType\\\": \\\"GantryCapture\\\"}\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":2,\"kafkaOffset\":876,\"errorCode\":\"MISSIN"]}}
+{"case": "legacy", "passed": false, "details": {"ods": 1, "trails": 1, "envehicleid": [null]}}
+{"case": "noentry", "passed": false, "details": {"trails": 1, "envehicleid": [null], "points": [4], "note": "无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到"}}
+{"case": "crossmonth", "passed": true, "details": {"trails": 1, "extime": ["2026-12-01 00:10:00"]}}
+{"case": "reopen", "passed": false, "details": {"trails": 1, "cids": ["b33034fce3c9c583679dda8bd3a403d3"], "extime": ["2026-12-06 21:05:58"]}}
+{"case": "boundary", "passed": true, "details": {"trails": 1}}
+{"case": "deleted", "passed": true, "details": {"dlq_count": 2, "sample": ["{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"9293709508bb4a24a3\\\", \\\"platenumber\\\": \\\"赣Y90006\\\", \\\"snapshottime\\\": \\\"2026-12-06 23:15", "{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"0f8725c06c89476aa0\\\", \\\"platenumber\\\": \\\"赣Y90012\\\", \\\"snapshottime\\\": \\\"2026-12-06 23:22"]}}
+{"summary": {"total": 11, "failed": ["legacy", "noentry", "reopen"]}}
