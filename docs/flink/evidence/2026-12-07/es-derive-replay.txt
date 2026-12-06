@@ -1,0 +1,2 @@
+2026-12-07 01:04:57.611 INFO  [main] EsDeriveFieldCli - DLQ 重放：/tmp/dlq-ev3.ndjson 读取 27296 条（去重后）
+2026-12-07 01:05:01.973 INFO  [main] EsDeriveFieldCli - DLQ 重放完成：读取 27296，写入 27296，已有 0，空值 0，已删除 0，冲突 0，失败 0

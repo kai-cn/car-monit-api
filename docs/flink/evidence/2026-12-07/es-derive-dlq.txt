@@ -1,0 +1,101 @@
+2026-12-07 01:04:55.936 INFO  [main] EsDeriveFieldCli - scroll 已开启：index=trail-derive-test 命中 27296 条，batch=2000，slice=null，only-missing=true
+2026-12-07 01:04:56.104 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:3866929a602ce79fb69d1ffcbb729f9c status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.105 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:386771c8770d578f3b213ee43aa9ae6b status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.105 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:38689a2aa138ea96ad43cd687b45653f status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.105 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:386d5fe9fe5b676306182d19c5729e47 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.105 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:38720ab403b7d129d1d7931b5827ef21 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.141 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.141 INFO  [main] EsDeriveFieldCli - 已扫描 2000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 2000，重试 0
+2026-12-07 01:04:56.213 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:54770dfc48e100ae8a0b2bad0c1dc56a status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.213 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:54773ee802683c7a314a97e9183b80da status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.213 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:547c849a3b64da6abd34098956f20c93 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.213 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:5482db34c38799c2b0dfe86df04ec588 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.213 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:54837c845c8a8f90d3840680cb0c1053 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.229 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.229 INFO  [main] EsDeriveFieldCli - 已扫描 4000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 4000，重试 0
+2026-12-07 01:04:56.315 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:4930c27781f360072c5ba6ed54da93c1 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.316 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:493362a150ffbccf6e6831b3c7b63673 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.316 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:493410610f5665d3a2ca97c7a9ccc01a status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.316 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:4934c8142c73c0006f4b34526d4d07b6 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.316 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:4939055e8c5bd97ef162eb51d6d43bb2 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.395 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.395 INFO  [main] EsDeriveFieldCli - 已扫描 6000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 6000，重试 0
+2026-12-07 01:04:56.492 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:12aa46ef5c90360f8089341eca47beb9 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.492 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:12aa9209dad864dd26359967f1d84c7f status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.492 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:12ad17ea718c6affed34ef604c441db7 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.492 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:12adb7048be01be5c712e5c96229e477 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.492 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:12afc1c02666fc3f269075317f104bcf status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.506 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.506 INFO  [main] EsDeriveFieldCli - 已扫描 8000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 8000，重试 0
+2026-12-07 01:04:56.542 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:254ad6495679150c0f36638ed5a706c5 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.542 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:254c07662d1abf38b8aa0a2b19279b47 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.542 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:254c870a86e0aa2ca9079766233130a3 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.542 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:254ca669f4a2ecd7fa910dcef81d7bd6 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.543 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:25501990b97135d69deb424c5710a6fd status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.589 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.589 INFO  [main] EsDeriveFieldCli - 已扫描 10000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 10000，重试 0
+2026-12-07 01:04:56.624 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:a9284f0f2ce3e05911f5c5aaeb55d106 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.624 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:a9299124231da9cf537f3992083d91d3 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.624 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:a92a17751fc4d1a6fb2463068bdff356 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.624 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:a92a4657962b1af1b9413a9ab98a6279 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.624 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:a92dec78e0fb1fdf1fc4d640f4dd1a8e status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.635 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.635 INFO  [main] EsDeriveFieldCli - 已扫描 12000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 12000，重试 0
+2026-12-07 01:04:56.671 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:bc0b05559ae22bdb46fb6bcdfa321523 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.671 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:bc0da9c8799cde21b76f741f856e1609 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.671 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:bc0f4cc7f42973e5e4fe850ce9b2b73e status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.671 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:bc0fb8aaca0b3158ec451cd6a9178e9f status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.671 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:bc10e0ed92dd9c0e2b8a67eef665e992 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.682 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.682 INFO  [main] EsDeriveFieldCli - 已扫描 14000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 14000，重试 0
+2026-12-07 01:04:56.718 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:ce53cbe22d2f165d8f19c2774a711648 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.718 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:ce556c7db7212ee8834567cedc091d98 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.718 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:ce563ac1f00c71d655a44c2cf884d10e status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.718 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:ce59adf706d11c2f5f332e8b6233c082 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.718 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:ce5b9af17e304dc6b1375126b0e9d672 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.729 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.729 INFO  [main] EsDeriveFieldCli - 已扫描 16000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 16000，重试 0
+2026-12-07 01:04:56.764 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:00058c22e501db3464eaf9f0e457fcac status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.764 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:000999e46f031a4a93ba303af4cd66a1 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.764 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:0009ad581e328ac1da808d25714b1727 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.764 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:000b70b165ad88c17944cd358ada685d status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.764 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:000bf2d9addff4dacf6aba2fee0e741d status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.774 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.774 INFO  [main] EsDeriveFieldCli - 已扫描 18000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 18000，重试 0
+2026-12-07 01:04:56.809 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:e0c086718db023afb367f8e3d10ac6d6 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.809 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:e0c12de2fb9ae79e459755edbda6d5f8 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.809 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:e0c37e081700ab6918b52a35978cd51e status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.809 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:e0c38c242e6922eeb337d143007cda4b status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.809 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:e0c73472107d4e6c7ef1613a33346085 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.819 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.819 INFO  [main] EsDeriveFieldCli - 已扫描 20000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 20000，重试 0
+2026-12-07 01:04:56.855 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:7158a49fcb239a634718215fc2214810 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.855 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:715a29fad5282b3a9b3999d0aafb8261 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.855 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:715be6b35bae590bae58c7d5b09a1cdf status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.855 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:715dad633e1258718e64f30b169fca79 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.855 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:715ec922240fe0737f54aa7110e75649 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.865 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.865 INFO  [main] EsDeriveFieldCli - 已扫描 22000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 22000，重试 0
+2026-12-07 01:04:56.899 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:83d679e9591d031496ab01a6e923d8f4 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.900 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:83d963009cd4d91b62a5c7dbcda307aa status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.900 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:83d9b6ec93c9e4059a50249824b16808 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.900 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:83de4b017f5363c50f7bfb9ee5904711 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.900 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:83e07de37f6468f728283bcc7845cf88 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.911 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.911 INFO  [main] EsDeriveFieldCli - 已扫描 24000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 24000，重试 0
+2026-12-07 01:04:56.944 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:97181400d5ee3dcbd8d920dd876c0ef4 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.944 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:971943613508a06a318954485eabb77b status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.944 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:9719d7109dca51df9a6c7334a7dbdd20 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.944 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:971b65c9c3497191b9e8066c8a904b0d status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.944 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:971bbee55ce4a5c6b89832a59e143be0 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.954 WARN  [main] EsDeriveFieldCli - 本批另有 1995 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.954 INFO  [main] EsDeriveFieldCli - 已扫描 26000，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 26000，重试 0
+2026-12-07 01:04:56.981 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:f3da7b7955885fe07aa3d7706075ac4d status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.981 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:f3db573b624af5f318ebeb73f9c00447 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.981 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:f3e0e29cc908d41f487e93d353d6acf0 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.981 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:f3e1b9952543ea1d1ae0001eb73650a7 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.981 WARN  [main] EsDeriveFieldCli - 写入失败 id=trail:f3e399b2fde11a2900d78e5309979cc2 status=403 reason=index [trail-derive-test] blocked by: [FORBIDDEN/8/index write (api)];
+2026-12-07 01:04:56.988 WARN  [main] EsDeriveFieldCli - 本批另有 1291 条写入失败未逐条打印（原因同上），完整清单见 /tmp/dlq-ev3.ndjson
+2026-12-07 01:04:56.988 INFO  [main] EsDeriveFieldCli - 已扫描 27296，写入 0，跳过(已有) 0，空值 0，冲突 0，失败 27296，重试 0
+2026-12-07 01:04:56.994 INFO  [main] EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=27296 写入=0 已有=0 空值=0 冲突=0 失败=27296 重试=0 批次=14
+2026-12-07 01:04:56.994 WARN  [main] EsDeriveFieldCli - 有 27296 条写入失败，已记录到 /tmp/dlq-ev3.ndjson；修复原因后可用 --replay-dlq=/tmp/dlq-ev3.ndjson 定点重放

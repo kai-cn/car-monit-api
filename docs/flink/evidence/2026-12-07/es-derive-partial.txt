@@ -1,0 +1,4 @@
+2026-12-07 01:03:47.696 INFO  [main] EsDeriveFieldCli - scroll 已开启：index=trail-derive-test 命中 27296 条，batch=500，slice=null，only-missing=true
+2026-12-07 01:03:47.811 INFO  [main] EsDeriveFieldCli - 已扫描 500，写入 500，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:47.856 INFO  [main] EsDeriveFieldCli - 已扫描 1000，写入 1000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:47.861 INFO  [main] EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=1000 写入=1000 已有=0 空值=0 冲突=0 失败=0 重试=0 批次=2

@@ -1,0 +1,31 @@
+2026-12-07 01:03:48.354 INFO  [main] EsDeriveFieldCli - 上次进度（/tmp/ck-ev.json）：scanned=1000 updated=1000 conflict=0 failed=0 done=false at=2026-12-07T01:03:47.861130+08:00
+2026-12-07 01:03:48.433 INFO  [main] EsDeriveFieldCli - scroll 已开启：index=trail-derive-test 命中 27296 条，batch=1000，slice=null，only-missing=true
+2026-12-07 01:03:48.639 INFO  [main] EsDeriveFieldCli - 已扫描 1000，写入 1000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:48.818 INFO  [main] EsDeriveFieldCli - 已扫描 2000，写入 2000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:48.937 INFO  [main] EsDeriveFieldCli - 已扫描 3000，写入 3000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.017 INFO  [main] EsDeriveFieldCli - 已扫描 4000，写入 4000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.107 INFO  [main] EsDeriveFieldCli - 已扫描 5000，写入 5000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.164 INFO  [main] EsDeriveFieldCli - 已扫描 6000，写入 6000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.221 INFO  [main] EsDeriveFieldCli - 已扫描 7000，写入 7000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.276 INFO  [main] EsDeriveFieldCli - 已扫描 8000，写入 8000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.332 INFO  [main] EsDeriveFieldCli - 已扫描 9000，写入 9000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.392 INFO  [main] EsDeriveFieldCli - 已扫描 10000，写入 10000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.445 INFO  [main] EsDeriveFieldCli - 已扫描 11000，写入 11000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.503 INFO  [main] EsDeriveFieldCli - 已扫描 12000，写入 12000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.557 INFO  [main] EsDeriveFieldCli - 已扫描 13000，写入 13000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.613 INFO  [main] EsDeriveFieldCli - 已扫描 14000，写入 14000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.669 INFO  [main] EsDeriveFieldCli - 已扫描 15000，写入 15000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.723 INFO  [main] EsDeriveFieldCli - 已扫描 16000，写入 16000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.767 INFO  [main] EsDeriveFieldCli - 已扫描 17000，写入 17000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.817 INFO  [main] EsDeriveFieldCli - 已扫描 18000，写入 18000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.865 INFO  [main] EsDeriveFieldCli - 已扫描 19000，写入 19000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.915 INFO  [main] EsDeriveFieldCli - 已扫描 20000，写入 20000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:49.962 INFO  [main] EsDeriveFieldCli - 已扫描 21000，写入 21000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.009 INFO  [main] EsDeriveFieldCli - 已扫描 22000，写入 22000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.056 INFO  [main] EsDeriveFieldCli - 已扫描 23000，写入 23000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.111 INFO  [main] EsDeriveFieldCli - 已扫描 24000，写入 24000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.168 INFO  [main] EsDeriveFieldCli - 已扫描 25000，写入 25000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.220 INFO  [main] EsDeriveFieldCli - 已扫描 26000，写入 26000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.274 INFO  [main] EsDeriveFieldCli - 已扫描 27000，写入 27000，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.300 INFO  [main] EsDeriveFieldCli - 已扫描 27296，写入 27296，跳过(已有) 0，空值 0，冲突 0，失败 0，重试 0
+2026-12-07 01:03:50.304 INFO  [main] EsDeriveFieldCli - es-derive 完成：table=trail field=route_tolls 扫描=27296 写入=27296 已有=0 空值=0 冲突=0 失败=0 重试=0 批次=28
