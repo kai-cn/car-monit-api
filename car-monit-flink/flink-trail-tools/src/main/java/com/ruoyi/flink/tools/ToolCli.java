@@ -170,7 +170,8 @@ public final class ToolCli {
         }
     }
 
-    private static int seedDictionary(Map<String, String> opts) throws Exception {        String url = opts.get("jdbc-url");
+    private static int seedDictionary(Map<String, String> opts) throws Exception {
+        String url = opts.get("jdbc-url");
         if (url == null) {
             throw new IllegalArgumentException("缺少 --jdbc-url");
         }
@@ -244,7 +245,8 @@ public final class ToolCli {
         System.out.println("  dbcheck   目标库兼容性自检（临时 schema 跑 DDL + text[]/upsert/分区/unnest）");
         System.out.println("  es-admin  安装 v2 模板、建月索引并维护 -read 读别名（--sync-mapping 给存量索引补新字段）");
         System.out.println("  es-backfill 按天游标把存量回灌进 ES（--table/--from/--to/--dry-run）");
-        System.out.println("  es-derive  给存量文档补派生字段且不改版本（--table=trail --field=route_tolls；--live-guard 写前复核版本防并发覆盖）");
+        System.out.println("  es-derive  给存量文档补派生字段且不改版本（--table=trail --field=route_tolls；"
+                + "默认只扫缺失文档，支持 --checkpoint/--dlq-file/--replay-dlq/--live-guard）");
         System.out.println("  dlq-replay 把 DLQ 死信按原表重投回 v2 topic（--dry-run 只打印）");
         System.out.println("  consistency 对账 GaussDB 与 ES（--mode=count|ids|sample|repair）");
         System.out.println("  sql       执行 SQL 并打印结果（运维排查/性能基线）");

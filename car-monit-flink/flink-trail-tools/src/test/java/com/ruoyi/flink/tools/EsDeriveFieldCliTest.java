@@ -60,4 +60,47 @@ class EsDeriveFieldCliTest {
         org.junit.jupiter.api.Assertions.assertTrue(EsDeriveFieldCli.alreadyDerived(Arrays.asList("站A")));
         org.junit.jupiter.api.Assertions.assertTrue(EsDeriveFieldCli.alreadyDerived("站A"));
     }
+
+    /** 断点续跑：默认只扫「没有该字段」的文档，进程崩了重跑即续传。 */
+    @Test
+    void onlyMissingScrollBodyMustFilterByExists() {
+        String body = EsDeriveFieldCli.scrollBody(500, null, "route_tolls", true);
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"must_not\""));
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"exists\":{\"field\":\"route_tolls\"}"));
+        // 必须带 version：写回要用原版本 external_gte，缺了会退化成内部版本自增
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"version\":true"));
+        org.junit.jupiter.api.Assertions.assertFalse(body.contains("match_all"));
+    }
+
+    @Test
+    void fullScanScrollBodyMustUseMatchAllAndKeepSlice() {
+        String body = EsDeriveFieldCli.scrollBody(1000, "2/4", "route_tolls", false);
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"match_all\":{}"));
+        org.junit.jupiter.api.Assertions.assertFalse(body.contains("must_not"));
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"slice\":{\"id\":2,\"max\":4}"));
+    }
+
+    /** DLQ 必须是可解析的 NDJSON，且同一文档多次失败只回放一次。 */
+    @Test
+    void dlqMustBeNdjsonAndDedupedOnRead() throws Exception {
+        java.nio.file.Path file = java.nio.file.Files.createTempFile("derive-dlq", ".ndjson");
+        try {
+            EsDeriveFieldCli.appendDlq(file.toString(), "idx-1", "trail:1", 2, 403, "blocked");
+            EsDeriveFieldCli.appendDlq(file.toString(), "idx-1", "trail:1", 2, 403, "blocked again");
+            EsDeriveFieldCli.appendDlq(file.toString(), "idx-1", "trail:2", 5, 400, "bad mapping");
+
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(file);
+            assertEquals(3, lines.size());
+            com.fasterxml.jackson.databind.JsonNode first =
+                    com.ruoyi.flink.common.util.Json.readTree(lines.get(0));
+            assertEquals("idx-1", first.path("index").asText());
+            assertEquals("trail:1", first.path("id").asText());
+            assertEquals(403, first.path("status").asInt());
+
+            java.util.List<EsDeriveFieldCli.DlqEntry> entries = EsDeriveFieldCli.readDlq(file.toString());
+            assertEquals(2, entries.size(), "同一 index+id 只能回放一次");
+        } finally {
+            java.nio.file.Files.deleteIfExists(file);
+        }
+    }
 }

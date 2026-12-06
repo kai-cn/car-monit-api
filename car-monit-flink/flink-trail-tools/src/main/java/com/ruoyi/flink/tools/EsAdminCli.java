@@ -135,17 +135,18 @@ public final class EsAdminCli {
                 // 用 _cat/indices 只拿「具体索引名」：GET /{pattern} 在部分 ES 版本/配置下
                 // 会把同名的读别名（如 xxx-read）也作为顶层 key 返回，对别名 PUT _mapping
                 // 可能失败或被拒绝。补映射必须落在真实索引上。
+                //
+                // 必须显式 format=json：EsHttpClient 带 Accept: application/json，
+                // _cat 会因此返回 JSON 数组（[{"index":"..."}]）而不是纯文本行；按行解析会
+                // 把整段 JSON 当成一个索引名，PUT /[{...}]/_mapping 直接 400
+                // （"Cross-cluster calls are not supported ... remote indices were requested"）。
                 EsHttpClient.Response existing = client.get(
-                        "/_cat/indices/" + indexPattern + "?h=index&expand_wildcards=open");
+                        "/_cat/indices/" + indexPattern + "?h=index&expand_wildcards=open&format=json");
                 if (!existing.ok()) {
                     LOG.info("没有匹配 {} 的索引，跳过补映射", indexPattern);
                     continue;
                 }
-                for (String line : existing.body().split("\\r?\\n")) {
-                    String index = line.trim();
-                    if (index.isEmpty()) {
-                        continue;
-                    }
+                for (String index : parseCatIndices(existing.body())) {
                     String body = "{\"properties\":" + properties.toString() + "}";
                     EsHttpClient.Response r = client.putJson("/" + index + "/_mapping", body);
                     if (r.ok()) {
@@ -161,8 +162,38 @@ public final class EsAdminCli {
         return rc;
     }
 
-    private static void installTemplates(EsHttpClient client, String dir) throws Exception {
-        File[] files = new File(dir).listFiles((d, name) -> name.endsWith(".json"));
+    /**
+     * 解析 {@code _cat/indices?format=json} 的响应，返回真实索引名。
+     * <p>兼容两种形态：JSON 数组（format=json）与纯文本行（某些代理会忽略 format）。
+     * 空数组/空行返回空列表；无法解析时抛 IllegalArgumentException，让调用方失败而不是
+     * 把整段响应当索引名去 PUT。
+     */
+    static java.util.List<String> parseCatIndices(String body) {
+        java.util.List<String> indices = new java.util.ArrayList<String>();
+        if (body == null || body.trim().isEmpty()) {
+            return indices;
+        }
+        String text = body.trim();
+        if (text.startsWith("[")) {
+            JsonNode array = Json.readTree(text);
+            for (JsonNode node : array) {
+                String index = node.path("index").asText("").trim();
+                if (!index.isEmpty()) {
+                    indices.add(index);
+                }
+            }
+            return indices;
+        }
+        for (String line : text.split("\\r?\\n")) {
+            String index = line.trim();
+            if (!index.isEmpty() && !"index".equals(index)) {
+                indices.add(index);
+            }
+        }
+        return indices;
+    }
+
+    private static void installTemplates(EsHttpClient client, String dir) throws Exception {        File[] files = new File(dir).listFiles((d, name) -> name.endsWith(".json"));
         if (files == null || files.length == 0) {
             throw new IllegalArgumentException("模板目录为空: " + dir);
         }

@@ -87,15 +87,10 @@ public final class SearchDocumentMapper {
 
         applyPlate(spec, row, doc);
 
-        // 轨迹：出入口收费站名在 v2 模板是 index:false（只存 _source、不可检索），
-        // 「按收费站查轨迹」只能查派生数组。派生规则放在这里，回灌与 CDC 两条写入路径共用，
-        // 避免一边写一边不写导致「同一张表两种文档形状」。
-        if ("trail".equals(spec.logicalName())) {
-            java.util.List<String> tolls = tollNames(row);
-            if (tolls != null) {
-                doc.put("route_tolls", tolls);
-            }
-        }
+        // 派生字段（多列合成一个 ES 字段）统一走注册表：回灌、CDC/Outbox、存量补齐
+        // 三条写入路径共用同一份规则，避免同一张表出现两种文档形状。当前注册的是
+        // trail.route_tolls（v2 模板里出入口站名 index:false，只能靠派生数组检索）。
+        DerivedFields.apply(spec.logicalName(), row, doc);
 
         for (String field : spec.passthroughFields()) {
             Object value = row.get(field);
@@ -139,40 +134,15 @@ public final class SearchDocumentMapper {
     }
 
     /**
-     * 出入口收费站名 → {@code route_tolls} 派生数组（去重保序，最多 2 项）。
-     * <p>为什么需要派生：{@code entollstationname/extollstationname} 在 v2 模板里是
-     * {@code index:false + doc_values:false}——字段在 _source 里看得见，但 term/wildcard/exists
-     * 都查不到（实测 exists 命中 0）。轨迹表只有这两列能表达「收费站」，所以按收费站过滤
-     * 在 ES 侧曾经是假支持：查询被迫降级 MySQL like，导出直接不支持。
-     * <p>返回 null 表示两列都为空：此时**不写空数组**，避免「无收费站信息」和
-     * 「有收费站但没派生」两种状态在文档里混在一起。
+     * 出入口收费站名 → {@code route_tolls} 派生数组。
+     *
+     * @deprecated 规则已注册到 {@link DerivedFields}（P3-4），新代码请用
+     *             {@link DerivedFields#tollNames(Map)} 或按表取 {@link DerivedFields.Deriver}；
+     *             本方法仅为兼容既有调用与测试保留。
      */
+    @Deprecated
     public static java.util.List<String> tollNames(Map<String, Object> row) {
-        if (row == null) {
-            return null;
-        }
-        String entry = text(row.get("entollstationname"));
-        String exit = text(row.get("extollstationname"));
-        if (entry == null && exit == null) {
-            return null;
-        }
-        java.util.List<String> names = new java.util.ArrayList<String>(2);
-        if (entry != null) {
-            names.add(entry);
-        }
-        if (exit != null && !names.contains(exit)) {
-            names.add(exit);
-        }
-        return names;
-    }
-
-    /** 空串按「没有值」处理：模拟器会写 ""（见 EventFactory），当成收费站名会造出空 term。 */
-    private static String text(Object value) {
-        if (value == null) {
-            return null;
-        }
-        String s = String.valueOf(value).trim();
-        return s.isEmpty() ? null : s;
+        return DerivedFields.tollNames(row);
     }
 
     private static void applyPlate(TableSpec spec, Map<String, Object> row, Map<String, Object> doc) {

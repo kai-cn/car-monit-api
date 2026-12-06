@@ -14,6 +14,18 @@
     <name>pro-business-api</name>
     <description>pro-business-api</description>
 
+    <!--
+      根 pom 为了历史打包习惯把 skipTests 设成 true，导致本模块的单测在 `mvn test` /
+      `mvn package` 下默认被跳过（P2-5）。这里只在本模块覆盖为 false：
+        - 子模块 properties 覆盖父模块同名属性；
+        - 命令行 -DskipTests 是 user property，优先级更高，`mvn -DskipTests package`
+          仍会跳过，不会拖慢现有 CI 的打包步骤。
+      测试类都不依赖 Spring 上下文/外部中间件（纯函数与字段翻译），可安全默认执行。
+    -->
+    <properties>
+        <skipTests>false</skipTests>
+    </properties>
+
     <dependencies>
         <!--通用组件-->
         <dependency>

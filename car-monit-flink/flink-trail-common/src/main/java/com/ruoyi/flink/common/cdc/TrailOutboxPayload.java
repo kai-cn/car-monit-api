@@ -82,10 +82,8 @@ public final class TrailOutboxPayload {
         }
         // 收费站：entollstationname/extollstationname 在 v2 模板 index:false，ES 侧不可检索；
         // 派生 route_tolls 让「按收费站查轨迹」在 ES 与导出都能落地（原先查询降级 MySQL、导出直接不支持）。
-        java.util.List<String> tolls = com.ruoyi.flink.common.search.SearchDocumentMapper.tollNames(columns);
-        if (tolls != null) {
-            payload.put("route_tolls", tolls);
-        }
+        // 规则统一在 DerivedFields 注册表（与回灌/存量补齐共用），这里不再手写派生逻辑。
+        com.ruoyi.flink.common.search.DerivedFields.apply("trail", columns, payload);
         // 只有真的截断了才写：写 false 会让「无途经信息」和「未截断」两种状态在文档里混在一起
         if (truncated) {
             payload.put("route_truncated", Boolean.TRUE);

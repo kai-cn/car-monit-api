@@ -75,19 +75,19 @@ public class ElasticsearchQueryService {
     /**
      * ES快照流量索引名
      */
-    @Value("${elasticsearch.index.snapshot:ods_rt_szdn_snapshot_flow_addcode}")
+    @Value("${elasticsearch.index.snapshot:snapshot-flow-v2-read}")
     private String snapshotIndex;
 
     /**
      * ES交易记录索引名
      */
-    @Value("${elasticsearch.index.fee:ods_lwzxsfsj_fee_records_01}")
+    @Value("${elasticsearch.index.fee:fee-records-v2-read}")
     private String feeIndex;
 
     /**
      * ES轨迹索引名
      */
-    @Value("${elasticsearch.index.trail:zdata_trail_fitting}")
+    @Value("${elasticsearch.index.trail:trail-fitting-v2-read}")
     private String trailIndex;
 
     /**
@@ -230,20 +230,34 @@ public class ElasticsearchQueryService {
      * @param plateNumber 车牌号
      * @return 查询条件构建器
      */
-    private QueryBuilder buildPlateQuery(String plateNumber) {
+    static QueryBuilder buildPlateQuery(String plateNumber) {
+        // v2/v3 模板里 platenumber / vehicleplate 都是 index:false（只存 _source），
+        // 可检索的是 plate_norm（keyword + .ngram 子字段，值为车牌核心号）。
+        // 老实现查 platenumber_keyword，在 v2 索引上恒 0 命中且不报错（P3-5）。
         if (plateNumber.length() >= 7) {
-            // 完整车牌：精确匹配
             log.debug("[ES查询] 完整车牌精确匹配 plate={}", plateNumber);
-            return QueryBuilders.termQuery("platenumber_keyword", plateNumber);
+            return QueryBuilders.termQuery("plate_norm", plateNumber);
         } else if (plateNumber.length() >= 3) {
-            // 部分车牌：前缀匹配（性能较好）
-            log.debug("[ES查询] 车牌前缀匹配 plate={}", plateNumber);
-            return QueryBuilders.prefixQuery("platenumber_keyword", plateNumber.toUpperCase());
+            log.debug("[ES查询] 车牌 ngram 匹配 plate={}", plateNumber);
+            return QueryBuilders.matchQuery("plate_norm.ngram", plateNumber);
         } else {
-            // 1-2字符：通配符模糊查询
             log.debug("[ES查询] 车牌模糊匹配 plate={}", plateNumber);
-            return QueryBuilders.wildcardQuery("platenumber_keyword", "*" + plateNumber.toUpperCase() + "*");
+            return QueryBuilders.wildcardQuery("plate_norm", "*" + escapeWildcard(plateNumber) + "*");
         }
+    }
+
+    /** 转义 wildcard 元字符：用户输入的 * ? \\ 按字面匹配（与 UnifiedQueryService 同口径）。 */
+    static String escapeWildcard(String value) {
+        return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
+    }
+
+    /**
+     * 轨迹收费站查询：v2 模板的 entollstationname/extollstationname 是 index:false，
+     * 只能查派生数组 route_tolls（Flink 从出入口站名派生，keyword 数组）。
+     * wildcard 会逐元素匹配，等价于「数组里任一站名模糊命中」。
+     */
+    static QueryBuilder buildStationQuery(String stationName) {
+        return QueryBuilders.wildcardQuery("route_tolls", "*" + escapeWildcard(stationName) + "*");
     }
 
     /**
@@ -345,16 +359,15 @@ public class ElasticsearchQueryService {
                     .lte(endTime);
             boolQuery.filter(timeQuery);
 
-            // 车牌号精确查询
+            // 车牌号：envehicleid 在 v2 模板是 index:false，必须走 plate_norm
             if (envehicleid != null && !envehicleid.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("envehicleid_keyword", envehicleid));
+                boolQuery.filter(buildPlateQuery(envehicleid));
             }
 
-            // 站名称模糊查询
+            // 收费站名：entollstationname/extollstationname 在 v2 模板是 index:false，
+            // 查询必须走 Flink 派生的 route_tolls 数组（否则恒 0 命中）
             if (stationName != null && !stationName.isEmpty()) {
-                boolQuery.should(QueryBuilders.wildcardQuery("entollstationname", "*" + stationName + "*"));
-                boolQuery.should(QueryBuilders.wildcardQuery("extollstationname", "*" + stationName + "*"));
-                boolQuery.minimumShouldMatch(1);
+                boolQuery.filter(buildStationQuery(stationName));
             }
 
             SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
@@ -378,6 +391,196 @@ public class ElasticsearchQueryService {
             log.error("[ES查询服务] ES 查询失败", e);
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * 通用条件查询（历史路径 {@code BillionLevelQueryService} 的入口）。
+     * <p>为什么需要它：历史服务用反射调 {@code queryByConditions}，但本类从来没有这个方法，
+     * 反射每次都走 {@code NoSuchMethodException} 分支返回空结果——「查不到」被当成「没有数据」。
+     * 这里补上实现，并按 v2 索引契约做字段翻译：
+     * <ul>
+     *   <li>时间键 {@code xxx_gte}/{@code xxx_lte}：只接受该索引的业务时间字段（防注入）；</li>
+     *   <li>车牌键（platenumber/vehicleplate/envehicleid）：一律走 {@code plate_norm}；</li>
+     *   <li>轨迹名称维度：走 Flink 派生的 {@code route_*} 数组；</li>
+     *   <li>快照/收费的名称维度：v2 模板是 index:false，无法检索——跳过并告警，
+     *       不能用「恒 0 命中」冒充「没有数据」。</li>
+     * </ul>
+     *
+     * @return {@code {"total": long, "data": List<Map>}}；查询失败时返回 total=0 的空结果
+     */
+    public Map<String, Object> queryByConditions(String indexName, Map<String, Object> conditions,
+                                                 int pageNum, int pageSize) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total", 0L);
+        result.put("data", Collections.emptyList());
+        try {
+            IndexProfile profile = profileOf(indexName);
+            BoolQueryBuilder boolQuery = buildQuery(profile, conditions, indexName);
+
+            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
+            sourceBuilder.query(boolQuery);
+            sourceBuilder.from(Math.max(0, (pageNum - 1) * pageSize));
+            sourceBuilder.size(pageSize);
+            sourceBuilder.sort(profile.timeField, SortOrder.DESC);
+            sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
+
+            SearchRequest request = new SearchRequest(profile.index);
+            request.source(sourceBuilder);
+            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+
+            List<Map<String, Object>> data = new ArrayList<>();
+            for (SearchHit hit : response.getHits().getHits()) {
+                data.add(JSON.parseObject(hit.getSourceAsString(), Map.class));
+            }
+            result.put("total", response.getHits().getTotalHits() == null
+                    ? data.size() : response.getHits().getTotalHits().value);
+            result.put("data", data);
+            return result;
+        } catch (Exception e) {
+            log.error("[ES查询服务] 通用条件查询失败 index={}", indexName, e);
+            return result;
+        }
+    }
+
+    /**
+     * 历史导出入口：scroll 统计命中条数。
+     * <p>本方法没有落盘目标（历史签名如此），因此只做「能导出多少条」的探测；
+     * 真正的文件导出走 {@code UnifiedExportService}（按 v2 读别名 + 字段翻译）。
+     */
+    public int scrollExport(String indexName, Map<String, Object> conditions, int batchSize) {
+        try {
+            IndexProfile profile = profileOf(indexName);
+            SearchRequest request = new SearchRequest(profile.index);
+            request.scroll(new org.elasticsearch.core.TimeValue(60, java.util.concurrent.TimeUnit.SECONDS));
+            request.source(new SearchSourceBuilder()
+                    .size(Math.max(1, batchSize))
+                    .query(buildQuery(profile, conditions, indexName))
+                    .sort("_doc"));
+            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+            int total = 0;
+            String lastScrollId = null;
+            try {
+                while (response.getHits().getHits().length > 0) {
+                    total += response.getHits().getHits().length;
+                    lastScrollId = response.getScrollId();
+                    org.elasticsearch.action.search.SearchScrollRequest next =
+                            new org.elasticsearch.action.search.SearchScrollRequest(lastScrollId);
+                    next.scroll(new org.elasticsearch.core.TimeValue(60, java.util.concurrent.TimeUnit.SECONDS));
+                    response = client.scroll(next, RequestOptions.DEFAULT);
+                }
+            } finally {
+                if (lastScrollId != null) {
+                    // 不清理会一直占着 scroll 上下文，直到超时（每次导出泄漏一个）
+                    org.elasticsearch.action.search.ClearScrollRequest clear =
+                            new org.elasticsearch.action.search.ClearScrollRequest();
+                    clear.addScrollId(lastScrollId);
+                    client.clearScroll(clear, RequestOptions.DEFAULT);
+                }
+            }
+            log.info("[ES查询服务] 历史导出探测：index={} 可导出 {} 条（落盘导出请用 UnifiedExportService）",
+                    indexName, total);
+            return total;
+        } catch (Exception e) {
+            log.error("[ES查询服务] 历史导出探测失败 index={}", indexName, e);
+            return 0;
+        }
+    }
+
+    /** 按索引画像把逻辑条件翻译成 ES 查询；queryByConditions 与 scrollExport 共用。 */
+    private BoolQueryBuilder buildQuery(IndexProfile profile, Map<String, Object> conditions,
+                                        String indexName) {
+        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+        if (conditions == null) {
+            return boolQuery;
+        }
+        for (Map.Entry<String, Object> entry : conditions.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue() == null ? null : String.valueOf(entry.getValue());
+            if (key == null || value == null || value.isEmpty()) {
+                continue;
+            }
+            if (key.endsWith("_gte") || key.endsWith("_lte")) {
+                String base = key.substring(0, key.length() - 4);
+                if (!profile.timeField.equals(base)) {
+                    log.warn("[ES查询服务] 忽略未知时间字段 {}（{} 的时间字段是 {}）",
+                            key, indexName, profile.timeField);
+                    continue;
+                }
+                RangeQueryBuilder range = QueryBuilders.rangeQuery(profile.timeField)
+                        .format("yyyy-MM-dd HH:mm:ss");
+                if (key.endsWith("_gte")) {
+                    range.gte(value);
+                } else {
+                    range.lte(value);
+                }
+                boolQuery.filter(range);
+            } else if (isPlateKey(key)) {
+                boolQuery.filter(buildPlateQuery(value));
+            } else if (profile.routeField(key) != null) {
+                boolQuery.filter(QueryBuilders.wildcardQuery(profile.routeField(key),
+                        "*" + escapeWildcard(value) + "*"));
+            } else if (profile.searchableFields.contains(key)) {
+                boolQuery.filter(QueryBuilders.wildcardQuery(key, "*" + escapeWildcard(value) + "*"));
+            } else {
+                // v2 模板里快照/收费的 gantryname/roadname/... 是 index:false：
+                // 查不到不是「没数据」，而是「不可检索」。必须喊出来，不能静默 0 命中。
+                log.warn("[ES查询服务] 字段 {} 在 {} 上不可检索（index:false），已忽略该条件",
+                        key, indexName);
+            }
+        }
+        return boolQuery;
+    }
+
+    private static boolean isPlateKey(String key) {
+        return "platenumber".equals(key) || "vehicleplate".equals(key) || "envehicleid".equals(key);
+    }
+
+    /** 索引画像：真实读别名 + 业务时间字段 + 可检索字段 + 名称维度到 route_* 的映射。 */
+    static final class IndexProfile {
+        final String index;
+        final String timeField;
+        final Set<String> searchableFields;
+        final Map<String, String> routeFields;
+
+        IndexProfile(String index, String timeField, Set<String> searchableFields,
+                     Map<String, String> routeFields) {
+            this.index = index;
+            this.timeField = timeField;
+            this.searchableFields = searchableFields;
+            this.routeFields = routeFields;
+        }
+
+        String routeField(String logicalName) {
+            return routeFields.get(logicalName);
+        }
+    }
+
+    private IndexProfile profileOf(String indexName) {
+        String n = indexName == null ? "" : indexName.toLowerCase(Locale.ROOT);
+        if (n.startsWith("snapshot")) {
+            return new IndexProfile(snapshotIndex, "snapshottime",
+                    new HashSet<>(Arrays.asList("gantrycode", "sectioncode", "orgcode", "roadcode", "tollcode")),
+                    Collections.<String, String>emptyMap());
+        }
+        if (n.startsWith("fee")) {
+            return new IndexProfile(feeIndex, "transtime",
+                    new HashSet<>(Arrays.asList("gantryid", "sectioncode", "orgcode", "roadcode", "tollcode")),
+                    Collections.<String, String>emptyMap());
+        }
+        if (n.startsWith("trail") || n.startsWith("zdata_trail")) {
+            Map<String, String> routes = new LinkedHashMap<>();
+            routes.put("gantryname", "route_gantries");
+            routes.put("sectionname", "route_sections");
+            routes.put("roadname", "route_roads");
+            routes.put("orgname", "route_orgs");
+            routes.put("tollname", "route_tolls");
+            routes.put("entollstationname", "route_tolls");
+            routes.put("extollstationname", "route_tolls");
+            return new IndexProfile(trailIndex, "extime",
+                    new HashSet<>(Arrays.asList("trailtype", "entollstationid", "extollstationid")),
+                    routes);
+        }
+        throw new IllegalArgumentException("未知索引: " + indexName);
     }
 
     /**

@@ -7,7 +7,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -103,7 +102,7 @@ public class BillionLevelQueryService {
             if (sectionName != null) conditions.put("sectionname", sectionName);
             if (orgName != null) conditions.put("orgname", orgName);
             if (tollName != null) conditions.put("tollname", tollName);
-            return invokeQueryByConditions("snapshot_flow", conditions, pageNum, pageSize);
+            return elasticsearchQueryService.queryByConditions("snapshot_flow", conditions, pageNum, pageSize);
         } catch (Exception e) {
             log.error("[十亿级查询] ES查询失败，降级到 GaussDB", e);
             return emptyResult();
@@ -124,7 +123,7 @@ public class BillionLevelQueryService {
             if (startTime != null) conditions.put("transtime_gte", startTime);
             if (endTime != null) conditions.put("transtime_lte", endTime);
             if (plateNumber != null) conditions.put("vehicleplate", plateNumber);
-            return invokeQueryByConditions("fee_records", conditions, pageNum, pageSize);
+            return elasticsearchQueryService.queryByConditions("fee_records", conditions, pageNum, pageSize);
         } catch (Exception e) {
             log.error("[十亿级查询] ES查询失败", e);
             return emptyResult();
@@ -146,7 +145,7 @@ public class BillionLevelQueryService {
             if (endTime != null) conditions.put("extime_lte", endTime);
             if (plateNumber != null) conditions.put("envehicleid", plateNumber);
             if (stationName != null) conditions.put("extollstationname", stationName);
-            return invokeQueryByConditions("trail_fitting", conditions, pageNum, pageSize);
+            return elasticsearchQueryService.queryByConditions("trail_fitting", conditions, pageNum, pageSize);
         } catch (Exception e) {
             log.error("[十亿级查询] ES查询失败", e);
             return emptyResult();
@@ -163,7 +162,7 @@ public class BillionLevelQueryService {
             try {
                 log.info("[十亿级导出] 开始异步导出: index={}, conditions={}", indexName, conditions);
                 if (elasticsearchQueryService != null) {
-                    totalExported = invokeScrollExport(indexName, conditions, scrollBatchSize);
+                    totalExported = elasticsearchQueryService.scrollExport(indexName, conditions, scrollBatchSize);
                 }
                 log.info("[十亿级导出] 导出完成，共 {} 条", totalExported);
             } catch (Exception e) {
@@ -216,41 +215,6 @@ public class BillionLevelQueryService {
             log.info("[十亿级冷热分离] {} 删除冷数据 {} 条", tableName, deleted);
         } catch (Exception e) {
             log.error("[十亿级冷热分离] {} 归档失败", tableName, e);
-        }
-    }
-
-    /**
-     * 反射调用 ElasticsearchQueryService.queryByConditions
-     * 如果方法不存在，返回空结果
-     */
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> invokeQueryByConditions(String indexName, Map<String, Object> conditions, int pageNum, int pageSize) {
-        try {
-            Method method = elasticsearchQueryService.getClass().getMethod("queryByConditions", String.class, Map.class, int.class, int.class);
-            return (Map<String, Object>) method.invoke(elasticsearchQueryService, indexName, conditions, pageNum, pageSize);
-        } catch (NoSuchMethodException e) {
-            log.warn("[十亿级查询] ElasticsearchQueryService.queryByConditions 方法不存在，返回空结果");
-            return emptyResult();
-        } catch (Exception e) {
-            log.error("[十亿级查询] 反射调用 queryByConditions 失败", e);
-            return emptyResult();
-        }
-    }
-
-    /**
-     * 反射调用 ElasticsearchQueryService.scrollExport
-     * 如果方法不存在，返回 0
-     */
-    private int invokeScrollExport(String indexName, Map<String, Object> conditions, int batchSize) {
-        try {
-            Method method = elasticsearchQueryService.getClass().getMethod("scrollExport", String.class, Map.class, int.class);
-            return (int) method.invoke(elasticsearchQueryService, indexName, conditions, batchSize);
-        } catch (NoSuchMethodException e) {
-            log.warn("[十亿级导出] ElasticsearchQueryService.scrollExport 方法不存在，返回 0");
-            return 0;
-        } catch (Exception e) {
-            log.error("[十亿级导出] 反射调用 scrollExport 失败", e);
-            return 0;
         }
     }
 
