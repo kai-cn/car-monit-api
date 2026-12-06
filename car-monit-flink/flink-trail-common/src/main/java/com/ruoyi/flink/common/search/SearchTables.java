@@ -247,18 +247,40 @@ public final class SearchTables {
             }
             int eq = item.indexOf('=');
             if (eq <= 0 || eq == item.length() - 1) {
-                throw new IllegalArgumentException("--index-prefix 项格式应为 逻辑表=前缀，实际: " + item
-                        + "（整串示例: snapshot=snapshot-flow,fee=fee-records,trail=trail-fitting）");
+                throw new IllegalArgumentException("--index-prefix 项格式应为 逻辑表=前缀 或 旧前缀=新前缀，实际: " + item
+                        + "（整串示例: snapshot-flow-v2=snapshot-flow,fee-records-v2=fee-records,trail-fitting-v2=trail-fitting）");
             }
-            String logical = item.substring(0, eq).trim();
+            String key = item.substring(0, eq).trim();
             String prefix = item.substring(eq + 1).trim();
-            if (BASE_BY_LOGICAL.get(logical) == null) {
-                throw new IllegalArgumentException("未知逻辑表 " + logical + "，可选: " + BASE_BY_LOGICAL.keySet());
+            checkIndexPrefix(key, prefix);
+            if (BASE_BY_LOGICAL.containsKey(key)) {
+                overrides.put(key, prefix);
+                continue;
             }
-            checkIndexPrefix(logical, prefix);
-            overrides.put(logical, prefix);
+            // 也接受「旧前缀=新前缀」：snapshot-flow-v2 下有 5 个逻辑表（snapshot/prov/station/service/weight），
+            // 按逻辑表逐个写容易漏；按前缀写一次覆盖全部，漏配的风险小得多。
+            int matched = 0;
+            for (TableSpec base : BASE) {
+                if (base.indexPrefix().equals(key)) {
+                    overrides.put(base.logicalName(), prefix);
+                    matched++;
+                }
+            }
+            if (matched == 0) {
+                throw new IllegalArgumentException("未知逻辑表或索引前缀 " + key + "，可选逻辑表: "
+                        + BASE_BY_LOGICAL.keySet() + "，可选前缀: " + basePrefixes());
+            }
         }
         return overrides;
+    }
+
+    /** 代码里默认的索引前缀集合（诊断/报错提示用）。 */
+    public static java.util.Set<String> basePrefixes() {
+        java.util.Set<String> prefixes = new java.util.LinkedHashSet<String>();
+        for (TableSpec base : BASE) {
+            prefixes.add(base.indexPrefix());
+        }
+        return prefixes;
     }
 
     /** ES 索引名前缀合法性：小写、不以 {@code - _ +} 开头、不含 {@code \ / * ? " < > | , # :} 与空格。 */

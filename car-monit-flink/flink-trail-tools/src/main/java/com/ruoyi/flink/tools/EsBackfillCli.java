@@ -283,6 +283,7 @@ public final class EsBackfillCli {
                         // 抬到「墓碑/在线写入的真实版本 + 1」后重发
                         versions.remember(buf.get(idx)[0], buf.get(idx)[1], current);
                         retry.add(Integer.valueOf(idx));
+                        retried++;
                     } else {
                         // 默认模式写 version=0：文档（或墓碑）已存在 → 409 是预期，只补缺失，不算失败
                         skipped++;
@@ -292,7 +293,6 @@ public final class EsBackfillCli {
                 failed++;
                 errors.write(Json.write(item) + "\n");
             }
-            retried += pending.size() - retry.size();
             pending = retry;
         }
         // 4 轮后仍冲突：真实失败，必须让调用方看到

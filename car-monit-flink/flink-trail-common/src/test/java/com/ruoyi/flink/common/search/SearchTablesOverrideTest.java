@@ -77,6 +77,26 @@ class SearchTablesOverrideTest {
     }
 
     @Test
+    void parseAcceptsOldPrefixAsKey() {
+        // 按前缀写一次覆盖 5 个逻辑表：snapshot 的 5 类抓拍共用一个前缀，逐个写容易漏
+        Map<String, String> overrides = SearchTables.parseIndexPrefixOverrides(
+                "snapshot-flow-v2=snapshot-flow,fee-records-v2=fee-records,trail-fitting-v2=trail-fitting");
+        assertThat(overrides).hasSize(9);
+        for (String logical : new String[]{"snapshot", "prov", "station", "service", "weight"}) {
+            assertThat(overrides.get(logical)).as(logical).isEqualTo("snapshot-flow");
+        }
+        assertThat(overrides.get("fee")).isEqualTo("fee-records");
+        assertThat(overrides.get("trail")).isEqualTo("trail-fitting");
+    }
+
+    @Test
+    void parseRejectsUnknownKey() {
+        assertThatThrownBy(() -> SearchTables.parseIndexPrefixOverrides("snapshot-flow-v9=snapshot-flow"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("未知逻辑表或索引前缀");
+    }
+
+    @Test
     void applyChangesOnlyTargetedTables() {
         Map<String, String> overrides = new LinkedHashMap<>();
         overrides.put("snapshot", "snapshot-flow");

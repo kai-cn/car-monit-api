@@ -37,11 +37,27 @@ INFO ToolCli - 索引前缀已覆盖: {snapshot=snapshot-flow, prov=snapshot-flo
   service=snapshot-flow-v2, weight=snapshot-flow-v2, fee=fee-records-v2, fee_enter=fee-records-v2,
   fee_exit=fee-records-v2, trail=trail-fitting-v2}
 INFO EsBackfillCli -   snapshot [2026-12-06, 2026-12-07) rows=66 errors=0
-INFO EsBackfillCli - 回灌完成：rows=66 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=66
+INFO EsBackfillCli - 回灌完成：rows=66 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=66   # ← 统计口径 bug，见 3.1
 
 $ GET /snapshot-flow-202612/_count
 {"count":66,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
 ```
+
+### 3.1 顺带修掉的统计 bug：`retried` 把「成功」也算成「重试」
+
+原实现每轮无条件执行 `retried += pending.size() - retry.size()`，于是**所有成功写入都被计成「墓碑抬版本」**：
+首次回灌 66 条全新文档也打印 `retried=66`，运维会误以为每次都在抬版本。
+
+修复：只在「409 + overwrite 模式 + 真正入重试队列」时 `retried++`。复跑同一天（文档已存在）：
+
+```text
+INFO EsBackfillCli - 回灌完成：rows=66 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0
+GET /snapshot-flow-202612/_doc/snapshot:1796475480493705
+  _version=0  _seq_no=132     # 连跑 3 次 _version 恒为 0，external_gte 等版本重写，不膨胀
+```
+
+`skipped=0` 也是对的：`version=0 + external_gte` 对「当前版本 0」是**等版本覆盖**（不是 409），
+所以「重跑回灌」表现为幂等重写，而非跳过。
 
 ## 4. 切读（别名从 v2 移到 v3）
 
