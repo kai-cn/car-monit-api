@@ -86,6 +86,21 @@ public final class TableSpec {
         return indexPrefix + "-" + yyyyMM;
     }
 
+    /**
+     * 换一个索引前缀（其余字段/投影不变）。
+     *
+     * <p>用于「新旧链路切换」：v2 默认写 {@code snapshot-flow-v2-YYYYMM}，而 v3 读的是
+     * {@code snapshot-flow-YYYYMM}。切换时不必改代码，只要在作业/工具启动参数里把前缀
+     * 覆盖成 v3 的基名（见 {@link SearchTables#applyIndexPrefixOverrides(Map)}）。</p>
+     */
+    public TableSpec withIndexPrefix(String newPrefix) {
+        if (newPrefix == null || newPrefix.equals(indexPrefix)) {
+            return this;
+        }
+        return new TableSpec(logicalName, physicalTable, keyColumn, timeColumn, newPrefix,
+                plateColumn, colorCodeColumn, fieldMap, passthroughFields);
+    }
+
     @Override
     public String toString() {
         return logicalName + "(" + physicalTable + ")";

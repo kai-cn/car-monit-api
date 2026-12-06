@@ -1,5 +1,5 @@
 {
-  "index_patterns": ["fee-records-*"],
+  "index_patterns": ["fee-records-20*"],
   "priority": 100,
   "version": 3,
   "_meta": {
@@ -8,6 +8,7 @@
     "design": "architecture-traffic-query-design.md v1.3 §5.1.6 / §5.3 / §8.2"
   },
   "template": {
+    "aliases": { "fee-records-read": {} },
     "settings": {
       "number_of_shards": 1,
       "number_of_replicas": 1,
@@ -117,7 +118,8 @@
         "sectionname": { "type": "keyword", "index": false, "doc_values": false },
         "roadname": { "type": "keyword", "index": false, "doc_values": false },
         "gantryname": { "type": "keyword", "index": false, "doc_values": false },
-        "tollname": { "type": "keyword", "index": false, "doc_values": false }
+        "tollname": { "type": "keyword", "index": false, "doc_values": false },
+        "source_table": { "type": "keyword" }
       }
     }
   }

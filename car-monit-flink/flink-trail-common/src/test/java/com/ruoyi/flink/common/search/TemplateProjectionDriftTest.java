@@ -70,6 +70,55 @@ class TemplateProjectionDriftTest {
         return Json.readTree(body).path("template").path("mappings").path("properties");
     }
 
+    /**
+     * 切换前置条件：**同一份投影必须同时满足 v2 与 v3 模板**。
+     *
+     * <p>新旧链路切换的做法是给同步作业加 {@code --index-prefix}，让写入从
+     * {@code *-v2-YYYYMM} 换到 v3 的 {@code *-YYYYMM}。此时文档内容一字未改，
+     * 但模板从 v2 的 47/53/30 字段换成了 v3 的模板：v3 少一个字段（例如
+     * {@code source_table}、{@code route_tolls}），strict 就会把**每一条**文档 400 掉。
+     * 这个用例把「切换后会不会全量 400」提前到单测里回答。</p>
+     */
+    @Test
+    void v3TemplatesMustAcceptV2Projection() throws Exception {
+        for (TableSpec spec : SearchTables.all()) {
+            // 5 类抓拍共用 snapshot-flow 模板，按索引基名归组，而不是按逻辑表名逐个列
+            String v3File;
+            if (spec.indexPrefix().startsWith("snapshot-flow")) {
+                v3File = "snapshot_flow_template.json";
+            } else if (spec.indexPrefix().startsWith("fee-records")) {
+                v3File = "fee_records_template.json";
+            } else if (spec.indexPrefix().startsWith("trail-fitting")) {
+                v3File = "trail_fitting_template.json";
+            } else {
+                v3File = null;
+            }
+            assertThat(v3File).as("逻辑表 %s 找不到对应的 v3 模板", spec.logicalName()).isNotNull();
+
+            Map<String, Object> doc = SearchDocumentMapper.toDocument(spec, syntheticRow(spec));
+            assertThat(doc).as("表 %s 投影失败", spec.logicalName()).isNotNull();
+
+            JsonNode properties = v3TemplateProperties(v3File);
+            List<String> missing = new ArrayList<String>();
+            for (String field : doc.keySet()) {
+                if (!properties.has(field)) {
+                    missing.add(field);
+                }
+            }
+            assertThat(missing)
+                    .as("表 %s 的投影字段未在 v3 模板 %s 中定义；切到 v3 索引后会整条 400 进 DLQ",
+                            spec.logicalName(), v3File)
+                    .isEmpty();
+        }
+    }
+
+    private static JsonNode v3TemplateProperties(String file) throws Exception {
+        Path path = Paths.get("..", "..", "pro-business-api", "src", "main", "resources", "es", "v3", file);
+        assertThat(Files.exists(path)).as("v3 模板文件不存在: %s", path.toAbsolutePath()).isTrue();
+        String body = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        return Json.readTree(body).path("template").path("mappings").path("properties");
+    }
+
     /** 覆盖 fieldMap 全部列 + 主键/时间 + 透传字段的一行。 */
     private static Map<String, Object> syntheticRow(TableSpec spec) {
         Map<String, Object> row = new LinkedHashMap<String, Object>();

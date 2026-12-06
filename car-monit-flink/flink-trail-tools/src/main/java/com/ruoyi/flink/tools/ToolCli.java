@@ -41,6 +41,13 @@ public final class ToolCli {
         }
         String command = args[0];
         Map<String, String> opts = parse(args);
+        // 部署期索引前缀覆盖：回灌/派生/对账/重放全部走 SearchTables，这里设一次即全生效。
+        // 例：--index-prefix=snapshot=snapshot-flow,fee=fee-records,trail=trail-fitting
+        String prefixSpec = opts.get("index-prefix");
+        if (prefixSpec != null && !prefixSpec.trim().isEmpty()) {
+            LOG.info("索引前缀已覆盖: {}", com.ruoyi.flink.common.search.SearchTables.applyIndexPrefixOverrides(
+                    com.ruoyi.flink.common.search.SearchTables.parseIndexPrefixOverrides(prefixSpec)));
+        }
         switch (command) {
             case "e2e":
                 System.exit(E2ECli.run(opts));

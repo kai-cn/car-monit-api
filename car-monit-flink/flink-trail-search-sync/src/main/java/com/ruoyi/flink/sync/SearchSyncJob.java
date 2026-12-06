@@ -48,6 +48,16 @@ public final class SearchSyncJob {
         long flushMs = params.getLong("flush-ms", 1000);
         long checkpointMs = params.getLong("checkpoint-ms", 30000);
 
+        // 新旧链路切换开关：默认写 v2 索引（snapshot-flow-v2-YYYYMM）；
+        // 生产切到 v3 时传 --index-prefix snapshot=snapshot-flow,fee=fee-records,trail=trail-fitting，
+        // 写入立刻落到 v3 的月索引上（模板/别名由 pro-business-api 的 v3 bootstrap 建）。
+        String prefixSpec = params.get("index-prefix", "");
+        java.util.Map<String, String> prefixes = com.ruoyi.flink.common.search.SearchTables
+                .applyIndexPrefixOverrides(
+                        com.ruoyi.flink.common.search.SearchTables.parseIndexPrefixOverrides(prefixSpec));
+        LOG.info("索引前缀: {}（来源: {}）", prefixes,
+                prefixSpec.isEmpty() ? "代码默认（v2）" : "--index-prefix");
+
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
         env.enableCheckpointing(checkpointMs, CheckpointingMode.EXACTLY_ONCE);
         env.getCheckpointConfig().setMinPauseBetweenCheckpoints(10000);
