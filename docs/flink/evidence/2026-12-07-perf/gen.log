@@ -1,0 +1,410 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-07 00:49:47.409 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_rt_szdn_snapshot_flow_addcode=200000000, zdata_trail_fitting=10000000, ods_lwzxsfsj_fee_records_01=10000000, ods_rt_szdn_snapshot_flow_provcapture_addcode=10000000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=10000000, ods_lwzxsfsj_fee_station_enter_01=10000000, ods_lwzxsfsj_fee_station_exit_01=10000000, ods_szdn_province_border_vehicle_weight_newstructure=10000000, ods_cxzt_fwqclls=10000000}
+2026-12-07 00:49:48.719 INFO  [main] BulkDataGenerator - 断点续跑：ods_szdn_province_border_vehicle_weight_newstructure 已有 1190282 行
+2026-12-07 00:51:53.015 INFO  [main] BulkDataGenerator - 断点续跑：ods_rt_szdn_snapshot_flow_addcode 已有 161782137 行
+2026-12-07 00:51:57.175 INFO  [main] BulkDataGenerator - 断点续跑：ods_rt_szdn_snapshot_flow_provcapture_addcode 已有 4625934 行
+2026-12-07 00:51:57.798 INFO  [main] BulkDataGenerator - 断点续跑：ods_cxzt_fwqclls 已有 1190267 行
+2026-12-07 00:52:01.858 INFO  [main] BulkDataGenerator - 断点续跑：ods_rt_szdn_snapshot_flow_stationcapture_addcode 已有 9988237 行
+2026-12-07 00:52:06.631 INFO  [main] BulkDataGenerator - 断点续跑：ods_lwzxsfsj_fee_records_01 已有 9997082 行
+2026-12-07 00:52:09.078 INFO  [main] BulkDataGenerator - 断点续跑：ods_lwzxsfsj_fee_station_enter_01 已有 8076628 行
+2026-12-07 00:52:13.157 INFO  [main] BulkDataGenerator - 断点续跑：ods_lwzxsfsj_fee_station_exit_01 已有 8071623 行
+2026-12-07 00:52:51.563 INFO  [main] BulkDataGenerator - 断点续跑：zdata_trail_fitting 已有 8041646 行
+2026-12-07 00:52:51.748 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-07 00:52:51.863 INFO  [main] PartitionMaintenance - 轨迹日分区已就绪: 2026-09-06 ~ 2026-12-09，共 95 个
+2026-12-07 00:52:51.898 INFO  [main] IndexMaintenance - 已删除 ods_szdn_province_border_vehicle_weight_newstructure 的 0 个二级索引
+2026-12-07 00:52:51.900 INFO  [main] IndexMaintenance - 已删除 ods_rt_szdn_snapshot_flow_addcode 的 0 个二级索引
+2026-12-07 00:52:51.901 INFO  [main] IndexMaintenance - 已删除 ods_rt_szdn_snapshot_flow_provcapture_addcode 的 0 个二级索引
+2026-12-07 00:52:51.903 INFO  [main] IndexMaintenance - 已删除 ods_cxzt_fwqclls 的 0 个二级索引
+2026-12-07 00:52:51.904 INFO  [main] IndexMaintenance - 已删除 ods_rt_szdn_snapshot_flow_stationcapture_addcode 的 0 个二级索引
+2026-12-07 00:52:51.905 INFO  [main] IndexMaintenance - 已删除 ods_lwzxsfsj_fee_records_01 的 0 个二级索引
+2026-12-07 00:52:51.907 INFO  [main] IndexMaintenance - 已删除 ods_lwzxsfsj_fee_station_enter_01 的 0 个二级索引
+2026-12-07 00:52:51.908 INFO  [main] IndexMaintenance - 已删除 ods_lwzxsfsj_fee_station_exit_01 的 0 个二级索引
+2026-12-07 00:52:51.909 INFO  [main] IndexMaintenance - 已删除 zdata_trail_fitting 的 0 个二级索引
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.139 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.147 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.148 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.148 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.149 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id
+2026-12-07 00:52:52.153 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.244 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.245 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 00:52:52.249 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.250 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.333 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.334 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.337 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 00:52:52.338 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.339 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.339 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.339 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.339 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.341 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.342 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.343 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.343 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.343 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.343 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.343 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.344 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.345 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.345 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.345 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.347 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.347 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.348 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.349 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.349 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.349 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.434 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id
+2026-12-07 00:52:52.434 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.434 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.434 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.434 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.435 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.435 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.436 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.436 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.437 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.437 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.437 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.437 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.437 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id
+2026-12-07 00:52:52.438 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.438 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.438 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.438 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.439 INFO  [pool-2-thread-12] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.439 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.439 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.439 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.440 INFO  [pool-2-thread-15] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.441 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.441 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.441 INFO  [pool-2-thread-13] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-16] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-14] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-9] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.442 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.443 INFO  [pool-2-thread-10] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.443 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.443 INFO  [pool-2-thread-11] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.443 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id
+2026-12-07 00:52:52.446 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.446 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.446 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:52:52.447 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid
+2026-12-07 00:55:55.938 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 20000 个行程
+2026-12-07 00:55:56.436 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 20000 个行程
+2026-12-07 00:55:57.838 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 20000 个行程
+2026-12-07 00:55:57.942 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 20000 个行程
+2026-12-07 00:55:58.037 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 20000 个行程
+2026-12-07 00:56:05.244 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 20000 个行程
+2026-12-07 00:56:05.439 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 20000 个行程
+2026-12-07 00:56:05.542 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 20000 个行程
+2026-12-07 00:56:06.044 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 20000 个行程
+2026-12-07 00:56:06.539 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 20000 个行程
+2026-12-07 00:56:06.943 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 20000 个行程
+2026-12-07 00:56:07.143 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 20000 个行程
+2026-12-07 00:56:07.353 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 20000 个行程
+2026-12-07 00:56:07.549 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 20000 个行程
+2026-12-07 00:56:07.933 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 20000 个行程
+2026-12-07 00:56:20.549 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 20000 个行程
+2026-12-07 00:59:22.742 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 40000 个行程
+2026-12-07 00:59:23.339 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 40000 个行程
+2026-12-07 00:59:24.443 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 40000 个行程
+2026-12-07 00:59:24.534 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 40000 个行程
+2026-12-07 00:59:29.243 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 40000 个行程
+2026-12-07 00:59:39.035 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 40000 个行程
+2026-12-07 00:59:39.538 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 40000 个行程
+2026-12-07 00:59:40.735 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 40000 个行程
+2026-12-07 00:59:43.940 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 40000 个行程
+2026-12-07 00:59:44.948 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 40000 个行程
+2026-12-07 00:59:57.837 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 40000 个行程
+2026-12-07 00:59:58.648 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 40000 个行程
+2026-12-07 00:59:59.235 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 40000 个行程
+2026-12-07 00:59:59.352 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 40000 个行程
+2026-12-07 01:00:01.038 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 40000 个行程
+2026-12-07 01:00:01.236 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 40000 个行程
+2026-12-07 01:02:44.645 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 60000 个行程
+2026-12-07 01:02:46.035 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 60000 个行程
+2026-12-07 01:02:47.346 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 60000 个行程
+2026-12-07 01:02:47.734 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 60000 个行程
+2026-12-07 01:02:49.558 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 60000 个行程
+2026-12-07 01:02:55.138 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 60000 个行程
+2026-12-07 01:02:57.437 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 60000 个行程
+2026-12-07 01:03:00.043 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 60000 个行程
+2026-12-07 01:03:04.641 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 60000 个行程
+2026-12-07 01:03:05.652 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 60000 个行程
+2026-12-07 01:03:09.338 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 60000 个行程
+2026-12-07 01:03:11.935 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 60000 个行程
+2026-12-07 01:03:12.047 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 60000 个行程
+2026-12-07 01:03:12.435 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 60000 个行程
+2026-12-07 01:03:13.843 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 60000 个行程
+2026-12-07 01:03:14.336 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 60000 个行程
+2026-12-07 01:05:55.041 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 80000 个行程
+2026-12-07 01:05:57.636 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 80000 个行程
+2026-12-07 01:05:58.135 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 80000 个行程
+2026-12-07 01:05:58.138 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 80000 个行程
+2026-12-07 01:06:00.038 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 80000 个行程
+2026-12-07 01:06:06.334 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 80000 个行程
+2026-12-07 01:06:21.811 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 80000 个行程
+2026-12-07 01:06:21.811 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 80000 个行程
+2026-12-07 01:06:23.638 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 80000 个行程
+2026-12-07 01:06:26.541 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 80000 个行程
+2026-12-07 01:06:32.744 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 80000 个行程
+2026-12-07 01:06:34.147 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 80000 个行程
+2026-12-07 01:06:35.242 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 80000 个行程
+2026-12-07 01:06:35.644 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 80000 个行程
+2026-12-07 01:06:36.139 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 80000 个行程
+2026-12-07 01:06:40.845 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 80000 个行程
+2026-12-07 01:09:31.639 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 100000 个行程
+2026-12-07 01:09:31.938 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 100000 个行程
+2026-12-07 01:09:32.738 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 100000 个行程
+2026-12-07 01:09:33.439 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 100000 个行程
+2026-12-07 01:09:35.034 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 100000 个行程
+2026-12-07 01:09:36.438 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 100000 个行程
+2026-12-07 01:09:39.444 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 100000 个行程
+2026-12-07 01:09:40.844 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 100000 个行程
+2026-12-07 01:09:42.838 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 100000 个行程
+2026-12-07 01:09:45.837 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 100000 个行程
+2026-12-07 01:09:48.434 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 100000 个行程
+2026-12-07 01:09:51.841 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 100000 个行程
+2026-12-07 01:09:52.433 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 100000 个行程
+2026-12-07 01:09:53.242 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 100000 个行程
+2026-12-07 01:09:53.738 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 100000 个行程
+2026-12-07 01:10:12.095 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 100000 个行程
+2026-12-07 01:12:50.441 INFO  [pool-2-thread-11] BulkDataGenerator - worker 20340392 已生成 120000 个行程
+2026-12-07 01:12:52.044 INFO  [pool-2-thread-13] BulkDataGenerator - worker 20356230 已生成 120000 个行程
+2026-12-07 01:12:52.334 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 120000 个行程
+2026-12-07 01:12:53.440 INFO  [pool-2-thread-12] BulkDataGenerator - worker 20348311 已生成 120000 个行程
+2026-12-07 01:12:56.336 INFO  [pool-2-thread-14] BulkDataGenerator - worker 20364149 已生成 120000 个行程
+2026-12-07 01:12:56.735 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 120000 个行程
+2026-12-07 01:12:57.641 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 120000 个行程
+2026-12-07 01:13:03.833 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 120000 个行程
+2026-12-07 01:13:05.940 INFO  [pool-2-thread-7] BulkDataGenerator - worker 20308716 已生成 120000 个行程
+2026-12-07 01:13:09.043 INFO  [pool-2-thread-15] BulkDataGenerator - worker 20372068 已生成 120000 个行程
+2026-12-07 01:13:10.138 INFO  [pool-2-thread-6] BulkDataGenerator - worker 20300797 已生成 120000 个行程
+2026-12-07 01:13:12.241 INFO  [pool-2-thread-9] BulkDataGenerator - worker 20324554 已生成 120000 个行程
+2026-12-07 01:13:14.247 INFO  [pool-2-thread-10] BulkDataGenerator - worker 20332473 已生成 120000 个行程
+2026-12-07 01:13:14.335 INFO  [pool-2-thread-16] BulkDataGenerator - worker 20379987 已生成 120000 个行程
+2026-12-07 01:13:14.459 INFO  [pool-2-thread-8] BulkDataGenerator - worker 20316635 已生成 120000 个行程
+2026-12-07 01:13:14.843 INFO  [pool-2-thread-5] BulkDataGenerator - worker 20292878 已生成 120000 个行程
+2026-12-07 01:13:16.141 INFO  [main] BulkDataGenerator - 稀疏表补数启动：待补 3 张，线程 15（各表目标 {ods_szdn_province_border_vehicle_weight_newstructure=10000000, ods_rt_szdn_snapshot_flow_addcode=200000000, ods_rt_szdn_snapshot_flow_provcapture_addcode=10000000, ods_cxzt_fwqclls=10000000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=10000000, ods_lwzxsfsj_fee_records_01=10000000, ods_lwzxsfsj_fee_station_enter_01=10000000, ods_lwzxsfsj_fee_station_exit_01=10000000, zdata_trail_fitting=10000000}）
+2026-12-07 01:13:16.705 INFO  [pool-3-thread-15] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 01:13:16.734 INFO  [pool-3-thread-3] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 01:13:16.735 INFO  [pool-3-thread-5] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 01:13:16.735 INFO  [pool-3-thread-2] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 01:13:16.735 INFO  [pool-3-thread-4] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 01:13:16.735 INFO  [pool-3-thread-1] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id
+2026-12-07 01:13:16.736 INFO  [pool-3-thread-11] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 01:13:16.736 INFO  [pool-3-thread-14] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 01:13:16.736 INFO  [pool-3-thread-13] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 01:13:16.736 INFO  [pool-3-thread-12] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id
+2026-12-07 01:13:16.738 INFO  [pool-3-thread-7] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 01:13:16.738 INFO  [pool-3-thread-6] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 01:13:16.739 INFO  [pool-3-thread-10] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 01:13:16.739 INFO  [pool-3-thread-8] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 01:13:16.739 INFO  [pool-3-thread-9] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 2221739 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 2221739 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 2221739 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6220260 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 2717323 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 2221739 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6220260 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6220260 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 2717323 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 2717323 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 2221739 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6220260 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 2717323 行（目标 10000000）
+2026-12-07 01:14:04.017 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6220260 行（目标 10000000）
+2026-12-07 01:14:04.148 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 2728330 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6695046 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3006207 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 3946579 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 3946602 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6695046 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3006206 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6695047 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 3946581 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3006205 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6695046 行（目标 10000000）
+2026-12-07 01:14:34.033 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 3946601 行（目标 10000000）
+2026-12-07 01:14:34.052 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3008246 行（目标 10000000）
+2026-12-07 01:14:34.134 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 6696858 行（目标 10000000）
+2026-12-07 01:14:34.140 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3009491 行（目标 10000000）
+2026-12-07 01:14:34.149 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 3956834 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5082013 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5082016 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5082014 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7137955 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7137953 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3718049 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3718050 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5082019 行（目标 10000000）
+2026-12-07 01:15:04.040 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7137957 行（目标 10000000）
+2026-12-07 01:15:04.043 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7138278 行（目标 10000000）
+2026-12-07 01:15:04.133 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3720181 行（目标 10000000）
+2026-12-07 01:15:04.136 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7139559 行（目标 10000000）
+2026-12-07 01:15:04.141 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3721193 行（目标 10000000）
+2026-12-07 01:15:04.150 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5091182 行（目标 10000000）
+2026-12-07 01:15:04.245 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 3725089 行（目标 10000000）
+2026-12-07 01:15:34.041 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 4178522 行（目标 10000000）
+2026-12-07 01:15:34.041 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5793184 行（目标 10000000）
+2026-12-07 01:15:34.041 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5793183 行（目标 10000000）
+2026-12-07 01:15:34.041 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5793182 行（目标 10000000）
+2026-12-07 01:15:34.044 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7425144 行（目标 10000000）
+2026-12-07 01:15:34.048 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5795336 行（目标 10000000）
+2026-12-07 01:15:34.135 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 4180482 行（目标 10000000）
+2026-12-07 01:15:34.137 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7425784 行（目标 10000000）
+2026-12-07 01:15:34.143 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7425949 行（目标 10000000）
+2026-12-07 01:15:34.144 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7426080 行（目标 10000000）
+2026-12-07 01:15:34.148 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 7426332 行（目标 10000000）
+2026-12-07 01:15:34.153 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 5802258 行（目标 10000000）
+2026-12-07 01:15:34.246 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 4183160 行（目标 10000000）
+2026-12-07 01:15:34.246 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 4183174 行（目标 10000000）
+2026-12-07 01:15:34.352 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 4188169 行（目标 10000000）
+2026-12-07 01:16:04.042 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5153327 行（目标 10000000）
+2026-12-07 01:16:04.042 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 7373273 行（目标 10000000）
+2026-12-07 01:16:04.042 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 7373270 行（目标 10000000）
+2026-12-07 01:16:04.045 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8060006 行（目标 10000000）
+2026-12-07 01:16:04.053 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 7375728 行（目标 10000000）
+2026-12-07 01:16:04.136 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5157557 行（目标 10000000）
+2026-12-07 01:16:04.138 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8062864 行（目标 10000000）
+2026-12-07 01:16:04.148 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8062975 行（目标 10000000）
+2026-12-07 01:16:04.149 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8063058 行（目标 10000000）
+2026-12-07 01:16:04.234 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 7378905 行（目标 10000000）
+2026-12-07 01:16:04.243 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 7381478 行（目标 10000000）
+2026-12-07 01:16:04.248 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5161772 行（目标 10000000）
+2026-12-07 01:16:04.338 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5162924 行（目标 10000000）
+2026-12-07 01:16:04.349 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8066886 行（目标 10000000）
+2026-12-07 01:16:04.353 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5166027 行（目标 10000000）
+2026-12-07 01:16:34.043 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5948849 行（目标 10000000）
+2026-12-07 01:16:34.043 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 8601520 行（目标 10000000）
+2026-12-07 01:16:34.043 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 8601519 行（目标 10000000）
+2026-12-07 01:16:34.047 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8558119 行（目标 10000000）
+2026-12-07 01:16:34.054 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 8606045 行（目标 10000000）
+2026-12-07 01:16:34.149 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8560431 行（目标 10000000）
+2026-12-07 01:16:34.336 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8560869 行（目标 10000000）
+2026-12-07 01:16:34.336 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 8611183 行（目标 10000000）
+2026-12-07 01:16:34.337 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5957645 行（目标 10000000）
+2026-12-07 01:16:34.340 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5958107 行（目标 10000000）
+2026-12-07 01:16:34.341 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8561313 行（目标 10000000）
+2026-12-07 01:16:34.350 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 8562594 行（目标 10000000）
+2026-12-07 01:16:34.351 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5959868 行（目标 10000000）
+2026-12-07 01:16:34.433 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 5960485 行（目标 10000000）
+2026-12-07 01:16:34.434 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表 ods_cxzt_fwqclls 已生成 8614030 行（目标 10000000）
+2026-12-07 01:17:00.845 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 1690000 行
+2026-12-07 01:17:00.849 INFO  [pool-3-thread-5] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 1710000 行
+2026-12-07 01:17:00.852 INFO  [pool-3-thread-4] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 1695000 行
+2026-12-07 01:17:00.942 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 1700000 行
+2026-12-07 01:17:00.942 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 1708817 行
+2026-12-07 01:17:04.141 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 6985938 行（目标 10000000）
+2026-12-07 01:17:04.240 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 9219105 行（目标 10000000）
+2026-12-07 01:17:04.245 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 9219745 行（目标 10000000）
+2026-12-07 01:17:04.338 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 9221158 行（目标 10000000）
+2026-12-07 01:17:04.338 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 6989604 行（目标 10000000）
+2026-12-07 01:17:04.343 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 9221797 行（目标 10000000）
+2026-12-07 01:17:04.351 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表 ods_rt_szdn_snapshot_flow_provcapture_addcode 已生成 9223087 行（目标 10000000）
+2026-12-07 01:17:04.436 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 6991420 行（目标 10000000）
+2026-12-07 01:17:04.444 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 6992943 行（目标 10000000）
+2026-12-07 01:17:04.444 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 6993040 行（目标 10000000）
+2026-12-07 01:17:25.553 INFO  [pool-3-thread-11] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 850145 行
+2026-12-07 01:17:25.554 INFO  [pool-3-thread-14] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 845141 行
+2026-12-07 01:17:25.636 INFO  [pool-3-thread-15] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 846348 行
+2026-12-07 01:17:25.637 INFO  [pool-3-thread-13] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 845000 行
+2026-12-07 01:17:25.654 INFO  [pool-3-thread-12] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 847800 行
+2026-12-07 01:17:34.144 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 9121041 行（目标 10000000）
+2026-12-07 01:17:34.353 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 9146046 行（目标 10000000）
+2026-12-07 01:17:34.445 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 9152438 行（目标 10000000）
+2026-12-07 01:17:34.458 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 9155949 行（目标 10000000）
+2026-12-07 01:17:34.465 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表 ods_szdn_province_border_vehicle_weight_newstructure 已生成 9158355 行（目标 10000000）
+2026-12-07 01:17:51.050 INFO  [pool-3-thread-8] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 1705000 行
+2026-12-07 01:17:51.056 INFO  [pool-3-thread-9] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 1690000 行
+2026-12-07 01:17:51.071 INFO  [pool-3-thread-6] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 1714258 行
+2026-12-07 01:17:51.073 INFO  [pool-3-thread-10] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 1705000 行
+2026-12-07 01:17:51.073 INFO  [pool-3-thread-7] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 1689701 行
+2026-12-07 01:38:23.392 INFO  [main] IndexMaintenance - 索引重建完成: /workspace/car-monit-api/car-monit-flink/deploy/sql/03-indexes.sql
+2026-12-07 01:38:25.743 INFO  [main] BulkDataGenerator - ANALYZE ods_szdn_province_border_vehicle_weight_newstructure 完成，耗时 2343 ms
+2026-12-07 01:38:28.423 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_addcode 完成，耗时 2680 ms
+2026-12-07 01:38:30.531 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_provcapture_addcode 完成，耗时 2108 ms
+2026-12-07 01:38:32.175 INFO  [main] BulkDataGenerator - ANALYZE ods_cxzt_fwqclls 完成，耗时 1644 ms
+2026-12-07 01:38:34.371 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_stationcapture_addcode 完成，耗时 2196 ms
+2026-12-07 01:38:37.167 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_records_01 完成，耗时 2795 ms
+2026-12-07 01:38:39.218 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_station_enter_01 完成，耗时 2051 ms
+2026-12-07 01:38:41.503 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_station_exit_01 完成，耗时 2284 ms
+2026-12-07 01:42:35.821 INFO  [main] BulkDataGenerator - ANALYZE zdata_trail_fitting 完成，耗时 234318 ms
+2026-12-07 01:42:35.827 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=16, 总行数=280000000, 耗时=2984.3s, 吞吐=93826 行/s
+2026-12-07 01:42:35.827 INFO  [main] BulkDataGenerator - 各表行数: {ods_szdn_province_border_vehicle_weight_newstructure=10000000, ods_rt_szdn_snapshot_flow_addcode=200000000, ods_rt_szdn_snapshot_flow_provcapture_addcode=10000000, ods_cxzt_fwqclls=10000000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=10000000, ods_lwzxsfsj_fee_records_01=10000000, ods_lwzxsfsj_fee_station_enter_01=10000000, ods_lwzxsfsj_fee_station_exit_01=10000000, zdata_trail_fitting=10000000}
