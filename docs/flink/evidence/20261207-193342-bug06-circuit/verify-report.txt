@@ -1,0 +1,33 @@
+BUG-06 两层修复真链路验证报告（2026-12-07 19:33，真 Kafka + 真 PG + Flink 集群）
+================================================================================
+作业: TrailPipelineJob 8589568c9529c6e590c79df019f689f9
+     fresh group bug06-dlq-verify-1796640130, parallelism=2, checkpoint 10s
+jar: flink-trail-job-1.0.0.jar（18:40 构建，含 TableSchema.validate/RejectionCircuitBreaker/DlqPublisher）
+
+【第一层：入库前类型预校验】PASS
+- 发送 noentry(4条) + badtype 毒丸 big_id="not-a-number-xxx"(1条) + dup(101条)
+- 指标: raw_rows_written=21(+107), raw_rows_rejected=1
+- PG: ods_raw_event_archive=27, snapshot_flow 赣Y90011=2（dup 101 条幂等收敛 ✓）
+- DLQ: badtype 毒丸以 errorCode=PREVALIDATE_TYPE_MISMATCH 进 DLQ（进 DB 前拦截 ✓）
+  旧实现靠 executeBatch 报错才发现（JDBC_WRITE_REJECTED 路径），现在 DB 零接触
+
+【第二层：毒丸熔断】PASS
+- 追加 220 条毒丸洪水（窗口 1000/min-events 200/ratio 0.5 默认参数）
+- 作业 FAILED，异常栈精准命中:
+  java.lang.IllegalStateException: 毒丸熔断触发（预校验）: 最近 200 条中拒绝 200 条（阈值 100%），
+  疑似上游格式漂移或系统性脏数据；拒绝明细已落 DLQ，请人工介入
+    at RawOdsJdbcSink.tripIfNeeded(RawOdsJdbcSink.java:258)
+- 重启策略 FixedDelay(3 次) 重启回放毒丸 → 再次熔断 → 最终 FAILED：
+  即设计文档「重启-熔断循环保持红色、逼人介入」的预期行为（fail-loud）
+- DLQ 终态 834 条（PREVALIDATE 818 = 240+ 回放重拒绝；解析侧 16）
+
+【单测】TableSchemaValidateTest(13) + RejectionCircuitBreakerTest(6) 全过（18:38）
+
+【验证中发现的既有缺陷（非本轮引入）】
+- OBS-07 producer.py `send` 动作是 no-op：发送循环只写在 send-assert 分支里，
+  单独 send 从不发消息且 exit=0（本轮已修复）
+- OBS-08 raw sink 尾批无定时 flush：flush 仅在 invoke() 里触发（批满 200 或距上次≥5s），
+  一次性发完后最后一批永远滞留缓冲区。连续流生产无影响，稀疏流会表现为「数据延迟落库」。
+  修法：注册 processing-time timer 定期 flush（未修，登记待办）
+
+【结论】BUG-06 剩余两层（入库前类型校验 + 毒丸熔断）+ 拒绝记录落 DLQ 全部在真集群验证通过。

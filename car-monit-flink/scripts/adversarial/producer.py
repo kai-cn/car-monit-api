@@ -447,6 +447,18 @@ def main():
     else:
         cases = [args.case]
     results = []
+    if args.action == "send":
+        # 2026-12-07 实测修复：send 动作此前是 no-op——发送循环只写在 send-assert 分支里，
+        # 单独 `send --case X` 从不发消息且 exit=0（历史对抗记录里凡单独用 send 的轮次都可疑）。
+        for case in cases:
+            if case not in CASES:
+                print(json.dumps({"case": case, "error": "unknown"}, ensure_ascii=False))
+                continue
+            msgs = CASES[case]()
+            send(msgs, key=CASE_PLATES.get(case))
+            print(json.dumps({"case": case, "sent": len(msgs), "plate": CASE_PLATES.get(case)},
+                             ensure_ascii=False))
+        return
     if args.action == "send-assert":
         # 2026-12-07 实测：作业消费有分钟级延迟（Kafka 积压/攒批），逐条「send+8s+assert」
         # 会在数据落库前就判定失败。改为：先发完全部用例，再按 archive 入库量轮询等待，

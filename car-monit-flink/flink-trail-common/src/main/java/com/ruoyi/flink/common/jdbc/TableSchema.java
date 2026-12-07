@@ -58,6 +58,107 @@ public class TableSchema {
             return dataType;
         }
 
+        /**
+         * 入库前单列预校验：返回 null 表示合法，否则返回原因。
+         * 规则从宽：只拦截「数据库必然拒绝或必然产生语义损坏」的值；
+         * 处于灰色地带的（如时间格式变体）放行给数据库精确把关。
+         */
+        public String validate(Object value) {
+            if (value == null) {
+                return nullable ? null : "非空列[" + name + "]值缺失";
+            }
+            String type = dataType.toLowerCase(Locale.ROOT);
+            if (type.contains("bigint")) {
+                return integralError(value, null, null);
+            }
+            if (type.contains("integer")) {
+                return integralError(value, (long) Integer.MIN_VALUE, (long) Integer.MAX_VALUE);
+            }
+            if (type.contains("smallint")) {
+                return integralError(value, (long) Short.MIN_VALUE, (long) Short.MAX_VALUE);
+            }
+            if (type.contains("numeric") || type.contains("decimal")
+                    || type.contains("double")) {
+                return decimalError(value);
+            }
+            if (type.contains("timestamp")) {
+                return timeLikeError(value);
+            }
+            if (type.contains("date") && !type.contains("timestamp")) {
+                return timeLikeError(value);
+            }
+            if (type.contains("boolean")) {
+                return booleanError(value);
+            }
+            return null;
+        }
+
+        private String integralError(Object value, Long floor, Long ceiling) {
+            if (value instanceof Number) {
+                return checkIntegralRange(((Number) value).longValue(), floor, ceiling);
+            }
+            String s = String.valueOf(value).trim();
+            if (s.isEmpty()) {
+                return "整型列[" + name + "]收到空白值";
+            }
+            try {
+                return checkIntegralRange(new java.math.BigDecimal(s).longValueExact(), floor, ceiling);
+            } catch (ArithmeticException | NumberFormatException e) {
+                return "整型列[" + name + "]收到非整数: " + abbreviate(s);
+            }
+        }
+
+        private String checkIntegralRange(long v, Long floor, Long ceiling) {
+            if ((floor != null && v < floor) || (ceiling != null && v > ceiling)) {
+                return "整型列[" + name + "]值越界: " + v;
+            }
+            return null;
+        }
+
+        private String decimalError(Object value) {
+            if (value instanceof Number) {
+                return null;
+            }
+            String s = String.valueOf(value).trim();
+            if (s.isEmpty()) {
+                return "数值列[" + name + "]收到空白值";
+            }
+            try {
+                new java.math.BigDecimal(s);
+                return null;
+            } catch (NumberFormatException e) {
+                return "数值列[" + name + "]收到非数值: " + abbreviate(s);
+            }
+        }
+
+        /** 时间类列：仅拦截「首字符非数字」的明显垃圾（如 'abc'）；格式变体交给数据库。 */
+        private String timeLikeError(Object value) {
+            if (value instanceof java.util.Date || value instanceof java.time.temporal.Temporal) {
+                return null;
+            }
+            String s = String.valueOf(value).trim();
+            if (s.isEmpty() || !Character.isDigit(s.charAt(0))) {
+                return "时间列[" + name + "]收到非法时间值: " + abbreviate(s);
+            }
+            return null;
+        }
+
+        private String booleanError(Object value) {
+            if (value instanceof Boolean) {
+                return null;
+            }
+            String s = String.valueOf(value).trim().toLowerCase(Locale.ROOT);
+            if (s.isEmpty() || "true".equals(s) || "false".equals(s)
+                    || "t".equals(s) || "f".equals(s) || "1".equals(s) || "0".equals(s)) {
+                return null;
+            }
+            return "布尔列[" + name + "]收到非法布尔值: " + abbreviate(s);
+        }
+
+        private String abbreviate(String s) {
+            return s.length() <= 32 ? s : s.substring(0, 32) + "...";
+        }
+
         public boolean isNullable() {
             return nullable;
         }
@@ -149,6 +250,35 @@ public class TableSchema {
             this.columnSlots[i] = layout.register(column.getName());
             this.columnTags[i] = column.tag();
         }
+    }
+
+    /** 测试与自省用：不经数据库直接组装列清单。 */
+    static TableSchema of(String schema, String table, List<Column> columns, String primaryKey) {
+        return new TableSchema(schema, table, columns, primaryKey);
+    }
+
+    /**
+     * 入库前类型预校验（BUG-06 第一层）。values 与 {@link #values(Map)} 的列顺序一致。
+     *
+     * <p>目的：类型垃圾（如 <code>big_id</code> 收到非数字串）在进数据库<b>之前</b>就被隔离，
+     * 而不是依赖 <code>executeBatch</code> 报错才发现——后者会拖垮整批 200 条正常流水，
+     * 且 checkpoint 回放必然复发。预校验只拦截「明显非法」的值；精确校验仍由数据库把关，
+     * 被库拒绝的记录走逐条隔离 + DLQ（sink 侧职责）。</p>
+     *
+     * @return null 表示全部合法；否则返回首条错误（列名 + 原因）
+     */
+    public String validate(Object[] values) {
+        if (values == null) {
+            return null;
+        }
+        int n = Math.min(values.length, columns.size());
+        for (int i = 0; i < n; i++) {
+            String err = columns.get(i).validate(values[i]);
+            if (err != null) {
+                return err;
+            }
+        }
+        return null;
     }
 
     /** 列下标 → payload 槽位。 */

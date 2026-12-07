@@ -64,6 +64,10 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
     private transient Counter writtenCounter;
     private transient Counter rejectedCounter;
     private transient boolean archiveEnabled;
+    /** BUG-06 第二层：拒绝率滑窗熔断（预校验与数据库级拒绝都计入）。 */
+    private transient RejectionCircuitBreaker breaker;
+    /** BUG-06 收尾：入库侧拒绝记录落 DLQ topic（不再只写日志/指标）。 */
+    private transient DlqPublisher dlqPublisher;
 
     public RawOdsJdbcSink(PipelineOptions options) {
         this.options = options;
@@ -117,6 +121,18 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         lastFlushAt = System.currentTimeMillis();
         writtenCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.written");
         rejectedCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.rejected");
+        breaker = new RejectionCircuitBreaker(
+                Integer.parseInt(options.get("sink.circuit.window", "1000")),
+                Integer.parseInt(options.get("sink.circuit.min-events", "200")),
+                Double.parseDouble(options.get("sink.circuit.reject-ratio", "0.5")));
+        String dlqTopic = options.get("kafka.topic.dlq", "trail-invalid-dlq");
+        if (Boolean.parseBoolean(options.get("sink.reject.dlq.enabled", "true")) && dlqTopic != null && !dlqTopic.isEmpty()) {
+            dlqPublisher = new DlqPublisher(options.kafkaBootstrap(), dlqTopic,
+                    "ods-reject-dlq-" + getRuntimeContext().getIndexOfThisSubtask());
+            dlqPublisher.open();
+        } else {
+            LOG.warn("入库侧拒绝记录不落 DLQ（sink.reject.dlq.enabled=false 或未配置 topic）——拒绝将只有日志/指标痕迹");
+        }
     }
 
     /** cancel/close 阶段的限时 flush：超时即放弃在途批次，绝不让 task 关闭线程无限阻塞。 */
@@ -151,34 +167,73 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         }
         List<StandardEvent> pending = new ArrayList<StandardEvent>(buffer);
         buffer.clear();
+
+        // ---------- BUG-06 第一层：入库前类型预校验 ----------
+        // 类型垃圾（如 big_id 收到非数字串）在进数据库之前就隔离出来，
+        // 不再依赖 executeBatch 报错才发现——后者会拖垮整批 200 条正常流水，
+        // 且 checkpoint 回放必然把同一毒丸再次读出（无限失败循环的根源）。
+        List<StandardEvent> writable = new ArrayList<StandardEvent>(pending.size());
+        int preRejected = 0;
+        for (StandardEvent event : pending) {
+            TableSchema schema = schemas.get(event.getStateType());
+            if (schema == null) {
+                // 该来源的表不可用（open 时已告警跳过），保留原行为：不计熔断
+                writable.add(event);
+                continue;
+            }
+            String err = schema.validate(schema.values(event.getPayload()));
+            if (err != null) {
+                preRejected++;
+                rejectedCounter.inc();
+                breaker.recordReject();
+                publishDlq(event, "PREVALIDATE_TYPE_MISMATCH", err);
+                LOG.error("原始流水预校验拒绝（不入库）: eventId={}, stateType={}, kafka={}-{}, err={}",
+                        event.getEventId(), event.getStateType(),
+                        event.getKafkaTopic(), event.getKafkaOffset(), err);
+                continue;
+            }
+            writable.add(event);
+        }
+        if (writable.isEmpty()) {
+            lastFlushAt = System.currentTimeMillis();
+            tripIfNeeded("预校验");
+            return;
+        }
+
         try {
-            writeBatch(pending);
+            writeBatch(writable);
             connection.commit();
-            writtenCounter.inc(pending.size());
+            writtenCounter.inc(writable.size());
+            for (int i = 0; i < writable.size(); i++) {
+                breaker.recordOk();
+            }
             lastFlushAt = System.currentTimeMillis();
         } catch (SQLException e) {
             // 批量写入失败：整批已随事务回滚。此处**不能**直接抛出让作业失败——
-            // 只要一条脏数据（例如 big_id 非数字、字段超长）就能让整批 200 条正常流水一起丢，
+            // 只要一条脏数据（例如字段超长、越界值漏网）就能让整批 200 条正常流水一起丢，
             // 且 checkpoint 回放会把同一条毒丸再次读出，形成无限失败循环（实测 BUG-06）。
             // 降级为逐条写入：把坏记录隔离出来，好记录照常入库。
-            LOG.error("原始流水批量写入失败，降级逐条重试: size={}, err={}", pending.size(), e.getMessage());
+            LOG.error("原始流水批量写入失败，降级逐条重试: size={}, err={}", writable.size(), e.getMessage());
             safeRollback();
             // executeBatch 失败后语句里的批次仍然存在，必须清空：
             // 否则下一轮 addBatch 会把这条毒丸一起带上，形成"每 200 条重试一次"的慢性死亡。
             clearBatches();
             int ok = 0;
             int rejected = 0;
-            for (StandardEvent event : pending) {
+            for (StandardEvent event : writable) {
                 try {
                     writeOne(event);
                     connection.commit();
                     ok++;
+                    breaker.recordOk();
                 } catch (SQLException one) {
                     rejected++;
                     safeRollback();
                     rejectedCounter.inc();
-                    // 脏数据必须留下可定位的痕迹：eventId + 车牌 + 来源 + 原始异常
-                    LOG.error("原始流水被拒绝（已隔离，不影响同批其他记录）: eventId={}, stateType={}, plate={}, kafka={}-{}, err={}",
+                    breaker.recordReject();
+                    // 拒绝记录必须落 DLQ（可回放、可聚合告警），日志只是辅助痕迹
+                    publishDlq(event, "JDBC_WRITE_REJECTED", one.getMessage());
+                    LOG.error("原始流水被拒绝（已隔离+进DLQ，不影响同批其他记录）: eventId={}, stateType={}, plate={}, kafka={}-{}, err={}",
                             event.getEventId(), event.getStateType(), event.getPlateRaw(),
                             event.getKafkaTopic(), event.getKafkaOffset(), one.getMessage());
                 }
@@ -191,6 +246,39 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
             }
             LOG.warn("原始流水降级写入完成: 成功={}, 拒绝={}", ok, rejected);
         }
+        // ---------- BUG-06 第二层：毒丸熔断 ----------
+        // 本批处理完后统一检查：拒绝率（预校验 + DB 级）超阈值即熔断，
+        // 宁可作业变红让人介入，也不能静默丢弃大面积数据。
+        tripIfNeeded("入库");
+    }
+
+    /** 熔断检查：触发即抛异常，作业失败 → checkpoint 重启 → 告警介入。 */
+    private void tripIfNeeded(String phase) {
+        if (breaker.tripped()) {
+            throw new IllegalStateException(String.format(
+                    "毒丸熔断触发（%s）: 最近 %d 条中拒绝 %d 条（阈值 %.0f%%），"
+                            + "疑似上游格式漂移或系统性脏数据；拒绝明细已落 DLQ，请人工介入",
+                    phase, breaker.sampled(), breaker.rejectCount(),
+                    breaker.rejectCount() * 100.0 / Math.max(1, breaker.sampled())));
+        }
+    }
+
+    /** 拒绝记录发 DLQ topic；发送失败即抛（与 KafkaDlqSink 同语义：不静默丢拒绝记录）。 */
+    private void publishDlq(StandardEvent event, String errorCode, String message) {
+        if (dlqPublisher == null) {
+            return;
+        }
+        DlqRecord record = new DlqRecord();
+        record.setRawMessage(Json.write(event.getPayload()));
+        record.setKafkaTopic(event.getKafkaTopic() == null ? options.rawTopic() : event.getKafkaTopic());
+        record.setKafkaPartition(event.getKafkaPartition());
+        record.setKafkaOffset(event.getKafkaOffset());
+        record.setEventId(event.getEventId());
+        record.setStateType(event.getStateType().code());
+        record.setErrorCode(errorCode);
+        record.setErrorMessage(message);
+        record.setFailedAt(System.currentTimeMillis());
+        dlqPublisher.publish(record);
     }
 
     private void writeBatch(List<StandardEvent> events) throws SQLException {
@@ -302,6 +390,9 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
             }
             if (archiveStmt != null) {
                 archiveStmt.close();
+            }
+            if (dlqPublisher != null) {
+                dlqPublisher.close();
             }
             if (connection != null) {
                 connection.close();

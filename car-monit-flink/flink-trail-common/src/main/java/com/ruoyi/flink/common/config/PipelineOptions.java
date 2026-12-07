@@ -55,6 +55,12 @@ public class PipelineOptions implements Serializable {
         options.put("sink.raw.enabled", "true");
         options.put("sink.raw.archive.enabled", "true");
         options.put("sink.outbox.enabled", "true");
+        // BUG-06 第二层：毒丸熔断（拒绝率滑窗）与入库侧拒绝落 DLQ
+        options.put("sink.circuit.enabled", "true");
+        options.put("sink.circuit.window", "1000");
+        options.put("sink.circuit.min-events", "200");
+        options.put("sink.circuit.reject-ratio", "0.5");
+        options.put("sink.reject.dlq.enabled", "true");
 
         options.put("redis.enabled", "false");
         options.put("redis.host", "127.0.0.1");
