@@ -1,6 +1,12 @@
-# GitHub Actions（推送 6f569c57 后自动触发，2026-12-07）
+# GitHub Actions（iot-flink-deepseek，2026-12-07）
+# 代码提交 6f569c57（造数/A-B + sink 尾批修复）
 flink-ci          run 47850043798  completed success
 flink-full-link   run 47850043611  completed success
+# 代码提交 8f9883b2（BUG-21 varchar 长度预校验）
+flink-ci          run 47856345211  completed success
+flink-full-link   run 47856344849  completed success
 # URL
 https://github.com/kai-cn/car-monit-api/actions/runs/47850043798
 https://github.com/kai-cn/car-monit-api/actions/runs/47850043611
+https://github.com/kai-cn/car-monit-api/actions/runs/47856345211
+https://github.com/kai-cn/car-monit-api/actions/runs/47856344849
