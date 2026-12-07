@@ -1,0 +1,1 @@
+{"jobs":[{"jid":"7d6bb8c25a147f1f65be39c143c47c6c","name":"car-monit-trail-pipeline","start-time":1796611751072,"end-time":-1,"duration":215634,"state":"RUNNING","last-modification":1796611782268,"tasks":{"running":13,"canceling":0,"canceled":0,"total":14,"created":0,"scheduled":0,"deploying":0,"reconciling":0,"finished":1,"initializing":0,"failed":0}}]}

@@ -1,0 +1,5 @@
+ pid  |       dur       |                                             q                                              
+------+-----------------+--------------------------------------------------------------------------------------------
+ 1972 | 00:06:36.631974 | SELECT count(*) FROM (SELECT cid FROM jl_data01.zdata_trail_fitting GROUP BY cid HAVING co
+(1 row)
+

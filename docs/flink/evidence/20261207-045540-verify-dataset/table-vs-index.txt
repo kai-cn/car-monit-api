@@ -1,0 +1,8 @@
+ods_rt_szdn_snapshot_flow_addcode|60 GB|8529 MB
+ods_szdn_province_border_vehicle_weight_newstructure|4359 MB|363 MB
+ods_rt_szdn_snapshot_flow_provcapture_addcode|2604 MB|276 MB
+ods_lwzxsfsj_fee_records_01|2056 MB|687 MB
+ods_cxzt_fwqclls|2056 MB|391 MB
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|2058 MB|295 MB
+ods_lwzxsfsj_fee_station_exit_01|1776 MB|361 MB
+ods_lwzxsfsj_fee_station_enter_01|1260 MB|244 MB

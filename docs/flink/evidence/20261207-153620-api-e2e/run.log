@@ -1,0 +1,10 @@
+PASS|snapshot_list|total=18=db
+PASS|snapshot_fields|required fields present
+PASS|fee_list|total=10
+PASS|trail_query|total=2
+PASS|trail_points|all rows have trailList points (73 pts)
+PASS|snapshot_time_only|total=18
+PASS|es_snapshot_fuzzy|rows=10
+PASS|es_trail_query|rows=2
+PASS|stats_group|buckets=4
+PASS|export_display|task=e16d2914539b4146a8a820e90f318f19 rows=19

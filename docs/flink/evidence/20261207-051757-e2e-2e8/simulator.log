@@ -1,0 +1,20 @@
+2026-12-07 05:20:00.694 INFO  [main] SimulatorCli - 已产生 trips=2793, events=116023, sent=113100, duplicated=3398, delayedPending=2923
+2026-12-07 05:20:03.871 INFO  [main] SimulatorCli - 已产生 trips=2900, events=121073, sent=118105, duplicated=3540, delayedPending=2968
+2026-12-07 05:20:07.355 INFO  [main] SimulatorCli - 已产生 trips=3015, events=126101, sent=123105, duplicated=3715, delayedPending=2996
+2026-12-07 05:20:11.585 INFO  [main] SimulatorCli - 已产生 trips=3146, events=131165, sent=128251, duplicated=3859, delayedPending=2914
+2026-12-07 05:20:15.320 INFO  [main] SimulatorCli - 已产生 trips=3270, events=136255, sent=133327, duplicated=4021, delayedPending=2928
+2026-12-07 05:20:19.196 INFO  [main] SimulatorCli - 已产生 trips=3395, events=141342, sent=138384, duplicated=4157, delayedPending=2958
+2026-12-07 05:20:23.130 INFO  [main] SimulatorCli - 已产生 trips=3523, events=146409, sent=143520, duplicated=4322, delayedPending=2889
+2026-12-07 05:20:27.061 INFO  [main] SimulatorCli - 已产生 trips=3646, events=151507, sent=148607, duplicated=4475, delayedPending=2900
+2026-12-07 05:20:30.694 INFO  [main] SimulatorCli - 已产生 trips=3767, events=156524, sent=153606, duplicated=4634, delayedPending=2918
+2026-12-07 05:20:30.900 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-07 05:20:30.905 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-07 05:20:30.905 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-07 05:20:30.905 INFO  [main] Metrics - Metrics reporters closed
+2026-12-07 05:20:30.905 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered
+2026-12-07 05:20:30.905 INFO  [main] SimulatorCli - 模拟结束: trips=3771, events=156658, sent=156658, duplicated=4635, failed=0
+2026-12-07 05:20:30.906 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-07 05:20:30.907 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-07 05:20:30.907 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-07 05:20:30.907 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-07 05:20:30.907 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered

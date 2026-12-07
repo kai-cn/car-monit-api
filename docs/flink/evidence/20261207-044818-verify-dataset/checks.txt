@@ -1,0 +1,43 @@
+[verify] 2026-12-07T04:48:18+08:00 schema=jl_data01 expect_gantry=110000000 expect_side=5000000
+--- 1) 行数（精确 count(*)）
+gantry_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|110000000|FAIL
+ods_lwzxsfsj_fee_records_01_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+zdata_trail_fitting_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_lwzxsfsj_fee_station_enter_01_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_lwzxsfsj_fee_station_exit_01_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_rt_szdn_snapshot_flow_provcapture_addcode_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_rt_szdn_snapshot_flow_stationcapture_addcode_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_szdn_province_border_vehicle_weight_newstructure_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+ods_cxzt_fwqclls_rows|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|5000000|FAIL
+--- 2) 唯一性（约束存在性 + 抽样重复）
+gantry_pk_present|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_pk_present|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+gantry_dup_sampled|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_dup_sampled|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+--- 3) 空值（抽样，避免亿级全扫）
+trail_null_plate|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_null_extime|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_empty_points|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+gantry_null_plate|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+gantry_null_time|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+gantry_null_bigid|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+--- 4) 轨迹点契约（抽样 1%）
+trail_bad_point_json|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_point_types|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|ZdTrails:*|-
+trail_avg_points|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|>=10|-
+--- 5) 时间单调与速度合理性（抽样 1 万条）
+trail_time_not_monotonic|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_max_speed_kmh|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|<=200|-
+--- 6) 轨迹类型分布与完整性
+trailtype_0|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trailtype_1|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+type1_missing_evidence|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+--- 7) 分区健康
+trail_partitions|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+trail_default_rows|no default partition|-|-
+--- 8) 表与索引大小
+./scripts/verify-dataset.sh: line 106: psql: command not found
+--- 9) 数据分布（时间跨度 / 车牌基数 / 轨迹点数直方图）
+gantry_time_span|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|-
+gantry_plate_cardinality|ERROR: ./scripts/verify-dataset.sh: line 45: psql: command not found|-|FAIL
+[verify] 结论: FAIL（26 项失败）

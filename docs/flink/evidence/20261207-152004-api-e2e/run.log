@@ -1,0 +1,10 @@
+PASS|snapshot_list|total=18=db
+PASS|snapshot_fields|required fields present
+PASS|fee_list|total=8
+PASS|trail_query|rows=2
+FAIL|trail_points|some rows have empty trailPoints
+PASS|snapshot_time_only|total=18
+PASS|es_snapshot_fuzzy|rows=10
+PASS|es_trail_query|rows=2
+PASS|stats_group|buckets=0
+FAIL|export_display|status=running exported=174000

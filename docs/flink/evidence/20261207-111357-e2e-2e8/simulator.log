@@ -1,0 +1,20 @@
+2026-12-07 11:15:40.062 INFO  [main] SimulatorCli - 已产生 trips=2585, events=106280, sent=103307, duplicated=3029, delayedPending=2973
+2026-12-07 11:15:43.905 INFO  [main] SimulatorCli - 已产生 trips=2715, events=111321, sent=108382, duplicated=3172, delayedPending=2939
+2026-12-07 11:15:48.002 INFO  [main] SimulatorCli - 已产生 trips=2838, events=116335, sent=113442, duplicated=3357, delayedPending=2893
+2026-12-07 11:15:51.290 INFO  [main] SimulatorCli - 已产生 trips=2951, events=121338, sent=118414, duplicated=3500, delayedPending=2924
+2026-12-07 11:15:55.013 INFO  [main] SimulatorCli - 已产生 trips=3067, events=126389, sent=123480, duplicated=3653, delayedPending=2909
+2026-12-07 11:15:58.805 INFO  [main] SimulatorCli - 已产生 trips=3194, events=131391, sent=128489, duplicated=3802, delayedPending=2902
+2026-12-07 11:16:02.438 INFO  [main] SimulatorCli - 已产生 trips=3315, events=136438, sent=133496, duplicated=3963, delayedPending=2942
+2026-12-07 11:16:06.301 INFO  [main] SimulatorCli - 已产生 trips=3440, events=141460, sent=138532, duplicated=4109, delayedPending=2928
+2026-12-07 11:16:10.137 INFO  [main] SimulatorCli - 已产生 trips=3566, events=146577, sent=143680, duplicated=4259, delayedPending=2897
+2026-12-07 11:16:13.825 INFO  [main] SimulatorCli - 已产生 trips=3684, events=151589, sent=148721, duplicated=4415, delayedPending=2868
+2026-12-07 11:16:17.442 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-07 11:16:17.447 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-07 11:16:17.447 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-07 11:16:17.447 INFO  [main] Metrics - Metrics reporters closed
+2026-12-07 11:16:17.448 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered
+2026-12-07 11:16:17.448 INFO  [main] SimulatorCli - 模拟结束: trips=3800, events=156250, sent=156250, duplicated=4570, failed=0
+2026-12-07 11:16:17.449 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-07 11:16:17.450 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-07 11:16:17.450 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-07 11:16:17.450 INFO  [Thread-0] Metrics - Metrics reporters closed

@@ -1,0 +1,20 @@
+
+[11:59:36] 1/6 启动中间件与 Flink 容器
+
+[11:59:36] 2/6 清理旧作业（等待完全终止，防在途批次写回）
+
+[11:59:37]   cancel 9a90f6a996a3d8daa65fa38ecaf4a213
+
+[11:59:46] 3/6 清理对抗车牌历史数据 + 重建 topic
+
+[12:01:26] 4/6 提交全新 Flink 作业
+
+[12:01:29]   作业状态: CANCELED RUNNING CANCELED
+
+[12:01:29] 5/6 发送 11 个非毒丸用例并断言（全新作业上顺序发送不迟到）
+
+[12:06:56] 6/6 毒丸用例（badtype/huge 隔离执行，验证作业不崩）
+
+[12:07:31]   毒丸后作业状态: CANCELED,RUNNING,CANCELED
+
+[12:07:31] 对抗阶段结束，证据目录 /workspace/repo/car-monit-flink/../docs/flink/evidence/20261207-115936-e2e-2e8

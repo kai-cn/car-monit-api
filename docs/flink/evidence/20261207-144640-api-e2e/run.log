@@ -1,0 +1,8 @@
+FAIL|snapshot_list|http=200 body={"total":0,"rows":[],"code":200,"msg":"查询成功"}
+PASS|fee_list|total=32
+FAIL|trail_query|http=200 body={"code":200,"message":"ok","dataSource":"TRAIL","pageNum":1,"pageSize":10,"data":[{"cid":"218bfaa46c4702caf8089d86a2ff32be","enaxlecount":2,"entime":"2026-12-06","entolllaneid":"L1","entollstationid":"G0035449000001","entollstationname":"广东平远站","envehicleclass":1,"envehicleid":"浙F9H2NG",
+FAIL|snapshot_time_only|http=200 body={"total":0,"rows":[],"code":200,"msg":"查询成功"}
+FAIL|es_snapshot_fuzzy|http=200 body={"code":200,"message":"ok","dataSource":"SNAPSHOT","pageNum":1,"pageSize":10,"data":[{"bigId":"1796620447069600","datasource":"ZdTrails:GantryCapture","cameratype":"GantryHuawei","deviceid":"G00453600500531010TAG82","gantrycode":"G00453600500531010","gantryname":"龙南互通-龙南枢纽门架K555"
+FAIL|es_trail_query|http=200 body={"code":200,"message":"ok","dataSource":"TRAIL","pageNum":1,"pageSize":10,"data":[{"cid":"218bfaa46c4702caf8089d86a2ff32be","enaxlecount":2,"entime":"2026-12-06","entolllaneid":"L1","entollstationid":"G0035449000001","entollstationname":"广东平远站","envehicleclass":1,"envehicleid":"浙F9H2NG",
+FAIL|stats_group|http=200 body={"code":500,"message":"统计查询异常：Elasticsearch exception [type=search_phase_execution_exception, reason=all shards failed]"}
+FAIL|export_display|empty file rows=1

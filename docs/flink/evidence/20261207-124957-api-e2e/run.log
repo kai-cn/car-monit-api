@@ -1,0 +1,9 @@
+PASS|snapshot_list|total=18=db
+PASS|snapshot_fields|required fields present
+PASS|fee_list|total=39
+FAIL|trail_query|http=404 body={"timestamp":"2026-12-07T04:52:11.008+00:00","status":404,"error":"Not Found","path":"/carTrackQueryByCarNo"}
+FAIL|snapshot_time_only|http=200 body={"total":0,"rows":[],"code":200,"msg":"查询成功"}
+FAIL|es_snapshot_fuzzy|http=200 body={"code":200,"message":"ok","dataSource":"SNAPSHOT","pageNum":1,"pageSize":10,"data":[{"bigId":"1796609171524678","datasource":"ZdTrails:GantryCapture","cameratype":"GantryHuawei","deviceid":"G00603600500440010TAG81","gantrycode":"G00603600500440010","gantryname":"宜春互通-萍乡枢纽门架K449"
+FAIL|es_trail_query|http=200 body={"code":200,"message":"ok","dataSource":"TRAIL","pageNum":1,"pageSize":10,"data":[]}
+FAIL|stats_group|http=400 body={"timestamp":"2026-12-07T04:53:13.331+00:00","status":400,"error":"Bad Request","path":"/api/v1/large/stats/group"}
+FAIL|export_display|empty file rows=1

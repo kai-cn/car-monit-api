@@ -1,0 +1,1 @@
+./scripts/verify-dataset.sh: line 115: psql: command not found

@@ -1,0 +1,10 @@
+
+Consumer group 'flink-trail-2e8-1796612453' has no active members.
+
+GROUP                      TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+flink-trail-2e8-1796612453 device-raw-data 5          25926           25926           0               -               -               -
+flink-trail-2e8-1796612453 device-raw-data 3          27274           27274           0               -               -               -
+flink-trail-2e8-1796612453 device-raw-data 0          25716           25716           0               -               -               -
+flink-trail-2e8-1796612453 device-raw-data 1          26232           26232           0               -               -               -
+flink-trail-2e8-1796612453 device-raw-data 2          28478           28478           0               -               -               -
+flink-trail-2e8-1796612453 device-raw-data 4          28682           28682           0               -               -               -

@@ -1,0 +1,15 @@
+ods_rt_szdn_snapshot_flow_addcode|68 GB
+ods_szdn_province_border_vehicle_weight_newstructure|4723 MB
+ods_rt_szdn_snapshot_flow_provcapture_addcode|2881 MB
+ods_lwzxsfsj_fee_records_01|2743 MB
+ods_cxzt_fwqclls|2448 MB
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|2354 MB
+ods_lwzxsfsj_fee_station_exit_01|2137 MB
+ods_lwzxsfsj_fee_station_enter_01|1504 MB
+zdata_trail_fitting_p20261023|179 MB
+zdata_trail_fitting_p20261006|178 MB
+zdata_trail_fitting_p20260911|178 MB
+zdata_trail_fitting_p20261002|178 MB
+zdata_trail_fitting_p20261027|177 MB
+zdata_trail_fitting_p20261005|177 MB
+zdata_trail_fitting_p20261202|177 MB

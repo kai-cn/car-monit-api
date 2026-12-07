@@ -1,0 +1,13 @@
+      t       | count  
+--------------+--------
+ trail_window |   3800
+ archive      | 156030
+ outbox       |      0
+(3 rows)
+
+ trailtype | count | avg_points | null_plate 
+-----------+-------+------------+------------
+         0 |  1051 |       47.2 |          0
+         1 |  2749 |       38.8 |          0
+(2 rows)
+

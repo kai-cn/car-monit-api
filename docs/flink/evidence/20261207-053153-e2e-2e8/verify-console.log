@@ -1,0 +1,39 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+==================== 轨迹链路校验报告 ====================
+结论: FAIL
+流水入库行数:
+  ods_szdn_province_border_vehicle_weight_newstructure           -1
+  ods_rt_szdn_snapshot_flow_addcode                              519466
+  ods_rt_szdn_snapshot_flow_provcapture_addcode                  11652
+  ods_cxzt_fwqclls                                               2044
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode               19928
+  ods_lwzxsfsj_fee_records_01                                    138624
+  ods_lwzxsfsj_fee_station_enter_01                              4047
+  ods_lwzxsfsj_fee_station_exit_01                               24196
+轨迹行数: 16783（去重 cid: 16783，重复 cid: 0）
+轨迹点总数: 790969，平均点数: 47.1，含坐标轨迹: 16781/16781
+原始归档行数: 309061，Outbox 行数: 22688（待发 22688）
+轨迹类型分布: {0=4531, 1=12250}
+轨迹点来源分布: {ZdTrails:FeeStationEnter=16781, ZdTrails:FeeStationExit=16781, ZdTrails:GantryCapture=739347, ZdTrails:ProvCapture=15131, ZdTrails:ServiceAreaCapture=2800, ZdTrails:StationCapture=6, ZdTrails:FeeRecord=121, ZdTrails:BorderWeighing=2}
+检查项:
+  [OK] 八类流水全部入库
+  [OK] 轨迹表非空
+  [OK] cid 无重复（幂等 upsert）
+  [OK] 轨迹点数组非空
+  [OK] 轨迹点均为合法 JSON 且字段齐全
+  [OK] 轨迹点可被契约解码（编码可逆）
+  [OK] 轨迹点按时间单调递增
+  [OK] 轨迹点具备经纬度
+  [FAIL] 相邻点速度物理可达
+  [OK] 完整轨迹具备出入口证据
+  [OK] 轨迹点覆盖多源类型
+  [OK] Outbox 已产生变更事件
+  [FAIL] Outbox 无积压（relay 已发完）
+错误明细（每类最多 5 条）:
+  IMPLAUSIBLE_SPEED (2702 条):
+    - 7ea42b4d6281ad8564dd009fd47d1a16 相邻点隐含速度 1034km/h（SERVICE_AREA_CAPTURE -> PROV_CAPTURE）
+    - 419c41d03a8de7cf1f759a670864f695 相邻点隐含速度 1199km/h（SERVICE_AREA_CAPTURE -> PROV_CAPTURE）
+    - ad7de75e2b36607fb79f599a1b475ea8 相邻点隐含速度 1424km/h（SERVICE_AREA_CAPTURE -> GANTRY_CAPTURE）
+    - 39a1fd71a3d25e92f1927f384039b978 相邻点隐含速度 1776km/h（SERVICE_AREA_CAPTURE -> GANTRY_CAPTURE）
+    - dd645e88c1cc5f3c35734bc3d5aa9db8 相邻点隐含速度 786km/h（SERVICE_AREA_CAPTURE -> PROV_CAPTURE）
+

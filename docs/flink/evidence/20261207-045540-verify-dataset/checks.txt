@@ -1,0 +1,57 @@
+[verify] 2026-12-07T04:55:40+08:00 schema=jl_data01 expect_gantry=110000000 expect_side=5000000
+--- 1) 行数（精确 count(*)）
+gantry_rows|110000000|110000000|PASS
+ods_lwzxsfsj_fee_records_01_rows|5000000|5000000|PASS
+zdata_trail_fitting_rows|5000000|5000000|PASS
+ods_lwzxsfsj_fee_station_enter_01_rows|5000000|5000000|PASS
+ods_lwzxsfsj_fee_station_exit_01_rows|5000000|5000000|PASS
+ods_rt_szdn_snapshot_flow_provcapture_addcode_rows|5000000|5000000|PASS
+ods_rt_szdn_snapshot_flow_stationcapture_addcode_rows|5000000|5000000|PASS
+ods_szdn_province_border_vehicle_weight_newstructure_rows|5000000|5000000|PASS
+ods_cxzt_fwqclls_rows|5000000|5000000|PASS
+--- 2) 唯一性（约束存在性 + 抽样重复）
+gantry_pk_present|1|-|PASS
+trail_pk_present|0|-|FAIL
+gantry_dup_sampled|0|-|PASS
+trail_dup_sampled|0|-|PASS
+--- 3) 空值（抽样，避免亿级全扫）
+trail_null_plate|0|-|PASS
+trail_null_extime|0|-|PASS
+trail_empty_points|0|-|PASS
+gantry_null_plate|0|-|PASS
+gantry_null_time|0|-|PASS
+gantry_null_bigid|0|-|PASS
+--- 4) 轨迹点契约（抽样 1%）
+trail_bad_point_json|0|-|PASS
+trail_point_types|ZdTrails:FeeStationEnter,ZdTrails:FeeStationExit,ZdTrails:GantryCapture,ZdTrails:ProvCapture,ZdTrails:ServiceAreaCapture|ZdTrails:*|-
+trail_avg_points|24.13|>=10|-
+--- 5) 时间单调与速度合理性（抽样 1 万条）
+trail_time_not_monotonic|ERROR: ERROR:  operator does not exist: text ->> unknown LINE 1: ... WHERE (SELECT bool_or(prev > cur) FROM (SELECT (e->>'captur...                                                              ^ HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.|-|FAIL
+trail_max_speed_kmh|ERROR: ERROR:  operator does not exist: text ->> unknown LINE 1: ...sce(round(max(spd)::numeric,1),0) FROM (SELECT ((e->>'speed'...                                                              ^ HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.|<=200|-
+--- 6) 轨迹类型分布与完整性
+trailtype_0|1395703|-|PASS
+trailtype_1|3604297|-|PASS
+type1_missing_evidence|0|-|PASS
+--- 7) 分区健康
+trail_partitions|97|-|PASS
+trail_default_rows|0|-|PASS
+--- 8) 表与索引大小
+ods_rt_szdn_snapshot_flow_addcode|68 GB
+ods_szdn_province_border_vehicle_weight_newstructure|4723 MB
+ods_rt_szdn_snapshot_flow_provcapture_addcode|2881 MB
+ods_lwzxsfsj_fee_records_01|2743 MB
+ods_cxzt_fwqclls|2448 MB
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|2354 MB
+ods_lwzxsfsj_fee_station_exit_01|2137 MB
+ods_lwzxsfsj_fee_station_enter_01|1504 MB
+zdata_trail_fitting_p20261023|179 MB
+zdata_trail_fitting_p20261006|178 MB
+zdata_trail_fitting_p20260911|178 MB
+zdata_trail_fitting_p20261002|178 MB
+zdata_trail_fitting_p20261027|177 MB
+zdata_trail_fitting_p20261005|177 MB
+zdata_trail_fitting_p20261202|177 MB
+--- 9) 数据分布（时间跨度 / 车牌基数 / 轨迹点数直方图）
+gantry_time_span|2026-09-08 05:44:31 ~ 2026-12-08 00:06:26|-|-
+gantry_plate_cardinality|81819|-|PASS
+[verify] 结论: FAIL（2 项失败）
