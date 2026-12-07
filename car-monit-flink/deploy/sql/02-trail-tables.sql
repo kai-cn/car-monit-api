@@ -112,3 +112,31 @@ CREATE TABLE IF NOT EXISTS search_sync_outbox (
   "sent_at" timestamp(6)
 );
 COMMENT ON TABLE search_sync_outbox IS 'GaussDB->ES 同步 Outbox；与事实行同事务写入，relay 消费后置 SENT';
+
+-- 轨迹点地名/位置字典（轨迹点解析 locationCode -> 站名/桩号/经纬度）。
+-- 2026-12-07 全链路测试发现：e2e 环境缺该表导致 /base/sysutil/carTrackQueryByCarNo
+-- 轨迹点回查 500（relation zdata_location_dict does not exist）。
+CREATE TABLE IF NOT EXISTS jl_data01.zdata_location_dict (
+    id INTEGER,
+    type TEXT,
+    name TEXT,
+    raw_code TEXT,
+    standard_code TEXT,
+    roadcode TEXT,
+    roadname TEXT,
+    sectioncode TEXT,
+    sectionname TEXT,
+    tollcode TEXT,
+    tollname TEXT,
+    orgcode TEXT,
+    orgname TEXT,
+    created_at timestamp,
+    updated_at timestamp,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION,
+    pile_no_k TEXT,
+    pile_no TEXT,
+    direction TEXT,
+    remark TEXT
+);
+COMMENT ON TABLE jl_data01.zdata_location_dict IS '位置字典：locationCode -> 站名/桩号/经纬度（轨迹点解析用）';

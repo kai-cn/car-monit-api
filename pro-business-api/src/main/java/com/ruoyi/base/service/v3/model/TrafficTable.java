@@ -11,13 +11,17 @@ import java.time.format.DateTimeFormatter;
  */
 public enum TrafficTable {
 
-    SNAPSHOT("snapshot", "snapshot-flow", "snapshottime", "big_id",
+    // indexBase 使用 v2 命名（与 deploy/es/v2-*.json 模板及 Flink v2 outbox 写入的
+    // 物理索引一致）：monthlyIndex -> *-v2-yyyyMM，读别名 *-v2-read（es-setup.sh 同时
+    // 建了旧别名 *-read 指向同一批 v2 索引）。就绪检测的「当月索引存在」依赖此命名，
+    // 用旧名会 currentIndex=false 导致引擎启动即回退 legacy。
+    SNAPSHOT("snapshot", "snapshot-flow-v2", "snapshottime", "big_id",
             "jl_data01.ods_rt_szdn_snapshot_flow_addcode"),
 
-    FEE("fee", "fee-records", "transtime", "big_id",
+    FEE("fee", "fee-records-v2", "transtime", "big_id",
             "jl_data01.ods_lwzxsfsj_fee_records_01"),
 
-    TRAIL("trail", "trail-fitting", "extime", "cid",
+    TRAIL("trail", "trail-fitting-v2", "extime", "cid",
             "jl_data01.zdata_trail_fitting");
 
     private static final DateTimeFormatter YM = DateTimeFormatter.ofPattern("yyyyMM");

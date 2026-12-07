@@ -3,15 +3,18 @@ package com.ruoyi.base.service.optimization;
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHost;
+import org.apache.http.util.EntityUtils;
 import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.*;
 import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.index.query.*;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.ParsedStringTerms;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import org.elasticsearch.search.aggregations.metrics.ValueCount;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
@@ -278,12 +281,19 @@ public class LargeScaleQueryService {
             sourceBuilder.query(boolQuery);
             sourceBuilder.size(0);
             sourceBuilder.timeout(new TimeValue(60, TimeUnit.SECONDS));
-            sourceBuilder.aggregation(AggregationBuilders.terms("group_by_" + groupBy)
-                    .field(groupBy + ".keyword")
-                    .size(topN)
-                    .subAggregation(AggregationBuilders.count("total_count")
-                            .field(countField == null ? "_id" : countField))
-            );
+            // 聚合字段解析：keyword 字段直接用原名（拼 .keyword 会静默空桶），
+            // 仅当字段不存在时按 text 惯例退 .keyword 子字段
+            String aggField = fieldExists(target.indexName, groupBy) ? groupBy : groupBy + ".keyword";
+            // countField 为空（或 _id）时直接用桶 docCount：ES7 起禁止 _id fielddata，
+            // value count 落到 _id 会 all shards failed
+            String countFieldName = (countField == null || "_id".equals(countField)) ? null : countField;
+            TermsAggregationBuilder termsAgg = AggregationBuilders.terms("group_by_" + groupBy)
+                    .field(aggField)
+                    .size(topN);
+            if (countFieldName != null) {
+                termsAgg.subAggregation(AggregationBuilders.count("total_count").field(countFieldName));
+            }
+            sourceBuilder.aggregation(termsAgg);
 
             SearchRequest request = new SearchRequest(target.indexName);
             request.source(sourceBuilder);
@@ -292,15 +302,49 @@ public class LargeScaleQueryService {
             Map<String, Long> resultMap = new LinkedHashMap<>();
             ParsedStringTerms terms = response.getAggregations().get("group_by_" + groupBy);
             for (Terms.Bucket bucket : terms.getBuckets()) {
-                ValueCount count = bucket.getAggregations().get("total_count");
-                resultMap.put(bucket.getKeyAsString(), count.getValue());
+                long cnt = bucket.getDocCount();
+                if (countFieldName != null) {
+                    Aggregation tmp = bucket.getAggregations().get("total_count");
+                    if (tmp instanceof ValueCount) {
+                        cnt = ((ValueCount) tmp).getValue();
+                    }
+                }
+                resultMap.put(bucket.getKeyAsString(), cnt);
             }
-            log.info("[统计查询] type={}, groupBy={}, 桶数={}, 耗时={}ms",
-                    type, groupBy, resultMap.size(), System.currentTimeMillis() - start);
+            log.info("[统计查询] type={}, groupBy={}, aggField={}, 桶数={}, 耗时={}ms",
+                    type, groupBy, aggField, resultMap.size(), System.currentTimeMillis() - start);
             return resultMap;
         } catch (Exception e) {
             log.error("[统计查询] 聚合失败 type={}", type, e);
             throw new RuntimeException("统计查询异常：" + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 字段是否存在于索引 mapping（GET /{index}/_mapping/field/{field}）。
+     * 字段缺失时各 index 返回空对象；存在时返回 mapping 定义。
+     */
+    private boolean fieldExists(String indexName, String field) {
+        try {
+            Response resp = client.getLowLevelClient()
+                    .performRequest(new Request("GET", "/" + indexName + "/_mapping/field/" + field));
+            Map<String, Object> body = JSON.parseObject(EntityUtils.toString(resp.getEntity()));
+            for (Object idx : body.values()) {
+                if (!(idx instanceof Map)) continue;
+                // ES7 字段级 _mapping/field 响应外层键是 "mappings"（复数）；
+                // 兼容旧版 "mapping" 单数形式
+                Object mappings = ((Map<?, ?>) idx).get("mappings");
+                if (mappings == null) {
+                    mappings = ((Map<?, ?>) idx).get("mapping");
+                }
+                if (mappings instanceof Map && !((Map<?, ?>) mappings).isEmpty()) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Exception e) {
+            log.debug("[统计查询] 解析 mapping 字段失败 index={}, field={}: {}", indexName, field, e.getMessage());
+            return false;
         }
     }
 

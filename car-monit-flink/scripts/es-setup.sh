@@ -72,6 +72,23 @@ for prefix, alias in pairs:
     actions = [{'add': {'index': n, 'alias': alias}} for n in targets]
     print(alias, '<-', len(targets), 'indices')
     req('POST', '/_aliases', {'actions': actions})
+
+# 写别名：只指向当月索引（is_write_index=true），与 API TrafficTable.writeAlias()
+# 的 *-v2-write 命名一致；月初切换后需重跑本脚本或由同步链路 pointWriteAliasTo 维护
+import re
+write_pairs = [('snapshot-flow-v2-', 'snapshot-flow-v2-write'),
+               ('fee-records-v2-', 'fee-records-v2-write'),
+               ('trail-fitting-v2-', 'trail-fitting-v2-write')]
+for prefix, alias in write_pairs:
+    current = sorted([n for n in names if n.startswith(prefix) and re.search(r'\d{6}$', n)])
+    if not current:
+        print('WARN no index for', prefix)
+        continue
+    newest = current[-1]  # 月索引名以 yyyyMM 结尾，取最新月
+    req('POST', '/_aliases', {'actions': [
+        {'remove': {'index': '*', 'alias': alias}},
+        {'add': {'index': newest, 'alias': alias, 'is_write_index': True}}]})
+    print(alias, '->', newest)
 PY
 
 if [[ "${BACKFILL}" == "1" ]]; then

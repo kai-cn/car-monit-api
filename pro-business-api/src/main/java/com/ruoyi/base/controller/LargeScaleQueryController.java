@@ -122,7 +122,9 @@ public class LargeScaleQueryController {
 
         Map<String, String> fuzzy = new LinkedHashMap<>();
         if (carNo != null && !carNo.isEmpty()) {
-            fuzzy.put("platenumber", carNo);
+            // 注意：queryByDs 走 extractFuzzyStringFields，只认 "fuzzyFields." 前缀键。
+            // 直接放 "platenumber" 会被静默丢弃（车牌过滤失效，返回窗口内任意车辆）。
+            fuzzy.put("fuzzyFields.platenumber", carNo);
         }
         return queryByDs(UnifiedQueryService.DataSource.TRAIL, startTime, endTime, fuzzy, pageNum, pageSize);
     }
@@ -372,6 +374,18 @@ public class LargeScaleQueryController {
             return request;
         }
         request.setPurpose(asString(body.get("purpose")));
+
+        // 兼容嵌套形式 {"fuzzyFields":{"platenumber":"X"}}：只认扁平键
+        // "fuzzyFields.xxx" 会让嵌套 JSON 车牌过滤被静默丢弃，导出退化成全表
+        Object nestedFuzzy = body.get("fuzzyFields");
+        if (nestedFuzzy instanceof Map) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) nestedFuzzy).entrySet()) {
+                String key = String.valueOf(entry.getKey());
+                if (!body.containsKey("fuzzyFields." + key) && entry.getValue() != null) {
+                    body.put("fuzzyFields." + key, entry.getValue());
+                }
+            }
+        }
 
         Object fields = body.get("fields");
         if (fields instanceof Collection) {
