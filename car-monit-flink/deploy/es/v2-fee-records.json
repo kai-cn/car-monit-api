@@ -167,8 +167,8 @@
         },
         "plate_core": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "plate_color_code": {
           "type": "keyword"
@@ -188,8 +188,8 @@
         },
         "vehicleplate": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "cpuvehicleplate": {
           "type": "keyword",
@@ -230,8 +230,8 @@
         },
         "orgname": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "sectionname": {
           "type": "keyword",

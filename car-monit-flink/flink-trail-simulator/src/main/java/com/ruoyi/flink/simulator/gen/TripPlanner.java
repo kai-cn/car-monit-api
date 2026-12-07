@@ -27,8 +27,80 @@ public class TripPlanner {
 
     private final RoadNetwork network;
 
+    /**
+     * 路网索引。旧实现每规划一次行程都要「全量扫描门架 402 个 + 全量扫描收费站 + 排序」，
+     * 单趟 3 次 O(n log n)，千万级行程下是纯浪费。这里在构造期一次性建好
+     * 「按路段 + 方向排序」的门架表、按路段分组的收费站/服务区表，
+     * 规划时只做二分定位 + 子列表视图。
+     */
+    private final java.util.Map<String, List<RoadNetwork.Gantry>> gantriesByRoadDir =
+            new java.util.HashMap<String, List<RoadNetwork.Gantry>>();
+    private final java.util.Map<String, List<RoadNetwork.TollStation>> tollsByRoad =
+            new java.util.HashMap<String, List<RoadNetwork.TollStation>>();
+    private final java.util.Map<String, List<RoadNetwork.ServiceArea>> servicesByRoad =
+            new java.util.HashMap<String, List<RoadNetwork.ServiceArea>>();
+    private final List<RoadNetwork.Road> roads;
+    private final int[] roadWeights;
+    private final int roadWeightTotal;
+
     public TripPlanner(RoadNetwork network) {
         this.network = network;
+        this.roads = network.getRoads();
+
+        java.util.Map<String, List<RoadNetwork.Gantry>> asc =
+                new java.util.HashMap<String, List<RoadNetwork.Gantry>>();
+        for (RoadNetwork.Gantry gantry : network.getGantries()) {
+            String key = gantry.getRoadCode() + "|" + gantry.getDirection();
+            List<RoadNetwork.Gantry> list = asc.get(key);
+            if (list == null) {
+                list = new ArrayList<RoadNetwork.Gantry>();
+                asc.put(key, list);
+            }
+            list.add(gantry);
+        }
+        for (java.util.Map.Entry<String, List<RoadNetwork.Gantry>> entry : asc.entrySet()) {
+            List<RoadNetwork.Gantry> list = entry.getValue();
+            list.sort(Comparator.comparingDouble(RoadNetwork.Gantry::getMileageKm));
+            gantriesByRoadDir.put(entry.getKey(), list);
+            // 下行方向按里程倒序，直接提供可遍历的视图，避免每趟 Collections.reverse
+            List<RoadNetwork.Gantry> reversed = new ArrayList<RoadNetwork.Gantry>(list);
+            java.util.Collections.reverse(reversed);
+            // 倒序表单独存一份：key 后缀 r，查表时必须用同一个后缀，
+            // 否则下行行程会拿到升序门架序列，时间轴出现「315 km / 240 s」这种不可能的速度。
+            gantriesByRoadDir.put(entry.getKey() + "r", reversed);
+        }
+
+        for (RoadNetwork.TollStation toll : network.getTolls()) {
+            List<RoadNetwork.TollStation> list = tollsByRoad.get(toll.getRoadCode());
+            if (list == null) {
+                list = new ArrayList<RoadNetwork.TollStation>();
+                tollsByRoad.put(toll.getRoadCode(), list);
+            }
+            list.add(toll);
+        }
+        for (List<RoadNetwork.TollStation> list : tollsByRoad.values()) {
+            list.sort(Comparator.comparingDouble(RoadNetwork.TollStation::getMileageKm));
+        }
+
+        for (RoadNetwork.ServiceArea service : network.getServices()) {
+            List<RoadNetwork.ServiceArea> list = servicesByRoad.get(service.getRoadCode());
+            if (list == null) {
+                list = new ArrayList<RoadNetwork.ServiceArea>();
+                servicesByRoad.put(service.getRoadCode(), list);
+            }
+            list.add(service);
+        }
+
+        this.roadWeights = new int[roads.size()];
+        int total = 0;
+        for (int i = 0; i < roads.size(); i++) {
+            int weight = Math.max(1, gantriesByRoadDir.containsKey(roads.get(i).getCode() + "|0")
+                    ? gantriesByRoadDir.get(roads.get(i).getCode() + "|0").size()
+                    : 1);
+            roadWeights[i] = weight;
+            total += weight;
+        }
+        this.roadWeightTotal = Math.max(1, total);
     }
 
     /**
@@ -97,6 +169,7 @@ public class TripPlanner {
         Instant cursor = plan.getEntryTime();
         double cursorMileage = entryToll.getMileageKm();
         RoadNetwork.ServiceArea serviceStop = pickServiceStop(random, road, minMileage, maxMileage, distanceKm);
+        boolean serviceVisited = false;
 
         for (RoadNetwork.Gantry gantry : gantries) {
             double segmentKm = Math.abs(gantry.getMileageKm() - cursorMileage);
@@ -104,12 +177,13 @@ public class TripPlanner {
             cursor = cursor.plusMillis((long) (segmentKm / speed * 3600_000D));
             cursorMileage = gantry.getMileageKm();
 
-            if (serviceStop != null && !serviceStopVisited(plan)
+            if (serviceStop != null && !serviceVisited
                     && isPassed(cursorMileage, serviceStop.getMileageKm(), direction, entryToll.getMileageKm())) {
                 int dwellMinutes = 8 + random.nextInt(18);
                 TripPoint stop = TripPoint.service(serviceStop, cursor.plusSeconds(dwellMinutes * 60L / 2), serviceStop.getMileageKm());
                 stop.setCaptured(random.nextDouble() < 0.75D);
                 points.add(stop);
+                serviceVisited = true;
                 cursor = cursor.plusSeconds(dwellMinutes * 60L);
             }
 
@@ -143,17 +217,18 @@ public class TripPlanner {
         points.add(TripPoint.toll(exitToll, cursor, false));
         plan.setExitTime(cursor);
         plan.setFeeYuan(round2(distanceKm * feeRate(plan.getVehicle())));
-        points.sort(Comparator.comparing(TripPoint::getTime));
-        return plan;
-    }
-
-    private boolean serviceStopVisited(TripPlan plan) {
-        for (TripPoint point : plan.getPoints()) {
-            if (point.getKind() == TripPoint.Kind.SERVICE) {
-                return true;
+        // 绝大多数行程在构造时就是时间有序的，只有服务区停留插入需要重排
+        boolean ordered = true;
+        for (int i = 1; i < points.size(); i++) {
+            if (points.get(i - 1).getTime().isAfter(points.get(i).getTime())) {
+                ordered = false;
+                break;
             }
         }
-        return false;
+        if (!ordered) {
+            points.sort(Comparator.comparing(TripPoint::getTime));
+        }
+        return plan;
     }
 
     private boolean isPassed(double currentMileage, double targetMileage, int direction, double startMileage) {
@@ -168,19 +243,28 @@ public class TripPlanner {
         if (distanceKm < 60D || random.nextDouble() > 0.22D) {
             return null;
         }
-        List<RoadNetwork.ServiceArea> candidates = new ArrayList<RoadNetwork.ServiceArea>();
-        for (RoadNetwork.ServiceArea service : network.getServices()) {
-            if (!service.getRoadCode().equals(road.getCode())) {
-                continue;
-            }
-            if (service.getMileageKm() > minMileage + 10 && service.getMileageKm() < maxMileage - 10) {
-                candidates.add(service);
-            }
-        }
-        if (candidates.isEmpty()) {
+        List<RoadNetwork.ServiceArea> services = servicesByRoad.get(road.getCode());
+        if (services == null) {
             return null;
         }
-        return candidates.get(random.nextInt(candidates.size()));
+        int matches = 0;
+        for (int i = 0; i < services.size(); i++) {
+            double mileage = services.get(i).getMileageKm();
+            if (mileage > minMileage + 10 && mileage < maxMileage - 10) {
+                matches++;
+            }
+        }
+        if (matches == 0) {
+            return null;
+        }
+        int target = random.nextInt(matches);
+        for (int i = 0; i < services.size(); i++) {
+            double mileage = services.get(i).getMileageKm();
+            if (mileage > minMileage + 10 && mileage < maxMileage - 10 && target-- == 0) {
+                return services.get(i);
+            }
+        }
+        return null;
     }
 
     private int segmentSpeed(Random random, TripPlan plan, double mileage, double minMileage, double maxMileage) {
@@ -192,55 +276,86 @@ public class TripPlanner {
         return (int) Math.max(40D, Math.min(125D, base * congestion * jitter));
     }
 
+    /**
+     * 取行程区间内的门架（按行驶顺序）。
+     *
+     * <p>用二分定位里程区间后返回子列表视图，不再「全量扫描 + 排序 + reverse」。</p>
+     */
     private List<RoadNetwork.Gantry> gantriesBetween(RoadNetwork.Road road, int direction,
                                                      double minMileage, double maxMileage) {
-        List<RoadNetwork.Gantry> list = new ArrayList<RoadNetwork.Gantry>();
-        for (RoadNetwork.Gantry gantry : network.getGantries()) {
-            if (!gantry.getRoadCode().equals(road.getCode()) || gantry.getDirection() != direction) {
-                continue;
-            }
-            if (gantry.getMileageKm() > minMileage + 0.5D && gantry.getMileageKm() < maxMileage - 0.5D) {
-                list.add(gantry);
+        List<RoadNetwork.Gantry> sorted = gantriesByRoadDir.get(
+                road.getCode() + "|" + direction + (direction == 1 ? "r" : ""));
+        if (sorted == null || sorted.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        double low = minMileage + 0.5D;
+        double high = maxMileage - 0.5D;
+        int from = 0;
+        int to = sorted.size();
+        if (direction == 0) {
+            from = lowerBound(sorted, low, false);
+            to = lowerBound(sorted, high, true);
+        } else {
+            // 倒序表：里程从大到小
+            from = lowerBoundDesc(sorted, high, true);
+            to = lowerBoundDesc(sorted, low, false);
+        }
+        if (from >= to) {
+            return java.util.Collections.emptyList();
+        }
+        return sorted.subList(from, to);
+    }
+
+    /** 升序表中第一个 >= value（inclusive=false）或 > value（inclusive=true）的下标。 */
+    private int lowerBound(List<RoadNetwork.Gantry> list, double value, boolean exclusive) {
+        int low = 0;
+        int high = list.size();
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            double mileage = list.get(mid).getMileageKm();
+            if (mileage < value || (exclusive && mileage == value)) {
+                low = mid + 1;
+            } else {
+                high = mid;
             }
         }
-        list.sort(Comparator.comparingDouble(RoadNetwork.Gantry::getMileageKm));
-        if (direction == 1) {
-            java.util.Collections.reverse(list);
+        return low;
+    }
+
+    /** 倒序表中第一个 <= value（inclusive=false）或 < value（inclusive=true）的下标。 */
+    private int lowerBoundDesc(List<RoadNetwork.Gantry> list, double value, boolean exclusive) {
+        int low = 0;
+        int high = list.size();
+        while (low < high) {
+            int mid = (low + high) >>> 1;
+            double mileage = list.get(mid).getMileageKm();
+            if (mileage > value || (exclusive && mileage == value)) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
         }
-        return list;
+        return low;
     }
 
     private List<RoadNetwork.TollStation> tollsOf(RoadNetwork.Road road) {
-        List<RoadNetwork.TollStation> tolls = new ArrayList<RoadNetwork.TollStation>();
-        for (RoadNetwork.TollStation toll : network.getTolls()) {
-            if (toll.getRoadCode().equals(road.getCode())) {
-                tolls.add(toll);
-            }
-        }
-        tolls.sort(Comparator.comparingDouble(RoadNetwork.TollStation::getMileageKm));
-        return tolls;
+        List<RoadNetwork.TollStation> tolls = tollsByRoad.get(road.getCode());
+        return tolls == null ? java.util.Collections.<RoadNetwork.TollStation>emptyList() : tolls;
     }
 
     private RoadNetwork.Road pickRoad(Random random) {
-        if (network.getRoads().isEmpty()) {
+        if (roads.isEmpty()) {
             return null;
         }
-        // 按门架数加权，路网越长的路线车流越大，符合实际
-        int total = 0;
-        List<Integer> weights = new ArrayList<Integer>();
-        for (RoadNetwork.Road road : network.getRoads()) {
-            int weight = Math.max(1, network.gantriesOf(road.getCode()).size());
-            weights.add(weight);
-            total += weight;
-        }
-        int r = random.nextInt(total);
-        for (int i = 0; i < weights.size(); i++) {
-            r -= weights.get(i);
+        // 按门架数加权：路网越长的路线车流越大，符合实际。权重在构造期算好，这里只做一次线性累减。
+        int r = random.nextInt(roadWeightTotal);
+        for (int i = 0; i < roadWeights.length; i++) {
+            r -= roadWeights[i];
             if (r < 0) {
-                return network.getRoads().get(i);
+                return roads.get(i);
             }
         }
-        return network.getRoads().get(0);
+        return roads.get(0);
     }
 
     private double feeRate(VehicleProfile vehicle) {

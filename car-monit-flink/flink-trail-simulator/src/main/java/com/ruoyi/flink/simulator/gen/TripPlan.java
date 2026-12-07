@@ -30,7 +30,7 @@ public class TripPlan implements Serializable {
     private Instant exitTime;
     private double distanceKm;
     private double feeYuan;
-    private final List<TripPoint> points = new ArrayList<TripPoint>();
+    private final List<TripPoint> points = new ArrayList<TripPoint>(64);
 
     /**
      * 行程随机盐。轨迹点 UUID 由「车牌 + 时刻 + 类型」确定性生成，

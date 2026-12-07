@@ -69,15 +69,22 @@ public class TrailVerifier {
 
     public Report verify() throws Exception {
         Report report = new Report();
-        report.odsCounts = countOds();
-        report.trailCount = count("SELECT count(*) FROM " + schema + ".zdata_trail_fitting");
-        report.distinctCid = count("SELECT count(DISTINCT cid) FROM " + schema + ".zdata_trail_fitting");
+        // 时间窗口必须同时作用于「汇总类」检查，而不只是逐行校验。
+        // 历史缺陷（BUG-10）：这里原本一律全表扫描，在 500 万行轨迹上 count(DISTINCT cid)
+        // 与 GROUP BY cid 各要几分钟，2 亿级数据集上表现为「进程卡死」，--recent-minutes 形同虚设。
+        String window = recentMinutes > 0
+                ? " WHERE extime >= now() - interval '" + recentMinutes + " minutes'"
+                : "";
+        report.odsCounts = countOds(window);
+        report.trailCount = count("SELECT count(*) FROM " + schema + ".zdata_trail_fitting" + window);
+        report.distinctCid = count("SELECT count(DISTINCT cid) FROM " + schema + ".zdata_trail_fitting" + window);
         report.duplicateCid = count("SELECT count(*) FROM (SELECT cid FROM " + schema
-                + ".zdata_trail_fitting GROUP BY cid HAVING count(*) > 1) t");
+                + ".zdata_trail_fitting" + window + " GROUP BY cid HAVING count(*) > 1) t");
         report.incompleteRows = count("SELECT count(*) FROM " + schema
-                + ".zdata_trail_fitting WHERE trailpoints IS NULL OR array_length(trailpoints, 1) < 1");
+                + ".zdata_trail_fitting" + (window.isEmpty() ? " WHERE" : window + " AND")
+                + " (trailpoints IS NULL OR array_length(trailpoints, 1) < 1)");
         report.typeDistribution = distribution("SELECT trailtype, count(*) FROM " + schema
-                + ".zdata_trail_fitting GROUP BY trailtype");
+                + ".zdata_trail_fitting" + window + " GROUP BY trailtype");
         report.archiveCount = safeCount("SELECT count(*) FROM " + schema + ".ods_raw_event_archive");
         // v2 口径：v2 outbox 与轨迹行同事务写入，事件只承载轨迹表变更，可按 table_name 精确过滤。
         // 注意 safeCount 会把「表不存在」吞成 -1，因此调用方必须区分「0 行」和「表缺失」。
@@ -201,7 +208,7 @@ public class TrailVerifier {
         report.trailRowsScanned = trails;
     }
 
-    private void buildChecks(Report report) {
+    private void buildChecks(Report report) throws Exception {
         report.checks.put("八类流水全部入库", allOdsPresent(report.odsCounts));
         report.checks.put("轨迹表非空", report.trailCount > 0);
         report.checks.put("cid 无重复（幂等 upsert）", report.duplicateCid == 0);
@@ -227,20 +234,38 @@ public class TrailVerifier {
         report.passed = report.checks.values().stream().allMatch(Boolean::booleanValue);
     }
 
-    private boolean allOdsPresent(Map<String, Long> counts) {
+    /**
+     * 八类 ODS 表是否都已安装。
+     *
+     * <p>判定口径是「表存在」，不是「窗口内行数 &gt; 0」：一次 2 分钟的 E2E 里，
+     * 省界称重这类低频来源完全可能 0 行，用行数判定会随机误报；
+     * 而「表缺失」必须报错，不能像旧实现那样把 -1（查询失败）当成已入库放过（BUG-12）。
+     */
+    private boolean allOdsPresent(Map<String, Long> counts) throws Exception {
         for (StateType type : StateType.values()) {
-            Long value = counts.get(type.table());
-            if (value == null || value == 0) {
+            // 只查 catalog，不扫表：110M 行的 count(*) 在这里纯属浪费
+            if (count("SELECT CASE WHEN to_regclass('" + schema + "." + type.table()
+                    + "') IS NULL THEN -1 ELSE 1 END") < 0) {
                 return false;
             }
         }
         return true;
     }
 
-    private Map<String, Long> countOds() throws Exception {
+    private Map<String, Long> countOds(String window) throws Exception {
         Map<String, Long> counts = new LinkedHashMap<String, Long>();
         for (StateType type : StateType.values()) {
-            counts.put(type.table(), safeCount("SELECT count(*) FROM " + schema + "." + type.table()));
+            // 各 ODS 表的时间列名不同（snapshottime / transtime / entime / extime / ...），
+            // 统一用表上的主时间列过滤；没有时间列的表退化为全表计数（当前 8 张表都有）。
+            String col = type.eventTimeField();
+            // checkTime 这类驼峰列名在 DDL 里是带引号建的，不加引号会被折成 checktime 而报列不存在
+            // （BUG-12：windowed 计数曾因此静默返回 -1）。
+            String ref = col == null ? null
+                    : (col.equals(col.toLowerCase()) ? col : "\"" + col + "\"");
+            String where = window.isEmpty() || ref == null
+                    ? ""
+                    : " WHERE " + ref + " >= now() - interval '" + recentMinutes + " minutes'";
+            counts.put(type.table(), safeCount("SELECT count(*) FROM " + schema + "." + type.table() + where));
         }
         return counts;
     }

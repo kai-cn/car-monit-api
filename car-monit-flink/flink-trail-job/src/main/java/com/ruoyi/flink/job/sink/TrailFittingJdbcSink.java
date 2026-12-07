@@ -348,10 +348,32 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         }
     }
 
+    private static final java.util.concurrent.ExecutorService FLUSH_POOL =
+            java.util.concurrent.Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "trail-sink-close-flush");
+                t.setDaemon(true);
+                return t;
+            });
+    private static final long FLUSH_TIMEOUT_MS = 15_000L;
+
     @Override
     public void close() throws Exception {
         try {
-            flush();
+            // 同 RawOdsJdbcSink：cancel 阶段限时 flush，防止 DB 慢/连接僵死卡住 task 关闭线程，
+            // 导致 slot 不释放、后续作业停摆（实测 BUG）。
+            if (!buffer.isEmpty()) {
+                java.util.concurrent.Future<?> f = FLUSH_POOL.submit(
+                        (java.util.concurrent.Callable<Void>) () -> { flush(); return null; });
+                try {
+                    f.get(FLUSH_TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+                } catch (java.util.concurrent.TimeoutException te) {
+                    LOG.warn("close 阶段 flush 超时 {}ms，放弃在途批次 {} 条（由 checkpoint 恢复兜底）",
+                            FLUSH_TIMEOUT_MS, buffer.size());
+                    f.cancel(true);
+                } catch (java.util.concurrent.ExecutionException ee) {
+                    throw new Exception(ee.getCause());
+                }
+            }
         } finally {
             closeQuietly();
         }

@@ -103,8 +103,14 @@ public final class ToolCli {
     private static int verify(Map<String, String> opts) throws Exception {
         try (Connection conn = connect(opts)) {
             int recentMinutes = Integer.parseInt(opts.getOrDefault("recent-minutes", "0"));
+            // 本地 E2E 没有 relay 进程，outbox 必然停在 PENDING；
+            // 生产巡检才要求「无积压」，因此显式开关而不是靠默认值猜场景。
+            boolean requireDrained = Boolean.parseBoolean(
+                    opts.getOrDefault("require-outbox-drained", "true"));
             TrailVerifier.Report report = new TrailVerifier(conn,
-                    opts.getOrDefault("schema", "jl_data01"), recentMinutes).verify();
+                    opts.getOrDefault("schema", "jl_data01"), recentMinutes)
+                    .requireOutboxDrained(requireDrained)
+                    .verify();
             String text = report.toText();
             System.out.println(text);
             String reportPath = opts.get("report");

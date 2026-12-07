@@ -130,8 +130,8 @@
         },
         "platenumber": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "plate_raw": {
           "type": "keyword",
@@ -184,8 +184,8 @@
         },
         "orgname": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "sectionname": {
           "type": "keyword",

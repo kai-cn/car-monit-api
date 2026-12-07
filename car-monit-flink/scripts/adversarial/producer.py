@@ -327,6 +327,28 @@ def dlq_for_plate(plate, seconds=3):
     return [d for d in dlq_messages(seconds) if plate and plate in d]
 
 
+def cleanup_case_rows():
+    """跑对抗前清掉对抗车牌的历史残留。
+
+    断言都是精确计数（ods==1 / trails==1），上一轮残留（ods 表不清时 legacy 会变 2，
+    trail 复活会让 ooo/crossmonth 断言读到旧轨迹）会把行为正确的用例误判成 FAIL。
+    只按赣Y900xx 前缀删除，绝不触碰批量造数车牌（池内 city 只有 A~K）。
+    """
+    with pg() as c, c.cursor() as cur:
+        cur.execute("DELETE FROM %s.zdata_trail_fitting WHERE envehicleid LIKE '赣Y900%%'" % SCHEMA)
+        t = cur.rowcount
+        for table, col in (("ods_rt_szdn_snapshot_flow_addcode", "platenumber"),
+                           ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "platenumber"),
+                           ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "platenumber"),
+                           ("ods_lwzxsfsj_fee_records_01", "vehicleplate"),
+                           ("ods_cxzt_fwqclls", "plateno")):
+            cur.execute("DELETE FROM %s.%s WHERE %s LIKE '赣Y900%%'" % (SCHEMA, table, col))
+        cur.execute("DELETE FROM %s.ods_raw_event_archive WHERE plate_raw LIKE '赣Y900%%'" % SCHEMA)
+        a = cur.rowcount
+        c.commit()
+    print(json.dumps({"cleanup": {"trails": t, "archive": a}}, ensure_ascii=False))
+
+
 def assert_case(case):
     """返回 (passed, details)。每个断言都必须能定位到具体行/字段。"""
     plate = CASE_PLATES.get(case)
@@ -412,9 +434,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["send", "assert", "send-assert"])
     ap.add_argument("--case", default="all")
-    ap.add_argument("--wait", type=int, default=8, help="发送后等待 Flink 处理秒数")
+    ap.add_argument("--wait", type=int, default=240, help="send-assert 模式下等待消息全部落库的秒数")
     args = ap.parse_args()
 
+    if args.action == "send-assert":
+        # assert 动作是「验证现状」，绝不能清数据；只有 send-assert 是全新一轮，才清残留
+        cleanup_case_rows()
     if args.case == "all":
         cases = [c for c in CASES if c not in POISON_CASES]
     elif args.case == "poison":
@@ -422,18 +447,37 @@ def main():
     else:
         cases = [args.case]
     results = []
+    if args.action == "send-assert":
+        # 2026-12-07 实测：作业消费有分钟级延迟（Kafka 积压/攒批），逐条「send+8s+assert」
+        # 会在数据落库前就判定失败。改为：先发完全部用例，再按 archive 入库量轮询等待，
+        # 最后统一断言。等待上限 --wait（秒），默认 240。
+        total_sent = 0
+        for case in cases:
+            if case not in CASES:
+                continue
+            msgs = CASES[case]()
+            send(msgs, key=CASE_PLATES.get(case))
+            total_sent += len(msgs)
+            print(json.dumps({"case": case, "sent": len(msgs), "plate": CASE_PLATES.get(case)},
+                             ensure_ascii=False))
+        deadline = time.time() + args.wait
+        landed = -1
+        while time.time() < deadline:
+            with pg() as c, c.cursor() as cur:
+                cur.execute("SELECT count(*) FROM %s.ods_raw_event_archive "
+                            "WHERE plate_raw LIKE '赣Y900%%'" % SCHEMA)
+                landed = cur.fetchone()[0]
+            # DLQ 类用例的消息不会进 archive，实际落库量会略小于 total_sent；
+            # 达到 70% 或等待结束都放行，最终以断言为准。
+            if landed >= total_sent * 0.7:
+                break
+            time.sleep(10)
+        print(json.dumps({"wait": {"landed": landed, "total_sent": total_sent}}, ensure_ascii=False))
     for case in cases:
         if case not in CASES:
             print(json.dumps({"case": case, "error": "unknown"}, ensure_ascii=False))
             continue
-        if args.action in ("send", "send-assert"):
-            msgs = CASES[case]()
-            send(msgs, key=CASE_PLATES.get(case))
-            print(json.dumps({"case": case, "sent": len(msgs), "plate": CASE_PLATES.get(case)},
-                             ensure_ascii=False))
         if args.action in ("assert", "send-assert"):
-            if args.action == "send-assert":
-                time.sleep(args.wait)
             passed, details = assert_case(case)
             results.append((case, passed, details))
             print(json.dumps({"case": case, "passed": passed, "details": details}, ensure_ascii=False, default=str))

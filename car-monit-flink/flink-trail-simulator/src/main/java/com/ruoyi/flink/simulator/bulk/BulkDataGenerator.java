@@ -10,6 +10,8 @@ package com.ruoyi.flink.simulator.bulk;
 
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.jdbc.CopyRowWriter;
+import com.ruoyi.flink.common.jdbc.Payload;
 import com.ruoyi.flink.common.jdbc.TableSchema;
 import com.ruoyi.flink.common.model.EnterExitInfo;
 import com.ruoyi.flink.common.model.TrailPoint;
@@ -331,27 +333,80 @@ public class BulkDataGenerator {
         return written;
     }
 
+    /**
+     * 单表写入通道：一条独立连接 + 一条常驻 COPY 流。
+     *
+     * <p>为什么必须「一表一连接」：PostgreSQL 的扩展查询协议在同一连接上**不允许并发 COPY**，
+     * 若 9 张表共用一条连接，切换表时驱动会阻塞在 {@code QueryExecutorImpl.waitOnLock}
+     * （实测直接死锁，4 个 worker 全部停在 {@code CopyManager.copyIn}）。</p>
+     */
+    private final class TableChannel implements AutoCloseable {
+
+        private final Connection connection;
+        private final CopyRowWriter writer;
+
+        private TableChannel(TableSchema schema) throws Exception {
+            this.connection = DriverManager.getConnection(jdbcUrl, user, password);
+            this.connection.setAutoCommit(false);
+            tuneForBulkLoad(this.connection);
+            this.writer = new CopyRowWriter(this.connection, schema);
+        }
+
+        private void write(Payload payload) throws Exception {
+            writer.write(payload);
+        }
+
+        @Override
+        public void close() throws Exception {
+            try {
+                writer.close();
+                connection.commit();
+            } finally {
+                connection.close();
+            }
+        }
+    }
+
     private void runWorker(long workerSeed, RoadNetwork network, Map<String, Long> targets,
                            Map<String, AtomicLong> counters, VehicleProfile[] vehiclePool) throws Exception {
-        try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
-            conn.setAutoCommit(false);
-            tuneForBulkLoad(conn);
-            Map<StateType, TableSchema> schemas = new LinkedHashMap<StateType, TableSchema>();
+        Map<StateType, TableSchema> schemas = new LinkedHashMap<StateType, TableSchema>();
+        TableSchema trailSchema = null;
+        try (Connection meta = DriverManager.getConnection(jdbcUrl, user, password)) {
             for (StateType type : PRIMARY_KEYS.keySet()) {
-                schemas.put(type, TableSchema.load(conn, schema, type.table(), PRIMARY_KEYS.get(type)));
+                schemas.put(type, TableSchema.load(meta, schema, type.table(), PRIMARY_KEYS.get(type)));
             }
-            TableSchema trailSchema = seedTrails
-                    ? TableSchema.load(conn, schema, "zdata_trail_fitting", "cid") : null;
+            if (seedTrails) {
+                trailSchema = TableSchema.load(meta, schema, "zdata_trail_fitting", "cid");
+            }
+        }
 
-            Map<StateType, List<String[]>> buffers = new LinkedHashMap<StateType, List<String[]>>();
-            List<String[]> trailBuffer = new ArrayList<String[]>();
+        Map<StateType, TableChannel> channels = new EnumMap<StateType, TableChannel>(StateType.class);
+        final TableChannel[] trailChannel = new TableChannel[1];
+        TrailRowBuilder trailRowBuilder = seedTrails ? new TrailRowBuilder(trailSchema) : null;
 
-            Random random = new Random(workerSeed);
-            TripPlanner planner = new TripPlanner(network);
-            EventFactory factory = new EventFactory();
-            Instant end = Instant.now();
-            Instant start = end.minusSeconds(days * 86400L);
+        Random random = new Random(workerSeed);
+        TripPlanner planner = new TripPlanner(network);
+        EventFactory factory = new EventFactory();
+        Instant end = Instant.now();
+        Instant start = end.minusSeconds(days * 86400L);
 
+        EventFactory.EventSink sink = (type, payload) -> {
+            AtomicLong counter = counters.get(type.table());
+            if (counter == null) {
+                return;
+            }
+            if (!reserve(counter, targetOf(targets, type.table()))) {
+                return;
+            }
+            TableChannel channel = channels.get(type);
+            if (channel == null) {
+                channel = new TableChannel(schemas.get(type));
+                channels.put(type, channel);
+            }
+            channel.write(payload);
+        };
+
+        try {
             long trips = 0;
             while (!coreReached(counters, targets)) {
                 // 只构造尚未达标的来源：门架/卡口通常先满，继续构造只会浪费 CPU
@@ -373,35 +428,13 @@ public class BulkDataGenerator {
                 if (plan == null) {
                     continue;
                 }
-                List<SimEvent> events = factory.build(plan, random, end, needed);
-                for (SimEvent event : events) {
-                    TableSchema tableSchema = schemas.get(event.getStateType());
-                    if (tableSchema == null) {
-                        continue;
-                    }
-                    AtomicLong counter = counters.get(event.getStateType().table());
-                    if (!reserve(counter, targetOf(targets, event.getStateType().table()))) {
-                        continue;
-                    }
-                    List<String[]> buffer = buffers.computeIfAbsent(event.getStateType(),
-                            k -> new ArrayList<String[]>());
-                    buffer.add(tableSchema.textValues(event.getPayload()));
-                    if (buffer.size() >= COPY_CHUNK_ROWS) {
-                        copyChunk(conn, tableSchema.copySql(), buffer);
-                        // 分批提交：千万级造数耗时长，进程中断时已写入的分片不应回滚
-                        conn.commit();
-                    }
-                }
+                factory.buildStream(plan, random, end, needed, sink);
                 if (needTrail && reserve(counters.get("zdata_trail_fitting"),
                         targets.get("zdata_trail_fitting"))) {
-                    String[] row = buildTrailRow(plan, trailSchema);
-                    if (row != null) {
-                        trailBuffer.add(row);
-                        if (trailBuffer.size() >= COPY_CHUNK_ROWS) {
-                            copyChunk(conn, trailSchema.copySql(), trailBuffer);
-                            conn.commit();
-                        }
-                    } else {
+                    if (trailChannel[0] == null) {
+                        trailChannel[0] = new TableChannel(trailSchema);
+                    }
+                    if (!trailRowBuilder.write(trailChannel[0].writer, plan)) {
                         // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
                         counters.get("zdata_trail_fitting").decrementAndGet();
                     }
@@ -411,30 +444,148 @@ public class BulkDataGenerator {
                     LOG.info("worker {} 已生成 {} 个行程", workerSeed, trips);
                 }
             }
-
-            for (Map.Entry<StateType, List<String[]>> entry : buffers.entrySet()) {
-                if (!entry.getValue().isEmpty()) {
-                    copyChunk(conn, schemas.get(entry.getKey()).copySql(), entry.getValue());
+        } finally {
+            Exception failure = null;
+            List<TableChannel> all = new ArrayList<TableChannel>(channels.values());
+            if (trailChannel[0] != null) {
+                all.add(trailChannel[0]);
+            }
+            for (TableChannel channel : all) {
+                try {
+                    channel.close();
+                } catch (Exception e) {
+                    if (failure == null) {
+                        failure = e;
+                    }
                 }
             }
-            if (!trailBuffer.isEmpty()) {
-                copyChunk(conn, trailSchema.copySql(), trailBuffer);
+            if (failure != null) {
+                throw failure;
             }
-            conn.commit();
         }
     }
 
-    /** 单次 COPY 攒批行数：过大占用内存，过小 COPY 启动开销占比高。 */
-    private static final int COPY_CHUNK_ROWS = 5000;
+    /**
+     * 轨迹表行构造器：把一次行程的点集编码成 {@code zdata_trail_fitting} 的一行。
+     *
+     * <p>与旧实现的区别：点对象与列表按 worker 复用（千万级轨迹下可省 2 亿次短命对象分配），
+     * trailpoints 数组直接写进 COPY 缓冲（不再先拼一个几十 KB 的中间 String）。</p>
+     */
+    private final class TrailRowBuilder {
 
-    /** 顺序写入一个 COPY 分片；COPY 结束后清空缓冲，后续分片继续追加到同一张表。 */
-    private void copyChunk(Connection conn, String copySql, List<String[]> rows) throws Exception {
-        try (CopyWriter writer = new CopyWriter(conn, copySql)) {
-            for (String[] row : rows) {
-                writer.write(row);
+        /** 列顺序固定校验：DDL 漂移时立即失败，而不是把 JSON 写进错误的列。 */
+        private final int trailPointsIndex;
+
+        private final List<TrailPoint> points = new ArrayList<TrailPoint>();
+        private TrailPoint[] pool = new TrailPoint[0];
+
+        private TrailRowBuilder(TableSchema trailSchema) {
+            List<TableSchema.Column> columns = trailSchema.getColumns();
+            int index = -1;
+            for (int i = 0; i < columns.size(); i++) {
+                if ("trailpoints".equalsIgnoreCase(columns.get(i).getName())) {
+                    index = i;
+                }
             }
+            if (index < 0) {
+                throw new IllegalStateException("zdata_trail_fitting 缺少 trailpoints 列");
+            }
+            this.trailPointsIndex = index;
         }
-        rows.clear();
+
+        private TrailPoint pointAt(int index) {
+            if (index >= pool.length) {
+                TrailPoint[] grown = new TrailPoint[Math.max(16, index + 8)];
+                System.arraycopy(pool, 0, grown, 0, pool.length);
+                pool = grown;
+            }
+            TrailPoint point = pool[index];
+            if (point == null) {
+                point = new TrailPoint();
+                pool[index] = point;
+            }
+            return point;
+        }
+
+        /**
+         * 写一行。
+         *
+         * @return false 表示点数不足（调用方需要回退已占用的行数名额）
+         */
+        private boolean write(CopyRowWriter writer, TripPlan plan) throws Exception {
+            points.clear();
+            int used = 0;
+            for (int i = 0; i < plan.getPoints().size(); i++) {
+                com.ruoyi.flink.simulator.gen.TripPoint point = plan.getPoints().get(i);
+                if (!point.isCaptured()
+                        && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_ENTRY
+                        && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_EXIT) {
+                    continue;
+                }
+                TrailPoint tp = pointAt(used++);
+                fill(tp, plan, point);
+                points.add(tp);
+            }
+            if (points.size() < 2) {
+                return false;
+            }
+            // 行程点集本就按时间递增；仅在乱序时排序，避免每行一次 O(n log n)
+            boolean sorted = true;
+            for (int i = 1; i < points.size(); i++) {
+                if (TrailPointCodec.compare(points.get(i - 1), points.get(i)) > 0) {
+                    sorted = false;
+                    break;
+                }
+            }
+            if (!sorted) {
+                points.sort(TrailPointCodec::compare);
+            }
+            String firstUuid = points.get(0).getPointUuid();
+            String cid = Hashing.trailCid(plan.getVehicle().getPlateCore(), firstUuid);
+
+            writer.beginRow();
+            writer.column(cid);
+            writer.column(plan.getVehicle().getAxleCount());
+            writer.column(plan.getEntryTime());
+            writer.column("L1");
+            writer.column(plan.getEntryToll().getCode());
+            writer.column(plan.getEntryToll().getName());
+            writer.column(plan.getVehicle().getVehicleClass());
+            writer.column(plan.getVehicle().getPlateNumber());
+            writer.column(plan.getVehicle().getVehicleTypeCode());
+            writer.column(plan.getVehicle().getWeightKg());
+            writer.column(plan.getExitTime());
+            writer.column("L2");
+            writer.column(plan.getExitToll().getCode());
+            writer.column(plan.getExitToll().getName());
+            writer.column(plan.getVehicle().getVehicleClass());
+            writer.column(plan.getVehicle().getPlateNumber());
+            writer.column(plan.getVehicle().getVehicleTypeCode());
+            writer.column(plan.getVehicle().getWeightKg());
+            writer.columnPgArray(TrailPointCodec.encodeAll(points));
+            writer.column(trailTypeOf(plan));
+            writer.endRow();
+            return true;
+        }
+
+        private void fill(TrailPoint tp, TripPlan plan, com.ruoyi.flink.simulator.gen.TripPoint point) {
+            tp.setCaptureTime(point.getTime());
+            tp.setPlateNumber(plan.getVehicle().getPlateNumber());
+            tp.setStateType(stateTypeOf(point));
+            // 加入行程盐（进站毫秒）：只用车牌+时刻+类型时，同一辆车在同一天同一秒进入同一站的两个行程
+            // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
+            tp.setPointUuid(Hashing.stableUuid(plan.getVehicle().getPlateCore()
+                    + "|" + plan.getSalt()
+                    + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()));
+            tp.setLocationCode(locationCodeOf(point));
+            tp.setLocationId(locationIdOf(point));
+            tp.setSectionCode(sectionOf(point));
+            tp.setOrgCode(orgOf(point));
+            tp.setPileNo(pileOf(point));
+            tp.setLon(lonOf(point));
+            tp.setLat(latOf(point));
+            tp.setSpeed(point.getSpeedKmh() > 0 ? point.getSpeedKmh() : null);
+        }
     }
 
     /** 批量导入会话调优：降低 WAL 刷盘频率，导入结束后由业务连接恢复默认。 */
@@ -522,31 +673,25 @@ public class BulkDataGenerator {
             Instant end = Instant.now();
             Instant start = end.minusSeconds(days * 86400L);
             TableSchema tableSchema = TableSchema.load(conn, schema, type.table(), PRIMARY_KEYS.get(type));
-            List<String[]> buffer = new ArrayList<String[]>();
             long generated = 0L;
             long lastLog = System.currentTimeMillis();
-            while (counter.get() < target) {
-                Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
-                SimEvent event = sparseEvent(type, network, factory, random, time, end);
-                if (event == null) {
-                    continue;
+            try (CopyRowWriter writer = new CopyRowWriter(conn, tableSchema)) {
+                while (counter.get() < target) {
+                    Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
+                    SimEvent event = sparseEvent(type, network, factory, random, time, end);
+                    if (event == null) {
+                        continue;
+                    }
+                    if (!reserve(counter, target)) {
+                        break;
+                    }
+                    writer.write(event.getPayloadArray());
+                    generated++;
+                    if (System.currentTimeMillis() - lastLog > 30000L) {
+                        LOG.info("稀疏表 {} 已生成 {} 行（目标 {}）", type.table(), counter.get(), target);
+                        lastLog = System.currentTimeMillis();
+                    }
                 }
-                if (!reserve(counter, target)) {
-                    break;
-                }
-                buffer.add(tableSchema.textValues(event.getPayload()));
-                generated++;
-                if (buffer.size() >= COPY_CHUNK_ROWS) {
-                    copyChunk(conn, tableSchema.copySql(), buffer);
-                    conn.commit();
-                }
-                if (System.currentTimeMillis() - lastLog > 30000L) {
-                    LOG.info("稀疏表 {} 已生成 {} 行（目标 {}）", type.table(), counter.get(), target);
-                    lastLog = System.currentTimeMillis();
-                }
-            }
-            if (!buffer.isEmpty()) {
-                copyChunk(conn, tableSchema.copySql(), buffer);
             }
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
@@ -641,68 +786,6 @@ public class BulkDataGenerator {
     }
 
     /**
-     * 直接构造轨迹表行（仅用于压测数据播种，生产轨迹由 Flink 作业写入）。
-     */
-    private String[] buildTrailRow(TripPlan plan, TableSchema schema) {
-        List<TrailPoint> points = new ArrayList<TrailPoint>();
-        String firstUuid = null;
-        for (com.ruoyi.flink.simulator.gen.TripPoint point : plan.getPoints()) {
-            if (!point.isCaptured() && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_ENTRY
-                    && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_EXIT) {
-                continue;
-            }
-            TrailPoint tp = new TrailPoint();
-            tp.setCaptureTime(point.getTime());
-            tp.setPlateNumber(plan.getVehicle().getPlateNumber());
-            tp.setStateType(stateTypeOf(point));
-            // 加入行程盐（进站毫秒）：只用车牌+时刻+类型时，同一辆车在同一天同一秒进入同一站的两个行程
-            // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
-            tp.setPointUuid(Hashing.stableUuid(plan.getVehicle().getPlateCore()
-                    + "|" + plan.getSalt()
-                    + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()));
-            tp.setLocationCode(locationCodeOf(point));
-            tp.setLocationId(locationIdOf(point));
-            tp.setSectionCode(sectionOf(point));
-            tp.setOrgCode(orgOf(point));
-            tp.setPileNo(pileOf(point));
-            tp.setLon(lonOf(point));
-            tp.setLat(latOf(point));
-            tp.setSpeed(point.getSpeedKmh() > 0 ? point.getSpeedKmh() : null);
-            if (firstUuid == null) {
-                firstUuid = tp.getPointUuid();
-            }
-            points.add(tp);
-        }
-        if (points.size() < 2) {
-            return null;
-        }
-        points.sort(TrailPointCodec::compare);
-        String cid = Hashing.trailCid(plan.getVehicle().getPlateCore(), firstUuid);
-        Map<String, Object> row = new LinkedHashMap<String, Object>();
-        row.put("cid", cid);
-        row.put("enaxlecount", plan.getVehicle().getAxleCount());
-        row.put("entime", TimeSupport.formatDbTime(plan.getEntryTime()));
-        row.put("entolllaneid", "L1");
-        row.put("entollstationid", plan.getEntryToll().getCode());
-        row.put("entollstationname", plan.getEntryToll().getName());
-        row.put("envehicleclass", plan.getVehicle().getVehicleClass());
-        row.put("envehicleid", plan.getVehicle().getPlateNumber());
-        row.put("envehicletype", plan.getVehicle().getVehicleTypeCode());
-        row.put("enweight", plan.getVehicle().getWeightKg());
-        row.put("extime", TimeSupport.formatDbTime(plan.getExitTime()));
-        row.put("extolllaneid", "L2");
-        row.put("extollstationid", plan.getExitToll().getCode());
-        row.put("extollstationname", plan.getExitToll().getName());
-        row.put("exvehicleclass", plan.getVehicle().getVehicleClass());
-        row.put("exvehicleid", plan.getVehicle().getPlateNumber());
-        row.put("exvehicletype", plan.getVehicle().getVehicleTypeCode());
-        row.put("exweight", plan.getVehicle().getWeightKg());
-        row.put("trailpoints", arrayLiteral(TrailPointCodec.encodeAll(points)));
-        row.put("trailtype", trailTypeOf(plan));
-        return schema.textValues(row);
-    }
-
-    /**
      * 与 Flink 作业完全一致的口径（{@link TrailTypePolicy#CROSS_PROVINCE}）：
      * 出入口都在本省 = 1（路段），跨省 / 门架端点 / 不完整 = 0（跨省全程）。
      *
@@ -719,27 +802,6 @@ public class BulkDataGenerator {
         exit.setStationName(plan.getExitToll().getName());
         exit.setTime(plan.getExitTime());
         return TrailTypePolicy.evaluate(entry, exit, TrailTypePolicy.CROSS_PROVINCE, HOME_PROVINCE);
-    }
-
-    /** PostgreSQL text[] 字面量：{"a","b"}，元素内部的双引号与反斜杠必须转义。 */
-    private String arrayLiteral(String[] elements) {
-        StringBuilder sb = new StringBuilder("{");
-        for (int i = 0; i < elements.length; i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
-            sb.append('"');
-            String element = elements[i];
-            for (int j = 0; j < element.length(); j++) {
-                char c = element.charAt(j);
-                if (c == '"' || c == '\\') {
-                    sb.append('\\');
-                }
-                sb.append(c);
-            }
-            sb.append('"');
-        }
-        return sb.append('}').toString();
     }
 
     private StateType stateTypeOf(com.ruoyi.flink.simulator.gen.TripPoint point) {

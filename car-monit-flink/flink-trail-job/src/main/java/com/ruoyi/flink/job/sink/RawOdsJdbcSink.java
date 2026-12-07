@@ -71,6 +71,14 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         this.flushIntervalMs = options.getLong("jdbc.flush.interval.ms");
     }
 
+    private static final java.util.concurrent.ExecutorService FLUSH_POOL =
+            java.util.concurrent.Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "ods-sink-close-flush");
+                t.setDaemon(true);
+                return t;
+            });
+    private static final long FLUSH_TIMEOUT_MS = 15_000L;
+
     @Override
     public void open(Configuration parameters) throws Exception {
         Class.forName("org.postgresql.Driver");
@@ -111,7 +119,24 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         rejectedCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.rejected");
     }
 
-    @Override
+    /** cancel/close 阶段的限时 flush：超时即放弃在途批次，绝不让 task 关闭线程无限阻塞。 */
+    private void flushWithTimeout() throws Exception {
+        if (buffer.isEmpty()) {
+            return;
+        }
+        java.util.concurrent.Future<?> f = FLUSH_POOL.submit(
+                (java.util.concurrent.Callable<Void>) () -> { flush(); return null; });
+        try {
+            f.get(FLUSH_TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.TimeoutException te) {
+            LOG.warn("close 阶段 flush 超时 {}ms，放弃在途批次 {} 条（由 checkpoint 恢复兜底）",
+                    FLUSH_TIMEOUT_MS, buffer.size());
+            f.cancel(true);
+        } catch (java.util.concurrent.ExecutionException ee) {
+            throw new Exception(ee.getCause());
+        }
+    }
+
     public void invoke(StandardEvent value, Context context) throws Exception {
         buffer.add(value);
         long now = System.currentTimeMillis();
@@ -260,7 +285,11 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
     @Override
     public void close() throws Exception {
         try {
-            flush();
+            // cancel 阶段的最后一次 flush 必须限时：DB 慢或连接僵死时若让 task 线程阻塞在
+            // flush 上，slot 永不释放，后续作业会因 slot 不足整体停摆（2026-12-07 实测卡死 3 分钟以上，
+            // 且被清库的数据会在数分钟后复活，污染对抗断言）。
+            // 在途数据由 checkpoint 恢复 + 幂等 upsert 兜底，放弃的只是最后一次未提交批次。
+            flushWithTimeout();
         } finally {
             if (statements != null) {
                 for (PreparedStatement ps : statements.values()) {

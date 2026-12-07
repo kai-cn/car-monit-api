@@ -80,8 +80,8 @@
         },
         "envehicleid": {
           "type": "keyword",
-          "index": false,
-          "doc_values": false
+          "index": true,
+          "doc_values": true
         },
         "exvehicleid": {
           "type": "keyword",

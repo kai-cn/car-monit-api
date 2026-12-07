@@ -97,4 +97,44 @@ class TrailPointCodecTest {
             assertThat(decoded.getStateType()).isEqualTo(type);
         }
     }
+
+    /**
+     * 手写编码器必须与 Jackson 输出逐字节一致。
+     *
+     * <p>{@code encodeFast} 是造数热路径（2 亿个轨迹点元素），{@code encode} 是
+     * 现网契约的参考实现。两者一旦出现字段顺序、空值省略、数字格式或转义差异，
+     * 落库的 trailpoints 就会与 Flink 作业写入的形状不一致，下游解析直接崩。
+     * 这里覆盖中文车牌、含引号/反斜杠的编码、空值字段、负数与小数坐标。</p>
+     */
+    @Test
+    void fastEncoderMatchesJackson() {
+        String[] plates = {"赣A12345", "京C·88888", "粤B12345D", "沪AD12345"};
+        String[] codes = {"gantry:G00453600400421010", "gantryip:36.105.0.86", "toll:G0045360040003",
+                "service:SF001", "gantry:quote\"inside", "gantry:back\\slash"};
+        double[] lons = {115.9D, 114.877108D, 0.0D, -0.000001D, 116.123456D};
+        double[] lats = {28.6D, 25.914217D, 0.0D, 30.000001D, 29.094454D};
+
+        for (StateType type : StateType.values()) {
+            for (int i = 0; i < plates.length; i++) {
+                TrailPoint point = new TrailPoint();
+                point.setPointUuid("uuid-" + type.name() + "-" + i);
+                point.setStateType(type);
+                point.setPlateNumber(plates[i]);
+                point.setCaptureTime(Instant.parse("2026-12-02T06:00:00Z").plusMillis(i * 137L));
+                point.setLocationCode(codes[i]);
+                point.setLocationId(i % 2 == 0 ? null : "loc-" + i);
+                point.setSectionCode(i % 3 == 0 ? null : "sec-" + i);
+                point.setOrgCode(i % 2 == 0 ? "030000004" : null);
+                point.setPileNo(i % 4 == 0 ? null : "K" + i + "+100");
+                point.setLon(lons[i]);
+                point.setLat(lats[i]);
+                point.setDirection(i % 2 == 0 ? Boolean.TRUE : null);
+                point.setSpeed(i % 3 == 0 ? null : 60 + i);
+
+                assertThat(TrailPointCodec.encodeFast(point))
+                        .as("来源 %s / 车牌 %s 的手写编码必须与 Jackson 一致", type, plates[i])
+                        .isEqualTo(TrailPointCodec.encode(point));
+            }
+        }
+    }
 }

@@ -1,0 +1,152 @@
+# ============================================================================
+# 2.8 亿数据集全链路编排（本轮测试专用）
+#
+# 与 docker-compose.test.yml 的差异：
+#   1) 不包含 postgres —— 2.8 亿行数据集由 `cmt-pg` 独立容器持有（见 scripts/pg-load-mode.sh），
+#      避免 compose down 误删数据卷；
+#   2) Flink 内存按 8 GiB cgroup 上限压缩（JM 640m / TM 1792m / 4 slots），
+#      与 PG(2G shared_buffers) + Kafka(768m) 共存时不触发 OOM；
+#   3) ES 单独 profile：Flink 常驻时内存不够，必须先停 TM 再起 ES。
+#
+# 用法：
+#   docker compose -f deploy/docker-compose.e2e.yml up -d kafka redis
+#   docker compose -f deploy/docker-compose.e2e.yml --profile flink up -d
+#   docker compose -f deploy/docker-compose.e2e.yml --profile es up -d
+# ============================================================================
+name: car-monit-e2e
+
+services:
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: cmt-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://127.0.0.1:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 72
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_HEAP_OPTS: "-Xmx640m -Xms320m"
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    container_name: cmt-redis
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  checkpoint-init:
+    profiles: ["flink"]
+    image: alpine:3.19
+    container_name: cmt-flink-cp-init
+    command: ["sh", "-c", "mkdir -p /cp && chown -R 9999:9999 /cp"]
+    volumes:
+      - flink-checkpoints:/cp
+
+  jobmanager:
+    profiles: ["flink"]
+    image: flink:1.17.2-scala_2.12-java11
+    container_name: cmt-flink-jm
+    command: jobmanager
+    environment:
+      # JDBC setTimestamp(两参版) 按 JVM 默认时区格式化时间字面量；容器默认 UTC 会让
+      # trail 的 entime/extime 整体偏移 8 小时（BUG-14），必须与业务库时区对齐。
+      TZ: Asia/Shanghai
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 640m
+        parallelism.default: 4
+        state.backend: hashmap
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+        execution.checkpointing.interval: 30s
+        execution.checkpointing.min-pause: 10s
+        execution.checkpointing.timeout: 10min
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+        rest.address: 0.0.0.0
+        rest.bind-address: 0.0.0.0
+        taskmanager.slot.timeout: 5min
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ../flink-trail-job/target:/opt/flink/usrlib:ro
+      - flink-checkpoints:/opt/flink/checkpoints
+    depends_on:
+      kafka:
+        condition: service_healthy
+      checkpoint-init:
+        condition: service_completed_successfully
+
+  taskmanager:
+    profiles: ["flink"]
+    image: flink:1.17.2-scala_2.12-java11
+    container_name: cmt-flink-tm
+    command: taskmanager
+    environment:
+      # 同 jobmanager：sink 侧 setTimestamp 依赖 JVM 默认时区（BUG-14）
+      TZ: Asia/Shanghai
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 1792m
+        taskmanager.memory.managed.size: 256m
+        parallelism.default: 4
+        state.backend: hashmap
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+    volumes:
+      - ../flink-trail-job/target:/opt/flink/usrlib:ro
+      - flink-checkpoints:/opt/flink/checkpoints
+    depends_on:
+      - jobmanager
+
+  elasticsearch:
+    profiles: ["es"]
+    image: elasticsearch:8.11.3
+    container_name: cmt-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1024m -Xmx1024m
+      - cluster.routing.allocation.disk.threshold_enabled=false
+      - indices.memory.index_buffer_size=20%
+      - TZ=Asia/Shanghai
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  kafkadata:
+  esdata:
+  flink-checkpoints:

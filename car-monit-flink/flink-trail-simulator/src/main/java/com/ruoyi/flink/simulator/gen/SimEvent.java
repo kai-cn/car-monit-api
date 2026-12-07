@@ -7,10 +7,10 @@
 package com.ruoyi.flink.simulator.gen;
 
 import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.jdbc.Payload;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -29,7 +29,7 @@ public class SimEvent implements Serializable {
     private String plateKey;
     private String locationCode;
     private Boolean direction;
-    private Map<String, Object> payload = new LinkedHashMap<String, Object>();
+    private Payload payload;
 
     public StateType getStateType() {
         return stateType;
@@ -103,11 +103,19 @@ public class SimEvent implements Serializable {
         this.direction = direction;
     }
 
+    /**
+     * 返回 Map 视图：Kafka 生产端直接 JSON 序列化，Flink 侧消费同一份契约。
+     * 造数批量写入时走 {@link Payload#getSlot(int)} 的数组快路径，不经过 Map。
+     */
     public Map<String, Object> getPayload() {
         return payload;
     }
 
-    public void setPayload(Map<String, Object> payload) {
+    public Payload getPayloadArray() {
+        return payload;
+    }
+
+    public void setPayload(Payload payload) {
         this.payload = payload;
     }
 }

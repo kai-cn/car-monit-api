@@ -28,6 +28,16 @@ public class TableSchema {
 
     private static final Logger LOG = LoggerFactory.getLogger(TableSchema.class);
 
+    /** 类型标签：COPY 写入器据此选择编码路径。 */
+    public static final byte TAG_TEXT = 0;
+    public static final byte TAG_BIGINT = 1;
+    public static final byte TAG_INTEGER = 2;
+    public static final byte TAG_SMALLINT = 3;
+    public static final byte TAG_DOUBLE = 4;
+    public static final byte TAG_NUMERIC = 5;
+    public static final byte TAG_TIMESTAMP = 6;
+    public static final byte TAG_BOOLEAN = 7;
+
     /** 列定义。 */
     public static class Column {
         private final String name;
@@ -81,6 +91,35 @@ public class TableSchema {
             }
             return "text";
         }
+
+        /**
+         * 列类型标签，供 COPY 写入器做快速分派（避免每列一次 {@link #castType()} 字符串匹配）。
+         */
+        public byte tag() {
+            String type = dataType.toLowerCase(Locale.ROOT);
+            if (type.contains("timestamp")) {
+                return TAG_TIMESTAMP;
+            }
+            if (type.contains("double")) {
+                return TAG_DOUBLE;
+            }
+            if (type.contains("numeric") || type.contains("decimal")) {
+                return TAG_NUMERIC;
+            }
+            if (type.contains("bigint")) {
+                return TAG_BIGINT;
+            }
+            if (type.contains("smallint")) {
+                return TAG_SMALLINT;
+            }
+            if (type.contains("integer")) {
+                return TAG_INTEGER;
+            }
+            if (type.contains("boolean")) {
+                return TAG_BOOLEAN;
+            }
+            return TAG_TEXT;
+        }
     }
 
     private final String schema;
@@ -88,6 +127,10 @@ public class TableSchema {
     private final List<Column> columns;
     private final Map<String, Column> byLowerName;
     private final String primaryKey;
+    /** 列下标 → payload 槽位。COPY 热路径只做一次 int 取值，不做任何字符串查找。 */
+    private final int[] columnSlots;
+    /** 列下标 → 类型标签，见 {@link Column#castType()}。 */
+    private final byte[] columnTags;
 
     private TableSchema(String schema, String table, List<Column> columns, String primaryKey) {
         this.schema = schema;
@@ -95,9 +138,27 @@ public class TableSchema {
         this.columns = columns;
         this.primaryKey = primaryKey;
         this.byLowerName = new LinkedHashMap<String, Column>();
-        for (Column column : columns) {
+        PayloadLayout layout = PayloadLayout.of(table);
+        this.columnSlots = new int[columns.size()];
+        this.columnTags = new byte[columns.size()];
+        for (int i = 0; i < columns.size(); i++) {
+            Column column = columns.get(i);
             byLowerName.put(column.getName().toLowerCase(Locale.ROOT), column);
+            // 先注册全部列：保证「表结构加载早于任何 payload」时槽位仍然稳定，
+            // 且槽位号与列顺序一致，写行时按列顺序取值即可。
+            this.columnSlots[i] = layout.register(column.getName());
+            this.columnTags[i] = column.tag();
         }
+    }
+
+    /** 列下标 → payload 槽位。 */
+    public int[] columnSlots() {
+        return columnSlots;
+    }
+
+    /** 列下标 → 类型标签。 */
+    public byte[] columnTags() {
+        return columnTags;
     }
 
     /**
