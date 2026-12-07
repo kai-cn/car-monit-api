@@ -1,0 +1,6 @@
+# GitHub Actions（推送 6f569c57 后自动触发，2026-12-07）
+flink-ci          run 47850043798  completed success
+flink-full-link   run 47850043611  completed success
+# URL
+https://github.com/kai-cn/car-monit-api/actions/runs/47850043798
+https://github.com/kai-cn/car-monit-api/actions/runs/47850043611

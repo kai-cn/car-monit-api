@@ -1,0 +1,20 @@
+# 注意：数据集装载完成时（21:50）为精确 16,000,000 / 650,000；本文件是 23:09 全链路+对抗测试后的读数，含测试增量。
+dataset 2026-12-07T23:09:52+08:00
+ods_cxzt_fwqclls|650161|319 MB
+ods_lwzxsfsj_fee_records_01|658138|363 MB
+ods_lwzxsfsj_fee_station_enter_01|650502|196 MB
+ods_lwzxsfsj_fee_station_exit_01|650490|278 MB
+ods_rt_szdn_snapshot_flow_addcode|16009081|10 GB
+ods_rt_szdn_snapshot_flow_provcapture_addcode|650358|376 MB
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|650925|306 MB
+ods_szdn_province_border_vehicle_weight_newstructure|650042|616 MB
+zdata_trail_fitting|0|0 bytes
+-- indexes
+jl_data01.pk_gantry_big_id|856 MB
+jl_data01.idx_gantry_plate_time|621 MB
+jl_data01.idx_gantry_snapshottime|1208 kB
+jl_data01.idx_trail_fitting_extime|0 bytes
+jl_data01.idx_trail_fitting_plate|0 bytes
+jl_data01.idx_trail_fitting_cid|0 bytes
+-- trail partitions / distinct plates
+192689|650486|21.90
