@@ -43,11 +43,38 @@ public class TableSchema {
         private final String name;
         private final String dataType;
         private final boolean nullable;
+        /** varchar/char 的最大字符数；-1 表示不限长（text 等）。 */
+        private final int maxLength;
 
         Column(String name, String dataType, boolean nullable) {
+            this(name, dataType, nullable, -1);
+        }
+
+        Column(String name, String dataType, boolean nullable, int declaredMaxLength) {
             this.name = name;
             this.dataType = dataType;
             this.nullable = nullable;
+            this.maxLength = declaredMaxLength > 0 ? declaredMaxLength : parseMaxLength(dataType);
+        }
+
+        /** 解析 character varying(n)/varchar(n)/char(n) 的 n；解析不出返回 -1。 */
+        private static int parseMaxLength(String type) {
+            String lower = type == null ? "" : type.toLowerCase(Locale.ROOT);
+            if (!(lower.startsWith("character varying") || lower.startsWith("varchar")
+                    || lower.startsWith("character(") || lower.startsWith("char(")
+                    || lower.startsWith("bpchar"))) {
+                return -1;
+            }
+            int left = lower.indexOf('(');
+            int right = lower.indexOf(')');
+            if (left < 0 || right <= left) {
+                return -1;
+            }
+            try {
+                return Integer.parseInt(lower.substring(left + 1, right).trim());
+            } catch (NumberFormatException e) {
+                return -1;
+            }
         }
 
         public String getName() {
@@ -66,6 +93,14 @@ public class TableSchema {
         public String validate(Object value) {
             if (value == null) {
                 return nullable ? null : "非空列[" + name + "]值缺失";
+            }
+            // 长度预校验：varchar(n) 超长会让 PostgreSQL 拒绝整批，且毒丸会在 checkpoint
+            // 回放时反复出现。文本列按字符数比较（与 PostgreSQL varchar 语义一致）。
+            if (maxLength > 0) {
+                String text = value instanceof CharSequence ? value.toString() : String.valueOf(value);
+                if (text.length() > maxLength) {
+                    return "文本列[" + name + "]超长: " + text.length() + " > " + maxLength;
+                }
             }
             String type = dataType.toLowerCase(Locale.ROOT);
             if (type.contains("bigint")) {
@@ -298,15 +333,20 @@ public class TableSchema {
      */
     public static TableSchema load(Connection conn, String schema, String table, String primaryKey) throws SQLException {
         List<Column> columns = new ArrayList<Column>();
-        String sql = "SELECT column_name, data_type, is_nullable FROM information_schema.columns"
+        String sql = "SELECT column_name, data_type, is_nullable, character_maximum_length"
+                + " FROM information_schema.columns"
                 + " WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, schema);
             ps.setString(2, table);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    int maxLength = rs.getInt(4);
+                    if (rs.wasNull()) {
+                        maxLength = -1;
+                    }
                     columns.add(new Column(rs.getString(1), rs.getString(2),
-                            "YES".equalsIgnoreCase(rs.getString(3))));
+                            "YES".equalsIgnoreCase(rs.getString(3)), maxLength));
                 }
             }
         }

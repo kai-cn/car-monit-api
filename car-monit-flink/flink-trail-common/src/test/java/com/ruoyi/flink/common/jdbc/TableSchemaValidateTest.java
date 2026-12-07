@@ -115,6 +115,37 @@ class TableSchemaValidateTest {
         assertNull(s.validate(new Object[]{null}));
     }
 
+    // ---------- varchar 长度预校验（毒丸 huge 用例） ----------
+
+    @Test
+    void varcharRejectsOverLength() {
+        TableSchema s = schema("gantryname", "character varying(128)", true);
+        assertNull(s.validate(new Object[]{repeat('X', 128)}));
+        String err = s.validate(new Object[]{repeat('X', 129)});
+        assertNotNull(err);
+        assertTrue(err.contains("超长"), err);
+        assertTrue(err.contains("gantryname"), err);
+    }
+
+    @Test
+    void varcharCountsChineseCharacters() {
+        // PostgreSQL varchar(n) 按字符计数；5 个汉字应允许进入 varchar(5)
+        TableSchema s = schema("name", "character varying(5)", true);
+        assertNull(s.validate(new Object[]{"吉安南收费"}));
+    }
+
+    @Test
+    void textColumnHasNoLengthLimit() {
+        TableSchema s = schema("raw", "text", true);
+        assertNull(s.validate(new Object[]{repeat('Y', 4096)}));
+    }
+
+    private static String repeat(char c, int count) {
+        char[] chars = new char[count];
+        Arrays.fill(chars, c);
+        return new String(chars);
+    }
+
     // ---------- 混合列：返回首个错误且列序对齐 ----------
 
     @Test

@@ -1,0 +1,13 @@
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:311: DeprecationWarning: value_deserializer does not implement kafka.serializer.Deserializer
+  consumer = KafkaConsumer(DLQ_TOPIC, bootstrap_servers=BOOTSTRAP.split(","),
+{"cleanup": {"trails": 2, "archive": 0}}
+{"case": "badtype", "sent": 1, "plate": "赣Y90013"}
+{"case": "huge", "sent": 1, "plate": "赣Y90010"}
+{"wait": {"landed": 0, "total_sent": 2}}
+{"case": "badtype", "passed": true, "details": {"dlq_count": 2, "sample": ["{\"rawMessage\":\"{\\\"big_id\\\":\\\"1796657666772000002\\\",\\\"datauuid\\\":\\\"1796657666772000002\\\",\\\"platenumber\\\":\\\"赣Y90010\\\",\\\"snapshottime\\\":\\\"2026-12-07 23:32:26\\\",\\\"snapshottimeunix\\\":1796657546,\\\"gantrycode\\\":\\\"G151736058000810010\\\",\\\"gantryname\\\":\\\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX ...[truncated len=901524]
+{"case": "huge", "passed": true, "details": {"ods": 0, "dlq_count": 2}}
+{"summary": {"total": 2, "failed": []}}
