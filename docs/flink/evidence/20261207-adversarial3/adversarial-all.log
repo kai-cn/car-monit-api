@@ -1,0 +1,31 @@
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/repo/car-monit-flink/scripts/adversarial/producer.py:311: DeprecationWarning: value_deserializer does not implement kafka.serializer.Deserializer
+  consumer = KafkaConsumer(DLQ_TOPIC, bootstrap_servers=BOOTSTRAP.split(","),
+{"cleanup": {"trails": 9, "archive": 24}}
+{"case": "dup", "sent": 101, "plate": "赣Y90001"}
+{"case": "ooo", "sent": 4, "plate": "赣Y90002"}
+{"case": "old", "sent": 3, "plate": "赣Y90003"}
+{"case": "noplate", "sent": 3, "plate": "赣Y90004"}
+{"case": "badjson", "sent": 2, "plate": "赣Y90005"}
+{"case": "legacy", "sent": 3, "plate": "赣Y90006"}
+{"case": "noentry", "sent": 4, "plate": "赣Y90007"}
+{"case": "crossmonth", "sent": 3, "plate": "赣Y90008"}
+{"case": "reopen", "sent": 4, "plate": "赣Y90009"}
+{"case": "boundary", "sent": 3, "plate": "赣Y90011"}
+{"case": "deleted", "sent": 1, "plate": "赣Y90012"}
+{"wait": {"landed": 24, "total_sent": 131}}
+{"case": "dup", "passed": true, "details": {"ods": 1, "trails": 1, "cids": ["1b3d6f586fbe24c5469c195c1681d2e8"]}}
+{"case": "ooo", "passed": true, "details": {"trails": 1, "point_times": ["2026-12-07T22:14:02.000+08:00", "2026-12-07T22:24:02.000+08:00", "2026-12-07T22:34:02.000+08:00", "2026-12-07T22:44:02.000+08:00"]}}
+{"case": "old", "passed": true, "details": {"trails": 1, "rows": [{"cid": "1d060a5b762c2bf6a4f0ee3cf33112e1", "entime": "2026-12-07 22:46:02", "extime": "2026-12-07 22:51:02", "point_count": 2}]}}
+{"case": "noplate", "passed": true, "details": {"dlq_count": 3, "sample": ["{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796655242743000010\\\", \\\"pointUuid\\\": \\\"1796655242743000010\\\", \\\"stateType\\\": \\\"GantryCap", "{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796655242743000012\\\", \\\"pointUuid\\\": \\\"1796655242743000012\\\", \\\"stateType\\\": \\\"GantryCap"]}}
+{"case": "badjson", "passed": true, "details": {"dlq_count": 2, "sample": ["{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"stateType\\\": \\\"GantryCapture\\\"}\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":5,\"kafkaOffset\":102,\"errorCode\":\"MISSIN", "{\"rawMessage\":\"{not-json\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":5,\"kafkaOffset\":101,\"errorCode\":\"PARSE_ERROR\",\"errorMessage\":\"JSON 解析失败: JSON 解析失败\",\"f"]}}
+{"case": "legacy", "passed": true, "details": {"ods": 1, "trails": 1, "envehicleid": ["赣Y90006"]}}
+{"case": "noentry", "passed": true, "details": {"trails": 1, "envehicleid": ["赣Y90007"], "points": [4], "note": "无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到"}}
+{"case": "crossmonth", "passed": true, "details": {"trails": 1, "extime": ["2026-12-01 00:10:00"]}}
+{"case": "reopen", "passed": true, "details": {"trails": 2, "cids": ["0833e24095a1df1e5d965fff745e0558", "c8b12bc3acc2630e0fa07585f204384c"], "extime": ["2026-12-07 20:34:03", "2026-12-07 22:54:03"]}}
+{"case": "boundary", "passed": true, "details": {"trails": 1}}
+{"case": "deleted", "passed": true, "details": {"dlq_count": 2, "sample": ["{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"84e134e83f564c90b7\\\", \\\"platenumber\\\": \\\"赣Y90006\\\", \\\"snapshottime\\\": \\\"2026-12-07 22:44", "{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"2b8676d9a61941cdb4\\\", \\\"platenumber\\\": \\\"赣Y90012\\\", \\\"snapshottime\\\": \\\"2026-12-07 22:51"]}}
+{"summary": {"total": 11, "failed": []}}

@@ -15,7 +15,10 @@ import com.ruoyi.flink.common.model.StandardEvent;
 import com.ruoyi.flink.common.util.Json;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
+import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
 import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.runtime.state.FunctionInitializationContext;
+import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +36,7 @@ import java.util.Map;
 /**
  * ODS 原始流水写入。
  */
-public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
+public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements CheckpointedFunction {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(RawOdsJdbcSink.class);
@@ -161,7 +164,26 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> {
         }
     }
 
-    private void flush() throws Exception {
+    /**
+     * 低流量尾批兜底：invoke 的定时 flush 只有在「下一条消息到达」时才会检查
+     * （{@code now - lastFlushAt >= flushIntervalMs}）。当一批数据不足 batchSize 且
+     * 后续长时间没有新消息时，这批数据会一直留在内存里，表现为「Kafka lag=0、
+     * DLQ 正常，但 ODS/归档查不到」——2026-12-07 实测 131 条对抗消息只落库 2 条。
+     *
+     * <p>checkpoint 每 30s 一次，在 snapshotState 里同步 flush，可保证尾批最迟
+     * 一个 checkpoint 周期内可见；失败会抛给作业，由 checkpoint 回放，不会静默丢失。</p>
+     */
+    @Override
+    public void snapshotState(FunctionSnapshotContext context) throws Exception {
+        flush();
+    }
+
+    @Override
+    public void initializeState(FunctionInitializationContext context) {
+        // 无算子状态；buffer 是处理中数据，由 checkpoint barrier 对齐后的 flush 保证落库
+    }
+
+    private synchronized void flush() throws Exception {
         if (buffer.isEmpty()) {
             return;
         }

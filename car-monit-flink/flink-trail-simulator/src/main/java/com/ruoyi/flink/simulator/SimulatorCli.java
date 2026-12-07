@@ -115,6 +115,8 @@ public final class SimulatorCli {
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
                     Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
                     bulkIndexMode, resume, vehiclePool, tableTargets);
+            generator.setCommitRows(Long.parseLong(options.getOrDefault("commit-rows", "0")));
+            generator.setDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {

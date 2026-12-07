@@ -147,6 +147,22 @@ public final class FastTime {
         return new String(chars);
     }
 
+    /**
+     * 计费小时批次号 {@code yyyyMMddHH}（10 位），避免 {@code dbTime().substring + 3 次 replace}。
+     */
+    public static String hourBatch(long epochSecond) {
+        char[] out = new char[10];
+        long local = epochSecond + OFFSET_SECONDS;
+        int epochDay = (int) Math.floorDiv(local, 86400L);
+        int secondOfDay = (int) (local - (long) epochDay * 86400L);
+        char[] day = dayChars(epochDay);
+        System.arraycopy(day, 0, out, 0, 4);
+        System.arraycopy(day, 5, out, 4, 2);
+        System.arraycopy(day, 8, out, 6, 2);
+        write2(out, 8, secondOfDay / 3600);
+        return new String(out);
+    }
+
     /** 轨迹点契约时间字符串。 */
     public static String pointTime(Instant instant) {
         if (instant == null) {

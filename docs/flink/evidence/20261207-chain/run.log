@@ -1,0 +1,11 @@
+[22:03:47] PostgreSQL 就绪: PostgreSQL 16.15 (Ubuntu 16.15
+[22:03:48] Redis 已启动
+[22:04:08] Kafka 已启动
+[22:13:30] PostgreSQL 就绪: PostgreSQL 16.15 (Ubuntu 16.15
+[22:13:30] Kafka 已在运行
+[22:13:30] Flink 已在运行
+[22:17:02] 作业已提交: f4c688e6c2e8501beb22624e3ee4fa08
+[22:17:16] 模拟生产：rate=5 trips/s duration=120s
+[22:19:18] 生产结束: 2026-12-07 22:19:18.846 INFO  [main] SimulatorCli - 模拟结束: trips=484, events=20201, sent=20201, duplicated=386, failed=0
+[22:20:13] 一致性校验（最近 30 分钟）
+[22:20:34] 校验退出码=0，报告 /workspace/repo/docs/flink/evidence/20261207-chain/verify-report.txt

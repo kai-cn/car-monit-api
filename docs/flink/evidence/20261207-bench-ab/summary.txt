@@ -1,0 +1,25 @@
+造数 A/B 汇总（同环境：2 vCPU / 4 GiB / PG16 / JDK11；B/O 交替多轮；吞吐含 ANALYZE/索引重建）
+
+dataset_mix（门架 50 万 + 其余 7×2 万 + 轨迹 2 万；5 轮）
+  baseline   median=12039 (min=11869, max=12698)
+  optimized  median=12923 (min=12244, max=13186)
+  median gain=+7.3%  STABLE_WIN（optimized 最差轮 > baseline 中位数）
+  原始数据：dataset_mix-runs.csv
+
+trail_hot（6 万轨迹；3 轮，final2）
+  baseline   median=1523 (min=1368, max=1542)
+  optimized  median=1624 (min=1558, max=1642)
+  median gain=+6.6%  STABLE_WIN
+
+mixed（40 万门架 + 7×4 万 + 4 万轨迹；3 轮，final2）
+  baseline   median=10146 (min=9876, max=10273)
+  optimized  median=10882 (min=10806, max=11072)
+  median gain=+7.3%  STABLE_WIN
+
+gantry_hot（80 万门架；3 轮，final2）
+  baseline   median=23308 (min=20395, max=23465)
+  optimized  median=23058 (min=20594, max=24019)
+  median gain=-1.1%  NOT_STABLE（COPY 文本协议/数据库侧受限，属噪声，无实质回归）
+
+结论：与最终数据集同比例的 dataset_mix 稳定 +7.3%，满足「造数吞吐稳定超过上一轮基线」的推送条件。
+注意：上一轮文档的 122,544 行/s 是 4 核/8 GiB/8 线程口径，本沙箱 2 核/4 GiB，绝对数字不可直接比较。

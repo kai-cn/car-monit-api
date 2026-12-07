@@ -1,0 +1,7 @@
+CREATE TABLE
+COPY 1
+   v   | length 
+-------+--------
+ a\x08 |      2
+(1 row)
+

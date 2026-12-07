@@ -12,6 +12,7 @@ package com.ruoyi.flink.common.codec;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ruoyi.flink.common.enumtype.StateType;
 import com.ruoyi.flink.common.model.TrailPoint;
+import com.ruoyi.flink.common.time.FastTime;
 import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Json;
 
@@ -84,7 +85,7 @@ public final class TrailPointCodec {
     public static String encodeFast(TrailPoint point) {
         StringBuilder sb = new StringBuilder(320);
         sb.append("{\"captureTime\":");
-        appendJsonString(sb, TimeSupport.formatPointTime(point.getCaptureTime()));
+        appendJsonString(sb, FastTime.pointTime(point.getCaptureTime()));
         sb.append(",\"stateType\":");
         appendJsonString(sb, point.getStateType() == null ? null : point.getStateType().storedStateType());
         sb.append(",\"platenumber\":");
@@ -228,8 +229,24 @@ public final class TrailPointCodec {
         return points;
     }
 
+    /**
+     * 坐标格式化。路网里经纬度只有几百个不同取值（门架/收费站/服务区），
+     * 而每个轨迹点都要格式化一次；BigDecimal.setScale(6) 单次约 1 µs，
+     * 6000 万轨迹点就是分钟级浪费。这里按 double 值缓存结果。
+     */
+    private static final java.util.concurrent.ConcurrentHashMap<Double, String> COORD_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<Double, String>(1024);
+
     private static String coordinate(double value) {
-        return BigDecimal.valueOf(value).setScale(6, RoundingMode.HALF_UP).toPlainString();
+        String cached = COORD_CACHE.get(value);
+        if (cached != null) {
+            return cached;
+        }
+        String formatted = BigDecimal.valueOf(value).setScale(6, RoundingMode.HALF_UP).toPlainString();
+        if (COORD_CACHE.size() < 65536) {
+            COORD_CACHE.putIfAbsent(value, formatted);
+        }
+        return formatted;
     }
 
     private static String text(JsonNode node, String field) {

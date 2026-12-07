@@ -1,0 +1,7 @@
+ts,group,case,rep,rows,seconds,rows_per_second
+1796647750,baseline,trail_hot,1,60008,39.9,1503
+1796647788,optimized,trail_hot,1,60008,36.8,1629
+1796647826,optimized,trail_hot,2,60008,36.6,1639
+1796647869,baseline,trail_hot,2,60008,41.3,1453
+1796647910,baseline,trail_hot,3,60008,39.4,1524
+1796647952,optimized,trail_hot,3,60008,39.9,1504

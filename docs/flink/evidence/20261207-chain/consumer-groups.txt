@@ -1,0 +1,10 @@
+
+Consumer group 'flink-trail-job-local-20261207-221330' has no active members.
+
+GROUP                                 TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+flink-trail-job-local-20261207-221330 device-raw-data 5          3635            3635            0               -               -               -
+flink-trail-job-local-20261207-221330 device-raw-data 3          3684            3684            0               -               -               -
+flink-trail-job-local-20261207-221330 device-raw-data 0          3029            3029            0               -               -               -
+flink-trail-job-local-20261207-221330 device-raw-data 1          3686            3686            0               -               -               -
+flink-trail-job-local-20261207-221330 device-raw-data 2          2746            2746            0               -               -               -
+flink-trail-job-local-20261207-221330 device-raw-data 4          3807            3807            0               -               -               -

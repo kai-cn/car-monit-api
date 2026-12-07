@@ -1,0 +1,11 @@
+ts,group,case,rep,rows,seconds,rows_per_second
+1796649085,baseline,dataset_mix,1,660000,54.8,12039
+1796649137,optimized,dataset_mix,1,660000,50.5,13081
+1796649189,optimized,dataset_mix,2,660000,50.1,13186
+1796649246,baseline,dataset_mix,2,660000,55.0,11993
+1796649303,baseline,dataset_mix,3,660000,55.6,11869
+1796649355,optimized,dataset_mix,3,660000,51.1,12923
+1796649411,optimized,dataset_mix,4,660000,53.9,12244
+1796649464,baseline,dataset_mix,4,660000,52.0,12698
+1796649520,baseline,dataset_mix,5,660000,53.3,12375
+1796649572,optimized,dataset_mix,5,660000,51.6,12791

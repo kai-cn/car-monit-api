@@ -57,6 +57,20 @@ public class EventFactory {
 
     private EventSink currentSink;
 
+    /** 造数批次内 now 是常量：loadtime 只格式化一次，避免每行一次时间格式化。 */
+    private long loadTimeSecond = Long.MIN_VALUE;
+    private String loadTimeText;
+
+    /**
+     * datauuid/guid 只需要「合法 UUID 形态 + JVM 内唯一」，不需要密码学随机。
+     * {@link UUID#randomUUID()} 每次调用都走 SecureRandom（实测 ~1 µs），
+     * 门架 2 亿行仅此一项就要 200 秒 CPU。这里用「单调序列 + 纳秒混合」生成
+     * 32 位十六进制，格式与 UUID 完全一致，唯一性由 AtomicLong 保证。
+     */
+    private static final AtomicLong UUID_SEQUENCE = new AtomicLong(System.nanoTime());
+    /** EventFactory 实例按 worker 独占，用实例缓冲即可，省掉 ThreadLocal 查表。 */
+    private final char[] uuidChars = new char[36];
+
     /** 流式消费回调。 */
     public interface EventSink {
         void accept(StateType type, Payload payload) throws Exception;
@@ -251,9 +265,9 @@ public class EventFactory {
         p.put("cartypecode", vehicle.getVehicleTypeCode());
         p.put("cardirection", gantry.getDirection() == 0 ? "上行" : "下行");
         p.put("snappicturepath", picture("GantryHuawei", gantry.getIp(), time));
-        p.put("loadtime", FastTime.dbTime(now));
+        p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("datauuid", fastUuid());
         p.put("reserve3", null);
 
         SimEvent event = base(StateType.GANTRY_CAPTURE, String.valueOf(bigId), p, time, now);
@@ -299,9 +313,9 @@ public class EventFactory {
         p.put("feevehicletype", String.valueOf(vehicle.getVehicleClass()));
         p.put("cpuvehicleplate", vehicle.getPlateCore());
         p.put("cpuvehicletype", String.valueOf(vehicle.getVehicleClass()));
-        p.put("obuid", "OBU" + Math.abs(vehicle.getPlateCore().hashCode()));
-        p.put("obusn", String.valueOf(Math.abs(vehicle.getPlateCore().hashCode())));
-        p.put("obumac", mac(vehicle.getPlateCore()));
+        p.put("obuid", vehicle.getObuId());
+        p.put("obusn", vehicle.getObuSn());
+        p.put("obumac", vehicle.getMacAddress());
         p.put("receivetime", FastTime.dbTime(time.plusSeconds(2)));
         p.put("stationdbtime", FastTime.dbTime(time.plusSeconds(2)));
         p.put("stationdealtime", FastTime.dbTime(time.plusSeconds(1)));
@@ -309,7 +323,7 @@ public class EventFactory {
         p.put("stationvalidtime", FastTime.dbTime(time.plusSeconds(2)));
         p.put("lastgantrytime", FastTime.dbTime(time.minusSeconds(600)));
         p.put("obulastgantrytime", FastTime.dbTime(time.minusSeconds(600)));
-        p.put("hourbatchno", FastTime.dbTime(time).substring(0, 13).replace("-", "").replace(" ", "").replace(":", ""));
+        p.put("hourbatchno", FastTime.hourBatch(time.getEpochSecond()));
         p.put("pathfitflag", "1");
         p.put("matchstatus", "1");
         p.put("dealstatus", "1");
@@ -379,10 +393,10 @@ public class EventFactory {
         p.put("firstauthoritative", 92);
         p.put("uploadtimeunix", head.plusSeconds(5).getEpochSecond());
         p.put("uploadtime", FastTime.dbTime(head.plusSeconds(5)));
-        p.put("loadtime", FastTime.dbTime(now));
+        p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("guid", UUID.randomUUID().toString());
-        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("guid", fastUuid());
+        p.put("datauuid", fastUuid());
         p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
 
         SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
@@ -428,9 +442,9 @@ public class EventFactory {
                 ? String.valueOf(Math.round(overWeight * 10000D / vehicle.getLimitWeightKg()) / 100D) : "0");
         p.put("axleArray", axleArray(vehicle, point.getSpeedKmh()));
         p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
-        p.put("load_time", FastTime.dbTime(now));
+        p.put("load_time", loadTime(now));
         p.put("grade_level", 1);
-        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("datauuid", fastUuid());
 
         SimEvent event = base(StateType.BORDER_WEIGHING, String.valueOf(p.get("datauuid")), p, time, now);
         event.setPointUuid(String.valueOf(p.get("datauuid")));
@@ -475,9 +489,9 @@ public class EventFactory {
         p.put("cardirectioncode", entry ? 1 : 0);
         p.put("cardirection", entry ? "入口" : "出口");
         p.put("snappicturepath", picture("StationCapture", toll.getIp(), time));
-        p.put("loadtime", FastTime.dbTime(now));
+        p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("datauuid", fastUuid());
         p.put("maindirection", entry ? "1" : "0");
         p.put("maindirectionname", entry ? "入口" : "出口");
 
@@ -521,12 +535,12 @@ public class EventFactory {
         p.put("operid", "OP" + (1000 + random.nextInt(9000)));
         p.put("shift", "1");
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
-        p.put("load_time", FastTime.dbTime(now));
+        p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
         p.put("cid", id);
-        p.put("terminalno", "T" + Math.abs(vehicle.getPlateCore().hashCode() % 100000));
+        p.put("terminalno", vehicle.getTerminalNo());
         p.put("terminaltransno", String.valueOf(nextId() % 1000000));
-        p.put("tac", mac(vehicle.getPlateCore()).substring(0, 8));
+        p.put("tac", vehicle.getTac());
 
         SimEvent event = base(StateType.FEE_STATION_ENTER, id, p, point.getTime(), now);
         event.setPointUuid(id);
@@ -580,12 +594,12 @@ public class EventFactory {
         p.put("operid", "OP" + (1000 + random.nextInt(9000)));
         p.put("shift", "1");
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
-        p.put("load_time", FastTime.dbTime(now));
+        p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
         p.put("cid", id);
-        p.put("terminalno", "T" + Math.abs(vehicle.getPlateCore().hashCode() % 100000));
+        p.put("terminalno", vehicle.getTerminalNo());
         p.put("terminaltransno", String.valueOf(nextId() % 1000000));
-        p.put("tac", mac(vehicle.getPlateCore()).substring(0, 8));
+        p.put("tac", vehicle.getTac());
         p.put("provincecount", 1);
         p.put("provtranscount", 1);
         p.put("splitprovince", "[]");
@@ -605,7 +619,7 @@ public class EventFactory {
         long bigId = nextId();
         Payload p = payload(StateType.SERVICE_AREA_CAPTURE);
         p.put("big_id", bigId);
-        p.put("datauuid", UUID.randomUUID().toString());
+        p.put("datauuid", fastUuid());
         p.put("plateno", vehicle.getPlateNumber());
         p.put("servicename", service.getName());
         p.put("ipaddress", service.getIp());
@@ -619,7 +633,7 @@ public class EventFactory {
         p.put("dangmark", "0");
         p.put("targetpicurl", picture("ServiceArea", service.getIp(), point.getTime()));
         p.put("platepicurl", picture("ServiceAreaPlate", service.getIp(), point.getTime()));
-        p.put("load_time", FastTime.dbTime(now));
+        p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
 
         SimEvent event = base(StateType.SERVICE_AREA_CAPTURE, String.valueOf(bigId), p, point.getTime(), now);
@@ -681,6 +695,58 @@ public class EventFactory {
         return SEQUENCE.incrementAndGet();
     }
 
+    /** 同一批造数内 now 恒定，loadtime 只格式化一次。 */
+    private String loadTime(Instant now) {
+        long second = now.getEpochSecond();
+        if (second != loadTimeSecond) {
+            loadTimeSecond = second;
+            loadTimeText = FastTime.dbTime(second);
+        }
+        return loadTimeText;
+    }
+
+    /**
+     * 与 {@link java.util.UUID} 同构的 8-4-4-4-12 小写十六进制串。
+     * 唯一性由进程内 AtomicLong 保证，随机性只用于避免不同进程碰撞。
+     */
+    /** package-private 仅为单测验证 UUID 形态与唯一性。 */
+    String fastUuid() {
+        long seq = UUID_SEQUENCE.incrementAndGet();
+        long mix = seq * 0x9E3779B97F4A7C15L ^ System.nanoTime();
+        char[] chars = uuidChars;
+        writeHex8(chars, 0, (int) (mix >>> 32));
+        chars[8] = '-';
+        writeHex8(chars, 9, (int) mix);
+        chars[13] = '-';
+        writeHex8(chars, 14, (int) (seq >>> 32));
+        chars[18] = '-';
+        writeHex8(chars, 19, (int) seq);
+        chars[23] = '-';
+        writeHex8(chars, 24, (int) (mix >>> 16));
+        writeHex4(chars, 32, (int) (seq ^ mix));
+        return new String(chars);
+    }
+
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+
+    private static void writeHex8(char[] out, int offset, int value) {
+        out[offset] = HEX[(value >>> 28) & 0xF];
+        out[offset + 1] = HEX[(value >>> 24) & 0xF];
+        out[offset + 2] = HEX[(value >>> 20) & 0xF];
+        out[offset + 3] = HEX[(value >>> 16) & 0xF];
+        out[offset + 4] = HEX[(value >>> 12) & 0xF];
+        out[offset + 5] = HEX[(value >>> 8) & 0xF];
+        out[offset + 6] = HEX[(value >>> 4) & 0xF];
+        out[offset + 7] = HEX[value & 0xF];
+    }
+
+    private static void writeHex4(char[] out, int offset, int value) {
+        out[offset] = HEX[(value >>> 12) & 0xF];
+        out[offset + 1] = HEX[(value >>> 8) & 0xF];
+        out[offset + 2] = HEX[(value >>> 4) & 0xF];
+        out[offset + 3] = HEX[value & 0xF];
+    }
+
     /**
      * 抓拍图片路径。
      *
@@ -739,11 +805,5 @@ public class EventFactory {
             default:
                 return "1+2+2+2+222";
         }
-    }
-
-    private String mac(String seed) {
-        int hash = Math.abs(seed.hashCode());
-        return String.format("02:%02X:%02X:%02X:%02X:%02X", (hash >> 24) & 0xFF,
-                (hash >> 16) & 0xFF, (hash >> 8) & 0xFF, hash & 0xFF, (hash * 31) & 0xFF);
     }
 }

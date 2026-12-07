@@ -1,0 +1,13 @@
+# 数据集质量校验 2026-12-07T22:00:07.654688+08:00 schema=jl_data01
+rows|gantry=16000000 trail=650000
+gantry_exact|16000000|PASS
+trail_exact|650000|PASS
+ods_lwzxsfsj_fee_records_01|650000|PASS
+ods_lwzxsfsj_fee_station_enter_01|650000|PASS
+ods_lwzxsfsj_fee_station_exit_01|650000|PASS
+ods_rt_szdn_snapshot_flow_provcapture_addcode|650000|PASS
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|650000|PASS
+ods_szdn_province_border_vehicle_weight_newstructure|650000|PASS
+ods_cxzt_fwqclls|650000|PASS
+
+SUMMARY|PASS|failed=0

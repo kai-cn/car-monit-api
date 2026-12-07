@@ -1,0 +1,4 @@
+Topic: device-raw-data	TopicId: DyzT6fdZThG59dHIMa2Mpg	PartitionCount: 6	ReplicationFactor: 1	Configs: segment.bytes=1073741824,max.message.bytes=10485760
+	Topic: device-raw-data	Partition: 0	Leader: 1	Replicas: 1	Isr: 1
+	Topic: device-raw-data	Partition: 1	Leader: 1	Replicas: 1	Isr: 1
+	Topic: device-raw-data	Partition: 2	Leader: 1	Replicas: 1	Isr: 1

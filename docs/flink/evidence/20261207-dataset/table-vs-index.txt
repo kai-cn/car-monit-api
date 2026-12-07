@@ -1,0 +1,2 @@
+ods_rt_szdn_snapshot_flow_addcode|8929 MB|1476 MB
+ods_szdn_province_border_vehicle_weight_newstructure|568 MB|48 MB

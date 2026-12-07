@@ -75,4 +75,16 @@ class FastTimeTest {
         assertEquals("2026-12-07T10:05:45.070+08:00",
                 FastTime.pointTime(Instant.parse("2026-12-07T02:05:45.070Z")));
     }
+
+    @Test
+    public void hourBatchMatchesJdkFormatter() {
+        Random random = new Random(20261209L);
+        for (int i = 0; i < 20000; i++) {
+            long epochSecond = 1_700_000_000L + (long) (random.nextDouble() * 100_000_000L);
+            String db = DB.format(Instant.ofEpochSecond(epochSecond));
+            String expected = db.substring(0, 4) + db.substring(5, 7) + db.substring(8, 10)
+                    + db.substring(11, 13);
+            assertEquals(expected, FastTime.hourBatch(epochSecond), "epochSecond=" + epochSecond);
+        }
+    }
 }

@@ -150,6 +150,23 @@ public class BulkDataGenerator {
      */
     private final java.util.Map<String, Long> tableTargets;
 
+    /** 每写入 N 行提交一次（0 表示整趟一个事务）。用于在磁盘受限环境约束 WAL 峰值。 */
+    private long commitRows;
+
+    /** 只生成不写库：用于分离「客户端生成成本」与「COPY/数据库成本」。 */
+    private boolean dryRun;
+
+    /**
+     * 批量数据的时间右边界。不能直接取 {@code Instant.now()}：行程从入口到出口可能跨数小时，
+     * 若入口时间落在 now 附近，出口/门架时间会超过 now，质量校验会报「未来时间戳」。
+     * 统一内收 12 小时（覆盖本路网最长行程 + 服务区停留），保证所有业务时间 <= 当前时刻。
+     */
+    private Instant dataEnd;
+
+    /** 省界/非省界门架列表：稀疏表补数每行都要用，不能每行扫 402 个门架并新建 ArrayList。 */
+    private List<RoadNetwork.Gantry> borderGantries = java.util.Collections.emptyList();
+    private List<RoadNetwork.Gantry> nonBorderGantries = java.util.Collections.emptyList();
+
     public BulkDataGenerator(String jdbcUrl, String user, String password, String schema,
                              long seed, int days, boolean seedTrails) {
         this(jdbcUrl, user, password, schema, seed, days, seedTrails, false, false, 200000, null);
@@ -187,6 +204,18 @@ public class BulkDataGenerator {
         this.vehiclePoolSize = Math.max(1000, vehiclePoolSize);
         this.tableTargets = tableTargets == null
                 ? java.util.Collections.<String, Long>emptyMap() : tableTargets;
+    }
+
+    /**
+     * 每 N 行提交一次 COPY。0 表示保持旧行为（一个 worker 的一张表一个长事务）。
+     * 磁盘受限时建议 20 万~50 万：WAL 可被 checkpoint 回收，进程被杀也只丢最后一段。
+     */
+    public void setCommitRows(long commitRows) {
+        this.commitRows = Math.max(0L, commitRows);
+    }
+
+    public void setDryRun(boolean dryRun) {
+        this.dryRun = dryRun;
     }
 
     /**
@@ -277,14 +306,27 @@ public class BulkDataGenerator {
         // 车辆池只建一次：每个线程各建 20 万辆车会把堆占满（8×200k 对象），
         // 实测会让吞吐从 2.7k 行/s 掉到 0.9k 行/s，全花在 GC 上。
         VehicleProfile[] vehiclePool = buildVehiclePool(new Random(seed), vehiclePoolSize);
-        Instant rangeEnd = Instant.now();
+        List<RoadNetwork.Gantry> borders = new ArrayList<RoadNetwork.Gantry>();
+        List<RoadNetwork.Gantry> nonBorders = new ArrayList<RoadNetwork.Gantry>();
+        for (RoadNetwork.Gantry gantry : network.getGantries()) {
+            if (gantry.isBorder()) {
+                borders.add(gantry);
+            } else {
+                nonBorders.add(gantry);
+            }
+        }
+        this.borderGantries = borders;
+        this.nonBorderGantries = nonBorders;
+        LOG.info("稀疏表门架索引就绪：省界 {} / 非省界 {}", borders.size(), nonBorders.size());
+        Instant rangeEnd = Instant.now().minusSeconds(12 * 3600L);
+        this.dataEnd = rangeEnd;
         Instant rangeStart = rangeEnd.minusSeconds(days * 86400L);
-        if (seedTrails) {
+        if (seedTrails && !dryRun) {
             try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
                 PartitionMaintenance.ensureAround(conn, rangeStart, rangeEnd);
             }
         }
-        if (bulkIndexMode) {
+        if (bulkIndexMode && !dryRun) {
             try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
                 IndexMaintenance.dropSecondaryIndexes(conn, schema, tables);
             }
@@ -311,12 +353,23 @@ public class BulkDataGenerator {
         // 主循环结束后 CPU 已空闲，这里用满线程数——服务区/称重表按行程比例只有 0.2~0.7 行/行程，
         // 若仍按行程凑数，千万级需要数千万行程（实测 4 线程要跑 5 小时）。
         fillSparseTables(network, targets, counters, workers);
-        if (bulkIndexMode) {
+        long writeEnd = System.currentTimeMillis();
+        double writeSeconds = Math.max(1L, writeEnd - begin) / 1000D;
+        long writtenRows = 0L;
+        for (AtomicLong value : counters.values()) {
+            writtenRows += value.get();
+        }
+        LOG.info("数据写入完成: 总行数={}, 写入耗时={}s, 写入吞吐={} 行/s（不含索引重建/ANALYZE）",
+                writtenRows, String.format("%.1f", writeSeconds),
+                String.format("%.0f", writtenRows / writeSeconds));
+        if (bulkIndexMode && !dryRun) {
             try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
                 IndexMaintenance.recreateFromScript(conn, IndexMaintenance.resolveIndexScript());
             }
         }
-        analyzeTables(tables);
+        if (!dryRun) {
+            analyzeTables(tables);
+        }
 
         Map<String, Long> written = new LinkedHashMap<String, Long>();
         for (String table : tables) {
@@ -343,9 +396,21 @@ public class BulkDataGenerator {
     private final class TableChannel implements AutoCloseable {
 
         private final Connection connection;
-        private final CopyRowWriter writer;
+        private final TableSchema tableSchema;
+        private CopyRowWriter writer;
+        private long pendingRows;
 
         private TableChannel(TableSchema schema) throws Exception {
+            this(schema, false);
+        }
+
+        private TableChannel(TableSchema schema, boolean discard) throws Exception {
+            this.tableSchema = schema;
+            if (discard) {
+                this.connection = null;
+                this.writer = new CopyRowWriter(schema);
+                return;
+            }
             this.connection = DriverManager.getConnection(jdbcUrl, user, password);
             this.connection.setAutoCommit(false);
             tuneForBulkLoad(this.connection);
@@ -354,15 +419,52 @@ public class BulkDataGenerator {
 
         private void write(Payload payload) throws Exception {
             writer.write(payload);
+            pendingRows++;
+            rotateIfNeeded();
+        }
+
+        /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲；这里统一计数与分段提交。 */
+        private boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
+            boolean written = builder.writeTo(writer, plan);
+            if (written) {
+                pendingRows++;
+                rotateIfNeeded();
+            }
+            return written;
+        }
+
+        /**
+         * 分段提交：关闭当前 COPY 流、提交事务、重开一条 COPY 流。
+         *
+         * <p>长事务会让 WAL 无法回收（每个 worker、每张表一个事务）；在 27 GB 磁盘的
+         * 沙箱里这是先撞磁盘上限的原因。分段提交把 WAL 峰值约束在 max_wal_size 附近，
+         * 代价是每段一次 commit 往返。</p>
+         */
+        private void rotateIfNeeded() throws Exception {
+            if (commitRows <= 0 || pendingRows < commitRows) {
+                return;
+            }
+            writer.close();
+            if (connection != null) {
+                connection.commit();
+                writer = new CopyRowWriter(connection, tableSchema);
+            } else {
+                writer = new CopyRowWriter(tableSchema);
+            }
+            pendingRows = 0;
         }
 
         @Override
         public void close() throws Exception {
             try {
                 writer.close();
-                connection.commit();
+                if (connection != null) {
+                    connection.commit();
+                }
             } finally {
-                connection.close();
+                if (connection != null) {
+                    connection.close();
+                }
             }
         }
     }
@@ -387,7 +489,7 @@ public class BulkDataGenerator {
         Random random = new Random(workerSeed);
         TripPlanner planner = new TripPlanner(network);
         EventFactory factory = new EventFactory();
-        Instant end = Instant.now();
+        Instant end = dataEnd == null ? Instant.now().minusSeconds(12 * 3600L) : dataEnd;
         Instant start = end.minusSeconds(days * 86400L);
 
         EventFactory.EventSink sink = (type, payload) -> {
@@ -400,7 +502,7 @@ public class BulkDataGenerator {
             }
             TableChannel channel = channels.get(type);
             if (channel == null) {
-                channel = new TableChannel(schemas.get(type));
+                channel = new TableChannel(schemas.get(type), dryRun);
                 channels.put(type, channel);
             }
             channel.write(payload);
@@ -432,9 +534,9 @@ public class BulkDataGenerator {
                 if (needTrail && reserve(counters.get("zdata_trail_fitting"),
                         targets.get("zdata_trail_fitting"))) {
                     if (trailChannel[0] == null) {
-                        trailChannel[0] = new TableChannel(trailSchema);
+                        trailChannel[0] = new TableChannel(trailSchema, dryRun);
                     }
-                    if (!trailRowBuilder.write(trailChannel[0].writer, plan)) {
+                    if (!trailChannel[0].writeTrail(trailRowBuilder, plan)) {
                         // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
                         counters.get("zdata_trail_fitting").decrementAndGet();
                     }
@@ -512,7 +614,7 @@ public class BulkDataGenerator {
          *
          * @return false 表示点数不足（调用方需要回退已占用的行数名额）
          */
-        private boolean write(CopyRowWriter writer, TripPlan plan) throws Exception {
+        private boolean writeTo(CopyRowWriter writer, TripPlan plan) throws Exception {
             points.clear();
             int used = 0;
             for (int i = 0; i < plan.getPoints().size(); i++) {
@@ -592,7 +694,10 @@ public class BulkDataGenerator {
     private void tuneForBulkLoad(Connection conn) throws Exception {
         try (java.sql.Statement st = conn.createStatement()) {
             st.execute("SET synchronous_commit = off");
-            st.execute("SET maintenance_work_mem = '512MB'");
+            st.execute("SET maintenance_work_mem = '256MB'");
+            st.execute("SET statement_timeout = 0");
+            st.execute("SET lock_timeout = 0");
+            st.execute("SET application_name = 'bulk-gen'");
         }
     }
 
@@ -665,17 +770,39 @@ public class BulkDataGenerator {
 
     private void fillSparseTable(StateType type, RoadNetwork network, long target, AtomicLong counter, int slot)
             throws Exception {
+        if (dryRun) {
+            Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
+            EventFactory factory = new EventFactory();
+            Instant end = Instant.now();
+            Instant start = end.minusSeconds(days * 86400L);
+            long generated = 0L;
+            while (counter.get() < target) {
+                Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
+                SimEvent event = sparseEvent(type, network, factory, random, time, end);
+                if (event == null) {
+                    continue;
+                }
+                if (!reserve(counter, target)) {
+                    break;
+                }
+                generated++;
+            }
+            LOG.info("稀疏表补数完成(DRY-RUN): {} 新增 {} 行", type.table(), generated);
+            return;
+        }
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
             tuneForBulkLoad(conn);
             Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
             EventFactory factory = new EventFactory();
-            Instant end = Instant.now();
+            Instant end = dataEnd == null ? Instant.now().minusSeconds(12 * 3600L) : dataEnd;
             Instant start = end.minusSeconds(days * 86400L);
             TableSchema tableSchema = TableSchema.load(conn, schema, type.table(), PRIMARY_KEYS.get(type));
             long generated = 0L;
+            long pendingRows = 0L;
             long lastLog = System.currentTimeMillis();
-            try (CopyRowWriter writer = new CopyRowWriter(conn, tableSchema)) {
+            CopyRowWriter writer = new CopyRowWriter(conn, tableSchema);
+            try {
                 while (counter.get() < target) {
                     Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
                     SimEvent event = sparseEvent(type, network, factory, random, time, end);
@@ -687,11 +814,20 @@ public class BulkDataGenerator {
                     }
                     writer.write(event.getPayloadArray());
                     generated++;
+                    pendingRows++;
+                    if (commitRows > 0 && pendingRows >= commitRows) {
+                        writer.close();
+                        conn.commit();
+                        writer = new CopyRowWriter(conn, tableSchema);
+                        pendingRows = 0;
+                    }
                     if (System.currentTimeMillis() - lastLog > 30000L) {
                         LOG.info("稀疏表 {} 已生成 {} 行（目标 {}）", type.table(), counter.get(), target);
                         lastLog = System.currentTimeMillis();
                     }
                 }
+            } finally {
+                writer.close();
             }
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
@@ -751,12 +887,7 @@ public class BulkDataGenerator {
                 break;
             }
             case BORDER_WEIGHING: {
-                List<RoadNetwork.Gantry> borders = new ArrayList<RoadNetwork.Gantry>();
-                for (RoadNetwork.Gantry g : network.getGantries()) {
-                    if (g.isBorder()) {
-                        borders.add(g);
-                    }
-                }
+                List<RoadNetwork.Gantry> borders = borderGantries;
                 RoadNetwork.Gantry gantry = borders.isEmpty()
                         ? network.getGantries().get(random.nextInt(network.getGantries().size()))
                         : borders.get(random.nextInt(borders.size()));
@@ -764,13 +895,10 @@ public class BulkDataGenerator {
                 break;
             }
             case PROV_CAPTURE: {
-                List<RoadNetwork.Gantry> candidates = new ArrayList<RoadNetwork.Gantry>();
-                for (RoadNetwork.Gantry g : network.getGantries()) {
-                    if (!g.isBorder()) {
-                        candidates.add(g);
-                    }
-                }
-                RoadNetwork.Gantry gantry = candidates.get(random.nextInt(candidates.size()));
+                List<RoadNetwork.Gantry> candidates = nonBorderGantries;
+                RoadNetwork.Gantry gantry = candidates.isEmpty()
+                        ? network.getGantries().get(random.nextInt(network.getGantries().size()))
+                        : candidates.get(random.nextInt(candidates.size()));
                 point = TripPoint.gantry(gantry, time, 80 + random.nextInt(35), gantry.getMileageKm());
                 break;
             }

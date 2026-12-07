@@ -16,6 +16,9 @@ import com.ruoyi.flink.common.model.TrailFittingRow;
 import com.ruoyi.flink.common.util.Json;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
+import org.apache.flink.runtime.state.FunctionInitializationContext;
+import org.apache.flink.runtime.state.FunctionSnapshotContext;
+import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
 import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +40,7 @@ import java.util.Map;
 /**
  * zdata_trail_fitting 幂等写入。
  */
-public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
+public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> implements CheckpointedFunction {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(TrailFittingJdbcSink.class);
@@ -124,7 +127,23 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> {
         }
     }
 
-    private void flush() throws Exception {
+    /**
+     * 尾批兜底：与 RawOdsJdbcSink 同源缺陷。invoke 的定时 flush 只有下一条轨迹到达时
+     * 才会检查；低流量场景下最后一条轨迹（或同 cid 的最新版本）会一直留在内存，
+     * 表现为「作业 RUNNING、ODS 可见、但轨迹表停在旧版本/1 个点」。
+     * 在 checkpoint（默认 30s）时同步 flush，最迟一个周期内可见。
+     */
+    @Override
+    public void snapshotState(FunctionSnapshotContext context) throws Exception {
+        flush();
+    }
+
+    @Override
+    public void initializeState(FunctionInitializationContext context) {
+        // 无算子状态；buffer 中的在途数据由 checkpoint 对齐后的 flush 保证落库
+    }
+
+    private synchronized void flush() throws Exception {
         if (buffer.isEmpty()) {
             return;
         }

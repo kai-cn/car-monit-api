@@ -43,6 +43,15 @@ public class VehicleProfile implements Serializable {
     private String color;
     private int colorCode;
     private double preferredSpeedKmh;
+    /**
+     * 车牌派生字段缓存。这些值只与车牌有关，却在每种流水里各算一次：
+     * 旧实现每行一次 String.format / hashCode，2000 万门架流水就是数千万次格式化。
+     */
+    private String macAddress;
+    private String obuId;
+    private String obuSn;
+    private String terminalNo;
+    private String tac;
 
     /**
      * 按真实车型分布抽样：小客车 62%、SUV 18%、客车 5%、轻型货车 8%、重型货车 7%。
@@ -150,6 +159,25 @@ public class VehicleProfile implements Serializable {
         brand = brands[random.nextInt(brands.length)];
         color = colors[random.nextInt(colors.length)];
         colorCode = 10 + random.nextInt(8);
+        // 车牌派生字段延迟到首次使用时计算：门架流水只用得到车牌/车型，
+        // 若在 20 万车辆池构造时为每辆车格式化 MAC，会白白增加启动开销。
+    }
+
+    /**
+     * 预计算车牌派生字段（MAC/OBU/终端号/TAC）。
+     *
+     * <p>原实现散落在 {@code EventFactory} 每行调用 {@code String.format} 与 {@code hashCode}，
+     * 与车牌一一对应的值重复计算了数亿次。这里在车辆画像构造时算一次。</p>
+     */
+    private void derivePlateFields() {
+        int hash = plateCore == null ? 0 : (plateCore.hashCode() & 0x7FFFFFFF);
+        macAddress = String.format("02:%02X:%02X:%02X:%02X:%02X",
+                (hash >> 24) & 0xFF, (hash >> 16) & 0xFF, (hash >> 8) & 0xFF,
+                hash & 0xFF, (hash * 31) & 0xFF);
+        obuId = "OBU" + hash;
+        obuSn = String.valueOf(hash);
+        terminalNo = "T" + (hash % 100000);
+        tac = macAddress.substring(0, 8);
     }
 
     /** 生成符合省级简称 + 发牌机关字母 + 5 位序号规则的车牌，新能源车偶发 6 位序号。 */
@@ -322,5 +350,40 @@ public class VehicleProfile implements Serializable {
 
     public void setPreferredSpeedKmh(double preferredSpeedKmh) {
         this.preferredSpeedKmh = preferredSpeedKmh;
+    }
+
+    public String getMacAddress() {
+        if (macAddress == null) {
+            derivePlateFields();
+        }
+        return macAddress;
+    }
+
+    public String getObuId() {
+        if (obuId == null) {
+            derivePlateFields();
+        }
+        return obuId;
+    }
+
+    public String getObuSn() {
+        if (obuSn == null) {
+            derivePlateFields();
+        }
+        return obuSn;
+    }
+
+    public String getTerminalNo() {
+        if (terminalNo == null) {
+            derivePlateFields();
+        }
+        return terminalNo;
+    }
+
+    public String getTac() {
+        if (tac == null) {
+            derivePlateFields();
+        }
+        return tac;
     }
 }

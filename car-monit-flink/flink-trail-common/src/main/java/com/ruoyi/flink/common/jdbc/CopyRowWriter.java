@@ -40,6 +40,8 @@ public final class CopyRowWriter implements Closeable {
     private final TableSchema schema;
     private final int[] slots;
     private final int columnCount;
+    /** 只格式化不发送：用于把「客户端编码成本」与「COPY 网络/数据库成本」分开测量。 */
+    private final boolean discard;
 
     private byte[] buffer = new byte[FLUSH_BYTES + 8192];
     private int position;
@@ -48,11 +50,25 @@ public final class CopyRowWriter implements Closeable {
     private final char[] timeChars = new char[32];
 
     public CopyRowWriter(Connection connection, TableSchema schema) throws SQLException {
+        this(connection, schema, false);
+    }
+
+    public CopyRowWriter(Connection connection, TableSchema schema, boolean discard) throws SQLException {
         CopyManager manager = new CopyManager(connection.unwrap(BaseConnection.class));
-        this.copyIn = manager.copyIn(schema.copySql());
+        this.copyIn = discard ? null : manager.copyIn(schema.copySql());
         this.schema = schema;
         this.slots = schema.columnSlots();
         this.columnCount = slots.length;
+        this.discard = discard;
+    }
+
+    /** 仅格式化、不连接数据库（dry-run 性能诊断）。 */
+    public CopyRowWriter(TableSchema schema) {
+        this.copyIn = null;
+        this.schema = schema;
+        this.slots = schema.columnSlots();
+        this.columnCount = slots.length;
+        this.discard = true;
     }
 
     /** 写入一行 payload（列顺序由表结构决定，payload 按槽位取值）。 */
@@ -218,7 +234,6 @@ public final class CopyRowWriter implements Closeable {
                 continue;
             }
             if (Character.isHighSurrogate(c)) {
-                // 增补平面字符极少见：回退到 JDK 编码，正确性优先
                 byte[] encoded = value.substring(i).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 ensure(encoded.length);
                 System.arraycopy(encoded, 0, buffer, position, encoded.length);
@@ -273,9 +288,13 @@ public final class CopyRowWriter implements Closeable {
         }
     }
 
-    /** 推送缓冲到服务端。 */
+    /** 推送缓冲到服务端；discard 模式只清空缓冲。 */
     public void flush() throws IOException {
         if (position == 0) {
+            return;
+        }
+        if (discard) {
+            position = 0;
             return;
         }
         try {
@@ -420,6 +439,9 @@ public final class CopyRowWriter implements Closeable {
     @Override
     public void close() throws IOException {
         flush();
+        if (copyIn == null) {
+            return;
+        }
         try {
             copyIn.endCopy();
         } catch (SQLException e) {
