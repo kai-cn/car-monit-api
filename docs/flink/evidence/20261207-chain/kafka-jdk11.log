@@ -1421,3 +1421,6 @@
 [2026-12-07 22:57:45,988] INFO Deleted offset index /workspace/rt/kafka-data/trail-late-events-0.5de53088bb2a47628acdd3887495a494-delete/00000000000000000000.index.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
 [2026-12-07 22:57:45,988] INFO Deleted time index /workspace/rt/kafka-data/trail-late-events-0.5de53088bb2a47628acdd3887495a494-delete/00000000000000000000.timeindex.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
 [2026-12-07 22:57:45,989] INFO Deleted log for partition trail-late-events-0 in /workspace/rt/kafka-data/trail-late-events-0.5de53088bb2a47628acdd3887495a494-delete. (kafka.log.LogManager)
+[2026-12-07 23:10:11,656] INFO [NodeToControllerChannelManager id=1 name=forwarding] Node 1 disconnected. (org.apache.kafka.clients.NetworkClient)
+[2026-12-07 23:10:52,466] INFO [SnapshotGenerator id=1] Creating new KRaft snapshot file snapshot 00000000000000007346-0000000001 because we have waited at least 60 minute(s). (org.apache.kafka.image.publisher.SnapshotGenerator)
+[2026-12-07 23:10:52,523] INFO [SnapshotEmitter id=1] Successfully wrote snapshot 00000000000000007346-0000000001 (org.apache.kafka.image.publisher.SnapshotEmitter)
