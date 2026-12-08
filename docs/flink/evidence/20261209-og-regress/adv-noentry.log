@@ -1,0 +1,9 @@
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+{"cleanup": {"trails": 10, "archive": 24}}
+{"case": "noentry", "sent": 4, "plate": "赣Y90007"}
+{"wait": {"landed": 0, "total_sent": 4}}
+{"case": "noentry", "passed": true, "details": {"trails": 1, "envehicleid": ["赣Y90007"], "points": [4], "note": "无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到"}}
+{"summary": {"total": 1, "failed": []}}

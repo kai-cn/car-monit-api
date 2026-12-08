@@ -151,6 +151,37 @@ DELETE ... WHERE big_id='ID199999';  -- 3.501 ms
 openGauss 的 `pg_stat_activity` 没有 `wait_event_type/wait_event` 列）。
 → 放弃「列存 + 索引」，ODS 层改行存（§5.1）。
 
+#### 3.3.2 替代方案：月分区列存 + 分区裁剪（SQL 层已验证）
+
+openGauss 的分区列存**支持** btree 索引与 DELETE，关键是让 DELETE 带上分区键。
+
+实测（`t_part.g`，300 万行，按月 4 个分区，`ORIENTATION=COLUMN COMPRESSION=LOW`）：
+
+```
+EXPLAIN DELETE FROM t_part.g WHERE big_id='ID12345'
+        AND snapshottime >= '2026-12-01' AND snapshottime < '2027-01-01';
+ Row Adapter
+   ->  Vector Delete on g
+         ->  Vector Partition Iterator
+               ->  Partitioned CStore Scan on g
+                     Selected Partitions:  3        -- 分区裁剪生效
+
+DELETE ... AND snapshottime >= '2026-12-01' ...;   -- 12.094 ms
+DELETE ... （同条件，另一行）                      -- 6.074 ms
+DELETE ... WHERE big_id='ID12347';                 -- 17.896 ms（不带分区键）
+```
+
+对比 2 亿行非分区列存表的 **14 分 45 秒**，量级差 4 个数量级。
+
+**代码侧已就绪**（`TableSchema`，本轮提交）：
+- `queryPartitionColumn` 在无 `pg_partitioned_table` 时改查 `pg_partition`（`parttype='r'`，
+  `partkey` 是分区列 attnum），能识别 openGauss 的分区键；
+- `queryHotFloor` 对 openGauss 返回「当前时间 − 192h」作为可删除下界
+  （与轨迹 Sink 的删除窗口一致），使 `DELETE ... AND 分区键 >= ?` 真正带上范围条件。
+
+**未做**：2 亿行月分区列存的全链路验证（需重装 21 分钟 + 建 90 个分区）。
+下一轮应按 §7.3 第 1 项补齐，这是同时拿到「压缩率」与「DML 性能」的唯一路径。
+
 ### 3.4 BUG-29（P1）时区：`timezone=UCT` + 容器无 TZ，轨迹时间整体 -8h
 
 - **现象**：`crossmonth` 用例期望 `extime=2026-12-01 00:10:00`，实际落库 `2026-11-30 16:10:00`。
