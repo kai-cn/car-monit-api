@@ -1,0 +1,18 @@
+[01:04:12] == 0. 环境检查 ==
+[01:04:12] openGauss: (openGauss 7.0.0 build 2397a86f) compiled at 2026-09-23 06:59:03 commit 0 last m
+[01:04:18] schema=jl_oltp 行数: 10200016
+[01:04:18] == 1. 建 Kafka topic ==
+[01:04:22] == 2. 取消旧作业 ==
+[01:04:23] == 3. 提交作业（schema=jl_oltp） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID 9b3f7f3d1f6f3d51921456ff0f3b974b
+[01:04:27] == 4. 等 RUNNING ==
+[01:04:28] 作业 9b3f7f3d1f6f3d51921456ff0f3b974b 状态: RUNNING
+[01:04:28] == 5. 跑对抗用例（case=poison） ==
+[01:04:29] == 6. 作业存活检查 ==
+[01:04:29] 作业最终状态: RUNNING
+[01:04:29] 证据目录: /workspace/car-monit-api/docs/flink/evidence/20261209-og-poison

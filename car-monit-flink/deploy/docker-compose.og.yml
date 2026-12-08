@@ -1,0 +1,45 @@
+# ============================================================================
+# openGauss 场景的 Flink 覆盖编排（与 docker-compose.test.yml 叠加使用）
+#
+#   docker compose -f deploy/docker-compose.test.yml -f deploy/docker-compose.og.yml \
+#     --profile flink up -d jobmanager taskmanager
+#
+# 为什么需要覆盖：
+#   1) 沙箱 cgroup 只有 8 GiB，而 openGauss 自身要占 2.5~3 GiB；原编排
+#      TM 2560m + JM 768m 会直接把 cgroup 打爆（上一轮实测 99% → 内核杀进程）。
+#      这里压到 JM 640m / TM 1792m，够跑 parallelism=2 的全链路验证。
+#   2) openGauss 不在本 compose 项目里（独立容器 cmt-og）。先把 cmt-og 接入
+#      本项目的 car-monit-test_default 网络，容器内即可用 cmt-og:5432 访问：
+#        docker network connect car-monit-test_default cmt-og
+# ============================================================================
+services:
+  jobmanager:
+    environment:
+      # openGauss 默认 timezone=UCT，容器不设 TZ 会让 JDBC setTimestamp 按 UTC 转换，
+      # 轨迹 extime 整体偏移 -8h（BUG-29 实测：期望 12-01 00:10，落库 11-30 16:10）。
+      TZ: Asia/Shanghai
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 640m
+        parallelism.default: 4
+        state.backend: rocksdb
+        state.backend.incremental: true
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+        execution.checkpointing.interval: 30s
+        execution.checkpointing.min-pause: 10s
+        execution.checkpointing.timeout: 10min
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+        rest.address: 0.0.0.0
+        rest.bind-address: 0.0.0.0
+        taskmanager.slot.timeout: 5min
+  taskmanager:
+    environment:
+      TZ: Asia/Shanghai
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 1792m
+        taskmanager.memory.managed.size: 256m
+        parallelism.default: 4
+        state.backend: rocksdb
+        state.checkpoints.dir: file:///opt/flink/checkpoints

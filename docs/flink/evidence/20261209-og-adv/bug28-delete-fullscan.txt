@@ -1,0 +1,58 @@
+# BUG-28：openGauss 列存表无索引时 DELETE 退化为全表扫描（P0）
+
+采集时间：2026-12-09 00:50（Asia/Shanghai）
+环境：openGauss 7.0.0-LTS（apecloud/opengauss:7.0.0），jl_data01.ods_rt_szdn_snapshot_flow_addcode
+      200,000,004 行，19 GB，ORIENTATION=COLUMN COMPRESSION=LOW，**无任何索引**
+
+## 现象
+
+Flink 作业（parallelism=2）消费 131 条对抗消息，150 秒后只有 8 条落库
+（`{"wait": {"landed": 8, "total_sent": 131}}`，见 all.log）。
+
+pg_stat_activity 抓到当前唯一活跃 SQL：
+
+```
+       pid       | state  |       dur       |                         q
+-----------------+--------+-----------------+-----------------------------------------------
+ 140544149808640 | active | 00:14:45.573183 | DELETE FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode WHER
+ 140544166589952 | active | 00:11:11.101851 | CREATE INDEX ix_gantry_big_id ON jl_data01.ods_rt_szdn_snaps
+```
+
+- 单条 `DELETE ... WHERE "big_id" = $1` 持续 **14 分 45 秒仍未结束**，被人工 `pg_terminate_backend` 终止。
+- 期间 `CREATE INDEX` 因拿不到 ACCESS EXCLUSIVE 锁被阻塞 11 分钟（`pg_locks` 有 1 个 not granted）。
+  也就是说「建索引 10 分钟没进展」不是建索引慢，而是**被 DELETE 锁死**。
+
+## 根因
+
+`RawOdsJdbcSink` 在目标表不支持 ON CONFLICT 时走幂等 DELETE+INSERT（`RawOdsJdbcSink:112-116`）。
+openGauss 列存表**不能建 UNIQUE 索引/主键**（`access method "psort" does not support unique indexes`），
+所以 TableSchema 正确判定 `ON CONFLICT=false`，全部落到 DELETE+INSERT 路径。
+
+但列存表上没有 (big_id) 普通索引，DELETE 只能全表扫描 2 亿行 × 42 列，
+每条 DELETE 数十秒 → sink 吞吐 0.05 条/s → 表现为「Kafka lag 不降、数据不落库、作业看似 RUNNING」。
+
+## 与 PostgreSQL 版的差异
+
+PG 版走 Citus columnar 分区表：`upsertSupported=false` 时 DELETE 带分区键下界（hotFloor），
+优化器裁掉历史分区，只扫热区（≤ 数万行），因此同样的代码在 PG 上没有问题。
+openGauss 版为了兼容把轨迹表改成**非分区单表**（`deploy/sql/og/11-trail-table.sql` 注释），
+ODS 表也全部是非分区列存表 → 没有分区可裁 → 退化为全表扫描。
+
+## 修复方向（按优先级）
+
+1. **给每张 ODS 列存表建 (主键列) 普通 btree 索引**，让 DELETE 走索引。
+   代价：2 亿行建索引耗时长（单线程），增量 INSERT 需同步维护索引。
+2. **openGauss 上用 Oracle 风格月分区**（`PARTITION BY RANGE (snapshottime)`），
+   恢复「分区裁剪 + 局部索引」，DELETE 只扫当月分区。这是与 PG 版对齐的方案。
+3. 兜底：`sink.raw.archive.enabled=false` 且关闭幂等 DELETE（接受重复），
+   靠下游去重 —— 不推荐，会把问题推给查询侧。
+
+## 复现
+
+```bash
+# 1) 建一张 2 亿行列存表（无索引）
+# 2) 起作业，发任意一条流水
+python3 scripts/adversarial/producer.py send --case dup
+# 3) 观察
+psql -c "select pid, now()-query_start, left(query,60) from pg_stat_activity where state='active'"
+```

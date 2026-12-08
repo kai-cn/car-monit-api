@@ -1,0 +1,36 @@
+[00:55:38] == 0. 环境检查 ==
+[00:55:38] openGauss: (openGauss 7.0.0 build 2397a86f) compiled at 2026-09-23 06:59:03 commit 0 last m
+[00:55:44] schema=jl_oltp 行数: 10200000
+[00:55:44] == 1. 建 Kafka topic ==
+[00:55:48] == 2. 取消旧作业 ==
+[00:55:48] == 3. 提交作业（schema=jl_oltp） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID f6d01c542feb944c82f45843d977ddc1
+[00:55:53] == 4. 等 RUNNING ==
+[00:55:54] 作业 f6d01c542feb944c82f45843d977ddc1 状态: RUNNING
+[00:55:54] == 5. 跑对抗用例（case=all） ==
+[00:55:54] == 6. 作业存活检查 ==
+[00:55:55] 作业最终状态: RUNNING
+[00:55:55] 证据目录: /workspace/car-monit-api/docs/flink/evidence/20261209-og-link
+[00:56:03] == 0. 环境检查 ==
+[00:56:03] openGauss: (openGauss 7.0.0 build 2397a86f) compiled at 2026-09-23 06:59:03 commit 0 last m
+[00:56:09] schema=jl_oltp 行数: 10200000
+[00:56:09] == 1. 建 Kafka topic ==
+[00:56:18] == 2. 取消旧作业 ==
+[00:56:20] == 3. 提交作业（schema=jl_oltp） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID db799ec678c147ea8d8382a532f42607
+[00:56:24] == 4. 等 RUNNING ==
+[00:56:24] 作业 db799ec678c147ea8d8382a532f42607 状态: RUNNING
+[00:56:24] == 5. 跑对抗用例（case=all） ==
+[00:59:48] == 6. 作业存活检查 ==
+[00:59:48] 作业最终状态: RUNNING
+[00:59:48] 证据目录: /workspace/car-monit-api/docs/flink/evidence/20261209-og-link

@@ -389,8 +389,45 @@ public class TableSchema {
         return new TableSchema(schema, table, columns, primaryKey, partitionColumn, upsert, hotFloor);
     }
 
+    /**
+     * 目标库是否存在 {@code pg_partitioned_table}（PostgreSQL 10+ 的声明式分区目录）。
+     * openGauss 用的是 Oracle 风格分区，没有这个目录，查询会直接报错（BUG-27）。
+     * 结果按库缓存一次，避免每张表都刷一条 WARN。
+     */
+    private static final java.util.Map<String, Boolean> HAS_PARTITIONED_TABLE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<String, Boolean>();
+
+    private static boolean hasPartitionedTable(Connection conn) {
+        String key;
+        try {
+            key = conn.getMetaData().getURL();
+        } catch (SQLException e) {
+            key = "default";
+        }
+        Boolean cached = HAS_PARTITIONED_TABLE_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean exists = false;
+        try (java.sql.Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(
+                     "SELECT 1 FROM pg_class WHERE relname = 'pg_partitioned_table' LIMIT 1")) {
+            exists = rs.next();
+        } catch (SQLException e) {
+            LOG.info("目标库不支持声明式分区目录探测（{}），按「无分区键」处理", e.getMessage());
+        }
+        HAS_PARTITIONED_TABLE_CACHE.put(key, exists);
+        if (!exists) {
+            LOG.info("目标库无 pg_partitioned_table（openGauss/GaussDB），分区键统一按 null 处理");
+        }
+        return exists;
+    }
+
     /** 分区键（单列 RANGE）；普通表返回 null。 */
     private static String queryPartitionColumn(Connection conn, String schema, String table) {
+        if (!hasPartitionedTable(conn)) {
+            return null;
+        }
         String sql = "SELECT a.attname FROM pg_partitioned_table pt"
                 + "  JOIN pg_class c ON c.oid = pt.partrelid"
                 + "  JOIN pg_namespace n ON n.oid = c.relnamespace"

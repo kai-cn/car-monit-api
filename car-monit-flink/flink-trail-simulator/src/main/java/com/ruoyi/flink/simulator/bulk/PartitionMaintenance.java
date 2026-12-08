@@ -39,6 +39,14 @@ public final class PartitionMaintenance {
                 cursor = cursor.plusDays(1);
                 days++;
             }
+        } catch (java.sql.SQLException e) {
+            // openGauss 没有声明式分区目录（pg_partitioned_table），02-trail-tables.sql 里的
+            // ensure_trail_partition() 建不出来，这里退化为「不预建分区」而不是中断造数（BUG-27）。
+            // openGauss 侧轨迹表由 deploy/sql/og/11-trail-table.sql 建成单张列存表，
+            // 不依赖分区也能写入与按 cid 删除。
+            LOG.warn("预建轨迹分区失败，按「目标库不支持声明式分区」处理，继续造数: {}",
+                    e.getMessage());
+            return days;
         }
         LOG.info("轨迹日分区已就绪: {} ~ {}，共 {} 个", start, end, days);
         return days;
