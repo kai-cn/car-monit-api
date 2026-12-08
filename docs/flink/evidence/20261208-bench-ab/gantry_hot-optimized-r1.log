@@ -1,0 +1,40 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-08 20:06:51.331 INFO  [main] SimulatorCli - 批次设置: commitRows=0, columnarCompression=库默认, skipAnalyze=false, dryRun=false
+2026-12-08 20:06:51.368 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_rt_szdn_snapshot_flow_addcode=800000, ods_lwzxsfsj_fee_records_01=1, ods_rt_szdn_snapshot_flow_provcapture_addcode=1, ods_rt_szdn_snapshot_flow_stationcapture_addcode=1, ods_lwzxsfsj_fee_station_enter_01=1, ods_lwzxsfsj_fee_station_exit_01=1, ods_szdn_province_border_vehicle_weight_newstructure=1, ods_cxzt_fwqclls=1, zdata_trail_fitting=1}
+2026-12-08 20:06:51.480 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-08 20:06:51.481 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 10 / 非省界 392
+2026-12-08 20:06:53.129 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.129 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.129 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.134 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.134 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.135 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.139 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.139 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.141 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.142 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.145 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.146 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.147 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.151 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.151 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.152 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.155 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.156 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.156 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.159 INFO  [pool-2-thread-3] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.160 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.161 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.163 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:53.168 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_ab.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-08 20:06:56.689 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=800007, 写入耗时=5.3s, 写入吞吐=151230 行/s（不含索引重建/ANALYZE）
+2026-12-08 20:06:56.742 INFO  [main] BulkDataGenerator - ANALYZE ods_szdn_province_border_vehicle_weight_newstructure 完成，耗时 41 ms
+2026-12-08 20:06:57.535 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_addcode 完成，耗时 793 ms
+2026-12-08 20:06:57.544 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_provcapture_addcode 完成，耗时 9 ms
+2026-12-08 20:06:57.545 INFO  [main] BulkDataGenerator - ANALYZE ods_cxzt_fwqclls 完成，耗时 0 ms
+2026-12-08 20:06:57.546 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_stationcapture_addcode 完成，耗时 1 ms
+2026-12-08 20:06:57.547 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_records_01 完成，耗时 1 ms
+2026-12-08 20:06:57.547 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_station_enter_01 完成，耗时 0 ms
+2026-12-08 20:06:57.548 INFO  [main] BulkDataGenerator - ANALYZE ods_lwzxsfsj_fee_station_exit_01 完成，耗时 1 ms
+2026-12-08 20:06:57.548 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=3, 总行数=800007, 耗时=6.2s, 吞吐=129451 行/s
+2026-12-08 20:06:57.549 INFO  [main] BulkDataGenerator - 各表行数: {ods_szdn_province_border_vehicle_weight_newstructure=1, ods_rt_szdn_snapshot_flow_addcode=800000, ods_rt_szdn_snapshot_flow_provcapture_addcode=1, ods_cxzt_fwqclls=1, ods_rt_szdn_snapshot_flow_stationcapture_addcode=1, ods_lwzxsfsj_fee_records_01=1, ods_lwzxsfsj_fee_station_enter_01=1, ods_lwzxsfsj_fee_station_exit_01=1}

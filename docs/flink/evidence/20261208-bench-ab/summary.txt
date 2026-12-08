@@ -1,0 +1,41 @@
+A/B 基准开始：reps=3, threads=3, schema=bench_ab, out=runtime-logs/bench-ab-final
+
+=== case gantry_hot
+  gantry_hot baseline r1: 115458 rows/s（rows=800007, total=6.9s, wall=10s）
+  gantry_hot optimized r1: 129451 rows/s（rows=800007, total=6.2s, wall=9s）
+  gantry_hot optimized r2: 123420 rows/s（rows=800007, total=6.5s, wall=9s）
+  gantry_hot baseline r2: 120103 rows/s（rows=800007, total=6.7s, wall=9s）
+  gantry_hot baseline r3: 126403 rows/s（rows=800007, total=6.3s, wall=9s）
+  gantry_hot optimized r3: 113412 rows/s（rows=800007, total=7.1s, wall=10s）
+
+=== case dataset_mix
+  dataset_mix baseline r1: 72353 rows/s（rows=660000, total=9.1s, wall=13s）
+  dataset_mix optimized r1: 62613 rows/s（rows=660000, total=10.5s, wall=14s）
+  dataset_mix optimized r2: 74408 rows/s（rows=660000, total=8.9s, wall=11s）
+  dataset_mix baseline r2: 78236 rows/s（rows=660000, total=8.4s, wall=11s）
+  dataset_mix baseline r3: 77058 rows/s（rows=660000, total=8.6s, wall=11s）
+  dataset_mix optimized r3: 78787 rows/s（rows=660000, total=8.4s, wall=11s）
+
+=== case dataset_mix_batch
+  dataset_mix_batch baseline r1: 77157 rows/s（rows=660000, total=8.6s, wall=12s）
+  dataset_mix_batch optimized r1: 80793 rows/s（rows=660000, total=8.2s, wall=11s）
+  dataset_mix_batch optimized r2: 80962 rows/s（rows=660000, total=8.2s, wall=11s）
+  dataset_mix_batch baseline r2: 79681 rows/s（rows=660000, total=8.3s, wall=11s）
+  dataset_mix_batch baseline r3: 80734 rows/s（rows=660000, total=8.2s, wall=11s）
+  dataset_mix_batch optimized r3: 80606 rows/s（rows=660000, total=8.2s, wall=12s）
+
+=== case gantry_hot_batch
+  gantry_hot_batch baseline r1: 128577 rows/s（rows=800007, total=6.2s, wall=9s）
+  gantry_hot_batch optimized r1: 128763 rows/s（rows=800007, total=6.2s, wall=9s）
+  gantry_hot_batch optimized r2: 129935 rows/s（rows=800007, total=6.2s, wall=10s）
+  gantry_hot_batch baseline r2: 120356 rows/s（rows=800007, total=6.6s, wall=10s）
+  gantry_hot_batch baseline r3: 124476 rows/s（rows=800007, total=6.4s, wall=9s）
+  gantry_hot_batch optimized r3: 129200 rows/s（rows=800007, total=6.2s, wall=9s）
+
+=== 汇总（行/s，写入耗时口径）
+gantry_hot: baseline median=120103 (min=115458, max=126403) | optimized median=123420 (min=113412, max=129451) | median gain=+2.8% | NOT_STABLE
+dataset_mix: baseline median=77058 (min=72353, max=78236) | optimized median=74408 (min=62613, max=78787) | median gain=-3.4% | NOT_STABLE
+dataset_mix_batch: baseline median=79681 (min=77157, max=80734) | optimized median=80793 (min=80606, max=80962) | median gain=+1.4% | STABLE_WIN
+gantry_hot_batch: baseline median=124476 (min=120356, max=128577) | optimized median=129200 (min=128763, max=129935) | median gain=+3.8% | STABLE_WIN
+
+总判定: NOT_STABLE（不满足稳定超过基线）
