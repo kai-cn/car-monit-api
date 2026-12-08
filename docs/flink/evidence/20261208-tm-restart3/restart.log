@@ -1,0 +1,6 @@
+start=2026-12-08T10:09:18+08:00 job=da86874f7671dbea3890cdd845d21ce4 rate=20
+kill_tm=2026-12-08T10:10:03+08:00 pid=22425
+after_kill job=RUNNING checkpoints={'restored': 1, 'total': 15, 'in_progress': 0, 'completed': 13, 'failed': 2}
+wait 10:10:12 job=RUNNING restored=1 lag=31646
+wait 10:10:24 job=RESTARTING restored=1 lag=37627
+wait 10:10:35 job=RUNNING restored=2 lag=48466

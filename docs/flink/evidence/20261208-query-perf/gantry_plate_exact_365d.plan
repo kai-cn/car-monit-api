@@ -1,0 +1,9 @@
+Limit  (cost=0.56..405.30 rows=100 width=70) (actual rows=100 loops=1)
+  Buffers: shared hit=4 read=9
+  ->  Index Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode  (cost=0.56..1749.02 rows=432 width=70) (actual rows=100 loops=1)
+        Index Cond: (((platenumber)::text = '粤HETMRP'::text) AND (snapshottime >= (now() - '365 days'::interval)))
+        Buffers: shared hit=4 read=9
+Planning:
+  Buffers: shared hit=174
+Planning Time: 0.640 ms
+Execution Time: 4.665 ms

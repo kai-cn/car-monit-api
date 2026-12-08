@@ -1,0 +1,205 @@
+Limit  (cost=29.83..40.33 rows=20 width=695) (actual rows=20 loops=1)
+  Buffers: shared hit=262 read=31
+  ->  Merge Append  (cost=29.83..341304.14 rows=650006 width=695) (actual rows=20 loops=1)
+        Sort Key: zdata_trail_fitting.extime DESC
+        Buffers: shared hit=262 read=31
+        ->  Index Scan using zdata_trail_fitting_p20260906_extime_cid_idx on zdata_trail_fitting_p20260906 zdata_trail_fitting_1  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using zdata_trail_fitting_p20260907_extime_cid_idx on zdata_trail_fitting_p20260907 zdata_trail_fitting_2  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using zdata_trail_fitting_p20260908_extime_cid_idx on zdata_trail_fitting_p20260908 zdata_trail_fitting_3  (cost=0.27..314.57 rows=432 width=1101) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260909_extime_cid_idx on zdata_trail_fitting_p20260909 zdata_trail_fitting_4  (cost=0.28..3482.88 rows=7118 width=701) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260910_extime_cid_idx on zdata_trail_fitting_p20260910 zdata_trail_fitting_5  (cost=0.28..3500.94 rows=7247 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260911_extime_cid_idx on zdata_trail_fitting_p20260911 zdata_trail_fitting_6  (cost=0.28..3553.28 rows=7267 width=697) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260912_extime_cid_idx on zdata_trail_fitting_p20260912 zdata_trail_fitting_7  (cost=0.28..3531.67 rows=7180 width=704) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260913_extime_cid_idx on zdata_trail_fitting_p20260913 zdata_trail_fitting_8  (cost=0.28..3536.68 rows=7256 width=697) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260914_extime_cid_idx on zdata_trail_fitting_p20260914 zdata_trail_fitting_9  (cost=0.28..3405.10 rows=6991 width=694) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260915_extime_cid_idx on zdata_trail_fitting_p20260915 zdata_trail_fitting_10  (cost=0.28..3553.86 rows=7312 width=695) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260916_extime_cid_idx on zdata_trail_fitting_p20260916 zdata_trail_fitting_11  (cost=0.28..3544.01 rows=7184 width=711) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260917_extime_cid_idx on zdata_trail_fitting_p20260917 zdata_trail_fitting_12  (cost=0.28..3484.98 rows=7255 width=685) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260918_extime_cid_idx on zdata_trail_fitting_p20260918 zdata_trail_fitting_13  (cost=0.28..3467.58 rows=7159 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260919_extime_cid_idx on zdata_trail_fitting_p20260919 zdata_trail_fitting_14  (cost=0.28..3464.00 rows=7188 width=690) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260920_extime_cid_idx on zdata_trail_fitting_p20260920 zdata_trail_fitting_15  (cost=0.28..3467.46 rows=7146 width=692) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260921_extime_cid_idx on zdata_trail_fitting_p20260921 zdata_trail_fitting_16  (cost=0.28..3474.33 rows=7116 width=699) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260922_extime_cid_idx on zdata_trail_fitting_p20260922 zdata_trail_fitting_17  (cost=0.28..3586.29 rows=7338 width=696) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260923_extime_cid_idx on zdata_trail_fitting_p20260923 zdata_trail_fitting_18  (cost=0.28..3503.94 rows=7234 width=688) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260924_extime_cid_idx on zdata_trail_fitting_p20260924 zdata_trail_fitting_19  (cost=0.28..3520.19 rows=7196 width=702) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260925_extime_cid_idx on zdata_trail_fitting_p20260925 zdata_trail_fitting_20  (cost=0.28..3529.74 rows=7297 width=690) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260926_extime_cid_idx on zdata_trail_fitting_p20260926 zdata_trail_fitting_21  (cost=0.28..3513.24 rows=7264 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260927_extime_cid_idx on zdata_trail_fitting_p20260927 zdata_trail_fitting_22  (cost=0.28..3439.21 rows=7151 width=684) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260928_extime_cid_idx on zdata_trail_fitting_p20260928 zdata_trail_fitting_23  (cost=0.28..3535.33 rows=7137 width=709) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260929_extime_cid_idx on zdata_trail_fitting_p20260929 zdata_trail_fitting_24  (cost=0.28..3479.18 rows=7130 width=700) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20260930_extime_cid_idx on zdata_trail_fitting_p20260930 zdata_trail_fitting_25  (cost=0.28..3484.41 rows=7209 width=688) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261001_extime_cid_idx on zdata_trail_fitting_p20261001 zdata_trail_fitting_26  (cost=0.28..3483.94 rows=7178 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261002_extime_cid_idx on zdata_trail_fitting_p20261002 zdata_trail_fitting_27  (cost=0.28..3561.15 rows=7285 width=697) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261003_extime_cid_idx on zdata_trail_fitting_p20261003 zdata_trail_fitting_28  (cost=0.28..3589.90 rows=7352 width=695) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261004_extime_cid_idx on zdata_trail_fitting_p20261004 zdata_trail_fitting_29  (cost=0.28..3472.02 rows=7184 width=691) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261005_extime_cid_idx on zdata_trail_fitting_p20261005 zdata_trail_fitting_30  (cost=0.28..3540.48 rows=7247 width=696) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261006_extime_cid_idx on zdata_trail_fitting_p20261006 zdata_trail_fitting_31  (cost=0.28..3472.12 rows=7211 width=684) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261007_extime_cid_idx on zdata_trail_fitting_p20261007 zdata_trail_fitting_32  (cost=0.28..3466.27 rows=7115 width=698) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261008_extime_cid_idx on zdata_trail_fitting_p20261008 zdata_trail_fitting_33  (cost=0.28..3471.24 rows=7131 width=694) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261009_extime_cid_idx on zdata_trail_fitting_p20261009 zdata_trail_fitting_34  (cost=0.28..3418.73 rows=7102 width=687) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261010_extime_cid_idx on zdata_trail_fitting_p20261010 zdata_trail_fitting_35  (cost=0.28..3516.44 rows=7213 width=698) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261011_extime_cid_idx on zdata_trail_fitting_p20261011 zdata_trail_fitting_36  (cost=0.28..3573.71 rows=7299 width=704) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261012_extime_cid_idx on zdata_trail_fitting_p20261012 zdata_trail_fitting_37  (cost=0.28..3501.05 rows=7259 width=686) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261013_extime_cid_idx on zdata_trail_fitting_p20261013 zdata_trail_fitting_38  (cost=0.28..3626.25 rows=7386 width=702) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261014_extime_cid_idx on zdata_trail_fitting_p20261014 zdata_trail_fitting_39  (cost=0.28..3565.15 rows=7267 width=700) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261015_extime_cid_idx on zdata_trail_fitting_p20261015 zdata_trail_fitting_40  (cost=0.28..3589.28 rows=7269 width=707) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261016_extime_cid_idx on zdata_trail_fitting_p20261016 zdata_trail_fitting_41  (cost=0.28..3645.58 rows=7288 width=717) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261017_extime_cid_idx on zdata_trail_fitting_p20261017 zdata_trail_fitting_42  (cost=0.28..3392.84 rows=6972 width=695) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261018_extime_cid_idx on zdata_trail_fitting_p20261018 zdata_trail_fitting_43  (cost=0.28..3499.76 rows=7174 width=696) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261019_extime_cid_idx on zdata_trail_fitting_p20261019 zdata_trail_fitting_44  (cost=0.28..3622.29 rows=7354 width=706) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261020_extime_cid_idx on zdata_trail_fitting_p20261020 zdata_trail_fitting_45  (cost=0.28..3508.45 rows=7246 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261021_extime_cid_idx on zdata_trail_fitting_p20261021 zdata_trail_fitting_46  (cost=0.28..3568.65 rows=7229 width=707) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261022_extime_cid_idx on zdata_trail_fitting_p20261022 zdata_trail_fitting_47  (cost=0.28..3500.88 rows=7259 width=687) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261023_extime_cid_idx on zdata_trail_fitting_p20261023 zdata_trail_fitting_48  (cost=0.28..3499.65 rows=7163 width=699) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261024_extime_cid_idx on zdata_trail_fitting_p20261024 zdata_trail_fitting_49  (cost=0.28..3480.58 rows=7222 width=687) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261025_extime_cid_idx on zdata_trail_fitting_p20261025 zdata_trail_fitting_50  (cost=0.28..3515.13 rows=7123 width=705) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261026_extime_cid_idx on zdata_trail_fitting_p20261026 zdata_trail_fitting_51  (cost=0.28..3504.66 rows=7228 width=694) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261027_extime_cid_idx on zdata_trail_fitting_p20261027 zdata_trail_fitting_52  (cost=0.28..3604.64 rows=7268 width=711) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261028_extime_cid_idx on zdata_trail_fitting_p20261028 zdata_trail_fitting_53  (cost=0.28..3429.97 rows=7092 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261029_extime_cid_idx on zdata_trail_fitting_p20261029 zdata_trail_fitting_54  (cost=0.28..3504.41 rows=7209 width=692) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261030_extime_cid_idx on zdata_trail_fitting_p20261030 zdata_trail_fitting_55  (cost=0.28..3568.70 rows=7228 width=708) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261031_extime_cid_idx on zdata_trail_fitting_p20261031 zdata_trail_fitting_56  (cost=0.28..3637.35 rows=7274 width=720) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261101_extime_cid_idx on zdata_trail_fitting_p20261101 zdata_trail_fitting_57  (cost=0.28..3497.49 rows=7286 width=684) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261102_extime_cid_idx on zdata_trail_fitting_p20261102 zdata_trail_fitting_58  (cost=0.28..3488.54 rows=7218 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261103_extime_cid_idx on zdata_trail_fitting_p20261103 zdata_trail_fitting_59  (cost=0.28..3577.94 rows=7311 width=700) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261104_extime_cid_idx on zdata_trail_fitting_p20261104 zdata_trail_fitting_60  (cost=0.28..3531.40 rows=7176 width=705) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261105_extime_cid_idx on zdata_trail_fitting_p20261105 zdata_trail_fitting_61  (cost=0.28..3433.68 rows=7028 width=700) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261106_extime_cid_idx on zdata_trail_fitting_p20261106 zdata_trail_fitting_62  (cost=0.28..3589.65 rows=7295 width=703) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261107_extime_cid_idx on zdata_trail_fitting_p20261107 zdata_trail_fitting_63  (cost=0.28..3622.22 rows=7330 width=707) (actual rows=1 loops=1)
+              Buffers: shared hit=3
+        ->  Index Scan using zdata_trail_fitting_p20261108_extime_cid_idx on zdata_trail_fitting_p20261108 zdata_trail_fitting_64  (cost=0.28..3533.95 rows=7320 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=1 read=2
+        ->  Index Scan using zdata_trail_fitting_p20261109_extime_cid_idx on zdata_trail_fitting_p20261109 zdata_trail_fitting_65  (cost=0.28..3488.66 rows=7227 width=691) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261110_extime_cid_idx on zdata_trail_fitting_p20261110 zdata_trail_fitting_66  (cost=0.28..3459.98 rows=7181 width=688) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261111_extime_cid_idx on zdata_trail_fitting_p20261111 zdata_trail_fitting_67  (cost=0.28..3508.16 rows=7219 width=692) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261112_extime_cid_idx on zdata_trail_fitting_p20261112 zdata_trail_fitting_68  (cost=0.28..3595.20 rows=7404 width=694) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261113_extime_cid_idx on zdata_trail_fitting_p20261113 zdata_trail_fitting_69  (cost=0.28..3515.85 rows=7208 width=696) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261114_extime_cid_idx on zdata_trail_fitting_p20261114 zdata_trail_fitting_70  (cost=0.28..3471.33 rows=7151 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261115_extime_cid_idx on zdata_trail_fitting_p20261115 zdata_trail_fitting_71  (cost=0.28..3480.38 rows=7212 width=684) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261116_extime_cid_idx on zdata_trail_fitting_p20261116 zdata_trail_fitting_72  (cost=0.28..3450.54 rows=7103 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261117_extime_cid_idx on zdata_trail_fitting_p20261117 zdata_trail_fitting_73  (cost=0.28..3599.09 rows=7395 width=695) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261118_extime_cid_idx on zdata_trail_fitting_p20261118 zdata_trail_fitting_74  (cost=0.28..3447.85 rows=7172 width=688) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261119_extime_cid_idx on zdata_trail_fitting_p20261119 zdata_trail_fitting_75  (cost=0.28..3476.29 rows=7213 width=687) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261120_extime_cid_idx on zdata_trail_fitting_p20261120 zdata_trail_fitting_76  (cost=0.28..3542.48 rows=7347 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261121_extime_cid_idx on zdata_trail_fitting_p20261121 zdata_trail_fitting_77  (cost=0.28..3438.29 rows=7068 width=695) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261122_extime_cid_idx on zdata_trail_fitting_p20261122 zdata_trail_fitting_78  (cost=0.28..3503.88 rows=7179 width=697) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261123_extime_cid_idx on zdata_trail_fitting_p20261123 zdata_trail_fitting_79  (cost=0.28..3516.11 rows=7199 width=700) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261124_extime_cid_idx on zdata_trail_fitting_p20261124 zdata_trail_fitting_80  (cost=0.28..3488.52 rows=7219 width=689) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261125_extime_cid_idx on zdata_trail_fitting_p20261125 zdata_trail_fitting_81  (cost=0.28..3582.37 rows=7339 width=691) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261126_extime_cid_idx on zdata_trail_fitting_p20261126 zdata_trail_fitting_82  (cost=0.28..3553.61 rows=7293 width=694) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261127_extime_cid_idx on zdata_trail_fitting_p20261127 zdata_trail_fitting_83  (cost=0.28..3577.18 rows=7261 width=702) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261128_extime_cid_idx on zdata_trail_fitting_p20261128 zdata_trail_fitting_84  (cost=0.28..3583.00 rows=7384 width=693) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261129_extime_cid_idx on zdata_trail_fitting_p20261129 zdata_trail_fitting_85  (cost=0.28..3477.33 rows=7281 width=680) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261130_extime_cid_idx on zdata_trail_fitting_p20261130 zdata_trail_fitting_86  (cost=0.28..3517.29 rows=7269 width=692) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261201_extime_cid_idx on zdata_trail_fitting_p20261201 zdata_trail_fitting_87  (cost=0.28..3452.09 rows=7193 width=683) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261202_extime_cid_idx on zdata_trail_fitting_p20261202 zdata_trail_fitting_88  (cost=0.28..3419.10 rows=7137 width=684) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261203_extime_cid_idx on zdata_trail_fitting_p20261203 zdata_trail_fitting_89  (cost=0.28..3527.14 rows=7124 width=711) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261204_extime_cid_idx on zdata_trail_fitting_p20261204 zdata_trail_fitting_90  (cost=0.28..3571.77 rows=7186 width=714) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261205_extime_cid_idx on zdata_trail_fitting_p20261205 zdata_trail_fitting_91  (cost=0.28..3501.13 rows=7315 width=681) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261206_extime_cid_idx on zdata_trail_fitting_p20261206 zdata_trail_fitting_92  (cost=0.28..3548.97 rows=7257 width=701) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261207_extime_cid_idx on zdata_trail_fitting_p20261207 zdata_trail_fitting_93  (cost=0.28..3210.19 rows=6794 width=668) (actual rows=1 loops=1)
+              Buffers: shared hit=2 read=1
+        ->  Index Scan using zdata_trail_fitting_p20261208_extime_cid_idx on zdata_trail_fitting_p20261208 zdata_trail_fitting_94  (cost=0.14..21.19 rows=72 width=69) (actual rows=20 loops=1)
+              Buffers: shared hit=14
+        ->  Index Scan using zdata_trail_fitting_p20261209_extime_cid_idx on zdata_trail_fitting_p20261209 zdata_trail_fitting_95  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using zdata_trail_fitting_p20261210_extime_cid_idx on zdata_trail_fitting_p20261210 zdata_trail_fitting_96  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using zdata_trail_fitting_p20261211_extime_cid_idx on zdata_trail_fitting_p20261211 zdata_trail_fitting_97  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using zdata_trail_fitting_default_extime_cid_idx on zdata_trail_fitting_default zdata_trail_fitting_98  (cost=0.12..8.14 rows=1 width=104) (actual rows=0 loops=1)
+              Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=7945
+Planning Time: 23.590 ms
+Execution Time: 4.028 ms

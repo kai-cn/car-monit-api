@@ -1,0 +1,17 @@
+Limit  (cost=1000.00..1140468.63 rows=100 width=70) (actual rows=0 loops=1)
+  Buffers: shared hit=8557 read=1134303
+  ->  Gather  (cost=1000.00..1277204.87 rows=112 width=70) (actual rows=0 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=8557 read=1134303
+        ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..1276193.67 rows=47 width=70) (actual rows=0 loops=3)
+              Filter: (((platenumber)::text ~~ '%TMRP%'::text) AND (snapshottime >= (now() - '7 days'::interval)))
+              Rows Removed by Filter: 5333333
+              Buffers: shared hit=8557 read=1134303
+Planning:
+  Buffers: shared hit=157 read=5
+Planning Time: 2.961 ms
+JIT:
+  Functions: 13
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+Execution Time: 77242.003 ms

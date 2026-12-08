@@ -1,0 +1,7 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-08 09:32:00.581 INFO  [main] DictionarySeeder - 门架字典写入 402 条
+2026-12-08 09:32:00.616 INFO  [main] DictionarySeeder - 门架IP字典写入 402 条
+2026-12-08 09:32:00.624 INFO  [main] DictionarySeeder - 收费站字典写入 29 条
+2026-12-08 09:32:00.627 INFO  [main] DictionarySeeder - 收费站IP字典写入 29 条
+2026-12-08 09:32:00.635 INFO  [main] DictionarySeeder - 服务区字典写入 40 条
+2026-12-08 09:32:00.638 INFO  [main] SimulatorCli - 字典已写入数据库，共 902 条

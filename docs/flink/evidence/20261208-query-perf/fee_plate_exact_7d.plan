@@ -1,0 +1,9 @@
+Limit  (cost=0.43..12.47 rows=2 width=43) (actual rows=0 loops=1)
+  Buffers: shared read=3
+  ->  Index Scan using idx_fee_records_plate_time on ods_lwzxsfsj_fee_records_01  (cost=0.43..12.47 rows=2 width=43) (actual rows=0 loops=1)
+        Index Cond: (((vehicleplate)::text = '粤HETMRP'::text) AND (transtime >= (now() - '7 days'::interval)))
+        Buffers: shared read=3
+Planning:
+  Buffers: shared hit=127 read=8 dirtied=1
+Planning Time: 4.339 ms
+Execution Time: 1.198 ms

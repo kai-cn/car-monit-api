@@ -1,0 +1,4 @@
+start=2026-12-08T09:44:13+08:00 job=b0c4735f5f6fe8c9a917b0c0c5a10d63 rate=20
+kill_tm=2026-12-08T09:44:58+08:00 pid=33383
+after_kill job=RUNNING checkpoints={'restored': 0, 'total': 20, 'in_progress': 0, 'completed': 20, 'failed': 0}
+wait 09:45:06 job=RUNNING lag=33394

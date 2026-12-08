@@ -1,0 +1,17 @@
+Limit  (cost=1000.00..1327193.89 rows=1 width=90) (actual rows=0 loops=1)
+  Buffers: shared hit=9069 read=1133791
+  ->  Gather  (cost=1000.00..1327193.89 rows=1 width=90) (actual rows=0 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=9069 read=1133791
+        ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..1326193.79 rows=1 width=90) (actual rows=0 loops=3)
+              Filter: (((orgname)::text ~~ '%吉安%'::text) AND ((sectionname)::text ~~ '%吉安%'::text) AND ((gantryname)::text ~~ '%吉安%'::text) AND ((platenumber)::text ~~ '%TMRP%'::text) AND (snapshottime >= (now() - '30 days'::interval)))
+              Rows Removed by Filter: 5333333
+              Buffers: shared hit=9069 read=1133791
+Planning:
+  Buffers: shared hit=168
+Planning Time: 0.677 ms
+JIT:
+  Functions: 13
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+Execution Time: 77204.233 ms

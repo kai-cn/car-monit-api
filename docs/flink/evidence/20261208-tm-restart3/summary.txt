@@ -1,0 +1,7 @@
+job_after_restart=RUNNING
+recovered_from_checkpoint=true
+recover_seconds=31
+checkpoints={'restored': 2, 'total': 21, 'in_progress': 0, 'completed': 19, 'failed': 2}
+final_lag=0
+archive_delta=80039
+duplicate_cid=0

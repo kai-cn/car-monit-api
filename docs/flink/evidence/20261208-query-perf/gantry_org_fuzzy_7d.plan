@@ -1,0 +1,10 @@
+Limit  (cost=0.00..397.08 rows=100 width=55) (actual rows=100 loops=1)
+  Buffers: shared hit=2 read=346
+  ->  Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..1462860.80 rows=368407 width=55) (actual rows=100 loops=1)
+        Filter: (((orgname)::text ~~ '%吉安%'::text) AND (snapshottime >= (now() - '7 days'::interval)))
+        Rows Removed by Filter: 4761
+        Buffers: shared hit=2 read=346
+Planning:
+  Buffers: shared hit=123
+Planning Time: 0.581 ms
+Execution Time: 9.043 ms

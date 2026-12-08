@@ -1,0 +1,57 @@
+[verify] 2026-12-08T09:08:04+08:00 schema=jl_data01 expect_gantry=16000000 expect_side=650000
+--- 1) 行数（精确 count(*)）
+gantry_rows|16000000|16000000|PASS
+ods_lwzxsfsj_fee_records_01_rows|650000|650000|PASS
+zdata_trail_fitting_rows|650000|650000|PASS
+ods_lwzxsfsj_fee_station_enter_01_rows|650000|650000|PASS
+ods_lwzxsfsj_fee_station_exit_01_rows|650000|650000|PASS
+ods_rt_szdn_snapshot_flow_provcapture_addcode_rows|650000|650000|PASS
+ods_rt_szdn_snapshot_flow_stationcapture_addcode_rows|650000|650000|PASS
+ods_szdn_province_border_vehicle_weight_newstructure_rows|650000|650000|PASS
+ods_cxzt_fwqclls_rows|650000|650000|PASS
+--- 2) 唯一性（约束存在性 + 抽样重复）
+gantry_pk_present|1|-|PASS
+trail_cid_unique_index|0|0（分区表限制）|-
+gantry_dup_sampled|0|-|PASS
+trail_dup_sampled|0|-|PASS
+--- 3) 空值（抽样，避免亿级全扫）
+trail_null_plate|0|-|PASS
+trail_null_extime|0|-|PASS
+trail_empty_points|0|-|PASS
+gantry_null_plate|0|-|PASS
+gantry_null_time|0|-|PASS
+gantry_null_bigid|0|-|PASS
+--- 4) 轨迹点契约（抽样 1%）
+trail_bad_point_json|0|-|PASS
+trail_point_types|ZdTrails:FeeStationEnter,ZdTrails:FeeStationExit,ZdTrails:GantryCapture,ZdTrails:ProvCapture,ZdTrails:ServiceAreaCapture|ZdTrails:*|-
+trail_avg_points|21.96|>=10|-
+--- 5) 时间单调与速度合理性（抽样 1 万条）
+trail_time_not_monotonic|0|-|PASS
+trail_max_speed_kmh|125.0|<=200|-
+--- 6) 轨迹类型分布与完整性
+trailtype_0|181796|-|PASS
+trailtype_1|468204|-|PASS
+type1_missing_evidence|0|-|PASS
+--- 7) 分区健康
+trail_partitions|98|-|PASS
+trail_default_rows|0|-|PASS
+--- 8) 表与索引大小
+ods_rt_szdn_snapshot_flow_addcode|10 GB
+ods_szdn_province_border_vehicle_weight_newstructure|615 MB
+ods_rt_szdn_snapshot_flow_provcapture_addcode|376 MB
+ods_lwzxsfsj_fee_records_01|358 MB
+ods_cxzt_fwqclls|319 MB
+ods_rt_szdn_snapshot_flow_stationcapture_addcode|306 MB
+ods_lwzxsfsj_fee_station_exit_01|278 MB
+ods_lwzxsfsj_fee_station_enter_01|196 MB
+zdata_trail_fitting_p20260922|21 MB
+zdata_trail_fitting_p20261112|21 MB
+zdata_trail_fitting_p20261117|21 MB
+zdata_trail_fitting_p20261128|21 MB
+zdata_trail_fitting_p20261125|21 MB
+zdata_trail_fitting_p20261205|21 MB
+zdata_trail_fitting_p20261120|21 MB
+--- 9) 数据分布（时间跨度 / 车牌基数 / 轨迹点数直方图）
+gantry_time_span|2026-09-08 20:42:02 ~ 2026-12-08 03:38:59|-|-
+gantry_plate_cardinality|18345|-|PASS
+[verify] 结论: PASS（0 项失败）

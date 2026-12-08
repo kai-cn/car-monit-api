@@ -1,0 +1,15 @@
+Limit  (cost=1598.16..38562.66 rows=5 width=43) (actual rows=0 loops=1)
+  Buffers: shared read=5490
+  ->  Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01  (cost=1598.16..38562.66 rows=5 width=43) (actual rows=0 loops=1)
+        Recheck Cond: (transtime >= (now() - '7 days'::interval))
+        Filter: ((vehicleplate)::text ~~ '%TMRP%'::text)
+        Rows Removed by Filter: 48668
+        Heap Blocks: exact=5194
+        Buffers: shared read=5490
+        ->  Bitmap Index Scan on idx_fee_records_transtime  (cost=0.00..1598.16 rows=50364 width=0) (actual rows=48668 loops=1)
+              Index Cond: (transtime >= (now() - '7 days'::interval))
+              Buffers: shared read=296
+Planning:
+  Buffers: shared hit=126
+Planning Time: 0.558 ms
+Execution Time: 1623.742 ms

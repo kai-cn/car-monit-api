@@ -180,7 +180,10 @@ public final class TrailPipelineJob {
         } else {
             env.setStateBackend(new org.apache.flink.runtime.state.hashmap.HashMapStateBackend());
         }
-        env.setRestartStrategy(RestartStrategies.fixedDelayRestart(3, org.apache.flink.api.common.time.Time.seconds(10)));
+        int restartAttempts = options.getInt("job.restart.max-attempts");
+        long restartDelayMs = options.getLong("job.restart.delay.ms");
+        env.setRestartStrategy(RestartStrategies.fixedDelayRestart(restartAttempts,
+                org.apache.flink.api.common.time.Time.milliseconds(restartDelayMs)));
         env.getConfig().setAutoWatermarkInterval(1000L);
     }
 }

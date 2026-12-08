@@ -1,0 +1,126 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-08 10:09:19.496 INFO  [main] ProducerConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 65536
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = car-monit-simulator-20261202
+	compression.type = lz4
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.class = class org.apache.kafka.clients.producer.internals.DefaultPartitioner
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-08 10:09:19.594 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Instantiated an idempotent producer.
+2026-12-08 10:09:19.735 INFO  [main] AppInfoParser - Kafka version: 3.2.3
+2026-12-08 10:09:19.735 INFO  [main] AppInfoParser - Kafka commitId: 50029d3ed8ba576f
+2026-12-08 10:09:19.735 INFO  [main] AppInfoParser - Kafka startTimeMs: 1796695759702
+2026-12-08 10:09:19.759 INFO  [main] SimulatorCli - 开始产生模拟流水: bootstrap=127.0.0.1:9092, topic=device-raw-data, rate=20.0 trips/s, duration=120s, timeScale=30.0
+2026-12-08 10:09:20.611 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-1 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.614 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-3 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.614 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-2 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.614 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-5 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.615 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-0 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.616 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-4 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 10:09:20.640 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Cluster ID: frGgQkg_TKu0KYcEB2m23w
+2026-12-08 10:09:20.651 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] TransactionManager - [Producer clientId=car-monit-simulator-20261202] ProducerId set to 19 with epoch 0
+2026-12-08 10:09:29.331 INFO  [main] SimulatorCli - 已产生 trips=116, events=5057, sent=5057, duplicated=0, delayedPending=0
+2026-12-08 10:09:36.490 INFO  [main] SimulatorCli - 已产生 trips=229, events=10115, sent=10115, duplicated=0, delayedPending=0
+2026-12-08 10:09:43.753 INFO  [main] SimulatorCli - 已产生 trips=350, events=15151, sent=15151, duplicated=0, delayedPending=0
+2026-12-08 10:09:50.913 INFO  [main] SimulatorCli - 已产生 trips=465, events=20182, sent=20182, duplicated=0, delayedPending=0
+2026-12-08 10:09:57.752 INFO  [main] SimulatorCli - 已产生 trips=576, events=25202, sent=25202, duplicated=0, delayedPending=0
+2026-12-08 10:10:04.509 INFO  [main] SimulatorCli - 已产生 trips=689, events=30239, sent=30239, duplicated=0, delayedPending=0
+2026-12-08 10:10:12.560 INFO  [main] SimulatorCli - 已产生 trips=810, events=35268, sent=35268, duplicated=0, delayedPending=0
+2026-12-08 10:10:19.882 INFO  [main] SimulatorCli - 已产生 trips=934, events=40277, sent=40277, duplicated=0, delayedPending=0
+2026-12-08 10:10:27.694 INFO  [main] SimulatorCli - 已产生 trips=1055, events=45308, sent=45308, duplicated=0, delayedPending=0
+2026-12-08 10:10:33.741 INFO  [main] SimulatorCli - 已产生 trips=1163, events=50329, sent=50329, duplicated=0, delayedPending=0
+2026-12-08 10:10:41.125 INFO  [main] SimulatorCli - 已产生 trips=1278, events=55385, sent=55385, duplicated=0, delayedPending=0
+2026-12-08 10:10:48.386 INFO  [main] SimulatorCli - 已产生 trips=1397, events=60409, sent=60409, duplicated=0, delayedPending=0
+2026-12-08 10:10:55.953 INFO  [main] SimulatorCli - 已产生 trips=1523, events=65456, sent=65456, duplicated=0, delayedPending=0
+2026-12-08 10:11:04.003 INFO  [main] SimulatorCli - 已产生 trips=1648, events=70457, sent=70457, duplicated=0, delayedPending=0
+2026-12-08 10:11:12.223 INFO  [main] SimulatorCli - 已产生 trips=1774, events=75504, sent=75504, duplicated=0, delayedPending=0
+2026-12-08 10:11:19.796 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-08 10:11:19.819 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-08 10:11:19.819 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-08 10:11:19.820 INFO  [main] Metrics - Metrics reporters closed
+2026-12-08 10:11:19.821 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered
+2026-12-08 10:11:19.822 INFO  [main] SimulatorCli - 模拟结束: trips=1898, events=80039, sent=80039, duplicated=0, failed=0
+2026-12-08 10:11:19.844 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-08 10:11:19.845 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-08 10:11:19.845 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-08 10:11:19.848 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-08 10:11:19.848 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered

@@ -1,0 +1,115 @@
+Limit  (cost=764.36..764.60 rows=98 width=64) (actual rows=0 loops=1)
+  Buffers: shared hit=4 read=62
+  ->  Sort  (cost=764.36..764.60 rows=98 width=64) (actual rows=0 loops=1)
+        Sort Key: zdata_trail_fitting.extime DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=4 read=62
+        ->  Append  (cost=0.00..761.11 rows=98 width=64) (actual rows=0 loops=1)
+              Buffers: shared hit=1 read=62
+              Subplans Removed: 63
+              ->  Index Scan using zdata_trail_fitting_p20261108_envehicleid_extime_idx on zdata_trail_fitting_p20261108 zdata_trail_fitting_1  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261109_envehicleid_extime_idx on zdata_trail_fitting_p20261109 zdata_trail_fitting_2  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261110_envehicleid_extime_idx on zdata_trail_fitting_p20261110 zdata_trail_fitting_3  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261111_envehicleid_extime_idx on zdata_trail_fitting_p20261111 zdata_trail_fitting_4  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261112_envehicleid_extime_idx on zdata_trail_fitting_p20261112 zdata_trail_fitting_5  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261113_envehicleid_extime_idx on zdata_trail_fitting_p20261113 zdata_trail_fitting_6  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261114_envehicleid_extime_idx on zdata_trail_fitting_p20261114 zdata_trail_fitting_7  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261115_envehicleid_extime_idx on zdata_trail_fitting_p20261115 zdata_trail_fitting_8  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261116_envehicleid_extime_idx on zdata_trail_fitting_p20261116 zdata_trail_fitting_9  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261117_envehicleid_extime_idx on zdata_trail_fitting_p20261117 zdata_trail_fitting_10  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261118_envehicleid_extime_idx on zdata_trail_fitting_p20261118 zdata_trail_fitting_11  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261119_envehicleid_extime_idx on zdata_trail_fitting_p20261119 zdata_trail_fitting_12  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261120_envehicleid_extime_idx on zdata_trail_fitting_p20261120 zdata_trail_fitting_13  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261121_envehicleid_extime_idx on zdata_trail_fitting_p20261121 zdata_trail_fitting_14  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261122_envehicleid_extime_idx on zdata_trail_fitting_p20261122 zdata_trail_fitting_15  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261123_envehicleid_extime_idx on zdata_trail_fitting_p20261123 zdata_trail_fitting_16  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261124_envehicleid_extime_idx on zdata_trail_fitting_p20261124 zdata_trail_fitting_17  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261125_envehicleid_extime_idx on zdata_trail_fitting_p20261125 zdata_trail_fitting_18  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261126_envehicleid_extime_idx on zdata_trail_fitting_p20261126 zdata_trail_fitting_19  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261127_envehicleid_extime_idx on zdata_trail_fitting_p20261127 zdata_trail_fitting_20  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261128_envehicleid_extime_idx on zdata_trail_fitting_p20261128 zdata_trail_fitting_21  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261129_envehicleid_extime_idx on zdata_trail_fitting_p20261129 zdata_trail_fitting_22  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261130_envehicleid_extime_idx on zdata_trail_fitting_p20261130 zdata_trail_fitting_23  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261201_envehicleid_extime_idx on zdata_trail_fitting_p20261201 zdata_trail_fitting_24  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261202_envehicleid_extime_idx on zdata_trail_fitting_p20261202 zdata_trail_fitting_25  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261203_envehicleid_extime_idx on zdata_trail_fitting_p20261203 zdata_trail_fitting_26  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261204_envehicleid_extime_idx on zdata_trail_fitting_p20261204 zdata_trail_fitting_27  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261205_envehicleid_extime_idx on zdata_trail_fitting_p20261205 zdata_trail_fitting_28  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261206_envehicleid_extime_idx on zdata_trail_fitting_p20261206 zdata_trail_fitting_29  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Index Scan using zdata_trail_fitting_p20261207_envehicleid_extime_idx on zdata_trail_fitting_p20261207 zdata_trail_fitting_30  (cost=0.29..8.31 rows=1 width=64) (actual rows=0 loops=1)
+                    Index Cond: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Buffers: shared read=2
+              ->  Seq Scan on zdata_trail_fitting_p20261208 zdata_trail_fitting_31  (cost=0.00..4.44 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 72
+                    Buffers: shared hit=1 read=2
+              ->  Seq Scan on zdata_trail_fitting_p20261209 zdata_trail_fitting_32  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_p20261210 zdata_trail_fitting_33  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_p20261211 zdata_trail_fitting_34  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_default zdata_trail_fitting_35  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid = '粤HETMRP'::text) AND (extime >= (now() - '30 days'::interval)))
+Planning:
+  Buffers: shared hit=7521 read=994
+Planning Time: 269.515 ms
+Execution Time: 23.848 ms

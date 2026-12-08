@@ -1,0 +1,145 @@
+Limit  (cost=1000.00..27666.58 rows=98 width=64) (actual rows=0 loops=1)
+  Buffers: shared hit=32 read=23568
+  ->  Gather  (cost=1000.00..27666.58 rows=98 width=64) (actual rows=0 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=32 read=23568
+        ->  Parallel Append  (cost=0.00..26656.78 rows=98 width=64) (actual rows=0 loops=3)
+              Buffers: shared hit=32 read=23568
+              Subplans Removed: 63
+              ->  Seq Scan on zdata_trail_fitting_p20261209 zdata_trail_fitting_32  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_p20261210 zdata_trail_fitting_33  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_p20261211 zdata_trail_fitting_34  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Seq Scan on zdata_trail_fitting_default zdata_trail_fitting_35  (cost=0.00..0.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261117 zdata_trail_fitting_10  (cost=0.00..896.00 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7395
+                    Buffers: shared hit=1 read=808
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261112 zdata_trail_fitting_5  (cost=0.00..895.11 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7404
+                    Buffers: shared hit=1 read=807
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261128 zdata_trail_fitting_21  (cost=0.00..891.87 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7384
+                    Buffers: shared hit=1 read=804
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261125 zdata_trail_fitting_18  (cost=0.00..891.34 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7339
+                    Buffers: shared hit=1 read=804
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261127 zdata_trail_fitting_20  (cost=0.00..890.43 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7261
+                    Buffers: shared hit=1 read=804
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261204 zdata_trail_fitting_27  (cost=0.00..889.54 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7186
+                    Buffers: shared hit=1 read=804
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261126 zdata_trail_fitting_19  (cost=0.00..884.80 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7293
+                    Buffers: shared hit=1 read=798
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261206 zdata_trail_fitting_29  (cost=0.00..883.38 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7257
+                    Buffers: shared hit=1 read=797
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261120 zdata_trail_fitting_13  (cost=0.00..881.44 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7347
+                    Buffers: shared hit=1 read=794
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261108 zdata_trail_fitting_1  (cost=0.00..880.12 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7320
+                    Buffers: shared read=794
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261203 zdata_trail_fitting_26  (cost=0.00..877.81 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7124
+                    Buffers: shared hit=1 read=793
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261123 zdata_trail_fitting_16  (cost=0.00..875.70 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7199
+                    Buffers: shared hit=1 read=790
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261130 zdata_trail_fitting_23  (cost=0.00..875.52 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7269
+                    Buffers: shared hit=1 read=789
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261113 zdata_trail_fitting_6  (cost=0.00..874.80 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7208
+                    Buffers: shared hit=1 read=789
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261111 zdata_trail_fitting_4  (cost=0.00..872.93 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7219
+                    Buffers: shared hit=1 read=787
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261122 zdata_trail_fitting_15  (cost=0.00..872.46 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7179
+                    Buffers: shared hit=1 read=787
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261205 zdata_trail_fitting_28  (cost=0.00..872.06 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7315
+                    Buffers: shared hit=1 read=785
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261109 zdata_trail_fitting_2  (cost=0.00..868.03 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7227
+                    Buffers: shared hit=1 read=782
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261124 zdata_trail_fitting_17  (cost=0.00..867.93 rows=1 width=64) (actual rows=0 loops=3)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 2406
+                    Buffers: shared hit=1 read=782
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261115 zdata_trail_fitting_8  (cost=0.00..865.85 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7212
+                    Buffers: shared hit=1 read=780
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261129 zdata_trail_fitting_22  (cost=0.00..865.66 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7281
+                    Buffers: shared hit=1 read=779
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261119 zdata_trail_fitting_12  (cost=0.00..864.86 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7213
+                    Buffers: shared hit=1 read=779
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261114 zdata_trail_fitting_7  (cost=0.00..864.13 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7151
+                    Buffers: shared hit=1 read=779
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261110 zdata_trail_fitting_3  (cost=0.00..861.48 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7181
+                    Buffers: shared hit=1 read=776
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261201 zdata_trail_fitting_24  (cost=0.00..859.63 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7193
+                    Buffers: shared hit=1 read=774
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261116 zdata_trail_fitting_9  (cost=0.00..858.57 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7103
+                    Buffers: shared hit=1 read=774
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261118 zdata_trail_fitting_11  (cost=0.00..858.38 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7172
+                    Buffers: shared hit=1 read=773
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261121 zdata_trail_fitting_14  (cost=0.00..856.16 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7068
+                    Buffers: shared hit=1 read=772
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261202 zdata_trail_fitting_25  (cost=0.00..850.97 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 7137
+                    Buffers: shared hit=1 read=766
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261207 zdata_trail_fitting_30  (cost=0.00..798.93 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 6794
+                    Buffers: shared hit=1 read=718
+              ->  Parallel Seq Scan on zdata_trail_fitting_p20261208 zdata_trail_fitting_31  (cost=0.00..3.85 rows=1 width=64) (actual rows=0 loops=1)
+                    Filter: ((envehicleid ~~ '%TMRP%'::text) AND (extime >= (now() - '30 days'::interval)))
+                    Rows Removed by Filter: 72
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=8508
+Planning Time: 31.545 ms
+Execution Time: 923.508 ms

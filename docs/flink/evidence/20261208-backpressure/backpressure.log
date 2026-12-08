@@ -1,0 +1,30 @@
+start=2026-12-08T09:36:23+08:00 rate=200 duration=60 group=flink-trail-job-local-20261208-093204
+09:36:32 lag=2977 job=RUNNING
+09:36:54 lag=61087 job=RUNNING
+09:37:14 lag=132254 job=RUNNING
+09:37:32 lag=171439 job=RUNNING
+producer_done=2026-12-08T09:37:37+08:00 max_lag=171439
+recover 09:37:49 lag=158877 job=RUNNING
+recover 09:38:04 lag=146367 job=RUNNING
+recover 09:38:21 lag=146367 job=RUNNING
+recover 09:38:36 lag=119715 job=RUNNING
+recover 09:38:51 lag=119715 job=RUNNING
+recover 09:39:06 lag=95562 job=RUNNING
+recover 09:39:21 lag=95562 job=RUNNING
+recover 09:39:36 lag=95562 job=RUNNING
+recover 09:39:51 lag=71854 job=RUNNING
+recover 09:40:05 lag=71854 job=RUNNING
+recover 09:40:20 lag=50429 job=RUNNING
+recover 09:40:34 lag=50429 job=RUNNING
+recover 09:40:48 lag=50429 job=RUNNING
+recover 09:41:01 lag=31074 job=RUNNING
+recover 09:41:15 lag=31074 job=RUNNING
+recover 09:41:30 lag=31074 job=RUNNING
+recover 09:41:43 lag=14677 job=RUNNING
+recover 09:41:57 lag=14677 job=RUNNING
+recover 09:42:11 lag=14677 job=RUNNING
+recover 09:42:24 lag=9380 job=RUNNING
+recover 09:42:37 lag=3810 job=RUNNING
+recover 09:42:47 lag=3810 job=RUNNING
+recover 09:42:56 lag=3810 job=RUNNING
+recover 09:43:05 lag=0 job=RUNNING

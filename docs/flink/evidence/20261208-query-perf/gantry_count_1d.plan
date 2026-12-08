@@ -1,0 +1,13 @@
+Aggregate  (cost=1037548.31..1037548.32 rows=1 width=8) (actual rows=1 loops=1)
+  Buffers: shared hit=506 read=90665
+  ->  Index Only Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode  (cost=0.56..1037148.88 rows=159772 width=0) (actual rows=96610 loops=1)
+        Index Cond: (snapshottime >= (now() - '1 day'::interval))
+        Heap Fetches: 96610
+        Buffers: shared hit=506 read=90665
+Planning:
+  Buffers: shared hit=111 read=12
+Planning Time: 1.180 ms
+JIT:
+  Functions: 4
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+Execution Time: 7877.229 ms

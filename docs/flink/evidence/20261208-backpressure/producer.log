@@ -1,0 +1,148 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-08 09:36:25.609 INFO  [main] ProducerConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 65536
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = car-monit-simulator-20261202
+	compression.type = lz4
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.class = class org.apache.kafka.clients.producer.internals.DefaultPartitioner
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-08 09:36:25.769 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Instantiated an idempotent producer.
+2026-12-08 09:36:26.000 INFO  [main] AppInfoParser - Kafka version: 3.2.3
+2026-12-08 09:36:26.001 INFO  [main] AppInfoParser - Kafka commitId: 50029d3ed8ba576f
+2026-12-08 09:36:26.001 INFO  [main] AppInfoParser - Kafka startTimeMs: 1796693785960
+2026-12-08 09:36:26.007 INFO  [main] SimulatorCli - 开始产生模拟流水: bootstrap=127.0.0.1:9092, topic=device-raw-data, rate=200.0 trips/s, duration=60s, timeScale=30.0
+2026-12-08 09:36:27.319 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-1 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.326 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-3 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.326 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-2 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.327 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-5 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.327 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-0 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.327 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Resetting the last seen epoch of partition device-raw-data-4 to 0 since the associated topicId changed from null to reRe4hpzT3ChqBLfFVA9Iw
+2026-12-08 09:36:27.356 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] Metadata - [Producer clientId=car-monit-simulator-20261202] Cluster ID: frGgQkg_TKu0KYcEB2m23w
+2026-12-08 09:36:27.369 INFO  [kafka-producer-network-thread | car-monit-simulator-20261202] TransactionManager - [Producer clientId=car-monit-simulator-20261202] ProducerId set to 4 with epoch 0
+2026-12-08 09:36:31.877 INFO  [main] SimulatorCli - 已产生 trips=125, events=5123, sent=4848, duplicated=101, delayedPending=275
+2026-12-08 09:36:33.784 INFO  [main] SimulatorCli - 已产生 trips=252, events=10374, sent=9854, duplicated=184, delayedPending=520
+2026-12-08 09:36:35.650 INFO  [main] SimulatorCli - 已产生 trips=375, events=15573, sent=14805, duplicated=274, delayedPending=768
+2026-12-08 09:36:37.270 INFO  [main] SimulatorCli - 已产生 trips=499, events=20694, sent=19656, duplicated=380, delayedPending=1038
+2026-12-08 09:36:38.887 INFO  [main] SimulatorCli - 已产生 trips=621, events=25888, sent=24586, duplicated=483, delayedPending=1302
+2026-12-08 09:36:40.493 INFO  [main] SimulatorCli - 已产生 trips=733, events=30905, sent=29374, duplicated=581, delayedPending=1531
+2026-12-08 09:36:42.081 INFO  [main] SimulatorCli - 已产生 trips=862, events=35926, sent=34159, duplicated=680, delayedPending=1767
+2026-12-08 09:36:43.757 INFO  [main] SimulatorCli - 已产生 trips=986, events=41254, sent=39248, duplicated=777, delayedPending=2006
+2026-12-08 09:36:45.353 INFO  [main] SimulatorCli - 已产生 trips=1100, events=46379, sent=44109, duplicated=867, delayedPending=2270
+2026-12-08 09:36:47.021 INFO  [main] SimulatorCli - 已产生 trips=1226, events=51681, sent=49143, duplicated=976, delayedPending=2538
+2026-12-08 09:36:48.660 INFO  [main] SimulatorCli - 已产生 trips=1355, events=56705, sent=53904, duplicated=1066, delayedPending=2801
+2026-12-08 09:36:50.142 INFO  [main] SimulatorCli - 已产生 trips=1486, events=62139, sent=59056, duplicated=1169, delayedPending=3083
+2026-12-08 09:36:51.682 INFO  [main] SimulatorCli - 已产生 trips=1618, events=67239, sent=63886, duplicated=1270, delayedPending=3353
+2026-12-08 09:36:53.197 INFO  [main] SimulatorCli - 已产生 trips=1743, events=72467, sent=68833, duplicated=1381, delayedPending=3634
+2026-12-08 09:36:54.604 INFO  [main] SimulatorCli - 已产生 trips=1876, events=77639, sent=73738, duplicated=1497, delayedPending=3901
+2026-12-08 09:36:55.998 INFO  [main] SimulatorCli - 已产生 trips=2010, events=82996, sent=78847, duplicated=1611, delayedPending=4149
+2026-12-08 09:36:57.417 INFO  [main] SimulatorCli - 已产生 trips=2136, events=88083, sent=83687, duplicated=1724, delayedPending=4396
+2026-12-08 09:36:58.819 INFO  [main] SimulatorCli - 已产生 trips=2268, events=93263, sent=88602, duplicated=1831, delayedPending=4661
+2026-12-08 09:37:00.254 INFO  [main] SimulatorCli - 已产生 trips=2400, events=98496, sent=93565, duplicated=1913, delayedPending=4931
+2026-12-08 09:37:01.558 INFO  [main] SimulatorCli - 已产生 trips=2514, events=103631, sent=98432, duplicated=2017, delayedPending=5199
+2026-12-08 09:37:02.915 INFO  [main] SimulatorCli - 已产生 trips=2629, events=108909, sent=103445, duplicated=2127, delayedPending=5464
+2026-12-08 09:37:04.177 INFO  [main] SimulatorCli - 已产生 trips=2752, events=113955, sent=108251, duplicated=2242, delayedPending=5704
+2026-12-08 09:37:05.668 INFO  [main] SimulatorCli - 已产生 trips=2873, events=119061, sent=113093, duplicated=2327, delayedPending=5968
+2026-12-08 09:37:07.058 INFO  [main] SimulatorCli - 已产生 trips=3001, events=124109, sent=117906, duplicated=2433, delayedPending=6203
+2026-12-08 09:37:08.618 INFO  [main] SimulatorCli - 已产生 trips=3120, events=129249, sent=122808, duplicated=2526, delayedPending=6441
+2026-12-08 09:37:10.013 INFO  [main] SimulatorCli - 已产生 trips=3234, events=134344, sent=127648, duplicated=2629, delayedPending=6696
+2026-12-08 09:37:11.625 INFO  [main] SimulatorCli - 已产生 trips=3361, events=139394, sent=132460, duplicated=2720, delayedPending=6934
+2026-12-08 09:37:13.198 INFO  [main] SimulatorCli - 已产生 trips=3496, events=144744, sent=137569, duplicated=2809, delayedPending=7175
+2026-12-08 09:37:14.598 INFO  [main] SimulatorCli - 已产生 trips=3624, events=149971, sent=142591, duplicated=2897, delayedPending=7380
+2026-12-08 09:37:15.920 INFO  [main] SimulatorCli - 已产生 trips=3759, events=155151, sent=147556, duplicated=3004, delayedPending=7595
+2026-12-08 09:37:17.374 INFO  [main] SimulatorCli - 已产生 trips=3890, events=160609, sent=152791, duplicated=3110, delayedPending=7818
+2026-12-08 09:37:18.727 INFO  [main] SimulatorCli - 已产生 trips=4017, events=165840, sent=157818, duplicated=3219, delayedPending=8022
+2026-12-08 09:37:19.970 INFO  [main] SimulatorCli - 已产生 trips=4146, events=170915, sent=162675, duplicated=3327, delayedPending=8240
+2026-12-08 09:37:21.476 INFO  [main] SimulatorCli - 已产生 trips=4277, events=176079, sent=167632, duplicated=3419, delayedPending=8447
+2026-12-08 09:37:22.768 INFO  [main] SimulatorCli - 已产生 trips=4398, events=181124, sent=172494, duplicated=3510, delayedPending=8630
+2026-12-08 09:37:24.173 INFO  [main] SimulatorCli - 已产生 trips=4522, events=186135, sent=177318, duplicated=3587, delayedPending=8817
+2026-12-08 09:37:25.639 INFO  [main] SimulatorCli - 已产生 trips=4646, events=191190, sent=182183, duplicated=3689, delayedPending=9007
+2026-12-08 09:37:27.598 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-08 09:37:27.625 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-08 09:37:27.630 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-08 09:37:27.630 INFO  [main] Metrics - Metrics reporters closed
+2026-12-08 09:37:27.635 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered
+2026-12-08 09:37:27.635 INFO  [main] SimulatorCli - 模拟结束: trips=4678, events=192445, sent=192445, duplicated=3720, failed=0
+2026-12-08 09:37:27.667 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261202] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-08 09:37:27.672 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-08 09:37:27.672 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-08 09:37:27.672 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-08 09:37:27.672 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-20261202 unregistered

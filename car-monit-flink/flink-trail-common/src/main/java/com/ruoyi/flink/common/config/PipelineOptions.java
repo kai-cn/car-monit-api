@@ -43,6 +43,11 @@ public class PipelineOptions implements Serializable {
         options.put("job.checkpoint.min-pause.ms", "30000");
         options.put("job.state.ttl.days", "30");
         options.put("job.state.backend", "hashmap");
+        // TaskManager 进程崩溃后，standalone 集群要等外部 supervisor 拉起并完成注册；
+        // 默认 3 次 × 10s 的窗口在 2 核沙箱实测不够（TM 未注册即耗尽重试，作业永久 FAILED）。
+        // 10 次 × 10s 覆盖约 100s 的恢复窗口，仍保留上限避免毒丸无限重启。
+        options.put("job.restart.max-attempts", "10");
+        options.put("job.restart.delay.ms", "10000");
         options.put("job.watermark.seconds", "60");
         options.put("job.watermark.idleness.seconds", "30");
 

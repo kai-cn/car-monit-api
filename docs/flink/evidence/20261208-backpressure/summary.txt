@@ -1,0 +1,7 @@
+max_lag=171439
+recover_seconds=328
+final_lag=0
+job_final=RUNNING
+archive_delta=192445
+duplicate_cid=0
+memory_events=low 0 high 0 max 0 oom 0 oom_kill 0 

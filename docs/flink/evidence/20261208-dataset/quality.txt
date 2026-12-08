@@ -1,0 +1,16 @@
+# check-dataset-quality.py 输出（2026-12-08T09:12:26，全链路测试开始前采集）
+# 说明：该次运行未指定 --out，以下为终端原始输出；全链路测试后轨迹表会新增实时数据，不再复测本文件。
+rows|gantry=16000000 trail=650000
+gantry_null_key|0|PASS|
+gantry_future_time|0|PASS|
+trail_null_key|0|PASS|
+trail_future_time|0|PASS|
+duplicate_cid|0|PASS|
+trail_point_count|avg=21.88 min=4 max=57|PASS|
+trailtype_distribution|{0: 181796, 1: 468204}|PASS|
+trail_sample_rows|2000|PASS|
+trail_empty_points|0|PASS|
+trail_time_order_violation|0|PASS|
+trail_speed_violation|0/41459 points, max=154.9 km/h|PASS|threshold=200 km/h
+cross_table_gantry|missing=0/100|PASS|
+SUMMARY|PASS|failed=0

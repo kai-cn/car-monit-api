@@ -152,6 +152,12 @@ start_flink() {
     LOG "Flink 已在运行"
     return
   fi
+  # 2 vCPU 沙箱在 PG COPY 高负载时会出现秒级 GC/调度抖动，默认 10s 心跳窗口
+  # 会让 JM/TM 互相判死（实测两侧同时 TimeoutException）；放宽到 60s。
+  if [[ -f "${FLINK_HOME}/conf/flink-conf.yaml" ]] \
+      && ! grep -q '^heartbeat.timeout:' "${FLINK_HOME}/conf/flink-conf.yaml"; then
+    printf '\nheartbeat.timeout: 60000\n' >> "${FLINK_HOME}/conf/flink-conf.yaml"
+  fi
   setsid nohup "${FLINK_HOME}/bin/start-cluster.sh" >> "${EVIDENCE}/flink-start.log" 2>&1 < /dev/null &
   for i in $(seq 1 60); do
     curl -sf http://127.0.0.1:8081/overview >/dev/null 2>&1 && { LOG "Flink 就绪"; return 0; }
@@ -219,7 +225,10 @@ verify() {
     | tee "${EVIDENCE}/db-summary.txt"
   "${KAFKA_BIN}/kafka-consumer-groups.sh" --bootstrap-server 127.0.0.1:9092 \
     --describe --group "$(cat "${EVIDENCE}/job-group.txt" 2>/dev/null || echo flink-trail-job-v2)" \
-    > "${EVIDENCE}/consumer-groups.txt" 2>&1 || true  redis-cli dbsize | tee "${EVIDENCE}/redis-dbsize.txt"
+    > "${EVIDENCE}/consumer-groups.txt" 2>&1 || true
+  # 原实现把 redis-cli 写在同一行 `|| true` 之后，被 shell 当成 true 的参数，
+  # 导致 redis-dbsize.txt 永远为空；这里独立成行。
+  redis-cli dbsize | tee "${EVIDENCE}/redis-dbsize.txt"
   LOG "校验退出码=${rc}，报告 ${EVIDENCE}/verify-report.txt"
   return ${rc}
 }

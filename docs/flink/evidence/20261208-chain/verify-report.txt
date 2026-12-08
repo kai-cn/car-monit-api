@@ -1,0 +1,29 @@
+==================== 轨迹链路校验报告 ====================
+结论: PASS
+流水入库行数:
+  ods_szdn_province_border_vehicle_weight_newstructure           287
+  ods_rt_szdn_snapshot_flow_addcode                              36238
+  ods_rt_szdn_snapshot_flow_provcapture_addcode                  1116
+  ods_cxzt_fwqclls                                               303
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode               3738
+  ods_lwzxsfsj_fee_records_01                                    30483
+  ods_lwzxsfsj_fee_station_enter_01                              1869
+  ods_lwzxsfsj_fee_station_exit_01                               1869
+轨迹行数: 1869（去重 cid: 1869，重复 cid: 0）
+轨迹点总数: 75325，平均点数: 40.3，含坐标轨迹: 1869/1869
+原始归档行数: 75903，Outbox 行数: 4923（待发 4923）
+轨迹类型分布: {0=540, 1=1329}
+轨迹点来源分布: {ZdTrails:FeeStationEnter=1859, ZdTrails:StationCapture=3582, ZdTrails:GantryCapture=36028, ZdTrails:FeeRecord=30295, ZdTrails:ProvCapture=1106, ZdTrails:FeeStationExit=1869, ZdTrails:BorderWeighing=286, ZdTrails:ServiceAreaCapture=300}
+检查项:
+  [OK] 八类流水全部入库
+  [OK] 轨迹表非空
+  [OK] cid 无重复（幂等 upsert）
+  [OK] 轨迹点数组非空
+  [OK] 轨迹点均为合法 JSON 且字段齐全
+  [OK] 轨迹点可被契约解码（编码可逆）
+  [OK] 轨迹点按时间单调递增
+  [OK] 轨迹点具备经纬度
+  [OK] 相邻点速度物理可达
+  [OK] 完整轨迹具备出入口证据
+  [OK] 轨迹点覆盖多源类型
+  [OK] Outbox 已产生变更事件
