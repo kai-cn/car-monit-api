@@ -120,11 +120,23 @@ public final class SimulatorCli {
                     options.get("columnar-compression"));
             generator.withSkipAnalyze(Boolean.parseBoolean(options.getOrDefault("skip-analyze", "false")));
             generator.withDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
-            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}",
+            generator.withCopyFormat(options.getOrDefault("copy-format", "text"));
+            generator.withFreeze(Boolean.parseBoolean(options.getOrDefault("freeze", "false")));
+            String endText = options.get("end");
+            if (endText != null && !endText.trim().isEmpty()) {
+                java.time.Instant fixedEnd = com.ruoyi.flink.common.time.TimeSupport.parse(endText);
+                if (fixedEnd == null) {
+                    throw new IllegalArgumentException("--end 时间格式非法: " + endText);
+                }
+                generator.withDataEnd(fixedEnd);
+            }
+            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}, copyFormat={}, freeze={}",
                     options.getOrDefault("commit-rows", "0"),
                     options.getOrDefault("columnar-compression", "库默认"),
                     options.getOrDefault("skip-analyze", "false"),
-                    options.getOrDefault("dry-run", "false"));
+                    options.getOrDefault("dry-run", "false"),
+                    options.getOrDefault("copy-format", "text"),
+                    options.getOrDefault("freeze", "false"));
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {

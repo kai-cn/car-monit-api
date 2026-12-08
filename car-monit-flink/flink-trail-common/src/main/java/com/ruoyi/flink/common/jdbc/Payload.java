@@ -27,6 +27,16 @@ public final class Payload extends AbstractMap<String, Object> {
 
     private final PayloadLayout layout;
     private final Object[] values = new Object[PayloadLayout.CAPACITY];
+    /**
+     * 列名 → 槽位的 identity 直映缓存。
+     *
+     * <p>JFR 采样显示 {@code PayloadLayout.slotOf} 的 {@code ConcurrentHashMap.get}
+     * 占造数 CPU 的 14%（每行 43 次 put，每次一次 String.hashCode 遍历 + CHM 查找）。
+     * 列名都是字符串常量，identity 唯一，因此用 {@code System.identityHashCode}
+     * 定位 + {@code ==} 比较即可命中；Payload 实例每 worker 独占，无并发写。</p>
+     */
+    private final String[] keyCache = new String[128];
+    private final int[] slotCache = new int[128];
 
     public Payload(PayloadLayout layout) {
         this.layout = layout;
@@ -38,9 +48,17 @@ public final class Payload extends AbstractMap<String, Object> {
 
     @Override
     public Object put(String key, Object value) {
-        int slot = layout.slotOf(key);
-        if (slot < 0) {
-            slot = layout.register(key);
+        int index = System.identityHashCode(key) & 127;
+        int slot;
+        if (keyCache[index] == key) {
+            slot = slotCache[index];
+        } else {
+            slot = layout.slotOf(key);
+            if (slot < 0) {
+                slot = layout.register(key);
+            }
+            slotCache[index] = slot;
+            keyCache[index] = key;
         }
         Object previous = values[slot];
         values[slot] = value;

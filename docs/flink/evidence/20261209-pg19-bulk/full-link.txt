@@ -1,0 +1,43 @@
+# PG19 全链路重测记录（2026-12-09）
+
+## 拓扑
+- 目标库：car-monit-pg19（PostgreSQL 19.0，容器内 5432，宿主机 5433）
+- Kafka：cmt-kafka（apache/kafka:3.7.0，KRaft，topic device-raw-data，1 分区）
+- Flink：cmt-flink-jm / cmt-flink-tm（1.17.2，4 slots，JM 640m / TM 1792m）
+- Redis：cmt-redis（7-alpine）
+- 网络：car-monit-pg19 通过 docker network connect 加入 car-monit-e2e_default
+
+## 作业
+JobID 5de871c706719b6737db3dd14894cda8
+并行度 1（4 并行度会触发 NoResourceAvailableException：5 顶点 × 4 > 4 slots）
+参数：--kafka.startup.mode latest --dictionary.db.enabled true
+      --sink.raw.enabled true --sink.outbox.enabled true --redis.enabled true
+JDBC：jdbc:postgresql://car-monit-pg19:5432/routechk2?currentSchema=jl_data01
+
+## 灌数
+produce --rate 100 --duration 90 --time-scale 30 --dup-rate 0.02 --late-rate 0.05
+sent=283,245 events / 6,869 trips，failed=0
+
+## 落库增量（produce 前 -> 后）
+gantry  10,002,098 -> 10,076,778   (+74,680)
+trail    1,000,005 ->  1,003,806   (+3,801)
+outbox          10 ->      6,884   (+6,874)
+
+## 关键缺陷（本轮发现并修复）
+现象：首个作业 RUNNING 但落库几乎不增长，PG CPU 166%，Flink TM 仅 0.97%。
+定位：pg_stat_activity 捕获
+      DELETE FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode WHERE "big_id" = $1
+      门架表 1000 万行且【无 big_id 索引】——ODS sink 的幂等「先删后插」退化为全表扫描。
+修复：为 8 张流水表补 big_id/datauuid 普通索引（CREATE INDEX，非唯一，避免重复行阻塞建唯一索引）。
+      建索引后同样负载可正常落库（上表增量即修复后的结果）。
+遗留：造数基准为追求 COPY 吞吐刻意不建索引；生产/全链路必须建，
+      否则 ODS sink 的 DELETE 会随数据量线性劣化。该约束已写入 21 号文档 §10。
+
+## 查询耗时（PG19，1007 万门架，仅 big_id 索引）
+按车牌+时间范围（全表扫）：            3.41 s
+按时间范围 group by 门架（全表扫）：    3.29 s
+轨迹按 cid（97 分区）：                 0.245 s
+
+## 未验证项（如实登记）
+- ES 与 API 端到端：8 GiB cgroup 下 Flink+ES 不能同时常驻，本轮未启动 ES。
+- Flink 吞吐压测：本轮只做功能验证（约 1.2k 事件/s），未做 16M 规模压测。

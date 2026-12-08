@@ -163,6 +163,14 @@ public class BulkDataGenerator {
     private boolean skipAnalyze = false;
 
     /**
+     * COPY 协议：{@code text}（默认）或 {@code binary}。
+     *
+     * <p>binary 省掉「客户端数值/时间格式化 + 服务端文本解析」两侧成本，
+     * 在 4 核 cgroup 下客户端与服务端争抢同一份 CPU 时收益最明显。</p>
+     */
+    private String copyFormat = "text";
+
+    /**
      * 批量数据的时间右边界。不能直接取 {@code Instant.now()}：行程从入口到出口可能跨数小时，
      * 若入口时间落在 now 附近，出口/门架时间会超过 now，质量校验会报「未来时间戳」。
      * 统一内收 12 小时（覆盖本路网最长行程 + 服务区停留），保证所有业务时间 <= 当前时刻。
@@ -244,6 +252,52 @@ public class BulkDataGenerator {
     /** 跳过造数后的 ANALYZE，基准测试专用。 */
     public BulkDataGenerator withSkipAnalyze(boolean skip) {
         this.skipAnalyze = skip;
+        return this;
+    }
+
+    /**
+     * 设置 COPY 协议。
+     *
+     * @param format {@code text} 或 {@code binary}；其它值按 text 处理并告警
+     */
+    public BulkDataGenerator withCopyFormat(String format) {
+        String normalized = format == null ? "text" : format.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!"text".equals(normalized) && !"binary".equals(normalized)) {
+            LOG.warn("未知 copy-format={}，回退 text", format);
+            normalized = "text";
+        }
+        this.copyFormat = normalized;
+        return this;
+    }
+
+    /** 当前是否使用 binary COPY。 */
+    private boolean binaryCopy() {
+        return "binary".equals(copyFormat);
+    }
+
+    /** 是否使用 COPY ... FREEZE（要求表在当前事务内被 TRUNCATE，仅单线程单事务可用）。 */
+    private boolean freezeCopy = false;
+
+    /**
+     * 启用 COPY FREEZE。
+     *
+     * <p>FREEZE 跳过 WAL 与提交后的 hint-bit 写入，但 PostgreSQL 要求目标表
+     * 「在当前事务内被创建或 TRUNCATE」。因此本模式会在每张表的连接上先 TRUNCATE，
+     * 只能配合 {@code threads=1}、{@code commitRows=0} 使用；多线程会重复 TRUNCATE 并互相阻塞。</p>
+     */
+    public BulkDataGenerator withFreeze(boolean freeze) {
+        this.freezeCopy = freeze;
+        return this;
+    }
+
+    /**
+     * 固定数据时间右边界。
+     *
+     * <p>默认取 {@code Instant.now() - 12h}，每次运行都不同，导致同 seed 也造不出同一份数据，
+     * A/B 与「text vs binary 一致性」校验都无法逐行比对。基准测试应显式固定该值。</p>
+     */
+    public BulkDataGenerator withDataEnd(Instant end) {
+        this.dataEnd = end;
         return this;
     }
 
@@ -353,7 +407,18 @@ public class BulkDataGenerator {
         this.borderGantries = borders;
         this.nonBorderGantries = nonBorders;
         LOG.info("稀疏表门架索引就绪：省界 {} / 非省界 {}", borders.size(), nonBorders.size());
-        Instant rangeEnd = Instant.now().minusSeconds(12 * 3600L);
+        if (freezeCopy && (commitRows > 0 || dryRun)) {
+            throw new IllegalArgumentException("--freeze 只能配合单事务（commit-rows=0）使用："
+                    + "FREEZE 要求表在当前事务内被 TRUNCATE，分批提交会破坏该前提");
+        }
+        if (freezeCopy && workers > 1) {
+            // 每个 worker 的表连接都会独立 TRUNCATE 同一张表：后一个 worker 会把前一个
+            // 已提交的批次清空（或互相等锁）。FREEZE 的语义决定了它只能单写者。
+            throw new IllegalArgumentException("--freeze 只能单线程运行（threads=1）："
+                    + "多 worker 会重复 TRUNCATE 同一张表，导致数据互相覆盖或锁等待，当前 threads=" + workers);
+        }
+        Instant rangeEnd = this.dataEnd == null
+                ? Instant.now().minusSeconds(12 * 3600L) : this.dataEnd;
         this.dataEnd = rangeEnd;
         Instant rangeStart = rangeEnd.minusSeconds(days * 86400L);
         if (seedTrails && !dryRun) {
@@ -440,15 +505,21 @@ public class BulkDataGenerator {
         private TableChannel(TableSchema schema, boolean discard) throws Exception {
             if (discard) {
                 this.connection = null;
-                this.writer = new CopyRowWriter(schema);
+                this.writer = new CopyRowWriter(schema, binaryCopy());
                 return;
             }
             this.connection = DriverManager.getConnection(jdbcUrl, user, password);
             this.connection.setAutoCommit(false);
             tuneForBulkLoad(this.connection);
+            if (freezeCopy) {
+                // FREEZE 的硬前提：表在本事务内被 TRUNCATE。放在 COPY 之前、同一事务内。
+                try (java.sql.Statement st = this.connection.createStatement()) {
+                    st.execute("TRUNCATE TABLE " + schema.getSchema() + "." + schema.getTable());
+                }
+            }
             // 分批提交下沉到 CopyRowWriter：同一条连接、同一条 COPY 语句重开流，
             // 避免「关流 + 重建 writer 对象」在每批次边界多付一次驱动侧对象构造。
-            this.writer = new CopyRowWriter(this.connection, schema, commitRows);
+            this.writer = new CopyRowWriter(this.connection, schema, commitRows, binaryCopy(), freezeCopy);
         }
 
         private void write(Payload payload) throws Exception {
@@ -817,7 +888,7 @@ public class BulkDataGenerator {
             long generated = 0L;
             long pendingRows = 0L;
             long lastLog = System.currentTimeMillis();
-            CopyRowWriter writer = new CopyRowWriter(conn, tableSchema);
+            CopyRowWriter writer = new CopyRowWriter(conn, tableSchema, 0L, binaryCopy());
             try {
                 while (counter.get() < target) {
                     Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
@@ -834,7 +905,7 @@ public class BulkDataGenerator {
                     if (commitRows > 0 && pendingRows >= commitRows) {
                         writer.close();
                         conn.commit();
-                        writer = new CopyRowWriter(conn, tableSchema);
+                        writer = new CopyRowWriter(conn, tableSchema, 0L, binaryCopy());
                         pendingRows = 0;
                     }
                     if (System.currentTimeMillis() - lastLog > 30000L) {
@@ -842,9 +913,17 @@ public class BulkDataGenerator {
                         lastLog = System.currentTimeMillis();
                     }
                 }
-            } finally {
-                writer.close();
+            } catch (Exception primary) {
+                // close 失败（例如半行已写入导致 COPY 流异常）不能覆盖真正的业务异常，
+                // 否则日志只剩「insufficient data left」这种二次错误，根因被吞。
+                try {
+                    writer.close();
+                } catch (Exception closeError) {
+                    primary.addSuppressed(closeError);
+                }
+                throw primary;
             }
+            writer.close();
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
         }

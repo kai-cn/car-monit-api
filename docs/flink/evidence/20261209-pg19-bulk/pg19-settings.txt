@@ -1,0 +1,14 @@
+autovacuum = off
+checkpoint_timeout = 1800 s
+effective_io_concurrency = 256
+fsync = off
+full_page_writes = off
+io_method = worker
+maintenance_work_mem = 1048576 kB
+max_connections = 400
+max_wal_size = 16384 MB
+min_wal_size = 2048 MB
+shared_buffers = 524288 8kB
+synchronous_commit = off
+wal_level = minimal
+work_mem = 65536 kB

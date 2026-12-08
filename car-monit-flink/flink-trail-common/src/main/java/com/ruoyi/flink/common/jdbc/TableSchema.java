@@ -45,16 +45,23 @@ public class TableSchema {
         private final boolean nullable;
         /** varchar/char 的最大字符数；-1 表示不限长（text 等）。 */
         private final int maxLength;
+        /** numeric 的小数位数；非 numeric 列为 -1。二进制 COPY 编码必须知道 scale。 */
+        private final int numericScale;
 
         Column(String name, String dataType, boolean nullable) {
-            this(name, dataType, nullable, -1);
+            this(name, dataType, nullable, -1, -1);
         }
 
         Column(String name, String dataType, boolean nullable, int declaredMaxLength) {
+            this(name, dataType, nullable, declaredMaxLength, -1);
+        }
+
+        Column(String name, String dataType, boolean nullable, int declaredMaxLength, int numericScale) {
             this.name = name;
             this.dataType = dataType;
             this.nullable = nullable;
             this.maxLength = declaredMaxLength > 0 ? declaredMaxLength : parseMaxLength(dataType);
+            this.numericScale = numericScale;
         }
 
         /** 解析 character varying(n)/varchar(n)/char(n) 的 n；解析不出返回 -1。 */
@@ -83,6 +90,16 @@ public class TableSchema {
 
         public String getDataType() {
             return dataType;
+        }
+
+        /** numeric 小数位数；非 numeric 列返回 -1。 */
+        public int getNumericScale() {
+            return numericScale;
+        }
+
+        /** 是否为数组列（information_schema 报 {@code ARRAY}）。 */
+        public boolean isArray() {
+            return dataType != null && dataType.equalsIgnoreCase("ARRAY");
         }
 
         /**
@@ -354,7 +371,7 @@ public class TableSchema {
      */
     public static TableSchema load(Connection conn, String schema, String table, String primaryKey) throws SQLException {
         List<Column> columns = new ArrayList<Column>();
-        String sql = "SELECT column_name, data_type, is_nullable, character_maximum_length"
+        String sql = "SELECT column_name, data_type, is_nullable, character_maximum_length, numeric_scale"
                 + " FROM information_schema.columns"
                 + " WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -366,8 +383,12 @@ public class TableSchema {
                     if (rs.wasNull()) {
                         maxLength = -1;
                     }
+                    int scale = rs.getInt(5);
+                    if (rs.wasNull()) {
+                        scale = -1;
+                    }
                     columns.add(new Column(rs.getString(1), rs.getString(2),
-                            "YES".equalsIgnoreCase(rs.getString(3)), maxLength));
+                            "YES".equalsIgnoreCase(rs.getString(3)), maxLength, scale));
                 }
             }
         }
@@ -514,8 +535,30 @@ public class TableSchema {
         return hotFloor;
     }
 
-    /** 生成 COPY 语句（列子集）。 */
+    /** 生成 COPY 语句（列子集，text 协议）。 */
     public String copySql() {
+        return copySql(false);
+    }
+
+    /**
+     * 生成 COPY 语句。
+     *
+     * @param binary {@code true} 走 {@code FORMAT binary}：服务端不再做文本解析，
+     *               客户端也不再做数值/时间格式化，是造数吞吐的主要优化项
+     */
+    public String copySql(boolean binary) {
+        return copySql(binary, false);
+    }
+
+    /**
+     * 生成 COPY 语句。
+     *
+     * @param binary {@code true} 走 {@code FORMAT binary}
+     * @param freeze {@code true} 追加 {@code FREEZE}：要求表在当前事务内被 TRUNCATE/CREATE，
+     *               可跳过 WAL 与提交后的 hint-bit 写入，是造数吞吐的最高档位；
+     *               代价是「单事务 + 表必须先清空」，崩溃即全丢，只适合基准与可重跑场景
+     */
+    public String copySql(boolean binary, boolean freeze) {
         StringBuilder names = new StringBuilder();
         for (int i = 0; i < columns.size(); i++) {
             if (i > 0) {
@@ -523,7 +566,8 @@ public class TableSchema {
             }
             names.append('"').append(columns.get(i).getName()).append('"');
         }
-        return "COPY " + schema + "." + table + " (" + names + ") FROM STDIN WITH (FORMAT text)";
+        return "COPY " + schema + "." + table + " (" + names + ") FROM STDIN WITH (FORMAT "
+                + (binary ? "binary" : "text") + (freeze ? ", FREEZE" : "") + ")";
     }
 
     /**
@@ -569,6 +613,10 @@ public class TableSchema {
             return com.ruoyi.flink.common.util.Json.write(value);
         }
         return value;
+    }
+
+    public String getSchema() {
+        return schema;
     }
 
     public String getTable() {

@@ -1,0 +1,9 @@
+gantry|n=5000/5000 hash=true
+fee|n=200/200 hash=true
+enter|n=200/200 hash=true
+exit|n=200/200 hash=true
+prov|n=200/200 hash=true
+station|n=200/200 hash=true
+weight|n=200/200 hash=true
+cxzt|n=200/200 hash=true
+trail|n=262/200 hash=false
