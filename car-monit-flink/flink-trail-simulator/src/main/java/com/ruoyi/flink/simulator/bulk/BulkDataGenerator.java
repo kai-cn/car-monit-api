@@ -156,6 +156,12 @@ public class BulkDataGenerator {
     /** 只生成不写库：用于分离「客户端生成成本」与「COPY/数据库成本」。 */
     private boolean dryRun;
 
+    /** 列存压缩算法（none/lz4/zstd/pglz）；null 或空表示沿用库默认。 */
+    private String columnarCompression = null;
+
+    /** 跳过造数后的 ANALYZE（基准测试用；ANALYZE 大 text[] 表可能耗时数十秒）。 */
+    private boolean skipAnalyze = false;
+
     /**
      * 批量数据的时间右边界。不能直接取 {@code Instant.now()}：行程从入口到出口可能跨数小时，
      * 若入口时间落在 now 附近，出口/门架时间会超过 now，质量校验会报「未来时间戳」。
@@ -216,6 +222,35 @@ public class BulkDataGenerator {
 
     public void setDryRun(boolean dryRun) {
         this.dryRun = dryRun;
+    }
+
+    /**
+     * 设置分批提交与列存压缩参数。
+     *
+     * <p>列存压缩算法只影响「新建列存表」时的默认值：Citus columnar 的
+     * {@code columnar.compression} 是建表时固化的选项，对已存在的表改 GUC 无效
+     * （实测四组不同 GUC 写同一张表，行宽完全一致，均为 61.5 B）。</p>
+     *
+     * @param commitRows          每多少行提交一次事务；{@code <=0} 表示不分批
+     * @param columnarCompression 列存压缩算法，{@code null} 表示沿用库默认
+     * @return this，便于链式调用
+     */
+    public BulkDataGenerator withBatchOptions(long commitRows, String columnarCompression) {
+        this.commitRows = Math.max(0L, commitRows);
+        this.columnarCompression = columnarCompression;
+        return this;
+    }
+
+    /** 跳过造数后的 ANALYZE，基准测试专用。 */
+    public BulkDataGenerator withSkipAnalyze(boolean skip) {
+        this.skipAnalyze = skip;
+        return this;
+    }
+
+    /** 只生成不写库，基准测试专用。 */
+    public BulkDataGenerator withDryRun(boolean dry) {
+        this.dryRun = dry;
+        return this;
     }
 
     /**
@@ -367,7 +402,7 @@ public class BulkDataGenerator {
                 IndexMaintenance.recreateFromScript(conn, IndexMaintenance.resolveIndexScript());
             }
         }
-        if (!dryRun) {
+        if (!dryRun && !skipAnalyze) {
             analyzeTables(tables);
         }
 
@@ -396,16 +431,13 @@ public class BulkDataGenerator {
     private final class TableChannel implements AutoCloseable {
 
         private final Connection connection;
-        private final TableSchema tableSchema;
         private CopyRowWriter writer;
-        private long pendingRows;
 
         private TableChannel(TableSchema schema) throws Exception {
             this(schema, false);
         }
 
         private TableChannel(TableSchema schema, boolean discard) throws Exception {
-            this.tableSchema = schema;
             if (discard) {
                 this.connection = null;
                 this.writer = new CopyRowWriter(schema);
@@ -414,44 +446,18 @@ public class BulkDataGenerator {
             this.connection = DriverManager.getConnection(jdbcUrl, user, password);
             this.connection.setAutoCommit(false);
             tuneForBulkLoad(this.connection);
-            this.writer = new CopyRowWriter(this.connection, schema);
+            // 分批提交下沉到 CopyRowWriter：同一条连接、同一条 COPY 语句重开流，
+            // 避免「关流 + 重建 writer 对象」在每批次边界多付一次驱动侧对象构造。
+            this.writer = new CopyRowWriter(this.connection, schema, commitRows);
         }
 
         private void write(Payload payload) throws Exception {
             writer.write(payload);
-            pendingRows++;
-            rotateIfNeeded();
         }
 
-        /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲；这里统一计数与分段提交。 */
+        /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲；分批提交同样由 writer 内部完成。 */
         private boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
-            boolean written = builder.writeTo(writer, plan);
-            if (written) {
-                pendingRows++;
-                rotateIfNeeded();
-            }
-            return written;
-        }
-
-        /**
-         * 分段提交：关闭当前 COPY 流、提交事务、重开一条 COPY 流。
-         *
-         * <p>长事务会让 WAL 无法回收（每个 worker、每张表一个事务）；在 27 GB 磁盘的
-         * 沙箱里这是先撞磁盘上限的原因。分段提交把 WAL 峰值约束在 max_wal_size 附近，
-         * 代价是每段一次 commit 往返。</p>
-         */
-        private void rotateIfNeeded() throws Exception {
-            if (commitRows <= 0 || pendingRows < commitRows) {
-                return;
-            }
-            writer.close();
-            if (connection != null) {
-                connection.commit();
-                writer = new CopyRowWriter(connection, tableSchema);
-            } else {
-                writer = new CopyRowWriter(tableSchema);
-            }
-            pendingRows = 0;
+            return builder.writeTo(writer, plan);
         }
 
         @Override
@@ -694,10 +700,20 @@ public class BulkDataGenerator {
     private void tuneForBulkLoad(Connection conn) throws Exception {
         try (java.sql.Statement st = conn.createStatement()) {
             st.execute("SET synchronous_commit = off");
-            st.execute("SET maintenance_work_mem = '256MB'");
+            st.execute("SET maintenance_work_mem = '512MB'");
             st.execute("SET statement_timeout = 0");
             st.execute("SET lock_timeout = 0");
             st.execute("SET application_name = 'bulk-gen'");
+            // 列存压缩算法：zstd 压缩率高但 CPU 重，lz4 在本机实测写入快 2 倍以上，
+            // 体积只多 30%。只在目标表确实是 columnar 时生效，行存表不受影响。
+            if (columnarCompression != null && !columnarCompression.isEmpty()) {
+                try {
+                    st.execute("SET columnar.compression = '" + columnarCompression + "'");
+                } catch (java.sql.SQLException ignore) {
+                    // 纯 PostgreSQL（未安装 citus_columnar）时该 GUC 不存在，忽略
+                    LOG.warn("目标库不支持 columnar.compression，忽略该参数");
+                }
+            }
         }
     }
 

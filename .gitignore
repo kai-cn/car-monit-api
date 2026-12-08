@@ -91,3 +91,6 @@ car-monit-api-python/.coverage.*
 
 ### flink 工具本地产物（es-backfill 错误行、E2E 报告等） ###
 car-monit-flink/out/
+
+# 运行时产物（基准 CSV、造数日志、Flink 日志）不入库
+car-monit-flink/runtime-logs/

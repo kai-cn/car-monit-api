@@ -115,8 +115,16 @@ public final class SimulatorCli {
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
                     Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
                     bulkIndexMode, resume, vehiclePool, tableTargets);
-            generator.setCommitRows(Long.parseLong(options.getOrDefault("commit-rows", "0")));
-            generator.setDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
+            generator.withBatchOptions(
+                    Long.parseLong(options.getOrDefault("commit-rows", "0")),
+                    options.get("columnar-compression"));
+            generator.withSkipAnalyze(Boolean.parseBoolean(options.getOrDefault("skip-analyze", "false")));
+            generator.withDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
+            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}",
+                    options.getOrDefault("commit-rows", "0"),
+                    options.getOrDefault("columnar-compression", "库默认"),
+                    options.getOrDefault("skip-analyze", "false"),
+                    options.getOrDefault("dry-run", "false"));
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {

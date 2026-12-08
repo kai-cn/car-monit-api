@@ -36,12 +36,20 @@ public final class CopyRowWriter implements Closeable {
 
     private static final byte[] NULL_BYTES = {'\\', 'N'};
 
-    private final CopyIn copyIn;
+    private CopyIn copyIn;
     private final TableSchema schema;
     private final int[] slots;
     private final int columnCount;
     /** 只格式化不发送：用于把「客户端编码成本」与「COPY 网络/数据库成本」分开测量。 */
     private final boolean discard;
+    /** 保留连接与 COPY 语句，用于「分批提交」时重开一条 COPY 流。 */
+    private final Connection connection;
+    private final CopyManager copyManager;
+    private final String copySql;
+    /** 每多少行提交一次；{@code <=0} 表示单事务写到底（仅适用于小数据量）。 */
+    private final long commitRows;
+    /** 上次提交时的累计行数。 */
+    private long rowsAtLastCommit;
 
     private byte[] buffer = new byte[FLUSH_BYTES + 8192];
     private int position;
@@ -50,25 +58,54 @@ public final class CopyRowWriter implements Closeable {
     private final char[] timeChars = new char[32];
 
     public CopyRowWriter(Connection connection, TableSchema schema) throws SQLException {
-        this(connection, schema, false);
+        this(connection, schema, false, 0L);
     }
 
     public CopyRowWriter(Connection connection, TableSchema schema, boolean discard) throws SQLException {
-        CopyManager manager = new CopyManager(connection.unwrap(BaseConnection.class));
-        this.copyIn = discard ? null : manager.copyIn(schema.copySql());
+        this(connection, schema, discard, 0L);
+    }
+
+    /**
+     * @param commitRows 每写入多少行提交一次事务。大数据量必须分批：
+     *                   单事务写 2 亿行会让崩溃恢复重放整个事务而全部丢失（实测见
+     *                   {@code docs/flink/evidence/EV-01-columnar-crash-recovery.md}），
+     *                   同时长时间持有快照会阻塞 autovacuum 与分区维护。
+     */
+    public CopyRowWriter(Connection connection, TableSchema schema, long commitRows) throws SQLException {
+        this(connection, schema, false, commitRows);
+    }
+
+    private CopyRowWriter(Connection connection, TableSchema schema, boolean discard, long commitRows)
+            throws SQLException {
         this.schema = schema;
         this.slots = schema.columnSlots();
         this.columnCount = slots.length;
         this.discard = discard;
+        this.commitRows = discard ? 0L : Math.max(0L, commitRows);
+        if (discard) {
+            this.connection = null;
+            this.copyManager = null;
+            this.copySql = null;
+            this.copyIn = null;
+        } else {
+            this.connection = connection;
+            this.copyManager = new CopyManager(connection.unwrap(BaseConnection.class));
+            this.copySql = schema.copySql();
+            this.copyIn = copyManager.copyIn(copySql);
+        }
     }
 
     /** 仅格式化、不连接数据库（dry-run 性能诊断）。 */
     public CopyRowWriter(TableSchema schema) {
-        this.copyIn = null;
         this.schema = schema;
         this.slots = schema.columnSlots();
         this.columnCount = slots.length;
         this.discard = true;
+        this.connection = null;
+        this.copyManager = null;
+        this.copySql = null;
+        this.copyIn = null;
+        this.commitRows = 0L;
     }
 
     /** 写入一行 payload（列顺序由表结构决定，payload 按槽位取值）。 */
@@ -86,6 +123,7 @@ public final class CopyRowWriter implements Closeable {
         if (position >= FLUSH_BYTES) {
             flush();
         }
+        maybeCommit();
     }
 
     /** 直接写入按列顺序排列的值数组（轨迹表等手工构造行的场景）。 */
@@ -109,6 +147,7 @@ public final class CopyRowWriter implements Closeable {
         if (position >= FLUSH_BYTES) {
             flush();
         }
+        maybeCommit();
     }
 
     private void writeValue(Object value) throws IOException {
@@ -426,6 +465,7 @@ public final class CopyRowWriter implements Closeable {
         if (position >= FLUSH_BYTES) {
             flush();
         }
+        maybeCommit();
     }
 
     public long rows() {
@@ -434,6 +474,37 @@ public final class CopyRowWriter implements Closeable {
 
     public TableSchema getSchema() {
         return schema;
+    }
+
+    /**
+     * 达到批次阈值时结束当前 COPY、提交事务并重开 COPY 流。
+     *
+     * <p>COPY 是一条「流」而不是可中断的语句：只有 {@code endCopy()} 之后服务端才会把
+     * 这一批落成行并允许 {@code COMMIT}。提交后必须重新 {@code copyIn}，否则后续写入
+     * 会落到已结束的流上。</p>
+     */
+    private void maybeCommit() throws IOException {
+        if (commitRows <= 0 || rows - rowsAtLastCommit < commitRows) {
+            return;
+        }
+        checkpoint();
+    }
+
+    /** 强制提交当前批次（供外部在批次边界调用）。 */
+    public void checkpoint() throws IOException {
+        if (discard) {
+            position = 0;
+            return;
+        }
+        flush();
+        try {
+            copyIn.endCopy();
+            connection.commit();
+            copyIn = copyManager.copyIn(copySql);
+        } catch (SQLException e) {
+            throw new IOException("COPY 批次提交失败（已写入 " + rows + " 行）", e);
+        }
+        rowsAtLastCommit = rows;
     }
 
     @Override
