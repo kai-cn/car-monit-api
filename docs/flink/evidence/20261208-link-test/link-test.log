@@ -1,0 +1,99 @@
+[12:31:01] == 0. 前置检查 ==
+[12:31:01] Flink: {"taskmanagers":1,"slots-total":4,"slots-available":4,"jobs-running":0,"jobs-finished":0,"jobs-cance
+[12:31:01] == 1. 准备 Kafka topic ==
+[12:31:06] == 2. 记录基线（只统计今日分区，避免 200M 行全表扫描） ==
+[12:31:08] 基线: archive=46177 trail(今日)=64007 dlq=0
+[12:31:08] == 3. 提交 Flink 作业（group.id=link-test-1796704268, startup=latest） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID 4b567395d2ff090bc34b7a3be68b6ebc
+[12:31:11] 作业 ID: 4b567395d2ff090bc34b7a3be68b6ebc
+[12:31:11] == 4. 等待作业 RUNNING ==
+[12:31:11] 作业状态: RUNNING
+[12:31:11] == 5. 发送 200 个行程的模拟流水（rate=60/s, dup=2%, 事件时间起点=2026-12-09T12:00:00 UTC） ==
+2026-12-08 12:31:17.676 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-08 12:31:17.676 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-9558 unregistered
+[12:31:17] 生产端: trips=201 sent=8545（含 2% 重复投递）
+[12:31:17] == 6. 等待聚合（90s，含 watermark 60s 与 checkpoint） ==
+[12:32:47] == 7. 校验 ==
+[12:32:48] 新增: archive=8545 trail=201 dlq=0
+[12:32:48] -- 7.1 归档覆盖的流水类型（8 类应全部出现） --
+      state_type       | rows  | uniq_event 
+-----------------------+-------+------------
+ GantryCapture         | 26233 |      26233
+ FeeRecord             | 22125 |      22125
+ StationCapture        |  2580 |       2580
+ FeeStationEnter       |  1291 |       1291
+ FeeStationExit        |  1289 |       1289
+ ProvCapture           |   764 |        764
+ ServiceAreaCapture    |   220 |        220
+ BorderWeighingCapture |   220 |        220
+(8 rows)
+
+[12:32:49] -- 7.2 幂等性（重复投递 2% 不应产生重复行） --
+ dup_archive 
+-------------
+           0
+(1 row)
+
+ dup_cid 
+---------
+       0
+(1 row)
+
+[12:32:49] -- 7.3 轨迹聚合结果（本次写入） --
+ trails | points  | avg_points | min_points 
+--------+---------+------------+------------
+  64208 | 1494791 |       23.3 |          1
+(1 row)
+
+[12:32:49] -- 7.4 trailpoints 元素结构（字段齐全性） --
+ samples | has_capture | has_state | has_uuid | has_loc | has_plate | has_lonlat 
+---------+-------------+-----------+----------+---------+-----------+------------
+     300 |         300 |       300 |      300 |     300 |       300 |        300
+(1 row)
+
+[12:32:50] -- 7.5 时间单调性与速度物理可达（500 条轨迹的全部相邻点） --
+ pairs | time_reversed | speed_over_200kmh | max_speed_kmh 
+-------+---------------+-------------------+---------------
+ 11192 |             0 |                 0 |         134.0
+(1 row)
+
+[12:32:50] -- 7.6 冷热分区落位（新数据必须进 heap 热分区，columnar 不支持 DELETE） --
+             part              |  am  |     sz     
+-------------------------------+------+------------
+ zdata_trail_fitting_p20261220 | heap | 8192 bytes
+ zdata_trail_fitting_p20261219 | heap | 8192 bytes
+ zdata_trail_fitting_p20261218 | heap | 8192 bytes
+ zdata_trail_fitting_p20261217 | heap | 8192 bytes
+ zdata_trail_fitting_p20261216 | heap | 8192 bytes
+ zdata_trail_fitting_p20261215 | heap | 8192 bytes
+(6 rows)
+
+             chk             | rows 
+-----------------------------+------
+ new_rows_in_heap_partitions |  779
+(1 row)
+
+[12:32:50] -- 7.7 8 张 ODS 流水表热分区写入（DELETE+INSERT 幂等路径） --
+     src      | rows  | uniq  
+--------------+-------+-------
+ gantry       | 15687 | 15687
+ fee          | 13223 | 13223
+ station      |  1576 |  1576
+ enter        |   789 |   789
+ exit         |   787 |   787
+ prov         |   449 |   449
+ service_area |   139 |   139
+ weight       |   133 |   133
+(8 rows)
+
+[12:32:50] ODS 热分区合计行数: 32783
+[12:32:50] == 8. 判定 ==
+[12:32:50] 结论: PASS
+[12:32:50] == 9. 取消作业 ==
+Cancelled job 4b567395d2ff090bc34b7a3be68b6ebc.
+[12:32:51] == 完成，证据目录: /workspace/work/car-monit-flink/runtime-logs/link-test-20261208-123101 ==

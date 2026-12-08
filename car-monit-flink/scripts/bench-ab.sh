@@ -30,14 +30,21 @@ PGHOST="${PGHOST:-127.0.0.1}"
 PGPORT="${PGPORT:-5432}"
 PGUSER="${PGUSER:-gaussdb}"
 PGPASSWORD="${PGPASSWORD:-gaussdb}"
-PGDATABASE="${PGDATABASE:-bench}"
+PGDATABASE="${PGDATABASE:-ruoyi}"
+# 基准隔离 schema：所有 TRUNCATE/写入只发生在这里，正式 jl_data01 零接触。
+# 早期版本直接 TRUNCATE jl_data01 的 9 张表，在 2 亿行门架库上等同清库。
+BENCH_SCHEMA="${BENCH_SCHEMA:-bench_ab}"
+SRC_SCHEMA="${SRC_SCHEMA:-jl_data01}"
 # 显式使用 JDK 11：登录 shell 的 JAVA_HOME 可能是 JDK 25，模拟器虽能启动，
 # 但与生产/上一轮基线（JDK 11）不可比。可用 --java= 覆盖。
 JAVA="${JAVA_BIN:-/usr/lib/jvm/java-11-openjdk-amd64/bin/java}"
 SEED="${SEED:-20261202}"
 DAYS="${DAYS:-30}"
 THREADS="${THREADS:-2}"
-HEAP="${HEAP:--Xms256m -Xmx700m}"
+HEAP="${HEAP:--Xms768m -Xmx2g}"
+# 上一轮在 2 核沙箱里硬编码 -XX:ActiveProcessorCount=2；本机 4 核配额下默认不限制。
+# 对比公平性由「两个 jar 用同一组 JVM 参数」保证，而不是靠写死核数。
+PROC_OPTS="${PROC_OPTS:-}"
 CASES_FILTER="${CASES_FILTER:-}"
 BULK_INDEX_MODE="${BULK_INDEX_MODE:-false}"
 export PGPASSWORD
@@ -68,8 +75,37 @@ ALL_TABLES="gantry=1,fee=1,prov=1,station=1,enter=1,exit=1,weight=1,service=1,tr
 
 psql_() { psql -h "${PGHOST}" -p "${PGPORT}" -U "${PGUSER}" -d "${PGDATABASE}" -q -v ON_ERROR_STOP=1 "$@"; }
 
+TABLES=(
+  ods_rt_szdn_snapshot_flow_addcode
+  ods_rt_szdn_snapshot_flow_provcapture_addcode
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode
+  ods_lwzxsfsj_fee_records_01
+  ods_lwzxsfsj_fee_station_enter_01
+  ods_lwzxsfsj_fee_station_exit_01
+  ods_szdn_province_border_vehicle_weight_newstructure
+  ods_cxzt_fwqclls
+  zdata_trail_fitting
+)
+
+init_bench_schema() {
+  psql_ -c "CREATE SCHEMA IF NOT EXISTS ${BENCH_SCHEMA};" >/dev/null
+  local t src
+  for t in "${TABLES[@]}"; do
+    if [[ -n "$(psql_ -tAc "SELECT to_regclass('${SRC_SCHEMA}.${t}_p_hist')")" ]]; then
+      src="${t}_p_hist"
+    else
+      src="$t"
+    fi
+    psql_ -c "CREATE TABLE IF NOT EXISTS ${BENCH_SCHEMA}.${t} (LIKE ${SRC_SCHEMA}.${src} INCLUDING DEFAULTS);" >/dev/null
+  done
+}
+
 truncate_all() {
-  psql_ -c "TRUNCATE jl_data01.zdata_trail_fitting, jl_data01.ods_szdn_province_border_vehicle_weight_newstructure, jl_data01.ods_rt_szdn_snapshot_flow_addcode, jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode, jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode, jl_data01.ods_lwzxsfsj_fee_records_01, jl_data01.ods_lwzxsfsj_fee_station_enter_01, jl_data01.ods_lwzxsfsj_fee_station_exit_01, jl_data01.ods_cxzt_fwqclls;" >/dev/null
+  local list="" t
+  for t in "${TABLES[@]}"; do
+    list="${list:+$list, }${BENCH_SCHEMA}.${t}"
+  done
+  psql_ -c "TRUNCATE ${list};" >/dev/null
 }
 
 drop_caches() {
@@ -78,19 +114,21 @@ drop_caches() {
 }
 
 run_case() {
-  local group="$1" case_name="$2" rep="$3" jar="$4" targets="$5" seed_trails="$6"
+  local group="$1" case_name="$2" rep="$3" jar="$4" targets="$5" seed_trails="$6" commit_rows="${7:-0}"
   truncate_all
   drop_caches
   local log="${OUT}/${case_name}-${group}-r${rep}.log"
   local begin
   begin=$(date +%s)
-  "${JAVA}" ${HEAP} -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8 -jar "${jar}" \
+  "${JAVA}" ${HEAP} ${PROC_OPTS} -Dfile.encoding=UTF-8 -jar "${jar}" \
     --mode=bulk \
-    --jdbc-url="jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}?currentSchema=jl_data01" \
+    --jdbc-url="jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}?currentSchema=${BENCH_SCHEMA}" \
     --jdbc-user="${PGUSER}" --jdbc-password="${PGPASSWORD}" \
+    --schema="${BENCH_SCHEMA}" \
     --rows=1 --table-rows="${targets}" \
     --threads="${THREADS}" --days="${DAYS}" --seed="${SEED}" \
-    --seed-trails="${seed_trails}" --bulk-index-mode="${BULK_INDEX_MODE}" > "${log}" 2>&1
+    --seed-trails="${seed_trails}" --bulk-index-mode="${BULK_INDEX_MODE}" \
+    ${commit_rows:+--commit-rows=${commit_rows}} > "${log}" 2>&1
   local rc=$?
   local wall=$(( $(date +%s) - begin ))
   # 统一用「批量生成完成」口径（含 ANALYZE/索引维护），保证新旧 jar 都有该日志；
@@ -111,17 +149,22 @@ run_case() {
 }
 
 # 三个代表性负载：门架热点、轨迹热点、九表混合（含稀疏表补数）
-CASE_NAMES=("gantry_hot" "trail_hot" "mixed" "dataset_mix")
+CASE_NAMES=("gantry_hot" "trail_hot" "mixed" "dataset_mix" "dataset_mix_batch" "gantry_hot_batch")
 CASE_TARGETS=(
   "gantry=800000,fee=1,prov=1,station=1,enter=1,exit=1,weight=1,service=1,trail=1"
   "gantry=1,fee=1,prov=1,station=1,enter=1,exit=1,weight=1,service=1,trail=60000"
   "gantry=400000,fee=40000,prov=40000,station=40000,enter=40000,exit=40000,weight=40000,service=40000,trail=40000"
   # 与最终数据集同比例（门架:其余单表:轨迹 ≈ 25:1:1）
   "gantry=500000,fee=20000,prov=20000,station=20000,enter=20000,exit=20000,weight=20000,service=20000,trail=20000"
+  # 同 targets、不同提交粒度：单事务 vs 每 5 万行提交，放大「分批实现方式」的差异
+  "gantry=500000,fee=20000,prov=20000,station=20000,enter=20000,exit=20000,weight=20000,service=20000,trail=20000"
+  "gantry=800000,fee=1,prov=1,station=1,enter=1,exit=1,weight=1,service=1,trail=1"
 )
-CASE_SEED_TRAILS=("false" "true" "true" "true")
+CASE_SEED_TRAILS=("false" "true" "true" "true" "true" "false")
+CASE_COMMIT_ROWS=(0 0 0 0 50000 100000)
 
-echo "A/B 基准开始：reps=${REPS}, threads=${THREADS}, out=${OUT}" | tee "${SUMMARY}"
+echo "A/B 基准开始：reps=${REPS}, threads=${THREADS}, schema=${BENCH_SCHEMA}, out=${OUT}" | tee "${SUMMARY}"
+init_bench_schema || { echo "基准 schema 初始化失败"; exit 2; }
 for c in "${!CASE_NAMES[@]}"; do
   if [[ -n "${CASES_FILTER}" && ",${CASES_FILTER}," != *",${CASE_NAMES[$c]},"* ]]; then
     continue
@@ -131,11 +174,11 @@ for c in "${!CASE_NAMES[@]}"; do
   for ((r=1; r<=REPS; r++)); do
     # 交替顺序：奇数轮先基线，偶数轮先优化，抵消缓存/时间漂移
     if (( r % 2 == 1 )); then
-      run_case baseline "${CASE_NAMES[$c]}" "$r" "${BASELINE_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" | tee -a "${SUMMARY}"
-      run_case optimized "${CASE_NAMES[$c]}" "$r" "${OPTIMIZED_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" | tee -a "${SUMMARY}"
+      run_case baseline "${CASE_NAMES[$c]}" "$r" "${BASELINE_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" "${CASE_COMMIT_ROWS[$c]}" | tee -a "${SUMMARY}"
+      run_case optimized "${CASE_NAMES[$c]}" "$r" "${OPTIMIZED_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" "${CASE_COMMIT_ROWS[$c]}" | tee -a "${SUMMARY}"
     else
-      run_case optimized "${CASE_NAMES[$c]}" "$r" "${OPTIMIZED_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" | tee -a "${SUMMARY}"
-      run_case baseline "${CASE_NAMES[$c]}" "$r" "${BASELINE_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" | tee -a "${SUMMARY}"
+      run_case optimized "${CASE_NAMES[$c]}" "$r" "${OPTIMIZED_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" "${CASE_COMMIT_ROWS[$c]}" | tee -a "${SUMMARY}"
+      run_case baseline "${CASE_NAMES[$c]}" "$r" "${BASELINE_JAR}" "${CASE_TARGETS[$c]}" "${CASE_SEED_TRAILS[$c]}" "${CASE_COMMIT_ROWS[$c]}" | tee -a "${SUMMARY}"
     fi
   done
 done
