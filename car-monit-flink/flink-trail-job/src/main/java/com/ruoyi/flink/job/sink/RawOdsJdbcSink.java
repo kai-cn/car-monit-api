@@ -61,6 +61,13 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
     private transient Connection connection;
     private transient Map<StateType, TableSchema> schemas;
     private transient Map<StateType, PreparedStatement> statements;
+    /**
+     * 幂等删除语句：仅对「列存历史 + 行存热区」的表启用。
+     * <p>这类表父表没有唯一索引（columnar 分区建不了），ON CONFLICT 会直接报
+     * 「there is no unique or exclusion constraint matching the ON CONFLICT specification」，
+     * 整批事件被拒、归档为 0。改为「按主键 + 热区下界先删后插」。
+     */
+    private transient Map<StateType, PreparedStatement> deleteStatements;
     private transient PreparedStatement archiveStmt;
     private transient List<StandardEvent> buffer;
     private transient long lastFlushAt;
@@ -93,12 +100,18 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         connection.setAutoCommit(false);
         schemas = new LinkedHashMap<StateType, TableSchema>();
         statements = new LinkedHashMap<StateType, PreparedStatement>();
+        deleteStatements = new LinkedHashMap<StateType, PreparedStatement>();
         for (Map.Entry<StateType, String> entry : PRIMARY_KEYS.entrySet()) {
             try {
                 TableSchema schema = TableSchema.load(connection, options.schema(),
                         entry.getKey().table(), entry.getValue());
                 schemas.put(entry.getKey(), schema);
                 statements.put(entry.getKey(), connection.prepareStatement(schema.insertSql()));
+                if (!schema.upsertSupported()) {
+                    deleteStatements.put(entry.getKey(), connection.prepareStatement(schema.deleteSql()));
+                    LOG.info("表 {}.{} 不支持 ON CONFLICT（分区表无唯一索引，列存分区限制），改走 DELETE+INSERT，热区下界={}",
+                            options.schema(), entry.getKey().table(), schema.getHotFloor());
+                }
             } catch (SQLException e) {
                 // 单表缺失不应阻断整条链路：其余来源仍可入库与拼接
                 LOG.warn("ODS 表不可用，跳过该来源: {} ({})", entry.getKey().table(), e.getMessage());
@@ -314,12 +327,23 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
             if (ps == null) {
                 continue;
             }
+            PreparedStatement del = deleteStatements == null ? null : deleteStatements.get(entry.getKey());
+            int pkIndex = schema.primaryKeyIndex();
             for (StandardEvent event : entry.getValue()) {
-                bind(ps, schema.values(event.getPayload()));
+                Object[] values = schema.values(event.getPayload());
+                if (del != null && pkIndex >= 0) {
+                    bindDelete(del, schema, values[pkIndex]);
+                    del.addBatch();
+                }
+                bind(ps, values);
                 ps.addBatch();
                 if (archiveEnabled) {
                     bindArchive(event);
                 }
+            }
+            // 先删后插：同一事务内，重复投递/重放不会产生第二份行
+            if (del != null) {
+                del.executeBatch();
             }
             ps.executeBatch();
         }
@@ -335,11 +359,27 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         if (ps == null) {
             return;
         }
-        bind(ps, schema.values(event.getPayload()));
+        Object[] values = schema.values(event.getPayload());
+        PreparedStatement del = deleteStatements == null ? null : deleteStatements.get(event.getStateType());
+        int pkIndex = schema.primaryKeyIndex();
+        if (del != null && pkIndex >= 0) {
+            bindDelete(del, schema, values[pkIndex]);
+            del.executeUpdate();
+        }
+        bind(ps, values);
         ps.executeUpdate();
         if (archiveEnabled) {
             bindArchive(event);
             archiveStmt.executeBatch();
+        }
+    }
+
+    /** 绑定幂等删除参数：主键 + （分区表）热区下界，后者保证 columnar 分区被裁剪掉。 */
+    private void bindDelete(PreparedStatement ps, TableSchema schema, Object pkValue) throws SQLException {
+        ps.setObject(1, pkValue);
+        if (schema.getPartitionColumn() != null) {
+            ps.setTimestamp(2, schema.getHotFloor() == null
+                    ? new java.sql.Timestamp(0L) : schema.getHotFloor());
         }
     }
 
@@ -358,6 +398,15 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
                 ps.clearBatch();
             } catch (SQLException ignore) {
                 // 单条语句清空失败不影响其他语句
+            }
+        }
+        if (deleteStatements != null) {
+            for (PreparedStatement ps : deleteStatements.values()) {
+                try {
+                    ps.clearBatch();
+                } catch (SQLException ignore) {
+                    // 同上
+                }
             }
         }
         if (archiveStmt != null) {

@@ -82,11 +82,18 @@ public final class TrailPipelineJob {
 
         Dictionary bootstrap = DictionaryLoader.load(options);
 
+        // 消费起点：优先用已提交位点；无位点时按 kafka.startup.mode 决定 earliest/latest。
+        // 此前硬编码 EARLIEST 且不读配置，换 group.id 或首启会把 topic 全量重放一遍
+        // （实测 3 万条历史事件被重新写进 ODS 历史分区，而列存分区无法回滚）。
+        String startupMode = options.get("kafka.startup.mode");
+        OffsetResetStrategy resetStrategy = (startupMode != null
+                && "latest".equalsIgnoreCase(startupMode.trim()))
+                ? OffsetResetStrategy.LATEST : OffsetResetStrategy.EARLIEST;
         KafkaSource<RawRecord> source = KafkaSource.<RawRecord>builder()
                 .setBootstrapServers(options.kafkaBootstrap())
                 .setTopics(options.rawTopic())
                 .setGroupId(options.groupId())
-                .setStartingOffsets(OffsetsInitializer.committedOffsets(OffsetResetStrategy.EARLIEST))
+                .setStartingOffsets(OffsetsInitializer.committedOffsets(resetStrategy))
                 .setProperty("commit.offsets.on.checkpoint", "true")
                 .setProperty("partition.discovery.interval.ms", "60000")
                 .setDeserializer(new RawRecordDeserializer())

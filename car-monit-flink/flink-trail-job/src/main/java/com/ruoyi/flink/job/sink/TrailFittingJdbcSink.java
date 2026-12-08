@@ -55,6 +55,23 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
      */
     private final long deleteWindowMs;
 
+    /**
+     * 冷热分界：最早一个 heap 日分区的零点。DELETE 下界不得早于它。
+     * <p>历史分区用 Citus columnar（压缩比约 5:1，200 亿行级别必须靠它压住存储），
+     * 而 columnar 不支持 DELETE/UPDATE（只支持 INSERT/TRUNCATE）。若 DELETE 窗口
+     * 按「最大轨迹时长 7 天 + 1 天」一路向前扫，必然跨进 columnar 分区，
+     * 结果是一条 SQL 直接报错、整批回滚、作业反复重启——实测轨迹行数为 0。
+     * 因此下界取 {@code max(dayStart - deleteWindow, 冷热分界)}：热区照常幂等删除，
+     * 冷区跳过（轨迹一旦超过 reopen 窗口即已闭合，不会再有新版本，无需删旧行）。
+     */
+    private transient Instant coldBoundary;
+    /**
+     * 热区上界：最晚一个 heap 日分区的次日零点。DELETE 上界不得晚于它。
+     * <p>比最晚分区更晚的时间会落到 DEFAULT 分区。默认分区为了兼容历史数据也是 columnar，
+     * 同样删不了——DELETE 窗口上界必须一起裁剪，否则「下界裁了、上界没裁」照样整批报错。
+     */
+    private transient Instant hotUpper;
+
     private transient Connection connection;
     private transient PreparedStatement deleteStmt;
     private transient PreparedStatement insertStmt;
@@ -114,6 +131,9 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
         }
         buffer = new ArrayList<TrailFittingRow>(batchSize);
         lastFlushAt = System.currentTimeMillis();
+        coldBoundary = resolveColdBoundary();
+        LOG.info("轨迹 Sink 就绪: 删除窗口={}h, 冷热分界={}（null=全热区）, 热区上界={}",
+                deleteWindowMs / 3600000L, coldBoundary, hotUpper);
         writtenCounter = getRuntimeContext().getMetricGroup().counter("trail.rows.written");
         failedCounter = getRuntimeContext().getMetricGroup().counter("trail.rows.failed");
     }
@@ -173,6 +193,41 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
         }
     }
 
+    /**
+     * 解析最早的 heap 日分区，作为可删除区间的下界。
+     * <p>查询失败返回 null（退回原窗口）并打 warn：宁可暴露问题，也不要静默改变删除语义。
+     */
+    private Instant resolveColdBoundary() {
+        String sql = "SELECT min(to_date(substring(c.relname from 'p([0-9]{8})$'), 'YYYYMMDD')) AS lo,"
+                + "       max(to_date(substring(c.relname from 'p([0-9]{8})$'), 'YYYYMMDD')) + 1 AS hi"
+                + "  FROM pg_inherits i"
+                + "  JOIN pg_class c ON c.oid = i.inhrelid"
+                + "  JOIN pg_class p ON p.oid = i.inhparent"
+                + "  JOIN pg_namespace n ON n.oid = p.relnamespace"
+                + " WHERE p.relname = 'zdata_trail_fitting' AND n.nspname = ?"
+                + "   AND c.relname ~ 'p[0-9]{8}$'"
+                + "   AND c.relam <> (SELECT oid FROM pg_am WHERE amname = 'columnar')";
+        try (java.sql.PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    java.sql.Date lo = rs.getDate(1);
+                    java.sql.Date hi = rs.getDate(2);
+                    if (hi != null) {
+                        // 必须与 startOfDay() 用同一时区（分区边界按业务时区切天），否则边界会偏 8 小时
+                        hotUpper = hi.toLocalDate().atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant();
+                    }
+                    if (lo != null) {
+                        return lo.toLocalDate().atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOG.warn("解析冷热分界失败，DELETE 按原窗口执行（命中 columnar 分区会整批报错）: {}", e.getMessage());
+        }
+        return null;
+    }
+
     private void writeBatch(List<TrailFittingRow> rows) throws SQLException {
         // 同一批次内可能包含同一条轨迹的多个版本（如先发布开区间、随后闭合发布）。
         // 批量执行时 DELETE 全部先于 INSERT，若不去重会把两个版本都插入，造成 cid 重复。
@@ -185,16 +240,30 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
             Instant dayStart = startOfDay(extime);
             // 删除窗口按「最大轨迹时长 + 1 天」计算，而不是固定 ±3 天：
             // 轨迹最长可跨 7 天，固定 3 天在重启后无法清掉首版所在分区的旧行。
-            deleteStmt.setString(1, row.getCid());
-            deleteStmt.setTimestamp(2, Timestamp.from(dayStart.minusMillis(deleteWindowMs)));
-            deleteStmt.setTimestamp(3, Timestamp.from(dayStart.plusMillis(86400000L + deleteWindowMs)));
-            deleteStmt.addBatch();
+            // 冷区（columnar）不可 DELETE，下界裁剪到最早 heap 分区；冷区轨迹已闭合，不会再有新版本
+            Instant lower = dayStart.minusMillis(deleteWindowMs);
+            if (coldBoundary != null && lower.isBefore(coldBoundary)) {
+                lower = coldBoundary;
+            }
+            Instant upper = dayStart.plusMillis(86400000L + deleteWindowMs);
+            if (hotUpper != null && upper.isAfter(hotUpper)) {
+                upper = hotUpper;
+            }
+            if (upper.isAfter(lower)) {
+                deleteStmt.setString(1, row.getCid());
+                deleteStmt.setTimestamp(2, Timestamp.from(lower));
+                deleteStmt.setTimestamp(3, Timestamp.from(upper));
+                deleteStmt.addBatch();
+            }
             Instant previous = row.getPreviousExtime();
             if (previous != null && !startOfDay(previous).equals(dayStart)) {
-                deleteStmt.setString(1, row.getCid());
-                deleteStmt.setTimestamp(2, Timestamp.from(startOfDay(previous)));
-                deleteStmt.setTimestamp(3, Timestamp.from(startOfDay(previous).plusSeconds(86400)));
-                deleteStmt.addBatch();
+                Instant previousDay = startOfDay(previous);
+                if (coldBoundary == null || !previousDay.isBefore(coldBoundary)) {
+                    deleteStmt.setString(1, row.getCid());
+                    deleteStmt.setTimestamp(2, Timestamp.from(previousDay));
+                    deleteStmt.setTimestamp(3, Timestamp.from(previousDay.plusSeconds(86400)));
+                    deleteStmt.addBatch();
+                }
             }
 
             insertStmt.setString(1, row.getCid());

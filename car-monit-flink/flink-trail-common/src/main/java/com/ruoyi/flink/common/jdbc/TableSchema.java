@@ -263,16 +263,37 @@ public class TableSchema {
     private final List<Column> columns;
     private final Map<String, Column> byLowerName;
     private final String primaryKey;
+    /**
+     * 分区键列名（单列 RANGE 分区）；普通表为 null。
+     * <p>有分区键时，幂等删除必须带 {@code 分区键 >= 热区下界}，让优化器把 columnar 历史分区裁掉。
+     */
+    private final String partitionColumn;
+    /**
+     * 能否用 {@code ON CONFLICT}：仅当父表上存在只含冲突键的唯一索引。
+     * <p>分区表要求唯一索引覆盖分区键，而 Citus columnar 分区根本不支持唯一索引，
+     * 于是「列存历史 + 行存热区」的表一律为 false —— 必须退回 DELETE + INSERT。
+     */
+    private final boolean upsertSupported;
+    /** 热区下界（最早的 heap 分区起点）；无 heap 分区或非分区表为 null。 */
+    private final java.sql.Timestamp hotFloor;
     /** 列下标 → payload 槽位。COPY 热路径只做一次 int 取值，不做任何字符串查找。 */
     private final int[] columnSlots;
     /** 列下标 → 类型标签，见 {@link Column#castType()}。 */
     private final byte[] columnTags;
 
     private TableSchema(String schema, String table, List<Column> columns, String primaryKey) {
+        this(schema, table, columns, primaryKey, null, true, null);
+    }
+
+    private TableSchema(String schema, String table, List<Column> columns, String primaryKey,
+                        String partitionColumn, boolean upsertSupported, java.sql.Timestamp hotFloor) {
         this.schema = schema;
         this.table = table;
         this.columns = columns;
         this.primaryKey = primaryKey;
+        this.partitionColumn = partitionColumn;
+        this.upsertSupported = upsertSupported;
+        this.hotFloor = hotFloor;
         this.byLowerName = new LinkedHashMap<String, Column>();
         PayloadLayout layout = PayloadLayout.of(table);
         this.columnSlots = new int[columns.size()];
@@ -353,8 +374,82 @@ public class TableSchema {
         if (columns.isEmpty()) {
             throw new SQLException("表不存在或没有列: " + schema + "." + table);
         }
-        LOG.info("表结构加载 {}.{}: {} 列，冲突键={}", schema, table, columns.size(), primaryKey);
-        return new TableSchema(schema, table, columns, primaryKey);
+        String partitionColumn = null;
+        boolean upsert = false;
+        java.sql.Timestamp hotFloor = null;
+        if (primaryKey != null && !primaryKey.isEmpty()) {
+            partitionColumn = queryPartitionColumn(conn, schema, table);
+            upsert = hasSingleColumnUniqueIndex(conn, schema, table, primaryKey);
+            if (partitionColumn != null) {
+                hotFloor = queryHotFloor(conn, schema, table);
+            }
+        }
+        LOG.info("表结构加载 {}.{}: {} 列，冲突键={}，分区键={}，ON CONFLICT={}，热区下界={}",
+                schema, table, columns.size(), primaryKey, partitionColumn, upsert, hotFloor);
+        return new TableSchema(schema, table, columns, primaryKey, partitionColumn, upsert, hotFloor);
+    }
+
+    /** 分区键（单列 RANGE）；普通表返回 null。 */
+    private static String queryPartitionColumn(Connection conn, String schema, String table) {
+        String sql = "SELECT a.attname FROM pg_partitioned_table pt"
+                + "  JOIN pg_class c ON c.oid = pt.partrelid"
+                + "  JOIN pg_namespace n ON n.oid = c.relnamespace"
+                + "  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY(pt.partattrs)"
+                + " WHERE n.nspname = ? AND c.relname = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        } catch (SQLException e) {
+            LOG.warn("读取分区键失败 {}.{}: {}", schema, table, e.getMessage());
+            return null;
+        }
+    }
+
+    /** 父表上是否存在「只含该列」的有效唯一索引（ON CONFLICT 的硬前提）。 */
+    private static boolean hasSingleColumnUniqueIndex(Connection conn, String schema, String table, String column) {
+        String sql = "SELECT 1 FROM pg_index i"
+                + "  JOIN pg_class c ON c.oid = i.indrelid"
+                + "  JOIN pg_namespace n ON n.oid = c.relnamespace"
+                + "  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = ?"
+                + " WHERE n.nspname = ? AND c.relname = ? AND i.indisunique AND i.indisvalid"
+                + "   AND i.indnkeyatts = 1 AND a.attnum = ANY(i.indkey) LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, column);
+            ps.setString(2, schema);
+            ps.setString(3, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            LOG.warn("探测唯一索引失败 {}.{}: {}", schema, table, e.getMessage());
+            return false;
+        }
+    }
+
+    /** 最早 heap 分区的下界，作为可删除区间的兜底。 */
+    private static java.sql.Timestamp queryHotFloor(Connection conn, String schema, String table) {
+        String sql = "SELECT min(substring(pg_get_expr(c.relpartbound, c.oid)"
+                + "            from 'FROM \\(''([^'']+)''\\)')::timestamp)"
+                + "  FROM pg_inherits i"
+                + "  JOIN pg_class c ON c.oid = i.inhrelid"
+                + "  JOIN pg_class p ON p.oid = i.inhparent"
+                + "  JOIN pg_namespace n ON n.oid = p.relnamespace"
+                + " WHERE n.nspname = ? AND p.relname = ?"
+                + "   AND c.relam <> (SELECT oid FROM pg_am WHERE amname = 'columnar')"
+                + "   AND pg_get_expr(c.relpartbound, c.oid) LIKE 'FOR VALUES FROM (%'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getTimestamp(1) : null;
+            }
+        } catch (SQLException e) {
+            LOG.warn("读取热区下界失败 {}.{}: {}", schema, table, e.getMessage());
+            return null;
+        }
     }
 
     /** 生成带类型转换的幂等 INSERT。 */
@@ -373,10 +468,50 @@ public class TableSchema {
         StringBuilder sql = new StringBuilder("INSERT INTO ")
                 .append(schema).append('.').append(table)
                 .append(" (").append(names).append(") VALUES (").append(values).append(')');
-        if (primaryKey != null && !primaryKey.isEmpty()) {
+        if (upsertSupported && primaryKey != null && !primaryKey.isEmpty()) {
             sql.append(" ON CONFLICT (\"").append(primaryKey).append("\") DO NOTHING");
         }
         return sql.toString();
+    }
+
+    /**
+     * 幂等删除语句：{@code DELETE FROM t WHERE pk = ? [AND 分区键 >= ?]}。
+     * <p>只在 {@link #upsertSupported()} 为 false 时使用（列存历史分区无法建唯一索引）。
+     * 带分区键条件是为了让优化器裁掉 columnar 分区——columnar 连 DELETE 都会直接报错。
+     */
+    public String deleteSql() {
+        StringBuilder sql = new StringBuilder("DELETE FROM ")
+                .append(schema).append('.').append(table)
+                .append(" WHERE \"").append(primaryKey).append("\" = ?");
+        if (partitionColumn != null && !partitionColumn.isEmpty()) {
+            sql.append(" AND \"").append(partitionColumn).append("\" >= ?");
+        }
+        return sql.toString();
+    }
+
+    /** 主键列在本表列清单中的下标；找不到返回 -1。 */
+    public int primaryKeyIndex() {
+        if (primaryKey == null) {
+            return -1;
+        }
+        for (int i = 0; i < columns.size(); i++) {
+            if (columns.get(i).getName().equalsIgnoreCase(primaryKey)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public String getPartitionColumn() {
+        return partitionColumn;
+    }
+
+    public boolean upsertSupported() {
+        return upsertSupported;
+    }
+
+    public java.sql.Timestamp getHotFloor() {
+        return hotFloor;
     }
 
     /** 生成 COPY 语句（列子集）。 */
