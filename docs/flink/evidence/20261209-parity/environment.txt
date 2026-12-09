@@ -1,0 +1,56 @@
+environment 2026-12-09T10:19:00+08:00（本轮同口径复核）
+============================================================
+
+目的
+----
+`docs/flink/20` 的「openGauss 比 PG 快 2.26×」把三个不同口径的数字放在一张表里：
+PG 侧是 **heap 行存 + 16 线程 + 含索引重建**，openGauss 侧是 **列存 + 3 线程 + 不含索引**。
+本目录是把两边拉到同一口径后的复测结果。
+
+机器
+----
+沙箱规格（本轮实际）：32 核 / 123 GiB / overlay 256 GB
+测量方式：`taskset -c 0-3` 把每个 JVM 限在 4 个核上，两边一致；
+          未使用 cgroup 内存限制（两边都不受压）。
+注意：与归档轮次的 4 核 / 8 GiB cgroup 不是同一规格，**绝对吞吐不可与归档数字直接比**，
+      本目录只用于**同一台机器上的相对比较**。
+
+数据库
+------
+PostgreSQL : PostgreSQL 16.16 (Ubuntu 16.16-1.pgdg24.04+1) on x86_64-pc-linux-gnu
+             端口 5433（本机 apt 安装，非容器）
+             扩展：citus 12.1-1、citus_columnar 11.3-1
+             参数：shared_buffers=256MB、fsync=off、full_page_writes=off、
+                   wal_level=minimal、synchronous_commit=off（另跑一组 =on 对照）
+openGauss  : (openGauss 7.0.0 build 2397a86f) compiled at 2026-09-23
+             容器 cmt-og（docker.1ms.run/apecloud/opengauss:7.0.0），端口 5432
+             参数：shared_buffers=512MB、fsync=off、full_page_writes=off、
+                   wal_level=hot_standby、synchronous_commit=on（另跑一组 =off 对照）
+
+生成器
+------
+jar    : flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar
+md5    : 26f25d0a8954eb6595caed717fe22680
+参数   : --mode=bulk --threads=3 --commit-rows=500000 --skip-analyze=true
+         --seed-trails=false --days=90
+表集合 : 门架 + 7 张流水表（与全量装载同一份 --table-rows 形状）
+规模   : 300 万门架 + 7×20 万 = 440 万行/轮（3 组重复）
+         2000 万门架 + 7×100 万 = 2700 万行/轮（2 组重复）
+
+表准备（每种存储各自重建，体积各自重新量）
+------------------------------------------
+PG 列存 : SET columnar.compression='zstd'; CREATE TABLE s.t (LIKE jl_data01.t) USING columnar;
+PG 行存 : CREATE TABLE s.t (LIKE jl_data01.t);
+OG 列存 : CREATE TABLE s.t (LIKE jl_data01.t) WITH (ORIENTATION=COLUMN, COMPRESSION=HIGH|LOW);
+OG 行存 : CREATE TABLE s.t (LIKE jl_data01.t);
+
+吞吐口径
+--------
+取 jar 自报的「数据写入完成: 总行数=N, 写入耗时=T」——与 2.7 亿全量装载日志同一口径，
+不含索引重建 / ANALYZE（本轮两边都没有索引与 ANALYZE）。
+wall（含 JVM 启动）另列，见 runs.csv。
+
+复现
+----
+./scripts/parity-bench.sh --engine pg --storage columnar --compression zstd --reps 3 --label m1
+./scripts/parity-bench.sh --engine og --storage columnar --compression HIGH --reps 3 --label m3

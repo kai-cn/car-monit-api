@@ -1,0 +1,3 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+rr5,og,columnar,HIGH,1,27000000,176.8,152715,177.49,962994176,48.1
+rr5,og,columnar,HIGH,2,27000000,176.7,152801,177.52,963018752,48.2

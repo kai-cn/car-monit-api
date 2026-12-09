@@ -1,0 +1,6 @@
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:458: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:458: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+{"case": "badtype", "sent": 1, "plate": "赣Y90013"}
+{"case": "huge", "sent": 1, "plate": "赣Y90010"}

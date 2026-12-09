@@ -1,0 +1,2 @@
+label,case,compression,commit_rows,threads,target_rows,seconds,rows_per_sec,gantry_bytes,bytes_per_row
+C-afterlow-r3,col-low-500k,LOW,500000,3,3000000,27.06,110865,300171264,100.1

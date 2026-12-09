@@ -1,0 +1,2 @@
+label,case,compression,commit_rows,threads,target_rows,seconds,rows_per_sec,gantry_bytes,bytes_per_row
+B-after-r3,col-high-500k,HIGH,500000,3,3000000,31.87,94132,144457728,48.2

@@ -410,8 +410,66 @@ public class TableSchema {
         return new TableSchema(schema, table, columns, primaryKey, partitionColumn, upsert, hotFloor);
     }
 
+    /**
+     * 目标库是否存在 {@code pg_partitioned_table}（PostgreSQL 10+ 的声明式分区目录）。
+     * openGauss 用的是 Oracle 风格分区，没有这个目录，查询会直接报错（BUG-27）。
+     * 结果按库缓存一次，避免每张表都刷一条 WARN。
+     */
+    private static final java.util.Map<String, Boolean> HAS_PARTITIONED_TABLE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<String, Boolean>();
+
+    private static boolean hasPartitionedTable(Connection conn) {
+        String key;
+        try {
+            key = conn.getMetaData().getURL();
+        } catch (SQLException e) {
+            key = "default";
+        }
+        Boolean cached = HAS_PARTITIONED_TABLE_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        boolean exists = false;
+        try (java.sql.Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(
+                     "SELECT 1 FROM pg_class WHERE relname = 'pg_partitioned_table' LIMIT 1")) {
+            exists = rs.next();
+        } catch (SQLException e) {
+            LOG.info("目标库不支持声明式分区目录探测（{}），按「无分区键」处理", e.getMessage());
+        }
+        HAS_PARTITIONED_TABLE_CACHE.put(key, exists);
+        if (!exists) {
+            LOG.info("目标库无 pg_partitioned_table（openGauss/GaussDB），分区键统一按 null 处理");
+        }
+        return exists;
+    }
+
     /** 分区键（单列 RANGE）；普通表返回 null。 */
     private static String queryPartitionColumn(Connection conn, String schema, String table) {
+        if (!hasPartitionedTable(conn)) {
+            // openGauss：没有声明式分区目录，但有 pg_partition（Oracle 风格分区）。
+            // parttype='r' 是分区表根节点，partkey 是分区列的 attnum（实测为整数）。
+            // 拿到分区键后，DELETE 才能带上 `分区键 >= ?` 让优化器做分区裁剪（BUG-28）。
+            String ogSql = "SELECT a.attname FROM pg_partition p"
+                    + "  JOIN pg_class c ON c.oid = p.parentid"
+                    + "  JOIN pg_namespace n ON n.oid = c.relnamespace"
+                    + "  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = p.partkey"
+                    + " WHERE n.nspname = ? AND c.relname = ? AND p.parttype = 'r' LIMIT 1";
+            try (PreparedStatement ps = conn.prepareStatement(ogSql)) {
+                ps.setString(1, schema);
+                ps.setString(2, table);
+                try (ResultSet rs = ps.executeQuery()) {
+                    String col = rs.next() ? rs.getString(1) : null;
+                    if (col != null) {
+                        LOG.info("openGauss 分区键 {}.{} -> {}（pg_partition）", schema, table, col);
+                    }
+                    return col;
+                }
+            } catch (SQLException e) {
+                LOG.debug("openGauss 分区键探测失败 {}.{}: {}", schema, table, e.getMessage());
+                return null;
+            }
+        }
         String sql = "SELECT a.attname FROM pg_partitioned_table pt"
                 + "  JOIN pg_class c ON c.oid = pt.partrelid"
                 + "  JOIN pg_namespace n ON n.oid = c.relnamespace"
@@ -450,8 +508,26 @@ public class TableSchema {
         }
     }
 
-    /** 最早 heap 分区的下界，作为可删除区间的兜底。 */
+    /**
+     * 可删除区间的下界（兜底）。
+     *
+     * <p>PostgreSQL：取最早 heap 分区的下界（列存历史分区不可删，删了也没用）。
+     * openGauss：没有 {@code pg_inherits.relpartbound} 可解析，改用「当前时间 − 192h」
+     * 作为下界——足以覆盖 Kafka 回放窗口内的重复事件，同时让 DELETE 能裁掉更早的月分区。
+     * 取 192h 与 {@code TrailFittingJdbcSink} 的删除窗口保持一致。</p>
+     */
     private static java.sql.Timestamp queryHotFloor(Connection conn, String schema, String table) {
+        if (!hasPartitionedTable(conn)) {
+            java.sql.Timestamp floor = new java.sql.Timestamp(
+                    System.currentTimeMillis() - 192L * 3600L * 1000L);
+            LOG.info("openGauss 分区表 {}.{} 的可删除下界取当前时间-192h: {}",
+                    schema, table, floor);
+            return floor;
+        }
+        return queryPgHotFloor(conn, schema, table);
+    }
+
+    private static java.sql.Timestamp queryPgHotFloor(Connection conn, String schema, String table) {
         String sql = "SELECT min(substring(pg_get_expr(c.relpartbound, c.oid)"
                 + "            from 'FROM \\(''([^'']+)''\\)')::timestamp)"
                 + "  FROM pg_inherits i"

@@ -1,0 +1,31 @@
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:471: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  send(msgs, key=CASE_PLATES.get(case))
+/workspace/car-monit-api/car-monit-flink/scripts/adversarial/producer.py:311: DeprecationWarning: value_deserializer does not implement kafka.serializer.Deserializer
+  consumer = KafkaConsumer(DLQ_TOPIC, bootstrap_servers=BOOTSTRAP.split(","),
+{"cleanup": {"trails": 2, "archive": 4}}
+{"case": "dup", "sent": 101, "plate": "赣Y90001"}
+{"case": "ooo", "sent": 4, "plate": "赣Y90002"}
+{"case": "old", "sent": 3, "plate": "赣Y90003"}
+{"case": "noplate", "sent": 3, "plate": "赣Y90004"}
+{"case": "badjson", "sent": 2, "plate": "赣Y90005"}
+{"case": "legacy", "sent": 3, "plate": "赣Y90006"}
+{"case": "noentry", "sent": 4, "plate": "赣Y90007"}
+{"case": "crossmonth", "sent": 3, "plate": "赣Y90008"}
+{"case": "reopen", "sent": 4, "plate": "赣Y90009"}
+{"case": "boundary", "sent": 3, "plate": "赣Y90011"}
+{"case": "deleted", "sent": 1, "plate": "赣Y90012"}
+{"wait": {"landed": 8, "total_sent": 131}}
+{"case": "dup", "passed": false, "details": {"ods": 0, "trails": 1, "cids": ["6eda81a06f5c9d6553e900757aceba6b"]}}
+{"case": "ooo", "passed": false, "details": {"trails": 1, "point_times": ["2026-12-08T23:41:13.000+08:00", "2026-12-08T23:41:54.000+08:00", "2026-12-08T23:51:13.000+08:00", "2026-12-08T23:51:54.000+08:00", "2026-12-09T00:01:13.000+08:00", "2026-12-09T00:01:54.000+08:00", "2026-12-09T00:11:13.000+08:00", "2026-12-09T00:11:54.000+08:00"]}}
+{"case": "old", "passed": true, "details": {"trails": 1, "rows": [{"cid": "383a7e2f7df37e51eeb2f189e93b55ea", "entime": "2026-12-08 16:13:54", "extime": "2026-12-08 16:18:54", "point_count": 2}]}}
+{"case": "noplate", "passed": true, "details": {"dlq_count": 9, "sample": ["{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796570757910000010\\\", \\\"pointUuid\\\": \\\"1796570757910000010\\\", \\\"stateType\\\": \\\"GantryCap", "{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"eventId\\\": \\\"adv:GantryCapture:1796570757910000011\\\", \\\"pointUuid\\\": \\\"1796570757910000011\\\", \\\"stateType\\\": \\\"GantryCap"]}}
+{"case": "badjson", "passed": true, "details": {"dlq_count": 6, "sample": ["{\"rawMessage\":\"{not-json\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":2,\"kafkaOffset\":875,\"errorCode\":\"PARSE_ERROR\",\"errorMessage\":\"JSON 解析失败: JSON 解析失败\",\"f", "{\"rawMessage\":\"{\\\"schemaVersion\\\": 1, \\\"stateType\\\": \\\"GantryCapture\\\"}\",\"kafkaTopic\":\"device-raw-data\",\"kafkaPartition\":2,\"kafkaOffset\":876,\"errorCode\":\"MISSIN"]}}
+{"case": "legacy", "passed": false, "details": {"ods": 0, "trails": 1, "envehicleid": ["赣Y90006"]}}
+{"case": "noentry", "passed": false, "details": {"trails": 1, "envehicleid": ["赣Y90007"], "points": [1], "note": "无入口行程的 envehicleid 必须回填车牌，否则 /carTrackQueryByCarNo 查不到"}}
+{"case": "crossmonth", "passed": false, "details": {"trails": 1, "extime": ["2026-11-30 16:10:00"]}}
+{"case": "reopen", "passed": true, "details": {"trails": 2, "cids": ["ff1f610110711e7b2a6befc51308ccc7", "d8ccde7baeb634a0688c7f80ae8d0570"], "extime": ["2026-12-08 14:01:55", "2026-12-08 16:21:55"]}}
+{"case": "boundary", "passed": true, "details": {"trails": 1}}
+{"case": "deleted", "passed": true, "details": {"dlq_count": 6, "sample": ["{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"9293709508bb4a24a3\\\", \\\"platenumber\\\": \\\"赣Y90006\\\", \\\"snapshottime\\\": \\\"2026-12-06 23:15", "{\"rawMessage\":\"{\\\"operationType\\\": \\\"DELETE\\\", \\\"data\\\": {\\\"big_id\\\": \\\"0f8725c06c89476aa0\\\", \\\"platenumber\\\": \\\"赣Y90012\\\", \\\"snapshottime\\\": \\\"2026-12-06 23:22"]}}
+{"summary": {"total": 11, "failed": ["dup", "ooo", "legacy", "noentry", "crossmonth"]}}

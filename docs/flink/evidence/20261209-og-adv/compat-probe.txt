@@ -1,0 +1,62 @@
+# openGauss 7.0.0-LTS 兼容性探针原始输出
+
+执行：2026-12-08 23:47（Asia/Shanghai），`psql -f compat.sql`
+库：openGauss 7.0.0-LTS（apecloud/opengauss:7.0.0），DBCOMPATIBILITY=PG，ENCODING=UTF8
+
+## 支持（与 PG 一致）
+
+- `jsonb`、`text[]`、`numeric(9,6)`、`timestamp(6)`
+- Oracle 风格分区：`PARTITION BY RANGE (ts) (PARTITION p1 VALUES LESS THAN ('2026-02-01'), PARTITION pmax VALUES LESS THAN (MAXVALUE))`
+- 列存 + 分区组合
+- `LIKE` + `WITH (ORIENTATION=COLUMN, COMPRESSION=LOW)`
+- `pg_total_relation_size()` / `pg_relation_size()`
+- `serial` / `GENERATED ALWAYS AS IDENTITY`
+- 列存表的 `UPDATE` / `DELETE`（小表毫秒级）
+- 行存表 `ON CONFLICT ... DO UPDATE`
+- 列存表普通 btree 索引（`CREATE INDEX ... ON 列存表(col)`）
+
+## 不支持 / 行为不同（对应 BUG 编号）
+
+| 特性 | 报错 | BUG |
+|---|---|---|
+| `CREATE TABLE ... PARTITION BY RANGE (ts)` + `PARTITION OF ... FOR VALUES FROM` | `syntax error at or near ";"` / `at or near "PARTITION"` | — |
+| `WITH (COMPRESSION=MEDIUM)` | `Invalid string for "COMPRESSION" option` | §2.4 |
+| `WITH (COMPRESSION=ZSTD)` | `Invalid string for "COMPRESSION" option` | §2.4 |
+| `WITH (COMPRESSION=NONE)` | `syntax error at or near "NONE"` | §2.4 |
+| 列存表 `CREATE UNIQUE INDEX` | `access method "psort" does not support unique indexes` | BUG-28 |
+| 分区表 `USING brin (ts)` | `Global partition index only support btree and ubtree` | — |
+| 列存表 `INSERT ... ON CONFLICT DO NOTHING` | `INSERT ON CONFLICT DO NOTHING is not supported on column orientated table` | BUG-28 |
+| `SET lock_timeout = 0` | `unrecognized configuration parameter "lock_timeout"`（应为 `lockwait_timeout`） | BUG-26 |
+| `SET max_wal_size = '8GB'` | `unrecognized configuration parameter "max_wal_size"`（写进 conf 会让实例起不来） | BUG-30 |
+
+## 目录差异
+
+```
+SELECT relname FROM pg_class WHERE relname IN ('pg_partitioned_table','pg_partition','pg_partition_columns');
+   relname
+--------------
+ pg_partition
+(1 row)
+```
+
+→ 只有 `pg_partition`，没有 PG 10+ 的 `pg_partitioned_table`（BUG-27）。
+
+## 参数差异
+
+```
+SELECT name FROM pg_settings WHERE name IN ('max_wal_size','xlog_max_size','wal_level','fsync',
+  'full_page_writes','synchronous_commit','cstore_buffers','enable_delta_store','columnar.compression',
+  'cstore_backwrite_quantity');
+           name
+---------------------------
+ cstore_backwrite_quantity
+ cstore_buffers
+ enable_delta_store
+ fsync
+ full_page_writes
+ synchronous_commit
+ wal_level
+(7 rows)
+```
+
+→ 无 `max_wal_size`、无 `columnar.compression`（后者是 Citus 插件 GUC）。

@@ -1,0 +1,3 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+s1,pg,columnar,zstd,1,27000000,86.6,311778,87.33,1135591424,56.8
+s1,pg,columnar,zstd,2,27000000,81.4,331695,82.10,1134452736,56.7

@@ -1,0 +1,7 @@
+label,case,compression,commit_rows,threads,target_rows,seconds,rows_per_sec,gantry_bytes,bytes_per_row
+base-default,gen-only,HIGH,0,3,3000000,6.69,448430,24576,0.0
+base-default,col-high-single,HIGH,0,3,3000000,31.37,95633,143712256,47.9
+base-default,col-high-500k,HIGH,500000,3,3000000,32.55,92166,144482304,48.2
+base-default,col-high-100k,HIGH,100000,3,3000000,33.57,89366,146374656,48.8
+base-default,col-med-500k,MEDIUM,500000,3,3000000,FAILED,,,
+base-default,col-none-500k,NONE,500000,3,3000000,FAILED,,,

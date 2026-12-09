@@ -1,0 +1,2 @@
+label,case,compression,commit_rows,threads,target_rows,seconds,rows_per_sec,gantry_bytes,bytes_per_row
+base-delta,col-high-500k,HIGH,500000,3,3000000,32.50,92308,144465920,48.2

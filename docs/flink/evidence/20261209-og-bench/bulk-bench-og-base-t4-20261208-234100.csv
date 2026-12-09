@@ -1,0 +1,2 @@
+label,case,compression,commit_rows,threads,target_rows,seconds,rows_per_sec,gantry_bytes,bytes_per_row
+base-t4,col-high-500k,HIGH,500000,4,3000000,31.07,96556,145014784,48.3

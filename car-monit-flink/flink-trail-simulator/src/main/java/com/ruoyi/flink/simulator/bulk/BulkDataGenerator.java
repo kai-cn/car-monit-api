@@ -953,23 +953,78 @@ public class BulkDataGenerator {
 
     /** 批量导入会话调优：降低 WAL 刷盘频率，导入结束后由业务连接恢复默认。 */
     private void tuneForBulkLoad(Connection conn) throws Exception {
+        java.util.Set<String> gucs = supportedGucs(conn);
         try (java.sql.Statement st = conn.createStatement()) {
             st.execute("SET synchronous_commit = off");
             st.execute("SET maintenance_work_mem = '512MB'");
             st.execute("SET statement_timeout = 0");
-            st.execute("SET lock_timeout = 0");
+            // openGauss 没有 lock_timeout（对应参数叫 lockwait_timeout）。
+            // 注意：不能"先试错再兜底"——连接此时已在事务中，失败的 SET 会把事务打成 aborted，
+            // 后续 COPY 全部报 "current transaction is aborted"（BUG-26）。
+            // 因此先查 pg_settings 判断参数是否存在，再决定发哪一条。
+            setIfSupported(st, gucs, "lock_timeout", "0", "lockwait_timeout", "0");
             st.execute("SET application_name = 'bulk-gen'");
             // 列存压缩算法：zstd 压缩率高但 CPU 重，lz4 在本机实测写入快 2 倍以上，
             // 体积只多 30%。只在目标表确实是 columnar 时生效，行存表不受影响。
+            // openGauss 的压缩是建表选项（WITH (COMPRESSION=...)），没有同名 GUC。
             if (columnarCompression != null && !columnarCompression.isEmpty()) {
-                try {
+                if (gucs.contains("columnar.compression")) {
                     st.execute("SET columnar.compression = '" + columnarCompression + "'");
-                } catch (java.sql.SQLException ignore) {
-                    // 纯 PostgreSQL（未安装 citus_columnar）时该 GUC 不存在，忽略
-                    LOG.warn("目标库不支持 columnar.compression，忽略该参数");
+                } else {
+                    LOG.warn("目标库不支持 columnar.compression，忽略该参数"
+                            + "（openGauss 请用建表选项 WITH (COMPRESSION=...)）");
+                }
+            }
+            // openGauss 列存写回批量：默认每列 8 MB 触发一次回写。这里提到 32 MB / 4 MB 阈值，
+            // 但 3 轮 A/B 实测收益在噪声内（96,899 vs 94,224 行/s，±5%），**未确认有效**；
+            // 保留是因为对 2000 万行以上大批次可能有边际收益，见 docs/flink/20 §2.4。
+            if (gucs.contains("cstore_backwrite_quantity")) {
+                st.execute("SET cstore_backwrite_quantity = 32768");
+                if (gucs.contains("cstore_backwrite_max_threshold")) {
+                    st.execute("SET cstore_backwrite_max_threshold = 4194304");
                 }
             }
         }
+    }
+
+    /** 每个 JDBC URL 只查一次 pg_settings，缓存支持的参数名集合。 */
+    private static final java.util.Map<String, java.util.Set<String>> GUC_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<String, java.util.Set<String>>();
+
+    private java.util.Set<String> supportedGucs(Connection conn) {
+        String key;
+        try {
+            key = conn.getMetaData().getURL();
+        } catch (java.sql.SQLException e) {
+            key = "default";
+        }
+        java.util.Set<String> cached = GUC_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        java.util.Set<String> names = new java.util.HashSet<String>();
+        try (java.sql.Statement st = conn.createStatement();
+             java.sql.ResultSet rs = st.executeQuery("SELECT name FROM pg_settings")) {
+            while (rs.next()) {
+                names.add(rs.getString(1));
+            }
+        } catch (java.sql.SQLException e) {
+            LOG.warn("读取 pg_settings 失败，按「全部参数可用」处理: {}", e.getMessage());
+        }
+        GUC_CACHE.put(key, names);
+        return names;
+    }
+
+    /** 按候选名依次尝试，只发目标库确实存在的那个参数，避免事务被 abort。 */
+    private void setIfSupported(java.sql.Statement st, java.util.Set<String> gucs,
+                                String... nameValuePairs) throws java.sql.SQLException {
+        for (int i = 0; i + 1 < nameValuePairs.length; i += 2) {
+            if (gucs.isEmpty() || gucs.contains(nameValuePairs[i])) {
+                st.execute("SET " + nameValuePairs[i] + " = " + nameValuePairs[i + 1]);
+                return;
+            }
+        }
+        LOG.debug("会话参数在目标库均不存在，已跳过: {}", java.util.Arrays.toString(nameValuePairs));
     }
 
     private boolean coreReached(Map<String, AtomicLong> counters, Map<String, Long> targets) {

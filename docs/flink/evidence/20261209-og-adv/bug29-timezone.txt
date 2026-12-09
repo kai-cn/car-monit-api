@@ -1,0 +1,74 @@
+# BUG-29：openGauss timezone=UCT + Flink 容器无 TZ，轨迹时间整体 -8h
+
+采集：2026-12-09 00:36（Asia/Shanghai）
+
+## 现象
+
+对抗用例 `crossmonth`（11-30 23:50 入口 → 12-01 00:10 出口，跨月）断言失败：
+
+```json
+{"case": "crossmonth", "passed": false, "details": {"trails": 1, "extime": ["2026-11-30 16:10:00"]}}
+```
+
+期望 `2026-12-01 00:10:00`，实际 `2026-11-30 16:10:00`，**差值恰好 8 小时**。
+
+## 根因（两处叠加）
+
+1. openGauss 默认 `timezone=UCT`：
+
+```
+ruoyi=# show timezone;
+ UCT
+ruoyi=# select now();
+ 2026-12-08 16:35:56.002087+00     -- 宿主机本地时间是 2026-12-09 00:35
+```
+
+2. Flink 容器未设 `TZ`（`docker-compose.test.yml` 的 jobmanager/taskmanager 只配了内存与 checkpoint），
+   JVM 默认时区 = UTC。
+
+`TrailFittingJdbcSink` 写轨迹时用 `insertStmt.setTimestamp(11, Timestamp.from(extime))`（`TrailFittingJdbcSink:279`）。
+PG JDBC 的 `setTimestamp` 会按 **JVM 默认时区**把 `Timestamp` 格式化成字符串发给服务端；
+目标列是 `timestamp(6)`（无时区），服务端原样存储。
+
+于是：`Instant 2026-11-30T16:10:00Z` → JVM(UTC) 格式化 → `2026-11-30 16:10:00` → 落库。
+正确结果应是 JVM(Asia/Shanghai) 格式化 → `2026-12-01 00:10:00`。
+
+## 为什么 PostgreSQL 版没暴露
+
+`deploy/docker-compose.test.yml` 的 postgres 服务显式配置了：
+
+```yaml
+command: ["postgres", "-c", "timezone=Asia/Shanghai", ...]
+environment:
+  - TZ=Asia/Shanghai
+```
+
+openGauss 是独立容器（`docker run` 启动），这两项都没带。
+
+## 修复
+
+```sql
+ALTER DATABASE ruoyi SET timezone = 'Asia/Shanghai';   -- 立即对新连接生效，无需重启
+```
+
+```yaml
+# deploy/docker-compose.og.yml
+services:
+  jobmanager:
+    environment:
+      TZ: Asia/Shanghai
+  taskmanager:
+    environment:
+      TZ: Asia/Shanghai
+```
+
+## 验证
+
+```
+ruoyi=# show timezone;
+ Asia/Shanghai
+ruoyi=# select now();
+ 2026-12-09 00:36:00.563175+08
+```
+
+修复后 `crossmonth` 用例复跑结果见 `docs/flink/20` §6。

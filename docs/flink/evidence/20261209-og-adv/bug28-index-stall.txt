@@ -1,0 +1,43 @@
+# BUG-28 补充：2 亿行列存表建 btree 索引会「停滞」（openGauss 7.0.0-LTS）
+
+采集：2026-12-09 01:05（Asia/Shanghai）
+
+## 时间线
+
+| 时刻 | 事件 |
+|---|---|
+| 00:36 | `CREATE INDEX ix_gantry_big_id ON ods_rt_szdn_snapshot_flow_addcode (big_id)` 发起 |
+| 00:36–00:50 | 被一条跑了 14 分 45 秒的 `DELETE ... WHERE big_id=$1` 阻塞（ACCESS EXCLUSIVE 锁等待，`pg_locks` not granted=1） |
+| 00:50 | `pg_terminate_backend(140544149808640)` 终止 DELETE，索引开始真正执行 |
+| 00:52–00:57 | 数据目录 30 GB → 32 GB，正常推进 |
+| 00:57 之后 | **数据目录停在 32 GB 不再增长**；`base/pgsql_tmp/pgsql_tmp140544166589952.27` 停在 137 MB（16:43 创建后未再写） |
+| 01:05 | 索引已跑 17 分 42 秒；主机 CPU `us 9.8% / id 83.0%`，gaussdb 主进程 CPU 0.0%；WLM 线程 `WLM fetch collect info from data nodes` 已持续 20+ 分钟 |
+
+## 结论
+
+- 不是「慢」，是**停滞**：临时文件与数据目录都不再增长，CPU 空闲，说明卡在内部等待
+  （WLM/线程池/列存 CU 扫描锁，未能进一步定位到具体 wait event —— openGauss 的
+  `pg_stat_activity` 没有 `wait_event_type/wait_event` 列，本轮无法取证到更细粒度）。
+- 2 亿行 × 42 列列存表建单列 btree 索引，在本环境（4 核 / 8 GiB，`maintenance_work_mem=512MB`）
+  **17 分钟未完成且停滞**，不具备可操作性。
+- 处置：放弃「列存 + 索引」路线，ODS 表改**行存 + 主键**（见 docs/flink/20 §3.3 修复方向 2）。
+
+## 附：小表验证（20 万行列存 + btree 索引）
+
+```
+EXPLAIN DELETE FROM t_idx.c WHERE big_id = 'ID12345';
+ Row Adapter  (cost=639.50..639.50 rows=1 width=10)
+   ->  Vector Delete on c  (cost=0.00..639.50 rows=1 width=10)
+         ->  CStore Index Scan using ix_c_big_id on c  (cost=0.00..639.50 rows=1 width=1)
+               Index Cond: ((big_id)::text = 'ID12345'::text)
+
+\timing on
+DELETE FROM t_idx.c WHERE big_id = 'ID12345';   -- Time: 4.783 ms
+INSERT INTO t_idx.c VALUES ('ID12345','p','2026-12-01');  -- Time: 0.638 ms
+DELETE FROM t_idx.c WHERE big_id = 'ID199999';  -- Time: 3.501 ms
+DROP INDEX t_idx.ix_c_big_id;
+DELETE FROM t_idx.c WHERE big_id = 'ID150000';  -- Time: 5.505 ms（无索引，20 万行全扫）
+```
+
+即：**索引对 DELETE 有效**（走 `CStore Index Scan`），20 万行表有/无索引都是毫秒级；
+问题只出在 2 亿行规模——建索引这一步本身不可用。

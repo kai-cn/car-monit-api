@@ -1,0 +1,18 @@
+[01:09:11] == 0. 环境检查 ==
+[01:09:11] openGauss: (openGauss 7.0.0 build 2397a86f) compiled at 2026-09-23 06:59:03 commit 0 last m
+[01:09:16] schema=jl_oltp 行数: 10200016
+[01:09:16] == 1. 建 Kafka topic ==
+[01:09:20] == 2. 取消旧作业 ==
+[01:09:21] == 3. 提交作业（schema=jl_oltp） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID f0c5301f8bf34208a9ad7eaa603e00f7
+[01:09:26] == 4. 等 RUNNING ==
+[01:09:26] 作业 f0c5301f8bf34208a9ad7eaa603e00f7 状态: RUNNING
+[01:09:26] == 5. 跑对抗用例（case=noentry） ==
+[01:12:36] == 6. 作业存活检查 ==
+[01:12:36] 作业最终状态: RUNNING
+[01:12:36] 证据目录: /workspace/car-monit-api/docs/flink/evidence/20261209-og-regress
