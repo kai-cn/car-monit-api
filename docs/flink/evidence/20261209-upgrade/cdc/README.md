@@ -49,7 +49,8 @@ docker run --rm --network cmt-bench -v $PWD:/cdc flink:2.2.1-java21 \
             -Drest.address=cmt-flink-jm -Drest.port=8081 -f /cdc/stream-print.sql"
 
 # 5) 断言
-docker logs cmt-flink-tm 2>&1 | grep -c '+I\['          # 快照行数（干净集群首次跑应为 2000）
+docker logs cmt-flink-tm 2>&1 | grep -c '+I\['          # 快照行数（干净集群首次跑 = 2000；
+                                                        #  本次先插了 2001~2003 做增量测试，故为 2003）
 docker exec cmt-mysql mysql -uroot -proot cdcbench -e \
   "INSERT INTO t_trail SELECT MAX(id)+1,'京C00004',0,116.6,39.95,'2026-12-09 19:45:00','inc-4' FROM t_trail"
 sleep 15 && docker logs cmt-flink-tm 2>&1 | grep -c '+I\['   # +1
