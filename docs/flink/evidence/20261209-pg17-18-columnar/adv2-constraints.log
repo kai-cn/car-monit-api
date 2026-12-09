@@ -1,0 +1,110 @@
+Pager usage is off.
+Timing is off.
+===== P1 列存表：CREATE UNIQUE INDEX 是否被接受 =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:8: NOTICE:  schema "probe7" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+===== P2 唯一索引是否强制唯一（插两条相同 id） =====
+INSERT 0 1
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:15: ERROR:  duplicate key value violates unique constraint "uq_probe7_u"
+DETAIL:  Key (id)=(a) already exists.
+ id | 实际行数 
+----+----------
+ a  |        1
+(1 row)
+
+===== P3 列存表：建表期声明 PRIMARY KEY 是否被接受 =====
+CREATE TABLE
+===== P4 列存表：ALTER TABLE ADD PRIMARY KEY 是否被接受 =====
+ALTER TABLE
+===== P5 列存表：UNIQUE 约束（非索引）是否被接受 =====
+CREATE TABLE
+===== P6 列存表：唯一索引下重复写入的实际结果 =====
+ 重复行数 
+----------
+        1
+(1 row)
+
+===== P7 列存表：ON CONFLICT 是否可用 =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:31: ERROR:  columnar_tuple_insert_speculative not implemented
+===== P8 列存表：唯一索引的查询计划是否真的走索引 =====
+SET
+             QUERY PLAN              
+-------------------------------------
+ Custom Scan (ColumnarScan) on u
+   Filter: ((id)::text = 'a'::text)
+   Columnar Projected Columns: id, v
+(3 rows)
+
+RESET
+===== P9 分区父表：DELETE / UPDATE 命中列存历史分区 =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:39: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:40: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+===== P10 分区父表：加主键（要求所有分区都有等价唯一索引） =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:43: ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "ods_rt_szdn_snapshot_flow_addcode" lacks column "snapshottime" which is part of the partition key.
+===== P11 给列存历史分区补唯一索引后再加父表主键 =====
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:49: ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "ods_rt_szdn_snapshot_flow_addcode" lacks column "snapshottime" which is part of the partition key.
+===== P12 父表主键加上后，UPSERT 命中 heap 热区 =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:53: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:55: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+ big_id | gantrycode 
+--------+------------
+(0 rows)
+
+===== P13 UPSERT 命中列存历史分区（预期：不支持 / 报错） =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:60: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+===== P14 列存历史分区上的唯一索引是否真的唯一（父表已声明 PK） =====
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:63: ERROR:  duplicate key value violates unique constraint "ods_rt_szdn_snapshot_flow_addcode_p_hist_big_id_idx"
+DETAIL:  Key (big_id)=(5) already exists.
+psql:docs/flink/evidence/20261209-pg17-18-columnar/adv2-constraints.sql:64: ERROR:  duplicate key value violates unique constraint "ods_rt_szdn_snapshot_flow_addcode_p_hist_big_id_idx"
+DETAIL:  Key (big_id)=(5) already exists.
+ big_id | count 
+--------+-------
+ 5      |     1
+(1 row)
+
+===== P15 收尾：分区布局 =====
+                             relname                             |  amname  | 估算行数 
+-----------------------------------------------------------------+----------+----------
+ ods_rt_szdn_snapshot_flow_addcode_p_hi_big_id_snapshottime_key1 | btree    |    50001
+ ods_rt_szdn_snapshot_flow_addcode_p_his_big_id_snapshottime_key | btree    |    50001
+ ods_rt_szdn_snapshot_flow_addcode_p_hist                        | columnar |    50001
+ ods_rt_szdn_snapshot_flow_addcode_p_hist_big_id_idx             | btree    |    50001
+ ods_rt_szdn_snapshot_flow_addcode_p_hist_gantrycode_idx         | btree    |    50001
+ ods_rt_szdn_snapshot_flow_addcode_p_ho_big_id_snapshottime_key1 | btree    |        0
+ ods_rt_szdn_snapshot_flow_addcode_p_hot                         | heap     |       -1
+ ods_rt_szdn_snapshot_flow_addcode_p_hot_big_id_snapshottime_key | btree    |        0
+ ods_rt_szdn_snapshot_flow_addcode_p_ma_big_id_snapshottime_key1 | btree    |        1
+ ods_rt_szdn_snapshot_flow_addcode_p_max                         | heap     |       -1
+ ods_rt_szdn_snapshot_flow_addcode_p_max_big_id_snapshottime_key | btree    |        1
+(11 rows)
+
+===== P16 复合主键 (big_id, snapshottime) =====
+ERROR:  multiple primary keys for table "ods_rt_szdn_snapshot_flow_addcode_p_hist" are not allowed
+===== P17 热区 UPSERT（复合键） =====
+INSERT 0 1
+INSERT 0 1
+ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+===== P18 冷区 UPSERT（预期 columnar_tuple_insert_speculative 报错） =====
+ERROR:  columnar_tuple_insert_speculative not implemented
+===== P19 父表 DELETE，条件裁剪到热区 =====
+DELETE 1
+===== P20 父表 DELETE，条件指向冷区（预期报错） =====
+ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+===== P21 主键约束列表 =====
+                         表                         |                          conname                           |             定义              
+----------------------------------------------------+------------------------------------------------------------+-------------------------------
+ jl_data01.ods_lwzxsfsj_fee_records_01_p_hist       | ods_lwzxsfsj_fee_records_01_p_hist_big_id_transtime_key    | UNIQUE (big_id, transtime)
+ jl_data01.ods_lwzxsfsj_fee_station_enter_01_p_hist | ods_lwzxsfsj_fee_station_enter_01_p_hist_big_id_entime_key | UNIQUE (big_id, entime)
+ jl_data01.ods_lwzxsfsj_fee_station_exit_01_p_hist  | ods_lwzxsfsj_fee_station_exit_01_p_hist_big_id_extime_key  | UNIQUE (big_id, extime)
+ jl_data01.ods_cxzt_fwqclls_p_hist                  | ods_cxzt_fwqclls_p_hist_big_id_crosstime_key               | UNIQUE (big_id, crosstime)
+ jl_data01.ods_rt_szdn_snapshot_flow_addcode        | pk_parent                                                  | UNIQUE (big_id, snapshottime)
+(5 rows)
+

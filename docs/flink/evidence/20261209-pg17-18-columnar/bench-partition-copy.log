@@ -1,0 +1,89 @@
+Pager usage is off.
+psql:docs/flink/evidence/20261209-pg17-18-columnar/bench-partition-copy.sql:5: NOTICE:  schema "probe8" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA
+COPY 200000
+===== C0 基准：普通 heap 表（无分区） =====
+CREATE TABLE
+-- rep1;
+Timing is on.
+COPY 200000
+Time: 234.950 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep2;
+Timing is on.
+COPY 200000
+Time: 218.406 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep3;
+Timing is on.
+COPY 200000
+Time: 209.920 ms
+Timing is off.
+===== C1 分区父表，唯一分区是 heap（纯路由开销） =====
+CREATE TABLE
+CREATE TABLE
+-- rep1;
+Timing is on.
+COPY 200000
+Time: 225.298 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep2;
+Timing is on.
+COPY 200000
+Time: 208.336 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep3;
+Timing is on.
+COPY 200000
+Time: 214.291 ms
+Timing is off.
+===== C2 分区父表，冷区 columnar + 热区 heap（生产形态） =====
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+-- rep1;
+Timing is on.
+COPY 200000
+Time: 235.555 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep2;
+Timing is on.
+COPY 200000
+Time: 199.799 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep3;
+Timing is on.
+COPY 200000
+Time: 237.579 ms
+Timing is off.
+===== C3 对照：直接 COPY 进 columnar 表（不经路由） =====
+CREATE TABLE
+-- rep1;
+Timing is on.
+COPY 200000
+Time: 179.901 ms
+Timing is off.
+TRUNCATE TABLE
+-- rep2;
+Timing is on.
+COPY 200000
+Time: 178.605 ms
+Timing is off.
+===== C4 行数核对 =====
+    表     | count  
+-----------+--------
+ t_col     | 200000
+ t_hotcold | 200000
+ t_plain   | 200000
+ t_part    | 200000
+(4 rows)
+
+psql:docs/flink/evidence/20261209-pg17-18-columnar/bench-partition-copy.sql:76: ERROR:  UPDATE and CTID scans not supported for ColumnarScan
+CONTEXT:  parallel worker

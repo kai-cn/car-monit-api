@@ -1,0 +1,11 @@
+ts,label,case,storage,compression,copy_format,threads,commit_rows,rep,order,rows,total_seconds,rows_per_sec,wall_seconds,gantry_bytes,bytes_per_row,port,db,heap_mode
+2026-12-09T22:34:00+08:00,pg16-citus121-wal512m,gantry_3m,heap,zstd,binary,2,1000000,1,AB,4400000,4400000,184394,24.39,1756168192,399.1,55416,routechk2,logged
+2026-12-09T22:34:14+08:00,pg16-citus121-wal512m,gantry_3m,columnar,zstd,binary,2,1000000,1,AB,4400000,4400000,346157,13.23,169107456,38.4,55416,routechk2,logged
+2026-12-09T22:34:28+08:00,pg16-citus121-wal512m,gantry_3m,columnar,zstd,binary,2,1000000,2,BA,4400000,4400000,338566,13.52,169099264,38.4,55416,routechk2,logged
+2026-12-09T22:34:44+08:00,pg16-citus121-wal512m,gantry_3m,heap,zstd,binary,2,1000000,2,BA,4400000,4400000,313078,14.58,1756397568,399.2,55416,routechk2,logged
+2026-12-09T22:35:14+08:00,pg16-citus121-wal512m,gantry_3m,heap,zstd,binary,2,1000000,3,AB,4400000,4400000,154478,29.01,1755922432,399.1,55416,routechk2,logged
+2026-12-09T22:35:28+08:00,pg16-citus121-wal512m,gantry_3m,columnar,zstd,binary,2,1000000,3,AB,4400000,4400000,337942,13.54,169115648,38.4,55416,routechk2,logged
+2026-12-09T22:35:42+08:00,pg16-citus121-wal512m,gantry_3m,columnar,zstd,binary,2,1000000,4,BA,4400000,4400000,342306,13.37,169254912,38.5,55416,routechk2,logged
+2026-12-09T22:35:57+08:00,pg16-citus121-wal512m,gantry_3m,heap,zstd,binary,2,1000000,4,BA,4400000,4400000,320630,14.25,1756143616,399.1,55416,routechk2,logged
+2026-12-09T22:36:19+08:00,pg16-citus121-wal512m,gantry_3m,heap,zstd,binary,2,1000000,5,AB,4400000,4400000,224731,20.09,1756332032,399.2,55416,routechk2,logged
+2026-12-09T22:36:34+08:00,pg16-citus121-wal512m,gantry_3m,columnar,zstd,binary,2,1000000,5,AB,4400000,4400000,335852,13.65,169189376,38.5,55416,routechk2,logged
