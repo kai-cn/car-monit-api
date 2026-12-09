@@ -8,20 +8,19 @@
  */
 package com.ruoyi.flink.job.sink;
 
-import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.enumtype.StateType;
 import com.ruoyi.flink.common.jdbc.TableSchema;
 import com.ruoyi.flink.common.model.StandardEvent;
 import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.api.connector.sink2.Sink;
+import org.apache.flink.api.connector.sink2.SinkWriter;
+import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.apache.flink.metrics.Counter;
-import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
-import org.apache.flink.runtime.state.FunctionInitializationContext;
-import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -36,7 +35,7 @@ import java.util.Map;
 /**
  * ODS 原始流水写入。
  */
-public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements CheckpointedFunction {
+public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardEvent> {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(RawOdsJdbcSink.class);
@@ -94,7 +93,16 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
     private static final long FLUSH_TIMEOUT_MS = 15_000L;
 
     @Override
-    public void open(OpenContext parameters) throws Exception {
+    public SinkWriter<StandardEvent> createWriter(WriterInitContext context) throws IOException {
+        try {
+            init(context);
+        } catch (Exception e) {
+            throw new IOException("ODS sink 初始化失败: " + e.getMessage(), e);
+        }
+        return this;
+    }
+
+    private void init(WriterInitContext context) throws Exception {
         Class.forName("org.postgresql.Driver");
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
         connection.setAutoCommit(false);
@@ -135,8 +143,8 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         }
         buffer = new ArrayList<StandardEvent>(batchSize);
         lastFlushAt = System.currentTimeMillis();
-        writtenCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.written");
-        rejectedCounter = getRuntimeContext().getMetricGroup().counter("raw.rows.rejected");
+        writtenCounter = context.metricGroup().counter("raw.rows.written");
+        rejectedCounter = context.metricGroup().counter("raw.rows.rejected");
         breaker = new RejectionCircuitBreaker(
                 Integer.parseInt(options.get("sink.circuit.window", "1000")),
                 Integer.parseInt(options.get("sink.circuit.min-events", "200")),
@@ -144,7 +152,7 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         String dlqTopic = options.get("kafka.topic.dlq", "trail-invalid-dlq");
         if (Boolean.parseBoolean(options.get("sink.reject.dlq.enabled", "true")) && dlqTopic != null && !dlqTopic.isEmpty()) {
             dlqPublisher = new DlqPublisher(options.kafkaBootstrap(), dlqTopic,
-                    "ods-reject-dlq-" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask());
+                    "ods-reject-dlq-" + context.getTaskInfo().getIndexOfThisSubtask());
             dlqPublisher.open();
         } else {
             LOG.warn("入库侧拒绝记录不落 DLQ（sink.reject.dlq.enabled=false 或未配置 topic）——拒绝将只有日志/指标痕迹");
@@ -169,11 +177,15 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         }
     }
 
-    public void invoke(StandardEvent value, Context context) throws Exception {
-        buffer.add(value);
-        long now = System.currentTimeMillis();
-        if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
-            flush();
+    public void write(StandardEvent value, SinkWriter.Context context) throws IOException {
+        try {
+            buffer.add(value);
+            long now = System.currentTimeMillis();
+            if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
+                flush();
+            }
+        } catch (Exception e) {
+            throw new IOException("ODS 写入失败: " + e.getMessage(), e);
         }
     }
 
@@ -186,14 +198,18 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
      * <p>checkpoint 每 30s 一次，在 snapshotState 里同步 flush，可保证尾批最迟
      * 一个 checkpoint 周期内可见；失败会抛给作业，由 checkpoint 回放，不会静默丢失。</p>
      */
+    /**
+     * checkpoint 前由 runtime 调用（{@code SinkWriterOperator.prepareSnapshotPreBarrier}），
+     * 与 1.x 的 {@code CheckpointedFunction.snapshotState} 等价：尾批必须在 barrier 之前落库，
+     * 否则「Kafka lag=0 但库里查不到」。
+     */
     @Override
-    public void snapshotState(FunctionSnapshotContext context) throws Exception {
-        flush();
-    }
-
-    @Override
-    public void initializeState(FunctionInitializationContext context) {
-        // 无算子状态；buffer 是处理中数据，由 checkpoint barrier 对齐后的 flush 保证落库
+    public void flush(boolean endOfInput) throws IOException {
+        try {
+            flush();
+        } catch (Exception e) {
+            throw new IOException("ODS flush 失败: " + e.getMessage(), e);
+        }
     }
 
     private synchronized void flush() throws Exception {

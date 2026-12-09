@@ -8,21 +8,20 @@
  */
 package com.ruoyi.flink.job.sink;
 
-import org.apache.flink.api.common.functions.OpenContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.cdc.OutboxEventId;
 import com.ruoyi.flink.common.cdc.TrailOutboxPayload;
 import com.ruoyi.flink.common.model.TrailFittingRow;
 import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.api.connector.sink2.Sink;
+import org.apache.flink.api.connector.sink2.SinkWriter;
+import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.apache.flink.metrics.Counter;
-import org.apache.flink.runtime.state.FunctionInitializationContext;
-import org.apache.flink.runtime.state.FunctionSnapshotContext;
-import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.sql.Array;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -40,7 +39,7 @@ import java.util.Map;
 /**
  * zdata_trail_fitting 幂等写入。
  */
-public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> implements CheckpointedFunction {
+public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<TrailFittingRow> {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(TrailFittingJdbcSink.class);
@@ -100,7 +99,16 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
     }
 
     @Override
-    public void open(OpenContext parameters) throws Exception {
+    public SinkWriter<TrailFittingRow> createWriter(WriterInitContext context) throws IOException {
+        try {
+            init(context);
+        } catch (Exception e) {
+            throw new IOException("轨迹 sink 初始化失败: " + e.getMessage(), e);
+        }
+        return this;
+    }
+
+    private void init(WriterInitContext context) throws Exception {
         schema = options.schema();
         Class.forName("org.postgresql.Driver");
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
@@ -134,16 +142,20 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
         coldBoundary = resolveColdBoundary();
         LOG.info("轨迹 Sink 就绪: 删除窗口={}h, 冷热分界={}（null=全热区）, 热区上界={}",
                 deleteWindowMs / 3600000L, coldBoundary, hotUpper);
-        writtenCounter = getRuntimeContext().getMetricGroup().counter("trail.rows.written");
-        failedCounter = getRuntimeContext().getMetricGroup().counter("trail.rows.failed");
+        writtenCounter = context.metricGroup().counter("trail.rows.written");
+        failedCounter = context.metricGroup().counter("trail.rows.failed");
     }
 
     @Override
-    public void invoke(TrailFittingRow value, Context context) throws Exception {
-        buffer.add(value);
-        long now = System.currentTimeMillis();
-        if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
-            flush();
+    public void write(TrailFittingRow value, SinkWriter.Context context) throws IOException {
+        try {
+            buffer.add(value);
+            long now = System.currentTimeMillis();
+            if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
+                flush();
+            }
+        } catch (Exception e) {
+            throw new IOException("轨迹写入失败: " + e.getMessage(), e);
         }
     }
 
@@ -154,13 +166,12 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
      * 在 checkpoint（默认 30s）时同步 flush，最迟一个周期内可见。
      */
     @Override
-    public void snapshotState(FunctionSnapshotContext context) throws Exception {
-        flush();
-    }
-
-    @Override
-    public void initializeState(FunctionInitializationContext context) {
-        // 无算子状态；buffer 中的在途数据由 checkpoint 对齐后的 flush 保证落库
+    public void flush(boolean endOfInput) throws IOException {
+        try {
+            flush();
+        } catch (Exception e) {
+            throw new IOException("轨迹 flush 失败: " + e.getMessage(), e);
+        }
     }
 
     private synchronized void flush() throws Exception {

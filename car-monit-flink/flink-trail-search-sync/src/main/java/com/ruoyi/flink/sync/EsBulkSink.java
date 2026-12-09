@@ -11,20 +11,18 @@
  */
 package com.ruoyi.flink.sync;
 
-import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.cdc.ChangeEvent;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
 import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.api.connector.sink2.Sink;
+import org.apache.flink.api.connector.sink2.SinkWriter;
+import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.apache.flink.metrics.Counter;
 import org.apache.flink.metrics.Gauge;
 import org.apache.flink.metrics.MetricGroup;
-import org.apache.flink.runtime.state.FunctionInitializationContext;
-import org.apache.flink.runtime.state.FunctionSnapshotContext;
-import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -32,6 +30,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -46,7 +45,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 幂等 bulk sink。
  */
-public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements CheckpointedFunction {
+public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEvent> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EsBulkSink.class);
 
@@ -94,13 +93,18 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     }
 
     @Override
-    public void open(OpenContext parameters) {
+    public SinkWriter<ChangeEvent> createWriter(WriterInitContext context) {
+        init(context);
+        return this;
+    }
+
+    private void init(WriterInitContext context) {
         client = new EsHttpClient(esUrl, esUser, esPassword, 3000, 30000);
         buffer = new ArrayList<ChangeEvent>(batchSize + 1);
         indexCache = new HashMap<String, CachedIndices>();
         lastFlushAt = System.currentTimeMillis();
-        consumerId = "search-sync-v2/" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
-        MetricGroup metrics = getRuntimeContext().getMetricGroup();
+        consumerId = "search-sync-v2/" + context.getTaskInfo().getIndexOfThisSubtask();
+        MetricGroup metrics = context.metricGroup();
         consumed = metrics.counter("consumed");
         indexed = metrics.counter("indexed");
         deleted = metrics.counter("deleted");
@@ -127,14 +131,18 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     }
 
     @Override
-    public void invoke(ChangeEvent event, Context context) throws Exception {
-        consumed.inc();
-        updateLag(event);
-        buffer.add(event);
-        long now = System.currentTimeMillis();
-        if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
-            flush(now + FLUSH_TIMEOUT_MS);
-            lastFlushAt = now;
+    public void write(ChangeEvent event, SinkWriter.Context context) throws IOException {
+        try {
+            consumed.inc();
+            updateLag(event);
+            buffer.add(event);
+            long now = System.currentTimeMillis();
+            if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
+                flush(now + FLUSH_TIMEOUT_MS);
+                lastFlushAt = now;
+            }
+        } catch (Exception e) {
+            throw new IOException("ES 写入失败: " + e.getMessage(), e);
         }
     }
 
@@ -427,18 +435,22 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
         }
     }
 
+    /**
+     * checkpoint 前由 runtime 调用，语义等价于 1.x 的 {@code CheckpointedFunction.snapshotState}：
+     * 超时即抛 IOException 让 checkpoint 失败，由上一轮重放，不丢数据。
+     * 无算子状态——2 亿 key 的去重状态会撑爆堆，重复/乱序由 external_gte 吸收（§7.2）。
+     */
     @Override
-    public void snapshotState(FunctionSnapshotContext context) throws Exception {
+    public void flush(boolean endOfInput) throws IOException {
         long deadline = System.currentTimeMillis() + FLUSH_TIMEOUT_MS;
-        flush(deadline);
-        LOG.info("checkpoint {} flush 完成: consumed={} indexed={} deleted={} staleReject={} retry={} dlq={} lagMs={}",
-                context.getCheckpointId(), consumed.getCount(), indexed.getCount(), deleted.getCount(),
+        try {
+            flush(deadline);
+        } catch (Exception e) {
+            throw new IOException("ES bulk flush 失败: " + e.getMessage(), e);
+        }
+        LOG.info("checkpoint flush 完成: consumed={} indexed={} deleted={} staleReject={} retry={} dlq={} lagMs={}",
+                consumed.getCount(), indexed.getCount(), deleted.getCount(),
                 staleReject.getCount(), bulkRetry.getCount(), dlqCount.getCount(), lagMs);
-    }
-
-    @Override
-    public void initializeState(FunctionInitializationContext context) {
-        // 无状态：2 亿 key 的去重状态会撑爆堆，重复/乱序由 external_gte 吸收（§7.2）
     }
 
     @Override

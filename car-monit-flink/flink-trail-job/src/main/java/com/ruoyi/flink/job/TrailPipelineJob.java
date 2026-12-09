@@ -132,7 +132,7 @@ public final class TrailPipelineJob {
 
         // 分支一：原始流水入库（ODS + 全量归档）
         if (options.getBoolean("sink.raw.enabled")) {
-            enriched.addSink(new RawOdsJdbcSink(options))
+            enriched.sinkTo(new RawOdsJdbcSink(options))
                     .name("raw-ods-sink")
                     .uid("raw-ods-sink")
                     .setParallelism(options.parallelism());
@@ -146,13 +146,13 @@ public final class TrailPipelineJob {
                 .uid("trail-aggregate")
                 .setParallelism(options.parallelism());
 
-        trails.addSink(new TrailFittingJdbcSink(options))
+        trails.sinkTo(new TrailFittingJdbcSink(options))
                 .name("trail-fitting-sink")
                 .uid("trail-fitting-sink")
                 .setParallelism(options.parallelism());
 
         if (options.getBoolean("redis.enabled")) {
-            trails.addSink(new RedisLiveTrailSink(options))
+            trails.sinkTo(new RedisLiveTrailSink(options))
                     .name("redis-live-sink")
                     .uid("redis-live-sink")
                     .setParallelism(options.parallelism());
@@ -161,7 +161,7 @@ public final class TrailPipelineJob {
         // DLQ：解析失败、去重冲突、迟到超窗
         DataStream<DlqRecord> dlq = parsed.getSideOutput(EnvelopeParser.INVALID_TAG)
                 .union(trails.getSideOutput(TrailAggregateFunction.LATE_TAG));
-        dlq.addSink(new KafkaDlqSink(options, options.get("kafka.topic.dlq")))
+        dlq.sinkTo(new KafkaDlqSink(options, options.get("kafka.topic.dlq")))
                 .name("dlq-sink")
                 .uid("dlq-sink")
                 .setParallelism(1);
