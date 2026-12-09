@@ -1,0 +1,6 @@
+ts,case,mode,threads,rep,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,jar,schema
+2026-12-09T20:15:24+08:00,gantry_3m,binary,2,1,4400000,14.6,300752,18.089041115,1000000,flink-trail-simulator-1.0.0.jar,jl_data01
+2026-12-09T20:15:39+08:00,gantry_3m,binary,2,2,4400000,13.6,323720,14.224863206,1000000,flink-trail-simulator-1.0.0.jar,jl_data01
+2026-12-09T20:15:53+08:00,gantry_3m,binary,2,3,4400000,13.0,339690,13.764647461,1000000,flink-trail-simulator-1.0.0.jar,jl_data01
+2026-12-09T20:16:07+08:00,gantry_3m,binary,2,4,4400000,13.2,332829,13.822312297,1000000,flink-trail-simulator-1.0.0.jar,jl_data01
+2026-12-09T20:16:19+08:00,gantry_3m,binary,2,5,4400000,10.7,411330,11.312002044,1000000,flink-trail-simulator-1.0.0.jar,jl_data01

@@ -1,0 +1,89 @@
+[20:28:27] == 0. 前置检查 ==
+[20:28:27] Flink: {"taskmanagers":1,"slots-total":4,"slots-available":4,"jobs-running":0,"jobs-finished":0,"jobs-cance
+[20:28:27] == 1. 准备 Kafka topic ==
+Created topic device-raw-data.
+[20:28:32] == 2. 记录基线（只统计今日分区，避免 200M 行全表扫描） ==
+[20:28:33] 基线: archive=0 trail(今日)=0 dlq=0
+[20:28:33] == 3. 提交 Flink 作业（group.id=link-test-1796819313, startup=latest） ==
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.apache.flink.api.java.ClosureCleaner (file:/opt/flink/lib/flink-dist-1.17.2.jar) to field java.util.Properties.serialVersionUID
+WARNING: Please consider reporting this to the maintainers of org.apache.flink.api.java.ClosureCleaner
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Job has been submitted with JobID 946cb527bee71aaa87cb72ebac305b6f
+[20:28:39] 作业 ID: 946cb527bee71aaa87cb72ebac305b6f
+[20:28:39] == 4. 等待作业 RUNNING ==
+[20:28:39] 作业状态: RUNNING
+[20:28:39] == 5. 发送 300 个行程的模拟流水（rate=60/s, dup=2%, 事件时间起点=2026-12-10T12:00:00 UTC） ==
+2026-12-09 20:28:49.850 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-09 20:28:49.850 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-23318 unregistered
+[20:28:49] 生产端: trips=271 sent=10501（含 2% 重复投递）
+[20:28:49] == 6. 等待聚合（90s，含 watermark 60s 与 checkpoint） ==
+[20:30:19] == 7. 校验 ==
+[20:30:23] 新增: archive=399 trail=10 dlq=0
+[20:30:23] -- 7.1 归档覆盖的流水类型（8 类应全部出现） --
+      state_type       | rows | uniq_event 
+-----------------------+------+------------
+ GantryCapture         |  193 |        193
+ FeeRecord             |  167 |        167
+ StationCapture        |   16 |         16
+ FeeStationEnter       |    9 |          9
+ FeeStationExit        |    7 |          7
+ ProvCapture           |    4 |          4
+ ServiceAreaCapture    |    2 |          2
+ BorderWeighingCapture |    1 |          1
+(8 rows)
+
+[20:30:23] -- 7.2 幂等性（重复投递 2% 不应产生重复行） --
+ dup_archive 
+-------------
+           0
+(1 row)
+
+ dup_cid 
+---------
+       0
+(1 row)
+
+[20:30:23] -- 7.3 轨迹聚合结果（本次写入） --
+ trails | points | avg_points | min_points 
+--------+--------+------------+------------
+     10 |    401 |       40.1 |          1
+(1 row)
+
+[20:30:23] -- 7.4 trailpoints 元素结构（字段齐全性） --
+ samples | has_capture | has_state | has_uuid | has_loc | has_plate | has_lonlat 
+---------+-------------+-----------+----------+---------+-----------+------------
+       9 |           9 |         9 |        9 |       9 |         9 |          9
+(1 row)
+
+[20:30:23] -- 7.5 时间单调性与速度物理可达（500 条轨迹的全部相邻点） --
+ pairs | time_reversed | speed_over_200kmh | max_speed_kmh 
+-------+---------------+-------------------+---------------
+   391 |            29 |                 2 |         217.6
+(1 row)
+
+[20:30:23] -- 7.6 冷热分区落位（新数据必须进 heap 热分区，columnar 不支持 DELETE） --
+             part              |  am  |     sz     
+-------------------------------+------+------------
+ zdata_trail_fitting_p20261212 | heap | 8192 bytes
+ zdata_trail_fitting_p20261211 | heap | 8192 bytes
+ zdata_trail_fitting_p20261210 | heap | 120 kB
+ zdata_trail_fitting_p20261209 | heap | 8192 bytes
+ zdata_trail_fitting_p20261208 | heap | 8192 bytes
+ zdata_trail_fitting_p20261207 | heap | 8192 bytes
+(6 rows)
+
+             chk             | rows 
+-----------------------------+------
+ new_rows_in_heap_partitions |   10
+(1 row)
+
+[20:30:24] -- 7.7 8 张 ODS 流水表热分区写入（DELETE+INSERT 幂等路径） --
+ERROR:  relation "jl_data01.ods_rt_szdn_snapshot_flow_addcode_p_hot" does not exist
+LINE 1: ..., count(*) rows, count(DISTINCT big_id) uniq FROM jl_data01....
+                                                             ^
+[20:30:24] ODS 热分区合计行数: ERROR:  relation "jl_data01.ods_rt_szdn_snapshot_flow_addcode_p_hot" does not exist
+LINE 1: SELECT (SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_...
+                                     ^
+[20:30:24] == 8. 判定 ==

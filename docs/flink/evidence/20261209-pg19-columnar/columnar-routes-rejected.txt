@@ -1,0 +1,26 @@
+# 三条 PG19 列存路线的否决证据（原始代码片段，2026-12-09 实测）
+
+## 1) citus_columnar 14.3 → PG19 编译失败
+columnar_customscan.c:146:8: error: unknown type name ‘get_relation_info_hook_type’
+columnar_customscan.c:202:39: error: ‘get_relation_info_hook’ undeclared (first use in this function); did you mean ‘get_relation_stats_hook’?
+make: Entering directory '/tmp/citus-14.3.0/src/backend/columnar'
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wmissing-format-attribute -Wold-style-declaration -Wimplicit-fallthrough=5 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -O2 -Wstrict-prototypes -Wold-style-definition -fPIC -fvisibility=hidden -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-clobbered -Wno-declaration-after-statement -Wendif-labels -Wmissing-format-attribute -Wmissing-declarations -Wmissing-prototypes -Wshadow -Werror=vla -Werror=implicit-int -Werror=implicit-function-declaration -Werror=return-type -fstack-clash-protection -I '/tmp/citus-14.3.0/src/include' -I'../../../src/include' -I/opt/pg19/include -I/tmp/citus-14.3.0/vendor/safestringlib/include -I. -I./ -I/opt/pg19/include/postgresql/server -I/opt/pg19/include/postgresql/internal -D_GNU_SOURCE      -c -o columnar.o columnar.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wmissing-format-attribute -Wold-style-declaration -Wimplicit-fallthrough=5 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -O2 -Wstrict-prototypes -Wold-style-definition -fPIC -fvisibility=hidden -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-clobbered -Wno-declaration-after-statement -Wendif-labels -Wmissing-format-attribute -Wmissing-declarations -Wmissing-prototypes -Wshadow -Werror=vla -Werror=implicit-int -Werror=implicit-function-declaration -Werror=return-type -fstack-clash-protection -I '/tmp/citus-14.3.0/src/include' -I'../../../src/include' -I/opt/pg19/include -I/tmp/citus-14.3.0/vendor/safestringlib/include -I. -I./ -I/opt/pg19/include/postgresql/server -I/opt/pg19/include/postgresql/internal -D_GNU_SOURCE      -c -o columnar_compression.o columnar_compression.c
+gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Wmissing-format-attribute -Wold-style-declaration -Wimplicit-fallthrough=5 -Wcast-function-type -Wshadow=compatible-local -Wformat-security -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-format-truncation -Wno-stringop-truncation -O2 -Wstrict-prototypes -Wold-style-definition -fPIC -fvisibility=hidden -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-clobbered -Wno-declaration-after-statement -Wendif-labels -Wmissing-format-attribute -Wmissing-declarations -Wmissing-prototypes -Wshadow -Werror=vla -Werror=implicit-int -Werror=implicit-function-declaration -Werror=return-type -fstack-clash-protection -I '/tmp/citus-14.3.0/src/include' -I'../../../src/include' -I/opt/pg19/include -I/tmp/citus-14.3.0/vendor/safestringlib/include -I. -I./ -I/opt/pg19/include/postgresql/server -I/opt/pg19/include/postgresql/internal -D_GNU_SOURCE      -c -o columnar_customscan.o columnar_customscan.c
+
+## 2) pg_mooncake 0.3.4 → tableam 写入回调 unimplemented!
+126:    unimplemented!("mooncake_scan_rescan");
+135:    unimplemented!("mooncake_scan_getnextslot");
+144:    unimplemented!("mooncake_scan_set_tidrange");
+153:    unimplemented!("mooncake_scan_getnextslot_tidrange");
+158:    unimplemented!("mooncake_parallelscan_estimate");
+
+## 3) pg_duckdb 1.2.2 → tuple_insert/multi_insert 全部 NOT_IMPLEMENTED()
+174:duckdb_tuple_insert(Relation /*relation*/, TupleTableSlot * /*slot*/, CommandId /*cid*/, uint32 /*options*/,
+175-                    BulkInsertState /*bistate*/) {
+176-#else
+177:duckdb_tuple_insert(Relation /*relation*/, TupleTableSlot * /*slot*/, CommandId /*cid*/, int /*options*/,
+178-                    BulkInsertState /*bistate*/) {
+179-#endif
+37:#define NOT_IMPLEMENTED()                                                                                              \
+38-	ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED), errmsg("duckdb does not implement %s", __func__)))

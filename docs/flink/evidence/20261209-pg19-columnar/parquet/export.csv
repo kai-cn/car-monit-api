@@ -1,0 +1,9 @@
+table,rows,pg_bytes,parquet_bytes,export_seconds,rows_per_sec,pg_bytes_per_row,parquet_bytes_per_row,ratio
+ods_rt_szdn_snapshot_flow_addcode,3000000,1756381184,133777222,13.53,221659,585.5,44.6,13.13
+ods_lwzxsfsj_fee_records_01,200000,86302720,11339802,1.64,121977,431.5,56.7,7.61
+ods_rt_szdn_snapshot_flow_provcapture_addcode,200000,109723648,21013555,1.47,136412,548.6,105.1,5.22
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,200000,86728704,10898825,0.90,222223,433.6,54.5,7.96
+ods_lwzxsfsj_fee_station_enter_01,200000,53026816,10053539,0.79,253898,265.1,50.3,5.27
+ods_lwzxsfsj_fee_station_exit_01,200000,74956800,14163286,1.17,170361,374.8,70.8,5.29
+ods_szdn_province_border_vehicle_weight_newstructure,200000,183066624,13833688,1.24,161179,915.3,69.2,13.23
+ods_cxzt_fwqclls,200000,86581248,10246992,0.70,284586,432.9,51.2,8.45

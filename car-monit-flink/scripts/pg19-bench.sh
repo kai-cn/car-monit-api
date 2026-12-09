@@ -26,7 +26,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAR="${JAR:-$ROOT/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar}"
 JAVA_BIN="${JAVA_BIN:-/opt/jdk/jdk-11.0.22+7/bin/java}"
-PG19_JDBC_URL="${PG19_JDBC_URL:-jdbc:postgresql://127.0.0.1:5433/routechk2?currentSchema=jl_data01}"
+PG19_JDBC_URL="${PG19_JDBC_URL:-jdbc:postgresql://127.0.0.1:5433/routechk2?currentSchema=${BENCH_SCHEMA:-jl_data01}}"
 PG19_USER="${PG19_USER:-gaussdb}"
 PG19_PASSWORD="${PG19_PASSWORD:-gaussdb}"
 PG19_CONTAINER="${PG19_CONTAINER:-car-monit-pg19}"
@@ -43,6 +43,8 @@ FREEZE=0
 FREEZE_PIPE=0
 END_FIXED="2026-12-08T12:00:00+08:00"
 EXTRA_ARGS=""
+# 与 21 号文档 §4.1 同口径：-Xms1g -Xmx2g
+JAVA_OPTS="${JAVA_OPTS:--Xms1g -Xmx2g}"
 
 # 负载定义：与 19 号文档 §2 的 300 万基准对齐（门架 300 万 + 8 表各 20 万）
 case_load() {
@@ -77,25 +79,48 @@ case_load "$CASE"
 mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/runs.csv"
 if [ ! -f "$CSV" ]; then
-  echo "ts,case,mode,threads,rep,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,jar" > "$CSV"
+  echo "ts,case,mode,threads,rep,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,jar,schema" > "$CSV"
 fi
 
+# 目标库连接方式：默认容器（docker exec），也可指向宿主本地 PG19 实例。
+#   PG19_PSQL_MODE=local PG19_HOST=127.0.0.1 PG19_PORT=5433 PG19_PSQL_BIN=/opt/pg19/bin/psql
+PG19_PSQL_MODE="${PG19_PSQL_MODE:-docker}"
+PG19_HOST="${PG19_HOST:-127.0.0.1}"
+PG19_PORT="${PG19_PORT:-5433}"
+PG19_PSQL_BIN="${PG19_PSQL_BIN:-/opt/pg19/bin/psql}"
+
 psql_pg19() {
-  docker exec -i "$PG19_CONTAINER" psql -U "$PG19_USER" -d routechk2 -q "$@"
+  if [ "$PG19_PSQL_MODE" = "local" ]; then
+    "$PG19_PSQL_BIN" -h "$PG19_HOST" -p "$PG19_PORT" -U "$PG19_USER" -d routechk2 -q "$@"
+  else
+    docker exec -i "$PG19_CONTAINER" psql -U "$PG19_USER" -d routechk2 -q "$@"
+  fi
 }
 
+# 基准 schema 必须显式指定；默认 jl_data01 只允许在「空库」语义下使用。
+# 与 PG15/16 并存时务必传 BENCH_SCHEMA=bench_xxx，否则会清掉正式数据。
+BENCH_SCHEMA="${BENCH_SCHEMA:-jl_data01}"
+
 truncate_all() {
-  psql_pg19 <<'SQL'
-TRUNCATE jl_data01.ods_rt_szdn_snapshot_flow_addcode,
-         jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode,
-         jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode,
-         jl_data01.ods_lwzxsfsj_fee_records_01,
-         jl_data01.ods_lwzxsfsj_fee_station_enter_01,
-         jl_data01.ods_lwzxsfsj_fee_station_exit_01,
-         jl_data01.ods_szdn_province_border_vehicle_weight_newstructure,
-         jl_data01.ods_cxzt_fwqclls,
-         jl_data01.zdata_trail_fitting;
-SQL
+  psql_pg19 -c "TRUNCATE
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_addcode,
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_provcapture_addcode,
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_stationcapture_addcode,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_records_01,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_station_enter_01,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_station_exit_01,
+         ${BENCH_SCHEMA}.ods_szdn_province_border_vehicle_weight_newstructure,
+         ${BENCH_SCHEMA}.ods_cxzt_fwqclls,
+         ${BENCH_SCHEMA}.zdata_trail_fitting" 2>/dev/null \
+    || psql_pg19 -c "TRUNCATE
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_addcode,
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_provcapture_addcode,
+         ${BENCH_SCHEMA}.ods_rt_szdn_snapshot_flow_stationcapture_addcode,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_records_01,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_station_enter_01,
+         ${BENCH_SCHEMA}.ods_lwzxsfsj_fee_station_exit_01,
+         ${BENCH_SCHEMA}.ods_szdn_province_border_vehicle_weight_newstructure,
+         ${BENCH_SCHEMA}.ods_cxzt_fwqclls"
 }
 
 run_once() {
@@ -113,7 +138,7 @@ run_once() {
   fi
   local start end wall
   start=$(date +%s.%N)
-  "$JAVA_BIN" -Xms1g -Xmx4g -jar "$JAR" --mode=bulk \
+  "$JAVA_BIN" $JAVA_OPTS -jar "$JAR" --mode=bulk \
     --jdbc-url="$PG19_JDBC_URL" --jdbc-user="$PG19_USER" --jdbc-password="$PG19_PASSWORD" \
     --rows="$ROWS" --table-rows="$TABLE_ROWS" --threads="$threads" --days="$DAYS" \
     --end="$END_FIXED" --seed=20261202 --seed-trails=false --commit-rows="$COMMIT_ROWS" \
@@ -130,7 +155,7 @@ run_once() {
     tail -5 "$log" >&2
     return 1
   fi
-  echo "$(date -Iseconds),$CASE,$mode,$threads,$rep,$rows,$total_seconds,$rps,$wall,$COMMIT_ROWS,$(basename "$JAR")" >> "$CSV"
+  echo "$(date -Iseconds),$CASE,$mode,$threads,$rep,$rows,$total_seconds,$rps,$wall,$COMMIT_ROWS,$(basename "$JAR"),$BENCH_SCHEMA" >> "$CSV"
   printf '  %s t=%s r%s: %s 行/s（rows=%s, total=%ss, wall=%ss）\n' "$mode" "$threads" "$rep" "$rps" "$rows" "$total_seconds" "$wall"
 }
 

@@ -31,6 +31,7 @@ JAVA17_HOME="${JAVA17_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 JOB_JAR="${JOB_JAR:-$ROOT/flink-trail-job/target/flink-trail-job-1.0.0.jar}"
 SIM_JAR="${SIM_JAR:-/opt/sim/sim.jar}"
 PGHOST="${PGHOST:-127.0.0.1}"
+PGPORT="${PGPORT:-5432}"
 PGUSER="${PGUSER:-gaussdb}"
 PGDB="${PGDB:-ruoyi}"
 export PGPASSWORD="${PGPASSWORD:-gaussdb}"
@@ -48,8 +49,8 @@ EVID="$ROOT/runtime-logs/link-test-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$EVID"
 LOG="$EVID/link-test.log"
 say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
-psql_q() { psql -h "$PGHOST" -U "$PGUSER" -d "$PGDB" -tAc "$1" 2>&1; }
-psql_t() { psql -h "$PGHOST" -U "$PGUSER" -d "$PGDB" -c "$1" 2>&1 | tee -a "$LOG"; }
+psql_q() { psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDB" -tAc "$1" 2>&1; }
+psql_t() { psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDB" -c "$1" 2>&1 | tee -a "$LOG"; }
 
 fail() { say "FAIL: $*"; FAILED=1; }
 FAILED=0
@@ -86,7 +87,7 @@ SUBMIT=$(JAVA_HOME="$JAVA11_HOME" "$FLINK_HOME/bin/flink" run -d \
   --kafka.topic.raw=device-raw-data \
   --kafka.group.id="$GROUP_ID" \
   --kafka.startup.mode=latest \
-  --jdbc.url="jdbc:postgresql://$PGHOST:5432/$PGDB?currentSchema=jl_data01" \
+  --jdbc.url="jdbc:postgresql://$PGHOST:${PGPORT:-5432}/$PGDB?currentSchema=jl_data01" \
   --jdbc.username="$PGUSER" --jdbc.password="$PGPASSWORD" \
   --jdbc.schema=jl_data01 \
   --job.parallelism=2 \
@@ -189,7 +190,7 @@ psql_t "WITH s AS (
   FROM j WHERE pct IS NOT NULL
 )
 SELECT count(*) pairs,
-       count(*) FILTER (WHERE ct <= pct) time_reversed,
+       count(*) FILTER (WHERE ct < pct) time_reversed,
        count(*) FILTER (WHERE ok AND extract(epoch from (ct-pct)) > 0
                         AND km / (extract(epoch from (ct-pct))/3600.0) > 200) speed_over_200kmh,
        round(max(CASE WHEN ok AND extract(epoch from (ct-pct)) > 0

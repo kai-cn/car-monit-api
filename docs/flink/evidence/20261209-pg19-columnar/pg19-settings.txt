@@ -1,0 +1,22 @@
+# PG19.0 可用访问方法（只有 heap，无任何列存 AM）
+$ select amname, amtype from pg_am order by amtype, amname;
+brin|i
+btree|i
+gin|i
+gist|i
+hash|i
+spgist|i
+heap|t
+
+# PG19 生效参数
+autovacuum = off
+fsync = off
+full_page_writes = off
+io_method = worker
+max_wal_size = 16384
+shared_buffers = 524288
+synchronous_commit = off
+wal_level = minimal
+
+# 版本
+PostgreSQL 19.0 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit

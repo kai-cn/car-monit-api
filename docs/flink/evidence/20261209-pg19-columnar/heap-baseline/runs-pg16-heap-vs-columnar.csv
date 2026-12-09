@@ -1,0 +1,11 @@
+ts,case,format,group,schema,rep,order,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,threads
+2026-12-09T16:13:16+08:00,gantry_3m,binary,bench_col,bench_col,1,AB,4400000,34.8,126364,37.956014055,1000000,2
+2026-12-09T16:13:33+08:00,gantry_3m,binary,bench_col_c,bench_col_c,1,AB,4400000,11.8,371936,14.845294515,1000000,2
+2026-12-09T16:13:48+08:00,gantry_3m,binary,bench_col_c,bench_col_c,2,BA,4400000,11.8,371496,14.906720554,1000000,2
+2026-12-09T16:14:28+08:00,gantry_3m,binary,bench_col,bench_col,2,BA,4400000,35.3,124770,38.305306838,1000000,2
+2026-12-09T16:15:09+08:00,gantry_3m,binary,bench_col,bench_col,3,AB,4400000,37.2,118137,40.353051402,1000000,2
+2026-12-09T16:15:26+08:00,gantry_3m,binary,bench_col_c,bench_col_c,3,AB,4400000,12.1,363757,15.132445625,1000000,2
+2026-12-09T16:15:41+08:00,gantry_3m,binary,bench_col_c,bench_col_c,4,BA,4400000,11.4,386881,14.384164236,1000000,2
+2026-12-09T16:16:21+08:00,gantry_3m,binary,bench_col,bench_col,4,BA,4400000,35.4,124434,38.553521460,1000000,2
+2026-12-09T16:17:02+08:00,gantry_3m,binary,bench_col,bench_col,5,AB,4400000,37.2,118286,40.441789892,1000000,2
+2026-12-09T16:17:18+08:00,gantry_3m,binary,bench_col_c,bench_col_c,5,AB,4400000,11.9,370620,14.864916795,1000000,2
