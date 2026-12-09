@@ -45,13 +45,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Debezium 2.5 的 class 文件是 55.0（Java 11），JDK 8 无法编译 flink-trail-cdc。
-          # 现场仍有 JDK 8，故保留「非 CDC 模块」的 8 兼容性门禁；全量构建由 JDK 11 覆盖。
-          - java: "8"
-            label: "jdk 8, non-CDC"
-            modules: "-pl !flink-trail-cdc"
-          - java: "11"
-            label: "jdk 11, all modules"
+          # Flink 2.2.1 要求 Java 17+，pom 的 maven.compiler.release 已固定为 17，
+          # JDK 8/11 无法编译（实测 error: release version 17 not supported），
+          # 门禁统一切到 17；JDK 8 兼容性不再适用。
+          - java: "17"
+            label: "jdk 17, all modules"
             modules: ""
     steps:
       - name: Checkout
@@ -85,11 +83,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 11
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "11"
+          java-version: "17"
           cache: maven
 
       - name: Package
