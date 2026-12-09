@@ -92,6 +92,11 @@ flink run -c com.ruoyi.flink.job.TrailPipelineJob \
 | [07-WSL环境与服务清单](../docs/flink/07-WSL环境与服务清单.md) | 本机 WSL 中间件（openGauss/Kafka/Redis/ES）与接真实环境的跑法 |
 | [08-实机全链路与千万级压测报告](../docs/flink/08-实机全链路与千万级压测报告.md) | 独立 Kafka/PG/Redis/Flink 集群全链路实测 + 千万级造数与查询基线 |
 | [09-工作记忆](../docs/flink/09-工作记忆.md) | 环境快照、断点续跑、踩坑清单、未验证假设 |
+| [10~18 号专题文档](../docs/flink/) | CDC v2、对账工具、生产级测试、造数调优、冷热分区等逐轮实测与缺陷报告 |
+| [19-造数性能优化与列存调优](../docs/flink/19-造数性能优化与列存调优.md) | 分批提交下沉 writer、列存压缩、同条件 A/B |
+| [20-openGauss造数优化与全链路重测](../docs/flink/20-openGauss造数优化与全链路重测.md) | openGauss 7 造数对照、BUG-26~32、全链路重测 |
+| [21-PG19造数与性能优化](../docs/flink/21-PG19造数与性能优化.md) | PG19 COPY BINARY、逐列一致性校验、FREEZE 并行化负结果 |
+| [06 §24 合并收尾](../docs/flink/06-任务现状与交接.md) | gauss7 远端五提交与本地 PG19 两提交的合并过程与证据 |
 
 ## 6. 测试与压测
 

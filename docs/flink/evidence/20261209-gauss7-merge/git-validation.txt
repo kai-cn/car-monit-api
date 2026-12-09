@@ -1,0 +1,51 @@
+# 合并后 git 验证快照（本轮任务实测）
+# 生成时间: 2026-12-09 14:53:21 +0800
+
+=== 分支与同步状态 ===
+## iot-flink-deepseek...origin/iot-flink-deepseek
+?? docs/flink/evidence/20261209-gauss7-merge/
+
+=== 最近提交图 ===
+*   685e7854 (HEAD -> iot-flink-deepseek, origin/iot-flink-deepseek) merge: 合并远端 openGauss 7 造数兼容与全链路（gauss7 版）
+|\  
+| * 1429a7f9 test(evidence): benchmark复测验证可复现并归档复测数据
+| * 33ccc8a0 docs(evidence): 复核基准口径并用同机复测更正错误归因
+| * 7ae77e4f docs(evidence): 归档 openGauss 装载日志（2.7 亿列存 + 1200 万行存）与分区键回归
+| * a538c084 feat(og): 识别 openGauss 分区键（pg_partition），DELETE 支持分区裁剪
+| * bd0c4ec0 feat(og): openGauss 7.0.0-LTS 造数兼容与全链路编排
+* | 87115c5e perf(sim): FREEZE 并行流水线实现并证伪——瓶颈在服务端单流单核
+* | 30956236 perf(sim): PG19 COPY BINARY 造数优化——300万门架 366k→412k 行/s(+12.3%)
+|/  
+* e1920602 docs(evidence): 归档 A/B 原始数据（runs.csv 26 次运行 + 各用例对照日志）
+* b1169a51 test(sim): 与上一版做同条件 A/B，并补齐缺失证据
+
+=== 合并提交与双父 ===
+commit 685e7854ec4c7424edc8c0a926519fa67db41845
+parents 87115c5ee4c6fe16e24a26bddf08e1407063ec62 1429a7f9d6e222cb618d8f8ab720bb26ef8a815f
+subject merge: 合并远端 openGauss 7 造数兼容与全链路（gauss7 版）
+
+=== 本地相对远端 ahead/behind ===
+0	0
+(格式: 本地独有  远端独有)
+
+=== 双方能力符号共存检查 ===
+-- PG19 侧 --
+135:            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}, copyFormat={}, freeze={}, freezePipeline={}",
+-- openGauss 侧 --
+414:     * 目标库是否存在 {@code pg_partitioned_table}（PostgreSQL 10+ 的声明式分区目录）。
+421:    private static boolean hasPartitionedTable(Connection conn) {
+435:                     "SELECT 1 FROM pg_class WHERE relname = 'pg_partitioned_table' LIMIT 1")) {
+442:            LOG.info("目标库无 pg_partitioned_table（openGauss/GaussDB），分区键统一按 null 处理");
+449:        if (!hasPartitionedTable(conn)) {
+450:            // openGauss：没有声明式分区目录，但有 pg_partition（Oracle 风格分区）。
+453:            String ogSql = "SELECT a.attname FROM pg_partition p"
+464:                        LOG.info("openGauss 分区键 {}.{} -> {}（pg_partition）", schema, table, col);
+
+=== 双方脚本与配置共存 ===
+car-monit-flink/deploy/docker-compose.og.yml
+car-monit-flink/scripts/opengauss/bulk-bench-og.sh
+car-monit-flink/scripts/opengauss/link-test-og.sh
+car-monit-flink/scripts/parity-bench.sh
+car-monit-flink/scripts/pg19-ab.sh
+car-monit-flink/scripts/pg19-bench.sh
+car-monit-flink/scripts/pg19-verify.sh
