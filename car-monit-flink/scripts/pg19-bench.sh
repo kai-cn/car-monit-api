@@ -39,6 +39,8 @@ COMMIT_ROWS=1000000
 DAYS=90
 DRY=0
 COPY_FORMAT="text"
+FREEZE=0
+FREEZE_PIPE=0
 END_FIXED="2026-12-08T12:00:00+08:00"
 EXTRA_ARGS=""
 
@@ -61,6 +63,8 @@ while [ $# -gt 0 ]; do
     --days) DAYS="$2"; shift 2;;
     --dry-run) DRY=1; shift;;
     --copy-format) COPY_FORMAT="$2"; shift 2;;
+    --freeze) FREEZE=1; shift;;
+    --freeze-pipeline) FREEZE_PIPE=1; shift;;
     --end) END_FIXED="$2"; shift 2;;
     --jar) JAR="$2"; shift 2;;
     --extra) EXTRA_ARGS="$2"; shift 2;;
@@ -96,16 +100,24 @@ SQL
 
 run_once() {
   local threads="$1" rep="$2" mode="$3"
+  [ "$FREEZE" = "1" ] && mode="${mode}-freeze"
   local log="$OUT_DIR/${CASE}-${mode}-t${threads}-r${rep}.log"
   local dry_flag=""
   [ "$mode" = "dry" ] && dry_flag="--dry-run=true"
+  local freeze_args=""
+  if [ "$FREEZE" = "1" ]; then
+    # FREEZE 要求整表单事务：commit-rows 必须为 0
+    freeze_args="--freeze=true"
+    COMMIT_ROWS=0
+    [ "$FREEZE_PIPE" = "1" ] && freeze_args="--freeze=true --freeze-pipeline=true"
+  fi
   local start end wall
   start=$(date +%s.%N)
   "$JAVA_BIN" -Xms1g -Xmx4g -jar "$JAR" --mode=bulk \
     --jdbc-url="$PG19_JDBC_URL" --jdbc-user="$PG19_USER" --jdbc-password="$PG19_PASSWORD" \
     --rows="$ROWS" --table-rows="$TABLE_ROWS" --threads="$threads" --days="$DAYS" \
     --end="$END_FIXED" --seed=20261202 --seed-trails=false --commit-rows="$COMMIT_ROWS" \
-    --copy-format="$COPY_FORMAT" \
+    --copy-format="$COPY_FORMAT" $freeze_args \
     --skip-analyze=true $dry_flag $EXTRA_ARGS > "$log" 2>&1
   end=$(date +%s.%N)
   wall=$(echo "$end - $start" | bc)

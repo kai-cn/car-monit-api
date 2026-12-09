@@ -11,6 +11,7 @@ package com.ruoyi.flink.simulator.bulk;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.enumtype.StateType;
 import com.ruoyi.flink.common.jdbc.CopyRowWriter;
+import com.ruoyi.flink.common.jdbc.PipelinedCopyTarget;
 import com.ruoyi.flink.common.jdbc.Payload;
 import com.ruoyi.flink.common.jdbc.TableSchema;
 import com.ruoyi.flink.common.model.EnterExitInfo;
@@ -28,6 +29,7 @@ import com.ruoyi.flink.simulator.gen.VehicleProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.management.ManagementFactory;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -275,18 +277,49 @@ public class BulkDataGenerator {
         return "binary".equals(copyFormat);
     }
 
-    /** 是否使用 COPY ... FREEZE（要求表在当前事务内被 TRUNCATE，仅单线程单事务可用）。 */
+    /** 是否使用 COPY ... FREEZE（要求表在当前事务内被 TRUNCATE）。 */
     private boolean freezeCopy = false;
+
+    /** FREEZE 并行模式：每表一条写线程，多 worker 只做编码。 */
+    private boolean pipelined = false;
+
+    /**
+     * 是否允许 FREEZE 走流水线（默认关闭）。
+     *
+     * <p>实测（PG19，4 核/8 GiB，300 万门架 + 8 表各 20 万）流水线版 147k~185k 行/s，
+     * 反而不如单线程直写 213k~216k：一张表的 COPY 流只由一个后端进程处理（单核），
+     * 客户端并不是瓶颈，把编码拆到多线程只是多了一次块交接与线程切换。
+     * 该能力保留给「分区表并行装载」——那时每分区各有一条流，多 producer 才有意义。</p>
+     */
+    private boolean freezePipeline = false;
+
+    /** 流水线模式下每张表的写通道（表名 → 通道）。 */
+    private final Map<String, PipelinedCopyTarget> pipelines =
+            new LinkedHashMap<String, PipelinedCopyTarget>();
 
     /**
      * 启用 COPY FREEZE。
      *
      * <p>FREEZE 跳过 WAL 与提交后的 hint-bit 写入，但 PostgreSQL 要求目标表
-     * 「在当前事务内被创建或 TRUNCATE」。因此本模式会在每张表的连接上先 TRUNCATE，
-     * 只能配合 {@code threads=1}、{@code commitRows=0} 使用；多线程会重复 TRUNCATE 并互相阻塞。</p>
+     * 「在当前事务内被创建或 TRUNCATE」。因此本模式会在每张表的写事务里先 TRUNCATE，
+     * 且必须 {@code commitRows=0}（整表单事务）。</p>
+     *
+     * <p>{@code threads>1} 时自动切到流水线模式：TRUNCATE 与 COPY 流仍由每表一条写线程独占，
+     * 多个 worker 并行编码后按块投喂，既守住 FREEZE 的单写者前提，又不再把编码压在一个核上。</p>
      */
     public BulkDataGenerator withFreeze(boolean freeze) {
         this.freezeCopy = freeze;
+        return this;
+    }
+
+    /**
+     * 允许 {@code --freeze} 配合 {@code threads>1}：每表一条写线程 + 多 producer 编码。
+     *
+     * <p>默认关闭。非分区表上实测无收益（见字段注释），关闭时 {@code freeze+threads>1}
+     * 仍直接报错，避免多个 worker 各自 TRUNCATE 同一张表把数据清空。</p>
+     */
+    public BulkDataGenerator withFreezePipeline(boolean enabled) {
+        this.freezePipeline = enabled;
         return this;
     }
 
@@ -411,12 +444,6 @@ public class BulkDataGenerator {
             throw new IllegalArgumentException("--freeze 只能配合单事务（commit-rows=0）使用："
                     + "FREEZE 要求表在当前事务内被 TRUNCATE，分批提交会破坏该前提");
         }
-        if (freezeCopy && workers > 1) {
-            // 每个 worker 的表连接都会独立 TRUNCATE 同一张表：后一个 worker 会把前一个
-            // 已提交的批次清空（或互相等锁）。FREEZE 的语义决定了它只能单写者。
-            throw new IllegalArgumentException("--freeze 只能单线程运行（threads=1）："
-                    + "多 worker 会重复 TRUNCATE 同一张表，导致数据互相覆盖或锁等待，当前 threads=" + workers);
-        }
         Instant rangeEnd = this.dataEnd == null
                 ? Instant.now().minusSeconds(12 * 3600L) : this.dataEnd;
         this.dataEnd = rangeEnd;
@@ -431,28 +458,48 @@ public class BulkDataGenerator {
                 IndexMaintenance.dropSecondaryIndexes(conn, schema, tables);
             }
         }
+        // 流水线必须在分区维护与删索引之后建立：它一开事务就 TRUNCATE 并持有
+        // AccessExclusiveLock 到装载结束，先建会把后续的 DROP INDEX / 分区 DDL 锁死。
+        // FREEZE 的单写者限制也由它消解：一张表仍只有一个写事务（TRUNCATE 一次），
+        // 但编码由多个 worker 并行完成后经块队列投喂给该表的写线程。
+        if (freezeCopy && workers > 1) {
+            if (!freezePipeline) {
+                throw new IllegalArgumentException("--freeze 只能单线程运行（threads=1）："
+                        + "多 worker 会各自 TRUNCATE 同一张表，导致数据互相覆盖或锁等待；"
+                        + "确需并行请加 --freeze-pipeline=true（每表单写线程，实测非分区表无收益）");
+            }
+            openPipelines(workers);
+        }
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         List<Future<?>> futures = new ArrayList<Future<?>>();
-        for (int i = 0; i < workers; i++) {
-            final long workerSeed = seed + i * 7919L;
-            futures.add(pool.submit(() -> {
-                try {
-                    runWorker(workerSeed, network, targets, counters, vehiclePool);
-                } catch (Exception e) {
-                    throw new IllegalStateException("造数线程失败", e);
-                }
-                return null;
-            }));
-        }
-        pool.shutdown();
-        for (Future<?> future : futures) {
-            future.get();
-        }
+        try {
+            for (int i = 0; i < workers; i++) {
+                final long workerSeed = seed + i * 7919L;
+                futures.add(pool.submit(() -> {
+                    try {
+                        runWorker(workerSeed, network, targets, counters, vehiclePool);
+                    } catch (Exception e) {
+                        throw new IllegalStateException("造数线程失败", e);
+                    }
+                    return null;
+                }));
+            }
+            pool.shutdown();
+            for (Future<?> future : futures) {
+                future.get();
+            }
 
-        // 稀疏表按行补数：保证「每张流水表都达到目标行数」，同时不破坏核心表的行程自洽性。
-        // 主循环结束后 CPU 已空闲，这里用满线程数——服务区/称重表按行程比例只有 0.2~0.7 行/行程，
-        // 若仍按行程凑数，千万级需要数千万行程（实测 4 线程要跑 5 小时）。
-        fillSparseTables(network, targets, counters, workers);
+            // 稀疏表按行补数：保证「每张流水表都达到目标行数」，同时不破坏核心表的行程自洽性。
+            // 主循环结束后 CPU 已空闲，这里用满线程数——服务区/称重表按行程比例只有 0.2~0.7 行/行程，
+            // 若仍按行程凑数，千万级需要数千万行程（实测 4 线程要跑 5 小时）。
+            fillSparseTables(network, targets, counters, workers);
+            // 流水线模式：所有 producer 已关闭，这里排空块队列、写 EOF 并逐表提交。
+            finishPipelines();
+        } catch (Exception e) {
+            pool.shutdownNow();
+            abortPipelines();
+            throw e;
+        }
         long writeEnd = System.currentTimeMillis();
         double writeSeconds = Math.max(1L, writeEnd - begin) / 1000D;
         long writtenRows = 0L;
@@ -482,8 +529,90 @@ public class BulkDataGenerator {
         }
         LOG.info("批量生成完成: 并行度={}, 总行数={}, 耗时={}s, 吞吐={} 行/s",
                 workers, total, String.format("%.1f", seconds), String.format("%.0f", total / seconds));
+        // 客户端 CPU 占用：区分「客户端编码打满」与「在等服务端」是判断能否继续加并行的前提。
+        // 4 核配额下平均 >3.5 核说明瓶颈在客户端；<2 核说明在等 PG 或等锁。
+        java.lang.management.OperatingSystemMXBean os = ManagementFactory.getOperatingSystemMXBean();
+        if (os instanceof com.sun.management.OperatingSystemMXBean) {
+            double cpuSeconds = ((com.sun.management.OperatingSystemMXBean) os).getProcessCpuTime() / 1e9;
+            LOG.info("客户端 CPU: {}s（平均 {} 核 / 配额 4 核）",
+                    String.format("%.1f", cpuSeconds), String.format("%.2f", cpuSeconds / seconds));
+        }
         LOG.info("各表行数: {}", written);
         return written;
+    }
+
+    /**
+     * 建立「每表一条写线程」的 COPY 流水线（仅 FREEZE 且并行度 &gt; 1 时使用）。
+     *
+     * <p>表连接在本方法内一次性打开并各自 TRUNCATE：TRUNCATE 拿的是 AccessExclusiveLock，
+     * 一直持有到装载结束提交，因此期间该表不能被其他会话访问——造数场景可接受，
+     * 但必须保证此时没有 Flink 作业在写同一张表。</p>
+     */
+    private void openPipelines(int workers) throws Exception {
+        int queueDepth = Math.max(8, workers * 4);
+        int poolSize = workers * 2 + 2;
+        try (Connection meta = DriverManager.getConnection(jdbcUrl, user, password)) {
+            for (StateType type : PRIMARY_KEYS.keySet()) {
+                TableSchema tableSchema = TableSchema.load(meta, schema, type.table(), PRIMARY_KEYS.get(type));
+                pipelines.put(type.table(), newPipeline(tableSchema, queueDepth, poolSize));
+            }
+            if (seedTrails) {
+                TableSchema trailSchema = TableSchema.load(meta, schema, "zdata_trail_fitting", "cid");
+                pipelines.put("zdata_trail_fitting", newPipeline(trailSchema, queueDepth, poolSize));
+            }
+        } catch (Exception e) {
+            abortPipelines();
+            throw e;
+        }
+        pipelined = true;
+        LOG.info("FREEZE 流水线模式：{} 张表各 1 条写线程，{} 个 worker 并行编码（队列 {} 块/表）",
+                pipelines.size(), workers, queueDepth);
+    }
+
+    private PipelinedCopyTarget newPipeline(TableSchema tableSchema, int queueDepth, int poolSize)
+            throws Exception {
+        Connection conn = DriverManager.getConnection(jdbcUrl, user, password);
+        try {
+            tuneForBulkLoad(conn);
+            return new PipelinedCopyTarget(conn, tableSchema, binaryCopy(), true, queueDepth, poolSize);
+        } catch (Exception e) {
+            conn.close();
+            throw e;
+        }
+    }
+
+    /** 排空各表块队列、写 EOF 并逐表提交；任一表失败即回滚其余表。 */
+    private void finishPipelines() throws Exception {
+        if (!pipelined) {
+            return;
+        }
+        Exception failure = null;
+        for (PipelinedCopyTarget target : pipelines.values()) {
+            try {
+                target.finish();
+            } catch (Exception e) {
+                if (failure == null) {
+                    failure = e;
+                }
+            }
+        }
+        pipelined = false;
+        if (failure != null) {
+            abortPipelines();
+            throw failure;
+        }
+    }
+
+    private void abortPipelines() {
+        for (PipelinedCopyTarget target : pipelines.values()) {
+            try {
+                target.abort();
+            } catch (Exception e) {
+                LOG.warn("回滚流水线失败: {}", target.getTable(), e);
+            }
+        }
+        pipelines.clear();
+        pipelined = false;
     }
 
     /**
@@ -493,7 +622,18 @@ public class BulkDataGenerator {
      * 若 9 张表共用一条连接，切换表时驱动会阻塞在 {@code QueryExecutorImpl.waitOnLock}
      * （实测直接死锁，4 个 worker 全部停在 {@code CopyManager.copyIn}）。</p>
      */
-    private final class TableChannel implements AutoCloseable {
+    private interface RowTarget extends AutoCloseable {
+
+        void write(Payload payload) throws Exception;
+
+        /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲。 */
+        boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception;
+
+        @Override
+        void close() throws Exception;
+    }
+
+    private final class TableChannel implements RowTarget {
 
         private final Connection connection;
         private CopyRowWriter writer;
@@ -522,12 +662,13 @@ public class BulkDataGenerator {
             this.writer = new CopyRowWriter(this.connection, schema, commitRows, binaryCopy(), freezeCopy);
         }
 
-        private void write(Payload payload) throws Exception {
+        @Override
+        public void write(Payload payload) throws Exception {
             writer.write(payload);
         }
 
         /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲；分批提交同样由 writer 内部完成。 */
-        private boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
             return builder.writeTo(writer, plan);
         }
 
@@ -546,6 +687,49 @@ public class BulkDataGenerator {
         }
     }
 
+    /**
+     * 流水线通道：producer 侧只编码，不碰连接。
+     *
+     * <p>用于 {@code --freeze} 且并行度 &gt; 1 的场景：写事务与 COPY 流由
+     * {@link PipelinedCopyTarget} 独占一条线程，多个 worker 通过块队列并发投喂，
+     * 从而既满足 FREEZE「表单事务 + 单写者」的前提，又不再把编码压在一个核上。</p>
+     */
+    private final class PipelinedChannel implements RowTarget {
+
+        private final PipelinedCopyTarget.Producer producer;
+
+        private PipelinedChannel(PipelinedCopyTarget target) {
+            this.producer = target.newProducer();
+        }
+
+        @Override
+        public void write(Payload payload) throws Exception {
+            producer.writer().write(payload);
+        }
+
+        @Override
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
+            return builder.writeTo(producer.writer(), plan);
+        }
+
+        @Override
+        public void close() throws Exception {
+            producer.close();
+        }
+    }
+
+    /** 按当前模式打开一张表的写入通道：流水线模式不建连接，直连模式一表一连接。 */
+    private RowTarget openChannel(String table, TableSchema schema) throws Exception {
+        if (pipelined) {
+            PipelinedCopyTarget target = pipelines.get(table);
+            if (target == null) {
+                throw new IllegalStateException("流水线缺少表 " + table);
+            }
+            return new PipelinedChannel(target);
+        }
+        return new TableChannel(schema, dryRun);
+    }
+
     private void runWorker(long workerSeed, RoadNetwork network, Map<String, Long> targets,
                            Map<String, AtomicLong> counters, VehicleProfile[] vehiclePool) throws Exception {
         Map<StateType, TableSchema> schemas = new LinkedHashMap<StateType, TableSchema>();
@@ -559,8 +743,8 @@ public class BulkDataGenerator {
             }
         }
 
-        Map<StateType, TableChannel> channels = new EnumMap<StateType, TableChannel>(StateType.class);
-        final TableChannel[] trailChannel = new TableChannel[1];
+        Map<StateType, RowTarget> channels = new EnumMap<StateType, RowTarget>(StateType.class);
+        final RowTarget[] trailChannel = new RowTarget[1];
         TrailRowBuilder trailRowBuilder = seedTrails ? new TrailRowBuilder(trailSchema) : null;
 
         Random random = new Random(workerSeed);
@@ -577,9 +761,9 @@ public class BulkDataGenerator {
             if (!reserve(counter, targetOf(targets, type.table()))) {
                 return;
             }
-            TableChannel channel = channels.get(type);
+            RowTarget channel = channels.get(type);
             if (channel == null) {
-                channel = new TableChannel(schemas.get(type), dryRun);
+                channel = openChannel(type.table(), schemas.get(type));
                 channels.put(type, channel);
             }
             channel.write(payload);
@@ -611,7 +795,7 @@ public class BulkDataGenerator {
                 if (needTrail && reserve(counters.get("zdata_trail_fitting"),
                         targets.get("zdata_trail_fitting"))) {
                     if (trailChannel[0] == null) {
-                        trailChannel[0] = new TableChannel(trailSchema, dryRun);
+                        trailChannel[0] = openChannel("zdata_trail_fitting", trailSchema);
                     }
                     if (!trailChannel[0].writeTrail(trailRowBuilder, plan)) {
                         // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
@@ -625,11 +809,11 @@ public class BulkDataGenerator {
             }
         } finally {
             Exception failure = null;
-            List<TableChannel> all = new ArrayList<TableChannel>(channels.values());
+            List<RowTarget> all = new ArrayList<RowTarget>(channels.values());
             if (trailChannel[0] != null) {
                 all.add(trailChannel[0]);
             }
-            for (TableChannel channel : all) {
+            for (RowTarget channel : all) {
                 try {
                     channel.close();
                 } catch (Exception e) {
@@ -877,6 +1061,10 @@ public class BulkDataGenerator {
             LOG.info("稀疏表补数完成(DRY-RUN): {} 新增 {} 行", type.table(), generated);
             return;
         }
+        if (pipelined) {
+            fillSparseTablePipelined(type, network, target, counter, slot);
+            return;
+        }
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             conn.setAutoCommit(false);
             tuneForBulkLoad(conn);
@@ -927,6 +1115,42 @@ public class BulkDataGenerator {
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
         }
+    }
+
+    /**
+     * 稀疏表补数的流水线版本：与主循环共用同一条表级 COPY 流。
+     *
+     * <p>FREEZE 下补数不能自己开连接（那会再 TRUNCATE 一次，把前面写好的行清空），
+     * 只能作为额外 producer 挂到已存在的表通道上。</p>
+     */
+    private void fillSparseTablePipelined(StateType type, RoadNetwork network, long target,
+                                          AtomicLong counter, int slot) throws Exception {
+        Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
+        EventFactory factory = new EventFactory();
+        Instant end = dataEnd == null ? Instant.now().minusSeconds(12 * 3600L) : dataEnd;
+        Instant start = end.minusSeconds(days * 86400L);
+        long generated = 0L;
+        long lastLog = System.currentTimeMillis();
+        // schema 传 null：流水线通道按表名取已建好的通道，不需要再读表结构
+        try (RowTarget channel = openChannel(type.table(), null)) {
+            while (counter.get() < target) {
+                Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
+                SimEvent event = sparseEvent(type, network, factory, random, time, end);
+                if (event == null) {
+                    continue;
+                }
+                if (!reserve(counter, target)) {
+                    break;
+                }
+                channel.write(event.getPayloadArray());
+                generated++;
+                if (System.currentTimeMillis() - lastLog > 30000L) {
+                    LOG.info("稀疏表 {} 已生成 {} 行（目标 {}）", type.table(), counter.get(), target);
+                    lastLog = System.currentTimeMillis();
+                }
+            }
+        }
+        LOG.info("稀疏表补数完成(流水线): {} 新增 {} 行", type.table(), generated);
     }
 
     /**

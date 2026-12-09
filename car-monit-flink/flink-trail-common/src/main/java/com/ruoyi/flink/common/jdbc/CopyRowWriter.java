@@ -38,6 +38,17 @@ import java.util.List;
 public final class CopyRowWriter implements Closeable {
 
     /**
+     * 块消费者：pipelined 模式下 {@link #flush()} 不再自己写 socket，而是把整块交给写入线程。
+     *
+     * <p>实现必须返回一个可复用的空缓冲（通常来自池）；返回 {@code null} 时本 writer 自行分配。
+     * 交出所有权的 {@code block} 由消费者负责归还池，本 writer 之后不再访问它。</p>
+     */
+    public interface BlockSink {
+
+        byte[] accept(byte[] block, int length) throws IOException;
+    }
+
+    /**
      * 单次推送的字节阈值。默认 1 MB；可用 {@code -Dcopy.flush.bytes=4194304} 调整。
      *
      * <p>4 核环境下 COPY 的 syscall/驱动开销随推送次数线性增长，2 MB~4 MB 能明显减少往返，
@@ -46,6 +57,11 @@ public final class CopyRowWriter implements Closeable {
     private static final int FLUSH_BYTES = Integer.getInteger("copy.flush.bytes", 1 << 20);
 
     private static final byte[] NULL_BYTES = {'\\', 'N'};
+
+    /** 单块目标字节数（供流水线分配缓冲用）。 */
+    public static int flushBytes() {
+        return FLUSH_BYTES;
+    }
 
     /** COPY BINARY 文件签名：{@code PGCOPY\n\377\r\n\0}。 */
     private static final byte[] BINARY_SIGNATURE = {
@@ -101,6 +117,25 @@ public final class CopyRowWriter implements Closeable {
     private int rowLengthPosition;
     /** binary 模式当前行起始偏移，异常时回滚用。 */
     private int rowStartPosition;
+
+    /** 非空表示块交接模式：本 writer 不持有连接，只负责编码。 */
+    private BlockSink blockSink;
+
+    /**
+     * 绑定块消费者，把「编码」与「写 socket」拆到不同线程。
+     *
+     * <p>必须在本 writer 第一次 {@link #flush()} 之前调用。绑定后本 writer 通常由
+     * {@link #CopyRowWriter(TableSchema, boolean)} 这类无连接构造器创建：COPY 头与
+     * EOF 标记都由持有连接的一方写，本 writer 只产出中间的行块。</p>
+     */
+    public void attachBlockSink(BlockSink sink) {
+        this.blockSink = sink;
+    }
+
+    /** 是否处于块交接模式。 */
+    public boolean isPipelined() {
+        return blockSink != null;
+    }
 
     public CopyRowWriter(Connection connection, TableSchema schema) throws SQLException {
         this(connection, schema, false, 0L, false, false);
@@ -816,6 +851,12 @@ public final class CopyRowWriter implements Closeable {
         if (position == 0) {
             return;
         }
+        if (blockSink != null) {
+            byte[] next = blockSink.accept(buffer, position);
+            buffer = next != null ? next : new byte[FLUSH_BYTES + 8192];
+            position = 0;
+            return;
+        }
         if (discard) {
             String dump = System.getProperty("copy.dump");
             if (dump != null && !dumped) {
@@ -1039,6 +1080,13 @@ public final class CopyRowWriter implements Closeable {
 
     /** 强制提交当前批次（供外部在批次边界调用）。 */
     public void checkpoint() throws IOException {
+        if (blockSink != null) {
+            // 块交接模式下 writer 不持有连接，批次边界由持有连接的一方决定：
+            // FREEZE 又要求整表单事务，这里只把尾巴推给写入线程。
+            flush();
+            rowsAtLastCommit = rows;
+            return;
+        }
         if (discard) {
             position = 0;
             return;
@@ -1064,6 +1112,12 @@ public final class CopyRowWriter implements Closeable {
 
     @Override
     public void close() throws IOException {
+        if (blockSink != null) {
+            // 只把尾部数据推给写入线程：EOF 与 endCopy 由持有连接的一方负责，
+            // 否则多个 producer 会往同一条 COPY 流里各写一个 EOF。
+            flush();
+            return;
+        }
         if (binary && !discard) {
             ensure(2);
             writeInt2(-1);

@@ -1,0 +1,26 @@
+# 运行期 pg_stat_activity 采样（freeze 流水线 t2，8 张表 440 万行）
+# 查询：select wait_event_type||':'||wait_event, count(*) from pg_stat_activity
+#       where state='active' and query like 'COPY%' group by 1;
+# 每 3 秒一次，连续 6 次：
+Client:ClientRead|7
+IO:DataFileWrite|1
+--
+Client:ClientRead|7
+CPU:-|1
+--
+Client:ClientRead|7
+CPU:-|1
+--
+Client:ClientRead|7
+CPU:-|1
+--
+Client:ClientRead|7
+CPU:-|1
+--
+Client:ClientRead|7
+CPU:-|1
+--
+# 结论：7/8 的后端在等客户端数据，任一时刻只有 1 个后端在跑。
+# 但客户端进程 CPU 只有 0.8~1.0 核（4 核配额），说明不是客户端算不过来，
+# 而是数据只往「门架表」这一条流上挤：该表的 COPY 由单个后端串行处理（单核上限），
+# 队列满后 producer 被阻塞，其余 7 张表拿不到行，后端空转。

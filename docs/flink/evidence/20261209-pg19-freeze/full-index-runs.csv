@@ -1,0 +1,4 @@
+ts,case,mode,threads,rep,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,jar
+2026-12-09T02:28:10+08:00,gantry_3m,binary-freeze,4,1,4400000,44.4,99115,45.018822959,0,flink-trail-simulator-1.0.0.jar
+2026-12-09T02:28:56+08:00,gantry_3m,binary-freeze,1,1,4400000,40.7,108124,41.340750712,0,flink-trail-simulator-1.0.0.jar
+2026-12-09T02:29:58+08:00,gantry_3m,binary-freeze,4,1,4400000,48.3,91075,49.021899138,0,flink-trail-simulator-1.0.0.jar
