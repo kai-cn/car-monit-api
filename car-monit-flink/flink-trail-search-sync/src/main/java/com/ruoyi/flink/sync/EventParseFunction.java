@@ -5,10 +5,10 @@
  */
 package com.ruoyi.flink.sync;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.cdc.ChangeEvent;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.util.Json;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.streaming.api.functions.ProcessFunction;
 import org.apache.flink.util.Collector;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -40,7 +40,7 @@ public final class EventParseFunction extends ProcessFunction<String, ChangeEven
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         Properties props = new Properties();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrap);
         props.put(ProducerConfig.ACKS_CONFIG, "all");

@@ -1,0 +1,4 @@
+ts,case,mode,threads,rep,rows,total_seconds,rows_per_sec,wall_seconds,commit_rows,jar
+2026-12-09T19:03:13+08:00,gantry_3m,binary,2,1,4400000,15.0,292417,15.671051856,1000000,flink-trail-simulator-1.0.0.jar
+2026-12-09T19:03:32+08:00,gantry_3m,binary,2,2,4400000,17.2,255769,17.784681157,1000000,flink-trail-simulator-1.0.0.jar
+2026-12-09T19:03:48+08:00,gantry_3m,binary,2,3,4400000,15.1,291507,15.714201852,1000000,flink-trail-simulator-1.0.0.jar

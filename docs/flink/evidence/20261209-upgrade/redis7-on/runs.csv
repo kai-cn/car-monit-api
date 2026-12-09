@@ -1,0 +1,4 @@
+ts,label,rep,rate_trips,produce_s,sent_events,archived,ods_rows,trail_rows,outbox_rows,dlq_rows,drain_s,total_s,produce_ev_s,e2e_ev_s,archive_window_s,archive_ev_s,cpu_flink_tm,cpu_pg,cpu_kafka,cpu_redis,parallelism,redis
+2026-12-09T18:48:16+08:00,redis7-on,1,2000,9,83957,83957,83957,2004,2033,0,30,45,9328,5573,15,5573,0,0,0,0,2,true
+2026-12-09T18:49:14+08:00,redis7-on,2,2000,8,83742,83600,83600,2002,2034,0,30,44,10467,5971,14,5971,0,0,0,0,2,true
+2026-12-09T18:50:13+08:00,redis7-on,3,2000,7,83359,83359,83359,2004,2036,0,30,43,11908,6400,13,6400,0,0,0,0,2,true

@@ -1,0 +1,1328 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] car-monit-flink                                                    [pom]
+[INFO] flink-trail-common                                                 [jar]
+[INFO] flink-trail-job                                                    [jar]
+[INFO] flink-trail-simulator                                              [jar]
+[INFO] flink-trail-tools                                                  [jar]
+[INFO] flink-trail-cdc                                                    [jar]
+[INFO] flink-trail-search-sync                                            [jar]
+[INFO] 
+[INFO] ---------------------< com.ruoyi:car-monit-flink >----------------------
+[INFO] Building car-monit-flink 1.0.0                                     [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ car-monit-flink ---
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-common >--------------------
+[INFO] Building flink-trail-common 1.0.0                                  [2/7]
+[INFO]   from flink-trail-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-common ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-common/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-common ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-common ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 37 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-common ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-common ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-common ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-common ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-common/target/flink-trail-common-1.0.0.jar
+[INFO] 
+[INFO] ---------------------< com.ruoyi:flink-trail-job >----------------------
+[INFO] Building flink-trail-job 1.0.0                                     [3/7]
+[INFO]   from flink-trail-job/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-job ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-job/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-job ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-job ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 13 source files with javac [debug release 17] to target/classes
+[INFO] /workspace/repo/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/TrailPipelineJob.java: Some input files use or override a deprecated API.
+[INFO] /workspace/repo/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/TrailPipelineJob.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-job ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-job ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-job ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-job ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-job/target/flink-trail-job-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.5.1:shade (default) @ flink-trail-job ---
+[INFO] Including com.ruoyi:flink-trail-common:jar:1.0.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.3 in the shaded jar.
+[INFO] Including org.apache.flink:flink-core-api:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.commons:commons-lang3:jar:3.18.0 in the shaded jar.
+[INFO] Including org.snakeyaml:snakeyaml-engine:jar:2.6 in the shaded jar.
+[INFO] Including org.apache.commons:commons-text:jar:1.10.0 in the shaded jar.
+[INFO] Including com.esotericsoftware:kryo:jar:5.6.2 in the shaded jar.
+[INFO] Including com.esotericsoftware:reflectasm:jar:1.11.9 in the shaded jar.
+[INFO] Including org.objenesis:objenesis:jar:3.4 in the shaded jar.
+[INFO] Including com.esotericsoftware:minlog:jar:1.3.1 in the shaded jar.
+[INFO] Including commons-collections:commons-collections:jar:3.2.2 in the shaded jar.
+[INFO] Including org.apache.commons:commons-compress:jar:1.26.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-file-sink-common:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream-api:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-rpc-core:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-rpc-akka-loader:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-queryable-state-client-java:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-hadoop-fs:jar:2.2.1 in the shaded jar.
+[INFO] Including commons-io:commons-io:jar:2.15.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-datagen:jar:2.2.1 in the shaded jar.
+[INFO] Including org.javassist:javassist:jar:3.24.0-GA in the shaded jar.
+[INFO] Including tools.profiler:async-profiler:jar:2.9 in the shaded jar.
+[INFO] Including org.apache.commons:commons-math3:jar:3.6.1 in the shaded jar.
+[INFO] Including com.google.code.findbugs:jsr305:jar:1.3.9 in the shaded jar.
+[INFO] Including commons-cli:commons-cli:jar:1.5.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-kafka:jar:5.1.0-2.2 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.22.4 in the shaded jar.
+[INFO] Including org.apache.flink:flink-statebackend-rocksdb:jar:2.2.1 in the shaded jar.
+[INFO] Including com.ververica:frocksdbjni:jar:8.10.0-ververica-1.0 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:4.2.0 in the shaded jar.
+[INFO] Including com.github.luben:zstd-jni:jar:1.5.6-10 in the shaded jar.
+[INFO] Including at.yawk.lz4:lz4-java:jar:1.10.1 in the shaded jar.
+[INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.7 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.3 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+[INFO] Including redis.clients:jedis:jar:4.3.2 in the shaded jar.
+[INFO] Including org.apache.commons:commons-pool2:jar:2.11.1 in the shaded jar.
+[INFO] Including org.json:json:jar:20220320 in the shaded jar.
+[INFO] Including com.google.code.gson:gson:jar:2.8.9 in the shaded jar.
+[INFO] Excluding org.slf4j:slf4j-api:jar:1.7.36 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-streaming-java:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-core:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-metrics-core:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-annotations:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-asm-9:jar:9.6-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-jackson:jar:2.18.2-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-runtime:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-netty:jar:4.1.100.Final-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-zookeeper-3:jar:3.7.2-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-guava:jar:33.4.0-jre-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-clients:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.logging.log4j:log4j-slf4j-impl:jar:2.20.0 from the shaded jar.
+[INFO] Excluding org.apache.logging.log4j:log4j-api:jar:2.20.0 from the shaded jar.
+[INFO] Excluding org.apache.logging.log4j:log4j-core:jar:2.20.0 from the shaded jar.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-statebackend-rocksdb-2.2.1.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, objenesis-3.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE
+[WARNING] async-profiler-2.9.jar, checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-statebackend-rocksdb-2.2.1.jar, flink-trail-common-1.0.0.jar, flink-trail-job-1.0.0.jar, frocksdbjni-8.10.0-ververica-1.0.jar, gson-2.8.9.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, javassist-3.24.0-GA.jar, jedis-4.3.2.jar, json-20220320.jar, jsr305-1.3.9.jar, kafka-clients-4.2.0.jar, kryo-5.6.2.jar, lz4-java-1.10.1.jar, minlog-1.3.1.jar, objenesis-3.4.jar, postgresql-42.7.3.jar, reflectasm-1.11.9.jar, snakeyaml-engine-2.6.jar, snappy-java-1.1.10.7.jar, zstd-jni-1.5.6-10.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.txt
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-statebackend-rocksdb-2.2.1.jar, frocksdbjni-8.10.0-ververica-1.0.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, objenesis-3.4.jar, postgresql-42.7.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-statebackend-rocksdb-2.2.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /workspace/repo/car-monit-flink/flink-trail-job/target/flink-trail-job-1.0.0.jar with /workspace/repo/car-monit-flink/flink-trail-job/target/flink-trail-job-1.0.0-shaded.jar
+[INFO] 
+[INFO] ------------------< com.ruoyi:flink-trail-simulator >-------------------
+[INFO] Building flink-trail-simulator 1.0.0                               [4/7]
+[INFO]   from flink-trail-simulator/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-simulator ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-simulator/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-simulator ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-simulator ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 16 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-simulator ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-simulator ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-simulator ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-simulator ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.5.1:shade (default) @ flink-trail-simulator ---
+[INFO] Including com.ruoyi:flink-trail-common:jar:1.0.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.15.3 in the shaded jar.
+[INFO] Including org.slf4j:slf4j-api:jar:1.7.36 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:4.2.0 in the shaded jar.
+[INFO] Including com.github.luben:zstd-jni:jar:1.5.6-10 in the shaded jar.
+[INFO] Including at.yawk.lz4:lz4-java:jar:1.10.1 in the shaded jar.
+[INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.7 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.3 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-slf4j-impl:jar:2.20.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-api:jar:2.20.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-core:jar:2.20.0 in the shaded jar.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] checker-qual-3.42.0.jar, flink-trail-common-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, kafka-clients-4.2.0.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar, lz4-java-1.10.1.jar, postgresql-42.7.3.jar, slf4j-api-1.7.36.jar, snappy-java-1.1.10.7.jar, zstd-jni-1.5.6-10.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar, postgresql-42.7.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE
+[WARNING] jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE
+[WARNING] log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, log4j-api-2.20.0.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /workspace/repo/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar with /workspace/repo/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0-shaded.jar
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-tools >---------------------
+[INFO] Building flink-trail-tools 1.0.0                                   [5/7]
+[INFO]   from flink-trail-tools/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for org.apache.yetus:audience-annotations:jar:0.5.0 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-tools ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-tools/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-tools ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-tools ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 16 source files with javac [debug release 17] to target/classes
+[INFO] /workspace/repo/car-monit-flink/flink-trail-tools/src/main/java/com/ruoyi/flink/tools/DlqReplayCli.java: Some input files use unchecked or unsafe operations.
+[INFO] /workspace/repo/car-monit-flink/flink-trail-tools/src/main/java/com/ruoyi/flink/tools/DlqReplayCli.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-tools ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-tools ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-tools ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-tools ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-tools/target/flink-trail-tools-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.5.1:shade (default) @ flink-trail-tools ---
+[INFO] Including com.ruoyi:flink-trail-common:jar:1.0.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.3 in the shaded jar.
+[INFO] Including org.slf4j:slf4j-api:jar:1.7.36 in the shaded jar.
+[INFO] Including com.ruoyi:flink-trail-job:jar:1.0.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-statebackend-rocksdb:jar:2.2.1 in the shaded jar.
+[INFO] Including com.ververica:frocksdbjni:jar:8.10.0-ververica-1.0 in the shaded jar.
+[INFO] Including redis.clients:jedis:jar:4.3.2 in the shaded jar.
+[INFO] Including org.apache.commons:commons-pool2:jar:2.11.1 in the shaded jar.
+[INFO] Including org.json:json:jar:20220320 in the shaded jar.
+[INFO] Including com.google.code.gson:gson:jar:2.8.9 in the shaded jar.
+[INFO] Including com.ruoyi:flink-trail-simulator:jar:1.0.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-streaming-java:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-core:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-core-api:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-metrics-core:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-annotations:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-shaded-asm-9:jar:9.6-20.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-shaded-jackson:jar:2.18.2-20.0 in the shaded jar.
+[INFO] Including org.snakeyaml:snakeyaml-engine:jar:2.6 in the shaded jar.
+[INFO] Including org.apache.commons:commons-text:jar:1.10.0 in the shaded jar.
+[INFO] Including com.esotericsoftware:kryo:jar:5.6.2 in the shaded jar.
+[INFO] Including com.esotericsoftware:reflectasm:jar:1.11.9 in the shaded jar.
+[INFO] Including org.objenesis:objenesis:jar:3.4 in the shaded jar.
+[INFO] Including com.esotericsoftware:minlog:jar:1.3.1 in the shaded jar.
+[INFO] Including commons-collections:commons-collections:jar:3.2.2 in the shaded jar.
+[INFO] Including org.apache.flink:flink-file-sink-common:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-runtime:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream-api:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-rpc-core:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-rpc-akka-loader:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-queryable-state-client-java:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-hadoop-fs:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-shaded-netty:jar:4.1.100.Final-20.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-shaded-zookeeper-3:jar:3.7.2-20.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-datagen:jar:2.2.1 in the shaded jar.
+[INFO] Including org.javassist:javassist:jar:3.24.0-GA in the shaded jar.
+[INFO] Including tools.profiler:async-profiler:jar:2.9 in the shaded jar.
+[INFO] Including org.apache.flink:flink-shaded-guava:jar:33.4.0-jre-20.0 in the shaded jar.
+[INFO] Including org.apache.commons:commons-math3:jar:3.6.1 in the shaded jar.
+[INFO] Including com.google.code.findbugs:jsr305:jar:1.3.9 in the shaded jar.
+[INFO] Including org.apache.flink:flink-clients:jar:2.2.1 in the shaded jar.
+[INFO] Including commons-cli:commons-cli:jar:1.5.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-kafka:jar:5.1.0-2.2 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.22.4 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:4.2.0 in the shaded jar.
+[INFO] Including com.github.luben:zstd-jni:jar:1.5.6-10 in the shaded jar.
+[INFO] Including at.yawk.lz4:lz4-java:jar:1.10.1 in the shaded jar.
+[INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.7 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.3 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+[INFO] Including org.springframework.kafka:spring-kafka-test:jar:2.9.13 in the shaded jar.
+[INFO] Including org.springframework:spring-context:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-aop:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-beans:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-core:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-jcl:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-expression:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework:spring-test:jar:5.3.29 in the shaded jar.
+[INFO] Including org.springframework.retry:spring-retry:jar:1.3.4 in the shaded jar.
+[INFO] Including org.apache.zookeeper:zookeeper:jar:3.6.3 in the shaded jar.
+[INFO] Including org.apache.zookeeper:zookeeper-jute:jar:3.6.3 in the shaded jar.
+[INFO] Including org.apache.yetus:audience-annotations:jar:0.5.0 in the shaded jar.
+[INFO] Including io.netty:netty-handler:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-common:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-resolver:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-buffer:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-transport:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-codec:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-transport-native-epoll:jar:4.1.63.Final in the shaded jar.
+[INFO] Including io.netty:netty-transport-native-unix-common:jar:4.1.63.Final in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:test:3.2.3 in the shaded jar.
+[INFO] Including org.lz4:lz4-java:jar:1.8.0 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-metadata:jar:3.2.3 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-server-common:jar:3.2.3 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-raft:jar:3.2.3 in the shaded jar.
+[INFO] Including com.yammer.metrics:metrics-core:jar:2.2.0 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-streams-test-utils:jar:3.2.3 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-streams:jar:3.2.3 in the shaded jar.
+[INFO] Including org.rocksdb:rocksdbjni:jar:6.29.4.1 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka_2.13:jar:3.2.3 in the shaded jar.
+[INFO] Including org.scala-lang:scala-library:jar:2.13.8 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-storage:jar:3.2.3 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-storage-api:jar:3.2.3 in the shaded jar.
+[INFO] Including net.sourceforge.argparse4j:argparse4j:jar:0.7.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.module:jackson-module-scala_2.13:jar:2.13.3 in the shaded jar.
+[INFO] Including com.thoughtworks.paranamer:paranamer:jar:2.8 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.dataformat:jackson-dataformat-csv:jar:2.13.3 in the shaded jar.
+[INFO] Including net.sf.jopt-simple:jopt-simple:jar:5.0.4 in the shaded jar.
+[INFO] Including org.bitbucket.b_c:jose4j:jar:0.7.9 in the shaded jar.
+[INFO] Including org.scala-lang.modules:scala-collection-compat_2.13:jar:2.6.0 in the shaded jar.
+[INFO] Including org.scala-lang.modules:scala-java8-compat_2.13:jar:1.0.2 in the shaded jar.
+[INFO] Including org.scala-lang:scala-reflect:jar:2.13.8 in the shaded jar.
+[INFO] Including com.typesafe.scala-logging:scala-logging_2.13:jar:3.9.4 in the shaded jar.
+[INFO] Including io.dropwizard.metrics:metrics-core:jar:4.1.12.1 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka_2.13:jar:test:3.2.3 in the shaded jar.
+[INFO] Including io.zonky.test:embedded-postgres:jar:2.0.7 in the shaded jar.
+[INFO] Including io.zonky.test.postgres:embedded-postgres-binaries-darwin-amd64:jar:14.10.1 in the shaded jar.
+[INFO] Including io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64-alpine:jar:14.10.1 in the shaded jar.
+[INFO] Including org.apache.commons:commons-lang3:jar:3.12.0 in the shaded jar.
+[INFO] Including org.apache.commons:commons-compress:jar:1.26.0 in the shaded jar.
+[INFO] Including org.tukaani:xz:jar:1.9 in the shaded jar.
+[INFO] Including commons-io:commons-io:jar:2.11.0 in the shaded jar.
+[INFO] Including commons-codec:commons-codec:jar:1.15 in the shaded jar.
+[INFO] Including io.zonky.test.postgres:embedded-postgres-binaries-windows-amd64:jar:15.4.0 in the shaded jar.
+[INFO] Including io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64:jar:15.4.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-slf4j-impl:jar:2.20.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-api:jar:2.20.0 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-core:jar:2.20.0 in the shaded jar.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] flink-trail-job-1.0.0.jar, jackson-core-2.22.4.jar define 72 overlapping classes and resources: 
+[WARNING]   - META-INF.versions.11.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.BigSignificand
+[WARNING]   - META-INF.versions.11.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastDoubleSwar
+[WARNING]   - META-INF.versions.11.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastIntegerMath
+[WARNING]   - META-INF.versions.17.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastDoubleSwar
+[WARNING]   - META-INF.versions.17.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastIntegerMath
+[WARNING]   - META-INF.versions.21.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastDoubleSwar
+[WARNING]   - META-INF.versions.21.com.fasterxml.jackson.core.internal.shaded.fdp.v2_22_4.FastIntegerMath
+[WARNING]   - META-INF/FastDoubleParser-ThirdParty-LICENSE
+[WARNING]   - META-INF/Schubfach-LICENSE
+[WARNING]   - com.fasterxml.jackson.core.ErrorReportConfiguration
+[WARNING]   - 62 more...
+[WARNING] checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-codec-1.15.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.11.0.jar, commons-lang3-3.12.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] flink-shaded-jackson-2.18.2-20.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-core-2.22.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/FastDoubleParser-LICENSE
+[WARNING] flink-trail-job-1.0.0.jar, jackson-datatype-jdk8-2.22.4.jar define 24 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/pom.xml
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.BaseScalarOptionalDeserializer
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.DoubleStreamSerializer
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.IntStreamSerializer
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.Jdk8BeanSerializerModifier
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.Jdk8Deserializers
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.Jdk8Module
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.Jdk8OptionalBeanPropertyWriter
+[WARNING]   - com.fasterxml.jackson.datatype.jdk8.Jdk8Serializers
+[WARNING]   - 14 more...
+[WARNING] commons-compress-1.26.0.jar, flink-trail-job-1.0.0.jar define 573 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-compress/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-compress/pom.xml
+[WARNING]   - org.apache.commons.compress.MemoryLimitException
+[WARNING]   - org.apache.commons.compress.PasswordRequiredException
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveEntry
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveException
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveInputStream
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveOutputStream
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveStreamFactory
+[WARNING]   - org.apache.commons.compress.archivers.ArchiveStreamProvider
+[WARNING]   - 563 more...
+[WARNING] flink-shaded-guava-33.4.0-jre-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar define 7 overlapping resources: 
+[WARNING]   - META-INF/proguard/base.pro
+[WARNING]   - META-INF/proguard/cache.pro
+[WARNING]   - META-INF/proguard/collect.pro
+[WARNING]   - META-INF/proguard/concurrent.pro
+[WARNING]   - META-INF/proguard/hash.pro
+[WARNING]   - META-INF/proguard/io.pro
+[WARNING]   - META-INF/proguard/primitives.pro
+[WARNING] flink-shaded-jackson-2.18.2-20.0.jar, flink-trail-simulator-1.0.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/FastDoubleParser-NOTICE
+[WARNING] flink-trail-simulator-1.0.0.jar, log4j-core-2.20.0.jar define 1218 overlapping classes and resources: 
+[WARNING]   - Log4j-config.xsd
+[WARNING]   - Log4j-events.dtd
+[WARNING]   - Log4j-events.xsd
+[WARNING]   - Log4j-levels.xsd
+[WARNING]   - META-INF.versions.9.org.apache.logging.log4j.core.util.SystemClock
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-core/pom.properties
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-core/pom.xml
+[WARNING]   - META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat
+[WARNING]   - org.apache.logging.log4j.core.AbstractLifeCycle
+[WARNING]   - org.apache.logging.log4j.core.AbstractLogEvent
+[WARNING]   - 1208 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, kafka-clients-3.2.3-test.jar, kafka-clients-4.2.0.jar define 668 overlapping classes: 
+[WARNING]   - org.apache.kafka.common.message.AddOffsetsToTxnRequestData
+[WARNING]   - org.apache.kafka.common.message.AddOffsetsToTxnRequestDataJsonConverter
+[WARNING]   - org.apache.kafka.common.message.AddOffsetsToTxnResponseData
+[WARNING]   - org.apache.kafka.common.message.AddOffsetsToTxnResponseDataJsonConverter
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnRequestData
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnRequestData$AddPartitionsToTxnTopic
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnRequestData$AddPartitionsToTxnTopicCollection
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnRequestDataJsonConverter
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnRequestDataJsonConverter$AddPartitionsToTxnTopicJsonConverter
+[WARNING]   - org.apache.kafka.common.message.AddPartitionsToTxnResponseData
+[WARNING]   - 658 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, lz4-java-1.10.1.jar define 4 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/at.yawk.lz4/lz4-java/pom.properties
+[WARNING]   - META-INF/maven/at.yawk.lz4/lz4-java/pom.xml
+[WARNING]   - net.jpountz.lz4.LZ4BlockInputStream$1
+[WARNING]   - net.jpountz.lz4.LZ4BlockInputStream$Builder
+[WARNING] flink-trail-job-1.0.0.jar, javassist-3.24.0-GA.jar define 425 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.javassist/javassist/pom.properties
+[WARNING]   - META-INF/maven/org.javassist/javassist/pom.xml
+[WARNING]   - javassist.ByteArrayClassPath
+[WARNING]   - javassist.ByteArrayClassPath$1
+[WARNING]   - javassist.ByteArrayClassPath$BytecodeURLConnection
+[WARNING]   - javassist.ByteArrayClassPath$BytecodeURLStreamHandler
+[WARNING]   - javassist.CannotCompileException
+[WARNING]   - javassist.ClassClassPath
+[WARNING]   - javassist.ClassMap
+[WARNING]   - javassist.ClassPath
+[WARNING]   - 415 more...
+[WARNING] flink-file-sink-common-2.2.1.jar, flink-trail-job-1.0.0.jar define 36 overlapping classes: 
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.AbstractPartFileWriter
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BucketAssigner
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BucketAssigner$Context
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BucketWriter
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BucketWriter$PendingFile
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BulkBucketWriter
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.BulkPartWriter
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.CompactingFileWriter
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.CompactingFileWriter$Type
+[WARNING]   - org.apache.flink.streaming.api.functions.sink.filesystem.InProgressFileWriter
+[WARNING]   - 26 more...
+[WARNING] flink-statebackend-rocksdb-2.2.1.jar, flink-trail-job-1.0.0.jar define 135 overlapping classes: 
+[WARNING]   - org.apache.flink.contrib.streaming.state.ConfigurableRocksDBOptionsFactory
+[WARNING]   - org.apache.flink.contrib.streaming.state.EmbeddedRocksDBStateBackend
+[WARNING]   - org.apache.flink.contrib.streaming.state.EmbeddedRocksDBStateBackendFactory
+[WARNING]   - org.apache.flink.contrib.streaming.state.RocksDBConfigurableOptions
+[WARNING]   - org.apache.flink.contrib.streaming.state.RocksDBNativeMetricOptions
+[WARNING]   - org.apache.flink.contrib.streaming.state.RocksDBOptions
+[WARNING]   - org.apache.flink.contrib.streaming.state.RocksDBOptionsFactory
+[WARNING]   - org.apache.flink.state.rocksdb.AbstractRocksDBAppendingState
+[WARNING]   - org.apache.flink.state.rocksdb.AbstractRocksDBState
+[WARNING]   - org.apache.flink.state.rocksdb.ConfigurableRocksDBOptionsFactory
+[WARNING]   - 125 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, kafka-clients-3.2.3-test.jar, kafka-clients-4.2.0.jar, kafka-metadata-3.2.3.jar, kafka-raft-3.2.3.jar, kafka-server-common-3.2.3.jar, kafka-storage-3.2.3.jar, kafka-storage-api-3.2.3.jar, kafka-streams-3.2.3.jar, kafka-streams-test-utils-3.2.3.jar, kafka_2.13-3.2.3-test.jar, kafka_2.13-3.2.3.jar, scala-library-2.13.8.jar, scala-reflect-2.13.8.jar define 2 overlapping resources: 
+[WARNING]   - LICENSE
+[WARNING]   - NOTICE
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, postgresql-42.7.3.jar define 488 overlapping classes and resources: 
+[WARNING]   - META-INF/licenses/com.ongres.scram/client-2.1/LICENSE
+[WARNING]   - META-INF/licenses/com.ongres.scram/common-2.1/LICENSE
+[WARNING]   - META-INF/licenses/com.ongres.stringprep/saslprep-1.1/LICENSE
+[WARNING]   - META-INF/licenses/com.ongres.stringprep/stringprep-1.1/LICENSE
+[WARNING]   - org.postgresql.Driver
+[WARNING]   - org.postgresql.Driver$1
+[WARNING]   - org.postgresql.Driver$ConnectThread
+[WARNING]   - org.postgresql.PGConnection
+[WARNING]   - org.postgresql.PGEnvironment
+[WARNING]   - org.postgresql.PGNotification
+[WARNING]   - 478 more...
+[WARNING] flink-trail-job-1.0.0.jar, frocksdbjni-8.10.0-ververica-1.0.jar define 20 overlapping class and resource: 
+[WARNING]   - HISTORY.md
+[WARNING]   - org.rocksdb.BackupEngineOptions
+[WARNING]   - org.rocksdb.CompactRangeOptions$Timestamp
+[WARNING]   - org.rocksdb.ExportImportFilesMetaData
+[WARNING]   - org.rocksdb.FilterPolicyType
+[WARNING]   - org.rocksdb.FlinkCompactionFilter
+[WARNING]   - org.rocksdb.FlinkCompactionFilter$Config
+[WARNING]   - org.rocksdb.FlinkCompactionFilter$ConfigHolder
+[WARNING]   - org.rocksdb.FlinkCompactionFilter$FlinkCompactionFilterFactory
+[WARNING]   - org.rocksdb.FlinkCompactionFilter$ListElementFilter
+[WARNING]   - 10 more...
+[WARNING] flink-trail-job-1.0.0.jar, jsr305-1.3.9.jar define 66 overlapping classes and resources: 
+[WARNING]   - javax.annotation.CheckForNull
+[WARNING]   - javax.annotation.CheckForSigned
+[WARNING]   - javax.annotation.CheckReturnValue
+[WARNING]   - javax.annotation.Detainted
+[WARNING]   - javax.annotation.MatchesPattern
+[WARNING]   - javax.annotation.MatchesPattern$Checker
+[WARNING]   - javax.annotation.Nonnegative
+[WARNING]   - javax.annotation.Nonnegative$Checker
+[WARNING]   - javax.annotation.Nonnull
+[WARNING]   - javax.annotation.Nonnull$Checker
+[WARNING]   - 56 more...
+[WARNING] kafka-clients-3.2.3-test.jar, kafka_2.13-3.2.3-test.jar define 1 overlapping resource: 
+[WARNING]   - log4j.properties
+[WARNING] flink-trail-job-1.0.0.jar, kryo-5.6.2.jar define 235 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.esotericsoftware/kryo/pom.properties
+[WARNING]   - META-INF/maven/com.esotericsoftware/kryo/pom.xml
+[WARNING]   - com.esotericsoftware.kryo.ClassResolver
+[WARNING]   - com.esotericsoftware.kryo.DefaultSerializer
+[WARNING]   - com.esotericsoftware.kryo.Kryo
+[WARNING]   - com.esotericsoftware.kryo.Kryo$DefaultSerializerEntry
+[WARNING]   - com.esotericsoftware.kryo.KryoCopyable
+[WARNING]   - com.esotericsoftware.kryo.KryoException
+[WARNING]   - com.esotericsoftware.kryo.KryoSerializable
+[WARNING]   - com.esotericsoftware.kryo.ReferenceResolver
+[WARNING]   - 225 more...
+[WARNING] checker-qual-3.42.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar define 369 overlapping classes: 
+[WARNING]   - org.checkerframework.checker.builder.qual.CalledMethods
+[WARNING]   - org.checkerframework.checker.builder.qual.NotCalledMethods
+[WARNING]   - org.checkerframework.checker.builder.qual.ReturnsReceiver
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.CalledMethods
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.CalledMethodsBottom
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.CalledMethodsPredicate
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.EnsuresCalledMethods
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.EnsuresCalledMethods$List
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.EnsuresCalledMethodsIf
+[WARNING]   - org.checkerframework.checker.calledmethods.qual.EnsuresCalledMethodsIf$List
+[WARNING]   - 359 more...
+[WARNING] commons-io-2.11.0.jar, flink-trail-job-1.0.0.jar define 203 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/commons-io/commons-io/pom.properties
+[WARNING]   - META-INF/maven/commons-io/commons-io/pom.xml
+[WARNING]   - org.apache.commons.io.ByteOrderMark
+[WARNING]   - org.apache.commons.io.ByteOrderParser
+[WARNING]   - org.apache.commons.io.Charsets
+[WARNING]   - org.apache.commons.io.CopyUtils
+[WARNING]   - org.apache.commons.io.DirectoryWalker
+[WARNING]   - org.apache.commons.io.DirectoryWalker$CancelException
+[WARNING]   - org.apache.commons.io.EndianUtils
+[WARNING]   - org.apache.commons.io.FileCleaner
+[WARNING]   - 193 more...
+[WARNING] flink-rpc-akka-loader-2.2.1.jar, flink-trail-job-1.0.0.jar define 7 overlapping classes and resources: 
+[WARNING]   - META-INF/licenses/LICENSE.base64
+[WARNING]   - META-INF/licenses/LICENSE.jsr166y
+[WARNING]   - META-INF/licenses/LICENSE.jzlib
+[WARNING]   - META-INF/licenses/LICENSE.scala
+[WARNING]   - META-INF/licenses/LICENSE.webbit
+[WARNING]   - flink-rpc-akka.jar
+[WARNING]   - org.apache.flink.runtime.rpc.pekko.PekkoRpcSystemLoader
+[WARNING] flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar, netty-buffer-4.1.63.Final.jar, netty-codec-4.1.63.Final.jar, netty-common-4.1.63.Final.jar, netty-handler-4.1.63.Final.jar, netty-resolver-4.1.63.Final.jar, netty-transport-4.1.63.Final.jar, netty-transport-native-epoll-4.1.63.Final.jar, netty-transport-native-unix-common-4.1.63.Final.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/io.netty.versions.properties
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-databind-2.15.3.jar define 778 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-databind/pom.xml
+[WARNING]   - com.fasterxml.jackson.databind.AbstractTypeResolver
+[WARNING]   - com.fasterxml.jackson.databind.AnnotationIntrospector
+[WARNING]   - com.fasterxml.jackson.databind.AnnotationIntrospector$ReferenceProperty
+[WARNING]   - com.fasterxml.jackson.databind.AnnotationIntrospector$ReferenceProperty$Type
+[WARNING]   - com.fasterxml.jackson.databind.AnnotationIntrospector$XmlExtensions
+[WARNING]   - com.fasterxml.jackson.databind.BeanDescription
+[WARNING]   - com.fasterxml.jackson.databind.BeanProperty
+[WARNING]   - com.fasterxml.jackson.databind.BeanProperty$Bogus
+[WARNING]   - 768 more...
+[WARNING] commons-text-1.10.0.jar, flink-trail-job-1.0.0.jar define 156 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-text/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-text/pom.xml
+[WARNING]   - org.apache.commons.text.AlphabetConverter
+[WARNING]   - org.apache.commons.text.Builder
+[WARNING]   - org.apache.commons.text.CaseUtils
+[WARNING]   - org.apache.commons.text.CharacterPredicate
+[WARNING]   - org.apache.commons.text.CharacterPredicates
+[WARNING]   - org.apache.commons.text.CharacterPredicates$1
+[WARNING]   - org.apache.commons.text.CharacterPredicates$2
+[WARNING]   - org.apache.commons.text.CharacterPredicates$3
+[WARNING]   - 146 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-annotations-2.15.3.jar define 74 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-annotations/pom.xml
+[WARNING]   - com.fasterxml.jackson.annotation.JacksonAnnotation
+[WARNING]   - com.fasterxml.jackson.annotation.JacksonAnnotationValue
+[WARNING]   - com.fasterxml.jackson.annotation.JacksonAnnotationsInside
+[WARNING]   - com.fasterxml.jackson.annotation.JacksonInject
+[WARNING]   - com.fasterxml.jackson.annotation.JacksonInject$Value
+[WARNING]   - com.fasterxml.jackson.annotation.JsonAlias
+[WARNING]   - com.fasterxml.jackson.annotation.JsonAnyGetter
+[WARNING]   - com.fasterxml.jackson.annotation.JsonAnySetter
+[WARNING]   - 64 more...
+[WARNING] audience-annotations-0.5.0.jar, flink-annotations-2.2.1.jar, flink-clients-2.2.1.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-2.2.1.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-metrics-core-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-runtime-2.2.1.jar, flink-shaded-asm-9-9.6-20.0.jar, flink-shaded-guava-33.4.0-jre-20.0.jar, flink-shaded-jackson-2.18.2-20.0.jar, flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar, flink-statebackend-rocksdb-2.2.1.jar, flink-streaming-java-2.2.1.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, snappy-java-1.1.10.7.jar define 70 overlapping classes and resources: 
+[WARNING]   - META-INF/native-image/org.xerial.snappy/snappy-java/resource-config.json
+[WARNING]   - org.xerial.snappy.BitShuffle
+[WARNING]   - org.xerial.snappy.BitShuffleNative
+[WARNING]   - org.xerial.snappy.BitShuffleType
+[WARNING]   - org.xerial.snappy.OSInfo
+[WARNING]   - org.xerial.snappy.PureJavaCrc32C
+[WARNING]   - org.xerial.snappy.Snappy
+[WARNING]   - org.xerial.snappy.SnappyApi
+[WARNING]   - org.xerial.snappy.SnappyBundleActivator
+[WARNING]   - org.xerial.snappy.SnappyCodec
+[WARNING]   - 60 more...
+[WARNING] flink-trail-job-1.0.0.jar, reflectasm-1.11.9.jar define 28 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.esotericsoftware/reflectasm/pom.properties
+[WARNING]   - META-INF/maven/com.esotericsoftware/reflectasm/pom.xml
+[WARNING]   - com.esotericsoftware.asm.AnnotationVisitor
+[WARNING]   - com.esotericsoftware.asm.AnnotationWriter
+[WARNING]   - com.esotericsoftware.asm.Attribute
+[WARNING]   - com.esotericsoftware.asm.ByteVector
+[WARNING]   - com.esotericsoftware.asm.ClassReader
+[WARNING]   - com.esotericsoftware.asm.ClassVisitor
+[WARNING]   - com.esotericsoftware.asm.ClassWriter
+[WARNING]   - com.esotericsoftware.asm.Context
+[WARNING]   - 18 more...
+[WARNING] flink-queryable-state-client-java-2.2.1.jar, flink-trail-job-1.0.0.jar define 48 overlapping classes: 
+[WARNING]   - org.apache.flink.queryablestate.KvStateID
+[WARNING]   - org.apache.flink.queryablestate.client.QueryableStateClient
+[WARNING]   - org.apache.flink.queryablestate.client.QueryableStateClient$StateFactory
+[WARNING]   - org.apache.flink.queryablestate.client.VoidNamespace
+[WARNING]   - org.apache.flink.queryablestate.client.VoidNamespaceSerializer
+[WARNING]   - org.apache.flink.queryablestate.client.VoidNamespaceSerializer$VoidNamespaceSerializerSnapshot
+[WARNING]   - org.apache.flink.queryablestate.client.VoidNamespaceTypeInfo
+[WARNING]   - org.apache.flink.queryablestate.client.state.ImmutableAggregatingState
+[WARNING]   - org.apache.flink.queryablestate.client.state.ImmutableListState
+[WARNING]   - org.apache.flink.queryablestate.client.state.ImmutableMapState
+[WARNING]   - 38 more...
+[WARNING] flink-core-api-2.2.1.jar, flink-trail-job-1.0.0.jar define 147 overlapping classes: 
+[WARNING]   - org.apache.flink.api.common.RuntimeExecutionMode
+[WARNING]   - org.apache.flink.api.common.SlotSharingGroup
+[WARNING]   - org.apache.flink.api.common.SlotSharingGroup$Builder
+[WARNING]   - org.apache.flink.api.common.functions.AggregateFunction
+[WARNING]   - org.apache.flink.api.common.functions.Function
+[WARNING]   - org.apache.flink.api.common.functions.ReduceFunction
+[WARNING]   - org.apache.flink.api.common.state.AggregatingState
+[WARNING]   - org.apache.flink.api.common.state.AggregatingStateDeclaration
+[WARNING]   - org.apache.flink.api.common.state.AppendingState
+[WARNING]   - org.apache.flink.api.common.state.BroadcastState
+[WARNING]   - 137 more...
+[WARNING] commons-lang3-3.12.0.jar, flink-trail-job-1.0.0.jar define 325 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-lang3/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-lang3/pom.xml
+[WARNING]   - org.apache.commons.lang3.AnnotationUtils
+[WARNING]   - org.apache.commons.lang3.AnnotationUtils$1
+[WARNING]   - org.apache.commons.lang3.ArchUtils
+[WARNING]   - org.apache.commons.lang3.ArraySorter
+[WARNING]   - org.apache.commons.lang3.ArrayUtils
+[WARNING]   - org.apache.commons.lang3.BitField
+[WARNING]   - org.apache.commons.lang3.BooleanUtils
+[WARNING]   - org.apache.commons.lang3.CharEncoding
+[WARNING]   - 315 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-core-2.22.4.jar define 152 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.core/jackson-core/pom.xml
+[WARNING]   - com.fasterxml.jackson.core.Base64Variant
+[WARNING]   - com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour
+[WARNING]   - com.fasterxml.jackson.core.Base64Variants
+[WARNING]   - com.fasterxml.jackson.core.FormatFeature
+[WARNING]   - com.fasterxml.jackson.core.FormatSchema
+[WARNING]   - com.fasterxml.jackson.core.JacksonException
+[WARNING]   - com.fasterxml.jackson.core.JsonEncoding
+[WARNING]   - com.fasterxml.jackson.core.JsonFactory
+[WARNING]   - 142 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, kafka-clients-4.2.0.jar, kafka-raft-3.2.3.jar, kafka-server-common-3.2.3.jar, kafka-storage-3.2.3.jar, kafka-storage-api-3.2.3.jar define 1 overlapping resource: 
+[WARNING]   - kafka/kafka-version.properties
+[WARNING] flink-trail-simulator-1.0.0.jar, log4j-api-2.20.0.jar define 194 overlapping classes and resources: 
+[WARNING]   - Log4j-charsets.properties
+[WARNING]   - META-INF.versions.9.org.apache.logging.log4j.util.Base64Util
+[WARNING]   - META-INF.versions.9.org.apache.logging.log4j.util.ProcessIdUtil
+[WARNING]   - META-INF.versions.9.org.apache.logging.log4j.util.StackLocator
+[WARNING]   - META-INF.versions.9.org.apache.logging.log4j.util.internal.DefaultObjectInputFilter
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-api/pom.properties
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-api/pom.xml
+[WARNING]   - org.apache.logging.log4j.BridgeAware
+[WARNING]   - org.apache.logging.log4j.CloseableThreadContext
+[WARNING]   - org.apache.logging.log4j.CloseableThreadContext$1
+[WARNING]   - 184 more...
+[WARNING] flink-trail-job-1.0.0.jar, snakeyaml-engine-2.6.jar define 219 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.properties
+[WARNING]   - META-INF/maven/org.snakeyaml/snakeyaml-engine/pom.xml
+[WARNING]   - org.snakeyaml.engine.external.com.google.gdata.util.common.base.Escaper
+[WARNING]   - org.snakeyaml.engine.external.com.google.gdata.util.common.base.PercentEscaper
+[WARNING]   - org.snakeyaml.engine.external.com.google.gdata.util.common.base.UnicodeEscaper
+[WARNING]   - org.snakeyaml.engine.external.com.google.gdata.util.common.base.UnicodeEscaper$1
+[WARNING]   - org.snakeyaml.engine.external.com.google.gdata.util.common.base.UnicodeEscaper$2
+[WARNING]   - org.snakeyaml.engine.v2.api.ConstructNode
+[WARNING]   - org.snakeyaml.engine.v2.api.Dump
+[WARNING]   - org.snakeyaml.engine.v2.api.DumpSettings
+[WARNING]   - 209 more...
+[WARNING] flink-trail-job-1.0.0.jar, frocksdbjni-8.10.0-ververica-1.0.jar, rocksdbjni-6.29.4.1.jar define 249 overlapping classes and resources: 
+[WARNING]   - HISTORY-JAVA.md
+[WARNING]   - librocksdbjni-linux-aarch64-musl.so
+[WARNING]   - librocksdbjni-linux-aarch64.so
+[WARNING]   - librocksdbjni-linux-ppc64le-musl.so
+[WARNING]   - librocksdbjni-linux-ppc64le.so
+[WARNING]   - librocksdbjni-linux32-musl.so
+[WARNING]   - librocksdbjni-linux32.so
+[WARNING]   - librocksdbjni-linux64-musl.so
+[WARNING]   - librocksdbjni-linux64.so
+[WARNING]   - librocksdbjni-osx-arm64.jnilib
+[WARNING]   - 239 more...
+[WARNING] flink-trail-simulator-1.0.0.jar, slf4j-api-1.7.36.jar define 36 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.slf4j/slf4j-api/pom.properties
+[WARNING]   - META-INF/maven/org.slf4j/slf4j-api/pom.xml
+[WARNING]   - org.slf4j.ILoggerFactory
+[WARNING]   - org.slf4j.IMarkerFactory
+[WARNING]   - org.slf4j.Logger
+[WARNING]   - org.slf4j.LoggerFactory
+[WARNING]   - org.slf4j.MDC
+[WARNING]   - org.slf4j.MDC$1
+[WARNING]   - org.slf4j.MDC$MDCCloseable
+[WARNING]   - org.slf4j.Marker
+[WARNING]   - 26 more...
+[WARNING] spring-aop-5.3.29.jar, spring-beans-5.3.29.jar, spring-context-5.3.29.jar, spring-core-5.3.29.jar, spring-expression-5.3.29.jar, spring-jcl-5.3.29.jar, spring-kafka-test-2.9.13.jar, spring-test-5.3.29.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/license.txt
+[WARNING]   - META-INF/notice.txt
+[WARNING] flink-datastream-api-2.2.1.jar, flink-trail-job-1.0.0.jar define 60 overlapping classes: 
+[WARNING]   - org.apache.flink.datastream.api.ExecutionEnvironment
+[WARNING]   - org.apache.flink.datastream.api.attribute.NoOutputUntilEndOfInput
+[WARNING]   - org.apache.flink.datastream.api.builtin.BuiltinFuncs
+[WARNING]   - org.apache.flink.datastream.api.common.Collector
+[WARNING]   - org.apache.flink.datastream.api.context.BasePartitionedContext
+[WARNING]   - org.apache.flink.datastream.api.context.JobInfo
+[WARNING]   - org.apache.flink.datastream.api.context.JobInfo$ExecutionMode
+[WARNING]   - org.apache.flink.datastream.api.context.NonPartitionedContext
+[WARNING]   - org.apache.flink.datastream.api.context.PartitionedContext
+[WARNING]   - org.apache.flink.datastream.api.context.ProcessingTimeManager
+[WARNING]   - 50 more...
+[WARNING] argparse4j-0.7.0.jar, async-profiler-2.9.jar, audience-annotations-0.5.0.jar, checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-codec-1.15.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.11.0.jar, commons-lang3-3.12.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar, embedded-postgres-2.0.7.jar, embedded-postgres-binaries-darwin-amd64-14.10.1.jar, embedded-postgres-binaries-linux-amd64-15.4.0.jar, embedded-postgres-binaries-linux-amd64-alpine-14.10.1.jar, embedded-postgres-binaries-windows-amd64-15.4.0.jar, flink-annotations-2.2.1.jar, flink-clients-2.2.1.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-2.2.1.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-metrics-core-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-runtime-2.2.1.jar, flink-shaded-asm-9-9.6-20.0.jar, flink-shaded-guava-33.4.0-jre-20.0.jar, flink-shaded-jackson-2.18.2-20.0.jar, flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar, flink-statebackend-rocksdb-2.2.1.jar, flink-streaming-java-2.2.1.jar, flink-trail-common-1.0.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, flink-trail-tools-1.0.0.jar, frocksdbjni-8.10.0-ververica-1.0.jar, gson-2.8.9.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-dataformat-csv-2.13.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, jackson-module-scala_2.13-2.13.3.jar, javassist-3.24.0-GA.jar, jedis-4.3.2.jar, jopt-simple-5.0.4.jar, jose4j-0.7.9.jar, json-20220320.jar, jsr305-1.3.9.jar, kafka-clients-3.2.3-test.jar, kafka-clients-4.2.0.jar, kafka-metadata-3.2.3.jar, kafka-raft-3.2.3.jar, kafka-server-common-3.2.3.jar, kafka-storage-3.2.3.jar, kafka-storage-api-3.2.3.jar, kafka-streams-3.2.3.jar, kafka-streams-test-utils-3.2.3.jar, kafka_2.13-3.2.3-test.jar, kafka_2.13-3.2.3.jar, kryo-5.6.2.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar, lz4-java-1.10.1.jar, lz4-java-1.8.0.jar, metrics-core-2.2.0.jar, metrics-core-4.1.12.1.jar, minlog-1.3.1.jar, netty-buffer-4.1.63.Final.jar, netty-codec-4.1.63.Final.jar, netty-common-4.1.63.Final.jar, netty-handler-4.1.63.Final.jar, netty-resolver-4.1.63.Final.jar, netty-transport-4.1.63.Final.jar, netty-transport-native-epoll-4.1.63.Final.jar, netty-transport-native-unix-common-4.1.63.Final.jar, objenesis-3.4.jar, paranamer-2.8.jar, postgresql-42.7.3.jar, reflectasm-1.11.9.jar, rocksdbjni-6.29.4.1.jar, scala-collection-compat_2.13-2.6.0.jar, scala-java8-compat_2.13-1.0.2.jar, scala-library-2.13.8.jar, scala-logging_2.13-3.9.4.jar, scala-reflect-2.13.8.jar, slf4j-api-1.7.36.jar, snakeyaml-engine-2.6.jar, snappy-java-1.1.10.7.jar, spring-aop-5.3.29.jar, spring-beans-5.3.29.jar, spring-context-5.3.29.jar, spring-core-5.3.29.jar, spring-expression-5.3.29.jar, spring-jcl-5.3.29.jar, spring-kafka-test-2.9.13.jar, spring-retry-1.3.4.jar, spring-test-5.3.29.jar, xz-1.9.jar, zookeeper-3.6.3.jar, zookeeper-jute-3.6.3.jar, zstd-jni-1.5.6-10.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] flink-datastream-2.2.1.jar, flink-trail-job-1.0.0.jar define 81 overlapping classes: 
+[WARNING]   - org.apache.flink.datastream.impl.ExecutionContextEnvironment
+[WARNING]   - org.apache.flink.datastream.impl.ExecutionEnvironmentFactory
+[WARNING]   - org.apache.flink.datastream.impl.ExecutionEnvironmentImpl
+[WARNING]   - org.apache.flink.datastream.impl.attribute.AttributeParser
+[WARNING]   - org.apache.flink.datastream.impl.builtin.BuiltinJoinFuncs
+[WARNING]   - org.apache.flink.datastream.impl.builtin.BuiltinWindowFuncs
+[WARNING]   - org.apache.flink.datastream.impl.common.KeyCheckedOutputCollector
+[WARNING]   - org.apache.flink.datastream.impl.common.OutputCollector
+[WARNING]   - org.apache.flink.datastream.impl.common.TimestampCollector
+[WARNING]   - org.apache.flink.datastream.impl.context.AbstractPartitionedContext
+[WARNING]   - 71 more...
+[WARNING] commons-math3-3.6.1.jar, flink-trail-job-1.0.0.jar define 1305 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-math3/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-math3/pom.xml
+[WARNING]   - assets/org/apache/commons/math3/exception/util/LocalizedFormats_fr.properties
+[WARNING]   - assets/org/apache/commons/math3/random/new-joe-kuo-6.1000
+[WARNING]   - org.apache.commons.math3.Field
+[WARNING]   - org.apache.commons.math3.FieldElement
+[WARNING]   - org.apache.commons.math3.RealFieldElement
+[WARNING]   - org.apache.commons.math3.analysis.BivariateFunction
+[WARNING]   - org.apache.commons.math3.analysis.DifferentiableMultivariateFunction
+[WARNING]   - org.apache.commons.math3.analysis.DifferentiableMultivariateVectorFunction
+[WARNING]   - 1295 more...
+[WARNING] audience-annotations-0.5.0.jar, flink-annotations-2.2.1.jar, flink-clients-2.2.1.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-2.2.1.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-metrics-core-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-runtime-2.2.1.jar, flink-shaded-asm-9-9.6-20.0.jar, flink-shaded-guava-33.4.0-jre-20.0.jar, flink-shaded-jackson-2.18.2-20.0.jar, flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar, flink-statebackend-rocksdb-2.2.1.jar, flink-streaming-java-2.2.1.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar, objenesis-3.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE
+[WARNING] flink-trail-job-1.0.0.jar, jedis-4.3.2.jar define 496 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/redis.clients/jedis/pom.properties
+[WARNING]   - META-INF/maven/redis.clients/jedis/pom.xml
+[WARNING]   - redis.clients.jedis.BinaryJedisPubSub
+[WARNING]   - redis.clients.jedis.Builder
+[WARNING]   - redis.clients.jedis.BuilderFactory
+[WARNING]   - redis.clients.jedis.BuilderFactory$1
+[WARNING]   - redis.clients.jedis.BuilderFactory$10
+[WARNING]   - redis.clients.jedis.BuilderFactory$11
+[WARNING]   - redis.clients.jedis.BuilderFactory$12
+[WARNING]   - redis.clients.jedis.BuilderFactory$13
+[WARNING]   - 486 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, lz4-java-1.10.1.jar, lz4-java-1.8.0.jar define 88 overlapping classes and resources: 
+[WARNING]   - net.jpountz.lz4.LZ4BlockInputStream
+[WARNING]   - net.jpountz.lz4.LZ4BlockOutputStream
+[WARNING]   - net.jpountz.lz4.LZ4ByteBufferUtils
+[WARNING]   - net.jpountz.lz4.LZ4ByteBufferUtils$Match
+[WARNING]   - net.jpountz.lz4.LZ4Compressor
+[WARNING]   - net.jpountz.lz4.LZ4CompressorWithLength
+[WARNING]   - net.jpountz.lz4.LZ4Constants
+[WARNING]   - net.jpountz.lz4.LZ4Decompressor
+[WARNING]   - net.jpountz.lz4.LZ4DecompressorWithLength
+[WARNING]   - net.jpountz.lz4.LZ4Exception
+[WARNING]   - 78 more...
+[WARNING] flink-rpc-core-2.2.1.jar, flink-trail-job-1.0.0.jar define 49 overlapping classes: 
+[WARNING]   - org.apache.flink.runtime.concurrent.ClassLoadingUtils
+[WARNING]   - org.apache.flink.runtime.concurrent.ClassLoadingUtils$ContextClassLoaderSettingExecutor
+[WARNING]   - org.apache.flink.runtime.concurrent.ComponentMainThreadExecutor
+[WARNING]   - org.apache.flink.runtime.concurrent.ComponentMainThreadExecutor$DummyComponentMainThreadExecutor
+[WARNING]   - org.apache.flink.runtime.concurrent.ScheduledFutureAdapter
+[WARNING]   - org.apache.flink.runtime.rpc.AddressResolution
+[WARNING]   - org.apache.flink.runtime.rpc.CleanupOnCloseRpcSystem
+[WARNING]   - org.apache.flink.runtime.rpc.FatalErrorHandler
+[WARNING]   - org.apache.flink.runtime.rpc.FencedRpcEndpoint
+[WARNING]   - org.apache.flink.runtime.rpc.FencedRpcGateway
+[WARNING]   - 39 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, flink-trail-tools-1.0.0.jar define 1 overlapping resource: 
+[WARNING]   - log4j2.properties
+[WARNING] flink-trail-job-1.0.0.jar, json-20220320.jar define 29 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.json/json/pom.properties
+[WARNING]   - META-INF/maven/org.json/json/pom.xml
+[WARNING]   - org.json.CDL
+[WARNING]   - org.json.Cookie
+[WARNING]   - org.json.CookieList
+[WARNING]   - org.json.HTTP
+[WARNING]   - org.json.HTTPTokener
+[WARNING]   - org.json.JSONArray
+[WARNING]   - org.json.JSONException
+[WARNING]   - org.json.JSONML
+[WARNING]   - 19 more...
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, zstd-jni-1.5.6-10.jar define 54 overlapping classes and resources: 
+[WARNING]   - aix/ppc64/libzstd-jni-1.5.6-10.so
+[WARNING]   - com.github.luben.zstd.AutoCloseBase
+[WARNING]   - com.github.luben.zstd.BaseZstdBufferDecompressingStreamNoFinalizer
+[WARNING]   - com.github.luben.zstd.BufferPool
+[WARNING]   - com.github.luben.zstd.EndDirective
+[WARNING]   - com.github.luben.zstd.NoPool
+[WARNING]   - com.github.luben.zstd.Objects
+[WARNING]   - com.github.luben.zstd.RecyclingBufferPool
+[WARNING]   - com.github.luben.zstd.SequenceProducer
+[WARNING]   - com.github.luben.zstd.SharedDictBase
+[WARNING]   - 44 more...
+[WARNING] spring-aop-5.3.29.jar, spring-beans-5.3.29.jar, spring-context-5.3.29.jar define 3 overlapping resources: 
+[WARNING]   - META-INF/spring.handlers
+[WARNING]   - META-INF/spring.schemas
+[WARNING]   - META-INF/spring.tooling
+[WARNING] flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, kafka-clients-4.2.0.jar define 3589 overlapping classes and resources: 
+[WARNING]   - common/message/AddOffsetsToTxnRequest.json
+[WARNING]   - common/message/AddOffsetsToTxnResponse.json
+[WARNING]   - common/message/AddPartitionsToTxnRequest.json
+[WARNING]   - common/message/AddPartitionsToTxnResponse.json
+[WARNING]   - common/message/AddRaftVoterRequest.json
+[WARNING]   - common/message/AddRaftVoterResponse.json
+[WARNING]   - common/message/AllocateProducerIdsRequest.json
+[WARNING]   - common/message/AllocateProducerIdsResponse.json
+[WARNING]   - common/message/AlterClientQuotasRequest.json
+[WARNING]   - common/message/AlterClientQuotasResponse.json
+[WARNING]   - 3579 more...
+[WARNING] flink-trail-job-1.0.0.jar, objenesis-3.4.jar define 43 overlapping classes: 
+[WARNING]   - org.objenesis.Objenesis
+[WARNING]   - org.objenesis.ObjenesisBase
+[WARNING]   - org.objenesis.ObjenesisException
+[WARNING]   - org.objenesis.ObjenesisHelper
+[WARNING]   - org.objenesis.ObjenesisSerializer
+[WARNING]   - org.objenesis.ObjenesisStd
+[WARNING]   - org.objenesis.instantiator.ObjectInstantiator
+[WARNING]   - org.objenesis.instantiator.SerializationInstantiatorHelper
+[WARNING]   - org.objenesis.instantiator.android.Android10Instantiator
+[WARNING]   - org.objenesis.instantiator.android.Android17Instantiator
+[WARNING]   - 33 more...
+[WARNING] flink-hadoop-fs-2.2.1.jar, flink-trail-job-1.0.0.jar define 15 overlapping classes: 
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.BaseHadoopFsRecoverableFsDataOutputStream
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopBlockLocation
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopDataInputStream
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopDataOutputStream
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopFileStatus
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopFileSystem
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopFsFactory
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopFsRecoverable
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopRecoverableFsDataOutputStream
+[WARNING]   - org.apache.flink.runtime.fs.hdfs.HadoopRecoverableFsDataOutputStream$HadoopFsCommitter
+[WARNING]   - 5 more...
+[WARNING] flink-trail-simulator-1.0.0.jar, log4j-slf4j-impl-2.20.0.jar define 14 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-slf4j-impl/pom.properties
+[WARNING]   - META-INF/maven/org.apache.logging.log4j/log4j-slf4j-impl/pom.xml
+[WARNING]   - org.apache.logging.slf4j.EventDataConverter
+[WARNING]   - org.apache.logging.slf4j.Log4jLogger
+[WARNING]   - org.apache.logging.slf4j.Log4jLoggerFactory
+[WARNING]   - org.apache.logging.slf4j.Log4jMDCAdapter
+[WARNING]   - org.apache.logging.slf4j.Log4jMarker
+[WARNING]   - org.apache.logging.slf4j.Log4jMarkerFactory
+[WARNING]   - org.apache.logging.slf4j.SLF4JLoggingException
+[WARNING]   - org.apache.logging.slf4j.package-info
+[WARNING]   - 4 more...
+[WARNING] commons-collections-3.2.2.jar, flink-trail-job-1.0.0.jar define 462 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/commons-collections/commons-collections/pom.properties
+[WARNING]   - META-INF/maven/commons-collections/commons-collections/pom.xml
+[WARNING]   - org.apache.commons.collections.ArrayStack
+[WARNING]   - org.apache.commons.collections.Bag
+[WARNING]   - org.apache.commons.collections.BagUtils
+[WARNING]   - org.apache.commons.collections.BeanMap
+[WARNING]   - org.apache.commons.collections.BeanMap$1
+[WARNING]   - org.apache.commons.collections.BeanMap$10
+[WARNING]   - org.apache.commons.collections.BeanMap$11
+[WARNING]   - org.apache.commons.collections.BeanMap$2
+[WARNING]   - 452 more...
+[WARNING] spring-beans-5.3.29.jar, spring-kafka-test-2.9.13.jar, spring-test-5.3.29.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/spring.factories
+[WARNING] flink-trail-job-1.0.0.jar, gson-2.8.9.jar define 197 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.google.code.gson/gson/pom.properties
+[WARNING]   - META-INF/maven/com.google.code.gson/gson/pom.xml
+[WARNING]   - com.google.gson.ExclusionStrategy
+[WARNING]   - com.google.gson.FieldAttributes
+[WARNING]   - com.google.gson.FieldNamingPolicy
+[WARNING]   - com.google.gson.FieldNamingPolicy$1
+[WARNING]   - com.google.gson.FieldNamingPolicy$2
+[WARNING]   - com.google.gson.FieldNamingPolicy$3
+[WARNING]   - com.google.gson.FieldNamingPolicy$4
+[WARNING]   - com.google.gson.FieldNamingPolicy$5
+[WARNING]   - 187 more...
+[WARNING] commons-cli-1.5.0.jar, flink-trail-job-1.0.0.jar define 31 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/commons-cli/commons-cli/pom.properties
+[WARNING]   - META-INF/maven/commons-cli/commons-cli/pom.xml
+[WARNING]   - org.apache.commons.cli.AlreadySelectedException
+[WARNING]   - org.apache.commons.cli.AmbiguousOptionException
+[WARNING]   - org.apache.commons.cli.BasicParser
+[WARNING]   - org.apache.commons.cli.CommandLine
+[WARNING]   - org.apache.commons.cli.CommandLine$Builder
+[WARNING]   - org.apache.commons.cli.CommandLineParser
+[WARNING]   - org.apache.commons.cli.DefaultParser
+[WARNING]   - org.apache.commons.cli.DefaultParser$1
+[WARNING]   - 21 more...
+[WARNING] async-profiler-2.9.jar, flink-trail-job-1.0.0.jar define 9 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/tools.profiler/async-profiler/pom.properties
+[WARNING]   - META-INF/maven/tools.profiler/async-profiler/pom.xml
+[WARNING]   - linux-arm64/libasyncProfiler.so
+[WARNING]   - linux-x64/libasyncProfiler.so
+[WARNING]   - macos/libasyncProfiler.so
+[WARNING]   - one.profiler.AsyncProfiler
+[WARNING]   - one.profiler.AsyncProfilerMXBean
+[WARNING]   - one.profiler.Counter
+[WARNING]   - one.profiler.Events
+[WARNING] flink-trail-common-1.0.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar define 59 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.ruoyi/flink-trail-common/pom.properties
+[WARNING]   - META-INF/maven/com.ruoyi/flink-trail-common/pom.xml
+[WARNING]   - com.ruoyi.flink.common.cdc.ChangeEvent
+[WARNING]   - com.ruoyi.flink.common.cdc.ChangeEventBuilder
+[WARNING]   - com.ruoyi.flink.common.cdc.OutboxEventId
+[WARNING]   - com.ruoyi.flink.common.cdc.TrailOutboxPayload
+[WARNING]   - com.ruoyi.flink.common.codec.TrailPointCodec
+[WARNING]   - com.ruoyi.flink.common.codec.TrailPointCodec$1
+[WARNING]   - com.ruoyi.flink.common.config.PipelineOptions
+[WARNING]   - com.ruoyi.flink.common.dict.Dictionary
+[WARNING]   - 49 more...
+[WARNING] flink-trail-job-1.0.0.jar, minlog-1.3.1.jar define 4 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.esotericsoftware/minlog/pom.properties
+[WARNING]   - META-INF/maven/com.esotericsoftware/minlog/pom.xml
+[WARNING]   - com.esotericsoftware.minlog.Log
+[WARNING]   - com.esotericsoftware.minlog.Log$Logger
+[WARNING] commons-compress-1.26.0.jar, flink-shaded-jackson-2.18.2-20.0.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-dataformat-csv-2.13.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, log4j-api-2.20.0.jar, xz-1.9.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] commons-cli-1.5.0.jar, commons-codec-1.15.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.11.0.jar, commons-lang3-3.12.0.jar, commons-math3-3.6.1.jar, commons-pool2-2.11.1.jar, commons-text-1.10.0.jar, flink-trail-job-1.0.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.txt
+[WARNING] flink-trail-job-1.0.0.jar, jackson-datatype-jsr310-2.22.4.jar define 66 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/pom.properties
+[WARNING]   - META-INF/maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/pom.xml
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.DecimalUtils
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JSR310Module
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JSR310Module$1
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JavaTimeFeature
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JavaTimeModule$1
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.JavaTimeModule$JavaTimeSerializers
+[WARNING]   - com.fasterxml.jackson.datatype.jsr310.PackageVersion
+[WARNING]   - 56 more...
+[WARNING] commons-pool2-2.11.1.jar, flink-trail-job-1.0.0.jar define 82 overlapping classes and resources: 
+[WARNING]   - META-INF/maven/org.apache.commons/commons-pool2/pom.properties
+[WARNING]   - META-INF/maven/org.apache.commons/commons-pool2/pom.xml
+[WARNING]   - org.apache.commons.pool2.BaseKeyedPooledObjectFactory
+[WARNING]   - org.apache.commons.pool2.BaseObject
+[WARNING]   - org.apache.commons.pool2.BaseObjectPool
+[WARNING]   - org.apache.commons.pool2.BasePooledObjectFactory
+[WARNING]   - org.apache.commons.pool2.DestroyMode
+[WARNING]   - org.apache.commons.pool2.KeyedObjectPool
+[WARNING]   - org.apache.commons.pool2.KeyedPooledObjectFactory
+[WARNING]   - org.apache.commons.pool2.ObjectPool
+[WARNING]   - 72 more...
+[WARNING] flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar define 13 overlapping resources: 
+[WARNING]   - META-INF/native-image/io.netty/netty-buffer/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-codec/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-codec/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-common/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-handler/generated/handlers/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-handler/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/jni-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/native-image.properties
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/reflect-config.json
+[WARNING]   - META-INF/native-image/io.netty/netty-transport-classes-epoll/resource-config.json
+[WARNING]   - 3 more...
+[WARNING] audience-annotations-0.5.0.jar, flink-annotations-2.2.1.jar, flink-clients-2.2.1.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-2.2.1.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-file-sink-common-2.2.1.jar, flink-hadoop-fs-2.2.1.jar, flink-metrics-core-2.2.1.jar, flink-queryable-state-client-java-2.2.1.jar, flink-rpc-akka-loader-2.2.1.jar, flink-rpc-core-2.2.1.jar, flink-runtime-2.2.1.jar, flink-shaded-asm-9-9.6-20.0.jar, flink-shaded-guava-33.4.0-jre-20.0.jar, flink-shaded-jackson-2.18.2-20.0.jar, flink-shaded-netty-4.1.100.Final-20.0.jar, flink-shaded-zookeeper-3-3.7.2-20.0.jar, flink-statebackend-rocksdb-2.2.1.jar, flink-streaming-java-2.2.1.jar, flink-trail-job-1.0.0.jar, flink-trail-simulator-1.0.0.jar, frocksdbjni-8.10.0-ververica-1.0.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, jackson-module-scala_2.13-2.13.3.jar, log4j-api-2.20.0.jar, log4j-core-2.20.0.jar, log4j-slf4j-impl-2.20.0.jar, objenesis-3.4.jar, postgresql-42.7.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE
+[WARNING] flink-connector-kafka-5.1.0-2.2.jar, flink-trail-job-1.0.0.jar define 225 overlapping classes: 
+[WARNING]   - org.apache.flink.connector.kafka.MetricUtil
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.metadata.ClusterMetadata
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.metadata.KafkaMetadataService
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.metadata.KafkaStream
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.metadata.SingleClusterTopicMetadataService
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.source.DynamicKafkaSource
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.source.DynamicKafkaSourceBuilder
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.source.DynamicKafkaSourceOptions
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.source.DynamicKafkaSourceOptions$EnumeratorMode
+[WARNING]   - org.apache.flink.connector.kafka.dynamic.source.GetMetadataUpdateEvent
+[WARNING]   - 215 more...
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-trail-job-1.0.0.jar define 8 overlapping classes: 
+[WARNING]   - org.apache.flink.connector.datagen.functions.FromElementsGeneratorFunction
+[WARNING]   - org.apache.flink.connector.datagen.functions.IndexLookupGeneratorFunction
+[WARNING]   - org.apache.flink.connector.datagen.source.DataGeneratorSource
+[WARNING]   - org.apache.flink.connector.datagen.source.DoubleEmittingSourceReaderWithCheckpointsInBetween
+[WARNING]   - org.apache.flink.connector.datagen.source.DoubleEmittingSourceReaderWithCheckpointsInBetween$1
+[WARNING]   - org.apache.flink.connector.datagen.source.GeneratingIteratorSourceReader
+[WARNING]   - org.apache.flink.connector.datagen.source.GeneratorFunction
+[WARNING]   - org.apache.flink.connector.datagen.source.GeneratorSourceReaderFactory
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /workspace/repo/car-monit-flink/flink-trail-tools/target/flink-trail-tools-1.0.0.jar with /workspace/repo/car-monit-flink/flink-trail-tools/target/flink-trail-tools-1.0.0-shaded.jar
+[INFO] 
+[INFO] ---------------------< com.ruoyi:flink-trail-cdc >----------------------
+[INFO] Building flink-trail-cdc 1.0.0                                     [6/7]
+[INFO]   from flink-trail-cdc/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-cdc ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-cdc/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-cdc ---
+[INFO] skip non existing resourceDirectory /workspace/repo/car-monit-flink/flink-trail-cdc/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-cdc ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 6 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-cdc ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-cdc ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-cdc ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-cdc ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.5.1:shade (default) @ flink-trail-cdc ---
+[INFO] Including com.ruoyi:flink-trail-common:jar:1.0.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.15.3 in the shaded jar.
+[INFO] Including io.debezium:debezium-embedded:jar:2.5.4.Final in the shaded jar.
+[INFO] Including io.debezium:debezium-core:jar:2.5.4.Final in the shaded jar.
+[INFO] Including io.debezium:debezium-api:jar:2.5.4.Final in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.13.5 in the shaded jar.
+[INFO] Including org.apache.kafka:connect-api:jar:3.6.1 in the shaded jar.
+[INFO] Including javax.ws.rs:javax.ws.rs-api:jar:2.1.1 in the shaded jar.
+[INFO] Including org.apache.kafka:connect-runtime:jar:3.6.1 in the shaded jar.
+[INFO] Including org.apache.kafka:connect-transforms:jar:3.6.1 in the shaded jar.
+[INFO] Including ch.qos.reload4j:reload4j:jar:1.2.25 in the shaded jar.
+[INFO] Including org.bitbucket.b_c:jose4j:jar:0.9.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:jar:2.13.5 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.jaxrs:jackson-jaxrs-base:jar:2.13.5 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.module:jackson-module-jaxb-annotations:jar:2.13.5 in the shaded jar.
+[INFO] Including jakarta.xml.bind:jakarta.xml.bind-api:jar:2.3.3 in the shaded jar.
+[INFO] Including jakarta.activation:jakarta.activation-api:jar:1.2.1 in the shaded jar.
+[INFO] Including org.glassfish.jersey.containers:jersey-container-servlet:jar:2.39.1 in the shaded jar.
+[INFO] Including org.glassfish.jersey.containers:jersey-container-servlet-core:jar:2.39.1 in the shaded jar.
+[INFO] Including org.glassfish.hk2.external:jakarta.inject:jar:2.6.1 in the shaded jar.
+[INFO] Including org.glassfish.jersey.core:jersey-common:jar:2.39.1 in the shaded jar.
+[INFO] Including jakarta.annotation:jakarta.annotation-api:jar:1.3.5 in the shaded jar.
+[INFO] Including org.glassfish.hk2:osgi-resource-locator:jar:1.0.3 in the shaded jar.
+[INFO] Including org.glassfish.jersey.core:jersey-server:jar:2.39.1 in the shaded jar.
+[INFO] Including org.glassfish.jersey.core:jersey-client:jar:2.39.1 in the shaded jar.
+[INFO] Including jakarta.validation:jakarta.validation-api:jar:2.0.2 in the shaded jar.
+[INFO] Including jakarta.ws.rs:jakarta.ws.rs-api:jar:2.1.6 in the shaded jar.
+[INFO] Including org.glassfish.jersey.inject:jersey-hk2:jar:2.39.1 in the shaded jar.
+[INFO] Including org.glassfish.hk2:hk2-locator:jar:2.6.1 in the shaded jar.
+[INFO] Including org.glassfish.hk2.external:aopalliance-repackaged:jar:2.6.1 in the shaded jar.
+[INFO] Including org.glassfish.hk2:hk2-api:jar:2.6.1 in the shaded jar.
+[INFO] Including org.glassfish.hk2:hk2-utils:jar:2.6.1 in the shaded jar.
+[INFO] Including org.javassist:javassist:jar:3.29.0-GA in the shaded jar.
+[INFO] Including javax.xml.bind:jaxb-api:jar:2.3.1 in the shaded jar.
+[INFO] Including javax.activation:javax.activation-api:jar:1.2.0 in the shaded jar.
+[INFO] Including javax.activation:activation:jar:1.1.1 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-server:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including javax.servlet:javax.servlet-api:jar:3.1.0 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-http:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-io:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-servlet:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-security:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-util-ajax:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-servlets:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-continuation:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-util:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.eclipse.jetty:jetty-client:jar:9.4.52.v20230823 in the shaded jar.
+[INFO] Including org.reflections:reflections:jar:0.10.2 in the shaded jar.
+[INFO] Including com.google.code.findbugs:jsr305:jar:3.0.2 in the shaded jar.
+[INFO] Including org.apache.maven:maven-artifact:jar:3.8.8 in the shaded jar.
+[INFO] Including org.codehaus.plexus:plexus-utils:jar:3.3.1 in the shaded jar.
+[INFO] Including org.apache.commons:commons-lang3:jar:3.8.1 in the shaded jar.
+[INFO] Including io.swagger.core.v3:swagger-annotations:jar:2.2.8 in the shaded jar.
+[INFO] Including org.apache.kafka:connect-json:jar:3.6.1 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.13.5 in the shaded jar.
+[INFO] Including org.apache.kafka:connect-file:jar:3.6.1 in the shaded jar.
+[INFO] Including io.debezium:debezium-connector-postgres:jar:2.5.4.Final in the shaded jar.
+[INFO] Including com.google.protobuf:protobuf-java:jar:3.25.2 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:4.2.0 in the shaded jar.
+[INFO] Including com.github.luben:zstd-jni:jar:1.5.6-10 in the shaded jar.
+[INFO] Including at.yawk.lz4:lz4-java:jar:1.10.1 in the shaded jar.
+[INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.7 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.3 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+[INFO] Including org.slf4j:slf4j-api:jar:1.7.36 in the shaded jar.
+[INFO] Including ch.qos.logback:logback-classic:jar:1.2.13 in the shaded jar.
+[INFO] Including ch.qos.logback:logback-core:jar:1.2.13 in the shaded jar.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] activation-1.1.1.jar, aopalliance-repackaged-2.6.1.jar, checker-qual-3.42.0.jar, commons-lang3-3.8.1.jar, connect-api-3.6.1.jar, connect-file-3.6.1.jar, connect-json-3.6.1.jar, connect-runtime-3.6.1.jar, connect-transforms-3.6.1.jar, debezium-api-2.5.4.Final.jar, debezium-connector-postgres-2.5.4.Final.jar, debezium-core-2.5.4.Final.jar, debezium-embedded-2.5.4.Final.jar, flink-trail-cdc-1.0.0.jar, flink-trail-common-1.0.0.jar, hk2-api-2.6.1.jar, hk2-locator-2.6.1.jar, hk2-utils-2.6.1.jar, jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.13.5.jar, jackson-datatype-jsr310-2.13.5.jar, jackson-jaxrs-base-2.13.5.jar, jackson-jaxrs-json-provider-2.13.5.jar, jackson-module-jaxb-annotations-2.13.5.jar, jakarta.activation-api-1.2.1.jar, jakarta.annotation-api-1.3.5.jar, jakarta.inject-2.6.1.jar, jakarta.validation-api-2.0.2.jar, jakarta.ws.rs-api-2.1.6.jar, jakarta.xml.bind-api-2.3.3.jar, javassist-3.29.0-GA.jar, javax.activation-api-1.2.0.jar, javax.servlet-api-3.1.0.jar, javax.ws.rs-api-2.1.1.jar, jaxb-api-2.3.1.jar, jersey-client-2.39.1.jar, jersey-common-2.39.1.jar, jersey-container-servlet-2.39.1.jar, jersey-container-servlet-core-2.39.1.jar, jersey-hk2-2.39.1.jar, jersey-server-2.39.1.jar, jetty-client-9.4.52.v20230823.jar, jetty-continuation-9.4.52.v20230823.jar, jetty-http-9.4.52.v20230823.jar, jetty-io-9.4.52.v20230823.jar, jetty-security-9.4.52.v20230823.jar, jetty-server-9.4.52.v20230823.jar, jetty-servlet-9.4.52.v20230823.jar, jetty-servlets-9.4.52.v20230823.jar, jetty-util-9.4.52.v20230823.jar, jetty-util-ajax-9.4.52.v20230823.jar, jose4j-0.9.3.jar, jsr305-3.0.2.jar, kafka-clients-4.2.0.jar, logback-classic-1.2.13.jar, logback-core-1.2.13.jar, lz4-java-1.10.1.jar, maven-artifact-3.8.8.jar, osgi-resource-locator-1.0.3.jar, plexus-utils-3.3.1.jar, postgresql-42.7.3.jar, protobuf-java-3.25.2.jar, reflections-0.10.2.jar, reload4j-1.2.25.jar, slf4j-api-1.7.36.jar, snappy-java-1.1.10.7.jar, swagger-annotations-2.2.8.jar, zstd-jni-1.5.6-10.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, jackson-jaxrs-json-provider-2.13.5.jar, jackson-module-jaxb-annotations-2.13.5.jar, maven-artifact-3.8.8.jar, plexus-utils-3.3.1.jar, reload4j-1.2.25.jar, swagger-annotations-2.2.8.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE
+[WARNING] jakarta.activation-api-1.2.1.jar, javax.activation-api-1.2.0.jar define 4 overlapping classes: 
+[WARNING]   - javax.activation.CommandInfo$Beans
+[WARNING]   - javax.activation.CommandInfo$Beans$1
+[WARNING]   - javax.activation.MailcapCommandMap$1
+[WARNING]   - javax.activation.MimetypesFileTypeMap$1
+[WARNING] activation-1.1.1.jar, jakarta.activation-api-1.2.1.jar, javax.activation-api-1.2.0.jar define 27 overlapping classes: 
+[WARNING]   - javax.activation.ActivationDataFlavor
+[WARNING]   - javax.activation.CommandInfo
+[WARNING]   - javax.activation.CommandMap
+[WARNING]   - javax.activation.CommandObject
+[WARNING]   - javax.activation.DataContentHandler
+[WARNING]   - javax.activation.DataContentHandlerFactory
+[WARNING]   - javax.activation.DataHandler
+[WARNING]   - javax.activation.DataHandler$1
+[WARNING]   - javax.activation.DataHandlerDataSource
+[WARNING]   - javax.activation.DataSource
+[WARNING]   - 17 more...
+[WARNING] commons-lang3-3.8.1.jar, jetty-client-9.4.52.v20230823.jar, jetty-continuation-9.4.52.v20230823.jar, jetty-http-9.4.52.v20230823.jar, jetty-io-9.4.52.v20230823.jar, jetty-security-9.4.52.v20230823.jar, jetty-server-9.4.52.v20230823.jar, jetty-servlet-9.4.52.v20230823.jar, jetty-servlets-9.4.52.v20230823.jar, jetty-util-9.4.52.v20230823.jar, jetty-util-ajax-9.4.52.v20230823.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.txt
+[WARNING] jakarta.ws.rs-api-2.1.6.jar, javax.ws.rs-api-2.1.1.jar define 137 overlapping classes: 
+[WARNING]   - javax.ws.rs.ApplicationPath
+[WARNING]   - javax.ws.rs.BadRequestException
+[WARNING]   - javax.ws.rs.BeanParam
+[WARNING]   - javax.ws.rs.ClientErrorException
+[WARNING]   - javax.ws.rs.ConstrainedTo
+[WARNING]   - javax.ws.rs.Consumes
+[WARNING]   - javax.ws.rs.CookieParam
+[WARNING]   - javax.ws.rs.DELETE
+[WARNING]   - javax.ws.rs.DefaultValue
+[WARNING]   - javax.ws.rs.Encoded
+[WARNING]   - 127 more...
+[WARNING] jersey-common-2.39.1.jar, jersey-server-2.39.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.markdown
+[WARNING] jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.13.5.jar, jackson-datatype-jsr310-2.13.5.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] aopalliance-repackaged-2.6.1.jar, hk2-api-2.6.1.jar, hk2-locator-2.6.1.jar, hk2-utils-2.6.1.jar, jakarta.activation-api-1.2.1.jar, jakarta.annotation-api-1.3.5.jar, jakarta.inject-2.6.1.jar, jakarta.ws.rs-api-2.1.6.jar, jakarta.xml.bind-api-2.3.3.jar, jersey-client-2.39.1.jar, jersey-common-2.39.1.jar, jersey-container-servlet-2.39.1.jar, jersey-container-servlet-core-2.39.1.jar, jersey-hk2-2.39.1.jar, jersey-server-2.39.1.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/LICENSE.md
+[WARNING]   - META-INF/NOTICE.md
+[WARNING] connect-api-3.6.1.jar, connect-file-3.6.1.jar, connect-json-3.6.1.jar, connect-runtime-3.6.1.jar, connect-transforms-3.6.1.jar, kafka-clients-4.2.0.jar define 2 overlapping resources: 
+[WARNING]   - LICENSE
+[WARNING]   - NOTICE
+[WARNING] jackson-annotations-2.15.3.jar, jackson-core-2.15.3.jar, jackson-databind-2.15.3.jar, jackson-datatype-jsr310-2.13.5.jar, jackson-jaxrs-base-2.13.5.jar, jackson-jaxrs-json-provider-2.13.5.jar, jackson-module-jaxb-annotations-2.13.5.jar, jetty-client-9.4.52.v20230823.jar, jetty-continuation-9.4.52.v20230823.jar, jetty-http-9.4.52.v20230823.jar, jetty-io-9.4.52.v20230823.jar, jetty-security-9.4.52.v20230823.jar, jetty-server-9.4.52.v20230823.jar, jetty-servlet-9.4.52.v20230823.jar, jetty-servlets-9.4.52.v20230823.jar, jetty-util-9.4.52.v20230823.jar, jetty-util-ajax-9.4.52.v20230823.jar, maven-artifact-3.8.8.jar, plexus-utils-3.3.1.jar, postgresql-42.7.3.jar, reload4j-1.2.25.jar, swagger-annotations-2.2.8.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE
+[WARNING] jakarta.xml.bind-api-2.3.3.jar, jaxb-api-2.3.1.jar define 114 overlapping classes and resources: 
+[WARNING]   - META-INF.versions.9.javax.xml.bind.ModuleUtil
+[WARNING]   - javax.xml.bind.Binder
+[WARNING]   - javax.xml.bind.ContextFinder
+[WARNING]   - javax.xml.bind.ContextFinder$1
+[WARNING]   - javax.xml.bind.ContextFinder$2
+[WARNING]   - javax.xml.bind.ContextFinder$3
+[WARNING]   - javax.xml.bind.ContextFinder$4
+[WARNING]   - javax.xml.bind.ContextFinder$5
+[WARNING]   - javax.xml.bind.DataBindingException
+[WARNING]   - javax.xml.bind.DatatypeConverter
+[WARNING]   - 104 more...
+[WARNING] jetty-client-9.4.52.v20230823.jar, jetty-continuation-9.4.52.v20230823.jar, jetty-http-9.4.52.v20230823.jar, jetty-io-9.4.52.v20230823.jar, jetty-security-9.4.52.v20230823.jar, jetty-server-9.4.52.v20230823.jar, jetty-servlet-9.4.52.v20230823.jar, jetty-servlets-9.4.52.v20230823.jar, jetty-util-9.4.52.v20230823.jar, jetty-util-ajax-9.4.52.v20230823.jar define 1 overlapping resource: 
+[WARNING]   - about.html
+[WARNING] jackson-jaxrs-base-2.13.5.jar, jackson-jaxrs-json-provider-2.13.5.jar, jackson-module-jaxb-annotations-2.13.5.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.11.module-info
+[WARNING] activation-1.1.1.jar, checker-qual-3.42.0.jar, commons-lang3-3.8.1.jar, javax.activation-api-1.2.0.jar, javax.servlet-api-3.1.0.jar, jaxb-api-2.3.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /workspace/repo/car-monit-flink/flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar with /workspace/repo/car-monit-flink/flink-trail-cdc/target/flink-trail-cdc-1.0.0-shaded.jar
+[INFO] 
+[INFO] -----------------< com.ruoyi:flink-trail-search-sync >------------------
+[INFO] Building flink-trail-search-sync 1.0.0                             [7/7]
+[INFO]   from flink-trail-search-sync/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ flink-trail-search-sync ---
+[INFO] Deleting /workspace/repo/car-monit-flink/flink-trail-search-sync/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-search-sync ---
+[INFO] skip non existing resourceDirectory /workspace/repo/car-monit-flink/flink-trail-search-sync/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-search-sync ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 4 source files with javac [debug release 17] to target/classes
+[INFO] /workspace/repo/car-monit-flink/flink-trail-search-sync/src/main/java/com/ruoyi/flink/sync/SearchSyncJob.java: Some input files use or override a deprecated API.
+[INFO] /workspace/repo/car-monit-flink/flink-trail-search-sync/src/main/java/com/ruoyi/flink/sync/SearchSyncJob.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-search-sync ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-search-sync ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-search-sync ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ flink-trail-search-sync ---
+[INFO] Building jar: /workspace/repo/car-monit-flink/flink-trail-search-sync/target/flink-trail-search-sync-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.5.1:shade (default) @ flink-trail-search-sync ---
+[INFO] Including com.ruoyi:flink-trail-common:jar:1.0.0 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.15.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.15.3 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.3 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.42.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-core-api:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.commons:commons-lang3:jar:3.18.0 in the shaded jar.
+[INFO] Including org.snakeyaml:snakeyaml-engine:jar:2.6 in the shaded jar.
+[INFO] Including org.apache.commons:commons-text:jar:1.10.0 in the shaded jar.
+[INFO] Including com.esotericsoftware:kryo:jar:5.6.2 in the shaded jar.
+[INFO] Including com.esotericsoftware:reflectasm:jar:1.11.9 in the shaded jar.
+[INFO] Including org.objenesis:objenesis:jar:3.4 in the shaded jar.
+[INFO] Including com.esotericsoftware:minlog:jar:1.3.1 in the shaded jar.
+[INFO] Including commons-collections:commons-collections:jar:3.2.2 in the shaded jar.
+[INFO] Including org.apache.commons:commons-compress:jar:1.26.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream-api:jar:2.2.1 in the shaded jar.
+[INFO] Including commons-io:commons-io:jar:2.15.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-datagen:jar:2.2.1 in the shaded jar.
+[INFO] Including org.javassist:javassist:jar:3.24.0-GA in the shaded jar.
+[INFO] Including tools.profiler:async-profiler:jar:2.9 in the shaded jar.
+[INFO] Including org.apache.commons:commons-math3:jar:3.6.1 in the shaded jar.
+[INFO] Including com.google.code.findbugs:jsr305:jar:1.3.9 in the shaded jar.
+[INFO] Including commons-cli:commons-cli:jar:1.5.0 in the shaded jar.
+[INFO] Including org.apache.flink:flink-datastream:jar:2.2.1 in the shaded jar.
+[INFO] Including org.apache.flink:flink-connector-kafka:jar:5.1.0-2.2 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.22.4 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.22.4 in the shaded jar.
+[INFO] Including org.apache.kafka:kafka-clients:jar:4.2.0 in the shaded jar.
+[INFO] Including com.github.luben:zstd-jni:jar:1.5.6-10 in the shaded jar.
+[INFO] Including at.yawk.lz4:lz4-java:jar:1.10.1 in the shaded jar.
+[INFO] Including org.xerial.snappy:snappy-java:jar:1.1.10.7 in the shaded jar.
+[INFO] Excluding org.apache.flink:flink-streaming-java:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-core:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-metrics-core:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-annotations:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-asm-9:jar:9.6-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-jackson:jar:2.18.2-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-file-sink-common:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-runtime:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-rpc-core:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-rpc-akka-loader:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-queryable-state-client-java:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-hadoop-fs:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-netty:jar:4.1.100.Final-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-zookeeper-3:jar:3.7.2-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-shaded-guava:jar:33.4.0-jre-20.0 from the shaded jar.
+[INFO] Excluding org.apache.flink:flink-clients:jar:2.2.1 from the shaded jar.
+[INFO] Excluding org.slf4j:slf4j-api:jar:1.7.36 from the shaded jar.
+[INFO] Excluding ch.qos.logback:logback-classic:jar:1.2.13 from the shaded jar.
+[INFO] Excluding ch.qos.logback:logback-core:jar:1.2.13 from the shaded jar.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, objenesis-3.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/DEPENDENCIES
+[WARNING] commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-text-1.10.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/NOTICE.txt
+[WARNING] commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] async-profiler-2.9.jar, checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-text-1.10.0.jar, flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, flink-trail-common-1.0.0.jar, flink-trail-search-sync-1.0.0.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, javassist-3.24.0-GA.jar, jsr305-1.3.9.jar, kafka-clients-4.2.0.jar, kryo-5.6.2.jar, lz4-java-1.10.1.jar, minlog-1.3.1.jar, objenesis-3.4.jar, postgresql-42.7.3.jar, reflectasm-1.11.9.jar, snakeyaml-engine-2.6.jar, snappy-java-1.1.10.7.jar, zstd-jni-1.5.6-10.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] checker-qual-3.42.0.jar, commons-cli-1.5.0.jar, commons-collections-3.2.2.jar, commons-compress-1.26.0.jar, commons-io-2.15.1.jar, commons-lang3-3.18.0.jar, commons-math3-3.6.1.jar, commons-text-1.10.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] flink-connector-datagen-2.2.1.jar, flink-connector-kafka-5.1.0-2.2.jar, flink-core-api-2.2.1.jar, flink-datastream-2.2.1.jar, flink-datastream-api-2.2.1.jar, jackson-annotations-2.15.3.jar, jackson-core-2.22.4.jar, jackson-databind-2.15.3.jar, jackson-datatype-jdk8-2.22.4.jar, jackson-datatype-jsr310-2.22.4.jar, objenesis-3.4.jar, postgresql-42.7.3.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /workspace/repo/car-monit-flink/flink-trail-search-sync/target/flink-trail-search-sync-1.0.0.jar with /workspace/repo/car-monit-flink/flink-trail-search-sync/target/flink-trail-search-sync-1.0.0-shaded.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for car-monit-flink 1.0.0:
+[INFO] 
+[INFO] car-monit-flink .................................... SUCCESS [  0.145 s]
+[INFO] flink-trail-common ................................. SUCCESS [  2.790 s]
+[INFO] flink-trail-job .................................... SUCCESS [ 12.922 s]
+[INFO] flink-trail-simulator .............................. SUCCESS [  2.987 s]
+[INFO] flink-trail-tools .................................. SUCCESS [ 20.627 s]
+[INFO] flink-trail-cdc .................................... SUCCESS [  3.629 s]
+[INFO] flink-trail-search-sync ............................ SUCCESS [  3.024 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  46.242 s
+[INFO] Finished at: 2026-12-09T19:45:43+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+ts,label,rep,rate_trips,produce_s,sent_events,archived,ods_rows,trail_rows,outbox_rows,dlq_rows,drain_s,total_s,produce_ev_s,e2e_ev_s,archive_window_s,archive_ev_s,cpu_flink_tm,cpu_pg,cpu_kafka,cpu_redis,parallelism,redis
+2026-12-09T18:45:12+08:00,kafka440,1,2000,7,83957,81446,81446,1942,3916,0,30,458,11993,190,428,190,0,0,0,0,2,false
+2026-12-09T18:46:11+08:00,kafka440,2,2000,8,83742,83742,83742,2060,2094,0,30,44,10467,5971,14,5971,0,0,0,0,2,false
+2026-12-09T18:47:09+08:00,kafka440,3,2000,8,83359,83200,83200,1902,1930,0,30,44,10419,5942,14,5942,0,0,0,0,2,false

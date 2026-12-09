@@ -9,6 +9,7 @@
  */
 package com.ruoyi.flink.job.function;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.dict.Dictionary;
 import com.ruoyi.flink.common.dict.DictionaryLoader;
@@ -17,7 +18,6 @@ import com.ruoyi.flink.common.model.StandardEvent;
 import com.ruoyi.flink.job.TrailPipelineJob;
 import org.apache.flink.api.common.state.BroadcastState;
 import org.apache.flink.api.common.state.ReadOnlyBroadcastState;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.streaming.api.functions.co.BroadcastProcessFunction;
 import org.apache.flink.util.Collector;
 import org.slf4j.Logger;
@@ -44,9 +44,9 @@ public class DictionaryBroadcastFunction extends BroadcastProcessFunction<Standa
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         local = bootstrap != null ? bootstrap : DictionaryLoader.load(options);
-        LOG.info("字典解析算子启动: subtask={}, 字典条目={}", getRuntimeContext().getIndexOfThisSubtask(), local.size());
+        LOG.info("字典解析算子启动: subtask={}, 字典条目={}", getRuntimeContext().getTaskInfo().getIndexOfThisSubtask(), local.size());
     }
 
     @Override

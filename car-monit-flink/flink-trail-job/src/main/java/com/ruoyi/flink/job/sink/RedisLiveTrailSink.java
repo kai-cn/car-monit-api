@@ -8,15 +8,15 @@
  */
 package com.ruoyi.flink.job.sink;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.model.TrailFittingRow;
 import com.ruoyi.flink.common.model.TrailPoint;
 import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Json;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
-import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import redis.clients.jedis.Jedis;
@@ -60,7 +60,7 @@ public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         JedisPoolConfig config = new JedisPoolConfig();
         config.setMaxTotal(8);
         config.setMaxIdle(4);

@@ -27,7 +27,6 @@ import com.ruoyi.flink.job.sink.TrailFittingJdbcSink;
 import com.ruoyi.flink.job.source.RawRecord;
 import com.ruoyi.flink.job.source.RawRecordDeserializer;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
-import org.apache.flink.api.common.restartstrategy.RestartStrategies;
 import org.apache.flink.api.common.state.MapStateDescriptor;
 import org.apache.flink.api.common.typeinfo.BasicTypeInfo;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
@@ -170,27 +169,35 @@ public final class TrailPipelineJob {
     }
 
     private static void configureEnvironment(StreamExecutionEnvironment env, PipelineOptions options) {
+        // Flink 2.x 把 setStateBackend / setRestartStrategy / setCheckpointStorage(String)
+        // 全部收敛到 Configuration，必须一次性 configure，不能分多次覆盖。
+        org.apache.flink.configuration.Configuration conf = new org.apache.flink.configuration.Configuration();
+
         long interval = options.getLong("job.checkpoint.interval.ms");
         env.enableCheckpointing(interval, CheckpointingMode.EXACTLY_ONCE);
         env.getCheckpointConfig().setMinPauseBetweenCheckpoints(options.getLong("job.checkpoint.min-pause.ms"));
         env.getCheckpointConfig().setCheckpointTimeout(options.getLong("job.checkpoint.timeout.ms"));
         env.getCheckpointConfig().setMaxConcurrentCheckpoints(1);
-        env.getCheckpointConfig().setExternalizedCheckpointCleanup(
-                CheckpointConfig.ExternalizedCheckpointCleanup.RETAIN_ON_CANCELLATION);
+        env.getCheckpointConfig().setExternalizedCheckpointRetention(
+                org.apache.flink.configuration.ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
         String checkpointDir = options.get("job.checkpoint.dir", "");
         if (!checkpointDir.isEmpty()) {
-            env.getCheckpointConfig().setCheckpointStorage(checkpointDir);
+            conf.set(org.apache.flink.configuration.CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDir);
         }
+
         String backend = options.get("job.state.backend", "hashmap");
-        if ("rocksdb".equalsIgnoreCase(backend)) {
-            env.setStateBackend(new org.apache.flink.contrib.streaming.state.EmbeddedRocksDBStateBackend(true));
-        } else {
-            env.setStateBackend(new org.apache.flink.runtime.state.hashmap.HashMapStateBackend());
-        }
+        conf.set(org.apache.flink.configuration.StateBackendOptions.STATE_BACKEND,
+                "rocksdb".equalsIgnoreCase(backend) ? "rocksdb" : "hashmap");
+
         int restartAttempts = options.getInt("job.restart.max-attempts");
         long restartDelayMs = options.getLong("job.restart.delay.ms");
-        env.setRestartStrategy(RestartStrategies.fixedDelayRestart(restartAttempts,
-                org.apache.flink.api.common.time.Time.milliseconds(restartDelayMs)));
+        conf.set(org.apache.flink.configuration.RestartStrategyOptions.RESTART_STRATEGY, "fixed-delay");
+        conf.set(org.apache.flink.configuration.RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_ATTEMPTS,
+                restartAttempts);
+        conf.set(org.apache.flink.configuration.RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_DELAY,
+                java.time.Duration.ofMillis(restartDelayMs));
+
+        env.configure(conf);
         env.getConfig().setAutoWatermarkInterval(1000L);
     }
 }

@@ -8,15 +8,15 @@
  */
 package com.ruoyi.flink.job.sink;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.enumtype.StateType;
 import com.ruoyi.flink.common.jdbc.TableSchema;
 import com.ruoyi.flink.common.model.StandardEvent;
 import com.ruoyi.flink.common.util.Json;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
 import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.apache.flink.runtime.state.FunctionInitializationContext;
 import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.slf4j.Logger;
@@ -94,7 +94,7 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
     private static final long FLUSH_TIMEOUT_MS = 15_000L;
 
     @Override
-    public void open(Configuration parameters) throws Exception {
+    public void open(OpenContext parameters) throws Exception {
         Class.forName("org.postgresql.Driver");
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
         connection.setAutoCommit(false);
@@ -144,7 +144,7 @@ public class RawOdsJdbcSink extends RichSinkFunction<StandardEvent> implements C
         String dlqTopic = options.get("kafka.topic.dlq", "trail-invalid-dlq");
         if (Boolean.parseBoolean(options.get("sink.reject.dlq.enabled", "true")) && dlqTopic != null && !dlqTopic.isEmpty()) {
             dlqPublisher = new DlqPublisher(options.kafkaBootstrap(), dlqTopic,
-                    "ods-reject-dlq-" + getRuntimeContext().getIndexOfThisSubtask());
+                    "ods-reject-dlq-" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask());
             dlqPublisher.open();
         } else {
             LOG.warn("入库侧拒绝记录不落 DLQ（sink.reject.dlq.enabled=false 或未配置 topic）——拒绝将只有日志/指标痕迹");

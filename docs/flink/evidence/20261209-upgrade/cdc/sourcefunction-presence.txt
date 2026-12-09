@@ -1,0 +1,13 @@
+=== 为什么 -1.20 构建必然失败：SourceFunction 在 Flink 2.x 已被删除 ===
+检查对象：/opt/flink/lib/flink-dist-<ver>.jar（官方镜像内置）
+检查方式：python zipfile 列出 org/apache/flink/streaming/api/functions/source/SourceFunction.class
+
+flink:1.17.2-scala_2.12-java11  flink-dist-1.17.2.jar
+  -> org/apache/flink/streaming/api/functions/source/SourceFunction.class  （存在）
+
+flink:2.2.1-java21             flink-dist-2.2.1.jar
+  -> NOT FOUND
+
+结论：Flink 2.0 起源端只保留 FLIP-27（Source API），legacy SourceFunction 被移除。
+CDC 3.7.0-1.20 的 MySqlTableSourceFactory 仍在 new 一个匿名 SourceFunction，
+因此在 2.2.1 上必然 ClassNotFoundException / NoClassDefFoundError，与 CDC 配置无关。

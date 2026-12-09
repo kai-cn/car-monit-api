@@ -15,6 +15,7 @@
  */
 package com.ruoyi.flink.job.function;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.enumtype.StateType;
@@ -34,8 +35,6 @@ import org.apache.flink.api.common.state.MapStateDescriptor;
 import org.apache.flink.api.common.state.StateTtlConfig;
 import org.apache.flink.api.common.state.ValueState;
 import org.apache.flink.api.common.state.ValueStateDescriptor;
-import org.apache.flink.api.common.time.Time;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
 import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
 import org.apache.flink.util.Collector;
@@ -98,9 +97,9 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
 
-        StateTtlConfig ttl = StateTtlConfig.newBuilder(Time.days(options.getLong("job.state.ttl.days")))
+        StateTtlConfig ttl = StateTtlConfig.newBuilder(java.time.Duration.ofDays(options.getLong("job.state.ttl.days")))
                 .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
                 .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
                 .build();
@@ -115,7 +114,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         pointsDescriptor.enableTimeToLive(ttl);
         pointsState = getRuntimeContext().getListState(pointsDescriptor);
 
-        StateTtlConfig dedupTtl = StateTtlConfig.newBuilder(Time.milliseconds(options.getLong("trail.dedup.ttl.ms")))
+        StateTtlConfig dedupTtl = StateTtlConfig.newBuilder(java.time.Duration.ofMillis(options.getLong("trail.dedup.ttl.ms")))
                 .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
                 .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
                 .build();

@@ -1,0 +1,147 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-09 17:44:51.858 INFO  [main] ProducerConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 65536
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 67108864
+	client.dns.lookup = use_all_dns_ips
+	client.id = car-monit-simulator-20261210
+	compression.type = lz4
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.class = class org.apache.kafka.clients.producer.internals.DefaultPartitioner
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = null
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-09 17:44:51.888 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261210] Instantiated an idempotent producer.
+2026-12-09 17:44:51.931 INFO  [main] AppInfoParser - Kafka version: 3.2.3
+2026-12-09 17:44:51.931 INFO  [main] AppInfoParser - Kafka commitId: 50029d3ed8ba576f
+2026-12-09 17:44:51.931 INFO  [main] AppInfoParser - Kafka startTimeMs: 1796809491926
+2026-12-09 17:44:51.934 INFO  [main] SimulatorCli - 开始产生模拟流水: bootstrap=127.0.0.1:9092, topic=device-raw-data, rate=100.0 trips/s, duration=30s, timeScale=30.0
+2026-12-09 17:44:52.193 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] Metadata - [Producer clientId=car-monit-simulator-20261210] Resetting the last seen epoch of partition device-raw-data-1 to 0 since the associated topicId changed from null to O_Y8rpNPQcenP6pxhY2GXg
+2026-12-09 17:44:52.194 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] Metadata - [Producer clientId=car-monit-simulator-20261210] Resetting the last seen epoch of partition device-raw-data-3 to 0 since the associated topicId changed from null to O_Y8rpNPQcenP6pxhY2GXg
+2026-12-09 17:44:52.194 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] Metadata - [Producer clientId=car-monit-simulator-20261210] Resetting the last seen epoch of partition device-raw-data-2 to 0 since the associated topicId changed from null to O_Y8rpNPQcenP6pxhY2GXg
+2026-12-09 17:44:52.194 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] Metadata - [Producer clientId=car-monit-simulator-20261210] Resetting the last seen epoch of partition device-raw-data-0 to 0 since the associated topicId changed from null to O_Y8rpNPQcenP6pxhY2GXg
+2026-12-09 17:44:52.227 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] Metadata - [Producer clientId=car-monit-simulator-20261210] Cluster ID: Some(5L6g3nShT-eMCtK--X86sw)
+2026-12-09 17:44:52.228 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] TransactionManager - [Producer clientId=car-monit-simulator-20261210] ProducerId set to 49 with epoch 0
+2026-12-09 17:44:54.419 INFO  [main] SimulatorCli - 已产生 trips=128, events=5051, sent=4800, duplicated=88, delayedPending=251
+2026-12-09 17:44:56.165 INFO  [main] SimulatorCli - 已产生 trips=252, events=10104, sent=9621, duplicated=170, delayedPending=483
+2026-12-09 17:44:59.493 INFO  [main] SimulatorCli - 已产生 trips=384, events=15223, sent=14478, duplicated=257, delayedPending=745
+2026-12-09 17:45:01.107 INFO  [main] SimulatorCli - 已产生 trips=509, events=20302, sent=19280, duplicated=348, delayedPending=1022
+2026-12-09 17:45:02.645 INFO  [main] SimulatorCli - 已产生 trips=632, events=25622, sent=24337, duplicated=452, delayedPending=1285
+2026-12-09 17:45:04.332 INFO  [main] SimulatorCli - 已产生 trips=760, events=30697, sent=29177, duplicated=549, delayedPending=1520
+2026-12-09 17:45:05.908 INFO  [main] SimulatorCli - 已产生 trips=881, events=35706, sent=33945, duplicated=640, delayedPending=1761
+2026-12-09 17:45:07.415 INFO  [main] SimulatorCli - 已产生 trips=1003, events=40862, sent=38833, duplicated=749, delayedPending=2029
+2026-12-09 17:45:09.039 INFO  [main] SimulatorCli - 已产生 trips=1128, events=46146, sent=43849, duplicated=866, delayedPending=2297
+2026-12-09 17:45:10.428 INFO  [main] SimulatorCli - 已产生 trips=1247, events=51179, sent=48655, duplicated=969, delayedPending=2524
+2026-12-09 17:45:11.946 INFO  [main] SimulatorCli - 已产生 trips=1359, events=56229, sent=53463, duplicated=1056, delayedPending=2766
+2026-12-09 17:46:57.411 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] NetworkClient - [Producer clientId=car-monit-simulator-20261210] Disconnecting from node 1 due to request timeout.
+2026-12-09 17:46:58.387 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] NetworkClient - [Producer clientId=car-monit-simulator-20261210] Cancelled in-flight PRODUCE request with correlation id 508 due to node 1 being disconnected (elapsed time since creation: 58071ms, elapsed time since send: 58071ms, request timeout: 30000ms)
+2026-12-09 17:46:58.388 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] NetworkClient - [Producer clientId=car-monit-simulator-20261210] Cancelled in-flight PRODUCE request with correlation id 509 due to node 1 being disconnected (elapsed time since creation: 57816ms, elapsed time since send: 57816ms, request timeout: 30000ms)
+2026-12-09 17:46:58.389 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] NetworkClient - [Producer clientId=car-monit-simulator-20261210] Cancelled in-flight PRODUCE request with correlation id 510 due to node 1 being disconnected (elapsed time since creation: 57467ms, elapsed time since send: 57467ms, request timeout: 30000ms)
+2026-12-09 17:46:58.389 INFO  [kafka-producer-network-thread | car-monit-simulator-20261210] NetworkClient - [Producer clientId=car-monit-simulator-20261210] Cancelled in-flight PRODUCE request with correlation id 511 due to node 1 being disconnected (elapsed time since creation: 53326ms, elapsed time since send: 53326ms, request timeout: 30000ms)
+2026-12-09 17:46:58.397 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 508 on topic-partition device-raw-data-1, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.397 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-1 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.397 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 508 on topic-partition device-raw-data-3, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.397 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-3 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 508 on topic-partition device-raw-data-2, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-2 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 509 on topic-partition device-raw-data-0, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-0 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 510 on topic-partition device-raw-data-1, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.398 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-1 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 510 on topic-partition device-raw-data-0, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-0 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 510 on topic-partition device-raw-data-2, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-2 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 511 on topic-partition device-raw-data-1, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.399 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-1 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 511 on topic-partition device-raw-data-0, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-0 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 511 on topic-partition device-raw-data-3, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-3 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Got error produce response with correlation id 511 on topic-partition device-raw-data-2, retrying (2147483646 attempts left). Error: NETWORK_EXCEPTION. Error Message: Disconnected from node 1
+2026-12-09 17:46:58.400 WARN  [kafka-producer-network-thread | car-monit-simulator-20261210] Sender - [Producer clientId=car-monit-simulator-20261210] Received invalid metadata error in produce request on partition device-raw-data-2 due to org.apache.kafka.common.errors.NetworkException: Disconnected from node 1. Going to request metadata update now
+2026-12-09 17:46:58.697 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261210] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-09 17:46:58.716 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-09 17:46:58.716 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-09 17:46:58.717 INFO  [main] Metrics - Metrics reporters closed
+2026-12-09 17:46:58.717 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261210 unregistered
+2026-12-09 17:46:58.717 INFO  [main] SimulatorCli - 模拟结束: trips=1421, events=58818, sent=58818, duplicated=1124, failed=0
+2026-12-09 17:46:58.719 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261210] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-09 17:46:58.720 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-09 17:46:58.720 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-09 17:46:58.721 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-09 17:46:58.721 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-20261210 unregistered

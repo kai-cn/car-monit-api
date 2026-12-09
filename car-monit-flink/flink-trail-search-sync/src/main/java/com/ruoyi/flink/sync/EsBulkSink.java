@@ -11,20 +11,20 @@
  */
 package com.ruoyi.flink.sync;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.cdc.ChangeEvent;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
 import com.ruoyi.flink.common.util.Json;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
 import org.apache.flink.metrics.Gauge;
 import org.apache.flink.metrics.MetricGroup;
 import org.apache.flink.runtime.state.FunctionInitializationContext;
 import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -94,12 +94,12 @@ public final class EsBulkSink extends RichSinkFunction<ChangeEvent> implements C
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         client = new EsHttpClient(esUrl, esUser, esPassword, 3000, 30000);
         buffer = new ArrayList<ChangeEvent>(batchSize + 1);
         indexCache = new HashMap<String, CachedIndices>();
         lastFlushAt = System.currentTimeMillis();
-        consumerId = "search-sync-v2/" + getRuntimeContext().getIndexOfThisSubtask();
+        consumerId = "search-sync-v2/" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask();
         MetricGroup metrics = getRuntimeContext().getMetricGroup();
         consumed = metrics.counter("consumed");
         indexed = metrics.counter("indexed");

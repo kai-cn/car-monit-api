@@ -1,0 +1,2 @@
+mysql_version	@@log_bin	@@binlog_format	@@binlog_row_image	@@server_id
+8.4.13	1	ROW	FULL	1

@@ -1,0 +1,4 @@
+ts,label,rep,rate_trips,produce_s,sent_events,archived,ods_rows,trail_rows,outbox_rows,dlq_rows,drain_s,total_s,produce_ev_s,e2e_ev_s,archive_window_s,archive_ev_s,cpu_flink_tm,cpu_pg,cpu_kafka,cpu_redis,parallelism,redis
+2026-12-09T18:34:58+08:00,flink221,1,2000,11,83957,83600,83600,1917,1951,0,30,47,7632,4917,17,4917,0,0,0,0,2,false
+2026-12-09T18:35:54+08:00,flink221,2,2000,7,83742,83600,83600,1998,2030,0,30,43,11963,6430,13,6430,0,0,0,0,2,false
+2026-12-09T18:36:49+08:00,flink221,3,2000,7,83359,83200,83200,1901,1933,0,30,43,11908,6400,13,6400,0,0,0,0,2,false

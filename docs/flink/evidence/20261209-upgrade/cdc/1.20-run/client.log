@@ -1,0 +1,43 @@
+Dec 09, 2026 11:38:30 AM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /opt/flink/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE mysql_src (
+>   id           BIGINT,
+>   plate_no     STRING,
+>   trail_type   INT,
+>   collect_time TIMESTAMP(3),
+>   PRIMARY KEY (id) NOT ENFORCED
+> ) WITH (
+>   'connector'     = 'mysql-cdc',
+>   'hostname'      = 'cmt-mysql',
+>   'port'          = '3306',
+>   'username'      = 'root',
+>   'password'      = 'root',
+>   'database-name' = 'cdcbench',
+>   'table-name'    = 't_trail'
+> )[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE print_sink (
+>   id           BIGINT,
+>   plate_no     STRING,
+>   trail_type   INT,
+>   collect_time TIMESTAMP(3)
+> ) WITH ('connector' = 'print')[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [31;1m[ERROR] Could not execute SQL statement. Reason:
+java.lang.ClassNotFoundException: org.apache.flink.streaming.api.functions.source.SourceFunction[0m
+
+Shutting down the session...
+done.

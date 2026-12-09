@@ -8,18 +8,18 @@
  */
 package com.ruoyi.flink.job.sink;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.cdc.OutboxEventId;
 import com.ruoyi.flink.common.cdc.TrailOutboxPayload;
 import com.ruoyi.flink.common.model.TrailFittingRow;
 import com.ruoyi.flink.common.util.Json;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.metrics.Counter;
 import org.apache.flink.runtime.state.FunctionInitializationContext;
 import org.apache.flink.runtime.state.FunctionSnapshotContext;
 import org.apache.flink.streaming.api.checkpoint.CheckpointedFunction;
-import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,7 +100,7 @@ public class TrailFittingJdbcSink extends RichSinkFunction<TrailFittingRow> impl
     }
 
     @Override
-    public void open(Configuration parameters) throws Exception {
+    public void open(OpenContext parameters) throws Exception {
         schema = options.schema();
         Class.forName("org.postgresql.Driver");
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());

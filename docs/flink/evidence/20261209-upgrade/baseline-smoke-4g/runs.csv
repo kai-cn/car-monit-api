@@ -1,0 +1,4 @@
+ts,label,rep,rate_trips,produce_s,sent_events,archived,ods_rows,trail_rows,outbox_rows,dlq_rows,drain_s,total_s,produce_ev_s,e2e_ev_s,archive_window_s,archive_ev_s,cpu_flink_tm,cpu_pg,cpu_kafka,cpu_redis,parallelism,redis
+2026-12-09T17:39:25+08:00,baseline,1,100,22,61822,61822,62981,1490,0,0,62,84,2810,735,48,1287,3.26,0.02,0.82,0.31,2,false
+2026-12-09T17:42:02+08:00,baseline,2,100,22,55603,55603,56651,1321,0,0,62,84,2527,661,48,1158,1.20,0.02,0.78,0.31,2,false
+2026-12-09T17:44:29+08:00,baseline,3,100,21,61038,61038,62274,1467,0,0,52,73,2906,836,38,1606,1.27,0.02,0.90,0.30,2,false

@@ -9,6 +9,7 @@
  */
 package com.ruoyi.flink.job.function;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.enumtype.StateType;
@@ -18,7 +19,6 @@ import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Json;
 import com.ruoyi.flink.job.sink.DlqRecord;
 import com.ruoyi.flink.job.source.RawRecord;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.streaming.api.functions.ProcessFunction;
 import org.apache.flink.util.Collector;
 import org.apache.flink.util.OutputTag;
@@ -52,7 +52,7 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         plateNormalizer = new PlateNormalizer(options.plateKeyWithColor());
     }
 

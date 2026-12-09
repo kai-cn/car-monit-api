@@ -1,0 +1,57 @@
+org.apache.flink.table.api.ValidationException: Unable to create a source for reading table 'default_catalog.default_database.mysql_src'.
+
+Table options are:
+
+'connector'='mysql-cdc'
+'database-name'='cdcbench'
+'hostname'='cmt-mysql'
+'password'='******'
+'port'='3306'
+'table-name'='t_trail'
+'username'='root'
+	at org.apache.flink.table.factories.FactoryUtil.createDynamicTableSource(FactoryUtil.java:244) ~[flink-table-api-java-uber-2.2.1.jar:2.2.1]
+	at org.apache.flink.table.planner.plan.schema.CatalogSourceTable.createDynamicTableSource(CatalogSourceTable.java:176) ~[?:?]
+	at org.apache.flink.table.planner.plan.schema.CatalogSourceTable.toRel(CatalogSourceTable.java:116) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.toRel(SqlToRelConverter.java:4144) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertIdentifier(SqlToRelConverter.java:2999) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertFrom(SqlToRelConverter.java:2531) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertFrom(SqlToRelConverter.java:2437) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertFrom(SqlToRelConverter.java:2382) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertSelectImpl(SqlToRelConverter.java:760) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertSelect(SqlToRelConverter.java:748) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertQueryRecursive(SqlToRelConverter.java:3969) ~[?:?]
+	at org.apache.calcite.sql2rel.SqlToRelConverter.convertQuery(SqlToRelConverter.java:652) ~[?:?]
+	at org.apache.flink.table.planner.calcite.FlinkPlannerImpl.org$apache$flink$table$planner$calcite$FlinkPlannerImpl$$rel(FlinkPlannerImpl.scala:235) ~[?:?]
+	at org.apache.flink.table.planner.calcite.FlinkPlannerImpl.rel(FlinkPlannerImpl.scala:210) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeConvertContext.toRelRoot(SqlNodeConvertContext.java:82) ~[?:?]
+	at org.apache.flink.table.planner.operations.converters.SqlQueryConverter.convertSqlNode(SqlQueryConverter.java:48) ~[?:?]
+	at org.apache.flink.table.planner.operations.converters.SqlNodeConverters.convertSqlNode(SqlNodeConverters.java:133) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convertValidatedSqlNode(SqlNodeToOperationConversion.java:231) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convertValidatedSqlNodeOrFail(SqlNodeToOperationConversion.java:335) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convertSqlInsert(SqlNodeToOperationConversion.java:517) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convertValidatedSqlNode(SqlNodeToOperationConversion.java:298) ~[?:?]
+	at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convert(SqlNodeToOperationConversion.java:221) ~[?:?]
+	at org.apache.flink.table.planner.delegation.ParserImpl.parse(ParserImpl.java:106) ~[?:?]
+	at org.apache.flink.table.gateway.service.operation.OperationExecutor.executeStatement(OperationExecutor.java:251) ~[flink-sql-gateway-2.2.1.jar:2.2.1]
+	at org.apache.flink.table.gateway.service.operation.OperationExecutor.executeStatement(OperationExecutor.java:231) ~[flink-sql-gateway-2.2.1.jar:2.2.1]
+	at org.apache.flink.table.gateway.service.SqlGatewayServiceImpl.lambda$executeStatement$1(SqlGatewayServiceImpl.java:221) ~[flink-sql-gateway-2.2.1.jar:2.2.1]
+	at org.apache.flink.table.gateway.service.operation.OperationManager.lambda$submitOperation$1(OperationManager.java:120) ~[flink-sql-gateway-2.2.1.jar:2.2.1]
+	at org.apache.flink.table.gateway.service.operation.OperationManager$Operation.lambda$run$0(OperationManager.java:259) ~[flink-sql-gateway-2.2.1.jar:2.2.1]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source) ~[?:?]
+	at java.base/java.lang.Thread.run(Unknown Source) [?:?]
+Caused by: java.lang.NoClassDefFoundError: org/apache/flink/streaming/api/functions/source/SourceFunction
+	at org.apache.flink.cdc.connectors.mysql.table.MySqlTableSourceFactory.createDynamicTableSource(MySqlTableSourceFactory.java:131) ~[flink-sql-connector-mysql-cdc-3.7.0-1.20.jar:3.7.0-1.20]
+	at org.apache.flink.table.factories.FactoryUtil.createDynamicTableSource(FactoryUtil.java:241) ~[flink-table-api-java-uber-2.2.1.jar:2.2.1]
+	... 34 more
+Caused by: java.lang.ClassNotFoundException: org.apache.flink.streaming.api.functions.source.SourceFunction
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(Unknown Source) ~[?:?]
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(Unknown Source) ~[?:?]
+	at java.base/java.lang.ClassLoader.loadClass(Unknown Source) ~[?:?]
+	at org.apache.flink.cdc.connectors.mysql.table.MySqlTableSourceFactory.createDynamicTableSource(MySqlTableSourceFactory.java:131) ~[flink-sql-connector-mysql-cdc-3.7.0-1.20.jar:3.7.0-1.20]
+	at org.apache.flink.table.factories.FactoryUtil.createDynamicTableSource(FactoryUtil.java:241) ~[flink-table-api-java-uber-2.2.1.jar:2.2.1]
+	... 34 more

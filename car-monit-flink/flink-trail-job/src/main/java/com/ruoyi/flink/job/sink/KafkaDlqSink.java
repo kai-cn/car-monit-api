@@ -8,9 +8,9 @@
  */
 package com.ruoyi.flink.job.sink;
 
+import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.config.PipelineOptions;
-import org.apache.flink.configuration.Configuration;
-import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
+import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 
 /**
  * 死信投递。
@@ -29,9 +29,9 @@ public class KafkaDlqSink extends RichSinkFunction<DlqRecord> {
     }
 
     @Override
-    public void open(Configuration parameters) {
+    public void open(OpenContext parameters) {
         publisher = new DlqPublisher(options.kafkaBootstrap(), topic,
-                "trail-dlq-" + getRuntimeContext().getIndexOfThisSubtask());
+                "trail-dlq-" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask());
         publisher.open();
     }
 

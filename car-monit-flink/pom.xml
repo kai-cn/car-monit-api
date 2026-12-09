@@ -27,13 +27,16 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- Flink 2.x 运行时要求 Java 17+（镜像 flink:2.2.1-java21），
+             源码级别从 1.8 升到 17；不再支持 Java 8 运行时。 -->
+        <maven.compiler.release>17</maven.compiler.release>
 
-        <!-- Flink 1.17 是最后一个仍支持 Java 8 运行时的稳定大版本；
-             现场集群 JDK 为 1.8，故锁定 1.17.2 而不是 1.18+。 -->
-        <flink.version>1.17.2</flink.version>
-        <kafka.version>3.2.3</kafka.version>
+        <!-- 2026-12-09 组件升级轮：Flink 1.17.2 → 2.2.1（Java 21 运行时）。
+             连接器自 2.0 起外置版本号（5.1.0-2.2 对应 Flink 2.2），
+             kafka-clients 取连接器自带 BOM 的 4.2.0（broker 侧升到 4.4.0）。 -->
+        <flink.version>2.2.1</flink.version>
+        <flink.connector.kafka.version>5.1.0-2.2</flink.connector.kafka.version>
+        <kafka.version>4.2.0</kafka.version>
         <debezium.version>2.5.4.Final</debezium.version>
         <jackson.version>2.15.3</jackson.version>
         <postgresql.version>42.7.3</postgresql.version>
@@ -78,12 +81,7 @@
             <dependency>
                 <groupId>org.apache.flink</groupId>
                 <artifactId>flink-connector-kafka</artifactId>
-                <version>${flink.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.flink</groupId>
-                <artifactId>flink-connector-base</artifactId>
-                <version>${flink.version}</version>
+                <version>${flink.connector.kafka.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.flink</groupId>
@@ -177,8 +175,7 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.11.0</version>
                     <configuration>
-                        <source>${maven.compiler.source}</source>
-                        <target>${maven.compiler.target}</target>
+                        <release>${maven.compiler.release}</release>
                         <encoding>${project.build.sourceEncoding}</encoding>
                     </configuration>
                 </plugin>
