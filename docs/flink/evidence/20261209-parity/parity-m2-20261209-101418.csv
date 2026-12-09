@@ -1,0 +1,4 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+m2,pg,heap,,1,4400000,19.3,227979,19.96,1756364800,585.5
+m2,pg,heap,,2,4400000,18.2,241758,18.93,1755963392,585.3
+m2,pg,heap,,3,4400000,27.5,160000,28.21,1756299264,585.4

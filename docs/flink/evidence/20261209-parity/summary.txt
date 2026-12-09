@@ -1,0 +1,29 @@
+ total_rows engine storage   comp   n    median       min       max   B/row
+---------------------------------------------------------------------------
+     440000 og     columnar  HIGH   1     86275     86275     86275    49.8
+     440000 pg     columnar  zstd   1    104762    104762    104762    56.6
+    4400000 og     columnar  HIGH   6    136648    127168    139241    48.2
+    4400000 og     columnar  LOW    6    184874    144262    188841   100.1
+    4400000 og     heap      -      3     72131     69510     74074   585.3
+    4400000 pg     columnar  zstd   9    241758    197309    258824    56.8
+    4400000 pg     heap      -      3    227979    160000    241758   585.4
+   27000000 og     columnar  HIGH   2    153020    152370    153671    48.2
+   27000000 og     columnar  LOW    2    205998    202855    209140   100.0
+   27000000 pg     columnar  zstd   2    321736    311778    331695    56.8
+
+== 比值（中位数）==
+440万行  PG列存zstd / OG列存HIGH = 1.77×（>1 表示 PG 更快）
+440万行  PG列存zstd / OG列存LOW  = 1.31×
+440万行  PG行存     / OG行存      = 3.16×
+2700万行 PG列存zstd / OG列存HIGH = 2.10×
+2700万行 PG列存zstd / OG列存LOW  = 1.56×
+2700万行 OG LOW / OG HIGH        = 1.35×（LOW 快多少）
+
+== 体积（门架 B/行）==
+PG 列存 zstd 56.8 / OG 列存 HIGH 48.2 / OG 列存 LOW 100.1 / 两边行存 585.3~585.4
+OG HIGH 比 PG zstd 小 15%（48.2/56.8）；OG LOW 比 PG zstd 大 76%
+
+== 说明 ==
+吞吐取 jar 自报「数据写入完成」行；不含索引/ANALYZE；两边都没有索引。
+机器 32 核 / 123 GiB，JVM 用 taskset 限 4 核，服务端未限核（两边一致）。
+与归档轮次（4 核 / 8 GiB cgroup）不是同一规格，绝对数字不可跨轮比较。

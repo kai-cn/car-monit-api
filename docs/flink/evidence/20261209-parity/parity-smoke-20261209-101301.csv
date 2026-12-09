@@ -1,0 +1,2 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+smoke,pg,columnar,zstd,1,440000,4.2,104762,4.90,16990208,56.6

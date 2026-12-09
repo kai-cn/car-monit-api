@@ -1,0 +1,2 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+smoke,og,columnar,HIGH,1,440000,5.1,86275,5.83,14950400,49.8

@@ -1,0 +1,4 @@
+label,engine,storage,compression,rep,total_rows,write_seconds,rows_per_sec_wall,wall_seconds,gantry_bytes,bytes_per_row
+m5,og,heap,,1,4400000,59.4,74074,60.11,1755889664,585.3
+m5,og,heap,,2,4400000,63.3,69510,63.98,1755889664,585.3
+m5,og,heap,,3,4400000,61.0,72131,61.70,1755889664,585.3
