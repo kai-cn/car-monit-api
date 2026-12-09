@@ -19,6 +19,8 @@
 #       --out docs/flink/evidence/20261209-upgrade/baseline
 #   ./scripts/upgrade-bench.sh --label flink221 --redis true ...
 #
+# 产物：<out>/runs.csv（每轮一行）+ rep<N>-produce.log + rep<N>-cpu.csv（每 2s 一次 docker stats）
+#
 # 依赖：cmt-kafka / cmt-flink-jm / cmt-flink-tm / cmt-redis / car-monit-pg19 已启动
 #       （见 scripts/upgrade-stack.sh）。
 # ============================================================================
@@ -27,7 +29,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAR="${JAR:-$ROOT/flink-trail-job/target/flink-trail-job-1.0.0.jar}"
 SIM_JAR="${SIM_JAR:-$ROOT/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar}"
-JAVA_BIN="${JAVA_BIN:-/opt/jdk-11.0.33.1+1/bin/java}"
+JAVA_BIN="${JAVA_BIN:-java}"   # 模拟器已随 Flink 2.2.1 编到 class 61，必须 JDK 17+
 PG_CONTAINER="${PG_CONTAINER:-car-monit-pg19}"
 PG_DB="${PG_DB:-routechk2}"
 PG_USER="${PG_USER:-gaussdb}"
@@ -129,8 +131,29 @@ group_lag() {
     --describe --group "$1" 2>/dev/null | awk 'NR>1 && $6 ~ /^[0-9]+$/ {s+=$6} END {print s+0}'
 }
 
-cpu_of() {
-  docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' 2>/dev/null | awk -v n="$1" '$1==n {gsub("%","",$2); print $2}'
+# CPU 采样：每 2s 抓一次 docker stats，写到 rep 级 CSV，跑完取各容器峰值。
+# 之前 csv 里的 cpu_* 列是空的（函数定义了但没接上），文档里的 CPU 数字只能靠手工看，
+# 没法复核；这里把它变成可复现的产物。
+start_cpu_sampler() {
+  local out="$1"
+  echo "ts,container,cpu_percent" > "$out"
+  ( while [ ! -f "${out}.stop" ]; do
+      docker stats --no-stream --format '{{.Name}},{{.CPUPerc}}' 2>/dev/null \
+        | while IFS= read -r line; do echo "$(date +%H:%M:%S),$line"; done >> "$out"
+      sleep 2
+    done ) &
+  CPU_SAMPLER_PID=$!
+}
+
+stop_cpu_sampler() {
+  local out="$1"
+  touch "${out}.stop"
+  wait "${CPU_SAMPLER_PID:-}" 2>/dev/null || true
+  rm -f "${out}.stop"
+}
+
+max_cpu() {
+  awk -F, -v n="$2" '$2==n {v=$3; gsub(/%/,"",v); if (v+0>m) m=v+0} END {printf "%.2f", m+0}' "$1"
 }
 
 submit_job() {
@@ -164,6 +187,20 @@ wait_running() {
   echo "${state:-UNKNOWN}"; return 1
 }
 
+# 预检：清掉残留作业。被中断的上一轮（Ctrl-C / timeout）不会取消 flink run -d 提交的作业，
+# 它会继续消费同一个 topic 并写同一批表，导致「两倍写入、吞吐腰斩」——本轮实测踩过。
+STALE=$(curl -s localhost:8081/jobs/overview 2>/dev/null | python3 -c \
+  "import json,sys; d=json.load(sys.stdin); print(' '.join(j['jid'] for j in d['jobs'] if j['state'] in ('RUNNING','RESTARTING')))" 2>/dev/null)
+if [ -n "${STALE:-}" ]; then
+  say "发现残留作业: $STALE，先取消"
+  for jid in $STALE; do curl -s -X PATCH "localhost:8081/jobs/$jid?mode=cancel" >/dev/null; done
+  for i in $(seq 1 30); do
+    avail=$(curl -s localhost:8081/overview | grep -oE '"slots-available":[0-9]+' | cut -d: -f2)
+    [ "${avail:-0}" -ge "$PARALLELISM" ] && break
+    sleep 2
+  done
+fi
+
 say "全链路造数基准: label=$LABEL rate=${RATE}trips/s duration=${DURATION}s reps=$REPS parallelism=$PARALLELISM redis=$REDIS_ENABLED"
 say "jar=$JAR"
 say "out=$OUT_DIR"
@@ -193,6 +230,8 @@ for rep in $(seq 1 "$REPS"); do
   say "作业 $JOB_ID $STATE，开始生产"
 
   SIMLOG="$OUT_DIR/rep${rep}-produce.log"
+  CPU_LOG="$OUT_DIR/rep${rep}-cpu.csv"
+  start_cpu_sampler "$CPU_LOG"
   TP0=$(date +%s)
   "$JAVA_BIN" -Xmx512m -Dfile.encoding=UTF-8 -jar "$SIM_JAR" --mode=produce \
     --bootstrap=127.0.0.1:9092 --topic="$TOPIC" \
@@ -221,8 +260,13 @@ for rep in $(seq 1 "$REPS"); do
     [ "$ELAPSED" -ge "$DRAIN_TIMEOUT" ] && { say "计时超时（archived=$CUR/$SENT）"; break; }
     sleep 1
   done
-  [ "${JOB_BROKEN:-0}" = "1" ] && { docker exec "$FLINK_JM" flink cancel "$JOB_ID" >/dev/null 2>&1; exit 3; }
+  [ "${JOB_BROKEN:-0}" = "1" ] && { stop_cpu_sampler "$CPU_LOG"; docker exec "$FLINK_JM" flink cancel "$JOB_ID" >/dev/null 2>&1; exit 3; }
   T1=$(date +%s)
+  stop_cpu_sampler "$CPU_LOG"
+  C_TM=$(max_cpu "$CPU_LOG" cmt-flink-tm)
+  C_PG=$(max_cpu "$CPU_LOG" car-monit-pg19)
+  C_K=$(max_cpu "$CPU_LOG" cmt-kafka)
+  C_R=$(max_cpu "$CPU_LOG" cmt-redis)
   WINDOW_S=$((T1-TP0))
   say "达到 99% 用时 ${WINDOW_S}s（archived=$CUR/$SENT），等待 ${SETTLE}s 收尾轨迹"
   sleep "$SETTLE"

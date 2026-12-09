@@ -18,6 +18,8 @@
 #   * 所有容器加入 cmt-bench 网络；容器间用服务名（kafka:29092 / pg19:5432 / redis:6379），
 #     宿主机上的模拟器用 127.0.0.1:9092 / 5433 / 6379。
 #   * PG19 容器由 pg19-up.sh 单独管理（数据卷跨阶段复用，不随组件切换重建）。
+#   * Kafka 卷默认按版本隔离（cmt-bench-kafka-<ver>），因为 KRaft 元数据不能跨大版本降级；
+#     需要复用旧卷时显式 --kafka-volume <name>。
 # ============================================================================
 set -uo pipefail
 
@@ -26,6 +28,7 @@ NET="${NET:-cmt-bench}"
 KAFKA_VER="3.7.0"
 FLINK_VER="1.17.2"
 REDIS_VER="7"
+KAFKA_VOL=""
 FLINK_IMAGE=""
 KAFKA_IMAGE=""
 REDIS_IMAGE=""
@@ -36,6 +39,7 @@ while [ $# -gt 0 ]; do
     --kafka) KAFKA_VER="$2"; shift 2;;
     --flink) FLINK_VER="$2"; shift 2;;
     --redis) REDIS_VER="$2"; shift 2;;
+    --kafka-volume) KAFKA_VOL="$2"; shift 2;;
     --flink-image) FLINK_IMAGE="$2"; shift 2;;
     --kafka-image) KAFKA_IMAGE="$2"; shift 2;;
     --redis-image) REDIS_IMAGE="$2"; shift 2;;
@@ -55,6 +59,10 @@ case "$REDIS_VER" in
   7)   REDIS_IMAGE="${REDIS_IMAGE:-redis:7-alpine}";;
   8.2) REDIS_IMAGE="${REDIS_IMAGE:-docker.1ms.run/redis:8.2}";;
 esac
+
+# Kafka 的 KRaft 元数据不能跨大版本降级（见 23 号文档 §6.2），
+# 所以每个版本默认用独立卷：切版本不会因为读到旧 meta.properties 而起不来。
+KAFKA_VOL="${KAFKA_VOL:-cmt-bench-kafka-${KAFKA_VER}}"
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 
@@ -94,7 +102,7 @@ start_kafka() {
     -e KAFKA_LOG_DIRS=/var/lib/kafka/data \
     -e KAFKA_NUM_PARTITIONS=4 \
     -p 127.0.0.1:9092:9092 \
-    -v cmt-bench-kafka:/var/lib/kafka/data \
+    -v "$KAFKA_VOL":/var/lib/kafka/data \
     "$KAFKA_IMAGE" >/dev/null
   for i in $(seq 1 60); do
     docker exec cmt-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1 \
