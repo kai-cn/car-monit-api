@@ -46,3 +46,23 @@ cd car-monit-flink
 ./scripts/parity-bench.sh --engine pg --storage columnar --compression zstd --reps 3 --label m1
 ./scripts/parity-bench.sh --engine og --storage columnar --compression HIGH --reps 3 --label m3
 ```
+
+---
+
+## 复测可复现性验证（2026-12-09 12:52~13:05）
+
+为验证结果可复现，重启 PG16 / openGauss 后按**完全相同参数**重跑了重叠配置
+（原始 CSV：`parity-rr*.csv`，日志：`logs/rr*.log`，逐组对比：`rerun.txt`）。
+环境一致性：PG 16.16 + citus 12.1、openGauss 7.0.0 build 2397a86f、jar md5
+`26f25d0a8954eb6595caed717fe22680`（与首测同一份），两边 `synchronous_commit` 与首测主组一致。
+
+| 组 | 首测中位 | 复测中位 | 偏差 |
+|---|---:|---:|---:|
+| 440 万 PG 列存 zstd | 241,758 | 241,758 | 0.0% |
+| 440 万 OG 列存 HIGH | 136,648 | 139,241 | +1.9% |
+| 440 万 OG 列存 LOW | 184,874 | 192,982 | +4.4% |
+| 2700 万 PG 列存 zstd | 321,736 | 306,106 | −4.9% |
+| 2700 万 OG 列存 HIGH | 153,020 | 152,758 | −0.2% |
+
+复测比值：440 万 PG÷OG(HIGH) = **1.74×**、2700 万 = **2.00×**，
+与首测的 1.77× / 2.10× 方向和量级一致。**结论可复现**：PG 列存比 openGauss 列存快 1.7~2.1 倍。
