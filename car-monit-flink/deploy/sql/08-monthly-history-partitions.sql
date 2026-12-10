@@ -145,18 +145,28 @@ DECLARE
     v_lo      timestamp := date_trunc('month', p_month::timestamp);
     v_hi      timestamp := date_trunc('month', p_month::timestamp) + interval '1 month';
     v_moved   bigint := 0;
+    v_storage text;
 BEGIN
     IF to_regclass(format('jl_data01.%I', v_part)) IS NOT NULL THEN
         RETURN v_part || ': 已存在，跳过';
     END IF;
 
-    -- 2.1 先建独立列存表
-    EXECUTE format('CREATE TABLE jl_data01.%I (LIKE %s INCLUDING DEFAULTS) USING columnar',
-                   v_part, v_parent);
-    EXECUTE format(
-        'ALTER TABLE jl_data01.%I SET (columnar.compression = ''zstd'','
-        ' columnar.stripe_row_limit = 150000, columnar.chunk_group_row_limit = 10000)',
-        v_part);
+    -- 2.1 建表：**已封存的月份才用列存，当月与未来月份必须 heap**
+    --     列存不支持 CTID/UPDATE/DELETE，而实时链路的幂等写法是
+    --     `DELETE ... WHERE big_id=? AND <时间列> >= hot_from`——只有下界、没有上界，
+    --     未来月份的列存分区会被这个 DELETE 扫到，直接报
+    --     `UPDATE and CTID scans not supported for ColumnarScan`，
+    --     再触发毒丸熔断把整条 ODS 写入打停（EV-21，2026-12-10 实测）。
+    v_storage := CASE WHEN v_lo < date_trunc('month', now()::timestamp)
+                      THEN 'columnar' ELSE 'heap' END;
+    EXECUTE format('CREATE TABLE jl_data01.%I (LIKE %s INCLUDING DEFAULTS) USING %s',
+                   v_part, v_parent, v_storage);
+    IF v_storage = 'columnar' THEN
+        EXECUTE format(
+            'ALTER TABLE jl_data01.%I SET (columnar.compression = ''zstd'','
+            ' columnar.stripe_row_limit = 150000, columnar.chunk_group_row_limit = 10000)',
+            v_part);
+    END IF;
 
     -- 2.2 把 DEFAULT 里属于该月的行搬进去（否则 ATTACH 会因冲突失败）
     IF to_regclass(format('jl_data01.%I', v_default)) IS NOT NULL THEN
@@ -170,7 +180,40 @@ BEGIN
     -- 2.3 挂上去
     EXECUTE format('ALTER TABLE %s ATTACH PARTITION jl_data01.%I FOR VALUES FROM (%L) TO (%L)',
                    v_parent, v_part, v_lo, v_hi);
-    RETURN format('%s: 已挂载（从 DEFAULT 迁入 %s 行）', v_part, v_moved);
+    RETURN format('%s: 已挂载（%s，从 DEFAULT 迁入 %s 行）', v_part, v_storage, v_moved);
+END;
+$$ LANGUAGE plpgsql;
+
+-- ---------------------------------------------------------------------------
+-- 2.4 seal_month_partition：月份封存后把 heap 分区转列存
+--
+-- 与 ensure_month_partition 配对：新月份先建 heap（保证实时幂等 DELETE 可用），
+-- 等这个月彻底过去、不再有写入，再由月度任务调用本函数转列存。
+-- 幂等：已经是 columnar 直接返回。
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION jl_data01.seal_month_partition(
+    p_table text,
+    p_month date
+) RETURNS text AS $$
+DECLARE
+    v_part text := p_table || '_p_' || to_char(p_month, 'YYYYMM');
+    v_am   text;
+BEGIN
+    IF to_regclass(format('jl_data01.%I', v_part)) IS NULL THEN
+        RETURN v_part || ': 不存在，跳过';
+    END IF;
+    SELECT am.amname INTO v_am
+    FROM pg_class c JOIN pg_am am ON am.oid = c.relam
+    WHERE c.oid = format('jl_data01.%I', v_part)::regclass;
+    IF v_am = 'columnar' THEN
+        RETURN v_part || ': 已是 columnar，跳过';
+    END IF;
+    EXECUTE format('ALTER TABLE jl_data01.%I SET ACCESS METHOD columnar', v_part);
+    EXECUTE format(
+        'ALTER TABLE jl_data01.%I SET (columnar.compression = ''zstd'','
+        ' columnar.stripe_row_limit = 150000, columnar.chunk_group_row_limit = 10000)',
+        v_part);
+    RETURN v_part || ': 已转 columnar';
 END;
 $$ LANGUAGE plpgsql;
 
