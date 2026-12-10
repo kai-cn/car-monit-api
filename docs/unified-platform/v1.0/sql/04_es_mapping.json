@@ -1,5 +1,40 @@
 {
-  "_comment": "江西省高速一体化监控平台 ES 索引模板与 ILM（v1.1）。按日索引，不使用 rollover：日期即边界。保留 7 天，hot 0-3d，warm 3-7d forcemerge，7d 删除。禁止在索引中存原始 payload 与图片 URL。",
+  "_comment": "江西省高速一体化监控平台 ES 索引模板与 ILM（v1.1）。按日索引，不使用 rollover：日期即边界。保留 7 天，hot 0-3d，warm 3-7d forcemerge，7d 删除。禁止在索引中存原始 payload 与图片 URL。；v1.2 另按 C-019/A15：明文 plateNumber 关闭 index/doc_values（检索一律走 ngram/plateKey，导出走白名单+审批）",
+  "component_template": {
+    "_comment": "v1.2 修复 C-046：分析器提取为共享 component template（原先只在 capture 模板 settings 中定义，toll/trail 索引创建必然失败）",
+    "es_lh_analysis": {
+      "template": {
+        "settings": {
+          "index": {
+            "max_ngram_diff": 3
+          },
+          "analysis": {
+            "analyzer": {
+              "plate_ngram": {
+                "type": "custom",
+                "tokenizer": "keyword",
+                "filter": [
+                  "lowercase",
+                  "plate_ngram_filter"
+                ]
+              }
+            },
+            "filter": {
+              "plate_ngram_filter": {
+                "type": "ngram",
+                "min_gram": 2,
+                "max_gram": 4,
+                "token_chars": [
+                  "letter",
+                  "digit"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "ilm_policy": {
     "policy": {
       "phases": {
@@ -53,29 +88,6 @@
           "mapping.total_fields.limit": 200,
           "translog.durability": "async",
           "translog.sync_interval": "30s"
-        },
-        "analysis": {
-          "analyzer": {
-            "plate_ngram": {
-              "type": "custom",
-              "tokenizer": "keyword",
-              "filter": [
-                "lowercase",
-                "plate_ngram_filter"
-              ]
-            }
-          },
-          "filter": {
-            "plate_ngram_filter": {
-              "type": "ngram",
-              "min_gram": 2,
-              "max_gram": 4,
-              "token_chars": [
-                "letter",
-                "digit"
-              ]
-            }
-          }
         }
       },
       "mappings": {
@@ -113,12 +125,10 @@
                 "type": "text",
                 "analyzer": "plate_ngram",
                 "search_analyzer": "plate_ngram"
-              },
-              "keyword": {
-                "type": "keyword",
-                "ignore_above": 32
               }
-            }
+            },
+            "index": false,
+            "doc_values": false
           },
           "plateMasked": {
             "type": "keyword"
@@ -182,7 +192,10 @@
           }
         }
       }
-    }
+    },
+    "composed_of": [
+      "es-lh-analysis"
+    ]
   },
   "toll_template": {
     "index_patterns": [
@@ -249,7 +262,10 @@
           }
         }
       }
-    }
+    },
+    "composed_of": [
+      "es-lh-analysis"
+    ]
   },
   "trail_template": {
     "index_patterns": [
@@ -315,7 +331,10 @@
           }
         }
       }
-    }
+    },
+    "composed_of": [
+      "es-lh-analysis"
+    ]
   },
   "bootstrap_alias": {
     "_comment": "首次创建写索引并绑定别名（日期按实际调整）",

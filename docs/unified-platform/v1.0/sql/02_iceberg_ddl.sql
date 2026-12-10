@@ -281,7 +281,7 @@ CREATE TABLE IF NOT EXISTS lh_silver.dwd_vehicle_location (
   plate_key string, plate_masked string, device_id string,
   lon decimal(10,6), lat decimal(10,6), coordinate_system string,
   speed_kph decimal(6,2), accuracy_m decimal(6,2), direction_deg decimal(6,2),
-  quality_flags array<string>, business_date date, raw_ref string
+  quality_flags array<string>, raw_ref string  -- v1.2 修复 C-045：删除重复声明的 business_date
 )
 USING iceberg PARTITIONED BY (days(business_date))
 TBLPROPERTIES ('format-version'='2','write.parquet.compression-codec'='zstd','write.target-file-size-bytes'='536870912');
@@ -427,7 +427,7 @@ USING iceberg PARTITIONED BY (bucket(8, metric_id))
 TBLPROPERTIES ('format-version'='2','write.parquet.compression-codec'='zstd');
 
 CREATE TABLE IF NOT EXISTS lh_meta.ingest_watermark (
-  dataset string, partition string, last_event_time timestamp, last_offset bigint,
+  dataset string, part_key string, last_event_time timestamp, last_offset bigint,
   row_count bigint, updated_at timestamp
 )
 USING iceberg PARTITIONED BY (bucket(16, dataset))

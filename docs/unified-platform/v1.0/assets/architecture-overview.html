@@ -88,16 +88,16 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="eyebrow">Unified Digital Brain · Lakehouse Foundation · Spec v1.1</div>
+    <div class="eyebrow">Unified Digital Brain · Lakehouse Foundation · Spec v1.2</div>
     <h1>江西省高速一体化监控平台<br>湖仓数据基座 · 总体架构</h1>
-    <div class="sub">三个业务仓库 + 一个独立湖仓：在线链路保实时，湖仓链路保历史与重算，StarRocks 保高并发查询，OBS 保 PB 级图片。本页是 v1.1 规格集的架构总览：GaussDB 3 天、ES 7 天、StarRocks 90 天明细 + 13 个月聚合、Iceberg 3 年。</div>
+    <div class="sub">三个业务仓库 + 一个独立湖仓：在线链路保实时，湖仓链路保历史与重算，StarRocks 保高并发查询，OBS 保 PB 级图片。本页是 v1.2 规格集的架构总览（3 人 × 3 轮对抗性审核，68 条缺陷闭环）：GaussDB 3 天、ES 7 天、StarRocks 90 天明细 + 13 个月聚合（5m 仅 7 天）、Iceberg 3 年；保留期为单一事实源渲染。</div>
     <div class="badges">
       <span class="badge">峰值 1 亿条/日</span>
       <span class="badge">20,000 events/s</span>
       <span class="badge">3,000 万张图片/日</span>
       <span class="badge">Iceberg V2 + OBS</span>
       <span class="badge">18 个 API 端点</span>
-      <span class="badge">v1.1 · 架构复核版</span>
+      <span class="badge">v1.2 · 对抗审核共识版</span>
     </div>
   </div>
 </header>
@@ -217,7 +217,7 @@
       <tr><td>GaussDB</td><td class="num">0.3 亿行</td><td class="num">3 亿行</td><td class="num">0.54 TB</td><td>3 天日分区</td></tr>
       <tr><td>Elasticsearch</td><td class="num">0.7 亿文档</td><td class="num">7 亿文档</td><td class="num">0.84 TB</td><td>7 天 ILM · 6 分片/日</td></tr>
       <tr><td>StarRocks</td><td class="num">33 亿行</td><td class="num">90 亿行</td><td class="num">5.2 TB（3 副本）</td><td>明细 90 天 + 聚合 13 个月</td></tr>
-      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">29 TB</td><td>含 Kafka/GaussDB/ES/StarRocks/Iceberg</td></tr>
+      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">33.5 TB</td><td>混合口径逐行标注（v1.2 C-024）；Iceberg 含快照临时 7.7 TB</td></tr>
       <tr><td>图片</td><td class="num">3,000 万张/日</td><td class="num">1 亿张/日</td><td class="num">1.1 PB/90 天</td><td>单图 350 KB</td></tr>
     </tbody>
   </table>
@@ -247,10 +247,10 @@
     <a class="doc" href="../05-对象存储与图片方案.md"><div class="n">05</div><div class="t">对象存储与图片</div><div class="d">桶/前缀/生命周期、上传下载、CDN、PB 成本、证据 WORM</div></a>
     <a class="doc" href="../06-测试方案.md"><div class="n">06</div><div class="t">测试方案</div><div class="d">功能/契约/性能/容量/混沌/安全/对账、10 道验收门禁</div></a>
     <a class="doc" href="../07-落地实施方案.md"><div class="n">07</div><div class="t">落地实施</div><div class="d">M0–M6、WBS、RACI、灰度、回滚、Go-Live 清单</div></a>
-    <a class="doc" href="../08-容量与成本测算.md"><div class="n">08</div><div class="t">容量与成本</div><div class="d">存储/计算/网络 BOM、三套场景、三年 TCO、敏感性分析</div></a>
+    <a class="doc" href="../08-容量与成本测算.md"><div class="n">08</div><div class="t">容量与成本</div><div class="d">BOM（83 节点/912 vCPU）、三套场景（C ≈359 万/年）、三年 TCO ≈2,222 万（含人力）、推导式价签</div></a>
     <a class="doc" href="../09-指标字典与口径.md"><div class="n">09</div><div class="t">指标字典</div><div class="d">32 个指标 + 3 个稽核指标、去重键、精确性、新鲜度</div></a>
     <a class="doc" href="../10-行业对标与规模验证.md"><div class="n">10</div><div class="t">行业对标</div><div class="d">广东 2.5 亿/日、15 PB 图片等六个案例、七条原则、三条不照搬</div></a>
-    <a class="doc" href="../11-架构复核与决策记录.md"><div class="n">11</div><div class="t">架构复核</div><div class="d">规模拐点、决策变更表、ADR-024～040、否决方案与触发条件</div></a>
+    <a class="doc" href="../11-架构复核与决策记录.md"><div class="n">11</div><div class="t">架构复核</div><div class="d">规模拐点、ADR-024～041、否决方案；v1.2 增对抗审核 ADR</div></a>
     <a class="doc" href="../12-v3架构演进与兼容迁移.md"><div class="n">12</div><div class="t">v3 演进迁移</div><div class="d">v3 失效点、10 路径兼容、14 周波次、对账与回滚</div></a>
     <a class="doc" href="../13-生产就绪与运行设计.md"><div class="n">13</div><div class="t">生产就绪</div><div class="d">SLO、水位、FMEA、Runbook、演练、变更、成本、值班</div></a>
   </div>
@@ -290,8 +290,8 @@
   </div>
 
   <footer>
-    <div>car-monit-api · docs/unified-platform/v1.0 · v1.1 · 2026-12-10</div>
-    <div>架构复核版；生产实施需完成 18 项业务/安全签字与 10 道验收门禁</div>
+    <div>car-monit-api · docs/unified-platform/v1.0 · v1.2 · 2026-12-11</div>
+    <div>对抗审核共识版（R1/R2/R3 三人 3/3 表决通过）；生产实施需完成 18+1 项签字与 10 道验收门禁，未决 5 项见共识结论</div>
   </footer>
 </div>
 </body>

@@ -51,11 +51,8 @@ DECLARE
   v_start text := to_char(p_date, 'YYYY-MM-DD 00:00:00');
   v_end   text := to_char(p_date + 1, 'YYYY-MM-DD 00:00:00');
 BEGIN
-  IF EXISTS (
-    SELECT 1 FROM pg_class c
-    JOIN pg_inherits i ON i.inhrelid = c.oid
-    WHERE i.inhparent = p_table AND c.relname = v_part
-  ) THEN
+  -- v1.2 修复 C-044：子分区实际命名为 <父表>_<pYYYYMMDD>，幂等检查必须按全名匹配
+  IF to_regclass(format('%s_%s', p_table, v_part)) IS NOT NULL THEN
     RETURN;
   END IF;
   EXECUTE format(
@@ -91,7 +88,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- 删除过期分区（保留 p_keep_days 天），删除前写审计
-CREATE OR REPLACE FUNCTION jl_data01.lh_drop_partitions(p_keep_days int DEFAULT 7)
+CREATE OR REPLACE FUNCTION jl_data01.lh_drop_partitions(p_keep_days int DEFAULT 3)  -- v1.2：与文档 3 天保留对齐（WAL 7 天仅 PITR）
 RETURNS void AS $$
 DECLARE
   r record;
@@ -103,13 +100,24 @@ BEGIN
     JOIN pg_inherits i ON i.inhrelid = c.oid
     JOIN pg_class p ON p.oid = i.inhparent
     WHERE p.relnamespace = 'jl_data01'::regnamespace
-      AND c.relname ~ '^p[0-9]{8}$'
+      AND c.relname ~ ('^' || p.relname || '_p[0-9]{8}$')  -- v1.2 修复 C-044：按父表名前缀匹配
       AND to_date(substring(c.relname from 2), 'YYYYMMDD') < current_date - p_keep_days
   LOOP
+    -- v1.2 修复 C-044：删除前校验下游水印，禁止写死 downstream_ok
     EXECUTE format('SELECT count(*) FROM jl_data01.%I', r.part_name) INTO v_rows;
+    PERFORM 1 FROM jl_data01.lh_sync_watermark
+      WHERE biz_date >= to_date(substring(r.part_name from '[0-9]{8}$'), 'YYYYMMDD')
+      LIMIT 1;
+    IF FOUND THEN
+      RAISE NOTICE 'skip % : downstream not confirmed', r.part_name;
+      CONTINUE;
+    END IF;
     INSERT INTO jl_data01.lh_partition_audit
       (table_name, partition_name, action, row_count, downstream_ok, operator)
-    VALUES (r.parent_name, r.part_name, 'DROP', v_rows, true, current_user);
+    VALUES (r.parent_name, r.part_name, 'DROP', v_rows,
+            (SELECT count(*) > 0 FROM jl_data01.lh_sync_watermark
+              WHERE biz_date < to_date(substring(r.part_name from '[0-9]{8}$'), 'YYYYMMDD')),
+            current_user);
     EXECUTE format('DROP TABLE jl_data01.%I', r.part_name);
   END LOOP;
 END;
@@ -133,7 +141,9 @@ COMMENT ON COLUMN jl_data01.zdata_trail_fitting.route_scope        IS 'WITHIN_PR
 COMMENT ON COLUMN jl_data01.zdata_trail_fitting.point_count        IS '轨迹点数量';
 COMMENT ON COLUMN jl_data01.zdata_trail_fitting.algorithm_version  IS '切分算法版本';
 
-CREATE UNIQUE INDEX IF NOT EXISTS uk_trail_cid ON jl_data01.zdata_trail_fitting (cid);
+-- v1.2 修复 C-047：分区表唯一索引必须含分区键 extime；另建非唯一索引支撑点查
+CREATE UNIQUE INDEX IF NOT EXISTS uk_trail_cid_extime ON jl_data01.zdata_trail_fitting (cid, extime);
+CREATE INDEX IF NOT EXISTS idx_trail_cid ON jl_data01.zdata_trail_fitting (cid);
 CREATE INDEX IF NOT EXISTS idx_trail_plate_extime
   ON jl_data01.zdata_trail_fitting (envehicleid, extime DESC);
 
@@ -235,12 +245,46 @@ CREATE TABLE IF NOT EXISTS jl_data01.lh_query_audit (
   plain_plate   boolean DEFAULT false,
   client_ip     inet,
   user_agent    varchar(256),
-  created_at    timestamptz DEFAULT now()
+  created_at    timestamptz DEFAULT now(),
+  -- v1.2 修复 C-019/Q2（等保审计防篡改）：哈希链 + 权限回收
+  prev_hash     varchar(64),
+  row_hash      varchar(64) NOT NULL DEFAULT ''
 ) PARTITION BY RANGE (created_at);
+
+-- 应用写入时计算 row_hash = sha256(全行拼接 || prev_hash)；每日 00:30 导出当日分区 + 链头至 OBS WORM 证据桶
+REVOKE UPDATE, DELETE, TRUNCATE ON jl_data01.lh_query_audit FROM PUBLIC;
+REVOKE UPDATE, DELETE, TRUNCATE ON jl_data01.lh_query_audit FROM lh_api_read;
 
 CREATE TABLE IF NOT EXISTS jl_data01.lh_query_audit_p202612
   PARTITION OF jl_data01.lh_query_audit
   FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
+-- v1.2 修复 C-060：审计三表增加月分区创建机制与 DEFAULT 分区兜底（否则 2027-01-01 起审计断流）
+CREATE OR REPLACE FUNCTION jl_data01.lh_create_monthly_partitions()
+RETURNS void AS $$
+DECLARE
+  t text;
+  v_month text := to_char(date_trunc('month', current_date + interval '1 month'), 'YYYYMM');
+  v_start text := to_char(date_trunc('month', current_date + interval '1 month'), 'YYYY-MM-DD');
+  v_end   text := to_char(date_trunc('month', current_date + interval '2 month'), 'YYYY-MM-DD');
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'jl_data01.lh_query_audit',
+    'jl_data01.lh_plate_access_log',
+    'jl_data01.lh_dq_result'
+  ] LOOP
+    IF to_regclass(format('%s_p%s', t, v_month)) IS NULL THEN
+      EXECUTE format('CREATE TABLE %s_p%s PARTITION OF %s FOR VALUES FROM (%L) TO (%L)',
+                     t, v_month, t, v_start, v_end);
+    END IF;
+  END LOOP;
+END;
+$$ LANGUAGE plpgsql;
+-- 调度：DolphinScheduler 每日 00:05 调用 lh_create_monthly_partitions()（03 §3.1 扩展）
+-- 兜底：以下语句仅当确需防断流时启用（DEFAULT 分区可能掩盖分区缺陷，需配告警）
+-- ALTER TABLE jl_data01.lh_query_audit      PARTITION lh_query_audit_default VALUES LESS THAN ('2999-12-31');
+-- ALTER TABLE jl_data01.lh_plate_access_log PARTITION lh_plate_access_log_default VALUES LESS THAN ('2999-12-31');
+-- ALTER TABLE jl_data01.lh_dq_result        PARTITION lh_dq_result_default VALUES LESS THAN ('2999-12-31');
 
 CREATE TABLE IF NOT EXISTS jl_data01.lh_plate_access_log (
   id           bigserial,
@@ -299,7 +343,7 @@ CREATE TABLE IF NOT EXISTS jl_data01.lh_dq_result_p202612
 CREATE TABLE IF NOT EXISTS jl_data01.lh_sync_watermark (
   target          varchar(32) NOT NULL,
   dataset         varchar(64) NOT NULL,
-  partition       varchar(32) NOT NULL,
+  part_key        varchar(32) NOT NULL,  -- v1.2：原列名 partition 为数据库关键字
   last_event_time timestamptz,
   last_offset     bigint,
   row_count       bigint,
@@ -415,4 +459,4 @@ WHERE is_deleted = false
 -- 10. 初始化检查
 -- -----------------------------------------------------------------------------
 -- SELECT jl_data01.lh_create_partitions(3);
--- SELECT jl_data01.lh_drop_partitions(7);
+-- SELECT jl_data01.lh_drop_partitions(3);

@@ -10,7 +10,7 @@ info:
     - `meta` 必含 `asOf`、`freshnessSeconds`、`source`、`degraded`、`approximate`。
     - 车牌默认脱敏；明文需 `plate:plain` 且写审计。
     - 导出为异步任务，文件经 OBS 签名 URL 交付，7 天过期。
-  version: 1.1.0
+  version: 1.2.0
   contact:
     name: 数据平台组
     email: data-platform@jxits.example.com
