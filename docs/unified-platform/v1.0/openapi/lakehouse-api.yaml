@@ -2,14 +2,15 @@ openapi: 3.0.3
 info:
   title: 江西省高速一体化监控平台 · 湖仓数据服务 API
   description: |
-    `car-monit-api` 对外统一数据服务契约（v1.0）。
+    `car-monit-api` 对外统一数据服务契约（v1.1）。
 
-    - 所有查询必须携带时间范围，明细最大跨度 3 年，轨迹最大 90 天。
+    - 所有查询必须携带时间范围，明细最大跨度 3 年；≤90 天同步返回，>90 天转 Trino 或异步任务。
+    - 保留分级：GaussDB 3 天、ES 7 天、StarRocks 明细 90 天 + 聚合 13 个月、Iceberg 3 年。
     - 响应统一信封：`code/message/requestId/data/meta`。
     - `meta` 必含 `asOf`、`freshnessSeconds`、`source`、`degraded`、`approximate`。
     - 车牌默认脱敏；明文需 `plate:plain` 且写审计。
     - 导出为异步任务，文件经 OBS 签名 URL 交付，7 天过期。
-  version: 1.0.0
+  version: 1.1.0
   contact:
     name: 数据平台组
     email: data-platform@jxits.example.com

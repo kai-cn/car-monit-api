@@ -88,16 +88,16 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="eyebrow">Unified Digital Brain · Lakehouse Foundation · Spec v1.0</div>
+    <div class="eyebrow">Unified Digital Brain · Lakehouse Foundation · Spec v1.1</div>
     <h1>江西省高速一体化监控平台<br>湖仓数据基座 · 总体架构</h1>
-    <div class="sub">三个业务仓库 + 一个独立湖仓：在线链路保实时，湖仓链路保历史与重算，StarRocks 保高并发查询，OBS 保 PB 级图片。本页是 v1.0 规格集的架构总览。</div>
+    <div class="sub">三个业务仓库 + 一个独立湖仓：在线链路保实时，湖仓链路保历史与重算，StarRocks 保高并发查询，OBS 保 PB 级图片。本页是 v1.1 规格集的架构总览：GaussDB 3 天、ES 7 天、StarRocks 90 天明细 + 13 个月聚合、Iceberg 3 年。</div>
     <div class="badges">
       <span class="badge">峰值 1 亿条/日</span>
       <span class="badge">20,000 events/s</span>
       <span class="badge">3,000 万张图片/日</span>
       <span class="badge">Iceberg V2 + OBS</span>
       <span class="badge">18 个 API 端点</span>
-      <span class="badge">设计基线 · 待业务签字</span>
+      <span class="badge">v1.1 · 架构复核版</span>
     </div>
   </div>
 </header>
@@ -109,7 +109,7 @@
     <div class="kpi"><div class="label">峰值写入</div><div class="value">20,000<span class="unit">events/s</span></div><div class="note">10 分钟突发 30,000/s</div></div>
     <div class="kpi"><div class="label">图片日增</div><div class="value">10.5<span class="unit">TB</span></div><div class="note">峰值 35 TB/日 · 单图 350 KB</div></div>
     <div class="kpi"><div class="label">图片滚动</div><div class="value">1.1<span class="unit">PB</span></div><div class="note">90 天 · 证据 3 年</div></div>
-    <div class="kpi"><div class="label">服务层保留</div><div class="value">13<span class="unit">个月</span></div><div class="note">StarRocks · 395 亿行（全峰值）</div></div>
+    <div class="kpi"><div class="label">服务层保留</div><div class="value">90<span class="unit">天</span></div><div class="note">StarRocks 明细 · 聚合 13 个月</div></div>
   </div>
 
   <h2>一、总体架构</h2>
@@ -125,16 +125,16 @@
       <div class="col">
         <div class="col-title">消息域</div>
         <div class="node k"><b>Kafka 3.x</b><span>device-raw-data · 256 分区</span></div>
-        <div class="node k"><b>RF=3 · 72h</b><span>minISR=2 · 可重放</span></div>
+        <div class="node k"><b>RF=3 · 7 天</b><span>minISR=2 · 可重放</span></div>
         <div class="node k"><b>DLQ / Retry</b><span>解析失败、迟到、补偿</span></div>
-        <div class="node k"><b>search-sync-v2</b><span>Outbox → ES 投影</span></div>
+        <div class="node k"><b>Flink 扇出</b><span>serving-sink / silver-sink / ES 投影</span></div>
       </div>
       <div class="col">
         <div class="col-title">在线域</div>
         <div class="node"><b>Flink 在线</b><span>64 vCPU · 轨迹拼接</span></div>
-        <div class="node"><b>GaussDB</b><span>7 天 SoR · 日分区</span></div>
+        <div class="node"><b>GaussDB</b><span>3 天 SoR · 日分区</span></div>
         <div class="node"><b>Redis</b><span>实时状态 · 旁路</span></div>
-        <div class="node"><b>Elasticsearch</b><span>30 天检索投影</span></div>
+        <div class="node"><b>Elasticsearch</b><span>7 天热模糊索引</span></div>
       </div>
       <div class="col">
         <div class="col-title">湖仓域</div>
@@ -142,11 +142,11 @@
         <div class="node l"><b>OBS Raw</b><span>Parquet · 可重放</span></div>
         <div class="node l"><b>Iceberg Bronze</b><span>原始归档 · 3 年</span></div>
         <div class="node l"><b>Silver / Gold</b><span>标准化 · 指标</span></div>
-        <div class="node l"><b>Trino</b><span>跨年 · 跨主题</span></div>
+        <div class="node l"><b>Trino</b><span>&gt;90 天 · 稽核 · 跨主题</span></div>
       </div>
       <div class="col">
         <div class="col-title">服务域</div>
-        <div class="node s"><b>StarRocks</b><span>13 个月 · 500 QPS</span></div>
+        <div class="node s"><b>StarRocks</b><span>90 天明细 + 13 月聚合</span></div>
         <div class="node s"><b>指标服务</b><span>32 指标 · 物化</span></div>
         <div class="node s"><b>异步导出</b><span>1 亿行 · OBS 交付</span></div>
         <div class="node s"><b>媒体服务</b><span>签名 URL · CDN</span></div>
@@ -180,7 +180,7 @@
         <li>设备/源系统 → Kafka → Flink 在线作业</li>
         <li>GaussDB 幂等写入（事实）</li>
         <li>Redis 最新状态（旁路，失败不回滚）</li>
-        <li>Outbox → ES 检索投影（10 s 内）</li>
+        <li>Kafka → Flink 投影 → ES（5–10 s）</li>
       </ul>
     </div>
     <div class="card">
@@ -189,20 +189,21 @@
         <li>Kafka → Archive → OBS Raw（15 min 滚动）</li>
         <li>Spark 微批 → Iceberg Bronze（去重）</li>
         <li>Flink Silver → 5 min 提交</li>
-        <li>流式 Gold + 日批校正 → StarRocks</li>
+        <li>Flink serving-sink → StarRocks（5–10 s）；日批校正</li>
       </ul>
     </div>
   </div>
 
-  <h2>三、四层时间分级</h2>
+  <h2>三、五级时间分级</h2>
   <table>
     <thead><tr><th>级别</th><th>时间范围</th><th>主存储</th><th>查询类型</th><th>延迟目标</th><th>降级</th></tr></thead>
     <tbody>
       <tr><td>L0</td><td>0–2 h</td><td>Redis + Flink 状态</td><td>最新位置、实时指标</td><td class="num">&lt; 50 ms</td><td>回源 GaussDB</td></tr>
-      <tr><td>L1</td><td>0–7 d</td><td>GaussDB</td><td>精确点查、详情、轨迹</td><td class="num">P95 &lt; 200 ms</td><td>只读副本</td></tr>
-      <tr><td>L2</td><td>7–30 d</td><td>Elasticsearch</td><td>车牌模糊、列表、聚合</td><td class="num">P95 &lt; 500 ms</td><td>StarRocks 前缀</td></tr>
-      <tr><td>L3</td><td>30 d–13 m</td><td>StarRocks</td><td>明细、聚合、大屏</td><td class="num">P95 &lt; 800 ms</td><td>Trino（限流）</td></tr>
-      <tr><td>L4</td><td>13 m–3 y+</td><td>Iceberg / OBS</td><td>跨年分析、重算、审计</td><td class="num">&lt; 30 s</td><td>异步</td></tr>
+      <tr><td>L1</td><td>0–3 d</td><td>GaussDB</td><td>精确点查、详情、结算复核</td><td class="num">P95 &lt; 200 ms</td><td>StarRocks 只读</td></tr>
+      <tr><td>L2</td><td>0–7 d</td><td>Elasticsearch</td><td>车牌包含式模糊、宽范围列表</td><td class="num">P95 &lt; 300 ms</td><td>StarRocks 前缀</td></tr>
+      <tr><td>L3</td><td>3–90 d</td><td>StarRocks</td><td>明细、聚合、大屏、导出</td><td class="num">P95 &lt; 800 ms</td><td>Trino（限流）</td></tr>
+      <tr><td>L3b</td><td>90 d–13 m</td><td>StarRocks（仅聚合）</td><td>指标、报表</td><td class="num">P95 &lt; 500 ms</td><td>Gold 表</td></tr>
+      <tr><td>L4</td><td>90 d–3 y+</td><td>Iceberg / OBS + Trino</td><td>跨年分析、稽核、重算</td><td class="num">P95 &lt; 15 s</td><td>异步</td></tr>
     </tbody>
   </table>
 
@@ -212,11 +213,11 @@
     <tbody>
       <tr><td>抓拍流水</td><td class="num">1,000 万/日</td><td class="num">1 亿/日</td><td class="num">30 天连续峰值</td><td>8 类来源，门架占 60%</td></tr>
       <tr><td>平均事件</td><td class="num">1.5 KB</td><td class="num">1.5 KB</td><td class="num">150 GB/日</td><td>JSON 信封 + 载荷</td></tr>
-      <tr><td>Kafka</td><td class="num">1,200/s</td><td class="num">20,000/s</td><td class="num">256 分区 × 3 副本</td><td>72 h 可重放</td></tr>
-      <tr><td>GaussDB</td><td class="num">0.7 亿行</td><td class="num">7 亿行</td><td class="num">0.63 TB</td><td>7 天日分区</td></tr>
-      <tr><td>Elasticsearch</td><td class="num">3 亿文档</td><td class="num">30 亿文档</td><td class="num">3.6 TB</td><td>30 天 ILM</td></tr>
-      <tr><td>StarRocks</td><td class="num">66.5 亿行</td><td class="num">395 亿行</td><td class="num">12 TB（3 副本）</td><td>13 个月</td></tr>
-      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">37 TB/3 年</td><td>含 Kafka/GaussDB/ES/StarRocks/Iceberg</td></tr>
+      <tr><td>Kafka</td><td class="num">1,200/s</td><td class="num">20,000/s</td><td class="num">256 分区 × 3 副本</td><td>7 天可重放 · 3.2 TB</td></tr>
+      <tr><td>GaussDB</td><td class="num">0.3 亿行</td><td class="num">3 亿行</td><td class="num">0.54 TB</td><td>3 天日分区</td></tr>
+      <tr><td>Elasticsearch</td><td class="num">0.7 亿文档</td><td class="num">7 亿文档</td><td class="num">0.84 TB</td><td>7 天 ILM · 6 分片/日</td></tr>
+      <tr><td>StarRocks</td><td class="num">33 亿行</td><td class="num">90 亿行</td><td class="num">5.2 TB（3 副本）</td><td>明细 90 天 + 聚合 13 个月</td></tr>
+      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">29 TB</td><td>含 Kafka/GaussDB/ES/StarRocks/Iceberg</td></tr>
       <tr><td>图片</td><td class="num">3,000 万张/日</td><td class="num">1 亿张/日</td><td class="num">1.1 PB/90 天</td><td>单图 350 KB</td></tr>
     </tbody>
   </table>
@@ -226,10 +227,11 @@
     <thead><tr><th>指标</th><th>目标</th><th>测量点</th><th>告警</th></tr></thead>
     <tbody>
       <tr><td>实时链路延迟</td><td class="num">P99 &lt; 3 s</td><td>eventTime → GaussDB commit</td><td>P99 &gt; 5 s / 10 min</td></tr>
-      <tr><td>ES 投影延迟</td><td class="num">P99 &lt; 10 s</td><td>GaussDB commit → ES visible</td><td>lag &gt; 60 s</td></tr>
+      <tr><td>服务层可见性</td><td class="num">P99 &lt; 15 s</td><td>eventTime → StarRocks 可查</td><td>lag &gt; 60 s</td></tr>
       <tr><td>Bronze 新鲜度</td><td class="num">&lt; 15 min</td><td>ingestTime → Iceberg commit</td><td>lag &gt; 30 min</td></tr>
       <tr><td>精确查询</td><td class="num">P95 &lt; 200 ms</td><td>API 服务端</td><td>P99 &gt; 1 s</td></tr>
-      <tr><td>模糊查询</td><td class="num">P95 &lt; 500 ms</td><td>API 服务端</td><td>P99 &gt; 3 s</td></tr>
+      <tr><td>模糊查询（≤7d）</td><td class="num">P95 &lt; 300 ms</td><td>API 服务端</td><td>P99 &gt; 2 s</td></tr>
+      <tr><td>历史查询（&gt;90d）</td><td class="num">P95 &lt; 15 s</td><td>API 服务端</td><td>P99 &gt; 30 s</td></tr>
       <tr><td>大屏指标</td><td class="num">P95 &lt; 300 ms / 500 QPS</td><td>API 服务端</td><td>错误率 &gt; 0.5%</td></tr>
       <tr><td>导出</td><td class="num">1 亿行 &lt; 30 min</td><td>提交 → 可下载</td><td>超时 2 倍</td></tr>
       <tr><td>数据完整性</td><td class="num">99.99%</td><td>源 vs Bronze/Silver</td><td>差异 &gt; 0.01%</td></tr>
@@ -246,7 +248,11 @@
     <a class="doc" href="../06-测试方案.md"><div class="n">06</div><div class="t">测试方案</div><div class="d">功能/契约/性能/容量/混沌/安全/对账、10 道验收门禁</div></a>
     <a class="doc" href="../07-落地实施方案.md"><div class="n">07</div><div class="t">落地实施</div><div class="d">M0–M6、WBS、RACI、灰度、回滚、Go-Live 清单</div></a>
     <a class="doc" href="../08-容量与成本测算.md"><div class="n">08</div><div class="t">容量与成本</div><div class="d">存储/计算/网络 BOM、三套场景、三年 TCO、敏感性分析</div></a>
-    <a class="doc" href="../09-指标字典与口径.md"><div class="n">09</div><div class="t">指标字典</div><div class="d">32 个指标定义、去重键、精确性、新鲜度、大屏映射</div></a>
+    <a class="doc" href="../09-指标字典与口径.md"><div class="n">09</div><div class="t">指标字典</div><div class="d">32 个指标 + 3 个稽核指标、去重键、精确性、新鲜度</div></a>
+    <a class="doc" href="../10-行业对标与规模验证.md"><div class="n">10</div><div class="t">行业对标</div><div class="d">广东 2.5 亿/日、15 PB 图片等六个案例、七条原则、三条不照搬</div></a>
+    <a class="doc" href="../11-架构复核与决策记录.md"><div class="n">11</div><div class="t">架构复核</div><div class="d">规模拐点、决策变更表、ADR-024～040、否决方案与触发条件</div></a>
+    <a class="doc" href="../12-v3架构演进与兼容迁移.md"><div class="n">12</div><div class="t">v3 演进迁移</div><div class="d">v3 失效点、9 路径兼容、14 周波次、对账与回滚</div></a>
+    <a class="doc" href="../13-生产就绪与运行设计.md"><div class="n">13</div><div class="t">生产就绪</div><div class="d">SLO、水位、FMEA、Runbook、演练、变更、成本、值班</div></a>
   </div>
 
   <h2>七、关键决策</h2>
@@ -254,13 +260,18 @@
     <div class="card">
       <h3>已采纳</h3>
       <ul>
-        <li><span class="tag ok">ADR-017</span>StarRocks 作为 13 个月服务层，Trino 退回分析</li>
-        <li><span class="tag ok">ADR-018</span>在线 7 天 / ES 30 天 / StarRocks 13 个月 / Iceberg 3 年</li>
+        <li><span class="tag ok">ADR-017</span>StarRocks 作为服务层，Trino 退回分析</li>
         <li><span class="tag ok">ADR-019</span>单对象/张 + 哈希前缀 + 年度桶</li>
         <li><span class="tag ok">ADR-020</span>导出统一异步化，OBS 交付，7 天过期</li>
         <li><span class="tag ok">ADR-021</span>Raw 落地 + 微批注册，替代纯 Flink Iceberg Sink</li>
         <li><span class="tag ok">ADR-022</span>Silver append-only，修订用版本 + Gold 合并</li>
-      </ul>
+        <li><span class="tag ok">ADR-024</span>StarRocks 明细 90 天 + 聚合 13 个月</li>
+        <li><span class="tag ok">ADR-025</span>ES 收缩为 7 天热模糊索引，投影源改 Kafka</li>
+        <li><span class="tag ok">ADR-026</span>GaussDB 在线保留 3 天，Kafka + OBS Raw 承担重放</li>
+        <li><span class="tag ok">ADR-028</span>Flink 扇出：serving-sink / silver-sink 独立故障域</li>
+        <li><span class="tag ok">ADR-029</span>强制缩略图，列表只读 12 KB 缩略图</li>
+        <li><span class="tag ok">ADR-030</span>模糊检索三级路由，禁止回退 GaussDB LIKE</li>
+        </ul>
     </div>
     <div class="card">
       <h3>待签字</h3>
@@ -271,13 +282,16 @@
         <li><span class="tag warn">C-05</span>旧 <code>trailtype</code> 映射</li>
         <li><span class="tag warn">C-07</span>主数据 owner</li>
         <li><span class="tag warn">C-08</span>32 个指标口径</li>
+        <li><span class="tag warn">C-13</span>GaussDB 只保留 3 天</li>
+        <li><span class="tag warn">C-14</span>ES 只保留 7 天</li>
+        <li><span class="tag warn">C-15</span>StarRocks 只保留 90 天明细</li>
       </ul>
     </div>
   </div>
 
   <footer>
-    <div>car-monit-api · docs/unified-platform/v1.0 · 2026-12-11</div>
-    <div>设计基线；生产实施需完成 12 项业务/安全签字与 10 道验收门禁</div>
+    <div>car-monit-api · docs/unified-platform/v1.0 · v1.1 · 2026-12-10</div>
+    <div>架构复核版；生产实施需完成 18 项业务/安全签字与 10 道验收门禁</div>
   </footer>
 </div>
 </body>

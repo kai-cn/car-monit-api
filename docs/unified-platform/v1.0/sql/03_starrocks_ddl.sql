@@ -1,9 +1,9 @@
 -- =============================================================================
 -- 江西省高速一体化监控平台 · StarRocks 服务层 DDL
--- 版本：v1.0  日期：2026-12-11
+-- 版本：v1.1  日期：2026-12-10
 -- 适用：StarRocks 3.2+（存算一体，3 FE + 8 BE）
 -- 说明：
---   1. 明细保留 13 个月，按日动态分区。
+--   1. 明细保留 90 天、聚合保留 13 个月，按日动态分区（ADR-024）。
 --   2. 事实表用 DUPLICATE/PRIMARY 模型；指标表用 AGGREGATE/PRIMARY。
 --   3. 所有表 3 副本、ZSTD、SSD。
 -- =============================================================================
@@ -345,12 +345,12 @@ PROPERTIES (
   "aws.s3.path-style-access" = "true"
 );
 
--- 冷热联合视图：13 个月内走本地，超过走 Iceberg
+-- 冷热联合视图：90 天内走本地，超过走 Iceberg
 CREATE VIEW IF NOT EXISTS lake.v_capture_all AS
 SELECT * FROM lake.dwd_capture_event
 UNION ALL
 SELECT * FROM iceberg_lh.lh_silver.dwd_gantry_capture
-WHERE business_date < date_sub(current_date(), 395);
+WHERE business_date < date_sub(current_date(), 90);
 
 -- -----------------------------------------------------------------------------
 -- 9. 常用查询验证
