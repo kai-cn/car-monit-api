@@ -1,0 +1,1 @@
+[{"id":"1.Source__mysql_src[22].numRecordsOut","value":"200000"},{"id":"0.Sink__pg_sink[24].numRecordsIn","value":"50000"},{"id":"1.Sink__pg_sink[24].numRecordsIn","value":"200000"},{"id":"0.Source__mysql_src[22].numRecordsOut","value":"50000"}]

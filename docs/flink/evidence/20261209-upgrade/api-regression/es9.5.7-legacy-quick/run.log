@@ -1,0 +1,6 @@
+PASS|snapshot_list|total=22=db
+PASS|snapshot_fields|required fields present
+PASS|fee_list|total=14
+FAIL|trail_query|http=200 body={"total":0,"rows":[],"code":200,"msg":"查询成功"}
+PASS|snapshot_time_only|total=22
+[api-e2e] quick mode, skip ES/export/stats

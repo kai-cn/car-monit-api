@@ -1,0 +1,22 @@
+=== 4.4 当前特性 ===
+Feature: eligible.leader.replicas.version          SupportedMinVersion: 0                SupportedMaxVersion: 1                FinalizedVersionLevel: 1                Epoch: 5678
+Feature: group.version                             SupportedMinVersion: 0                SupportedMaxVersion: 1                FinalizedVersionLevel: 0                Epoch: 5678
+Feature: kraft.version                             SupportedMinVersion: 0                SupportedMaxVersion: 1                FinalizedVersionLevel: 0                Epoch: 5678
+Feature: metadata.version                          SupportedMinVersion: 3.3-IV3          SupportedMaxVersion: 4.4-IV2          FinalizedVersionLevel: 4.4-IV2          Epoch: 5678
+Feature: share.version                             SupportedMinVersion: 0                SupportedMaxVersion: 2                FinalizedVersionLevel: 2                Epoch: 5678
+Feature: streams.version                           SupportedMinVersion: 0                SupportedMaxVersion: 1                FinalizedVersionLevel: 1                Epoch: 5678
+Feature: transaction.version                       SupportedMinVersion: 0                SupportedMaxVersion: 2                FinalizedVersionLevel: 0                Epoch: 5678
+
+=== 尝试 4.4 -> 3.7 降级（官方 kafka-features.sh downgrade）===
+$ kafka-features.sh downgrade --metadata 3.7-IV2
+ `metadata` flag is deprecated and may be removed in a future release.
+Could not downgrade metadata.version to 17. The update failed for all features since the following feature had an error: Unsupported metadata.version downgrade from 33 to 17. Refusing to perform the requested downgrade because it might delete metadata information.
+1 out of 1 operation(s) failed.
+
+=== 先降 group.version/transaction.version 再试 ===
+$ kafka-features.sh downgrade --feature group.version=0 --feature transaction.version=0  -> 成功
+$ kafka-features.sh downgrade --metadata 3.7-IV2  -> 仍拒绝
+
+=== 4.4 -> 4.0-IV3 也被拒 ===
+Could not downgrade metadata.version to 25. The update failed for all features since the following feature had an error: Unsupported metadata.version downgrade from 33 to 25. Refusing to perform the requested downgrade because it might delete metadata information.
+1 out of 1 operation(s) failed.

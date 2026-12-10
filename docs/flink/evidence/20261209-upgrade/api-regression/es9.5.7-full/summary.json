@@ -1,0 +1,13 @@
+{
+  "passed": 1,
+  "failed": 7,
+  "failed_cases": [
+    "snapshot_list",
+    "fee_list",
+    "trail_query",
+    "snapshot_time_only",
+    "es_trail_query",
+    "stats_group",
+    "export_display"
+  ]
+}

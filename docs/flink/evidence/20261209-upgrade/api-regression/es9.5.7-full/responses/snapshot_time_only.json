@@ -1,0 +1,1 @@
+{"total":0,"rows":[],"code":503,"msg":"ES 查询异常（模糊查询禁止回退 GaussDB）：Elasticsearch exception [type=x_content_parse_exception, reason=[1:101] [bool] failed to parse field [filter]]"}

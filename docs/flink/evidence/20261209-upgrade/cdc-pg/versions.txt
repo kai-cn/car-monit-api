@@ -1,0 +1,23 @@
+=== 采集时间 ===
+2026-12-09 22:46 (+08:00)
+
+=== 链路 ===
+MySQL 8.4.13 (binlog ROW/FULL, server_id=1)
+  -> Flink CDC mysql-cdc 3.7.0-2.2（SQL connector，Flink 2.2.1）
+  -> Flink 2.2.1（JM 640m / TM 1792m，parallelism=2，checkpoint 10s）
+  -> JDBC connector 4.1.0-2.2（flink-connector-jdbc-core + -postgres）
+  -> PG19 2GB shared_buffers
+
+=== 关键 jar ===
+flink-sql-connector-mysql-cdc-3.7.0-2.2.jar        21,778,648 B
+flink-connector-jdbc-core-4.1.0-2.2.jar              308,xxx B（Maven Central）
+flink-connector-jdbc-postgres-4.1.0-2.2.jar           27 KB（去 lineage 服务后的副本，见 README）
+mysql-connector-j-8.4.0.jar                        2,601,391 B
+postgresql-42.7.3.jar                              1,1xx,xxx B
+
+=== 已知坑 ===
+flink-connector-jdbc 4.1.0 的 postgres 模块通过 META-INF/services 注册了
+JdbcLocationExtractorFactory（OpenLineage 血缘），但 openlineage-java 不在依赖里，
+直接放进 lib 会在提交时报 ClassNotFoundException: io.openlineage.client.utils.jdbc.JdbcExtractor。
+处置：从 jar 中移除 META-INF/services/...lineage... 与 database/lineage/*（本目录的 nolineage 副本），
+或把 io.openlineage:openlineage-java 一起放进 lib。

@@ -1,0 +1,1 @@
+{"code":500,"message":"统计查询异常：Elasticsearch exception [type=x_content_parse_exception, reason=[1:87] [bool] failed to parse field [filter]]"}

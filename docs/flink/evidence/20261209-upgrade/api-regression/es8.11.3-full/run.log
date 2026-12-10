@@ -1,0 +1,10 @@
+PASS|snapshot_list|total=22=db
+PASS|snapshot_fields|required fields present
+FAIL|fee_list|http=200 body={"total":0,"rows":[],"code":200,"msg":"查询成功"}
+PASS|trail_query|total=2
+PASS|trail_points|all rows have trailList points (41 pts)
+PASS|snapshot_time_only|total=22
+PASS|es_snapshot_fuzzy|rows=10
+PASS|es_trail_query|rows=2
+FAIL|stats_group|http=200 body={"code":500,"message":"统计查询异常：Elasticsearch exception [type=index_not_found_exception, reason=no such index [snapshot_flow]]"}
+PASS|export_display|task=04494b4039d247b48794aac031194c38 rows=23

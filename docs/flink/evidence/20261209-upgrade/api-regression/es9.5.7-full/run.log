@@ -1,0 +1,8 @@
+FAIL|snapshot_list|http=200 body={"total":0,"rows":[],"code":503,"msg":"ES 查询异常（模糊查询禁止回退 GaussDB）：Elasticsearch exception [type=x_content_parse_exception, reason=[1:101] [bool] failed to parse field [filter]]"}
+FAIL|fee_list|http=200 body={"total":0,"rows":[],"code":503,"msg":"ES 查询异常（模糊查询禁止回退 GaussDB）：Elasticsearch exception [type=x_content_parse_exception, reason=[1:98] [bool] failed to parse field [filter]]"}
+FAIL|trail_query|http=200 body={"total":0,"rows":[],"code":503,"msg":"ES 查询异常（模糊查询禁止回退 GaussDB）：Elasticsearch exception [type=x_content_parse_exception, reason=[1:95] [bool] failed to parse field [filter]]"}
+FAIL|snapshot_time_only|http=200 body={"total":0,"rows":[],"code":503,"msg":"ES 查询异常（模糊查询禁止回退 GaussDB）：Elasticsearch exception [type=x_content_parse_exception, reason=[1:101] [bool] failed to parse field [filter]]"}
+PASS|es_snapshot_fuzzy|rows=10
+FAIL|es_trail_query|http=200 body={"code":200,"message":"ok","dataSource":"TRAIL","pageNum":1,"pageSize":10,"data":[]}
+FAIL|stats_group|http=200 body={"code":500,"message":"统计查询异常：Elasticsearch exception [type=x_content_parse_exception, reason=[1:87] [bool] failed to parse field [filter]]"}
+FAIL|export_display|status=failed exported=0

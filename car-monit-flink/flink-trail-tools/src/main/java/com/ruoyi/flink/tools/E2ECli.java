@@ -137,6 +137,8 @@ public final class E2ECli {
                 "--job.checkpoint.interval.ms=5000",
                 "--job.checkpoint.min-pause.ms=1000",
                 "--job.checkpoint.timeout.ms=120000",
+                "--job.checkpoint.dir=file:///tmp/flink-e2e-cp",
+                "--job.state.backend=hashmap",
                 "--trail.publish.interval.ms=2000",
                 "--trail.publish.idle.ms=5000",
                 "--trail.split.idle-close.ms=12000",

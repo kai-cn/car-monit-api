@@ -1,0 +1,9 @@
+Aggregate  (cost=8391.62..8391.63 rows=1 width=8) (actual rows=1.00 loops=1)
+  Buffers: shared hit=6556
+  ->  Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..8162.19 rows=91773 width=0) (actual rows=71597.00 loops=1)
+        Filter: (snapshottime >= (now() - '1 day'::interval))
+        Buffers: shared hit=6556
+Planning:
+  Buffers: shared hit=68
+Planning Time: 0.360 ms
+Execution Time: 25.601 ms

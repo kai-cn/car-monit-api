@@ -1,0 +1,34 @@
+Limit  (cost=0.00..4991.40 rows=16 width=77) (actual rows=2.00 loops=1)
+  Buffers: shared hit=3830
+  ->  Append  (cost=0.00..4991.40 rows=16 width=77) (actual rows=2.00 loops=1)
+        Buffers: shared hit=3830
+        ->  Seq Scan on zdata_trail_fitting_p20261202 zdata_trail_fitting_1  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261203 zdata_trail_fitting_2  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261204 zdata_trail_fitting_3  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261205 zdata_trail_fitting_4  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261206 zdata_trail_fitting_5  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261207 zdata_trail_fitting_6  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261208 zdata_trail_fitting_7  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261209 zdata_trail_fitting_8  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261210 zdata_trail_fitting_9  (cost=0.00..4835.09 rows=5 width=77) (actual rows=2.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+              Rows Removed by Filter: 5626
+              Buffers: shared hit=3830
+        ->  Seq Scan on zdata_trail_fitting_p20261211 zdata_trail_fitting_10  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_p20261212 zdata_trail_fitting_11  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+        ->  Seq Scan on zdata_trail_fitting_default zdata_trail_fitting_12  (cost=0.00..14.20 rows=1 width=77) (actual rows=0.00 loops=1)
+              Filter: ((envehicleid ~~ '%948D%'::text) AND (extime >= (now() - '30 days'::interval)))
+Planning:
+  Buffers: shared hit=920
+Planning Time: 1.401 ms
+Execution Time: 8.672 ms

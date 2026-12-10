@@ -36,7 +36,7 @@
              kafka-clients 取连接器自带 BOM 的 4.2.0（broker 侧升到 4.4.0）。 -->
         <flink.version>2.2.1</flink.version>
         <flink.connector.kafka.version>5.1.0-2.2</flink.connector.kafka.version>
-        <kafka.version>4.2.0</kafka.version>
+        <kafka.version>4.4.0</kafka.version>
         <debezium.version>2.5.4.Final</debezium.version>
         <jackson.version>2.15.3</jackson.version>
         <postgresql.version>42.7.3</postgresql.version>
@@ -46,7 +46,7 @@
         <log4j.version>2.20.0</log4j.version>
         <junit.version>5.9.3</junit.version>
         <embedded-postgres.version>2.0.7</embedded-postgres.version>
-        <spring-kafka-test.version>2.9.13</spring-kafka-test.version>
+        <spring-kafka-test.version>4.2.0</spring-kafka-test.version>
         <maven-shade.version>3.5.1</maven-shade.version>
     </properties>
 
@@ -82,6 +82,14 @@
                 <groupId>org.apache.flink</groupId>
                 <artifactId>flink-connector-kafka</artifactId>
                 <version>${flink.connector.kafka.version}</version>
+            </dependency>
+            <!-- Flink 2.x 的 FLIP-27 source reader 公共类（RecordEmitter 等）。
+                 connector-kafka 4.x 把它标成 provided，shaded tools jar 必须显式带上，
+                 否则 e2e-real 运行期 NoClassDefFoundError（EV-10）。 -->
+            <dependency>
+                <groupId>org.apache.flink</groupId>
+                <artifactId>flink-connector-base</artifactId>
+                <version>${flink.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.flink</groupId>

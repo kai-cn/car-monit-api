@@ -1,0 +1,10 @@
+Limit  (cost=0.00..5623.28 rows=7 width=43) (actual rows=18.00 loops=1)
+  Buffers: shared hit=4075
+  ->  Seq Scan on ods_lwzxsfsj_fee_records_01  (cost=0.00..5623.28 rows=7 width=43) (actual rows=18.00 loops=1)
+        Filter: (((vehicleplate)::text ~~ '%948D%'::text) AND (transtime >= (now() - '7 days'::interval)))
+        Rows Removed by Filter: 60403
+        Buffers: shared hit=4075
+Planning:
+  Buffers: shared hit=101
+Planning Time: 0.421 ms
+Execution Time: 18.170 ms
