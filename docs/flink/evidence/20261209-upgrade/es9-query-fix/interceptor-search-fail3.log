@@ -1,0 +1,25 @@
+生成的 DSL（含旧 from/to 语法）: {"query":{"bool":{"must":[{"wildcard":{"platenumber.keyword":{"wildcard":"*KUMQDT*","boost":1.0}}}],"filter":[{"range":{"snapshottime":{"from":"2026-12-01 00:00:00","to":"2026-12-31 00:00:00","include_lower":true,"include_upper":true,"format":"yyyy-MM-dd HH:mm:ss","boost":1.0}}}],"adjust_pure_negative":true,"boost":1.0}}}
+Exception in thread "main" ElasticsearchStatusException[Elasticsearch exception [type=x_content_parse_exception, reason=[1:144] [bool] failed to parse field [filter]]]; nested: ElasticsearchException[Elasticsearch exception [type=parsing_exception, reason=[range] query does not support [from]]];
+	at org.elasticsearch.rest.BytesRestResponse.errorFromXContent(BytesRestResponse.java:178)
+	at org.elasticsearch.client.RestHighLevelClient.parseEntity(RestHighLevelClient.java:2484)
+	at org.elasticsearch.client.RestHighLevelClient.parseResponseException(RestHighLevelClient.java:2461)
+	at org.elasticsearch.client.RestHighLevelClient.internalPerformRequest(RestHighLevelClient.java:2184)
+	at org.elasticsearch.client.RestHighLevelClient.performRequest(RestHighLevelClient.java:2137)
+	at org.elasticsearch.client.RestHighLevelClient.performRequestAndParseEntity(RestHighLevelClient.java:2105)
+	at org.elasticsearch.client.RestHighLevelClient.search(RestHighLevelClient.java:1367)
+	at Es9InterceptorE2E.main(Es9InterceptorE2E.java:38)
+	Suppressed: org.elasticsearch.client.ResponseException: method [POST], host [http://127.0.0.1:9209], URI [/es9_e2e/_search?typed_keys=true&max_concurrent_shard_requests=5&search_type=query_then_fetch&batched_reduce_size=512], status line [HTTP/1.1 400 Bad Request]
+{"error":{"root_cause":[{"type":"parsing_exception","reason":"[range] query does not support [from]","line":1,"col":144}],"type":"x_content_parse_exception","reason":"[1:144] [bool] failed to parse field [filter]","caused_by":{"type":"parsing_exception","reason":"[range] query does not support [from]","line":1,"col":144}},"status":400}
+		at org.elasticsearch.client.RestClient.convertResponse(RestClient.java:342)
+		at org.elasticsearch.client.RestClient.performRequest(RestClient.java:312)
+		at org.elasticsearch.client.RestClient.performRequest(RestClient.java:287)
+		at org.elasticsearch.client.RestHighLevelClient.performClientRequest(RestHighLevelClient.java:2699)
+		at org.elasticsearch.client.RestHighLevelClient.internalPerformRequest(RestHighLevelClient.java:2171)
+		... 4 more
+Caused by: ElasticsearchException[Elasticsearch exception [type=parsing_exception, reason=[range] query does not support [from]]]
+	at org.elasticsearch.ElasticsearchException.innerFromXContent(ElasticsearchException.java:491)
+	at org.elasticsearch.ElasticsearchException.fromXContent(ElasticsearchException.java:402)
+	at org.elasticsearch.ElasticsearchException.innerFromXContent(ElasticsearchException.java:432)
+	at org.elasticsearch.ElasticsearchException.failureFromXContent(ElasticsearchException.java:598)
+	at org.elasticsearch.rest.BytesRestResponse.errorFromXContent(BytesRestResponse.java:170)
+	... 7 more

@@ -1,0 +1,17 @@
+Exception in thread "main" java.io.IOException: Unable to parse response body for Response{requestLine=PUT /es9_e2e/_doc/1?timeout=1m HTTP/1.1, host=http://127.0.0.1:9209, response=HTTP/1.1 200 OK}
+	at org.elasticsearch.client.RestHighLevelClient.internalPerformRequest(RestHighLevelClient.java:2190)
+	at org.elasticsearch.client.RestHighLevelClient.performRequest(RestHighLevelClient.java:2137)
+	at org.elasticsearch.client.RestHighLevelClient.performRequestAndParseEntity(RestHighLevelClient.java:2105)
+	at org.elasticsearch.client.RestHighLevelClient.index(RestHighLevelClient.java:1241)
+	at Es9InterceptorE2E.main(Es9InterceptorE2E.java:33)
+Caused by: java.lang.NullPointerException
+	at java.base/java.util.Objects.requireNonNull(Objects.java:233)
+	at org.elasticsearch.action.DocWriteResponse.<init>(DocWriteResponse.java:116)
+	at org.elasticsearch.action.index.IndexResponse.<init>(IndexResponse.java:43)
+	at org.elasticsearch.action.index.IndexResponse.<init>(IndexResponse.java:28)
+	at org.elasticsearch.action.index.IndexResponse$Builder.build(IndexResponse.java:96)
+	at org.elasticsearch.action.index.IndexResponse.fromXContent(IndexResponse.java:78)
+	at org.elasticsearch.client.RestHighLevelClient.parseEntity(RestHighLevelClient.java:2484)
+	at org.elasticsearch.client.RestHighLevelClient.lambda$performRequestAndParseEntity$8(RestHighLevelClient.java:2105)
+	at org.elasticsearch.client.RestHighLevelClient.internalPerformRequest(RestHighLevelClient.java:2188)
+	... 4 more

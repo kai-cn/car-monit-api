@@ -35,7 +35,12 @@ gte/lte 在 ES7/8/9 均合法，因此对旧集群向后兼容。
 
 > 曾尝试「在 RestClient 上注册 HttpRequestInterceptor 改写请求体」：单测能改写 entity，
 > 但 async client 实际发送的是拦截前已捕获的旧字节，端到端仍报 from 不支持——已放弃该方案，
-> 源码中不保留。这是本轮如实记录的一次失败尝试。
+> 源码中不保留。这是本轮如实记录的一次失败尝试，原始诊断证据已补齐：
+> `interceptor-failed-e2e.log`（`IC body` 显示改写成功为 gte/lte，但 ES9 仍回 `[range] does not support [from]`，
+> 证明 async client 发送旧字节）、`interceptor-search-fail2.log`/`interceptor-search-fail3.log`
+> （缺 hppc 依赖与改写不生效的排查）、`hlrc-index-npe.log`（HLRC 7.17 index 到 ES9 的响应体 NPE，
+> 另一处不兼容）、`es9-dsl-probe.sh`（候选 DSL 探测）、以及诊断源码
+> `Es9InterceptorE2E.java`/`Es9Diag.java`/`Diag.java`。最终采用源头生成 gte/lte 的方案。
 
 ## 验证
 
@@ -57,6 +62,10 @@ gte/lte 在 ES7/8/9 均合法，因此对旧集群向后兼容。
    > 佐证 §6.10 的 OOM 是 1g 容器上限过低，而非需换更大机器。
    > `/base/*` 首轮曾 500，根因是 Redis 未启动（`RedisConnectionFailureException`），
    > 启动 `cmt-redis` 后恢复正常，与 ES DSL 无关。
+   > `api-es9fix-full.log` 是本次验证的**完整原始日志**（4112 行，含调试全过程）；
+   > 其中 20:56~20:57 的 `[统一查询] 查询失败 ds=TRAIL 降级 MySQL` 出现在 Redis 未就绪/
+   > ES9 容器无 trail 索引阶段，属过程记录，不代表修复失败——最终结果以
+   > `api-es9-verify-output.txt`（Redis 就绪后重跑）为准。保留完整日志以如实呈现试错轨迹。
 
 ## 复现
 

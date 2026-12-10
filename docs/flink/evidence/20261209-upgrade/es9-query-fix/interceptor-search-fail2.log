@@ -1,0 +1,17 @@
+生成的 DSL（含旧 from/to 语法）: {"query":{"bool":{"must":[{"wildcard":{"platenumber.keyword":{"wildcard":"*KUMQDT*","boost":1.0}}}],"filter":[{"range":{"snapshottime":{"from":"2026-12-01 00:00:00","to":"2026-12-31 00:00:00","include_lower":true,"include_upper":true,"format":"yyyy-MM-dd HH:mm:ss","boost":1.0}}}],"adjust_pure_negative":true,"boost":1.0}}}
+Exception in thread "main" java.lang.NoClassDefFoundError: com/carrotsearch/hppc/ObjectContainer
+	at org.elasticsearch.Version.<clinit>(Version.java:171)
+	at org.elasticsearch.ElasticsearchException.<clinit>(ElasticsearchException.java:54)
+	at org.elasticsearch.rest.BytesRestResponse.errorFromXContent(BytesRestResponse.java:170)
+	at org.elasticsearch.client.RestHighLevelClient.parseEntity(RestHighLevelClient.java:2484)
+	at org.elasticsearch.client.RestHighLevelClient.parseResponseException(RestHighLevelClient.java:2461)
+	at org.elasticsearch.client.RestHighLevelClient.internalPerformRequest(RestHighLevelClient.java:2184)
+	at org.elasticsearch.client.RestHighLevelClient.performRequest(RestHighLevelClient.java:2137)
+	at org.elasticsearch.client.RestHighLevelClient.performRequestAndParseEntity(RestHighLevelClient.java:2105)
+	at org.elasticsearch.client.RestHighLevelClient.search(RestHighLevelClient.java:1367)
+	at Es9InterceptorE2E.main(Es9InterceptorE2E.java:38)
+Caused by: java.lang.ClassNotFoundException: com.carrotsearch.hppc.ObjectContainer
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:521)
+	... 10 more
