@@ -1,0 +1,58 @@
+# Spec 03 §2.1 路由存在性核对（2026-12-10）
+
+## OdsRtSzdnSnapshotFlowAddcodeController
+42:@RequestMapping("/base/snapshotflow")
+## OdsLwzxsfsjFeeRecords01Controller
+43:@RequestMapping("/base/feerecords")
+## SysUtilController
+35:@RequestMapping("/base/sysutil")
+## LargeScaleQueryController
+44:@RequestMapping("/api/v1/large")
+## UnifiedQueryController
+44:@RequestMapping("/api/v1/unified")
+## TrafficQueryV3Controller
+28:@RequestMapping("/api/v3/traffic")
+## BigScreenStatsV3Controller
+27:@RequestMapping("/api/v1/bigscreen")
+## BigScreenWarningV3Controller
+28:@RequestMapping("/api/v1/bigscreen")
+## TrafficAdminV3Controller
+39:@RequestMapping("/api/v3")
+## OdsRtSzdnSnapshotFlowProvcaptureAddcodeController
+24:@RequestMapping("/base/provcapture")
+## OdsRtSzdnSnapshotFlowStationcaptureAddcodeController
+24:@RequestMapping("/base/stationcapture")
+## OdsSzdnProvinceBorderVehicleWeightNewstructureController
+24:@RequestMapping("/base/vehicleweight")
+## OdsLwzxsfsjFeeGantryFusion01Controller
+23:@RequestMapping("/base/feeGantry")
+## OdsLwzxsfsjFeeStationEnter01Controller
+23:@RequestMapping("/base/feeStationEnter")
+## OdsLwzxsfsjFeeStationExit01Controller
+20:@RequestMapping("/base/feestationexit")
+## OdsCxztFwqcllsController
+23:@RequestMapping("/manager/fwqclls")
+
+## BigScreenStats endpoints
+36:    @GetMapping("/stats/escape")
+50:    @GetMapping("/stats/audit")
+62:    @GetMapping("/stats/income")
+77:    @GetMapping("/stats/warning-top")
+
+## BigScreenWarning endpoints
+37:    @GetMapping("/warning/list")
+
+## Admin endpoints
+70:    @PostMapping("/es/bootstrap")
+88:    @GetMapping("/es/status")
+111:    @GetMapping("/es/readiness")
+123:    @PostMapping("/es/activate")
+136:    @PostMapping("/es/car-warning/bootstrap")
+155:    @PostMapping("/sync/car-warning/backfill")
+178:    @PostMapping("/sync/dws/backfill")
+199:    @PostMapping("/sync/car-warning/outbox/poll")
+218:    @PostMapping("/sync/backfill")
+241:    @GetMapping("/sync/backfill/status/{taskId}")
+259:    @PostMapping("/sync/reconcile")
+291:    @PostMapping("/sync/outbox/relay")
+304:    @PostMapping("/sync/reconcile/orphans")

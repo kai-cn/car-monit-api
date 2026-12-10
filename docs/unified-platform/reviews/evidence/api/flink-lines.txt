@@ -1,0 +1,58 @@
+### StateType 8 sources
+26:    BORDER_WEIGHING("BorderWeighingCapture", "ZdTrails:BorderWeighing",
+31:    GANTRY_CAPTURE("GantryCapture", "ZdTrails:GantryCapture",
+36:    PROV_CAPTURE("ProvCapture", "ZdTrails:ProvCapture",
+45:    SERVICE_AREA_CAPTURE("ServiceAreaCapture", "ZdTrails:ServiceAreaCapture",
+50:    STATION_CAPTURE("StationCapture", "ZdTrails:StationCapture",
+58:    FEE_RECORD("FeeRecord", "ZdTrails:FeeRecord",
+63:    FEE_STATION_ENTER("FeeStationEnter", "ZdTrails:FeeStationEnter",
+68:    FEE_STATION_EXIT("FeeStationExit", "ZdTrails:FeeStationExit",
+78:     * {@code BORDER_WEIGHING} 的 code 是 {@code BorderWeighingCapture}，而存储态是
+158:     * （{@link #FEE_STATION_ENTER}）满足——它不产生轨迹点，纯粹标记起点。
+
+### TrailTypePolicy
+2: * @description 轨迹类型（zdata_trail_fitting.trailtype）判定策略。
+5: *              使用方式是「trailtype=0 → 跨省全程屏蔽」「trailtype=1 → 路段逃费」，
+7: *                - COMPLETENESS：1 = 出入口证据齐全（文档口径，最保守）；
+8: *                - CROSS_PROVINCE：1 = 出入口齐全且两端都在本省（API 口径，路段行程）。
+11: *              默认取 CROSS_PROVINCE：它同时满足「跨省全程=0」和「不完整=0」，
+24:    public static final String COMPLETENESS = "completeness";
+26:    public static final String CROSS_PROVINCE = "cross-province";
+32:     * 计算 trailtype。
+36:     * @param policy        策略名，见 {@link #COMPLETENESS} / {@link #CROSS_PROVINCE}
+45:        if (COMPLETENESS.equalsIgnoreCase(policy)) {
+
+### PipelineOptions
+32:        options.put("kafka.topic.raw", "device-raw-data");
+35:        options.put("kafka.topic.dlq", "trail-invalid-dlq");
+89:        options.put("trail.plate.key-with-color", "false");
+91:        options.put("trail.type.policy", "cross-province");
+146:        envMapping.put("TRAIL_KAFKA_TOPIC", "kafka.topic.raw");
+213:        return get("kafka.topic.raw");
+269:        return getBoolean("trail.plate.key-with-color");
+273:        return get("trail.type.policy", "cross-province");
+
+### EnvelopeParser
+114:            throw new ParseFailure(stateType, "UNSUPPORTED_DELETE", "轨迹链路不接受 DELETE 操作");
+134:        event.setPlateKey(plate.key());
+137:        event.setCaptureTime(captureTime);
+153:        event.setEventId("IOTDA:" + stateType.code() + ":" + (sourceKey == null ? pointUuid : sourceKey));
+156:        event.setDirection(resolveDirection(stateType, payload, root));
+172:            event.getQualityFlags().add("LEGACY_" + operation.toUpperCase());
+
+### Hashing
+6: *              （TrailAggregateFunction#onEvent → trailCid），原先每次调用都执行
+54:    public static String md5Hex(String input) {
+83:    public static String trailCid(String plateKey, String firstPointUuid) {
+84:        return md5Hex(plateKey + "|" + firstPointUuid);
+
+### PlateNormalizer
+69:        String key = keyWithColor && colorCode != null ? core + "_" + colorCode : core;
+136:        private final String key;
+139:        Plate(String raw, String core, String colorCode, String key, boolean valid) {
+163:        public String key() {
+
+### RawOdsJdbcSink
+3: *              并追加一份全量 JSON 归档（ods_raw_event_archive），解决两个生产问题：
+127:                        "INSERT INTO " + options.schema() + ".ods_raw_event_archive"
+129:                                + " ingest_time, location_code, payload, kafka_topic, kafka_partition, kafka_offset)"

@@ -1,0 +1,33 @@
+# 湖仓仓库探测（2026-12-10）
+
+## kai-cn/lakehouse-platform
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/lakehouse-platform/' not found
+
+## kai-cn/lakehouse
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/lakehouse/' not found
+
+## kai-cn/data-lakehouse
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/data-lakehouse/' not found
+
+## kai-cn/iot-lakehouse
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/iot-lakehouse/' not found
+
+## kai-cn/bigdata-platform
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/bigdata-platform/' not found
+
+## kai-cn/unified-data-platform
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/unified-data-platform/' not found
+
+## kai-cn/digital-brain-data-platform
+remote: Repository not found.
+fatal: repository 'https://github.com/kai-cn/digital-brain-data-platform/' not found
+
+## Spec 自述
+/workspace/audit/repos/car-monit-api/docs/unified-platform/03-digital-brain-portal接口迁移Spec.md:271:| 湖仓 IaC/平台仓库 | Catalog、对象存储、Trino/Spark、监控和权限配置 | 具体仓库在平台 owner 指定后确定；本 Spec 不虚构仓库名称 |
+/workspace/audit/repos/car-monit-api/docs/unified-platform/README.md:12:> 本文将 `digital-brain-portal`、`car-monit-backend`、`car-monit-api` 和新增湖仓平台定义为一个分层业务系统。它不要求三个仓库合并，也不要求把 Kafka/Flink/Iceberg 塞入数字大脑门户。主设计维护在 `car-monit-api`，其余仓库通过可版本化 API、事件契约和迁移清单协作。

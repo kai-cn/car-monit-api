@@ -1,0 +1,9 @@
+# API 用户级鉴权检索（2026-12-10）
+
+命令: grep -rn 'SecurityFilterChain|WebSecurityConfigurerAdapter|@EnableWebSecurity|JwtAuthentication|sa-token|ShiroFilter' --include='*.java' pro-business-api pro-base-common
+结果: 无匹配
+
+命令: grep -rn 'spring-boot-starter-security|spring-security' pom.xml pro-business-api/pom.xml pro-base-common/pom.xml
+结果: 无匹配
+
+结论: 现有 API 仅 InternalEndpointGuardConfig 的 X-Internal-Token/回环保护，不是用户级 AuthN/AuthZ。

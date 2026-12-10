@@ -1,0 +1,149 @@
+### TollCloudServiceImpl feeProfile
+    48	    @Override
+    49	    public FeeProfileDto getFeeProfile() {
+    50	        FeeProfileDto result = new FeeProfileDto();
+    51	        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+    52	        String orgCode = permissionInfo.getOrgCode();
+    53	
+    54	        //收费统计
+    55	        GYCacheTollFee cacheTollFee = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(GYCacheTollFee.class), "_" + orgCode);
+    56	        //本月/本年
+    57	        CacheCurrentMonthActualCharge cacheCurrentMonthActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentMonthActualCharge.class), "_" + permissionInfo.getOrgCode());
+    58	        CacheCurrentYearActualCharge cacheCurrentYearActualCharge = RedisCacheConvertUtils.getCacheWithSuffix(() -> RedisCacheConvertUtils.getCache(CacheCurrentYearActualCharge.class), "_" + permissionInfo.getOrgCode());
+    59	
+    60	        List<CurrentMonthChargeDto> currentMonthChargeList = cacheCurrentMonthActualCharge.getCurrentMonthCharge();
+    61	        //每日单位为万元
+    62	        BigDecimal currentMonthCharge = currentMonthChargeList.stream().map(e -> new BigDecimal(e.getMoney())).reduce(BigDecimal.ZERO, BigDecimal::add);
+    63	        currentMonthCharge = currentMonthCharge.divide(new BigDecimal("10000"),2, RoundingMode.HALF_UP);
+    64	        //单位亿元
+    65	        BigDecimal currentYearCharge = new BigDecimal(cacheCurrentYearActualCharge.getCurrentYearCharge());
+    66	        //当月占比
+    67	        BigDecimal ratio = currentMonthCharge.multiply(new BigDecimal("100")).divide(currentYearCharge, 2, RoundingMode.HALF_UP);
+    68	
+    69	        result.setCurMonthIncome(String.valueOf(currentMonthCharge));
+    70	        result.setCurMonthRatio(String.valueOf(ratio));
+    71	        result.setCurYearIncome(String.valueOf(currentYearCharge));
+    72	        result.setCompletionTaskRate(cacheTollFee.getCompletionTaskRate());
+    73	        result.setAsYesterdayObtain(cacheTollFee.getAsYesterdayObtain());
+    74	        return result;
+    75	    }
+
+### ServiceCloudServiceImpl revenue hardcodes
+    40	    public ServiceAreaRevenueDto getServiceAreaRevenue() {
+    41	        ServiceAreaRevenueDto result = new ServiceAreaRevenueDto();
+    42	        //获取用户权限
+    43	        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+    44	        String sectionCode = permissionInfo.getSectionCode();
+    45	        List<String> sectionCodeList = Arrays.asList(sectionCode.split(","));
+    46	
+    47	        //服务区基本数据
+    48	        Map<String, ServiceAreaInfo>  serviceAreaInfoMap= RedisCacheConvertUtils.getCacheToMap(ServiceAreaInfo.class);
+    49	        List<String> curServiceAreaList = serviceAreaInfoMap.values().stream()
+    50	                .filter(serviceAreaInfo -> sectionCodeList.contains(serviceAreaInfo.getSectionCode()))
+    51	                .map(ServiceAreaInfo::getServiceCode).collect(Collectors.toList());
+    52	
+    53	        //昨日总营收
+    54	        BigDecimal yesterdayRevenue = BigDecimal.ZERO;
+    55	        //服务区营收数据
+    56	        Map<String, ServiceAreaRevenue> serviceAreaRevenueMap = RedisCacheConvertUtils.getCacheToMap(ServiceAreaRevenue.class);
+    57	        for (Map.Entry<String, ServiceAreaRevenue> entry : serviceAreaRevenueMap.entrySet()) {
+    58	            String key = entry.getKey();
+    59	            ServiceAreaRevenue value = entry.getValue();
+    60	            if(curServiceAreaList.contains(key)){
+    61	                BigDecimal cashYesterday = value.getCashYesterday();
+    62	                cashYesterday = cashYesterday==null ? BigDecimal.ZERO : cashYesterday;
+    63	                yesterdayRevenue = yesterdayRevenue.add(cashYesterday);
+    64	            }
+    65	        }
+    66	        //单位转为万元
+    67	        yesterdayRevenue = yesterdayRevenue.divide(new BigDecimal("10000"),2, RoundingMode.HALF_UP);
+    68	
+    69	        result.setYesterdayRevenue(yesterdayRevenue.toPlainString());
+    70	        result.setCustomerAveragePrice("31.04");
+    71	        result.setCashConsumeRatio("1.84");
+    72	        result.setElectronicPaymentRatio("3.06");
+    73	        return result;
+    74	    }
+
+### ServiceCloudServiceImpl AB vehicle minutes
+   113	        totalMap.forEach((licencePlate,serviceAreaVehicle) -> {
+   114	            AtomicInteger type = new AtomicInteger(0);
+   115	            //计算车辆
+   116	            calculateVehicleType(type, serviceAreaVehicle.getIsSpecies(), scheduledTransportAtomic, charteredTransportAtomic, hazardousGoodsFreightAtomic);
+   117	
+   118	            DateTime incomeDate = DateUtil.parse(serviceAreaVehicle.getIncomeTime());
+   119	            long betweenDay = DateUtil.between(incomeDate, DateUtil.date(), DateUnit.MINUTE);
+   120	            String incomeTime = DateUtil.format(incomeDate, "HH:mm:ss yyyy.MM.dd");
+   121	            VehicleInfoDto vehicleInfoDto = new VehicleInfoDto();
+   122	            vehicleInfoDto.setType(type.get());
+   123	            vehicleInfoDto.setLicencePlate(licencePlate);
+   124	            vehicleInfoDto.setIncomeTime(incomeTime);
+   125	            vehicleInfoDto.setResidenceTime(betweenDay);
+   126	
+   127	            String  serviceName =  serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()) != null ? serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()).getServiceName() : "";
+   128	            String  sectionName = serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()) != null ? serviceAreaInfoMap.get(serviceAreaVehicle.getCrossCode()).getSectionName() : "";
+   129	
+   130	            vehicleInfoDto.setServiceName(String.format("%s (%s)", serviceName, sectionName));
+   131	
+   132	            vehicleInfoList.add(vehicleInfoDto);
+   133	        });
+   134	
+   135	        // 组装数据
+   136	        ServiceAreaPopupVehicleDto serviceAreaPopupVehicleDto = new ServiceAreaPopupVehicleDto();
+   137	        serviceAreaPopupVehicleDto.setHazardousGoodsFreightCount(hazardousGoodsFreightAtomic.get());
+   138	        serviceAreaPopupVehicleDto.setCharteredTransportCount(charteredTransportAtomic.get());
+   139	        serviceAreaPopupVehicleDto.setScheduledTransportCount(scheduledTransportAtomic.get());
+   140	        serviceAreaPopupVehicleDto.setTotal(hazardousGoodsFreightAtomic.get() + charteredTransportAtomic.get() + scheduledTransportAtomic.get());
+   141	        serviceAreaPopupVehicleDto.setVehicleInfoDto(vehicleInfoList);
+   142	        return serviceAreaPopupVehicleDto;
+
+### BigScreenController getYd 288
+   856	    @GetMapping("/getYd")
+   857	    @ApiOperation("当日拥堵（已废弃）")
+   858	    public JsonResult<YdDto> getYd() {
+   859	        YdDto result = new YdDto();
+   860	        double sum = 0D;
+   861	        Map<String, List<CacheTollYDStatistic>> cacheListToMap = RedisCacheConvertUtils.getCacheListToMap(CacheTollYDStatistic.class);
+   862	        SectionYdStatistic sectionYdStatistic = RedisCacheConvertUtils.getCache(SectionYdStatistic.class);
+   863	        for (String key : cacheListToMap.keySet()) {
+   864	            List<CacheTollYDStatistic> cacheTollYdStatistics = cacheListToMap.get(key);
+   865	            sum += cacheTollYdStatistics.stream().mapToDouble(dto -> dto.getCloseDuration().doubleValue()).sum();
+   866	        }
+   867	        result.setTollYdNum(cacheListToMap.size() + "");
+   868	        result.setTollYdTime(new BigDecimal(Double.toString(sum)).divide(new BigDecimal(60),2, RoundingMode.HALF_UP).toString());
+   869	        result.setTollPercentage(new BigDecimal(cacheListToMap.size() * 100).divide(new BigDecimal(288),2, RoundingMode.HALF_UP).toString());
+   870	        result.setSectionYdLong(new BigDecimal(sectionYdStatistic.getCongestLength()).setScale(2, RoundingMode.HALF_UP).toString());
+   871	        result.setSectionYdTime(new BigDecimal(sectionYdStatistic.getCongestDuration()).setScale(2, RoundingMode.HALF_UP).toString());
+   872	        result.setSectionPercentage(new BigDecimal(sectionYdStatistic.getPoint()).setScale(2, RoundingMode.HALF_UP).toString());
+   873	        return JsonResult.ok(result);
+   874	    }
+
+### TollCloudController carTruckFeeRatio
+    56	    @ApiOperation("收费客货比")
+    57	    @GetMapping("/carTruckFeeRatio")
+    58	    public JsonResult<CarTruckFeeRatioDto> getCarTruckFeeRatio(){
+    59	        PermissionDto permissionInfo = permissionService.getPermissionInfo();
+    60	        // 收费客货比
+    61	        JSONObject bulletin = cache.getJsonByHashCache(ElectromechanicalConstant.CACHE_FLOW_BULLETIN + "_" + permissionInfo.getOrgCode(), "bulletin");
+    62	        CarTruckFeeRatioDto rtn = bulletin == null ? new CarTruckFeeRatioDto() : bulletin.toJavaObject(CarTruckFeeRatioDto.class);
+    63	        String totalFlow = rtn.getTotalFlow();
+    64	        String carFlowRatio = rtn.getCarFlowRatio();
+    65	        String truckFlowRatio = rtn.getTruckFlowRatio();
+    66	        if(StrUtil.isNotBlank(totalFlow) && NumberUtil.isNumber(totalFlow))
+    67	        {
+    68	            BigDecimal totalFlowNum = new BigDecimal(totalFlow);
+    69	            if(StrUtil.isNotBlank(carFlowRatio) && NumberUtil.isNumber(carFlowRatio))
+    70	            {
+    71	                BigDecimal carFlowRatioNum = new BigDecimal(carFlowRatio);
+    72	                BigDecimal carFlowNum = carFlowRatioNum.multiply(totalFlowNum).multiply(new BigDecimal("0.01")).multiply(new BigDecimal("0.0001")).setScale(2, RoundingMode.HALF_UP);
+    73	                rtn.setCarFlow(carFlowNum.toString());
+    74	            }
+    75	            if(StrUtil.isNotBlank(truckFlowRatio) && NumberUtil.isNumber(truckFlowRatio))
+    76	            {
+    77	                BigDecimal truckFlowRatioNum = new BigDecimal(truckFlowRatio);
+    78	                BigDecimal truckFlowNum = truckFlowRatioNum.multiply(totalFlowNum).multiply(new BigDecimal("0.01")).multiply(new BigDecimal("0.0001")).setScale(2, RoundingMode.HALF_UP);
+    79	                rtn.setTruckFlowNum(truckFlowNum.toString());
+    80	            }
+    81	        }
+    82	        return JsonResult.ok(rtn);
+    83	    }

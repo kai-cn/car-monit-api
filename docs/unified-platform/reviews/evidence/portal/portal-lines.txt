@@ -1,0 +1,94 @@
+### PermissionServiceImpl org/section
+52:    public PermissionDto getPermissionInfo() {
+106:            List<String> orgLevelList = new ArrayList<>();
+107:            orgLevelList.add(sqOrgId);
+108:            List<Map<String, Object>> orgMapList = orgService.findOrgMapList(orgLevelList, "1");
+180:    public void orgSelect(String orgCode) {
+188:        TOrg orgInfo = orgService.findByPK(orgCode);
+192:            String orgLevel = "";
+199:                        orgLevel = value;
+202:                    orgLevel = value;
+205:            if(StrUtil.isNotEmpty(orgLevel))
+208:                permissionDto.setOrgLevel(orgLevel);
+209:                String sectionCode= orgService.getOrgSection(orgInfo.getId());
+210:                permissionDto.setSectionCode(sectionCode);
+
+### Redis keys
+    10		 */
+    11		/** 卡口缓存key名 */
+    12		String CROSS_HASH_CACHE_KEY = "CROSS_CACHE";
+    13		/** 门架缓存key名 */
+    14		String GANTRY_HASH_CACHE_KEY = "GANTRY_CACHE";
+    15		/** 收费站缓存key名 */
+    16		String TOLL_HASH_CACHE_KEY = "TOLL_CACHE";
+    17		/** 服务区缓存key名 */
+    18		String SERVER_AREA_HASH_CACHE_KEY = "SERVICE_AREA_CACHE";
+    19		/** 隧道缓存key名 */
+    20		String CACHE_TUNNEL = "CACHE_TUNNEL";
+   466		String MANAGE_CENTER_ORG_CACHE = "MANAGE_CENTER_ORG_CACHE";
+   467		/** 服务区 */
+   468		String SERVICE_AREA_CACHE = "SERVICE_AREA_CACHE";
+   469		/** 收费站 */
+   470		String TOLL_CACHE = "TOLL_CACHE";
+   471		/** 省界 */
+   472		String BOUNDARY_GANTRY_CACHE = "BOUNDARY_GANTRY_CACHE";
+   473		/** 门架 */
+   474		String GANTRY_CACHE = "GANTRY_CACHE";
+   475		/** 昨日简报-车流量 */
+   476		String CACHE_FLOW_BULLETIN = "CACHE_FLOW_BULLETIN";
+   477	
+   478		/** 定位车辆*/
+   479		String LOCATION_PLATFORM_EQUIPMENT = "LOCATION_PLATFORM_CACHE";
+   480	
+   481		/** 百度拥堵路段*/
+   482		String CACHE_BD_YD = "CACHE_BD_YD";
+
+### TrafficFlowService endpoints
+16:    @Post(value = "${trafficFlowUrl}/app/V1/cross/resource/get",timeout = 30000)
+25:    @Post(value = "${trafficFlowUrl}/app/V1/cross/detail/get",timeout = 30000)
+34:    @Post(value = "${trafficFlowUrl}/app/V1/org/statistics/get",timeout = 30000)
+44:    @Post(value = "${trafficFlowUrl}/flowStatis/flow/resource/get", timeout = 30000)
+54:    @Post(value = "${trafficFlowUrl}/flowStatis/fee/resource/get",timeout = 30000)
+63:    @Post(value = "${trafficFlowUrl}/flowStatis/flow/date/get", timeout = 30000)
+72:    @Post(value = "${trafficFlowUrl}/flowStatis/flow/all/get", timeout = 30000)
+82:    @Post(value = "${trafficFlowUrl}/last-bulletin/post_last_bulletin", timeout = 30000)
+90:    @Post(value = "${trafficFlowUrl}/flowStatis/cache/bulletin/get", timeout = 30000)
+99:    @Post(value = "${trafficFlowUrl}/flowStatis/fee/obtain/get", timeout = 30000)
+108:    @Post(value = "http://172.30.4.57:8081/api/superRobot/getTollList", timeout = 30000)
+117:    @Post(value = "http://172.30.4.57:8081/api/superRobot/getVehicleList", timeout = 30000)
+126:    @Post(value = "http://172.30.4.57:8081/api/superRobot/getVehicleInfo", timeout = 30000)
+
+### BrainFlowRankClient endpoints
+1:package com.kingroad.brainui.web.brainFlowRank.client;
+22:	@Post("${brainFlowRankUrl}/section/getSectionList")
+34:	@Post("${brainFlowRankUrl}/section/getSectionRatio")
+46:	@Post("${brainFlowRankUrl}/section/getSectionChange")
+58:	@Post("${brainFlowRankUrl}/boundary/getBoundaryList")
+70:	@Post("${brainFlowRankUrl}/boundary/getBoundaryRatio")
+82:	@Post("${brainFlowRankUrl}/boundary/getBoundaryChange")
+94:	@Post("${brainFlowRankUrl}/toll/getTollList")
+106:	@Post("${brainFlowRankUrl}/toll/getTollRatio")
+118:	@Post("${brainFlowRankUrl}/toll/getTollChange")
+130:	@Post("${brainFlowRankUrl}/toll/getTollHourList")
+142:	@Post("${brainFlowRankServiceUrl}/service/getServiceList")
+154:	@Post("${brainFlowRankUrl}/service/getServiceRatio")
+166:	@Post("${brainFlowRankUrl}/service/getServiceChange")
+176:	@Post("http://36.200.20.12:8086/gd/od/odAreaRank")
+186:	@Post("http://36.200.20.12:8086/gd/congest/congestRank")
+190:	@Post("http://36.200.20.12:8086/gd/congest/congestSource")
+
+### app-dev credential fields (redacted)
+7: <redacted>
+11: <redacted>
+15: <redacted>
+43: <redacted>
+47: <redacted>
+60: <redacted>
+64: <redacted>
+76: <redacted>
+80: <redacted>
+91: <redacted>
+92: <redacted>
+145: <redacted>
+153: <redacted>
+160: <redacted>

@@ -1,0 +1,211 @@
+### application.yml datasource
+    42	        # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+    43	        connectionProperties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=5000
+    44	      datasource:
+    45	        master:
+    46	          # 生产通过 SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL 注入，仓库内不落真实地址
+    47	          url: ${SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL:jdbc:postgresql://127.0.0.1:5432/RuoYi?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    48	          username: ${SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME:gaussdb}
+    49	          password: ${SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD:}
+    50	          driver-class-name: org.postgresql.Driver
+    51	  #redis 配置
+    52	  redis:
+    53	    database: 0
+    54	    host: 127.0.0.1
+    55	    port: 6379
+
+### application.yml bigscreen
+   310	# 设计文档：car-monit-backend-new/docs/architecture-traffic-query-design.md v1.3
+   311	# 默认只读：auto-bootstrap / sync / reconcile 默认关闭，需要运维显式开启。
+   312	traffic:
+   313	  # 内部端点（/api/v3/**、/api/v1/large/export/**）服务间令牌。
+   314	  # 为空时仅允许回环调用；多机部署必须配置为同一令牌，并由 backend/运维脚本注入 X-Internal-Token。
+   315	  security:
+   316	    internal-token: ${TRAFFIC_INTERNAL_TOKEN:}
+   317	  # 业务时区：查询解析/JDBC 时间窗/导出格式化统一口径（容器默认 UTC 时避免偏 8 小时）
+   318	  timezone: Asia/Shanghai
+   319	  query:
+   320	    # 安全默认：legacy（旧 GaussDB Mapper）。ES 初始化+回灌完成后显式切 es；
+   374	    page-size: 1000
+   375	    max-hours: 24
+   376	  bigscreen:
+   377	    # 预聚合查询开关：dws_* 未回填前保持 false，backend 会按契约回退 legacy
+   378	    stats-enabled: false
+   379	    query-timeout-ms: 2000
+   380	    etl:
+   381	      # 阶段一批量回填：MySQL carmonitdb -> GaussDB dws_*；生产最终由 Flink 承担
+   382	      enabled: false
+   383	      mysql-url: jdbc:mysql://127.0.0.1:3307/carmonitdb?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&connectTimeout=3000&socketTimeout=3000
+   384	      username: ${CARMONIT_MYSQL_USERNAME:}
+   385	      password: ${CARMONIT_MYSQL_PASSWORD:}
+   386	      interval-ms: 600000
+
+### DwsEtlService
+    24	
+    25	/**
+    26	 * 阶段一大屏预聚合 ETL：MySQL carmonitdb -> GaussDB jl_data01.dws_*。
+    27	 *
+    28	 * <p>设计最终由 Flink 承担；本服务用于初始化/对账补偿的批量回填，按 stat_date 整体重算，
+    29	 * 幂等可重跑。MySQL 是业务表事实源，GaussDB 是查询侧 DWS。</p>
+    30	 */
+    31	@Slf4j
+    32	@Service
+    96	            // 1. 逃费日汇总
+    97	            List<Map<String, Object>> escapeRows = mysqlJdbc.queryForList(
+    98	                    "SELECT DATE(create_time) stat_date, COALESCE(CAST(eps_id AS CHAR), '') org_id, "
+    99	                            + "escaped_type, COUNT(*) cnt, COALESCE(SUM(dif_amount), 0) amount, "
+   100	                            + "COUNT(DISTINCT car_no) car_cnt "
+   101	                            + "FROM car_except_record "
+   102	                            + "WHERE del_flag = '0' AND create_time >= ? AND create_time < ? "
+   103	                            + "GROUP BY DATE(create_time), COALESCE(CAST(eps_id AS CHAR), ''), escaped_type",
+   104	                    startTs, endTs);
+   105	
+   106	            // 2. 堵漏增收日汇总（car_confim_free + car_aduit_free；query_type 阶段一统一 suo）
+   107	            List<Map<String, Object>> incomeRows = mysqlJdbc.queryForList(
+   108	                    "SELECT DATE(create_time) stat_date, COALESCE(org_id, '') org_id, "
+   109	                            + "COALESCE(MAX(org_name), '') org_name, "
+   110	                            + "COALESCE(SUM(amount), 0) amount, COUNT(DISTINCT car_no) car_cnt "
+   111	                            + "FROM ("
+   112	                            + "  SELECT create_time, org_id, org_name, "
+   113	                            + "         COALESCE(amount, 0) + COALESCE(aduit_amount, 0) amount, car_no "
+   114	                            + "  FROM car_confim_free "
+   115	                            + "  WHERE del_flag = '0' AND status = '0' AND create_time >= ? AND create_time < ? "
+   116	                            + "  UNION ALL "
+   117	                            + "  SELECT create_time, org_id, org_name, COALESCE(amount, 0) amount, car_no "
+   118	                            + "  FROM car_aduit_free "
+   119	                            + "  WHERE del_flag = '0' AND status = '0' AND create_time >= ? AND create_time < ? "
+   120	                            + ") t "
+   121	                            + "GROUP BY DATE(create_time), COALESCE(org_id, '')",
+   122	                    startTs, endTs, startTs, endTs);
+   123	
+   124	            // 3. 路段预警日汇总
+   125	            List<Map<String, Object>> warningRows = mysqlJdbc.queryForList(
+   126	                    "SELECT DATE(gantry_time) stat_date, COALESCE(road_code, '') road_code, "
+   127	                            + "COALESCE(section_code, '') section_code, COUNT(*) warning_cnt "
+   128	                            + "FROM car_warning_info "
+   129	                            + "WHERE del_flag = '0' AND gantry_time >= ? AND gantry_time < ? "
+   130	                            + "GROUP BY DATE(gantry_time), COALESCE(road_code, ''), COALESCE(section_code, '')",
+   131	                    startTs, endTs);
+   132	
+
+### InternalEndpointGuardConfig
+    15	 * 可切换查询引擎、覆盖 ES 模板、删除孤儿文档、触发全量回灌，并可直接下载全字段导出文件。
+    16	 * 本工程 SecurityInterceptor/WebConfig 长期被注释，等于无鉴权，因此这里按端点做最小闭环：
+    17	 *
+    18	 * <ul>
+    19	 *   <li>配置 {@code traffic.security.internal-token} 后，所有受保护端点必须携带
+    20	 *       {@code X-Internal-Token}，常量时间比较，错误返回 403；</li>
+    21	 *   <li>未配置令牌时只允许本机回环调用（单机联调/本机 backend），非回环一律 403；</li>
+    22	 *   <li>多机部署必须显式配置同一令牌，由 backend 与运维脚本注入请求头。</li>
+    23	 * </ul>
+    24	 *
+    25	 * 说明：这只是服务间/运维面的最小边界，不替代设计文档 §5.7 的租户权限模型；
+    26	 * 生产仍应叠加内网绑定、网关认证与审计。
+    27	 */
+    28	@Configuration
+    29	public class InternalEndpointGuardConfig implements WebMvcConfigurer {
+    30	
+    31	    public static final String TOKEN_HEADER = "X-Internal-Token";
+    32	
+    33	    private final String token;
+    34	
+    35	    public InternalEndpointGuardConfig(@Value("${traffic.security.internal-token:}") String token) {
+    36	        this.token = token == null ? "" : token.trim();
+    37	    }
+    38	
+    39	    @Override
+    40	    public void addInterceptors(InterceptorRegistry registry) {
+    41	        registry.addInterceptor(new HandlerInterceptor() {
+    42	            @Override
+    43	            public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+    44	                                     Object handler) throws Exception {
+    45	                if (!token.isEmpty()) {
+    46	                    String provided = request.getHeader(TOKEN_HEADER);
+    47	                    if (provided != null && constantTimeEquals(token, provided.trim())) {
+    48	                        return true;
+    49	                    }
+    50	                    return deny(response, "内部端点需要有效的 " + TOKEN_HEADER);
+    51	                }
+    52	                String remote = request.getRemoteAddr();
+    53	                if ("127.0.0.1".equals(remote) || "::1".equals(remote)
+    54	                        || "0:0:0:0:0:0:0:1".equals(remote)) {
+    55	                    return true;
+    56	                }
+    57	                return deny(response, "内部端点仅允许本机调用，请配置 traffic.security.internal-token");
+    58	            }
+    59	        }).addPathPatterns("/api/v3/**", "/api/v1/large/export/**");
+    60	    }
+    61	
+    62	    private static boolean deny(HttpServletResponse response, String message) throws Exception {
+    63	        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+    64	        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+    65	        response.setContentType("application/json;charset=UTF-8");
+
+### BigScreenStats controller
+    24	 */
+    25	@Slf4j
+    26	@RestController
+    27	@RequestMapping("/api/v1/bigscreen")
+    28	public class BigScreenStatsV3Controller {
+    29	
+    30	    private final BigScreenStatsService statsService;
+    31	
+    32	    public BigScreenStatsV3Controller(BigScreenStatsService statsService) {
+    33	        this.statsService = statsService;
+    34	    }
+    35	
+    36	    @GetMapping("/stats/escape")
+    37	    public ResponseEntity<?> escape(
+    38	            @RequestParam(required = false) String startDate,
+    39	            @RequestParam(required = false) String endDate,
+    40	            @RequestParam(required = false) String orgId,
+    41	            @RequestParam(required = false) String escapedType) {
+    42	        try {
+    43	            List<BigScreenStatVo.Escape> rows = statsService.escape(startDate, endDate, orgId, escapedType);
+    44	            return ResponseEntity.ok(rows);
+    45	        } catch (Exception e) {
+    46	            return error("escape", e);
+    47	        }
+    48	    }
+    49	
+    50	    @GetMapping("/stats/audit")
+    51	    public ResponseEntity<?> audit(
+    52	            @RequestParam(required = false) String startDate,
+    53	            @RequestParam(required = false) String endDate) {
+    54	        try {
+    55	            BigScreenStatVo.Audit vo = statsService.audit(startDate, endDate);
+    56	            return ResponseEntity.ok(vo);
+    57	        } catch (Exception e) {
+    58	            return error("audit", e);
+    59	        }
+    60	    }
+    61	
+    62	    @GetMapping("/stats/income")
+    63	    public ResponseEntity<?> income(
+    64	            @RequestParam(required = false) String queryDateType,
+    65	            @RequestParam(required = false) String startDate,
+    66	            @RequestParam(required = false) String applyTime1,
+    67	            @RequestParam(required = false) String applyTime2) {
+    68	        try {
+    69	            List<BigScreenStatVo.Income> rows = statsService.income(
+    70	                    queryDateType, startDate, applyTime1, applyTime2);
+    71	            return ResponseEntity.ok(rows);
+    72	        } catch (Exception e) {
+    73	            return error("income", e);
+    74	        }
+    75	    }
+    76	
+    77	    @GetMapping("/stats/warning-top")
+    78	    public ResponseEntity<?> warningTop(
+    79	            @RequestParam(required = false) String startTime,
+    80	            @RequestParam(required = false) String endTime,
+    81	            @RequestParam(defaultValue = "10") int topN) {
+    82	        try {
+    83	            List<BigScreenStatVo.WarningTop> rows = statsService.warningTop(startTime, endTime, topN);
+    84	            return ResponseEntity.ok(rows);
+    85	        } catch (Exception e) {
+    86	            return error("warningTop", e);
+    87	        }
+    88	    }
+    89	
+    90	    private ResponseEntity<?> error(String endpoint, Exception e) {

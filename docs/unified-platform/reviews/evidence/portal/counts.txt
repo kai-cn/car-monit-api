@@ -1,0 +1,15 @@
+total_endpoints=452
+total_controllers=66
+total_unique_class_names=64
+total_unique_files=66
+平台支撑=10
+门户配置与权限=41
+大屏可视化=180
+养护与机电=25
+视频监控=29
+路网监测与流量分析=91
+服务区运营=14
+收费运营=29
+移动端=18
+统一认证=9
+对外接口=6

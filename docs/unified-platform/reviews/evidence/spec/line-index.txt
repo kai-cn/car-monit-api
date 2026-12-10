@@ -1,0 +1,80 @@
+### 03 matrix
+47:| `NewBigScreenServiceImpl` | Redis 读模型、外部视频/救援/天气/广播/地图、数据库 Mapper | 抽出 `BigScreenFacade`；车辆/流量/收费统计走统一 API；视频/救援/天气继续由专业系统提供 |
+53:| `LocationPlatformCache` | 以车牌为键保存设备和当前/上次位置 | Redis继续提供 latest view；历史定位需从位置平台历史接口/消息订阅单独采集 |
+54:| `DailyServiceImpl` / `DailyTask` | 读取当日缓存、TrafficFlow 简报 API、写 Portal MySQL 日报 | 日报统计改读 Gold 日主题；日报审批/文档内容仍由 Portal 管理 |
+164:## 5. 门户业务模块迁移矩阵
+168:| `NewBigScreenServiceImpl` 综合大屏 | Overview、Traffic Flow、Incident、Device Availability、Weather/Rescue/Video 专业适配器 | 新 `/api/v1/portal/metrics/highway/overview` 等；专业系统保留 | 抽 `BigScreenFacade`；Redis 只作短期读模型 | 1 |
+178:| `DailyServiceImpl` / `DailyTask` | Daily Gold Metrics | 新日报指标 API / Gold | 保留日报编辑、归档、下载；数据来源改为 Gold | 3 |
+179:| `LocationPlatformCache` 相关查询 | Latest Position / Location History | Redis latest + 位置平台历史数据接入 | 不能从最新/上一次位置推断全量历史轨迹 | 3 |
+
+### 03 new API
+91:| `/api/v1/portal/metrics/highway/overview` | POST | `startTime`、`endTime`、`orgCodes`、`roadCodes`、`scope` | 全省/机构范围总流量、收费额、事件数、设备在线率 |
+92:| `/api/v1/portal/metrics/traffic/flow` | POST | 时间范围、粒度、facilityType、设施/路段/组织编码、方向 | 车流量时序和客货车分类 |
+93:| `/api/v1/portal/metrics/traffic/rank` | POST | 时间范围、rankType、dimension、limit、组织范围 | 门架/收费站/省界/服务区/路段排名 |
+94:| `/api/v1/portal/metrics/toll/summary` | POST | 时间范围、收费站/路段/组织编码、金额口径 | 实收、交易数、客货车流、同比环比 |
+95:| `/api/v1/portal/metrics/boundary/summary` | POST | 时间范围、省界/相邻省编码、方向 | 省界过境流量和称重统计 |
+96:| `/api/v1/portal/metrics/service-area/summary` | POST | 时间范围、serviceAreaCode、组织范围 | 服务区流量、停留、客货车、预警 |
+97:| `/api/v1/portal/metrics/traffic/incidents` | POST | 时间范围、事件类型、路段、状态 | 交通事件和状态统计 |
+98:| `/api/v1/portal/metrics/equipment/availability` | POST | 时间范围、设备类型、组织/路段/设施 | 在线率、故障数、采集完整率 |
+112:    "organizationCodes": ["ORG001"],
+125:服务端必须从 token claims 获取 userId、tenant/org scope、roles/permissions；请求中的 organizationCodes 与其授权范围求交集。无权访问或授权范围为空时不得返回全省数据。
+127:### 4.3 响应统一元数据
+168:| `NewBigScreenServiceImpl` 综合大屏 | Overview、Traffic Flow、Incident、Device Availability、Weather/Rescue/Video 专业适配器 | 新 `/api/v1/portal/metrics/highway/overview` 等；专业系统保留 | 抽 `BigScreenFacade`；Redis 只作短期读模型 | 1 |
+
+### 02 trailtype/plate/delete/update
+55:| `operation` | 必填 | `INSERT`、`UPDATE`、`DELETE`、`SNAPSHOT`、`REPAIR`；具体来源支持能力按表登记 |
+66:- `UPDATE` 不得简单当作“首条 pointUuid 已处理”而丢弃修正。必须依据 sourceVersion 判断新旧，记录 before/after 或修订事件。
+67:- `DELETE` 必须生成 tombstone/删除事件并同步到 Silver/ES/指标；禁止静默忽略。对源不提供删除日志的表，需通过周期性全量差异发现。
+84:  "plateKey": "hmac:v2:base64url-token",
+116:| 车辆 | `plateKey`、`plateColorCode`、`vehicleTypeCode` | 车牌关联使用 HMAC token；车牌原文不进入通用日志和指标表 |
+176:- `plateKey = HMAC-SHA-256(KMS-managed-key-version, normalizedPlate || colorCode || tenantScope)`；是否包含 tenantScope 由跨组织车辆关联要求决定，必须有 ADR。
+179:- 旧系统若要求明文查询，API 使用服务端权限和受审计的反查服务；日志和 Trace 使用 `plateKey` 或不可逆脱敏值。
+180:- 密钥轮换必须带 keyVersion，支持双版本检索或受控重算；禁止 Portal/Backend 独立计算 plateKey。
+205:| `dwd_gantry_capture_event` | 每条门架抓拍记录 | `eventId`、`eventTime`、`plateKey`、`gantryId`、`road/section/org`、坐标 | 不合并不同门架记录 |
+247:- 不允许按 `plateKey` 直接分区；车牌是高基数字段，容易造成大量小分区。
+275:- `car-monit-flink/README.md` 的实现差异表描述 `trailtype` 默认采用 cross-province 规则（两端同属本省与跨省的分类）。
+277:不得把这两种业务含义共用一个 `trailtype`。推荐新增两个独立字段：
+279:- `completionStatus`: `OPEN`、`ENTRY_ONLY`、`EXIT_ONLY`、`COMPLETE`、`UNKNOWN`，表达行程证据是否闭合。
+280:- `routeScope`: `WITHIN_PROVINCE`、`CROSS_PROVINCE`、`UNKNOWN`，表达行程省域范围。
+282:旧 API/表的 `trailtype` 由经业务批准的 LegacyMapping 生成；未签字前禁止对旧字段改写或发布与现网不一致的新口径。切分规则（出口闭合、7天断链兜底、最长时长、最大点数、出口后重开窗口）作为带版本的策略参数，不得散落在代码常量。
+317:2. eventId/sourceVersion 冲突、重复、重放、UPDATE、DELETE 和 tombstone 测试。
+
+### 01 archive/gold/network
+16:4. 保留 `car-monit-api` 为车辆业务数据唯一服务入口，继续承担在线查询、轨迹服务、导出、GaussDB/ES/Redis 读写和同步运维。
+24:- 不以 Iceberg 替换 GaussDB 在线事务和轨迹详情查询，不以 Iceberg 表直接承载高并发大屏请求。
+54:`car-monit-api/iot-flink-deepseek` 已包含独立 `car-monit-flink` 工程，模块包括 common、job、cdc、search-sync、simulator、tools。当前在线链路涵盖 Kafka 原始输入、Flink 解析与轨迹聚合、ODS 和 `zdata_trail_fitting` 写入、Redis 实时轨迹、DLQ，以及 GaussDB/PG 侧 Outbox/CDC 到 ES 的投影同步和对账工具。
+60:| GaussDB | 在线流水和轨迹服务表、精确查询、事务 Outbox、在线详情 | 长期无界分析扫描的唯一通道 |
+66:**现状差距：现有 Flink/GaussDB/ES 链路不等同于 Iceberg 湖仓。** 目前可核实的代码和文档主要覆盖在线服务链路、轨迹落库、ES 投影与 CDC/Outbox；本文新增 OBS/S3 + Iceberg 的长期归档、Bronze/Silver/Gold、Catalog、Trino/Spark 和统一指标服务。
+90:    G[(GaussDB 在线SoR)]
+96:    ARCH[独立 Kafka Archive Consumer]
+100:    D[Iceberg Gold / DWS / ADS]
+139:1. 在线 Flink 作业继续服务 GaussDB/Redis/DLQ；湖仓使用独立 Kafka consumer group 或可靠 CDC/Outbox 分支归档，避免单一作业中把 Iceberg 写入与在线 Sink 耦合。
+141:3. Iceberg Gold 不直接暴露给 Portal/Backend。Gold 指标经指标服务/物化读模型发布，由 `car-monit-api` 或专用 BFF 提供稳定接口。
+148:| digital-brain-portal | 门户用户、页面、大屏布局、分组、菜单、门户配置、用户收藏/交互等 | 通过 API 获取车辆、收费、交通和设备业务数据 | 保存全省原始流水副本；直连 Kafka/湖仓/ES/GaussDB |
+150:| car-monit-api | 在线事实表、轨迹业务表、在线查询、导出任务、ES 投影管理、API 访问授权 | GaussDB/ES/Redis/指标服务 | 成为湖仓历史分析的唯一计算引擎；向前端暴露原生数据库连接 |
+153:| ES | 车辆检索和在线查询投影 | car-monit-api | 作为永久事实源，绕过 GaussDB/Outbox 做业务修正 |
+167:  participant DB as GaussDB
+169:  participant A as 湖仓 Archive Consumer
+179:- Archive Consumer 不得与在线消费组共用 offset group；归档滞后不能影响在线消费。
+180:- 若 Archive Consumer 长期落后，按 Kafka 保留策略、对象存储归档能力和 lag 告警触发扩容；Kafka retention 必须覆盖规定的故障恢复窗口，但永久保留依赖 Iceberg。
+188:1. **优先 CDC**：仅当目标 GaussDB 版本/部署模式支持稳定逻辑解码、复制槽、WAL 保留和所需权限时使用；先执行能力探测和 WAL 容量评估。
+193:禁止未经验证假设 GaussDB 的所有版本都有 PostgreSQL 完整逻辑解码能力。若目标版本能力不足，CDC 腿必须降级为 Outbox 或增量抽取，不能以“脚本执行成功”作为 CDC 可用证据。
+203:  participant DB as GaussDB
+226:| 车辆精确轨迹详情、按 `cid` 取 trailpoints | GaussDB | 只返回授权范围内字段；大轨迹点按需分页/压缩 |
+227:| 最近窗口精确流水、主键详情 | GaussDB | 必须有分区裁剪和受控分页 |
+230:| 全字段/大字段导出 | GaussDB 游标/分区读取 + 异步任务 | 使用对象存储交付；受审批、行数和字段白名单限制 |
+253:- Iceberg Gold：按时间 + 组织/路段/设施等常用维度建聚合表，指标字典定义 distinct、去重、迟到修订和数据截止时点。
+262:## 8. 部署域和网络隔离
+
+### 04 SLO/network
+34:### 2.2 网络策略
+102:| 在线列表查询 | P95 ≤500ms，P99 ≤1.5s | 指定测试集、范围和并发；扩展表/跨年查询单独 SLO |
+104:| Gold 大屏指标 | P95 ≤1s，P99 ≤2s | 热缓存/预聚合 API；不含任意 Trino ad-hoc |
+176:### 7.5 数据保留和删除
+
+### 05 open
+147:| OPEN-001 | Portal 生产实际版本/配置/数据库 | dev 快照提交于2026-02-06，生产状态未知 | Portal 运维/负责人 | 生产部署清单与配置基线 | 全面切换 |
+151:| OPEN-005 | GaussDB logical decoding/CDC 能力 | 不同 GaussDB 版本可能不等价于 PostgreSQL | DBA/平台厂商 | 目标库 CDC capability report | CDC 正式启用 |
+152:| OPEN-006 | Iceberg Catalog 选型和 OBS 产品 | 当前三仓未体现已部署统一湖仓 | 湖仓平台 owner | Catalog/存储 POC + HA/备份设计 | Silver/Gold 上线 |
+155:| OPEN-009 | 数据保留期限 | 需要业务、法规、档案和成本共同确认 | 数据治理/法务/业务 owner | 数据保留矩阵 | 正式归档长期策略 |
+161:| OPEN-015 | API Gateway/SSO/服务身份 | 具体认证产品和生产拓扑待确认 | 安全/平台 owner | AuthN/AuthZ sequence & key rotation plan | 新 API 对外 |

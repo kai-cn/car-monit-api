@@ -1,0 +1,98 @@
+### docs/flink/17 backpressure conclusion
+   120	| 归档增量 | 192,445（与发送量一致） |
+   121	| 重复 cid | **0** |
+   122	| cgroup 内存事件 | `low 0 high 0 max 0 oom 0 oom_kill 0` |
+   123	
+   124	结论：2 vCPU/2 slot 下，`device-raw-data` 的持续消费能力约 **600–1,000 events/s**；
+   125	10 倍突发会造成 17 万级积压，但可在约 5.5 min 内完全消化，且不丢数、不重复、不 OOM。
+   126	若要求更高峰值，应增加 slot/并行度或拆分 sink 写入（当前瓶颈在单作业内 PG COPY + Redis 混合写）。
+   127	
+   128	证据：`evidence/20261208-backpressure/{backpressure.log,producer.log,summary.txt}`。
+   129	
+   130	---
+
+### docs/flink/23 upgrade throughput
+    16	## 0. 结论（先看这 6 行）
+    17	
+    18	1. **五个组件全部升级成功并在同一资源（4 核 / 8 GiB）下跑通全链路**：Flink 2.2.1（Java 21）、
+    19	   Flink CDC 3.7.0、Kafka 4.4.0（KRaft）、ES 9.5.7、Redis 8.2。
+    20	2. **造数吞吐没有可归因于组件升级的变化**。全链路固定负载（8.4 万事件）的中位吞吐：
+    21	   基线 5,942 ev/s，逐组件升级后 5,546 ~ 6,400 ev/s，全部落在**同一配置重复测量的 8.6% 噪声**内。
+    22	3. **瓶颈在作业自身的写入路径，不在被升级的组件**。带 CPU 采样的复测（§5.4）：
+    23	   Flink TM 峰值 2.6~2.9 核（4 核机器的 65~74%），PG19 峰值约 1 核，Kafka ≤0.13 核、Redis ≤0.04 核。
+    24	   8 张 ODS 的逐事件 DELETE+INSERT + JSON 解析把 CPU 压在 TM 上，升级 Kafka/Redis 自然没有收益。
+    25	4. **PG19 直连 COPY 对照没有变化**：基线中位 289,664 行/s，全升级后 291,507 行/s（+0.6%）。
+    26	   这证明组件升级没有反向影响数据库侧，也证明「造数」的绝对档位仍由 21 号文档的结论决定。
+    27	5. **ES 9.5.7 的 bulk 索引吞吐与 8.11.3 持平**（中位 6,575 vs 6,680 docs/s，−1.6%），
+    28	   在 8 GiB 下无法与 Flink 同时常驻（内存硬上限），因此只做了组件级对比，未做共存压测。
+    29	6. **CDC 3.7.0 必须用 `-2.2` 构建**。用户给的 `flink-sql-connector-mysql-cdc-3.7.0-1.20.jar`
+    30	   是 Flink 1.20 产物，在 Flink 2.2.1 上提交即报 `ClassNotFoundException: SourceFunction`（§6.1）；
+    31	   `3.7.0-2.2` 实测可读 2,003 行快照并追上 binlog 增量。
+    32	
+
+### docs/flink/08 query baseline
+   144	| 用例 | 查询形态 | 计划 | 耗时 |
+   145	|---|---|---|---:|
+   146	| 01 | 门架：精确车牌 + 1 天 | `Index Scan idx_gantry_plate_time` | **1.7 ms** |
+   147	| 02 | 门架：`LIKE '%HL9%'` + 1 天 | `Parallel Bitmap Heap Scan` + Filter，每 worker 丢弃 3.7 万行 | **778 ms**（冷缓存 1.9 s） |
+   148	| 03 | 门架：`count(*)` 7 天 | 并行扫描 7 天数据（约 78 万行 / 560 MB） | **4,871 ms** |
+   149	| 03b | 门架：时间范围 + 首页 20 条（7 天） | `Index Scan idx_gantry_snapshottime` + Limit | **0.20 ms** |
+   150	| 03c | 门架：精确车牌 + **365 天** | `Index Scan idx_gantry_plate_time` | **0.08 ms** |
+   151	| 04 | 收费：车牌前缀 + 31 天 | `Index Scan idx_fee_records_transtime` + Filter（丢弃 2,258 行） | **140 ms** |
+   152	| 05 | 轨迹：精确车牌 + 31 天 | `Merge Append` + 62 个分区索引，仅 1 个分区命中 | **22.6 ms** |
+   153	| 06 | 轨迹：`count(*)` 1 天 | `Parallel Append`，**97 个分区只扫 6 个**（Subplans Removed: 91） | **31 ms** |
+   154	| 07 | 轨迹：`trailtype = 0` + 31 天（跨省全程屏蔽） | `Merge Append` + 分区 `extime_cid` 索引 | **12.9 ms** |
+   155	| 08 | 门架：`orgname LIKE '%吉安%'` + 1 天 `count(*)` | 当日全扫 + Filter | **116 ms** |
+   156	
+   157	### 3.2 结论（这几条直接决定架构取舍）
+   158	
+
+### docs/flink/06 trailtype P0-1
+   205	---
+   206	
+   207	## 4. 本轮已解决的历史 P0
+   208	
+   209	### P0-1　`trailtype` 语义与现网相反 → **已解决（可配置策略）**
+   210	
+   211	原实现「有完整出入口 = 1」，会让跨省车辆被当成路段车辆，`ksqcpb`（跨省全程屏蔽）查询漏数据。
+   212	
+   213	**本轮做法**：不猜，先用数据定标。
+   214	
+   215	1. 解析现网 dump `docs/jl_data01-26-11-30.sql` 的 682 行，统计 `trailtype` 与出入口省码的关系；
+   216	2. 对齐 `ZdataTrailTracksMapper.xml`（`trailtype=0` → 跨省全程屏蔽；`trailtype=1` → 路段逃费）
+   217	   与 `HighPerformanceSyncService.java:546`（`"0".equals(trailtype)` = 外省进外省出）；
+   218	3. 结论：**出入口两端同属本省 → 1；否则 → 0**。省码取站点编码 `[5,7)`（`G1517360580030` → `36`）。
+   219	
+   220	实现为 `TrailTypePolicy`，两种策略可切：
+   221	
+   222	| `--trail.type.policy` | 语义 | 用途 |
+   223	|---|---|---|
+   224	| `cross-province`（默认） | 两端省码相同且等于 `home-province` → 1，否则 0 | 与现网口径一致 |
+   225	| `completeness` | 有完整出入口 → 1 | 旧行为，仅回溯对比用 |
+   226	
+   227	`--trail.type.home-province` 默认 `36`（江西）。编码不可解析时**一律判 0**——
+   228	宁可漏判路段（可在逃费分析里补），也不能把跨省全程错标成路段（会污染 `ksqcpb` 主查询）。
+
+### README trailtype/archive
+    70	| 切分 | 仅 7 天断链 | 出口闭合 + 7 天断链 + 7 天时长 + 点数上限 | 否则通勤车辆多天行程被合并 |
+    71	| 字典 | Redis 启动快照 | DB 优先 + 本地快照兜底 + 广播增量 | Redis 是缓存，不可作为正确性依赖 |
+    72	| 服务区抓拍 | 标记"无来源表" | 接入 `ods_cxzt_fwqclls` | 现网 DDL 已存在 |
+    73	| 原始归档 | 无 | `ods_raw_event_archive` 全量 JSON | Kafka 保留期不足以支撑 30 天重建 |
+    74	| Redis 故障 | 不吞异常 | 重试后告警，不 fail job | 缓存不可用不应阻断事实写入 |
+    75	| `trailtype` 口径 | 未定义 | 可配置策略，默认 `cross-province`（两端同属本省=1，否则 0） | 现网 682 条样本反推：两端同省才标 1，跨省标 0 |
+    76	| 重发删除窗口 | 单日 DELETE | `[day-3d-maxTrip, day+1d+3d)` 窗口删除 | 跨天行程重发时旧行不在当日分区，只删当日会留脏数据 |
+    77	| Outbox 幂等 | 无约束 | `event_id` 唯一索引 + `ON CONFLICT DO NOTHING` | At-least-once 重放不应产生重复同步事件 |
+    78	
+   140	
+   141	## 7. 已知限制
+   142	
+   143	- **`trailtype` 已可配置**：默认 `--trail.type.policy=cross-province`（两端省码相同且等于
+   144	  `--trail.type.home-province`（默认 36）=1，否则 0）；如需旧口径可切 `completeness`（有完整出入口=1）。
+   145	  该默认值由现网 682 条 `zdata_trail_fitting` 样本 + `ZdataTrailTracksMapper.xml` 语义反推，
+   146	  上线前仍需业务确认一次，但不再阻塞联调；
+   147	- GaussDB 专有语法/驱动行为需在目标环境复核（本机用 PostgreSQL 15 验证，`dbcheck` 可一键自检）；
+   148	- 轨迹版本链未落在服务表（服务表只保留最新版），版本追溯依赖 Outbox/独立版本表；
+   149	- 遗留信封的 UPDATE 修正会被去重丢弃（已打标并计入指标），修正流需后续迭代；
+   150	- 服务区抓拍按 `ods_cxzt_fwqclls` 接入，字段映射需与现场核对；
+   151	- 千万级造数在 8 GB cgroup 的沙箱里必须降内存跑（PG `shared_buffers=768MB`、生成器 `-Xmx1800m`、
+   152	  `--bulk-index-mode=true` 先删索引再 COPY），生产环境按 32 GB+ 直接跑即可，实测吞吐见 08 报告；

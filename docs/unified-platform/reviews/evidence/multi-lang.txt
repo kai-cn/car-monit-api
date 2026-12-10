@@ -1,0 +1,22 @@
+# 多语言实现目录（car-monit-api）
+car-monit-api/car-monit-api-cpp
+car-monit-api/car-monit-api-csharp
+car-monit-api/car-monit-api-go
+car-monit-api/car-monit-api-kotlin
+car-monit-api/car-monit-api-python
+car-monit-api/car-monit-api-rust
+car-monit-api/pro-business-api
+
+# 多语言实现目录（car-monit-backend）
+car-monit-backend/car-monit-cpp
+car-monit-backend/car-monit-csharp
+car-monit-backend/car-monit-go
+car-monit-backend/car-monit-kotlin
+car-monit-backend/car-monit-py
+car-monit-backend/car-monit-rust
+car-monit-backend/ruoyi-admin
+car-monit-backend/ruoyi-common
+car-monit-backend/ruoyi-framework
+car-monit-backend/ruoyi-generator
+car-monit-backend/ruoyi-quartz
+car-monit-backend/ruoyi-system

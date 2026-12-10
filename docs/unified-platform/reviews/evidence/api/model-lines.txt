@@ -1,0 +1,113 @@
+### StandardEvent fields
+    20	 * 标准交通事件（可序列化，作为 Flink DataStream 元素）。
+    21	 */
+    22	public class StandardEvent implements Serializable {
+    23	
+    24	    private static final long serialVersionUID = 1L;
+    25	
+    26	    private String eventId;
+    27	    private String pointUuid;
+    28	    private StateType stateType;
+    29	    private String sourceTable;
+    30	    private String sourceKey;
+    31	    private String plateRaw;
+    32	    private String plateCore;
+    33	    private String plateColorCode;
+    34	    private String plateKey;
+    35	    private Instant captureTime;
+    36	    private Instant ingestTime;
+    37	    private Boolean direction;
+    38	    private String locationCode;
+    39	    private String locationId;
+    40	    private Double lon;
+    41	    private Double lat;
+    42	    private String sectionCode;
+    43	    private String orgCode;
+    44	    private String pileNo;
+    45	    private Integer speed;
+    46	    private boolean valid = true;
+    47	    private String errorCode;
+    48	    private String errorMessage;
+    49	    private Set<String> qualityFlags = new HashSet<String>();
+    50	    private Map<String, Object> payload = new HashMap<String, Object>();
+    51	
+    52	    /** Kafka 位点，仅用于原始归档与 DLQ 追踪，不进入轨迹点。 */
+    53	    private String kafkaTopic;
+    54	    private int kafkaPartition = -1;
+    55	    private long kafkaOffset = -1L;
+    56	
+    57	    public String getEventId() {
+    58	        return eventId;
+    59	    }
+    60	
+
+### RawEnvelope fields
+    25	    private Integer schemaVersion;
+    26	
+    27	    @JsonProperty("eventId")
+    28	    private String eventId;
+    29	
+    30	    @JsonProperty("pointUuid")
+    31	    private String pointUuid;
+    32	
+    33	    @JsonProperty("stateType")
+    34	    private String stateType;
+    35	
+    36	    @JsonProperty("sourceSystem")
+    37	    private String sourceSystem;
+    38	
+    39	    @JsonProperty("deviceId")
+    40	    private String deviceId;
+    41	
+    42	    @JsonProperty("eventTime")
+    43	    private String eventTime;
+    44	
+    45	    @JsonProperty("ingestTime")
+    46	    private String ingestTime;
+    47	
+    48	    @JsonProperty("plateRaw")
+    49	    private String plateRaw;
+    50	
+    51	    @JsonProperty("locationCode")
+    52	    private String locationCode;
+    53	
+    54	    @JsonProperty("direction")
+    55	    private Boolean direction;
+    56	
+    57	    @JsonProperty("sourceKey")
+    58	    private String sourceKey;
+    59	
+    60	    @JsonProperty("payload")
+    61	    private Map<String, Object> payload;
+    62	
+    63	    /** 遗留信封字段：INSERT/UPDATE/DELETE。 */
+    64	    @JsonProperty("operationType")
+    65	    private String operationType;
+
+### trail table cid
+5:--      因此写入幂等不依赖 ON CONFLICT，而是 Sink 内「按 cid + 日区间 DELETE 后 INSERT」，
+18:CREATE TABLE IF NOT EXISTS zdata_trail_fitting (
+19:  "cid" text,
+37:  "trailpoints" text[] NOT NULL,
+42:CREATE TABLE IF NOT EXISTS zdata_trail_fitting_default
+46:COMMENT ON COLUMN zdata_trail_fitting.cid IS '轨迹唯一标识（cid）';
+47:COMMENT ON COLUMN zdata_trail_fitting.trailpoints IS '拟合轨迹点集合，每个元素一条 JSON 字符串';
+59:      'CREATE TABLE %I PARTITION OF zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
+
+### outbox v2
+15:-- 0) 序列 —— 必须全部建在 CREATE TABLE 之前
+16:--    原因：version 列的 DEFAULT 是 nextval('..._version_seq')，建表时 PG 会立刻
+17:--    解析该序列；若序列尚未创建，CREATE TABLE 直接报
+18:--    「relation "search_sync_outbox_v2_version_seq" does not exist」。
+24:-- 版本序列：**与 outbox 表解耦**，在**写入时**分配（见下面 version 列的 DEFAULT），relay 只读不改。
+34:--    重建后从 1e14+1 重新发号，而 ES 里已有更大的 _version，external_gte 会把新文档全部拒掉（409），
+37:CREATE SEQUENCE IF NOT EXISTS search_sync_outbox_v2_version_seq START WITH 100000000000001;
+40:-- 第二次「旧月 D」与第一次内容完全相同，event_id 撞车会被 ON CONFLICT DO NOTHING 吞掉，
+47:--    event_id 唯一 → 作业重放不会产生重复事件（ON CONFLICT DO NOTHING）。
+49:CREATE TABLE IF NOT EXISTS search_sync_outbox_v2 (
+51:  "event_id" varchar(96) NOT NULL,
+56:  "payload" text,
+57:  "version" int8 NOT NULL DEFAULT nextval('search_sync_outbox_v2_version_seq'::regclass),
+58:  "schema_version" int4 NOT NULL DEFAULT 2,
+67:COMMENT ON COLUMN search_sync_outbox_v2."version" IS 'ES external_gte 版本号；写入时由 version_seq 分配，relay 原样透传';
+69:CREATE UNIQUE INDEX IF NOT EXISTS uq_outbox_v2_event_id ON search_sync_outbox_v2 ("event_id");
