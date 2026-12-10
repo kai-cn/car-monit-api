@@ -288,6 +288,9 @@ public class EventFactory {
         p.put("big_id", bigId);
         p.put("gantryid", gantry.getCode());
         p.put("gantryhex", gantry.getHexCode());
+        // 设备坐标随消息携带：字典解析失败时仍可绘制轨迹点（EV-07 坐标兜底）
+        p.put("lon", gantry.getLon());
+        p.put("lat", gantry.getLat());
         p.put("gantrytype", "1");
         p.put("gantryordernum", gantry.getSeq());
         p.put("transtime", FastTime.dbTime(time));
@@ -351,6 +354,8 @@ public class EventFactory {
         Payload p = payload(StateType.PROV_CAPTURE);
         p.put("big_id", bigId);
         p.put("deviceip", gantry.getIp());
+        p.put("lon", gantry.getLon());
+        p.put("lat", gantry.getLat());
         p.put("headcapturetimeunix", head.getEpochSecond());
         p.put("headcapturetime", FastTime.dbTime(head));
         p.put("sidecapturetimeunix", head.plusSeconds(1).getEpochSecond());
@@ -437,6 +442,8 @@ public class EventFactory {
         p.put("checkTime", FastTime.dbTime(time));
         // deviceip 不是称重表的持久化列，但 IoTDA 信封用它做位置解析，必须随消息携带
         p.put("deviceip", gantry.getIp());
+        p.put("lon", gantry.getLon());
+        p.put("lat", gantry.getLat());
         p.put("axleModel", vehicle.getAxleCount() == 2 ? 12 : 125);
         p.put("loadRate", overWeight > 0
                 ? String.valueOf(Math.round(overWeight * 10000D / vehicle.getLimitWeightKg()) / 100D) : "0");
@@ -466,6 +473,8 @@ public class EventFactory {
         p.put("cameratype", "StationCapture");
         p.put("deviceid", "00000000");
         p.put("deviceip", toll.getIp());
+        p.put("lon", toll.getLon());
+        p.put("lat", toll.getLat());
         p.put("tollcode", toll.getCode());
         p.put("tollname", toll.getName());
         p.put("orgcode", Long.parseLong(toll.getOrgCode()));
@@ -513,6 +522,8 @@ public class EventFactory {
         p.put("big_id", bigId);
         p.put("id", id);
         p.put("passid", "P" + id);
+        p.put("lon", toll.getLon());
+        p.put("lat", toll.getLat());
         p.put("entime", FastTime.dbTime(point.getTime()));
         p.put("entolllaneid", "L" + (1 + random.nextInt(6)));
         p.put("entolllanehex", toll.getCode() + "01");
@@ -571,6 +582,8 @@ public class EventFactory {
         p.put("envehicletype", vehicle.getVehicleTypeCode());
         p.put("enaxlecount", vehicle.getAxleCount());
         p.put("enweight", vehicle.getWeightKg());
+        p.put("lon", toll.getLon());
+        p.put("lat", toll.getLat());
         p.put("extime", FastTime.dbTime(point.getTime()));
         p.put("extolllaneid", "L" + (1 + random.nextInt(6)));
         p.put("extollstationid", toll.getCode());
@@ -622,6 +635,8 @@ public class EventFactory {
         p.put("datauuid", fastUuid());
         p.put("plateno", vehicle.getPlateNumber());
         p.put("servicename", service.getName());
+        p.put("lon", service.getLon());
+        p.put("lat", service.getLat());
         p.put("ipaddress", service.getIp());
         p.put("crosstime", FastTime.dbTime(point.getTime()));
         p.put("directionname", plan.getDirection() == 0 ? "上行" : "下行");

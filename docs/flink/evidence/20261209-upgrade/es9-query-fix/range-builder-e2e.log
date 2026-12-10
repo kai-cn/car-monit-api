@@ -1,0 +1,2 @@
+DSL: {"query":{"bool":{"must":[{"wildcard":{"platenumber.keyword":{"wildcard":"*KUMQDT*","boost":1.0}}}],"filter":[{"range":{"snapshottime":{"gte":"2026-12-01 00:00:00","lte":"2026-12-31 00:00:00","format":"yyyy-MM-dd HH:mm:ss","boost":1.0}}}],"adjust_pure_negative":true,"boost":1.0}}}
+OK hits=1
