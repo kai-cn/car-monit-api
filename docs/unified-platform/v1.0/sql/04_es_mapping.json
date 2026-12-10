@@ -1,0 +1,208 @@
+{
+  "_comment": "江西省高速一体化监控平台 ES 索引模板与 ILM（v1.0）。按顺序执行：1) ILM 2) 组件模板 3) 索引模板。禁止在索引中存原始 payload 与图片 URL。",
+  "ilm_policy": {
+    "policy": {
+      "phases": {
+        "hot": {
+          "min_age": "0ms",
+          "actions": {
+            "rollover": {
+              "max_primary_shard_size": "50gb",
+              "max_age": "1d"
+            },
+            "set_priority": { "priority": 100 }
+          }
+        },
+        "warm": {
+          "min_age": "7d",
+          "actions": {
+            "shrink": { "number_of_shards": 1 },
+            "forcemerge": { "max_num_segments": 1 },
+            "set_priority": { "priority": 50 },
+            "allocate": { "number_of_replicas": 1 }
+          }
+        },
+        "delete": {
+          "min_age": "30d",
+          "actions": { "delete": {} }
+        }
+      }
+    }
+  },
+  "index_template": {
+    "index_patterns": ["jx-capture-*"],
+    "priority": 500,
+    "template": {
+      "settings": {
+        "index": {
+          "lifecycle": { "name": "jx-capture-policy", "rollover_alias": "jx-capture-write" },
+          "number_of_shards": 5,
+          "number_of_replicas": 1,
+          "refresh_interval": "30s",
+          "codec": "best_compression",
+          "max_ngram_diff": 3,
+          "mapping.total_fields.limit": 200,
+          "translog.durability": "async",
+          "translog.sync_interval": "30s"
+        },
+        "analysis": {
+          "analyzer": {
+            "plate_ngram": {
+              "type": "custom",
+              "tokenizer": "keyword",
+              "filter": ["lowercase", "plate_ngram_filter"]
+            }
+          },
+          "filter": {
+            "plate_ngram_filter": {
+              "type": "ngram",
+              "min_gram": 2,
+              "max_gram": 4,
+              "token_chars": ["letter", "digit"]
+            }
+          }
+        }
+      },
+      "mappings": {
+        "dynamic": "strict",
+        "_source": { "enabled": true },
+        "properties": {
+          "eventId": { "type": "keyword" },
+          "eventType": { "type": "keyword" },
+          "eventTime": { "type": "date" },
+          "businessDate": { "type": "date", "format": "yyyy-MM-dd" },
+          "ingestTime": { "type": "date" },
+          "sourceSystem": { "type": "keyword" },
+          "sourceEventType": { "type": "keyword" },
+          "plateNumber": {
+            "type": "keyword",
+            "fields": {
+              "ngram": { "type": "text", "analyzer": "plate_ngram", "search_analyzer": "plate_ngram" },
+              "keyword": { "type": "keyword", "ignore_above": 32 }
+            }
+          },
+          "plateMasked": { "type": "keyword" },
+          "plateColorCode": { "type": "short" },
+          "vehicleTypeCode": { "type": "keyword" },
+          "facilityType": { "type": "keyword" },
+          "facilityId": { "type": "keyword" },
+          "facilityCode": { "type": "keyword" },
+          "gantryCode": { "type": "keyword" },
+          "stationCode": { "type": "keyword" },
+          "roadCode": { "type": "keyword" },
+          "sectionCode": { "type": "keyword" },
+          "orgCode": { "type": "keyword" },
+          "laneCode": { "type": "keyword" },
+          "travelDirection": { "type": "keyword" },
+          "passageDirection": { "type": "keyword" },
+          "longitude": { "type": "double" },
+          "latitude": { "type": "double" },
+          "speedKph": { "type": "float" },
+          "mediaId": { "type": "keyword" },
+          "confidence": { "type": "short" },
+          "qualityFlags": { "type": "keyword" }
+        }
+      }
+    }
+  },
+  "toll_template": {
+    "index_patterns": ["jx-toll-*"],
+    "priority": 500,
+    "template": {
+      "settings": {
+        "index": {
+          "lifecycle": { "name": "jx-toll-policy", "rollover_alias": "jx-toll-write" },
+          "number_of_shards": 3,
+          "number_of_replicas": 1,
+          "refresh_interval": "30s",
+          "codec": "best_compression"
+        }
+      },
+      "mappings": {
+        "dynamic": "strict",
+        "properties": {
+          "eventId": { "type": "keyword" },
+          "eventTime": { "type": "date" },
+          "businessDate": { "type": "date", "format": "yyyy-MM-dd" },
+          "plateNumber": {
+            "type": "keyword",
+            "fields": { "ngram": { "type": "text", "analyzer": "plate_ngram" } }
+          },
+          "plateMasked": { "type": "keyword" },
+          "entryStationId": { "type": "keyword" },
+          "exitStationId": { "type": "keyword" },
+          "feeAmountFen": { "type": "long" },
+          "vehicleClass": { "type": "short" },
+          "orgCode": { "type": "keyword" },
+          "roadCode": { "type": "keyword" },
+          "sectionCode": { "type": "keyword" }
+        }
+      }
+    }
+  },
+  "trail_template": {
+    "index_patterns": ["jx-trail-*"],
+    "priority": 500,
+    "template": {
+      "settings": {
+        "index": {
+          "lifecycle": { "name": "jx-trail-policy", "rollover_alias": "jx-trail-write" },
+          "number_of_shards": 3,
+          "number_of_replicas": 1,
+          "refresh_interval": "30s",
+          "codec": "best_compression"
+        }
+      },
+      "mappings": {
+        "dynamic": "strict",
+        "properties": {
+          "cid": { "type": "keyword" },
+          "plateNumber": {
+            "type": "keyword",
+            "fields": { "ngram": { "type": "text", "analyzer": "plate_ngram" } }
+          },
+          "plateMasked": { "type": "keyword" },
+          "enterTime": { "type": "date" },
+          "exitTime": { "type": "date" },
+          "enterStationId": { "type": "keyword" },
+          "exitStationId": { "type": "keyword" },
+          "pointCount": { "type": "integer" },
+          "completionStatus": { "type": "keyword" },
+          "routeScope": { "type": "keyword" },
+          "trajectoryVersion": { "type": "integer" },
+          "orgCode": { "type": "keyword" }
+        }
+      }
+    }
+  },
+  "bootstrap_alias": {
+    "_comment": "首次创建写索引并绑定别名（日期按实际调整）",
+    "PUT jx-capture-000001": {
+      "aliases": {
+        "jx-capture-write": { "is_write_index": true },
+        "jx-capture-read": {}
+      }
+    }
+  },
+  "query_examples": {
+    "exact_plate": {
+      "query": { "term": { "plateNumber.keyword": "赣A12345" } }
+    },
+    "partial_plate": {
+      "query": {
+        "bool": {
+          "filter": [
+            { "range": { "eventTime": { "gte": "2026-12-01T00:00:00Z", "lt": "2026-12-11T00:00:00Z" } } },
+            { "terms": { "orgCode": ["030000009"] } }
+          ],
+          "must": [
+            { "match": { "plateNumber.ngram": { "query": "A123", "operator": "and" } } }
+          ]
+        }
+      },
+      "sort": [{ "eventTime": "desc" }, { "eventId": "asc" }],
+      "size": 50,
+      "track_total_hits": false
+    }
+  }
+}

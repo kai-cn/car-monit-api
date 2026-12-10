@@ -1,0 +1,882 @@
+openapi: 3.0.3
+info:
+  title: 江西省高速一体化监控平台 · 湖仓数据服务 API
+  description: |
+    `car-monit-api` 对外统一数据服务契约（v1.0）。
+
+    - 所有查询必须携带时间范围，明细最大跨度 3 年，轨迹最大 90 天。
+    - 响应统一信封：`code/message/requestId/data/meta`。
+    - `meta` 必含 `asOf`、`freshnessSeconds`、`source`、`degraded`、`approximate`。
+    - 车牌默认脱敏；明文需 `plate:plain` 且写审计。
+    - 导出为异步任务，文件经 OBS 签名 URL 交付，7 天过期。
+  version: 1.0.0
+  contact:
+    name: 数据平台组
+    email: data-platform@jxits.example.com
+servers:
+  - url: https://api.jxits.example.com
+    description: 生产
+  - url: https://api-stg.jxits.example.com
+    description: 预发
+security:
+  - bearerAuth: []
+tags:
+  - name: capture
+    description: 抓拍流水
+  - name: trajectory
+    description: 车辆轨迹
+  - name: metric
+    description: 指标
+  - name: media
+    description: 图片与视频
+  - name: export
+    description: 导出
+  - name: meta
+    description: 元数据与质量
+  - name: admin
+    description: 管理
+
+paths:
+  /api/v1/lake/captures:
+    get:
+      tags: [capture]
+      summary: 查询抓拍流水
+      operationId: listCaptures
+      parameters:
+        - $ref: '#/components/parameters/StartTime'
+        - $ref: '#/components/parameters/EndTime'
+        - name: eventType
+          in: query
+          schema:
+            type: string
+            enum: [GANTRY_PASS, STATION_PASS, BOUNDARY_PASS, SERVICE_AREA_PASS, WEIGH_PASS, TOLL_TRANSACTION]
+        - name: plate
+          in: query
+          description: 车牌，支持 `*` 通配
+          schema: { type: string, maxLength: 16 }
+        - name: plateColor
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 9 }
+        - name: vehicleType
+          in: query
+          schema: { type: string, enum: [CAR, TRUCK, BUS, OTHER] }
+        - name: facilityId
+          in: query
+          schema: { type: string, maxLength: 64 }
+        - name: roadCode
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: sectionCode
+          in: query
+          schema: { type: string, maxLength: 64 }
+        - name: orgCode
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [UP, DOWN, UNKNOWN] }
+        - name: minFeeFen
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: maxFeeFen
+          in: query
+          schema: { type: integer, format: int64, minimum: 0 }
+        - name: hasMedia
+          in: query
+          schema: { type: boolean }
+        - name: qualityFlag
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, default: 'eventTime:desc', enum: ['eventTime:desc', 'eventTime:asc', 'feeAmountFen:desc'] }
+        - name: withTotal
+          in: query
+          schema: { type: boolean, default: false }
+        - name: includePlainPlate
+          in: query
+          description: 需 `plate:plain`，并写审计
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/CaptureEvent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /api/v1/lake/captures/{eventId}:
+    get:
+      tags: [capture]
+      summary: 抓拍流水详情
+      operationId: getCapture
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/CaptureEvent' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/lake/trajectories:
+    get:
+      tags: [trajectory]
+      summary: 查询轨迹列表
+      operationId: listTrajectories
+      parameters:
+        - $ref: '#/components/parameters/StartTime'
+        - $ref: '#/components/parameters/EndTime'
+        - name: plate
+          in: query
+          required: true
+          schema: { type: string, maxLength: 16 }
+        - name: orgCode
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: completionStatus
+          in: query
+          schema: { type: string, enum: [COMPLETE, INCOMPLETE, UNKNOWN] }
+        - name: routeScope
+          in: query
+          schema: { type: string, enum: [WITHIN_PROVINCE, CROSS_PROVINCE, UNKNOWN] }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/TrajectorySummary' }
+
+  /api/v1/lake/trajectories/{cid}:
+    get:
+      tags: [trajectory]
+      summary: 轨迹详情
+      operationId: getTrajectory
+      parameters:
+        - name: cid
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+        - name: includePoints
+          in: query
+          schema: { type: boolean, default: true }
+        - name: maxPoints
+          in: query
+          schema: { type: integer, default: 2000, minimum: 1, maximum: 10000 }
+        - name: simplify
+          in: query
+          schema: { type: boolean, default: false }
+        - name: format
+          in: query
+          schema: { type: string, default: json, enum: [json, polyline] }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TrajectoryDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/lake/metrics/traffic:
+    get:
+      tags: [metric]
+      summary: 流量指标
+      operationId: getTrafficMetrics
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string, enum: [gantry_flow, station_flow, section_flow, boundary_flow, service_area_flow] }
+        - $ref: '#/components/parameters/StartTime'
+        - $ref: '#/components/parameters/EndTime'
+        - name: granularity
+          in: query
+          required: true
+          schema: { type: string, enum: [5m, 1h, 1d] }
+        - name: dimType
+          in: query
+          schema: { type: string, enum: [gantry, station, section, boundary, service_area, org] }
+        - name: dimIds
+          in: query
+          style: form
+          explode: false
+          schema:
+            type: array
+            maxItems: 100
+            items: { type: string }
+        - name: orgCode
+          in: query
+          schema: { type: string }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [UP, DOWN] }
+        - name: topN
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MetricResult' }
+
+  /api/v1/lake/metrics/toll:
+    get:
+      tags: [metric]
+      summary: 收费指标
+      operationId: getTollMetrics
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string, enum: [toll_fee, toll_transaction, etc_ratio, reversal] }
+        - $ref: '#/components/parameters/StartTime'
+        - $ref: '#/components/parameters/EndTime'
+        - name: granularity
+          in: query
+          schema: { type: string, enum: [1h, 1d], default: 1d }
+        - name: orgCode
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MetricResult' }
+
+  /api/v1/lake/metrics/vehicles:
+    get:
+      tags: [metric]
+      summary: 车辆指标
+      operationId: getVehicleMetrics
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string, enum: [trip_count, completion_rate, cross_province_rate, avg_duration] }
+        - $ref: '#/components/parameters/StartTime'
+        - $ref: '#/components/parameters/EndTime'
+        - name: granularity
+          in: query
+          schema: { type: string, enum: [1d, 1h], default: 1d }
+        - name: dimType
+          in: query
+          schema: { type: string, enum: [org, section, vehicle_type] }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MetricResult' }
+
+  /api/v1/lake/metrics/catalog:
+    get:
+      tags: [metric]
+      summary: 指标目录
+      operationId: getMetricCatalog
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/MetricDefinition' }
+
+  /api/v1/lake/dictionaries/{type}:
+    get:
+      tags: [meta]
+      summary: 字典
+      operationId: getDictionary
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { type: string, enum: [plate_color, vehicle_type, direction, event_type, quality_flag, org, road] }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DictionaryItem' }
+
+  /api/v1/lake/media/{mediaId}/url:
+    get:
+      tags: [media]
+      summary: 获取媒体签名 URL
+      operationId: getMediaUrl
+      parameters:
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MediaUrl' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/lake/media/{mediaId}/thumbnail:
+    get:
+      tags: [media]
+      summary: 获取缩略图
+      operationId: getMediaThumbnail
+      parameters:
+        - name: mediaId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+        - name: w
+          in: query
+          schema: { type: integer, default: 320, minimum: 64, maximum: 1280 }
+        - name: h
+          in: query
+          schema: { type: integer, minimum: 64, maximum: 1280 }
+        - name: q
+          in: query
+          schema: { type: integer, default: 80, minimum: 30, maximum: 95 }
+      responses:
+        '302':
+          description: 重定向到 CDN
+          headers:
+            Location:
+              schema: { type: string }
+
+  /api/v1/lake/exports:
+    post:
+      tags: [export]
+      summary: 提交导出任务
+      operationId: createExport
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExportRequest' }
+      responses:
+        '202':
+          description: 已受理
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ExportTask' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /api/v1/lake/exports/{taskId}:
+    get:
+      tags: [export]
+      summary: 导出任务状态
+      operationId: getExport
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ExportTask' }
+
+  /api/v1/lake/exports/{taskId}/download:
+    get:
+      tags: [export]
+      summary: 下载导出文件
+      operationId: downloadExport
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+        - name: partNo
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '302':
+          description: 重定向到 OBS 签名 URL
+          headers:
+            Location:
+              schema: { type: string }
+        '410': { $ref: '#/components/responses/Gone' }
+
+  /api/v1/lake/exports/{taskId}/cancel:
+    post:
+      tags: [export]
+      summary: 取消导出
+      operationId: cancelExport
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: 已取消
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/lake/meta/freshness:
+    get:
+      tags: [meta]
+      summary: 数据新鲜度
+      operationId: getFreshness
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Freshness' }
+
+  /api/v1/lake/meta/quality:
+    get:
+      tags: [meta]
+      summary: 数据质量报告
+      operationId: getQuality
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: dataset
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/QualityResult' }
+
+  /api/v1/lake/admin/recompute:
+    post:
+      tags: [admin]
+      summary: 提交重算任务
+      operationId: createRecompute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecomputeRequest' }
+      responses:
+        '202':
+          description: 已受理
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/RecomputeJob' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    StartTime:
+      name: startTime
+      in: query
+      required: true
+      schema: { type: string, format: date-time }
+    EndTime:
+      name: endTime
+      in: query
+      required: true
+      schema: { type: string, format: date-time }
+
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: 未认证
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: 无权限
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: 不存在
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: 状态冲突
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Gone:
+      description: 已过期
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: 限流
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: 服务不可用
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Envelope:
+      type: object
+      required: [code, requestId, meta]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        requestId: { type: string }
+        data: {}
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    Meta:
+      type: object
+      required: [asOf, freshnessSeconds, source, degraded, approximate]
+      properties:
+        asOf: { type: string, format: date-time }
+        freshnessSeconds: { type: integer, format: int64 }
+        source: { type: string, enum: [GAUSS, ES, STARROCKS, TRINO, CACHE, OBS] }
+        degraded: { type: boolean }
+        degradeReason: { type: string, nullable: true }
+        approximate: { type: boolean }
+        accuracy: { type: number, format: float, nullable: true }
+        total: { type: integer, format: int64, nullable: true }
+        nextCursor: { type: string, nullable: true }
+        granularityAdjusted: { type: boolean, nullable: true }
+        currency: { type: string, nullable: true }
+
+    CaptureEvent:
+      type: object
+      required: [eventId, eventType, eventTime, plateMasked, orgCode]
+      properties:
+        eventId: { type: string }
+        eventType: { type: string }
+        eventTime: { type: string, format: date-time }
+        businessDate: { type: string, format: date }
+        plateMasked: { type: string }
+        platePlain: { type: string, nullable: true }
+        plateColorCode: { type: integer }
+        vehicleTypeCode: { type: string }
+        facilityId: { type: string }
+        facilityCode: { type: string }
+        facilityName: { type: string }
+        roadCode: { type: string }
+        sectionCode: { type: string }
+        orgCode: { type: string }
+        travelDirection: { type: string, enum: [UP, DOWN, UNKNOWN] }
+        passageDirection: { type: string, enum: [ENTRY, EXIT, NONE, UNKNOWN] }
+        longitude: { type: number, format: double }
+        latitude: { type: number, format: double }
+        speedKph: { type: number, format: float }
+        feeAmountFen: { type: integer, format: int64, nullable: true }
+        weightKg: { type: integer, nullable: true }
+        mediaId: { type: string, nullable: true }
+        qualityFlags:
+          type: array
+          items: { type: string }
+
+    TrajectorySummary:
+      type: object
+      properties:
+        cid: { type: string }
+        plateMasked: { type: string }
+        enterTime: { type: string, format: date-time }
+        exitTime: { type: string, format: date-time }
+        enterStation: { type: string }
+        exitStation: { type: string }
+        pointCount: { type: integer }
+        completionStatus: { type: string, enum: [COMPLETE, INCOMPLETE, UNKNOWN] }
+        routeScope: { type: string, enum: [WITHIN_PROVINCE, CROSS_PROVINCE, UNKNOWN] }
+        trajectoryVersion: { type: integer }
+
+    TrajectoryDetail:
+      allOf:
+        - $ref: '#/components/schemas/TrajectorySummary'
+        - type: object
+          properties:
+            points:
+              type: array
+              items: { $ref: '#/components/schemas/TrajectoryPoint' }
+            truncated: { type: boolean }
+
+    TrajectoryPoint:
+      type: object
+      properties:
+        t: { type: string, format: date-time }
+        lon: { type: number, format: double }
+        lat: { type: number, format: double }
+        type: { type: string, enum: [GANTRY, STATION, BOUNDARY, SERVICE_AREA, WEIGH, GPS] }
+        facilityId: { type: string }
+        speedKph: { type: number, format: float }
+
+    MetricResult:
+      type: object
+      properties:
+        metric: { type: string }
+        granularity: { type: string }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              dimId: { type: string }
+              dimName: { type: string }
+              points:
+                type: array
+                items: { $ref: '#/components/schemas/MetricPoint' }
+
+    MetricPoint:
+      type: object
+      properties:
+        t: { type: string, format: date-time }
+        captureCnt: { type: integer, format: int64 }
+        vehicleCnt: { type: integer, format: int64 }
+        heavyCnt: { type: integer, format: int64 }
+        feeFen: { type: integer, format: int64 }
+        transactionCnt: { type: integer, format: int64 }
+        value: { type: number, format: double }
+
+    MetricDefinition:
+      type: object
+      properties:
+        metricId: { type: string }
+        nameCn: { type: string }
+        definition: { type: string }
+        grain: { type: string }
+        unit: { type: string }
+        precisionType: { type: string, enum: [EXACT, APPROX] }
+        freshnessSlaSeconds: { type: integer }
+        owner: { type: string }
+        version: { type: string }
+
+    DictionaryItem:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        parentCode: { type: string, nullable: true }
+        version: { type: string }
+
+    MediaUrl:
+      type: object
+      properties:
+        mediaId: { type: string }
+        url: { type: string }
+        expiresAt: { type: string, format: date-time }
+        contentType: { type: string }
+        sizeBytes: { type: integer, format: int64 }
+        width: { type: integer }
+        height: { type: integer }
+
+    ExportRequest:
+      type: object
+      required: [dataset, query, fields, format, reason]
+      properties:
+        dataset: { type: string, enum: [CAPTURE, TOLL, TRAJECTORY, METRIC] }
+        query: { type: object, additionalProperties: true }
+        fields:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items: { type: string }
+        format: { type: string, enum: [CSV, PARQUET] }
+        compress: { type: boolean, default: true }
+        reason: { type: string, maxLength: 256 }
+        approvalToken: { type: string }
+
+    ExportTask:
+      type: object
+      properties:
+        taskId: { type: string }
+        status:
+          type: string
+          enum: [CREATED, PENDING_APPROVAL, APPROVED, QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELED, EXPIRED]
+        rowEstimate: { type: integer, format: int64 }
+        rowCount: { type: integer, format: int64 }
+        fileCount: { type: integer }
+        totalBytes: { type: integer, format: int64 }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        expireAt: { type: string, format: date-time }
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              partNo: { type: integer }
+              name: { type: string }
+              sizeBytes: { type: integer, format: int64 }
+              rowCount: { type: integer, format: int64 }
+
+    Freshness:
+      type: object
+      properties:
+        dataset: { type: string }
+        layer: { type: string }
+        asOf: { type: string, format: date-time }
+        lagSeconds: { type: integer, format: int64 }
+
+    QualityResult:
+      type: object
+      properties:
+        ruleId: { type: string }
+        dataset: { type: string }
+        totalCnt: { type: integer, format: int64 }
+        failedCnt: { type: integer, format: int64 }
+        failRate: { type: number, format: double }
+        status: { type: string, enum: [PASS, WARN, FAIL] }
+
+    RecomputeRequest:
+      type: object
+      required: [jobId, dataset, dateFrom, dateTo, reason]
+      properties:
+        jobId: { type: string }
+        dataset: { type: string }
+        dateFrom: { type: string, format: date }
+        dateTo: { type: string, format: date }
+        reason: { type: string }
+        priority: { type: integer, minimum: 1, maximum: 9, default: 5 }
+        dryRun: { type: boolean, default: true }
+
+    RecomputeJob:
+      type: object
+      properties:
+        jobId: { type: string }
+        status: { type: string, enum: [CREATED, ANALYZING, PENDING_APPROVAL, RUNNING, SUCCEEDED, FAILED, CANCELED] }
+        affectedRows: { type: integer, format: int64 }
+        estimatedMinutes: { type: integer }
+        sparkAppId: { type: string }
+
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string, example: LAKE_40002 }
+        message: { type: string }
+        requestId: { type: string }
+        details:
+          type: object
+          additionalProperties: true
