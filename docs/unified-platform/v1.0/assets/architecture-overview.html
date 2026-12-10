@@ -106,7 +106,7 @@
 
   <div class="kpis">
     <div class="kpi"><div class="label">常态流水</div><div class="value">1,000<span class="unit">万/日</span></div><div class="note">峰值 1 亿/日 · 连续 30 天</div></div>
-    <div class="kpi"><div class="label">峰值写入</div><div class="value">20,000<span class="unit">events/s</span></div><div class="note">10 分钟突发 30,000/s</div></div>
+    <div class="kpi"><div class="label">设计上限写入</div><div class="value">20,000<span class="unit">events/s</span></div><div class="note">3 倍余量；压测判据 5,000/s（峰值峰时 2,778/s）</div></div>
     <div class="kpi"><div class="label">图片日增</div><div class="value">10.5<span class="unit">TB</span></div><div class="note">峰值 35 TB/日 · 单图 350 KB</div></div>
     <div class="kpi"><div class="label">图片滚动</div><div class="value">1.1<span class="unit">PB</span></div><div class="note">90 天 · 证据 3 年</div></div>
     <div class="kpi"><div class="label">服务层保留</div><div class="value">90<span class="unit">天</span></div><div class="note">StarRocks 明细 · 聚合 13 个月</div></div>
@@ -213,7 +213,7 @@
     <tbody>
       <tr><td>抓拍流水</td><td class="num">1,000 万/日</td><td class="num">1 亿/日</td><td class="num">30 天连续峰值</td><td>8 类来源，门架占 60%</td></tr>
       <tr><td>平均事件</td><td class="num">1.5 KB</td><td class="num">1.5 KB</td><td class="num">150 GB/日</td><td>JSON 信封 + 载荷</td></tr>
-      <tr><td>Kafka</td><td class="num">1,200/s</td><td class="num">20,000/s</td><td class="num">256 分区 × 3 副本</td><td>7 天可重放 · 3.2 TB</td></tr>
+      <tr><td>Kafka</td><td class="num">峰值日均 1,157/s</td><td class="num">设计上限 20,000/s</td><td class="num">256 分区 × 3 副本</td><td>7 天可重放 · 3.2 TB（C-012 换算链）</td></tr>
       <tr><td>GaussDB</td><td class="num">0.3 亿行</td><td class="num">3 亿行</td><td class="num">0.54 TB</td><td>3 天日分区</td></tr>
       <tr><td>Elasticsearch</td><td class="num">0.7 亿文档</td><td class="num">7 亿文档</td><td class="num">0.84 TB</td><td>7 天 ILM · 6 分片/日</td></tr>
       <tr><td>StarRocks</td><td class="num">33 亿行</td><td class="num">90 亿行</td><td class="num">5.2 TB（3 副本）</td><td>明细 90 天 + 聚合 13 个月</td></tr>
