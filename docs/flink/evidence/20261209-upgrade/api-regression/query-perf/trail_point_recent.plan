@@ -1,0 +1,31 @@
+Limit  (cost=5855.48..5857.81 rows=20 width=424) (actual rows=20.00 loops=1)
+  Buffers: shared hit=3904
+  ->  Gather Merge  (cost=5855.48..11978.93 rows=52577 width=424) (actual rows=20.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=3904
+        ->  Sort  (cost=4855.45..4910.22 rows=21907 width=424) (actual rows=17.00 loops=3)
+              Sort Key: zdata_trail_fitting.extime DESC
+              Sort Method: top-N heapsort  Memory: 42kB
+              Buffers: shared hit=3904
+              Worker 0:  Sort Method: top-N heapsort  Memory: 37kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 35kB
+              ->  Parallel Append  (cost=0.00..4272.51 rows=21907 width=424) (actual rows=1876.00 loops=3)
+                    Buffers: shared hit=3830
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261210 zdata_trail_fitting_9  (cost=0.00..4039.39 rows=20939 width=439) (actual rows=1876.00 loops=3)
+                          Buffers: shared hit=3830
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261202 zdata_trail_fitting_1  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261203 zdata_trail_fitting_2  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261204 zdata_trail_fitting_3  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261205 zdata_trail_fitting_4  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261206 zdata_trail_fitting_5  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261207 zdata_trail_fitting_6  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261208 zdata_trail_fitting_7  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261209 zdata_trail_fitting_8  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261211 zdata_trail_fitting_10  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_p20261212 zdata_trail_fitting_11  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+                    ->  Parallel Seq Scan on zdata_trail_fitting_default zdata_trail_fitting_12  (cost=0.00..11.24 rows=124 width=104) (actual rows=0.00 loops=1)
+Planning:
+  Buffers: shared hit=932
+Planning Time: 1.242 ms
+Execution Time: 9.744 ms

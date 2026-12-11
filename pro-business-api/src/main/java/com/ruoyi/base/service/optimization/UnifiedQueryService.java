@@ -16,6 +16,7 @@ import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -230,7 +231,7 @@ public class UnifiedQueryService {
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
 
         // 时间范围（必填，过滤到最近一年）
-        RangeQueryBuilder timeRange = QueryBuilders.rangeQuery(timeField)
+        RangeQueryBuilder timeRange = Es9RangeQueryBuilder.range(timeField)
                 .format("yyyy-MM-dd HH:mm:ss")
                 .gte(startTime)
                 .lte(endTime);

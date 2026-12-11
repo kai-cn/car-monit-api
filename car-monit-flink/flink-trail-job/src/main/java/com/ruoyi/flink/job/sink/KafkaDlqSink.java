@@ -8,14 +8,17 @@
  */
 package com.ruoyi.flink.job.sink;
 
-import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.config.PipelineOptions;
-import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
+import org.apache.flink.api.connector.sink2.Sink;
+import org.apache.flink.api.connector.sink2.SinkWriter;
+import org.apache.flink.api.connector.sink2.WriterInitContext;
 
 /**
- * 死信投递。
+ * 死信投递（Sink V2）。
+ *
+ * <p>无缓冲：每条记录即时投递，flush 为空操作。DLQ 是排障通道，宁可慢也不能攒批。</p>
  */
-public class KafkaDlqSink extends RichSinkFunction<DlqRecord> {
+public class KafkaDlqSink implements Sink<DlqRecord>, SinkWriter<DlqRecord> {
 
     private static final long serialVersionUID = 1L;
 
@@ -29,15 +32,21 @@ public class KafkaDlqSink extends RichSinkFunction<DlqRecord> {
     }
 
     @Override
-    public void open(OpenContext parameters) {
+    public SinkWriter<DlqRecord> createWriter(WriterInitContext context) {
         publisher = new DlqPublisher(options.kafkaBootstrap(), topic,
-                "trail-dlq-" + getRuntimeContext().getTaskInfo().getIndexOfThisSubtask());
+                "trail-dlq-" + context.getTaskInfo().getIndexOfThisSubtask());
         publisher.open();
+        return this;
     }
 
     @Override
-    public void invoke(DlqRecord value, Context context) {
+    public void write(DlqRecord value, SinkWriter.Context context) {
         publisher.publish(value);
+    }
+
+    @Override
+    public void flush(boolean endOfInput) {
+        // 无缓冲
     }
 
     @Override

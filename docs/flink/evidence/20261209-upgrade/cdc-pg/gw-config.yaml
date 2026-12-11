@@ -1,0 +1,12 @@
+jobmanager:
+  rpc:
+    address: cmt-flink-jm
+    port: 6123
+rest:
+  address: cmt-flink-jm
+  port: 8081
+sql-gateway:
+  endpoint:
+    rest:
+      address: 0.0.0.0
+      port: 8083

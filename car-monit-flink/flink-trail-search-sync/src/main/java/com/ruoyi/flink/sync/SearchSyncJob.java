@@ -80,7 +80,7 @@ public final class SearchSyncJob {
                 .name("parse-validate").uid("parse-validate");
 
         events.keyBy(e -> e.getTable() + ":" + e.getPrimaryKey())
-                .addSink(new EsBulkSink(es, esUser, esPassword, bootstrap, dlqTopic, batch, flushMs))
+                .sinkTo(new EsBulkSink(es, esUser, esPassword, bootstrap, dlqTopic, batch, flushMs))
                 .name("es-bulk-sink").uid("es-bulk-sink")
                 .setParallelism(params.getInt("sink-parallelism", 4));
 

@@ -1,0 +1,42 @@
+==================== 轨迹链路校验报告 ====================
+结论: FAIL
+流水入库行数:
+  ods_szdn_province_border_vehicle_weight_newstructure           563
+  ods_rt_szdn_snapshot_flow_addcode                              71597
+  ods_rt_szdn_snapshot_flow_provcapture_addcode                  2079
+  ods_cxzt_fwqclls                                               564
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode               7239
+  ods_lwzxsfsj_fee_records_01                                    60421
+  ods_lwzxsfsj_fee_station_enter_01                              3621
+  ods_lwzxsfsj_fee_station_exit_01                               3618
+轨迹行数: 5628（去重 cid: 5628，重复 cid: 0）
+轨迹点总数: 230072，平均点数: 40.9，含坐标轨迹: 5628/5628
+原始归档行数: 149702，Outbox 行数: 8383（待发 8383）
+轨迹类型分布: {0=1556, 1=4072}
+轨迹点来源分布: {ZdTrails:FeeStationEnter=5625, ZdTrails:StationCapture=8270, ZdTrails:GantryCapture=111504, ZdTrails:FeeRecord=94081, ZdTrails:FeeStationExit=5625, ZdTrails:BorderWeighing=877, ZdTrails:ProvCapture=3250, ZdTrails:ServiceAreaCapture=840}
+检查项:
+  [OK] 八类流水全部入库
+  [OK] 轨迹表非空
+  [OK] cid 无重复（幂等 upsert）
+  [OK] 轨迹点数组非空
+  [OK] 轨迹点均为合法 JSON 且字段齐全
+  [OK] 轨迹点可被契约解码（编码可逆）
+  [OK] 轨迹点按时间单调递增
+  [FAIL] 轨迹点具备经纬度
+  [FAIL] 相邻点速度物理可达
+  [OK] 完整轨迹具备出入口证据
+  [OK] 轨迹点覆盖多源类型
+  [OK] Outbox 已产生变更事件
+错误明细（每类最多 5 条）:
+  MISSING_COORDINATE (3608 条):
+    - 9c259a76ee0dd1fd745405d6464a7db3 有 1 个点缺少经纬度
+    - 260e5187ba6dc3b4467ef9f58c3a5f2f 有 1 个点缺少经纬度
+    - 56106844d943c407e97304f36d4d56b6 有 1 个点缺少经纬度
+    - e3454ab928f77427dfa6b02849ee9e88 有 1 个点缺少经纬度
+    - 16983698631102aff4f2748d9e734463 有 1 个点缺少经纬度
+  IMPLAUSIBLE_SPEED (1744 条):
+    - ddc2cef6236e60d89a3d433f1ee7ca11 相邻点隐含速度 435km/h（FEE_RECORD -> FEE_STATION_EXIT）
+    - 3d4b1beec9fb940e383dd9445b23c0d9 相邻点隐含速度 927km/h（STATION_CAPTURE -> PROV_CAPTURE）
+    - 6060782007d80737d45670ab8c75ba8e 相邻点隐含速度 967km/h（STATION_CAPTURE -> GANTRY_CAPTURE）
+    - c9a141532754ddeb09be5dd8517aa993 相邻点隐含速度 426km/h（FEE_RECORD -> FEE_STATION_EXIT）
+    - 26c7843914b7ee406863b0be49d29aae 相邻点隐含速度 287km/h（STATION_CAPTURE -> GANTRY_CAPTURE）

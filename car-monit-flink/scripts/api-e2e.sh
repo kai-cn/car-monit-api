@@ -28,11 +28,12 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="${OUT:-${ROOT}/../docs/flink/evidence/${STAMP}-api-e2e}"
 mkdir -p "${OUT}/responses"
 export PGPASSWORD="${PGPASSWORD:-gaussdb}"
-# 宿主机可能没有 psql 客户端：自动降级走 docker exec cmt-pg（与 verify-dataset.sh 同一策略）
+# 宿主机可能没有 psql 客户端：自动降级走 docker exec（与 verify-dataset.sh 同一策略）。
+# PG_CONTAINER 可覆盖目标容器（默认 cmt-pg）；升级轮用 car-monit-pg19 / routechk2。
 if command -v psql >/dev/null 2>&1; then
   PSQL=(psql -h "${PGHOST:-127.0.0.1}" -p "${PGPORT:-5432}" -U "${PGUSER:-gaussdb}" -d "${PGDATABASE:-ruoyi}" -At -F'|')
 else
-  PSQL=(docker exec cmt-pg psql -U "${PGUSER:-gaussdb}" -d "${PGDATABASE:-ruoyi}" -At -F'|')
+  PSQL=(docker exec "${PG_CONTAINER:-cmt-pg}" psql -U "${PGUSER:-gaussdb}" -d "${PGDATABASE:-ruoyi}" -At -F'|')
 fi
 SCHEMA="${PGSCHEMA:-jl_data01}"
 

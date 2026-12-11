@@ -144,6 +144,8 @@ public final class RealE2ECli {
                 "--job.checkpoint.interval.ms=" + opts.getOrDefault("checkpoint-interval-ms", "5000"),
                 "--job.checkpoint.min-pause.ms=1000",
                 "--job.checkpoint.timeout.ms=120000",
+                "--job.checkpoint.dir=" + opts.getOrDefault("checkpoint-dir", ""),
+                "--job.state.backend=" + opts.getOrDefault("state-backend", "hashmap"),
                 "--trail.publish.interval.ms=2000",
                 "--trail.publish.idle.ms=5000",
                 "--trail.split.idle-close.ms=12000",

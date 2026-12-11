@@ -1,0 +1,7 @@
+{
+  "passed": 4,
+  "failed": 1,
+  "failed_cases": [
+    "trail_query"
+  ]
+}

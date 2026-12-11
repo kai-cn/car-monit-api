@@ -1,0 +1,48 @@
+[query-perf] schema=jl_data01 plate=赣FV948D fuzzy=%948D% runs=3
+  gantry_count_1d              run=1 plan=0.327ms exec=26.414ms
+  gantry_count_1d              run=2 plan=0.344ms exec=27.926ms
+  gantry_count_1d              run=3 plan=0.334ms exec=26.991ms
+  gantry_plate_exact_7d        run=1 plan=0.417ms exec=12.546ms
+  gantry_plate_exact_7d        run=2 plan=0.418ms exec=12.281ms
+  gantry_plate_exact_7d        run=3 plan=0.449ms exec=12.540ms
+  gantry_plate_exact_365d      run=1 plan=0.445ms exec=13.159ms
+  gantry_plate_exact_365d      run=2 plan=0.475ms exec=13.821ms
+  gantry_plate_exact_365d      run=3 plan=0.464ms exec=13.146ms
+  gantry_plate_fuzzy_7d        run=1 plan=0.412ms exec=19.454ms
+  gantry_plate_fuzzy_7d        run=2 plan=0.427ms exec=19.581ms
+  gantry_plate_fuzzy_7d        run=3 plan=0.408ms exec=19.212ms
+  gantry_org_fuzzy_7d          run=1 plan=0.421ms exec=0.142ms
+  gantry_org_fuzzy_7d          run=2 plan=0.407ms exec=0.132ms
+  gantry_org_fuzzy_7d          run=3 plan=0.415ms exec=0.123ms
+  gantry_multi_fuzzy_30d       run=1 plan=0.604ms exec=14.300ms
+  gantry_multi_fuzzy_30d       run=2 plan=0.436ms exec=14.304ms
+  gantry_multi_fuzzy_30d       run=3 plan=0.445ms exec=13.752ms
+  fee_plate_exact_7d           run=1 plan=0.445ms exec=17.270ms
+  fee_plate_exact_7d           run=2 plan=0.448ms exec=17.104ms
+  fee_plate_exact_7d           run=3 plan=0.438ms exec=18.118ms
+  fee_plate_fuzzy_7d           run=1 plan=0.414ms exec=18.886ms
+  fee_plate_fuzzy_7d           run=2 plan=0.423ms exec=18.107ms
+  fee_plate_fuzzy_7d           run=3 plan=0.432ms exec=19.392ms
+  trail_plate_exact_30d        run=1 plan=1.528ms exec=8.863ms
+  trail_plate_exact_30d        run=2 plan=1.469ms exec=8.600ms
+  trail_plate_exact_30d        run=3 plan=1.409ms exec=8.481ms
+  trail_plate_fuzzy_30d        run=1 plan=1.353ms exec=8.491ms
+  trail_plate_fuzzy_30d        run=2 plan=1.311ms exec=8.351ms
+  trail_plate_fuzzy_30d        run=3 plan=1.385ms exec=8.778ms
+  trail_point_recent           run=1 plan=1.273ms exec=9.311ms
+  trail_point_recent           run=2 plan=1.245ms exec=9.155ms
+  trail_point_recent           run=3 plan=1.263ms exec=9.003ms
+
+=== 汇总（execution ms，中位数/最大） ===
+gantry_count_1d: median=27.0 max=27.9 n=3
+gantry_plate_exact_7d: median=12.5 max=12.5 n=3
+gantry_plate_exact_365d: median=13.2 max=13.8 n=3
+gantry_plate_fuzzy_7d: median=19.5 max=19.6 n=3
+gantry_org_fuzzy_7d: median=0.1 max=0.1 n=3
+gantry_multi_fuzzy_30d: median=14.3 max=14.3 n=3
+fee_plate_exact_7d: median=17.3 max=18.1 n=3
+fee_plate_fuzzy_7d: median=18.9 max=19.4 n=3
+trail_plate_exact_30d: median=8.6 max=8.9 n=3
+trail_plate_fuzzy_30d: median=8.5 max=8.8 n=3
+trail_point_recent: median=9.2 max=9.3 n=3
+[query-perf] 结果: /workspace/work/api-run/query-perf

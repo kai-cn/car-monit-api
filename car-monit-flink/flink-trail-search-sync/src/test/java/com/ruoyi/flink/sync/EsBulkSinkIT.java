@@ -166,7 +166,7 @@ class EsBulkSinkIT {
         env.setParallelism(1);
         env.enableCheckpointing(300L);
         env.fromCollection(events, TypeInformation.of(ChangeEvent.class))
-                .addSink(new EsBulkSink(ES, "", "", KAFKA, DLQ, 500, 1000L))
+                .sinkTo(new EsBulkSink(ES, "", "", KAFKA, DLQ, 500, 1000L))
                 .name("es-bulk-sink-it");
         env.execute("es-bulk-sink-it");
     }
