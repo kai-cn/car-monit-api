@@ -4,10 +4,10 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowAddcode;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.functions.RichMapFunction;
 import org.apache.flink.api.common.serialization.SimpleStringSchema;
 import org.apache.flink.api.common.state.*;
-import org.apache.flink.api.common.time.Time;
 import org.apache.flink.api.common.typeinfo.TypeHint;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
 import org.apache.flink.api.common.typeinfo.Types;
@@ -20,10 +20,13 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.co.KeyedBroadcastProcessFunction;
 import org.apache.flink.streaming.api.functions.sink.SinkFunction;
 import org.apache.flink.streaming.api.functions.source.SourceFunction;
-import org.apache.flink.streaming.connectors.kafka.FlinkKafkaConsumer;
+import org.apache.flink.connector.kafka.source.KafkaSource;
+import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
+import org.apache.flink.connector.kafka.source.reader.deserializer.KafkaRecordDeserializationSchema;
 import org.apache.flink.util.Collector;
 
 import java.io.Serializable;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -38,14 +41,14 @@ import java.util.concurrent.TimeUnit;
  * 5. 待处理队列 + 定时器重试机制
  * 6. 输出到 Redis 和 GaussDB
  *
- * 版本兼容说明（Flink 1.13.2 + Scala 2.11 + JDK 1.8）：
+ * 版本兼容说明（Flink 1.20.3 + JDK 17+）：
  * --------------------------------------------------------------------------------------
- * 特性                        Flink 1.13.x 对应 API
+ * 特性                        Flink 1.20 对应 API
  * --------------------------------------------------------------------------------------
  * 流执行环境                   StreamExecutionEnvironment.getExecutionEnvironment()
- * Kafka 消费者                 FlinkKafkaConsumer<String>（flink-connector-kafka_2.11）
+ * Kafka 消费者                 KafkaSource<String>（flink-connector-kafka 3.x，FlinkKafkaConsumer 自 1.18 移除）
  * 键控状态                     ValueState<T> / ListState<T> + KeyedStream
- * 状态 TTL                     StateTtlConfig.newBuilder(Time.milliseconds(ttl))
+ * 状态 TTL                     StateTtlConfig.newBuilder(Duration.ofMillis(ttl))
  * 定时器                       ctx.timerService().registerProcessingTimeTimer(timestamp)
  * 广播状态                     KeyedBroadcastProcessFunction<KEY, IN1, IN2, OUT>
  * 广播状态描述符               MapStateDescriptor<>(name, keyType, valueType)
@@ -89,7 +92,7 @@ public class VehicleTrackFlinkJob {
     // ==================== 主方法：Flink Job 入口 ====================
 
     public static void main(String[] args) throws Exception {
-        log.info("[Flink Job] 开始启动车辆轨迹处理 Job（Flink 1.13.2 + JDK 1.8）");
+        log.info("[Flink Job] 开始启动车辆轨迹处理 Job（Flink 1.20.3 + JDK 17+）");
 
         // ========== 步骤 1：创建 Flink 执行环境 ==========
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
@@ -157,16 +160,11 @@ public class VehicleTrackFlinkJob {
         props.setProperty("auto.offset.reset", "latest");
         props.setProperty("enable.auto.commit", "false");
 
-        // [修复3] 使用 Flink 自带的 org.apache.flink.api.common.serialization.SimpleStringSchema
-        FlinkKafkaConsumer<String> consumer = new FlinkKafkaConsumer<>(
-                CDC_TOPIC,
-                new SimpleStringSchema(),
-                props
-        );
+        // Flink 1.18+ 移除了 FlinkKafkaConsumer，统一改用 KafkaSource（flink-connector-kafka 3.x）
+        KafkaSource<String> consumer = buildKafkaSource(CDC_TOPIC, "flink-cdc-consumer", props);
 
         return env
-                .addSource(consumer)
-                .name("Kafka-CDC 数据源")
+                .fromSource(consumer, WatermarkStrategy.noWatermarks(), "Kafka-CDC 数据源")
                 .map(new CDCEventParser())
                 .name("CDC 数据解析标准化");
     }
@@ -182,17 +180,29 @@ public class VehicleTrackFlinkJob {
         props.setProperty("auto.offset.reset", "latest");
         props.setProperty("enable.auto.commit", "false");
 
-        FlinkKafkaConsumer<String> consumer = new FlinkKafkaConsumer<>(
-                RAW_DATA_TOPIC,
-                new SimpleStringSchema(),
-                props
-        );
+        KafkaSource<String> consumer = buildKafkaSource(RAW_DATA_TOPIC, "flink-rawdata-consumer", props);
 
         return env
-                .addSource(consumer)
-                .name("Kafka-设备直连 数据源")
+                .fromSource(consumer, WatermarkStrategy.noWatermarks(), "Kafka-设备直连 数据源")
                 .map(new RawEventParser())
                 .name("直连数据解析标准化");
+    }
+
+    /**
+     * 构造 KafkaSource（Flink 1.18+ 官方推荐写法，替代已移除的 FlinkKafkaConsumer）。
+     *
+     * <p>偏移策略保持历史语义：从最新位点开始、不自动提交，由 checkpoint 负责精确一次。</p>
+     */
+    private static KafkaSource<String> buildKafkaSource(
+            String topic, String groupId, Properties props) {
+        return KafkaSource.<String>builder()
+                .setBootstrapServers(props.getProperty("bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS))
+                .setTopics(topic)
+                .setGroupId(groupId)
+                .setStartingOffsets(OffsetsInitializer.latest())
+                .setDeserializer(
+                        KafkaRecordDeserializationSchema.valueOnly(new SimpleStringSchema()))
+                .build();
     }
 
     // ====================================================================================
@@ -216,7 +226,7 @@ public class VehicleTrackFlinkJob {
 
             // 状态 TTL：30 天
             StateTtlConfig ttlConfig = StateTtlConfig
-                    .newBuilder(Time.milliseconds(STATE_TTL))
+                    .newBuilder(Duration.ofMillis(STATE_TTL))
                     .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)
                     .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)
                     .cleanupIncrementally(10, true)

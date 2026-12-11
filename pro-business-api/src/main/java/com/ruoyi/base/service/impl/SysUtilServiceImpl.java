@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.base.domain.*;
-import com.ruoyi.base.forest.HttpSysUtilApiService;
+import com.ruoyi.base.forest.SysBaseClient;
 import com.ruoyi.base.service.*;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.HttpStatus;
@@ -22,7 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.redis.LettuceClusterClient;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -119,7 +119,7 @@ public class SysUtilServiceImpl implements ISysUtilService {
     private IOdsSzdnTollService odsSzdnTollService;
 
     @Resource
-    private HttpSysUtilApiService httpSysUtilApiService;
+    private SysBaseClient sysBaseClient;
 
 
     /**
@@ -2670,7 +2670,7 @@ public class SysUtilServiceImpl implements ISysUtilService {
             throw new IllegalStateException("Unable to authenticate suspicious-car synchronization request", e);
         }
         log.info("调用接口开始--------："+new Date());
-        JSONObject jsonObject = httpSysUtilApiService.syncSuspiciousCarTask(suspiciousCarVO);
+        JSONObject jsonObject = sysBaseClient.syncSuspiciousCarTask(suspiciousCarVO);
         Integer responseCode = jsonObject.getInteger(AjaxResult.CODE_TAG);
         log.info("调用接口结束--------："+new Date());
         log.info(jsonObject.toJSONString());

@@ -29,7 +29,8 @@
 | Elasticsearch | 9200 | `<ES_HOST>` |
 | Kafka | 9092 | `<KAFKA_HOST>` |
 
-服务监听端口：Java/Python/Go 均为 **9901**（来自仓库 `application.yml` / `configs/config.yaml`）。
+服务监听端口：Java 为 **9902**（`pro-business-api/src/main/resources/application.yml` 的 `server.port`，
+也是 `docker/java.Dockerfile` 的 `EXPOSE`）；Python / Go / C++ / Rust 实现为 **9901**（各自 `configs/config.yaml` / Dockerfile）。
 
 ## 安装
 
@@ -53,7 +54,9 @@ bash install.sh --prefix "$PWD/opt" --log-dir "$PWD/log" --unit-dir "$PWD/units"
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now car-monit-api-java
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9901/health
+# Java 服务端口为 9902（Python/Go/C++/Rust 为 9901）；未引入 actuator，用内部端点做连通性探测
+# 未带令牌预期 403，带 X-Internal-Token 预期 200，两者都说明服务已监听
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9902/api/v3/es/readiness
 ```
 
 ## 卸载
@@ -70,7 +73,7 @@ bash uninstall.sh --prefix "$PWD/opt" --log-dir "$PWD/log" --unit-dir "$PWD/unit
 仓库未提供生产固定 JVM 参数。`config/java.env.example` 中给出保守基线：
 
 ```
-JAVA_OPTS=-Xms256m -Xmx512m
+JAVA_OPTS=-Xms256m -Xmx512m --add-opens=java.base/java.lang=ALL-UNNAMED
 ```
 
 请按机器内存与 GC 目标调整；unit 通过 `EnvironmentFile` 读取。
@@ -80,3 +83,6 @@ JAVA_OPTS=-Xms256m -Xmx512m
 - 包内不含任何真实口令或内网地址。
 - Python 生产必须 `CAR_MONIT_RUNTIME=prod`；缺少中间件时启动会失败并输出明确错误。
 - Go/Python 的配置模板为最小占位结构，实际键名以仓库 `configs/config.yaml` / `application.yml` 为准。
+
+> --add-opens=java.base/java.lang=ALL-UNNAMED is REQUIRED by Orika 1.5.4 on JDK 17+;
+> removing it makes startup fail with InaccessibleObjectException. See docs/v3/springboot4-migration.md.
