@@ -313,6 +313,7 @@
 
 - 只关闭受影响域的 `portal.metrics.<domain>.enabled` 或 Backend `api-first`，不回滚全平台。
 - ES 回滚：`activate?engine=legacy` + 别名指回旧索引，旧索引保留 ≥7 天。
+- ES 切换与回滚用 `tools/unified-platform/es_cutover.py`：`readiness` 生成就绪报告（文档数/REBUILD 域清零/payloadHash 抽样/签字人），`activate` 校验报告后做单次原子别名切换，`rollback` 从状态文件恢复；报告不合格或别名指向不符时拒绝执行且不改动别名。
 - 湖仓回滚：Silver/Gold 按 Iceberg snapshot 回退；不影响在线。
 - 图片回滚：切回旧桶/旧签名服务；对象不删除。
 

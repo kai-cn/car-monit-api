@@ -1,36 +1,36 @@
-﻿metricId,中文名,端点,旧实现(文件:行),旧公式,单位,分子,分母,去重键,时区,近似,阈值,Owner,version,status
-highway.overview.total_flow,全省总流量,/portal/metrics/highway/overview,BigScreenController / NewBigScreenController 汇总,各来源抓拍计数求和（需按指标口径去重）,辆,窗口内抓拍事件数,—,eventId,Asia/Shanghai,否,0 差,业务-流量,v1,DRAFT
-highway.overview.received_fee,实收金额,/portal/metrics/highway/overview,TollCloudServiceImpl:55-71,日缓存万元求和 ÷10000 → 亿元,分,收费交易实收金额,—,交易 big_id,Asia/Shanghai,否,0 分,业务-收费,v1,DRAFT
-highway.overview.incident_count,事件数,/portal/metrics/highway/overview,TrafficIncidentController / AlarmController,事件去重计数,起,窗口内事件数,—,incidentId,Asia/Shanghai,否,0 差,业务-路网,v1,DRAFT
-highway.overview.equipment_online_rate,设备在线率,/portal/metrics/highway/overview,BigScreenController.getEquipmentOnline,在线分钟/应在线分钟,0-1,在线分钟,应在线分钟,deviceId+日,Asia/Shanghai,否,≤0.01pp,业务-机电,v1,DRAFT
-traffic.flow.series,流量时序,/portal/metrics/traffic/flow,CarFlowController / TollageController.queryFlowData,按粒度分桶计数,辆,分桶事件数,—,eventId,Asia/Shanghai,否,0 差,业务-流量,v1,DRAFT
-traffic.flow.passenger,客车流量,/portal/metrics/traffic/flow,TollCloudController:72,占比×总流量×0.01×0.0001,万辆,客车事件数,—,eventId,Asia/Shanghai,否,0 差,业务-流量,v1,DRAFT
-traffic.flow.truck,货车流量,/portal/metrics/traffic/flow,TollCloudController:78,占比×总流量×0.01×0.0001,万辆,货车事件数,—,eventId,Asia/Shanghai,否,0 差,业务-流量,v1,DRAFT
-traffic.rank.gantry,门架流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按门架聚合排序,辆,门架事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,业务-流量,v1,DRAFT
-traffic.rank.toll,收费站流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按站聚合排序,辆,站事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,业务-流量,v1,DRAFT
-traffic.rank.boundary,省界流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按省界聚合排序,辆,省界事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,业务-流量,v1,DRAFT
-traffic.rank.section,路段流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getSectionDetail,按路段聚合排序,辆,路段事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,业务-流量,v1,DRAFT
-toll.summary.received_fee,收费实收,/portal/metrics/toll/summary,ScreenTollController / TollCloudController,交易金额求和（分）,分,实收金额,—,交易 big_id,Asia/Shanghai,否,0 分,业务-收费,v1,DRAFT
-toll.summary.transaction_count,交易笔数,/portal/metrics/toll/summary,ScreenTollController,交易计数,笔,交易数,—,交易 big_id,Asia/Shanghai,否,0 差,业务-收费,v1,DRAFT
-toll.summary.yoy,收费同比,/portal/metrics/toll/summary,无（新增）,(本期-同期)/同期,%,本期实收,同期实收,—,Asia/Shanghai,否,≤0.01pp,业务-收费,v1,DRAFT
-toll.summary.mom,收费环比,/portal/metrics/toll/summary,无（新增）,(本期-上期)/上期,%,本期实收,上期实收,—,Asia/Shanghai,否,≤0.01pp,业务-收费,v1,DRAFT
-toll.fee_profile.cur_month_income,本月收费,/portal/metrics/toll/summary,TollCloudServiceImpl:60-63,日缓存（万元）求和 ÷10000 → 亿元，2 位,亿元,本月每日万元和,10000,—,Asia/Shanghai,否,原始万元 0 差,业务-收费,v1,DRAFT
-toll.fee_profile.cur_month_ratio,本月占年比,/portal/metrics/toll/summary,TollCloudServiceImpl:65-72,本月×100÷本年，2 位,%,本月收费,本年收费,—,Asia/Shanghai,否,≤0.01pp,业务-收费,v1,DRAFT
-toll.car_truck_flow,收费客货比,/portal/metrics/toll/summary,TollCloudController:56-78,占比×总流量×0.01×0.0001,万辆,客/货流量,—,eventId,Asia/Shanghai,否,原始换算 0 差,业务-收费,v1,DRAFT
-bigscreen.toll.yd_percentage,昨日收费完成率,/portal/metrics/toll/summary,BigScreenController:856-874,count×100÷288，2 位,%,昨日完成数,288,—,Asia/Shanghai,否,已废弃，建议退役,业务-收费,v1,DEPRECATED
-service_area.yesterday_revenue,服务区昨日营收,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:53-69,各服务区 cashYesterday 求和 ÷10000，2 位,万元,昨日现金营收,10000,serviceCode,Asia/Shanghai,否,0 差,业务-服务区,v1,DRAFT
-service_area.customer_average_price,服务区客单价,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:70,硬编码 31.04,元,—,—,—,Asia/Shanghai,否,BLOCKED,业务-服务区,v1,BLOCKED_BUSINESS
-service_area.cash_consume_ratio,服务区现金消费比,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:71,硬编码 1.84,待确认,—,—,—,Asia/Shanghai,否,BLOCKED,业务-服务区,v1,BLOCKED_BUSINESS
-service_area.electronic_payment_ratio,服务区电子支付比,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:72,硬编码 3.06,待确认,—,—,—,Asia/Shanghai,否,BLOCKED,业务-服务区,v1,BLOCKED_BUSINESS
-service_area.on_site_estimate,服务区在场估计,/portal/metrics/service-area/summary,ServiceAreaVehicleServiceImpl,进入-离开（按事件）,辆,进入数,离开数,plateToken,Asia/Shanghai,是（若用快照）,≤1%,业务-服务区,v1,DRAFT
-service_area.avg_stay_minutes,平均停留时长,/portal/metrics/service-area/summary,ServiceAreaVehicleServiceImpl:113-125,now-incomeTime 分钟,分钟,停留分钟和,车辆数,plateToken+行程,Asia/Shanghai,否,≤0.1min,业务-服务区,v1,DRAFT
-boundary.cross_province_flow,省界过境流量,/portal/metrics/boundary/summary,CrossCacheController / BridgeServiceImpl,省界抓拍去重计数,辆,省界事件数,—,plateToken+日,Asia/Shanghai,是（超窗）,≤1%,业务-省界,v1,DRAFT
-boundary.weight_total,省界称重总量,/portal/metrics/boundary/summary,WeighController / IDigitalApi,称重记录求和,kg,weightKg 和,—,称重 datauuid,Asia/Shanghai,否,0 差,业务-称重,v1,DRAFT
-incident.count,交通事件数,/portal/metrics/traffic/incidents,TrafficIncidentController,事件去重计数,起,事件数,—,incidentId,Asia/Shanghai,否,0 差,业务-路网,v1,DRAFT
-incident.avg_handle_minutes,平均处置时长,/portal/metrics/traffic/incidents,TrafficIncidentServiceImpl,结束-开始,分钟,处置分钟和,事件数,incidentId,Asia/Shanghai,否,≤0.1min,业务-路网,v1,DRAFT
-equipment.online_rate,设备在线率,/portal/metrics/equipment/availability,MonitorServiceImpl / BigScreenController.getMonitorOnlineStatistic,在线分钟/应在线分钟,0-1,在线分钟,应在线分钟,deviceId+日,Asia/Shanghai,否,≤0.01pp,业务-机电,v1,DRAFT
-equipment.collection_completeness,采集完整率,/portal/metrics/equipment/availability,无（新增）,实际采样数/应采样数,0-1,实际采样,应采样,deviceId+日,Asia/Shanghai,否,≤0.01pp,业务-机电,v1,DRAFT
-trajectory.complete_rate,轨迹完整率,/portal/metrics/traffic/flow,无（新增）,COMPLETE 行程/总行程,%,COMPLETE 数,总行程数,trajectoryId,Asia/Shanghai,否,≤0.1pp,业务-轨迹,v1,DRAFT
-vehicle.distinct_daily,日 distinct 车辆,/portal/metrics/traffic/flow,dws_*.car_cnt 按日求和,Bitmap 精确去重（90d 内）,辆,去重 plateToken,—,plateToken+日,Asia/Shanghai,超 90d 近似,精确 0 差,业务-流量,v1,DRAFT
-export.task.rows,导出任务行数,/portal/export/*,LargeScaleExport 现有实现,输出行数,行,实际写入行数,—,taskId,Asia/Shanghai,否,与源查询 0 差,API-导出,v1,DRAFT
-api.freshness_seconds,接口数据新鲜度,所有 /portal/*,无（新增）,asOf 与 now 的秒差,秒,—,—,route,UTC,否,按 04 §5,API-平台,v1,DRAFT
+﻿metricId,中文名,端点,旧实现(文件:行),旧公式,单位,分子,分母,去重键,时区,近似,阈值,阈值规则,Owner,version,status
+highway.overview.total_flow,全省总流量,/portal/metrics/highway/overview,BigScreenController / NewBigScreenController 汇总,各来源抓拍计数求和（需按指标口径去重）,辆,窗口内抓拍事件数,—,eventId,Asia/Shanghai,否,0 差,exact,业务-流量,v1,DRAFT
+highway.overview.received_fee,实收金额,/portal/metrics/highway/overview,TollCloudServiceImpl:55-71,日缓存万元求和 ÷10000 → 亿元,分,收费交易实收金额,—,交易 big_id,Asia/Shanghai,否,0 分,exact,业务-收费,v1,DRAFT
+highway.overview.incident_count,事件数,/portal/metrics/highway/overview,TrafficIncidentController / AlarmController,事件去重计数,起,窗口内事件数,—,incidentId,Asia/Shanghai,否,0 差,exact,业务-路网,v1,DRAFT
+highway.overview.equipment_online_rate,设备在线率,/portal/metrics/highway/overview,BigScreenController.getEquipmentOnline,在线分钟/应在线分钟,0-1,在线分钟,应在线分钟,deviceId+日,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-机电,v1,DRAFT
+traffic.flow.series,流量时序,/portal/metrics/traffic/flow,CarFlowController / TollageController.queryFlowData,按粒度分桶计数,辆,分桶事件数,—,eventId,Asia/Shanghai,否,0 差,exact,业务-流量,v1,DRAFT
+traffic.flow.passenger,客车流量,/portal/metrics/traffic/flow,TollCloudController:72,占比×总流量×0.01×0.0001,万辆,客车事件数,—,eventId,Asia/Shanghai,否,0 差,exact,业务-流量,v1,DRAFT
+traffic.flow.truck,货车流量,/portal/metrics/traffic/flow,TollCloudController:78,占比×总流量×0.01×0.0001,万辆,货车事件数,—,eventId,Asia/Shanghai,否,0 差,exact,业务-流量,v1,DRAFT
+traffic.rank.gantry,门架流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按门架聚合排序,辆,门架事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,topn:0.99,业务-流量,v1,DRAFT
+traffic.rank.toll,收费站流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按站聚合排序,辆,站事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,topn:0.99,业务-流量,v1,DRAFT
+traffic.rank.boundary,省界流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getList,按省界聚合排序,辆,省界事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,topn:0.99,业务-流量,v1,DRAFT
+traffic.rank.section,路段流量排名,/portal/metrics/traffic/rank,BrainFlowRankController.getSectionDetail,按路段聚合排序,辆,路段事件数,—,eventId,Asia/Shanghai,否,Top-N 集合≥99%,topn:0.99,业务-流量,v1,DRAFT
+toll.summary.received_fee,收费实收,/portal/metrics/toll/summary,ScreenTollController / TollCloudController,交易金额求和（分）,分,实收金额,—,交易 big_id,Asia/Shanghai,否,0 分,exact,业务-收费,v1,DRAFT
+toll.summary.transaction_count,交易笔数,/portal/metrics/toll/summary,ScreenTollController,交易计数,笔,交易数,—,交易 big_id,Asia/Shanghai,否,0 差,exact,业务-收费,v1,DRAFT
+toll.summary.yoy,收费同比,/portal/metrics/toll/summary,无（新增）,(本期-同期)/同期,%,本期实收,同期实收,—,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-收费,v1,DRAFT
+toll.summary.mom,收费环比,/portal/metrics/toll/summary,无（新增）,(本期-上期)/上期,%,本期实收,上期实收,—,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-收费,v1,DRAFT
+toll.fee_profile.cur_month_income,本月收费,/portal/metrics/toll/summary,TollCloudServiceImpl:60-63,日缓存（万元）求和 ÷10000 → 亿元，2 位,亿元,本月每日万元和,10000,—,Asia/Shanghai,否,原始万元 0 差,exact,业务-收费,v1,DRAFT
+toll.fee_profile.cur_month_ratio,本月占年比,/portal/metrics/toll/summary,TollCloudServiceImpl:65-72,本月×100÷本年，2 位,%,本月收费,本年收费,—,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-收费,v1,DRAFT
+toll.car_truck_flow,收费客货比,/portal/metrics/toll/summary,TollCloudController:56-78,占比×总流量×0.01×0.0001,万辆,客/货流量,—,eventId,Asia/Shanghai,否,原始换算 0 差,exact,业务-收费,v1,DRAFT
+bigscreen.toll.yd_percentage,昨日收费完成率,/portal/metrics/toll/summary,BigScreenController:856-874,count×100÷288，2 位,%,昨日完成数,288,—,Asia/Shanghai,否,已废弃，建议退役,none,业务-收费,v1,DEPRECATED
+service_area.yesterday_revenue,服务区昨日营收,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:53-69,各服务区 cashYesterday 求和 ÷10000，2 位,万元,昨日现金营收,10000,serviceCode,Asia/Shanghai,否,0 差,exact,业务-服务区,v1,DRAFT
+service_area.customer_average_price,服务区客单价,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:70,硬编码 31.04,元,—,—,—,Asia/Shanghai,否,BLOCKED,blocked,业务-服务区,v1,BLOCKED_BUSINESS
+service_area.cash_consume_ratio,服务区现金消费比,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:71,硬编码 1.84,待确认,—,—,—,Asia/Shanghai,否,BLOCKED,blocked,业务-服务区,v1,BLOCKED_BUSINESS
+service_area.electronic_payment_ratio,服务区电子支付比,/portal/metrics/service-area/summary,ServiceCloudServiceImpl:72,硬编码 3.06,待确认,—,—,—,Asia/Shanghai,否,BLOCKED,blocked,业务-服务区,v1,BLOCKED_BUSINESS
+service_area.on_site_estimate,服务区在场估计,/portal/metrics/service-area/summary,ServiceAreaVehicleServiceImpl,进入-离开（按事件）,辆,进入数,离开数,plateToken,Asia/Shanghai,是（若用快照）,≤1%,rel:1,业务-服务区,v1,DRAFT
+service_area.avg_stay_minutes,平均停留时长,/portal/metrics/service-area/summary,ServiceAreaVehicleServiceImpl:113-125,now-incomeTime 分钟,分钟,停留分钟和,车辆数,plateToken+行程,Asia/Shanghai,否,≤0.1min,abs:0.1,业务-服务区,v1,DRAFT
+boundary.cross_province_flow,省界过境流量,/portal/metrics/boundary/summary,CrossCacheController / BridgeServiceImpl,省界抓拍去重计数,辆,省界事件数,—,plateToken+日,Asia/Shanghai,是（超窗）,≤1%,rel:1,业务-省界,v1,DRAFT
+boundary.weight_total,省界称重总量,/portal/metrics/boundary/summary,WeighController / IDigitalApi,称重记录求和,kg,weightKg 和,—,称重 datauuid,Asia/Shanghai,否,0 差,exact,业务-称重,v1,DRAFT
+incident.count,交通事件数,/portal/metrics/traffic/incidents,TrafficIncidentController,事件去重计数,起,事件数,—,incidentId,Asia/Shanghai,否,0 差,exact,业务-路网,v1,DRAFT
+incident.avg_handle_minutes,平均处置时长,/portal/metrics/traffic/incidents,TrafficIncidentServiceImpl,结束-开始,分钟,处置分钟和,事件数,incidentId,Asia/Shanghai,否,≤0.1min,abs:0.1,业务-路网,v1,DRAFT
+equipment.online_rate,设备在线率,/portal/metrics/equipment/availability,MonitorServiceImpl / BigScreenController.getMonitorOnlineStatistic,在线分钟/应在线分钟,0-1,在线分钟,应在线分钟,deviceId+日,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-机电,v1,DRAFT
+equipment.collection_completeness,采集完整率,/portal/metrics/equipment/availability,无（新增）,实际采样数/应采样数,0-1,实际采样,应采样,deviceId+日,Asia/Shanghai,否,≤0.01pp,pp:0.01,业务-机电,v1,DRAFT
+trajectory.complete_rate,轨迹完整率,/portal/metrics/traffic/flow,无（新增）,COMPLETE 行程/总行程,%,COMPLETE 数,总行程数,trajectoryId,Asia/Shanghai,否,≤0.1pp,pp:0.1,业务-轨迹,v1,DRAFT
+vehicle.distinct_daily,日 distinct 车辆,/portal/metrics/traffic/flow,dws_*.car_cnt 按日求和,Bitmap 精确去重（90d 内）,辆,去重 plateToken,—,plateToken+日,Asia/Shanghai,超 90d 近似,精确 0 差,exact,业务-流量,v1,DRAFT
+export.task.rows,导出任务行数,/portal/export/*,LargeScaleExport 现有实现,输出行数,行,实际写入行数,—,taskId,Asia/Shanghai,否,与源查询 0 差,exact,API-导出,v1,DRAFT
+api.freshness_seconds,接口数据新鲜度,所有 /portal/*,无（新增）,asOf 与 now 的秒差,秒,—,—,route,UTC,否,按 04 §5,sla:04-§5,API-平台,v1,DRAFT

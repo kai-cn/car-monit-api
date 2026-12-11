@@ -62,6 +62,25 @@
 - [架构 v0.2.2](./reviews/roundtable/final/architecture-v0.2.md) / [Spec v0.2.2](./reviews/roundtable/final/spec-v0.2.md)
 - [证据索引](./reviews/evidence/EVIDENCE-INDEX.md)
 
+### 2.3 工程化产物（v1.0 基线配套，非签署依赖）
+
+文档里的约定若不能被执行，就只是建议。以下产物把约定变成 CI 门禁与可运行工具，
+**不依赖任何待签事项即可落地**：
+
+| 产物 | 位置 | 作用 |
+|---|---|---|
+| 工具链 | [tools/unified-platform](../../tools/unified-platform/README.md) | 一致性门禁、契约生成、事件校验、双跑比对、Bronze 对账、迁移集生成 |
+| 事件契约 | [contracts/unified-platform](../../contracts/unified-platform/README.md) | 12 个来源的 JSON Schema + golden 样本（由注册表单向生成） |
+| 迁移集 | [deploy/sql/unified-platform](../../deploy/sql/unified-platform/README.md) | 附录 E 按引擎拆分为 `ctl/`（PostgreSQL）与 `lake/`（Iceberg） |
+| CI 门禁 | `.github/workflows/unified-platform-spec.yml` | 汇总为单一检查 `Unified Platform Gate` |
+
+门禁覆盖：链接、版本头、ADR/OPEN 编号、452 矩阵全列非空、附录交叉引用、
+README 规模声明、Mermaid 结构、机读附录可解析、DDL 表清单、指标阈值规则、
+迁移集与 DDL 一致（C01–C12）。
+
+> 工具链自带 58 个测试用例，其中一半是**故意改坏文档**后断言门禁报错——
+> 只验证"通过"的门禁等于没有门禁。
+
 ---
 
 ## 3. 关键原则

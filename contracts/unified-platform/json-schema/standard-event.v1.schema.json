@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://car-monit-api/contracts/unified-platform/standard-event.v1.schema.json",
+  "title": "StandardEvent v1",
+  "description": "02 §3 标准化事件。Silver 层契约；字段必须全部出现，缺失用 null。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "pointUuid",
+    "eventType",
+    "sourceSystem",
+    "sourceEventType",
+    "sourcePrimaryKey",
+    "sourceVersion",
+    "versionQuality",
+    "eventTime",
+    "ingestTime",
+    "businessDate",
+    "sourceTimeZone",
+    "plateGroupKey",
+    "plateToken",
+    "plateColorCode",
+    "vehicleTypeCode",
+    "deviceId",
+    "facilityType",
+    "facilityId",
+    "facilityCode",
+    "roadCode",
+    "sectionCode",
+    "organizationCode",
+    "laneCode",
+    "travelDirection",
+    "passageDirection",
+    "longitude",
+    "latitude",
+    "coordinateSystem",
+    "sourceCoordinateSystem",
+    "pileNo",
+    "weightKg",
+    "feeAmountFen",
+    "imageId",
+    "qualityFlags",
+    "dimensionVersion",
+    "schemaVersion",
+    "rawRef"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "pointUuid": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "eventType": {
+      "type": "string",
+      "minLength": 3
+    },
+    "sourceSystem": {
+      "enum": [
+        "HUAWEI_IOTDA",
+        "ETC_CENTER",
+        "WEIGH_PLATFORM",
+        "SERVICE_AREA",
+        "GPS_PLATFORM",
+        "INCIDENT_PLATFORM",
+        "DEVICE_PLATFORM",
+        "IMAGE_GATEWAY"
+      ]
+    },
+    "sourceEventType": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourcePrimaryKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "versionQuality": {
+      "enum": [
+        "ORDERED",
+        "SOURCE_VERSION_UNKNOWN"
+      ]
+    },
+    "eventTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingestTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "businessDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "sourceTimeZone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plateGroupKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plateToken": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^hmac:v[0-9]+:[A-Za-z0-9_-]+$"
+    },
+    "plateColorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "vehicleTypeCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deviceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "facilityType": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "facilityId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "facilityCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "roadCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sectionCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "organizationCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "laneCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "travelDirection": {
+      "enum": [
+        "UP",
+        "DOWN",
+        "UNKNOWN"
+      ]
+    },
+    "passageDirection": {
+      "enum": [
+        "ENTRY",
+        "EXIT",
+        "NONE",
+        "UNKNOWN"
+      ]
+    },
+    "longitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
+    },
+    "latitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "coordinateSystem": {
+      "enum": [
+        "WGS84"
+      ]
+    },
+    "sourceCoordinateSystem": {
+      "enum": [
+        "WGS84",
+        "GCJ02",
+        "BD09",
+        "UNKNOWN"
+      ]
+    },
+    "pileNo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "weightKg": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "feeAmountFen": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "imageId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qualityFlags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "dimensionVersion": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "rawRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^bronze://"
+    }
+  }
+}
