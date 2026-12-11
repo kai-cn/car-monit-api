@@ -1,0 +1,28 @@
+== PG16/17/18 列存基准 ==
+  label      : pg16
+  target     : 127.0.0.1:55416/routechk2 (user=gaussdb)
+  version    : PostgreSQL 16.16 (Ubuntu 16.16-1.pgdg24.04+1) on x86_64-pc-linux-gnu, 
+  storage    : both  compression=zstd  copy=binary
+  load       : gantry_3m rows=200000 table_rows=gantry=3000000,fee=200000,enter=200000,exit=200000,prov=200000,station=200000,weight=200000,service=200000 threads=2 commit=1000000
+  jar        : /root/.codebuddy/artifact/repo/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar
+  out        : ../docs/flink/evidence/20261209-pg17-18-columnar/bench/pg16-gantry_3m-20261209-220506.csv
+
+-- warmup（不计入统计） --
+  heap     r0  W     216078 行/s   399.1 B/行  wall=20.90s
+  columnar r0  W     322344 行/s    38.4 B/行  wall=14.15s
+  heap     r1  AB    293509 行/s   399.1 B/行  wall=15.50s
+  columnar r1  AB    325974 行/s    38.5 B/行  wall=13.98s
+  columnar r2  BA    339637 行/s    38.5 B/行  wall=13.47s
+  heap     r2  BA    312323 行/s   399.1 B/行  wall=14.60s
+  heap     r3  AB    330206 行/s   399.2 B/行  wall=13.84s
+  columnar r3  AB    342626 行/s    38.5 B/行  wall=13.35s
+  columnar r4  BA    334143 行/s    38.5 B/行  wall=13.70s
+  heap     r4  BA    316638 行/s   399.1 B/行  wall=14.42s
+  heap     r5  AB    319675 行/s   399.1 B/行  wall=14.28s
+  columnar r5  AB    333738 行/s    38.5 B/行  wall=13.73s
+
+CSV: ../docs/flink/evidence/20261209-pg17-18-columnar/bench/pg16-gantry_3m-20261209-220506.csv
+storage        n      median       min       max    B/row
+columnar       5      334143    325974    342626     38.5
+heap           5      316638    293509    330206    399.1
+columnar / heap = 1.055x

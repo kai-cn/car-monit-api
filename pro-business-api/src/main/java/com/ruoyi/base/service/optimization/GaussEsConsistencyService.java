@@ -9,6 +9,7 @@ import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -250,7 +251,7 @@ public class GaussEsConsistencyService {
         // 避免依赖可能不存在的 Count API 类（ES 版本差异）。
         // Use SearchRequest(size=0 + track_total_hits) for an accurate doc count,
         // avoiding version-specific Count API classes.
-        RangeQueryBuilder range = QueryBuilders.rangeQuery(timeField)
+        RangeQueryBuilder range = Es9RangeQueryBuilder.range(timeField)
                 .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime);
         SearchSourceBuilder ssb = new SearchSourceBuilder().query(range).size(0).trackTotalHits(true);
         SearchRequest searchRequest = new SearchRequest(indexName);

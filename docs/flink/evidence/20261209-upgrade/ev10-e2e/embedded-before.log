@@ -1,0 +1,64 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-10 09:11:56.079 INFO  [main] E2ECli - ==== E2E 启动: duration=8s, rate=4.0 trips/s, sqlDir=deploy/sql, out=target/e2e-repro ====
+2026-12-10 09:11:56.771 INFO  [main] EmbeddedPostgres - Detected a Linux x86_64 system
+2026-12-10 09:11:56.796 INFO  [main] DefaultPostgresBinaryResolver - Detected distribution: 'Ubuntu'
+2026-12-10 09:11:56.802 INFO  [main] DefaultPostgresBinaryResolver - System specific postgres binaries found: 'postgres-linux-x86_64.txz'
+2026-12-10 09:11:57.179 INFO  [main] EmbeddedPostgres - Extracting Postgres...
+2026-12-10 09:11:59.051 INFO  [main] EmbeddedPostgres - Postgres binaries at /tmp/embedded-pg/PG-51058fb97a98f40a327ab26ce00228f6
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - The files belonging to this database system will be owned by user "nobody".
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - This user must also own the server process.
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - The database cluster will be initialized with locale "en_US.UTF-8".
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - The default text search configuration will be set to "english".
+2026-12-10 09:11:59.442 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:11:59.443 INFO  [initdb:pid(28629)] EmbeddedPostgres - Data page checksums are disabled.
+2026-12-10 09:11:59.443 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:11:59.443 INFO  [initdb:pid(28629)] EmbeddedPostgres - fixing permissions on existing directory /workspace/repo/car-monit-flink/target/embedded-pg/run-1796865116083 ... ok
+2026-12-10 09:11:59.443 INFO  [initdb:pid(28629)] EmbeddedPostgres - creating subdirectories ... ok
+2026-12-10 09:11:59.443 INFO  [initdb:pid(28629)] EmbeddedPostgres - selecting dynamic shared memory implementation ... posix
+2026-12-10 09:11:59.455 INFO  [initdb:pid(28629)] EmbeddedPostgres - selecting default max_connections ... 100
+2026-12-10 09:11:59.466 INFO  [initdb:pid(28629)] EmbeddedPostgres - selecting default shared_buffers ... 128MB
+2026-12-10 09:11:59.474 INFO  [initdb:pid(28629)] EmbeddedPostgres - selecting default time zone ... Asia/Singapore
+2026-12-10 09:11:59.564 INFO  [initdb:pid(28629)] EmbeddedPostgres - creating configuration files ... ok
+2026-12-10 09:11:59.672 INFO  [initdb:pid(28629)] EmbeddedPostgres - running bootstrap script ... ok
+2026-12-10 09:12:00.174 INFO  [initdb:pid(28629)] EmbeddedPostgres - performing post-bootstrap initialization ... ok
+2026-12-10 09:12:13.036 INFO  [initdb:pid(28629)] EmbeddedPostgres - syncing data to disk ... ok
+2026-12-10 09:12:13.128 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:12:13.128 INFO  [initdb:pid(28629)] EmbeddedPostgres - Success. You can now start the database server using:
+2026-12-10 09:12:13.128 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:12:13.128 INFO  [initdb:pid(28629)] EmbeddedPostgres -     /tmp/embedded-pg/PG-51058fb97a98f40a327ab26ce00228f6/bin/pg_ctl -D /workspace/repo/car-monit-flink/target/embedded-pg/run-1796865116083 -l logfile start
+2026-12-10 09:12:13.129 INFO  [initdb:pid(28629)] EmbeddedPostgres - 
+2026-12-10 09:12:13.147 INFO  [main] EmbeddedPostgres - c392b7cc-4d14-44c0-96fb-81dc8bb597be initdb completed in 00:00:14.001
+2026-12-10 09:12:13.150 INFO  [main] EmbeddedPostgres - c392b7cc-4d14-44c0-96fb-81dc8bb597be postmaster started as Process[pid=28644, exitValue="not exited"] on port 36013.  Waiting up to PT10S for server startup to finish.
+2026-12-10 09:12:13.286 INFO  [postgres:pid(28644)] EmbeddedPostgres - waiting for server to start....2026-12-10 09:12:13.286 +08 [28648] LOG:  starting PostgreSQL 15.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-10 09:12:13.286 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:13.286 +08 [28648] LOG:  listening on IPv6 address "::1", port 36013
+2026-12-10 09:12:13.287 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:13.286 +08 [28648] LOG:  listening on IPv4 address "127.0.0.1", port 36013
+2026-12-10 09:12:13.287 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:13.286 +08 [28648] LOG:  listening on Unix socket "/tmp/.s.PGSQL.36013"
+2026-12-10 09:12:13.361 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:13.361 +08 [28651] LOG:  database system was shut down at 2026-12-10 09:12:00 +08
+2026-12-10 09:12:13.364 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:13.364 +08 [28648] LOG:  database system is ready to accept connections
+2026-12-10 09:12:13.370 INFO  [postgres:pid(28644)] EmbeddedPostgres -  done
+2026-12-10 09:12:13.370 INFO  [postgres:pid(28644)] EmbeddedPostgres - server started
+2026-12-10 09:12:13.746 INFO  [main] EmbeddedPostgres - c392b7cc-4d14-44c0-96fb-81dc8bb597be postmaster startup finished in 00:00:00.598
+2026-12-10 09:12:13.746 INFO  [main] E2ECli - 内嵌 PostgreSQL 已启动: jdbc:postgresql://localhost:36013/postgres?user=postgres
+2026-12-10 09:12:14.124 INFO  [main] SqlRunner - SQL 脚本执行成功: 01-base-tables.sql
+2026-12-10 09:12:14.585 INFO  [main] SqlRunner - SQL 脚本执行成功: 02-trail-tables.sql
+2026-12-10 09:12:14.699 INFO  [main] SqlRunner - SQL 脚本执行成功: 03-indexes.sql
+2026-12-10 09:12:14.704 INFO  [main] SqlRunner - SQL 脚本执行成功: 05-outbox-v2.sql
+2026-12-10 09:12:16.181 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:16.181 +08 [28648] LOG:  received fast shutdown request
+2026-12-10 09:12:16.181 INFO  [postgres:pid(28644)] EmbeddedPostgres - 2026-12-10 09:12:16.181 +08 [28648] LOG:  aborting any active transactions
+2026-12-10 09:12:16.281 INFO  [main] EmbeddedPostgres - c392b7cc-4d14-44c0-96fb-81dc8bb597be shut down postmaster in 00:00:00.103
+2026-12-10 09:12:16.281 INFO  [pg_ctl:pid(28662)] EmbeddedPostgres - waiting for server to shut down.... done
+2026-12-10 09:12:16.282 INFO  [pg_ctl:pid(28662)] EmbeddedPostgres - server stopped
+Exception in thread "main" java.lang.NoClassDefFoundError: org/apache/kafka/common/requests/ControlledShutdownRequest$Builder
+	at java.base/java.lang.Class.getDeclaredMethods0(Native Method)
+	at java.base/java.lang.Class.privateGetDeclaredMethods(Class.java:3502)
+	at java.base/java.lang.Class.getDeclaredMethod(Class.java:2770)
+	at org.springframework.kafka.test.EmbeddedKafkaBroker.<clinit>(EmbeddedKafkaBroker.java:130)
+	at com.ruoyi.flink.tools.embedded.EmbeddedKafka.start(EmbeddedKafka.java:23)
+	at com.ruoyi.flink.tools.E2ECli.run(E2ECli.java:63)
+	at com.ruoyi.flink.tools.ToolCli.main(ToolCli.java:53)
+Caused by: java.lang.ClassNotFoundException: org.apache.kafka.common.requests.ControlledShutdownRequest$Builder
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:521)
+	... 7 more

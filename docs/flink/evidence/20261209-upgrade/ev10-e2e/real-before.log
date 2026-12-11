@@ -1,0 +1,21 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-10 09:12:37.474 INFO  [main] RealE2ECli - ==== 真实中间件 E2E: kafka=127.0.0.1:9092, jdbc=jdbc:postgresql://127.0.0.1:5433/routechk2?currentSchema=jl_data01, schema=jl_data01 ====
+2026-12-10 09:12:38.536 INFO  [main] DictionarySeeder - 门架字典写入 402 条
+2026-12-10 09:12:38.630 INFO  [main] DictionarySeeder - 门架IP字典写入 402 条
+2026-12-10 09:12:38.632 INFO  [main] DictionarySeeder - 收费站字典写入 29 条
+2026-12-10 09:12:38.633 INFO  [main] DictionarySeeder - 收费站IP字典写入 29 条
+2026-12-10 09:12:38.640 INFO  [main] DictionarySeeder - 服务区字典写入 40 条
+2026-12-10 09:12:38.641 INFO  [main] RealE2ECli - 字典播种完成: 902 行
+2026-12-10 09:12:40.343 INFO  [main] DictionaryLoader - 数据库门架字典加载 402 条
+2026-12-10 09:12:40.345 INFO  [main] DictionaryLoader - 数据库收费站字典加载 29 条
+2026-12-10 09:12:40.346 INFO  [main] DictionaryLoader - 数据库服务区字典加载 40 条
+2026-12-10 09:12:40.348 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1796865160214
+Exception in thread "main" java.lang.NoClassDefFoundError: org/apache/flink/connector/base/source/reader/RecordEmitter
+	at com.ruoyi.flink.job.TrailPipelineJob.build(TrailPipelineJob.java:91)
+	at com.ruoyi.flink.tools.RealE2ECli.run(RealE2ECli.java:83)
+	at com.ruoyi.flink.tools.ToolCli.main(ToolCli.java:56)
+Caused by: java.lang.ClassNotFoundException: org.apache.flink.connector.base.source.reader.RecordEmitter
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:521)
+	... 3 more

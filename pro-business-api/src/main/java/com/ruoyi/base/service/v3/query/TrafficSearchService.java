@@ -19,6 +19,7 @@ import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.PointInTimeBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -109,7 +110,7 @@ public class TrafficSearchService {
         }
 
         BoolQueryBuilder bool = QueryBuilders.boolQuery();
-        bool.filter(QueryBuilders.rangeQuery(timeField)
+        bool.filter(Es9RangeQueryBuilder.range(timeField)
                 .format("epoch_millis")
                 .gte(req.getStartMillis())
                 .lte(req.getEndMillis()));

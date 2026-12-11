@@ -1,0 +1,22 @@
+=== 场景一：ES 堆 1G、容器上限 1.5G，与全栈共存 ===
+结果：ES 在基准第 1 轮期间被 cgroup OOM kill。
+
+直接观测（22:54 当时）：
+  docker inspect cmt-es -> OOMKilled=true, ExitCode=137
+  docker ps -a          -> cmt-es  Exited (137)
+  docker stats          -> cmt-es  1.455GiB / 1.465GiB（打满容器上限）
+  /sys/fs/cgroup/memory.current = 8,588,828,672 / 8,589,934,592（99.99%）
+
+现存可复核的痕迹（容器随后被重建，OOMKilled 标志随容器元数据丢失，故以 cgroup 计数为准）：
+  memory.max    = 8589934592
+  memory.peak   = 8596844544   <-- 峰值超过上限 6.9 MB，说明发生过回收/击杀
+  memory.events = oom 2  oom_kill 1  max 2536779
+
+旁证：
+  1) 该轮基准 rep1 的 e2e 只有 2,882 ev/s（其余 3 轮无 ES 负载时 5,5xx~6,0xx）；
+  2) 22:57 用 es-bench.py 探活，脚本重试 180s 后报 "ES 未就绪: http://127.0.0.1:9200"，
+     而当时宿主机 curl 也不通 —— ES 已退出。
+
+=== 场景二/三：ES 堆压到 512m、容器上限 1.1G ===
+  cmt-es 稳定运行（Up，未 OOM），容器占用约 990MiB
+  但 memory.peak 仍为 8,596,844,544 / 8,589,934,592 —— 整机始终贴着上限跑

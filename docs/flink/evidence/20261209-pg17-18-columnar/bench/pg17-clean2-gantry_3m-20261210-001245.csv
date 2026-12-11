@@ -1,0 +1,6 @@
+ts,label,case,storage,compression,copy_format,threads,commit_rows,rep,order,rows,total_seconds,rows_per_sec,wall_seconds,gantry_bytes,bytes_per_row,port,db,heap_mode
+2026-12-10T00:13:16+08:00,pg17-clean2,gantry_3m,columnar,zstd,binary,2,1000000,1,--,4400000,4400000,322108,14.20,169295872,38.5,55417,routechk2,logged
+2026-12-10T00:13:30+08:00,pg17-clean2,gantry_3m,columnar,zstd,binary,2,1000000,2,--,4400000,4400000,328383,13.93,169271296,38.5,55417,routechk2,logged
+2026-12-10T00:13:51+08:00,pg17-clean2,gantry_3m,columnar,zstd,binary,2,1000000,3,--,4400000,4400000,221317,20.44,169181184,38.5,55417,routechk2,logged
+2026-12-10T00:14:06+08:00,pg17-clean2,gantry_3m,columnar,zstd,binary,2,1000000,4,--,4400000,4400000,315752,14.48,169287680,38.5,55417,routechk2,logged
+2026-12-10T00:14:24+08:00,pg17-clean2,gantry_3m,columnar,zstd,binary,2,1000000,5,--,4400000,4400000,266861,17.03,169164800,38.4,55417,routechk2,logged

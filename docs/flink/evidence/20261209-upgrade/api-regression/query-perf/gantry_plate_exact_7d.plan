@@ -1,0 +1,20 @@
+Limit  (cost=8321.02..8323.46 rows=21 width=70) (actual rows=16.00 loops=1)
+  Buffers: shared hit=6630
+  ->  Gather Merge  (cost=8321.02..8323.46 rows=21 width=70) (actual rows=16.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=6630
+        ->  Sort  (cost=7320.99..7321.02 rows=9 width=70) (actual rows=5.33 loops=3)
+              Sort Key: snapshottime DESC
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=6630
+              Worker 0:  Sort Method: quicksort  Memory: 25kB
+              Worker 1:  Sort Method: quicksort  Memory: 25kB
+              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..7320.85 rows=9 width=70) (actual rows=5.33 loops=3)
+                    Filter: (((platenumber)::text = '赣FV948D'::text) AND (snapshottime >= (now() - '7 days'::interval)))
+                    Rows Removed by Filter: 23860
+                    Buffers: shared hit=6556
+Planning:
+  Buffers: shared hit=127
+Planning Time: 0.453 ms
+Execution Time: 13.754 ms

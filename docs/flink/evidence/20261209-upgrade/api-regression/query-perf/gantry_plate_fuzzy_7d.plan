@@ -1,0 +1,10 @@
+Limit  (cost=0.00..8391.64 rows=8 width=70) (actual rows=16.00 loops=1)
+  Buffers: shared hit=6556
+  ->  Seq Scan on ods_rt_szdn_snapshot_flow_addcode  (cost=0.00..8391.64 rows=8 width=70) (actual rows=16.00 loops=1)
+        Filter: (((platenumber)::text ~~ '%948D%'::text) AND (snapshottime >= (now() - '7 days'::interval)))
+        Rows Removed by Filter: 71581
+        Buffers: shared hit=6556
+Planning:
+  Buffers: shared hit=103
+Planning Time: 0.420 ms
+Execution Time: 19.817 ms

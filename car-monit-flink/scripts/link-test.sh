@@ -110,14 +110,27 @@ done
 say "作业状态: ${state:-UNKNOWN}"
 [[ "$state" == "RUNNING" ]] || { say "作业未进入 RUNNING"; exit 1; }
 
+# RUNNING 只代表 JobManager 接受了图，Source 的分区分配是异步的；startup=latest 下
+# 若生产端先发完，开头的事件会被跳过（实测 2.2 万条只收到 394 条）。
+# 等 consumer 真正分配完再发数，否则「新增行数」测的是竞态而不是链路。
+say "等待 Source 完成分区分配（5s）"
+sleep 5
+
 say "== 5. 发送 $TRIPS 个行程的模拟流水（rate=$RATE/s, dup=2%, 事件时间起点=$EVENT_START UTC） =="
 DUR=$(( TRIPS / RATE + 3 ))
 SIMLOG="$EVID/sim.log"
+# --network 必须与作业字典同源：模拟器默认用 RoadNetworkFactory 现生成一张路网，
+# 而 Flink 侧 Dictionary 读的是 classpath 的 /road-network.json。两张路网的门架编码
+# 大体同形但坐标不同，聚合出来的轨迹会出现「1 秒位移 10.9 km」这类越界点
+# （实测 1.9% 相邻点对 >200 km/h，最大 39,321 km/h，见 24 号文档 EV-19）。
+ROAD_NETWORK="${ROAD_NETWORK:-$ROOT/flink-trail-common/src/main/resources/road-network.json}"
+[[ -f "$ROAD_NETWORK" ]] || { say "缺少路网文件 $ROAD_NETWORK（模拟器与作业字典必须同源）"; exit 1; }
 "$JAVA_BIN" -Xmx1g -Dfile.encoding=UTF-8 -jar "$SIM_JAR" --mode=produce \
   --bootstrap=127.0.0.1:9092 --topic=device-raw-data \
   --rate="$RATE" --duration="$DUR" --trips="$TRIPS" \
   --start="$EVENT_START" \
   --time-scale=1 --dup-rate=0.02 --late-rate=0.0 \
+  --network="$ROAD_NETWORK" \
   --seed="$RANDOM" > "$SIMLOG" 2>&1
 tail -2 "$SIMLOG" | tee -a "$LOG"
 SENT=$(grep -oE "sent=[0-9]+" "$SIMLOG" | tail -1 | cut -d= -f2)
@@ -197,6 +210,31 @@ SELECT count(*) pairs,
                       THEN km / (extract(epoch from (ct-pct))/3600.0) END)::numeric, 1) max_speed_kmh
 FROM d;"
 
+# 7.5 的越界数必须进判定：以前只打印不判定，1.9% 的点对越界（最大 39,321 km/h）
+# 仍会输出 PASS，等于这条校验形同虚设（EV-19）。
+SPEED_BAD=$(psql_q "WITH s AS (
+  SELECT cid, trailpoints FROM jl_data01.zdata_trail_fitting
+  WHERE extime >= current_date AND array_length(trailpoints,1) >= 2 LIMIT 500
+), p AS (
+  SELECT cid, ord, (pt::jsonb->>'captureTime')::timestamptz ct,
+         (pt::jsonb->>'lon')::numeric lon, (pt::jsonb->>'lat')::numeric lat
+  FROM s, unnest(trailpoints) WITH ORDINALITY u(pt, ord)
+), j AS (
+  SELECT cid, ct, lon, lat,
+         lag(ct) OVER (PARTITION BY cid ORDER BY ord) pct,
+         lag(lon) OVER (PARTITION BY cid ORDER BY ord) plon,
+         lag(lat) OVER (PARTITION BY cid ORDER BY ord) plat
+  FROM p
+), d AS (
+  SELECT ct, pct, plon IS NOT NULL AND ct > pct AS ok,
+         6371 * 2 * asin(sqrt(power(sin(radians((lat-plat)/2)),2)
+           + cos(radians(plat))*cos(radians(lat))*power(sin(radians((lon-plon)/2)),2))) AS km
+  FROM j WHERE pct IS NOT NULL
+)
+SELECT count(*) FILTER (WHERE ok AND extract(epoch from (ct-pct)) > 0
+                        AND km / (extract(epoch from (ct-pct))/3600.0) > 200) FROM d;")
+say "速度越界点对: ${SPEED_BAD:-?}"
+
 say "-- 7.6 冷热分区落位（新数据必须进 heap 热分区，columnar 不支持 DELETE） --"
 psql_t "SELECT c.relname AS part,
        CASE WHEN c.relam = (SELECT oid FROM pg_am WHERE amname='columnar') THEN 'columnar' ELSE 'heap' END AS am,
@@ -234,6 +272,7 @@ say "== 8. 判定 =="
 [[ "$D_ARCHIVE" -gt 0 ]] || fail "原始归档新增为 0"
 [[ "${ODS_TOTAL:-0}" -gt 0 ]] || fail "8 张 ODS 流水表均无写入"
 [[ "$D_DLQ" -eq 0 ]] || fail "出现 $D_DLQ 条解析失败（DLQ）"
+[[ "${SPEED_BAD:-1}" -eq 0 ]] || fail "轨迹相邻点速度越界 ${SPEED_BAD} 处（>200km/h，模拟器与作业路网是否同源？）"
 say "结论: $( [[ $FAILED -eq 0 ]] && echo PASS || echo FAIL )"
 
 if [[ $KEEP_JOB -eq 0 ]]; then

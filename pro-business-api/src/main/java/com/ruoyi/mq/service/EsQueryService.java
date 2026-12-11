@@ -10,6 +10,7 @@ import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.stereotype.Service;
@@ -112,10 +113,10 @@ public class EsQueryService {
 
         // 时间范围查询（使用 < 代替 <=，符合分区裁剪原则）
         if (startTime != null) {
-            boolQuery.filter(QueryBuilders.rangeQuery("snapshotTime").gte(formatDateTime(startTime)));
+            boolQuery.filter(Es9RangeQueryBuilder.range("snapshotTime").gte(formatDateTime(startTime)));
         }
         if (endTime != null) {
-            boolQuery.filter(QueryBuilders.rangeQuery("snapshotTime").lt(formatDateTime(endTime.plusDays(1))));
+            boolQuery.filter(Es9RangeQueryBuilder.range("snapshotTime").lt(formatDateTime(endTime.plusDays(1))));
         }
 
         // 等值查询

@@ -111,6 +111,11 @@ public final class SimulatorCli {
             int threads = Integer.parseInt(options.getOrDefault("threads", "0"));
             java.util.Map<String, Long> tableTargets =
                     BulkDataGenerator.parseTableTargets(options.get("table-rows"));
+            // 必须在 CopyRowWriter 类加载前设置：FLUSH_BYTES 是 static final。
+            String flushBytes = options.get("copy-flush-bytes");
+            if (flushBytes != null && !flushBytes.trim().isEmpty()) {
+                System.setProperty("copy.flush.bytes", flushBytes.trim());
+            }
             BulkDataGenerator generator = new BulkDataGenerator(options.get("jdbc-url"), options.get("jdbc-user"),
                     options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"),
                     Long.parseLong(options.getOrDefault("seed", "20261202")), days, seedTrails,
@@ -118,6 +123,9 @@ public final class SimulatorCli {
             generator.withBatchOptions(
                     Long.parseLong(options.getOrDefault("commit-rows", "0")),
                     options.get("columnar-compression"));
+            generator.withColumnarTuning(
+                    intOrNull(options.get("columnar-stripe-row-limit")),
+                    intOrNull(options.get("columnar-chunk-group-row-limit")));
             generator.withSkipAnalyze(Boolean.parseBoolean(options.getOrDefault("skip-analyze", "false")));
             generator.withDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
             generator.withCopyFormat(options.getOrDefault("copy-format", "text"));
@@ -300,6 +308,14 @@ public final class SimulatorCli {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(Json.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(network));
         }
+    }
+
+    /** 解析可选的整数参数：缺省或空串返回 null，交给下游按库默认值处理。 */
+    private static Integer intOrNull(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        return Integer.valueOf(text.trim());
     }
 
     private static Map<String, String> parse(String[] args) {

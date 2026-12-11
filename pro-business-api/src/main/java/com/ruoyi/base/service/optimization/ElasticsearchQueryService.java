@@ -2,6 +2,7 @@ package com.ruoyi.base.service.optimization;
 
 import com.alibaba.fastjson2.JSON;
 import com.ruoyi.base.domain.*;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHost;
 import org.elasticsearch.action.search.SearchRequest;
@@ -156,7 +157,7 @@ public class ElasticsearchQueryService {
             BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
 
             // 2. 时间范围查询（必须条件，缩小搜索范围
-            RangeQueryBuilder timeQuery = QueryBuilders.rangeQuery("snapshottime")
+            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("snapshottime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
                     .lte(endTime);
@@ -285,7 +286,7 @@ public class ElasticsearchQueryService {
             BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
 
             // 时间范围
-            RangeQueryBuilder timeQuery = QueryBuilders.rangeQuery("transtime")
+            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("transtime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
                     .lte(endTime);
@@ -353,7 +354,7 @@ public class ElasticsearchQueryService {
             BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
 
             // 时间范围
-            RangeQueryBuilder timeQuery = QueryBuilders.rangeQuery("extime")
+            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("extime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
                     .lte(endTime);
@@ -506,7 +507,7 @@ public class ElasticsearchQueryService {
                             key, indexName, profile.timeField);
                     continue;
                 }
-                RangeQueryBuilder range = QueryBuilders.rangeQuery(profile.timeField)
+                RangeQueryBuilder range = Es9RangeQueryBuilder.range(profile.timeField)
                         .format("yyyy-MM-dd HH:mm:ss");
                 if (key.endsWith("_gte")) {
                     range.gte(value);

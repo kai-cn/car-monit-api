@@ -8,15 +8,16 @@
  */
 package com.ruoyi.flink.job.sink;
 
-import org.apache.flink.api.common.functions.OpenContext;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.model.TrailFittingRow;
 import com.ruoyi.flink.common.model.TrailPoint;
 import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Json;
+import org.apache.flink.api.connector.sink2.Sink;
+import org.apache.flink.api.connector.sink2.SinkWriter;
+import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.apache.flink.metrics.Counter;
-import org.apache.flink.streaming.api.functions.sink.legacy.RichSinkFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import redis.clients.jedis.Jedis;
@@ -31,7 +32,7 @@ import java.util.Map;
 /**
  * 活跃轨迹 Redis 副本。
  */
-public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
+public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<TrailFittingRow> {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(RedisLiveTrailSink.class);
@@ -60,19 +61,24 @@ public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
     }
 
     @Override
-    public void open(OpenContext parameters) {
+    public SinkWriter<TrailFittingRow> createWriter(WriterInitContext context) {
+        init(context);
+        return this;
+    }
+
+    private void init(WriterInitContext context) {
         JedisPoolConfig config = new JedisPoolConfig();
         config.setMaxTotal(8);
         config.setMaxIdle(4);
         String password = options.get("redis.password", "");
         pool = new JedisPool(config, options.get("redis.host"), options.getInt("redis.port"),
                 2000, password.isEmpty() ? null : password);
-        written = getRuntimeContext().getMetricGroup().counter("redis.live.written");
-        rejected = getRuntimeContext().getMetricGroup().counter("redis.live.rejected");
+        written = context.metricGroup().counter("redis.live.written");
+        rejected = context.metricGroup().counter("redis.live.rejected");
     }
 
     @Override
-    public void invoke(TrailFittingRow row, Context context) {
+    public void write(TrailFittingRow row, SinkWriter.Context context) {
         try {
             writeLive(row);
         } catch (RuntimeException e) {
@@ -83,6 +89,11 @@ public class RedisLiveTrailSink extends RichSinkFunction<TrailFittingRow> {
             rejected.inc();
             LOG.warn("实时轨迹写入 Redis 失败，已跳过该条: cid={}, err={}", row.getCid(), e.toString());
         }
+    }
+
+    @Override
+    public void flush(boolean endOfInput) {
+        // 逐条直写，无缓冲
     }
 
     private void writeLive(TrailFittingRow row) {

@@ -1,0 +1,4 @@
+ts,label,rep,rate_trips,produce_s,sent_events,archived,ods_rows,trail_rows,outbox_rows,dlq_rows,drain_s,total_s,produce_ev_s,e2e_ev_s,archive_window_s,archive_ev_s,cpu_flink_tm,cpu_pg,cpu_kafka,cpu_redis,parallelism,redis
+2026-12-09T22:29:44+08:00,legacy-sink,1,2000,10,83957,83957,83957,2004,3581,0,32,111,8395,1053,79,1053,320.14,208.32,19.68,2.19,2,true
+2026-12-09T22:30:40+08:00,legacy-sink,2,2000,7,83742,83600,83600,2002,2036,0,31,44,11963,6384,13,6384,255.51,108.68,15.45,4.76,2,true
+2026-12-09T22:31:43+08:00,legacy-sink,3,2000,8,83359,83200,83200,1901,1935,0,33,48,10419,5546,15,5546,286.53,105.42,15.36,3.78,2,true

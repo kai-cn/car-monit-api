@@ -14,6 +14,7 @@ import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.core.CountRequest;
 import org.elasticsearch.client.core.CountResponse;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortBuilders;
@@ -197,7 +198,7 @@ public class TrafficReconciliationService {
             while (esDocs.size() < maxDocs) {
                 int size = Math.min(1000, maxDocs - esDocs.size());
                 SearchSourceBuilder source = new SearchSourceBuilder()
-                        .query(QueryBuilders.rangeQuery(time)
+                        .query(Es9RangeQueryBuilder.range(time)
                                 .format("epoch_millis").gte(start).lt(end))
                         .size(size)
                         .fetchSource(false)
@@ -319,7 +320,7 @@ public class TrafficReconciliationService {
 
         try {
             CountRequest request = new CountRequest(table.readAlias());
-            request.query(QueryBuilders.rangeQuery(table.getTimeField())
+            request.query(Es9RangeQueryBuilder.range(table.getTimeField())
                     .format("epoch_millis")
                     .gte(bucketStart)
                     .lt(bucketEnd));

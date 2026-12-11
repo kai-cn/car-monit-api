@@ -161,6 +161,12 @@ public class BulkDataGenerator {
     /** 列存压缩算法（none/lz4/zstd/pglz）；null 或空表示沿用库默认。 */
     private String columnarCompression = null;
 
+    /** Citus columnar 的 stripe 行数上限；null 表示沿用库默认（150000）。 */
+    private Integer columnarStripeRowLimit = null;
+
+    /** Citus columnar 的 chunk group 行数上限；null 表示沿用库默认（10000）。 */
+    private Integer columnarChunkGroupRowLimit = null;
+
     /** 跳过造数后的 ANALYZE（基准测试用；ANALYZE 大 text[] 表可能耗时数十秒）。 */
     private boolean skipAnalyze = false;
 
@@ -248,6 +254,20 @@ public class BulkDataGenerator {
     public BulkDataGenerator withBatchOptions(long commitRows, String columnarCompression) {
         this.commitRows = Math.max(0L, commitRows);
         this.columnarCompression = columnarCompression;
+        return this;
+    }
+
+    /**
+     * 设置 Citus columnar 的 stripe / chunk group 行数上限。
+     *
+     * <p>stripe 是列存写缓冲的基本单位；默认 150000 行。并发写多张表时，
+     * 内存峰值近似 {@code 并发数 × stripe_rows × 列数 × 每列缓冲}，
+     * 8 GiB 沙箱下适当调小可避免 OOM，但过小会增加 stripe 数、降低压缩率。
+     * 传 {@code null} 表示沿用库默认。</p>
+     */
+    public BulkDataGenerator withColumnarTuning(Integer stripeRowLimit, Integer chunkGroupRowLimit) {
+        this.columnarStripeRowLimit = stripeRowLimit;
+        this.columnarChunkGroupRowLimit = chunkGroupRowLimit;
         return this;
     }
 
@@ -975,6 +995,14 @@ public class BulkDataGenerator {
                             + "（openGauss 请用建表选项 WITH (COMPRESSION=...)）");
                 }
             }
+            // Citus columnar 的 stripe/chunk 行数上限。默认 150000/10000；
+            // 并发写多表时按内存预算调小，单表大装载可调大以减少 stripe 数。
+            if (columnarStripeRowLimit != null && gucs.contains("columnar.stripe_row_limit")) {
+                st.execute("SET columnar.stripe_row_limit = " + columnarStripeRowLimit);
+            }
+            if (columnarChunkGroupRowLimit != null && gucs.contains("columnar.chunk_group_row_limit")) {
+                st.execute("SET columnar.chunk_group_row_limit = " + columnarChunkGroupRowLimit);
+            }
             // openGauss 列存写回批量：默认每列 8 MB 触发一次回写。这里提到 32 MB / 4 MB 阈值，
             // 但 3 轮 A/B 实测收益在噪声内（96,899 vs 94,224 行/s，±5%），**未确认有效**；
             // 保留是因为对 2000 万行以上大批次可能有边际收益，见 docs/flink/20 §2.4。
@@ -1010,6 +1038,21 @@ public class BulkDataGenerator {
             }
         } catch (java.sql.SQLException e) {
             LOG.warn("读取 pg_settings 失败，按「全部参数可用」处理: {}", e.getMessage());
+        }
+        // citus_columnar 的 columnar.* 是扩展模块注册的 GUC：模块在本后端尚未加载时
+        // 不出现在 pg_settings 里，但 SET 仍会作为 placeholder 被接受、并在模块加载时生效。
+        // 只按 pg_settings 判断会把 --columnar-stripe-row-limit 静默丢弃（EV-11）。
+        // 因此用 pg_am 判断列存能力，有列存访问方法就补上这三个参数名。
+        try (java.sql.Statement st = conn.createStatement();
+             java.sql.ResultSet rs = st.executeQuery(
+                     "SELECT count(*) FROM pg_am WHERE amname = 'columnar'")) {
+            if (rs.next() && rs.getInt(1) > 0) {
+                names.add("columnar.compression");
+                names.add("columnar.stripe_row_limit");
+                names.add("columnar.chunk_group_row_limit");
+            }
+        } catch (java.sql.SQLException e) {
+            LOG.warn("探测 columnar 访问方法失败，列存调优参数将不可用: {}", e.getMessage());
         }
         GUC_CACHE.put(key, names);
         return names;

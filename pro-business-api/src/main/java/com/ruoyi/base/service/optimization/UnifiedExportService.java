@@ -11,6 +11,7 @@ import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
@@ -337,7 +338,7 @@ public class UnifiedExportService {
 
     private RangeQueryBuilder buildTimeRange(UnifiedQueryService.DataSource ds,
                                               String startTime, String endTime) {
-        return QueryBuilders.rangeQuery(resolveTimeField(ds))
+        return Es9RangeQueryBuilder.range(resolveTimeField(ds))
                 .format("yyyy-MM-dd HH:mm:ss")
                 .gte(startTime)
                 .lte(endTime);

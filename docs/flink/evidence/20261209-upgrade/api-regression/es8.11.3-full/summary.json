@@ -1,0 +1,8 @@
+{
+  "passed": 8,
+  "failed": 2,
+  "failed_cases": [
+    "fee_list",
+    "stats_group"
+  ]
+}

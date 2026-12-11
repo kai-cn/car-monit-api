@@ -2,6 +2,7 @@ package com.ruoyi.base.service.optimization;
 
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
+import com.ruoyi.mq.config.Es9RangeQueryBuilder;
 import org.apache.http.HttpHost;
 import org.apache.http.util.EntityUtils;
 import org.elasticsearch.action.search.*;
@@ -193,7 +194,7 @@ public class LargeScaleQueryService {
         long start = System.currentTimeMillis();
         try {
             BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-            boolQuery.filter(QueryBuilders.rangeQuery(target.timeField)
+            boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
                     .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
 
             if (fuzzyFields != null && !fuzzyFields.isEmpty()) {
@@ -267,7 +268,7 @@ public class LargeScaleQueryService {
         long start = System.currentTimeMillis();
         try {
             BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-            boolQuery.filter(QueryBuilders.rangeQuery(target.timeField)
+            boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
                     .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
             if (fuzzyFields != null) {
                 for (Map.Entry<String, String> entry : fuzzyFields.entrySet()) {
@@ -399,7 +400,7 @@ public class LargeScaleQueryService {
         log.info("[导出任务] taskId={}, type={} 开始执行", taskId, type);
 
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-        boolQuery.filter(QueryBuilders.rangeQuery(target.timeField)
+        boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
                 .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
         if (fuzzyFields != null) {
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {

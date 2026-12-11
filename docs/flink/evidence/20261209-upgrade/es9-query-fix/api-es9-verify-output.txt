@@ -1,0 +1,15 @@
+=== snapshot_list (exact plate) ===
+✅ 无 DSL 解析错误
+{"total":0,"rows":[],"code":200,"msg":"查询成功"}
+
+=== carTrackQueryByCarNo (V3) ===
+✅ 无 DSL 解析错误
+{"total":2,"rows":[{"trailUuid":"赣FV948D","enterTime":null,"tracks":{"uuid":"70c8d95aab923bc79ac9742eac9cf299","type":null,"pointCount":null,"plateKey":"赣FV948D","enterTime":"2026-12-10 03:59:53","exitTime":"2026-12-10 05:05:46","trailPoints":"","enterLocationcode":null,"exitLocationcode":null,"trackJosn":null,"enaxlecount":2,"entolllaneid":"L1","entollstationid":"G0070360030003","entollstatio
+=== api/v1/large carTrack ===
+✅ 无 DSL 解析错误
+{"code":200,"message":"ok","dataSource":"TRAIL","pageNum":1,"pageSize":10,"data":[]}
+
+=== api/v1/large stats/group ===
+✅ 无 DSL 解析错误
+{"code":500,"message":"统计查询异常：Elasticsearch exception [type=index_not_found_exception, reason=no such index [snapshot_flow]]"}
+

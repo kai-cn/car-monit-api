@@ -1,0 +1,14 @@
+Limit  (cost=5623.66..5623.70 rows=18 width=43) (actual rows=0.00 loops=1)
+  Buffers: shared hit=4078
+  ->  Sort  (cost=5623.66..5623.70 rows=18 width=43) (actual rows=0.00 loops=1)
+        Sort Key: transtime DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=4078
+        ->  Seq Scan on ods_lwzxsfsj_fee_records_01  (cost=0.00..5623.28 rows=18 width=43) (actual rows=0.00 loops=1)
+              Filter: (((vehicleplate)::text = '赣FV948D'::text) AND (transtime >= (now() - '7 days'::interval)))
+              Rows Removed by Filter: 60421
+              Buffers: shared hit=4075
+Planning:
+  Buffers: shared hit=125
+Planning Time: 0.432 ms
+Execution Time: 16.976 ms
