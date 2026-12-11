@@ -1,0 +1,20 @@
+........................................................................ [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+../../root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/starlette/testclient.py:45
+  /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_gold_pipeline.py: 36 warnings
+  /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:721: UserWarning: Delete operation did not match any records
+    self.delete(
+
+tests/test_gold_pipeline.py::TestIdempotency::test_other_days_are_untouched
+tests/test_gold_pipeline.py::TestMissingInput::test_zero_events_is_empty_not_degraded
+  /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:1795: UserWarning: Delete operation did not match any records
+    tx.delete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+220 passed, 39 warnings in 33.58s

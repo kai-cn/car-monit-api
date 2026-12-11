@@ -1,0 +1,94 @@
+# ============================================================================
+# 文件：.github/workflows/unified-platform-contract.yml
+# 用途：契约运行时（T-01）与跨语言对拍门禁（T-12）。
+#
+# 为什么单独一个工作流：unified-platform-spec.yml 的 toolchain-tests 只跑
+# `python tools/unified-platform/tests/test_toolchain.py`，不覆盖需要 JVM 的对拍；
+# 而把 Java 构建塞进那个 job 会让一个纯 Python 门禁变成 10 分钟的双语言流水线。
+#
+# 两道门禁，任何一道红都阻断：
+#   1) JDK 21 跑 unified-contract 单测（52 个用例，含 RFC 8785 向量与"改坏必红"元测试）
+#   2) Python 侧与 Java CLI 对拍（1 万随机双精度 + 3 千嵌套结构 + 16 个负向样本）
+#
+# 依赖纪律：unified-contract 零三方依赖、Java 21 字节码（ADR-062 修订）。本工作流用 JDK 21
+# 构建，正是为了让"降回低版本 JDK 导致 major<65"这类退化在 CI 就暴露。
+# ============================================================================
+name: unified-platform-contract
+
+on:
+  push:
+    branches: ["master", "docs/unified-lakehouse-v1"]
+    paths:
+      - "unified-contract/**"
+      - "tools/unified-platform/jcs.py"
+      - "tools/unified-platform/validate_events.py"
+      - "tools/unified-platform/tests/test_contract_parity.py"
+      - "contracts/unified-platform/**"
+      - "docs/unified-platform/appendix/D-来源注册表.json"
+      - ".github/workflows/unified-platform-contract.yml"
+  pull_request:
+    paths:
+      - "unified-contract/**"
+      - "tools/unified-platform/jcs.py"
+      - "tools/unified-platform/validate_events.py"
+      - "tools/unified-platform/tests/test_contract_parity.py"
+      - "contracts/unified-platform/**"
+      - "docs/unified-platform/appendix/D-来源注册表.json"
+      - ".github/workflows/unified-platform-contract.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: unified-platform-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contract-parity:
+    name: contract runtime + parity (jdk 8 / py3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-contract-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-contract-${{ runner.os }}-
+            maven-${{ runner.os }}-
+
+      - name: 契约运行时单测
+        run: mvn -B -ntp -pl unified-contract -am test
+
+      - name: 字节码版本自证（major 必须为 65）
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          data = Path("unified-contract/target/classes/com/ruoyi/contract/ContractModule.class").read_bytes()
+          major = int.from_bytes(data[6:8], "big")
+          assert major == 65, f"Java 21 字节码应为 major 65，实际 {major}"
+          print(f"bytecode major={major} OK")
+          PY
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装对拍依赖
+        run: python -m pip install --quiet pytest jsonschema
+
+      - name: Python ↔ Java 对拍
+        run: python -m pytest tools/unified-platform/tests/test_contract_parity.py -q
+
+      - name: 工具链回归
+        run: python tools/unified-platform/tests/test_toolchain.py

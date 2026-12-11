@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.1, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/repo
+collected 74 items
+
+tools/unified-platform/tests/test_contract_parity.py .............       [ 17%]
+tools/unified-platform/tests/test_toolchain.py ......................... [ 51%]
+....................................                                     [100%]
+
+============================== 74 passed in 5.30s ==============================

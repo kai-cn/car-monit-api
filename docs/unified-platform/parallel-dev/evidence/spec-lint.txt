@@ -1,0 +1,22 @@
+==================================================================
+统一平台 Spec 一致性门禁
+==================================================================
+  C01 链接完整性            ok  (0 错)
+  C02 版本头              ok  (0 错)
+  C03 ADR 编号           ok  (0 错)
+  C04 OPEN 编号          ok  (0 错)
+  C05 接口矩阵             ok  (0 错)
+  C06 附录交叉引用           ok  (0 错)
+  C07 README 规模声明      ok  (0 错)
+  C08 Mermaid 结构       ok  (0 错)
+  C09 机读附录             ok  (0 错)
+  C10 DDL 表清单          ok  (0 错)
+  C11 指标阈值规则           ok  (0 错)
+  C12 迁移集一致性           ok  (0 错)
+------------------------------------------------------------------
+统计: links=317  adr=22  open=20  endpoints=452  disposition={'KEEP': 112, 'OUT_OF_SCOPE': 153, 'MIGRATE': 66, 'ADAPT': 121}  wildcard_metrics=2  sources=12  event_types=12  source_pairs=12  mermaid=10  ddl_tables=11  metric_rules=35  migration_tables=11
+------------------------------------------------------------------
+WARN  C06 [C-指标注册表.csv]  export.task.rows 端点 /portal/export/* 为跨切面指标，未绑定单一 OpenAPI 路径
+WARN  C06 [C-指标注册表.csv]  api.freshness_seconds 端点 所有 /portal/* 为跨切面指标，未绑定单一 OpenAPI 路径
+==================================================================
+结果: PASS  errors=0 warnings=2

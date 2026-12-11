@@ -19,7 +19,7 @@ public final class ContractModule {
     public static final String CONTRACT_VERSION = "1";
 
     /** 实现版本。T-01 落地 JCS 后改为语义化版本，并在 CHANGELOG 记录行为变更。 */
-    public static final String IMPLEMENTATION_VERSION = "0.1.0-skeleton";
+    public static final String IMPLEMENTATION_VERSION = "1.0.0";
 
     private ContractModule() {
         // 常量类，禁止实例化
@@ -28,7 +28,7 @@ public final class ContractModule {
     /**
      * 启动自证串，直接打进日志。
      *
-     * @return 形如 {@code unified-contract/1 (0.1.0-skeleton)}
+     * @return 形如 {@code unified-contract/1 (1.0.0)}
      */
     public static String describe() {
         return "unified-contract/" + CONTRACT_VERSION + " (" + IMPLEMENTATION_VERSION + ")";
