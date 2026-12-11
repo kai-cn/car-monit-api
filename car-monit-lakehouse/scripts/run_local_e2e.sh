@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 端到端自检：不依赖 Kafka/MinIO，用本地 sqlite catalog + JSONL 回放跑通
-# bootstrap → sample → ingest → silver（含设备日可用性与维度）→ reconcile → 维护计划 → API。
+# bootstrap → sample → ingest → silver（含设备日可用性与维度）→ reconcile
+# → gold → dualrun → layer-contract → 维护计划 → API。
 #
 #   ./scripts/run_local_e2e.sh
 #
@@ -52,6 +53,30 @@ python3 -m lakehouse.cli silver --date 2026-12-11 | grep -E '"written"|"unchange
 
 step "reconcile（Bronze↔Silver 覆盖）"
 python3 -m lakehouse.cli reconcile --start 2026-12-11 --end 2026-12-11 --scope silver
+
+step "gold（Silver → Gold，9 主题）"
+# 先落文件再统计：管道接 head 会让 python 吃 SIGPIPE，pipefail 下整脚本直接退出。
+# 退出码 3 = 有主题 DEGRADED（本环境必然：服务区营收无来源、轨迹由 Flink 写），
+# 是预期状态，不是失败；其余非 0 才是真失败。
+run_gold() {
+  local out="$1"
+  local code=0
+  python3 -m lakehouse.cli gold --date 2026-12-11 --out "$out" > /dev/null || code=$?
+  if [[ "$code" != "0" && "$code" != "3" ]]; then
+    echo "gold 失败：退出码 $code" >&2
+    exit "$code"
+  fi
+  grep -o '"status": "[A-Z]*"' "$out" | sort | uniq -c
+  grep -o '"rows": [0-9]*' "$out" | awk -F': ' '{sum += $2} END {print "Gold 总行数:", sum}'
+  return 0
+}
+run_gold "$WORK/gold.json"
+
+step "gold（重跑，行数应不变）"
+run_gold "$WORK/gold2.json"
+
+step "dualrun（重算 vs 表里已存，应 0 差异）"
+python3 -m lakehouse.cli dualrun --date 2026-12-11
 
 step "layer-contract（Gold 要的输入 Silver 是否真的产出）"
 PYTHONPATH="$ROOT/src" python3 "$ROOT/scripts/check_layer_contract.py" --strict | tail -20

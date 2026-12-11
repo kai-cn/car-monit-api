@@ -356,7 +356,7 @@ _IMPLS: tuple[MetricImpl, ...] = (
         source_tables=("dwd_gantry_capture",),
         numerator_field="event_id",
         note="排名是读取侧排序，存储与 traffic.flow.series 同列；"
-        "阈值 topn:0.99 由双跑比对在集合层面校验（dualrun.py）。",
+        "阈值 topn:0.99 由双跑比对在集合层面校验（gold/dualrun.py 的 _compare_rank）。",
     ),
     MetricImpl(
         metric_id="traffic.flow.passenger",

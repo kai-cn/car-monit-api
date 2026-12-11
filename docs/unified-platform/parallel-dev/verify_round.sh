@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 全部门禁，一次跑完并把输出落到 evidence/。
-# 第三轮（2026-12-12）基线：lakehouse 466 passed（第二轮 220）。
+# 第三轮（2026-12-12）基线：lakehouse 511 passed（第二轮 220）。
 #
 # 为什么"不 fail-fast"：三条线互不依赖，一处红就退出会让人以为其余两条也红，
 # 于是重跑、再重跑。这里全部跑完，最后统一汇总，红的那条单独看。
@@ -40,7 +40,7 @@ run() {
 
 cd "$ROOT" || exit 1
 
-# --- 湖仓线：Silver + Gold（基线 220，第三轮 466） ---------------------------
+# --- 湖仓线：Silver + Gold + 双跑（基线 220，第三轮 511） ----------------------
 run "lakehouse-pytest" "$OUT/pytest-lakehouse.txt" \
   python3 -m pytest car-monit-lakehouse
 

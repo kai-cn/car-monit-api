@@ -6,11 +6,14 @@
      lakehouse serve         只跑运维 API
      lakehouse maintain      快照过期 / 孤儿清理 / 小文件合并（默认 dry-run）
      lakehouse reconcile     位点与行数对账（bronze / silver / all）
+     lakehouse gold          Silver → Gold 物化（9 主题）
+     lakehouse dualrun       双跑比对：重算 Gold 与表里已存的数比
      lakehouse sample        生成可重放的样本 JSONL
      lakehouse doctor        启动前自检（配置/契约/表/密钥）
      lakehouse config        打印脱敏配置
 
-退出码：0 成功，1 业务失败（对账有缺口、提交失败），2 配置/参数错误。
+退出码：0 成功，1 业务失败（对账有缺口、提交失败），2 配置/参数错误，
+3 部分主题 DEGRADED（缺输入，未覆盖旧数据——不是失败，但也不能算成功）。
 """
 
 from __future__ import annotations
@@ -118,6 +121,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_silver.add_argument("--skip-dims", action="store_true", help="不读/不刷新维度 SCD2")
     p_silver.add_argument("--out", help="把结果写到文件")
+
+    p_gold = sub.add_parser("gold", help="Silver → Gold 物化（9 主题）")
+    _add_common(p_gold)
+    p_gold.add_argument("--date", required=True, help="业务日 YYYY-MM-DD（上海时区）")
+    p_gold.add_argument("--theme", default="", help="逗号分隔的主题表名，默认全部 9 张")
+    p_gold.add_argument(
+        "--epoch",
+        type=int,
+        default=None,
+        help="leader epoch（单写入者 fencing）；离线重算不传",
+    )
+    p_gold.add_argument("--out", help="把结果写到文件")
+
+    p_dual = sub.add_parser("dualrun", help="双跑比对：重算 Gold 与表里已存的数比")
+    _add_common(p_dual)
+    p_dual.add_argument("--date", required=True, help="业务日 YYYY-MM-DD（上海时区）")
+    p_dual.add_argument(
+        "--theme",
+        default="",
+        help="逗号分隔的主题表名，默认全部 9 张",
+    )
+    p_dual.add_argument("--samples", type=int, default=20, help="每格最多保留几条差异样本")
+    p_dual.add_argument("--out", help="输出文件（.json/.md）")
 
     p_sample = sub.add_parser("sample", help="生成样本 JSONL")
     _add_common(p_sample)
@@ -463,6 +489,82 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_gold(args: argparse.Namespace) -> int:
+    """物化一个业务日的 Gold。
+
+    退出码三档，因为"没算出来"有两种截然不同的原因：
+
+    - ``0``：全部主题 ``WRITTEN``（算出了行）或 ``EMPTY``（输入齐全、当天确实没事件）；
+    - ``3``：有主题 ``DEGRADED``——缺输入，该表**没写也没删**，旧数据还在。
+      这不是失败：调度器不该因为"轨迹表还没人写"就整轮重试。但它也绝不能算成功，
+      否则"少两张卡片"会永远没人发现；
+    - ``1``：抛异常（提交失败、epoch 过期等），这才是要报警的。
+    """
+
+    from .gold.pipeline import run_gold
+
+    cfg = _cfg(args)
+    catalog = build_catalog(cfg)
+    themes = [t for t in args.theme.split(",") if t] or None
+    result = run_gold(catalog, date.fromisoformat(args.date), epoch=args.epoch)
+
+    payload = result.as_dict()
+    if themes:
+        # GoldRunResult 是 frozen 的，过滤只发生在输出上——运行结果本身是完整的，
+        # 否则 "只跑一个主题" 会让人以为其余主题失败了。
+        wanted = set(themes)
+        payload["tables"] = {k: v for k, v in payload["tables"].items() if k in wanted}
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"已写入 {args.out}")
+    else:
+        print(text)
+
+    if result.degraded_tables:
+        print(
+            "DEGRADED（缺输入，未覆盖旧数据）：" + ", ".join(result.degraded_tables),
+            file=sys.stderr,
+        )
+        return 3
+    return 0
+
+
+def cmd_dualrun(args: argparse.Namespace) -> int:
+    """双跑：从 Silver 重算一遍，与 lh_gold 里已存的数逐格比。
+
+    与 ``reconcile`` 的分工：``reconcile`` 比的是**行数与主键**（有没有丢），
+    ``dualrun`` 比的是**数值**（算得对不对）。两者都过才算这一天可信。
+    """
+
+    from .gold.dualrun import compare_day
+
+    cfg = _cfg(args)
+    catalog = build_catalog(cfg)
+    themes = [t for t in args.theme.split(",") if t] or None
+    report = compare_day(
+        catalog,
+        date.fromisoformat(args.date),
+        themes=themes,
+        sample_limit=args.samples,
+    )
+
+    text = report.to_markdown()
+    if args.out:
+        path = Path(args.out)
+        if path.suffix == ".json":
+            path.write_text(
+                json.dumps(report.as_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        else:
+            path.write_text(text, encoding="utf-8")
+        print(f"已写入 {path}")
+    else:
+        print(text)
+    return 0 if report.ok else 1
+
+
 def cmd_sample(args: argparse.Namespace) -> int:
     cfg = _cfg(args)
     registry = load_registry(cfg.registry_path or None)
@@ -573,6 +675,8 @@ HANDLERS = {
     "serve": cmd_serve,
     "maintain": cmd_maintain,
     "reconcile": cmd_reconcile,
+    "gold": cmd_gold,
+    "dualrun": cmd_dualrun,
     "sample": cmd_sample,
     "doctor": cmd_doctor,
     "config": cmd_config,

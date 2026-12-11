@@ -424,7 +424,7 @@ class GoldPipeline:
                 algorithm_version=self.algorithm_version,
                 available_columns=inputs.available_columns,
             )
-            status = _classify(outcome)
+            status = classify_outcome(outcome)
             rows = [row.values for row in outcome.rows]
             quality: dict[str, int] = {}
             for row in outcome.rows:
@@ -468,13 +468,22 @@ class GoldPipeline:
         )
 
 
-def _classify(outcome: compute.ComputeOutcome) -> str:
-    """三态判定：输入问题 → DEGRADED；否则零行 → EMPTY；否则 WRITTEN。"""
+def classify_outcome(outcome: compute.ComputeOutcome) -> str:
+    """三态判定：输入问题 → DEGRADED；否则零行 → EMPTY；否则 WRITTEN。
+
+    公开给双跑用：双跑必须先知道"这一轮该不该写"，才能判断"表里没有行"是
+    数据问题还是**故意的**（DEGRADED 不写不删）。判错方向会把"按设计跳过"
+    报成"丢了 1 行"，于是双跑永远红、没人再看它。
+    """
 
     reasons = list(outcome.skipped.values())
     if any(any(marker in reason for marker in _INPUT_PROBLEM_MARKERS) for reason in reasons):
         return STATUS_DEGRADED
     return STATUS_WRITTEN if outcome.rows else STATUS_EMPTY
+
+
+#: 兼容旧名：内部调用点保留 ``_classify`` 读起来更短，但对外只认 ``classify_outcome``。
+_classify = classify_outcome
 
 
 # ---------------------------------------------------------------------------
@@ -512,6 +521,7 @@ __all__ = [
     "STATUS_EMPTY",
     "STATUS_WRITTEN",
     "TableOutcome",
+    "classify_outcome",
     "load_silver_inputs",
     "lookback_days_for",
     "overwrite_filter",
