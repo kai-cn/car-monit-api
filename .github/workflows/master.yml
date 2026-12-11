@@ -61,7 +61,7 @@ jobs:
     uses: ./.github/workflows/_java.yml
     with:
       mode: master
-      jdk-version: "17"
+      jdk-version: "21"
 
   # ── job: cpp ──
   cpp:
