@@ -149,6 +149,9 @@ jobs:
         run: python -m pip install --quiet "psycopg[binary]"
 
       # 目标库：单机 openGauss 7.0.0（实验配置，不是生产建议）
+      # 三个坑（沙箱实测）：① pg_hba 在 /var/lib/opengauss/data/，不是 /data/openGauss/...；
+      # ② 默认 sha256 密码认证，psycopg/libpq 不认 → 必须 password_encryption_type=1；
+      # ③ openGauss 拒绝"新密码=旧密码"，ALTER 时必须换一个密码
       - name: 启动 openGauss 7
         run: |
           docker run -d --name og7 --privileged=true \
@@ -159,15 +162,14 @@ jobs:
             sleep 5
           done
           docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"CREATE USER lh_test WITH PASSWORD 'Lh@Test12345' SYSADMIN;\""
-          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"host all all 0.0.0.0/0 md5\"" || true
+          docker exec og7 su - omm -c "gs_guc reload -D /var/lib/opengauss/data -c 'password_encryption_type=1'"
+          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"ALTER USER lh_test PASSWORD 'Lh@Test12346';\""
 
-      # 复现时的坑：镜像默认 pg_hba 只允许本地 trust 且禁初始用户远程登录，
-      # 需要追加 host 规则并改用非初始用户（见报告 §6 注）
+      # 容器里看到的客户端来源是 docker 网关 IP，必须放 0.0.0.0/0
       - name: 配置 openGauss 远程访问
         run: |
-          docker exec og7 su - omm -c "sed -i 's/^host/#host/' /data/openGauss/data/single_node/pg_hba.conf" || true
-          docker exec og7 su - omm -c "echo 'host all all 0.0.0.0/0 md5' >> /data/openGauss/data/single_node/pg_hba.conf" || true
-          docker exec og7 su - omm -c "gs_ctl reload -D /data/openGauss/data/single_node" || true
+          docker exec og7 su - omm -c "echo 'host all all 0.0.0.0/0 md5' >> /var/lib/opengauss/data/pg_hba.conf"
+          docker exec og7 su - omm -c "gs_ctl reload -D /var/lib/opengauss/data"
 
       - name: 启动 PostgreSQL 18
         run: |
@@ -180,7 +182,7 @@ jobs:
       - name: DDL 实测（openGauss 7.0.0）
         run: |
           python3 tools/unified-platform/ddl_harness.py \
-            --dsn "postgresql://lh_test:Lh%40Test12345@127.0.0.1:5433/postgres"
+            --dsn "postgresql://lh_test:Lh%40Test12346@127.0.0.1:5433/postgres"
 
       - name: DDL 实测（PostgreSQL 18.7）
         run: |
