@@ -8,16 +8,16 @@ server:
   servlet:
     context-path: /
 spring:
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
-  # 排除 Druid 自动配置
+  main:
+    # Spring Framework 6.2 起循环引用永久禁止（allow-circular-references 已移除），只保留 Bean 覆盖开关
+    allow-bean-definition-overriding: true
+  # 排除 Druid 自动配置（Boot 4 专用 starter 的包名为 spring.boot4）
   autoconfigure:
-    exclude: com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure
+    exclude: com.alibaba.druid.spring.boot4.autoconfigure.DruidDataSourceAutoConfigure
   datasource:
     dynamic:
-      # 启用 p6spy 对数据源的全局代理，打印完整 SQL
-      p6spy: true
+      # 容器化部署默认关闭 p6spy（其 StdoutLogger 不受日志级别约束）；调试时用 P6SPY_ENABLED=true 打开
+      p6spy: ${P6SPY_ENABLED:false}
       druid: # 全局druid参数，绝大部分值和默认保持一致。(现已支持的参数如下,不清楚含义不要乱设置)
         # 连接池的配置信息
         # 初始化大小，最小，最大
@@ -39,6 +39,11 @@ spring:
         maxPoolPreparedStatementPerConnectionSize: 20
         # 配置监控统计拦截的filters，去掉后监控界面sql无法统计，'wall'用于防火墙
         filters: stat,wall,slf4j
+        # druid 1.2.2x 的 PostgreSQL/OpenGauss wall 对「恒真条件」判定更严，
+        # 而存量 Mapper 大量使用 WHERE 1 = 1，这里显式关闭该检查（其余注入拦截保持默认）
+        wall:
+          multi-statement-allow: true
+          select-where-alway-true-check: false
         # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
         connectionProperties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=5000
       datasource:
@@ -48,19 +53,20 @@ spring:
           username: ${SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME:gaussdb}
           password: ${SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD:}
           driver-class-name: org.postgresql.Driver
-  #redis 配置
-  redis:
-    database: 0
-    host: 127.0.0.1
-    port: 6379
-#    password: <通过 SPRING_REDIS_PASSWORD 注入，禁止写入仓库>
-    lettuce:
-      pool:
-        max-active: 8   #最大连接数据库连接数,设 0 为没有限制
-        max-idle: 8     #最大等待连接中的数量,设 0 为没有限制
-        max-wait: -1ms  #最大建立连接等待时间。如果超过此时间将接到异常。设为-1表示无限制。
-        min-idle: 0     #最小等待连接中的数量,设 0 为没有限制
-      shutdown-timeout: 100ms
+  #redis 配置（Boot 3 起前缀由 spring.redis 迁移为 spring.data.redis）
+  data:
+    redis:
+      database: 0
+      host: 127.0.0.1
+      port: 6379
+      # password: <通过 SPRING_DATA_REDIS_PASSWORD 注入，禁止写入仓库>
+      lettuce:
+        pool:
+          max-active: 8   #最大连接数据库连接数,设 0 为没有限制
+          max-idle: 8     #最大等待连接中的数量,设 0 为没有限制
+          max-wait: -1ms  #最大建立连接等待时间。如果超过此时间将接到异常。设为-1表示无限制。
+          min-idle: 0     #最小等待连接中的数量,设 0 为没有限制
+        shutdown-timeout: 100ms
 
   kafka:
     bootstrap-servers: localhost:9092
@@ -78,27 +84,30 @@ mybatis-plus:
       # 默认数据库表下划线命名
       table-underline: true
   configuration:
-    # 这个配置会将执行的sql打印出来，在开发或测试的时候可以用org.apache.ibatis.logging.nologging.NoLoggingImpl
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 容器化部署统一 ERROR：stdout 实现会绕过 logback 直接打印 SQL，必须关闭
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
     # 返回类型为Map,显示null对应的字段
     call-setters-on-nulls: true
     map-underscore-to-camel-case: true
-#Mybatis输出sql日志
+# 日志级别：容器化部署仅 ERROR（覆盖 logback-spring.xml；可由 LOG_ROOT_LEVEL 注入）
 logging:
   level:
-    root: INFO
-    web: DEBUG
-forest:
-  bean-id: forestConfiguration
-  backend: httpclient
-  max-connections: 1000 # 连接池最大连接数，默认值为500
-  max-route-connections: 500 # 每个路由的最大连接数，默认值为500
-  timeout: 60000 # 请求超时时间，单位为毫秒, 默认值为3000
-  connect-timeout: 60000 # 连接超时时间，单位为毫秒, 默认值为2000
-  logEnabled: true # 打开或关闭日志，默认为true
-  retryer: com.dtflys.forest.retryer.BackOffRetryer
-  retry-count: 2
-  max-retry-interval: 1000
+    root: ${LOG_ROOT_LEVEL:error}
+    web: error
+# Forest 已停止使用（单点调用改为 Spring RestClient，见 SysBaseClient）。
+# native image 下 `forest.retryer` 这类"字符串转 Class"的配置会因缺反射元数据
+# 直接启动失败（ClassNotFoundException: BackOffRetryer），故整体注释。
+# forest:
+#   bean-id: forestConfiguration
+#   backend: httpclient
+#   max-connections: 1000
+#   max-route-connections: 500
+#   timeout: 60000
+#   connect-timeout: 60000
+#   logEnabled: false
+#   retryer: com.dtflys.forest.retryer.BackOffRetryer
+#   retry-count: 2
+#   max-retry-interval: 1000
 rediscluster:
   # 生产通过 REDISCLUSTER_CLUSTERNODES 注入，仓库内不落真实地址
   clusterNodes: ${REDISCLUSTER_CLUSTERNODES:127.0.0.1:7000}

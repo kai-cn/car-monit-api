@@ -38,10 +38,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Spring Kafka -->
+        <!-- Spring Kafka：Boot 4 把 KafkaAutoConfiguration 拆成独立模块，
+             必须用 starter 才能拿到 kafkaListenerContainerFactory（原来只引 spring-kafka） -->
         <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
         </dependency>
 
         <!-- RabbitMQ Spring Boot Starter -->
@@ -62,6 +63,12 @@
             <artifactId>elasticsearch</artifactId>
         </dependency>
 
+        <!-- Jackson 2 databind（运行期兼容路径需要，版本由根 pom 管理） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
         <!-- MySQL JDBC：仅用于读取 carmonitdb.plate_color 字典（单一事实源） -->
         <dependency>
             <groupId>com.mysql</groupId>
@@ -74,26 +81,24 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.0</version>
-                <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                </configuration>
-            </plugin>
-
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <version>3.1.0</version>
-            </plugin>
-            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <includeSystemScope>true</includeSystemScope>
+                    <mainClass>com.ruoyi.EcBusinessApiApplication</mainClass>
+                    <!-- 只保留 linux-x86_64 的 native 包，去掉 macOS / Windows / aarch64 变体 -->
+                    <excludes>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-transport-native-epoll</artifactId><classifier>linux-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-transport-native-io_uring</artifactId><classifier>linux-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-transport-native-kqueue</artifactId><classifier>osx-x86_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-transport-native-kqueue</artifactId><classifier>osx-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-resolver-dns-native-macos</artifactId><classifier>osx-x86_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-resolver-dns-native-macos</artifactId><classifier>osx-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-codec-native-quic</artifactId><classifier>linux-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-codec-native-quic</artifactId><classifier>osx-x86_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-codec-native-quic</artifactId><classifier>osx-aarch_64</classifier></exclude>
+                        <exclude><groupId>io.netty</groupId><artifactId>netty-codec-native-quic</artifactId><classifier>windows-x86_64</classifier></exclude>
+                    </excludes>
                 </configuration>
                 <executions>
                     <execution>
@@ -104,22 +109,6 @@
                 </executions>
             </plugin>
         </plugins>
-
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-            </resource>
-            <resource>
-                <directory>src/main/java</directory>
-                <includes>
-                    <include>**/*.xml</include>
-                    <include>**/*.json</include>
-                    <include>**/*.ftl</include>
-                    <include>**/*.xls</include>
-                </includes>
-            </resource>
-        </resources>
     </build>
 
 </project>

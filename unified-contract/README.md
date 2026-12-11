@@ -1,8 +1,8 @@
 # unified-contract · 统一契约运行时
 
-> **状态**：T-00 骨架（构建接线完成，实现待 T-01）
+> **状态**：T-00 骨架（构建接线完成，实现待 T-01）；T-00b 已随主工程升到 Java 21
 > **归属**：A-契约（见 [`docs/unified-platform/write-domains.md`](../docs/unified-platform/write-domains.md)）
-> **消费方**：`pro-business-api`（Java 8）、`car-monit-flink`（Java 17）
+> **消费方**：`pro-business-api`（Boot 4.1.2 / Java 21）、`car-monit-flink`（Java 21）
 
 ## 1. 这个模块解决什么问题
 
@@ -18,16 +18,18 @@
 
 Java 侧如果没有同一份实现，就会出现：Java 校验通过、Flink 算出不同哈希、对账天天报差异，而差异原因藏在浮点格式化里，极难定位。
 
-## 2. 为什么是 Java 8 字节码、零依赖
+## 2. 为什么是 Java 21 字节码、零依赖
 
 | 消费方 | 运行时 | 约束 |
 |---|---|---|
-| `pro-business-api` | Spring Boot 2.7 / JDK 8 | 根 POM `java.version=1.8` |
-| `car-monit-flink` | Flink 2.2.1 / JDK 17 | `maven.compiler.release=17` |
+| `pro-business-api` | Spring Boot 4.1.2 / JDK 21 | 根 POM `maven.compiler.release=21`（T-00b） |
+| `car-monit-flink` | Flink 2.2.1 / JDK 21 | 与主工程工具链已统一 |
 
-取**最低公共分母**：Java 8 字节码 + 零三方依赖。这样同一个 jar 两边都能加载，且不会把 Spring 或 Flink 的传递依赖带进对方。
+> **历史**：T-00 时主工程还在 Boot 2.7 / JDK 8，当时取 Java 8 字节码（major 52）作最低公共分母。
+> T-00b 完成 Boot 4.1.2 / JDK 21 移植后（ADR-062 修订），两个消费方运行时均为 JDK 21，
+> 字节码随之抬到 **Java 21（major 65）**。Flink 集群部署侧需同步使用 JDK 21 运行时。
 
-**依赖纪律（硬性）**：不得引入 Spring、Jackson、Flink、Guava、commons-lang3 或任何三方库。
+**零依赖纪律（硬性，不随字节码版本变化）**：不得引入 Spring、Jackson、Flink、Guava、commons-lang3 或任何三方库。
 需要 JSON 解析时由调用方传入已解析结构或原始字符串——选型权留给消费方。
 
 ## 3. 怎么被消费

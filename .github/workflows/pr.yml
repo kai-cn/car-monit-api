@@ -92,7 +92,7 @@ jobs:
     uses: ./.github/workflows/_java.yml
     with:
       mode: pr
-      jdk-version: "8"
+      jdk-version: "21"
 
   # ── job: cpp ──
   cpp:
