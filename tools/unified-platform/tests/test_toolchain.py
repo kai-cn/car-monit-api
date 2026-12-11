@@ -509,10 +509,13 @@ class TestSpecLint(unittest.TestCase):
         # 的相对链接会被误判为断链。附录 E 是 .sql，必须保留。
         def ignore(directory: str, names: list[str]) -> set[str]:
             keep = {"E-核心DDL.sql"}
+            # v1.0/sql 是可执行 DDL，C01 会校验正文对它们的链接，必须保留
+            in_baseline_sql = directory.replace("\\", "/").endswith("unified-platform/v1.0/sql")
             return {
                 n
                 for n in names
-                if n.endswith((".pdf", ".xlsx")) or (n.endswith(".sql") and n not in keep)
+                if n.endswith((".pdf", ".xlsx"))
+                or (n.endswith(".sql") and n not in keep and not in_baseline_sql)
             }
 
         shutil.copytree(REPO_ROOT / "docs", self.tmp / "docs", ignore=ignore)
@@ -566,7 +569,7 @@ class TestSpecLint(unittest.TestCase):
         self.assertIn("C05", proc.stdout)
 
     def test_adr_gap_detected(self) -> None:
-        path = self.tmp / "docs/unified-platform/05-ADR与待决事项.md"
+        path = self.tmp / "docs/unified-platform/spec-legacy/05-ADR与待决事项.md"
         text = path.read_text(encoding="utf-8")
         path.write_text(text.replace("### ADR-015", "### ADR-099", 1), encoding="utf-8")
         proc = self.lint()
@@ -574,7 +577,7 @@ class TestSpecLint(unittest.TestCase):
         self.assertIn("C03", proc.stdout)
 
     def test_open_gap_detected(self) -> None:
-        path = self.tmp / "docs/unified-platform/05-ADR与待决事项.md"
+        path = self.tmp / "docs/unified-platform/spec-legacy/05-ADR与待决事项.md"
         text = path.read_text(encoding="utf-8")
         path.write_text(text.replace("OPEN-020", "OPEN-099", 1), encoding="utf-8")
         proc = self.lint()
@@ -582,7 +585,7 @@ class TestSpecLint(unittest.TestCase):
         self.assertIn("C04", proc.stdout)
 
     def test_mermaid_imbalance_detected(self) -> None:
-        path = self.tmp / "docs/unified-platform/01-总体架构设计.md"
+        path = self.tmp / "docs/unified-platform/spec-legacy/01-总体架构设计.md"
         text = path.read_text(encoding="utf-8")
         start = text.find("```mermaid\nflowchart")
         self.assertGreater(start, -1, "未找到 flowchart 块")
@@ -633,6 +636,43 @@ class TestSpecLint(unittest.TestCase):
         proc = self.lint()
         self.assertEqual(proc.returncode, 1)
         self.assertIn("C10", proc.stdout)
+
+    def test_baseline_doc_link_broken_detected(self) -> None:
+        """v1.0/ 是唯一架构基线，它的断链必须被查出来（2026-12-11 才纳入 C01）。
+
+        回归背景：此前 C01 只扫 spec-legacy/，真正要照着做的基线文档反而没人查，
+        首轮接入就查出 `v1.0/14` 指向 `../flink/23` 的真断链。
+        """
+        path = self.tmp / "docs/unified-platform/v1.0/14-版本基线与镜像清单.md"
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n[x](./not-exist.md)\n",
+            encoding="utf-8",
+        )
+        proc = self.lint()
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("C01", proc.stdout)
+
+    def test_legacy_move_does_not_silence_c01(self) -> None:
+        """把 01–10 挪走后，门禁不能因为“扫不到文件”而静默变绿。"""
+        moved = self.tmp / "docs/unified-platform/spec-legacy/01-总体架构设计.md"
+        self.assertTrue(moved.exists(), "spec-legacy/ 下应能找到 01-总体架构设计.md")
+        text = moved.read_text(encoding="utf-8")
+        moved.write_text(text + "\n[x](./not-exist.md)\n", encoding="utf-8")
+        proc = self.lint()
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("C01", proc.stdout)
+
+    def test_spec_legacy_index_is_link_checked(self) -> None:
+        """谱系索引页也要查链接，否则等于给读者一张错地图。"""
+        path = self.tmp / "docs/unified-platform/spec-legacy/README.md"
+        self.assertTrue(path.exists())
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n[x](../not-exist.md)\n",
+            encoding="utf-8",
+        )
+        proc = self.lint()
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("C01", proc.stdout)
 
 
 if __name__ == "__main__":

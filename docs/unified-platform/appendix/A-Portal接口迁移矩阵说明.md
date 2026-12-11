@@ -4,7 +4,7 @@
 - 日期：2026-12-11
 - 数据文件：[A-Portal接口迁移矩阵.csv](./A-Portal接口迁移矩阵.csv)（UTF-8 with BOM，452 行 + 表头）
 - 来源：`reviews/evidence/portal/endpoints.csv`（基于 `digital-brain-portal/dev` 11364814 的 66 个 Controller 文件静态提取）
-- 关联：[03 迁移 Spec](../03-digital-brain-portal接口迁移Spec.md) §2.3
+- 关联：[03 迁移 Spec](../spec-legacy/03-digital-brain-portal接口迁移Spec.md) §2.3
 
 ---
 
@@ -189,4 +189,4 @@ print(collections.Counter(r['disposition'] for r in rows))
 1. 静态提取只能识别注解/映射，**不能证明该端点在生产被调用**；`KEEP` 的端点仍需按网关日志盘点真实调用方。
 2. `currentSource` 为代码推断，未逐条运行验证；`MIGRATE/ADAPT` 前需补数据血缘。
 3. 同名 Controller 在不同模块可能重名；本表按 `category+controller` 区分。
-4. 矩阵不包含 Portal 的定时任务、MQ 消费者、内部 Service 调用；这些在 [01 §12](../01-总体架构设计.md) 与 [10 §4](../10-实施路线与迁移Runbook.md) 单独治理。
+4. 矩阵不包含 Portal 的定时任务、MQ 消费者、内部 Service 调用；这些在 [01 §12](../spec-legacy/01-总体架构设计.md) 与 [10 §4](../spec-legacy/10-实施路线与迁移Runbook.md) 单独治理。

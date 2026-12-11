@@ -37,7 +37,7 @@ spec:
             team: lakehouse
           annotations:
             summary: "Bronze 归档超过 30 分钟没有新提交，且存在积压"
-            runbook: "docs/unified-platform/10-实施路线与迁移Runbook.md#bronze-归档中断"
+            runbook: "docs/unified-platform/spec-legacy/10-实施路线与迁移Runbook.md#bronze-归档中断"
 
         - alert: LakehouseArchiveLagHigh
           expr: sum(lakehouse_consumer_lag) > 500000

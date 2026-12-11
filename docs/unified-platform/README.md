@@ -17,13 +17,27 @@
 | 主题 | 唯一权威 | 说明 |
 |---|---|---|
 | 总体架构、存储分层、保留期、容量、成本、SLO、版本基线 | **[v1.0/ 文档集](./v1.0/00-README.md)（内容版本 v1.4）** | 本分支唯一架构基线；顶层 `01-10` 与 `v1.0/` 冲突时以 `v1.0/` 为准 |
-| 接口迁移矩阵（452 端点）、Portal 迁移 | [appendix/A](./appendix/A-Portal接口迁移矩阵说明.md) + [03-digital-brain-portal接口迁移Spec](./03-digital-brain-portal接口迁移Spec.md) | spec 谱系产物，仍有效；架构结论不沿用 |
+| 接口迁移矩阵（452 端点）、Portal 迁移 | [appendix/A](./appendix/A-Portal接口迁移矩阵说明.md) + [03-digital-brain-portal接口迁移Spec](./spec-legacy/03-digital-brain-portal接口迁移Spec.md) | spec 谱系产物，仍有效；架构结论不沿用 |
 | 事件契约（JSON Schema / golden 样本） | [contracts/unified-platform](../../contracts/unified-platform/README.md) | 由来源注册表单向生成，CI 校验 |
 | 保留期与容量输入 | [model/platform-model.yaml](./model/platform-model.yaml) | **单一事实源**：DDL/文档/成本全部由它渲染与校验 |
 | Bronze 归档实现 | [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Kafka → 契约校验 → PII → Iceberg Bronze |
 | 审查证据链 | [reviews/](./reviews/) | v1.2 对抗审核 + v1.3 复审 + v1.4 目标库校准，全部保留不改写 |
 
 顶层 `01-10` 是 2026-12-10 的 spec 谱系，保留作为接口矩阵、契约与工具链的来源；其架构、保留期、容量与成本口径**已被 v1.3 取代**，每篇文首均有谱系声明。
+
+**2026-12-11 目录收敛**：为避免新人先读到旧口径，`01-10` 已整体迁入 [`spec-legacy/`](./spec-legacy/README.md)，与 `v1.0/` 在目录上彻底分开。迁移只改位置、不改内容，`spec_lint` 对本目录的检查强度不变（C01/C02/C03/C04/C08 仍逐篇生效）。
+
+```text
+docs/unified-platform/
+├── README.md          ← 你在这里：基线入口、冲突裁决规则、验收门禁
+├── v1.0/              ← 唯一架构基线（内容版本 v1.4），00–14 篇
+├── spec-legacy/       ← 2026-12-10 的 spec 谱系（01–10），已冻结
+├── appendix/          ← A–H 附录，仍有效（452 矩阵、契约来源、DDL、指标注册表）
+├── model/             ← platform-model.yaml，容量/成本/保留期单一事实源
+└── reviews/           ← v1.2 对抗审核、v1.3 复审、v1.4 目标库校准，只增不改
+```
+
+**读哪个目录**：要动手做，读 `v1.0/`；要查接口矩阵或契约从哪来，读 `appendix/`；只有追溯"当初为什么这么定"才进 `spec-legacy/`。
 
 ---
 

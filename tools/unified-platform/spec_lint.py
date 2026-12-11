@@ -67,6 +67,10 @@ DISPOSITIONS = ("MIGRATE", "ADAPT", "KEEP", "OUT_OF_SCOPE")
 RISK_CLASSES = ("DATA_METRIC", "DATA_DETAIL", "CONFIG", "AUTH", "HEALTH")
 
 SPEC_DIR = Path("docs/unified-platform")
+# 2026-12-11 谱系清理：顶层 01–10（spec 谱系，2026-12-10）已整体迁入 spec-legacy/，
+# 与 v1.0/（唯一架构基线）在目录上彻底分开，避免新人先读到旧口径。
+# 迁移只改位置、不改内容；本文件的检查强度不变，负向用例仍会红。
+SPEC_LEGACY_DIR = SPEC_DIR / "spec-legacy"
 APPENDIX_DIR = SPEC_DIR / "appendix"
 
 # 03 §6：Portal 侧文档省略该公共前缀，契约文件带全前缀
@@ -135,13 +139,46 @@ def strip_fenced_code(md: str) -> str:
     return re.sub(r"^```.*?^```", "", md, flags=re.S | re.M)
 
 
+def baseline_files() -> list[Path]:
+    """v1.0/ 基线文档（00–14）。这是唯一架构基线，必须参与链接与图结构校验。"""
+    return sorted(SPEC_DIR.glob("v1.0/[0-9][0-9]-*.md"))
+
+
 def md_files() -> list[Path]:
-    """正文文档，按文件名排序（README 排最后）。"""
-    files = sorted(SPEC_DIR.glob(DOC_GLOB))
+    """C01/C08 覆盖范围：spec 谱系正文 + 基线文档 + 基线入口 README。
+
+    2026-12-11 起把 `v1.0/` 纳入：此前只校验已冻结的 spec 谱系，
+    真正要照着做的基线文档反而没人查链接（首轮即查出 1 条真断链）。
+    """
+    files = sorted(SPEC_LEGACY_DIR.glob(DOC_GLOB))
+    files += baseline_files()
     readme = SPEC_DIR / "README.md"
     if readme.exists():
         files.append(readme)
     return files
+
+
+def header_files() -> list[Path]:
+    """C02 覆盖范围：spec 谱系（版本头冻结）+ 基线入口 README。
+
+    `v1.0/` 各篇按自身最后修订版本标注（v1.2/v1.3/v1.4 并存），
+    集合版本由 README 断言；强制统一会抹掉每篇的真实修订史。
+    """
+    files = sorted(SPEC_LEGACY_DIR.glob(DOC_GLOB))
+    readme = SPEC_DIR / "README.md"
+    if readme.exists():
+        files.append(readme)
+    return files
+
+
+def link_files() -> list[Path]:
+    """C01 覆盖范围：正文 + 谱系索引页。
+
+    spec-legacy/README.md 是迁移说明页，不参与版本头（C02）校验，
+    但它指向的路径必须真实存在，否则等于给读者一张错地图。
+    """
+    extra = [SPEC_LEGACY_DIR / "README.md"]
+    return md_files() + [p for p in extra if p.exists()]
 
 
 def parse_csv(path: Path) -> list[dict[str, str]]:
@@ -160,7 +197,7 @@ def rel(path: Path) -> str:
 
 def check_links(report: Report) -> None:
     total = 0
-    for md in md_files():
+    for md in link_files():
         text = read_text(md)
         for m in re.finditer(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)", text):
             target = m.group(2).strip()
@@ -190,7 +227,7 @@ def check_links(report: Report) -> None:
 
 
 def check_headers(report: Report) -> None:
-    for md in md_files():
+    for md in header_files():
         head = "\n".join(read_text(md).splitlines()[:12])
         # README 是 v1.3 合并基线的入口，版本头单独校验（spec 谱系已冻结）
         version, date = (BASELINE_VERSION, BASELINE_DATE) if md.name == "README.md" else (EXPECTED_VERSION, EXPECTED_DATE)
@@ -206,7 +243,7 @@ def check_headers(report: Report) -> None:
 
 
 def check_adr(report: Report) -> None:
-    path = SPEC_DIR / "05-ADR与待决事项.md"
+    path = SPEC_LEGACY_DIR / "05-ADR与待决事项.md"
     if not path.exists():
         report.error("C03", "缺少 05-ADR与待决事项.md")
         return
@@ -233,7 +270,7 @@ def check_adr(report: Report) -> None:
 
 
 def check_open(report: Report) -> None:
-    path = SPEC_DIR / "05-ADR与待决事项.md"
+    path = SPEC_LEGACY_DIR / "05-ADR与待决事项.md"
     if not path.exists():
         return
     text = read_text(path)

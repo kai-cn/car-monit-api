@@ -1,13 +1,13 @@
 # 03. digital-brain-portal 接口迁移与兼容 Spec（v1.0）
 
-> **谱系声明（v1.3）**：本文属 2026-12-10 的 `spec` 谱系（v1.0-spec），仅作为接口矩阵、契约与工具链的来源保留。架构、保留期、容量与成本口径**一律以 [v1.3 基线](./README.md) 与 [v1.0/](./v1.0/00-README.md) 为准**；本文架构结论不再维护。
+> **谱系声明（v1.3）**：本文属 2026-12-10 的 `spec` 谱系（v1.0-spec），仅作为接口矩阵、契约与工具链的来源保留。架构、保留期、容量与成本口径**一律以 [v1.3 基线](../README.md) 与 [v1.0/](../v1.0/00-README.md) 为准**；本文架构结论不再维护。
 
 
 - 版本：v1.0（替代 v0.1）
 - 日期：2026-12-11
 - 状态：**迁移契约基线**；452 端点处置矩阵、OpenAPI、指标注册表已落盘为附录，可作为开发排期依据
 - 目标系统：`digital-brain-portal`、`car-monit-backend`、`car-monit-api`
-- 关联：[附录 A 全量接口迁移矩阵](./appendix/A-Portal接口迁移矩阵说明.md)、[附录 C 指标注册表](./appendix/C-指标注册表.csv)、[附录 F OpenAPI](./appendix/F-portal-metrics-openapi.yaml)、[05 ADR](./05-ADR与待决事项.md)（ADR-009/010/012/013/014）
+- 关联：[附录 A 全量接口迁移矩阵](../appendix/A-Portal接口迁移矩阵说明.md)、[附录 C 指标注册表](../appendix/C-指标注册表.csv)、[附录 F OpenAPI](../appendix/F-portal-metrics-openapi.yaml)、[05 ADR](./05-ADR与待决事项.md)（ADR-009/010/012/013/014）
 
 ---
 
@@ -66,7 +66,7 @@
 - `disposition`：`MIGRATE/ADAPT/KEEP/DEPRECATE/OUT_OF_SCOPE`。
 - **门禁：100% 有处置码，不是 100% 迁移**；配置/健康/认证可批量 `KEEP`，但必须写理由与 Owner；`DATA_*` 逐条。
 - CI 校验：空值 = 0；`MIGRATE/ADAPT` 必须有目标与契约测试；`DEPRECATE` 必须有下线日期。
-- 统计与逐条清单见 [附录 A](./appendix/A-Portal接口迁移矩阵说明.md)。
+- 统计与逐条清单见 [附录 A](../appendix/A-Portal接口迁移矩阵说明.md)。
 
 ---
 
@@ -206,7 +206,7 @@ dbp:{env}:{tenant}:{domain}:{metricVersion}:{scopeHash}:{permVersion}:{grain}:{t
 | `POST /events/search` | 事件检索（游标） | StarRocks（≤90d）/ES（模糊） |
 | `POST /vehicles/trajectory` | 车辆轨迹（body `vehicleRef`） | GaussDB（≤90d）/Iceberg（冷） |
 
-完整 OpenAPI 3.1（含示例、错误样例、`partialPlate`、5min grain）见 [附录 F](./appendix/F-portal-metrics-openapi.yaml)。
+完整 OpenAPI 3.1（含示例、错误样例、`partialPlate`、5min grain）见 [附录 F](../appendix/F-portal-metrics-openapi.yaml)。
 
 ### 5.3 轨迹端点（唯一形态）
 
@@ -425,8 +425,8 @@ POST /api/v1/portal/vehicles/trajectory
 
 ## 14. 参考
 
-- [附录 A 接口迁移矩阵说明](./appendix/A-Portal接口迁移矩阵说明.md)
-- [附录 C 指标注册表](./appendix/C-指标注册表.csv)
-- [附录 F OpenAPI](./appendix/F-portal-metrics-openapi.yaml)
+- [附录 A 接口迁移矩阵说明](../appendix/A-Portal接口迁移矩阵说明.md)
+- [附录 C 指标注册表](../appendix/C-指标注册表.csv)
+- [附录 F OpenAPI](../appendix/F-portal-metrics-openapi.yaml)
 - [Portal dev](https://github.com/kai-cn/digital-brain-portal/tree/dev)
 - [Backend V3 决策](https://github.com/kai-cn/car-monit-backend/blob/master/docs/decisions-v3.md)
