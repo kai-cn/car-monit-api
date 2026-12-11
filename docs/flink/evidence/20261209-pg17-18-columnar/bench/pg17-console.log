@@ -1,0 +1,20 @@
+== PG16/17/18 列存基准 ==
+  label      : pg17
+  target     : 127.0.0.1:55417/routechk2 (user=gaussdb)
+  version    : PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg24.04+1) on x86_64-pc-linux-gnu, 
+  storage    : columnar  compression=zstd  copy=binary
+  load       : gantry_3m rows=200000 table_rows=gantry=3000000,fee=200000,enter=200000,exit=200000,prov=200000,station=200000,weight=200000,service=200000 threads=2 commit=1000000
+  jar        : /root/.codebuddy/artifact/repo/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar
+  out        : ../docs/flink/evidence/20261209-pg17-18-columnar/bench/pg17-gantry_3m-20261209-221019.csv
+
+-- warmup（不计入统计） --
+  columnar r0  W     249858 行/s    38.4 B/行  wall=18.14s
+  columnar r1  --    341376 行/s    38.4 B/行  wall=13.43s
+  columnar r2  --    317415 行/s    38.5 B/行  wall=14.37s
+  columnar r3  --    329095 行/s    38.4 B/行  wall=13.91s
+  columnar r4  --    215940 行/s    38.5 B/行  wall=20.90s
+  columnar r5  --    299157 行/s    38.5 B/行  wall=15.22s
+
+CSV: ../docs/flink/evidence/20261209-pg17-18-columnar/bench/pg17-gantry_3m-20261209-221019.csv
+storage        n      median       min       max    B/row
+columnar       5      317415    215940    341376     38.5

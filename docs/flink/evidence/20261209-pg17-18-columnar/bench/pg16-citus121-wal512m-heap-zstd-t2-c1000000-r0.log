@@ -1,0 +1,41 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-09 22:33:05.578 INFO  [main] SimulatorCli - 批次设置: commitRows=1000000, columnarCompression=库默认, skipAnalyze=true, dryRun=false, copyFormat=binary, freeze=false, freezePipeline=false
+2026-12-09 22:33:05.583 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_rt_szdn_snapshot_flow_addcode=3000000, ods_lwzxsfsj_fee_records_01=200000, ods_lwzxsfsj_fee_station_enter_01=200000, ods_lwzxsfsj_fee_station_exit_01=200000, ods_rt_szdn_snapshot_flow_provcapture_addcode=200000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=200000, ods_szdn_province_border_vehicle_weight_newstructure=200000, ods_cxzt_fwqclls=200000}
+2026-12-09 22:33:05.709 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-09 22:33:05.709 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 10 / 非省界 392
+2026-12-09 22:33:06.014 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.014 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.023 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.023 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.046 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.047 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.051 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.053 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.056 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.060 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.066 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.068 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.071 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.073 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.077 INFO  [pool-2-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:06.080 INFO  [pool-2-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:10.894 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 20000 个行程
+2026-12-09 22:33:10.940 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 20000 个行程
+2026-12-09 22:33:13.264 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 40000 个行程
+2026-12-09 22:33:13.456 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 40000 个行程
+2026-12-09 22:33:15.670 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 60000 个行程
+2026-12-09 22:33:15.983 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 60000 个行程
+2026-12-09 22:33:17.960 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 80000 个行程
+2026-12-09 22:33:17.993 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 80000 个行程
+2026-12-09 22:33:18.309 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 100000 个行程
+2026-12-09 22:33:18.456 INFO  [main] BulkDataGenerator - 稀疏表补数启动：待补 3 张，线程 3（各表目标 {ods_szdn_province_border_vehicle_weight_newstructure=200000, ods_rt_szdn_snapshot_flow_addcode=3000000, ods_rt_szdn_snapshot_flow_provcapture_addcode=200000, ods_cxzt_fwqclls=200000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=200000, ods_lwzxsfsj_fee_records_01=200000, ods_lwzxsfsj_fee_station_enter_01=200000, ods_lwzxsfsj_fee_station_exit_01=200000}）
+2026-12-09 22:33:18.482 INFO  [pool-3-thread-1] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:18.485 INFO  [pool-3-thread-2] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:18.491 INFO  [pool-3-thread-3] TableSchema - 表结构加载 bench_heap_pg16_citus121_wal512m.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-09 22:33:19.527 INFO  [pool-3-thread-3] BulkDataGenerator - 稀疏表补数完成: ods_rt_szdn_snapshot_flow_provcapture_addcode 新增 83802 行
+2026-12-09 22:33:19.649 INFO  [pool-3-thread-1] BulkDataGenerator - 稀疏表补数完成: ods_cxzt_fwqclls 新增 168979 行
+2026-12-09 22:33:19.938 INFO  [pool-3-thread-2] BulkDataGenerator - 稀疏表补数完成: ods_szdn_province_border_vehicle_weight_newstructure 新增 168845 行
+2026-12-09 22:33:19.940 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=4400000, 写入耗时=14.4s, 写入吞吐=306492 行/s（不含索引重建/ANALYZE）
+2026-12-09 22:33:19.940 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=2, 总行数=4400000, 耗时=14.4s, 吞吐=306471 行/s
+2026-12-09 22:33:19.940 INFO  [main] BulkDataGenerator - 客户端 CPU: 27.4s（平均 1.91 核 / 配额 4 核）
+2026-12-09 22:33:19.940 INFO  [main] BulkDataGenerator - 各表行数: {ods_szdn_province_border_vehicle_weight_newstructure=200000, ods_rt_szdn_snapshot_flow_addcode=3000000, ods_rt_szdn_snapshot_flow_provcapture_addcode=200000, ods_cxzt_fwqclls=200000, ods_rt_szdn_snapshot_flow_stationcapture_addcode=200000, ods_lwzxsfsj_fee_records_01=200000, ods_lwzxsfsj_fee_station_enter_01=200000, ods_lwzxsfsj_fee_station_exit_01=200000}
