@@ -193,6 +193,32 @@
   "allOf": [
     {
       "$ref": "#/$defs/envelope"
+    },
+    {
+      "description": "非 DELETE 事件 payload 必须含主键列（构造 sourceKey 所需）",
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "INSERT",
+              "UPDATE"
+            ]
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "deviceId",
+              "eventTime"
+            ]
+          }
+        }
+      }
     }
   ],
   "properties": {
@@ -207,14 +233,6 @@
         "INSERT",
         "UPDATE"
       ]
-    },
-    "payload": {
-      "type": "object",
-      "required": [
-        "deviceId",
-        "eventTime"
-      ],
-      "description": "主键列必须出现在 payload 中，否则无法构造 sourceKey"
     }
   },
   "x-registry": {

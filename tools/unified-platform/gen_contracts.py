@@ -194,16 +194,23 @@ def source_schema(src: dict[str, Any]) -> dict[str, Any]:
             f"ODS 表 {src.get('odsTable') or '无（仅湖仓）'}。"
         ),
         "$defs": {"envelope": envelope},
-        "allOf": [{"$ref": "#/$defs/envelope"}],
+        "allOf": [
+            {"$ref": "#/$defs/envelope"},
+            {
+                # DELETE 的 payload 按 02 §2.1 必须为空对象，此时不能再要求主键列，
+                # 否则"删除事件"永远过不了契约。非 DELETE 才校验主键列。
+                "description": "非 DELETE 事件 payload 必须含主键列（构造 sourceKey 所需）",
+                "if": {
+                    "properties": {"operation": {"enum": [op for op in ops if op != "DELETE"]}},
+                    "required": ["operation"],
+                },
+                "then": {"properties": {"payload": {"required": pk_cols}}},
+            },
+        ],
         "properties": {
             "sourceSystem": {"const": system},
             "sourceEventType": {"const": event_type},
             "operation": {"enum": ops},
-            "payload": {
-                "type": "object",
-                "required": pk_cols,
-                "description": "主键列必须出现在 payload 中，否则无法构造 sourceKey",
-            },
         },
         "x-registry": {
             "eventType": src["eventType"],
