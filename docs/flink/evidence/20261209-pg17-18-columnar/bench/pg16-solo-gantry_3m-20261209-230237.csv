@@ -1,0 +1,6 @@
+ts,label,case,storage,compression,copy_format,threads,commit_rows,rep,order,rows,total_seconds,rows_per_sec,wall_seconds,gantry_bytes,bytes_per_row,port,db,heap_mode
+2026-12-09T23:03:19+08:00,pg16-solo,gantry_3m,heap,zstd,binary,2,1000000,1,--,4400000,4400000,195217,23.05,1755922432,399.1,55416,routechk2,logged
+2026-12-09T23:03:35+08:00,pg16-solo,gantry_3m,heap,zstd,binary,2,1000000,2,--,4400000,4400000,308166,14.80,1756102656,399.1,55416,routechk2,logged
+2026-12-09T23:03:53+08:00,pg16-solo,gantry_3m,heap,zstd,binary,2,1000000,3,--,4400000,4400000,288941,15.76,1756028928,399.1,55416,routechk2,logged
+2026-12-09T23:04:15+08:00,pg16-solo,gantry_3m,heap,zstd,binary,2,1000000,4,--,4400000,4400000,216856,20.80,1756381184,399.2,55416,routechk2,logged
+2026-12-09T23:04:31+08:00,pg16-solo,gantry_3m,heap,zstd,binary,2,1000000,5,--,4400000,4400000,309249,14.75,1756356608,399.2,55416,routechk2,logged

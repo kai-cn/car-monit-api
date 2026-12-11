@@ -1,0 +1,4 @@
+ts,label,case,storage,compression,copy_format,threads,commit_rows,rep,order,rows,total_seconds,rows_per_sec,wall_seconds,gantry_bytes,bytes_per_row,port,db,heap_mode
+2026-12-09T23:16:00+08:00,pg18-tune-stripe1m,gantry_3m,columnar,zstd,binary,2,1000000,1,--,4400000,4400000,338253,13.53,169230336,38.5,55418,routechk2,logged
+2026-12-09T23:16:18+08:00,pg18-tune-stripe1m,gantry_3m,columnar,zstd,binary,2,1000000,2,--,4400000,4400000,261081,17.37,169164800,38.4,55418,routechk2,logged
+2026-12-09T23:16:33+08:00,pg18-tune-stripe1m,gantry_3m,columnar,zstd,binary,2,1000000,3,--,4400000,4400000,342226,13.37,169156608,38.4,55418,routechk2,logged

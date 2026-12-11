@@ -1,0 +1,27 @@
+
+[1m== A0 前置检查[0m
+  [PASS] PG/Kafka/ES/Flink 可达，槽可续读（reserved|52/55468240）
+
+[1m== A1 建 topic 并提交同步作业[0m
+  [PASS] 作业已提交（963b912fd72e22a670b69c562f1b9067）
+  [PASS] 作业进入 RUNNING
+
+[1m== A2 启动 CDC 并产生真实变更（30s @ 20/s）[0m
+  [PASS] CDC 进入流式阶段
+  [PASS] 变更模拟完成
+
+[1m== A3 等待首次追平（建立基线）[0m
+  [PASS] 首次追平（lag=0，作业 RUNNING）
+
+[1m== A4 注入故障（mode=es）并在故障期间持续产生变更[0m
+  故障恢复耗时: 21s
+
+[1m== A5 等待追平（上限 600s）[0m
+  [PASS] lag 归零，恢复耗时 14s（≤600s）
+  [PASS] 故障期间变更已落到 ES（20/20）
+
+[1m== A6 作业状态[0m
+  [PASS] 作业 RUNNING
+----------------------------------------
+A8 结果：PASS=9 FAIL=0，日志目录 /tmp/a8-recovery.F5Js9O
+rc=0
