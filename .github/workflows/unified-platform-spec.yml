@@ -2,7 +2,7 @@
 # 文件：.github/workflows/unified-platform-spec.yml
 # 用途：统一平台架构基线（docs/unified-platform + contracts + deploy/sql）的质量门禁
 # 触发：PR / push（仅相关路径）、手动 dispatch
-# 主要 job：spec-lint、contracts、migrations、toolchain-tests
+# 主要 job：spec-lint（含版本基线/容量模型门禁）、contracts、migrations、toolchain-tests、ddl-harness（openGauss 7 + PG 18 实测）
 # 说明：全部门禁都是"改坏了就红"，不存在只提示不阻断的检查。
 # ============================================================================
 name: unified-platform-spec
@@ -16,7 +16,7 @@ on:
       - "tools/unified-platform/**"
       - ".github/workflows/unified-platform-spec.yml"
   push:
-    branches: ["master", "iot-flink-deepseek", "docs/unified-digital-brain-lakehouse-spec"]
+    branches: ["master", "iot-flink-deepseek", "docs/unified-digital-brain-lakehouse-spec", "docs/unified-lakehouse-v1"]
     paths:
       - "docs/unified-platform/**"
       - "contracts/unified-platform/**"
@@ -50,6 +50,12 @@ jobs:
 
       - name: 安装依赖
         run: python -m pip install --quiet pyyaml jsonschema
+
+      - name: 版本基线门禁（V01–V03）
+        run: python tools/unified-platform/version_check.py
+
+      - name: 容量/成本/保留期模型门禁
+        run: python tools/unified-platform/model_check.py --check
 
       - name: 运行一致性门禁
         run: python tools/unified-platform/spec_lint.py
@@ -125,13 +131,69 @@ jobs:
       - name: 运行测试
         run: python tools/unified-platform/tests/test_toolchain.py
 
+  # ── job: ddl-harness ──
+  # DDL 在真实引擎上跑：openGauss 7（目标库）+ PostgreSQL 18（回归库）。
+  # 证据：reviews/v1.4-dialect/03-实跑验证报告.md（修复前 15 失败 / 修复后双引擎 50/50、12/12）
+  ddl-harness:
+    name: ddl harness (openGauss 7 + PG 18)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装驱动
+        run: python -m pip install --quiet "psycopg[binary]"
+
+      # 目标库：单机 openGauss 7.0.0（实验配置，不是生产建议）
+      - name: 启动 openGauss 7
+        run: |
+          docker run -d --name og7 --privileged=true \
+            -e single=1 -e GS_PASSWORD='Enmo@12345' -e dbport=5432 \
+            -p 5433:5432 apecloud/opengauss:7.0.0
+          for i in $(seq 1 60); do
+            if docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"CREATE USER lh_test WITH PASSWORD 'Lh@Test12345' SYSADMIN;\""
+          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"host all all 0.0.0.0/0 md5\"" || true
+
+      # 复现时的坑：镜像默认 pg_hba 只允许本地 trust 且禁初始用户远程登录，
+      # 需要追加 host 规则并改用非初始用户（见报告 §6 注）
+      - name: 配置 openGauss 远程访问
+        run: |
+          docker exec og7 su - omm -c "sed -i 's/^host/#host/' /data/openGauss/data/single_node/pg_hba.conf" || true
+          docker exec og7 su - omm -c "echo 'host all all 0.0.0.0/0 md5' >> /data/openGauss/data/single_node/pg_hba.conf" || true
+          docker exec og7 su - omm -c "gs_ctl reload -D /data/openGauss/data/single_node" || true
+
+      - name: 启动 PostgreSQL 18
+        run: |
+          docker run -d --name pg18 -e POSTGRES_PASSWORD='Pg@12345' -p 5434:5432 postgres:18
+          for i in $(seq 1 30); do
+            if docker exec pg18 pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+
+      - name: DDL 实测（openGauss 7.0.0）
+        run: |
+          python3 tools/unified-platform/ddl_harness.py \
+            --dsn "postgresql://lh_test:Lh%40Test12345@127.0.0.1:5433/postgres"
+
+      - name: DDL 实测（PostgreSQL 18.7）
+        run: |
+          python3 tools/unified-platform/ddl_harness.py \
+            --dsn "postgresql://postgres:Pg%4012345@127.0.0.1:5434/postgres"
+
   # ── job: gate ──
   # 分支保护只需指向这一个检查，避免路径未命中时停留在 skipped
   gate:
     name: Unified Platform Gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [spec-lint, contracts, migrations, toolchain-tests]
+    needs: [spec-lint, contracts, migrations, toolchain-tests, ddl-harness]
     if: always()
     steps:
       - name: 汇总
@@ -140,10 +202,12 @@ jobs:
           echo "contracts=${{ needs.contracts.result }}"
           echo "migrations=${{ needs.migrations.result }}"
           echo "toolchain-tests=${{ needs.toolchain-tests.result }}"
+          echo "ddl-harness=${{ needs.ddl-harness.result }}"
           if [ "${{ needs.spec-lint.result }}" != "success" ] \
             || [ "${{ needs.contracts.result }}" != "success" ] \
             || [ "${{ needs.migrations.result }}" != "success" ] \
-            || [ "${{ needs.toolchain-tests.result }}" != "success" ]; then
+            || [ "${{ needs.toolchain-tests.result }}" != "success" ] \
+            || [ "${{ needs.ddl-harness.result }}" != "success" ]; then
             echo "::error::统一平台门禁未通过"
             exit 1
           fi
