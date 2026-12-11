@@ -19,6 +19,7 @@
     <modules>
         <module>flink-trail-common</module>
         <module>flink-trail-job</module>
+        <module>flink-trail-archive</module>
         <module>flink-trail-simulator</module>
         <module>flink-trail-tools</module>
         <module>flink-trail-cdc</module>

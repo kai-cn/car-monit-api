@@ -48,6 +48,7 @@
     </properties>
 
     <modules>
+        <module>unified-contract</module>
         <module>pro-base-common</module>
         <module>pro-business-api</module>
     </modules>

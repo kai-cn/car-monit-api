@@ -1,0 +1,65 @@
+# CODEOWNERS · 写域归属
+#
+# 用途：把 docs/unified-platform/write-domains.md 的「写域独占」规则变成 GitHub 强制评审。
+# 并行开发时，每个 agent 只应改自己名下的路径；跨域改动必须由域 owner 评审。
+#
+# 现状：本仓库目前只有一名人类维护者（@kai-cn），因此所有路径先统一指向它。
+# 注释里的 A-xxx 是逻辑 owner（agent 编组），等团队账号建好后把 @kai-cn 替换成
+# @kai-cn/<team> 即可，无需改动其他文件。
+#
+# 规则优先级：越靠后的模式覆盖越靠前的。所以「默认」放最上面，特殊域放下面。
+
+# ---------------------------------------------------------------------------
+# 默认
+# ---------------------------------------------------------------------------
+*                                   @kai-cn
+
+# ---------------------------------------------------------------------------
+# 契约（A-契约）—— 所有消费方只读，改这里等于改所有人的输入
+# ---------------------------------------------------------------------------
+/unified-contract/                 @kai-cn
+/contracts/unified-platform/        @kai-cn
+/tools/unified-platform/            @kai-cn
+
+# ---------------------------------------------------------------------------
+# 在线服务化（A-身份 / A-调度 / A-API）
+# ---------------------------------------------------------------------------
+/pro-business-api/src/main/java/com/ruoyi/base/auth/          @kai-cn
+/pro-business-api/src/main/java/com/ruoyi/base/scheduler/     @kai-cn
+/pro-business-api/src/main/java/com/ruoyi/base/portal/        @kai-cn
+/pro-business-api/src/main/java/com/ruoyi/base/media/         @kai-cn
+/pro-business-api/src/main/java/com/ruoyi/base/service/v3/es/cutover/  @kai-cn
+
+# 既有 ES 读写服务：不属于任何并行任务，改动需额外评审
+/pro-business-api/src/main/java/com/ruoyi/base/service/v3/es/  @kai-cn
+
+# ---------------------------------------------------------------------------
+# 湖仓（A-流 / A-湖仓）
+# ---------------------------------------------------------------------------
+/car-monit-flink/flink-trail-archive/       @kai-cn
+/car-monit-lakehouse/src/lakehouse/silver/  @kai-cn
+/car-monit-lakehouse/src/lakehouse/gold/    @kai-cn
+/car-monit-lakehouse/src/lakehouse/media/   @kai-cn
+/car-monit-lakehouse/src/lakehouse/trino/   @kai-cn
+
+# ---------------------------------------------------------------------------
+# 迁移与部署：生成器独占，手写 SQL 会被 CI 拦（见 deploy/sql/unified-platform/NUMBERING.md）
+# ---------------------------------------------------------------------------
+/deploy/sql/unified-platform/       @kai-cn
+/docs/unified-platform/appendix/E-核心DDL.sql  @kai-cn
+
+# ---------------------------------------------------------------------------
+# 架构基线与审查证据
+# ---------------------------------------------------------------------------
+/docs/unified-platform/README.md                @kai-cn
+/docs/unified-platform/v1.0/                    @kai-cn
+/docs/unified-platform/spec-legacy/             @kai-cn
+/docs/unified-platform/model/                   @kai-cn
+/docs/unified-platform/reviews/                 @kai-cn
+
+# ---------------------------------------------------------------------------
+# 工程骨架：并行开发期间只允许 T-00 改，之后冻结
+# ---------------------------------------------------------------------------
+/pom.xml                            @kai-cn
+/car-monit-flink/pom.xml            @kai-cn
+/.github/CODEOWNERS                 @kai-cn

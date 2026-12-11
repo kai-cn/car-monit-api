@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  @description Bronze 归档作业：Kafka → 契约校验 → PII(HMAC/AES) → Iceberg Bronze。
+               权威自 bronze_start_at 起，append-only，位点绑 Iceberg 快照（不依赖 consumer group offset）。
+  @owner A-流（见 docs/unified-platform/write-domains.md）
+  @task T-05 实现作业；T-00 只建骨架与构建接线
+  @date 2026-12-11
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.ruoyi</groupId>
+        <artifactId>car-monit-flink</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>flink-trail-archive</artifactId>
+    <name>flink-trail-archive</name>
+
+    <description>
+        Bronze 归档作业。与 car-monit-lakehouse（Python/PyIceberg 基座服务）写同一张 Iceberg 表、
+        同一套快照位点语义，两者互为对拍基准：基座服务验证语义，本作业承担生产吞吐（5 万条/s）。
+        切作业不改表、不改下游。
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>flink-trail-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-streaming-java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-clients</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <!--
+      T-00 刻意不做的三件事（由 T-05 连同 CI 一起补，避免半成品接线）：
+      1. 不声明 com.ruoyi:unified-contract 依赖 —— 它是根 reactor 的模块，
+         一旦声明，`mvn -f car-monit-flink/pom.xml` 就不能独立构建，
+         而 .github/workflows/flink-ci.yml 正是这么构建的。见 ADR-062。
+      2. 不加 maven-shade-plugin —— 没有 Main 类时打 fat jar 没有意义。
+      3. 不加 flink-connector-kafka —— 连接器版本与 Flink 2.2 的对应关系由 T-05 实测后锁。
+    -->
+</project>

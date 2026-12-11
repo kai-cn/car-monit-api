@@ -71,6 +71,7 @@ docs/unified-platform/
 | [12-v3架构演进与兼容迁移](./v1.0/12-v3架构演进与兼容迁移.md) | v3 兼容层、回灌双读、读写切换、回滚分级 |
 | [13-生产就绪与运行设计](./v1.0/13-生产就绪与运行设计.md) | 七个就绪条件、水位、FMEA、Runbook、演练、Go-Live |
 | [14-版本基线与镜像清单](./v1.0/14-版本基线与镜像清单.md) | **版本唯一事实源**：openGauss 7 / PG 18 / Kafka 4.4 / ES 9.5.7 / Redis 8.2 / Flink 2.2.1 |
+| [15-工程决策记录](./v1.0/15-工程决策记录.md) | **ADR-062～064**：契约运行时跨 reactor 复用、迁移编号生成器独占、谱系目录分离 |
 | [SQL/OpenAPI](./v1.0/sql/) | 可执行 DDL、ES mapping、Redis Key、Lakehouse OpenAPI |
 
 ### 3.1 本轮审查与决策
@@ -135,14 +136,20 @@ docs/unified-platform/
 | v0.1 | 2026-12-10 | 初版 01–05 |
 | v0.2.2 | 2026-12-10 | 圆桌修订 R3-1～R3-6 |
 | v1.0-spec | 2026-12-11 | spec 谱系：452 矩阵、契约、工具链、Bronze 服务 |
-| v1.2 | 2026-12-11 | 对抗审核 68 条闭环（3 审查员 × 3 轮） |
+| v1.2 | 2026-12-11 | 对抗审核 65 条闭环（3 审查员 × 3 轮；`reviews/v1.2-adversarial/变更台账.md` 实为 65 条，此前文档头写 68 条，已在本行更正） |
 | **v1.3** | **2026-12-12** | **三分支合并 + 21 条残留缺陷修复 + 容量模型单一事实源 + DDL 实跑验证** |
+| **v1.4** | **2026-12-12** | **目标库校准：openGauss 7 实跑修 12 条方言缺陷；ADR-058～061** |
+| **v1.4-eng** | **2026-12-11** | **工程落地前置：谱系目录分离（ADR-064）、契约运行时接线（ADR-062）、迁移编号生成器独占（ADR-063）、写域表** |
 
 ## 9. 可执行基线
 
 | 入口 | 说明 |
 |---|---|
 | [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Bronze 归档基座服务：Kafka → 契约校验 → PII → Iceberg Bronze |
+| [unified-contract](../../unified-contract/README.md) | 统一契约运行时（Java 8 / 零依赖），供 API 与 Flink 共用一份 `payloadHash` |
+| [flink-trail-archive](../../car-monit-flink/flink-trail-archive/README.md) | Bronze 归档作业（Flink），与基座服务同表同位点语义 |
 | [工具链](../../tools/unified-platform/README.md) | 契约生成、JCS、spec lint、对账、ES 切换、容量模型复算 |
 | [容量模型](./model/platform-model.yaml) | 保留期/容量/成本输入的唯一事实源 |
+| [写域表](./write-domains.md) | 并行开发的独占边界；配套 [CODEOWNERS](../../.github/CODEOWNERS) |
+| [迁移编号规则](../../deploy/sql/unified-platform/NUMBERING.md) | 为什么不能手写 SQL、加表的唯一通道 |
 | [CI 门禁](../../.github/workflows/unified-platform-spec.yml) | 汇总为单一检查 `Unified Platform Gate` |

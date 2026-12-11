@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  @description 统一契约运行时：RFC 8785 JCS 规范化、envelope/事件校验、eventId/sourceKey 推导。
+               供 pro-business-api（Java 8）与 car-monit-flink（Java 17）共用同一份实现，
+               避免两处各算一份 payloadHash 导致对账永远失败。
+  @owner A-契约（见 docs/unified-platform/write-domains.md）
+  @task T-01 实现 JCS 与校验器；T-00 只建骨架与构建接线
+  @date 2026-12-11
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.ruoyi</groupId>
+        <artifactId>pro-api</artifactId>
+        <version>1.0</version>
+    </parent>
+
+    <artifactId>unified-contract</artifactId>
+    <name>unified-contract</name>
+    <packaging>jar</packaging>
+
+    <description>
+        统一契约运行时。刻意保持零运行时依赖、Java 8 字节码：
+        Spring Boot 2.7 主工程与 Flink 2.2（Java 17）都要能用同一个 jar，
+        所以取两者的最低公共分母。不要在这里引入 Spring、Jackson、Flink 或任何三方库。
+    </description>
+
+    <properties>
+        <!-- 根 POM 为历史打包习惯把 skipTests 设为 true；契约模块是唯一例外：
+             它的测试就是跨语言一致性的证据，必须默认运行。 -->
+        <skipTests>false</skipTests>
+        <!-- 显式钉住 8，防止将来有人改根 POM 的 java.version 时把本模块一起抬上去，
+             导致 Flink 侧或老运行时加载失败。 -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <!-- 刻意没有任何 compile/runtime 依赖。见 README 的「依赖纪律」。 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
