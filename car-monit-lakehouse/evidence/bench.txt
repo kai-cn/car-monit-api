@@ -1,0 +1,11 @@
+{
+  "events": 20000,
+  "rowsInTable": 20000,
+  "written": 20000,
+  "invalid": 0,
+  "batches": 1,
+  "elapsedS": 2.84,
+  "eventsPerSecond": 7041.3,
+  "inputMBPerSecond": 6.5,
+  "workdir": "/tmp/lakehouse-bench-sk3vg9ba"
+}

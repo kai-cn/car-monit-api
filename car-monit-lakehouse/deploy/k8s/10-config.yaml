@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lakehouse-config
+  namespace: lakehouse
+data:
+  LAKEHOUSE_ENV: "prod"
+  LAKEHOUSE_CATALOG_TYPE: "rest"
+  LAKEHOUSE_CATALOG_NAME: "lake"
+  LAKEHOUSE_CATALOG_URI: "http://iceberg-rest.lakehouse.svc:8181"
+  LAKEHOUSE_WAREHOUSE: "s3://lake-warehouse/bronze"
+  LAKEHOUSE_NAMESPACE: "bronze"
+  LAKEHOUSE_TABLE: "bronze_raw_event"
+
+  LAKEHOUSE_KAFKA_BOOTSTRAP: "kafka-0.kafka-headless.msg.svc:9093,kafka-1.kafka-headless.msg.svc:9093,kafka-2.kafka-headless.msg.svc:9093"
+  LAKEHOUSE_KAFKA_TOPIC: "traffic.raw.v1"
+  LAKEHOUSE_KAFKA_GROUP: "lakehouse-archive-v1"
+  LAKEHOUSE_KAFKA_SECURITY_PROTOCOL: "SASL_SSL"
+  LAKEHOUSE_KAFKA_SASL_MECHANISM: "SCRAM-SHA-512"
+  LAKEHOUSE_KAFKA_BATCH: "20000"
+  LAKEHOUSE_KAFKA_POLL_TIMEOUT_S: "1.0"
+
+  LAKEHOUSE_FLUSH_ROWS: "20000"
+  LAKEHOUSE_FLUSH_INTERVAL_S: "30"
+  LAKEHOUSE_COMMIT_MAX_RETRIES: "5"
+
+  LAKEHOUSE_DEDUPE_SEED_DAYS: "2"
+  LAKEHOUSE_DEDUPE_MAX_ENTRIES: "3000000"
+
+  LAKEHOUSE_PAYLOAD_MODE: "aesgcm"
+  LAKEHOUSE_AES_ACTIVE_KEY: "v3"
+  LAKEHOUSE_PLATE_HMAC_ACTIVE_KEY: "v2"
+
+  LAKEHOUSE_MAX_EVENT_AGE_DAYS: "90"
+  LAKEHOUSE_MAX_FUTURE_SKEW_S: "300"
+
+  LAKEHOUSE_API_PORT: "8080"
+  LAKEHOUSE_READY_MAX_COMMIT_AGE_S: "1800"
+  LAKEHOUSE_LOG_FORMAT: "json"
+  LAKEHOUSE_LOG_LEVEL: "INFO"
+  LAKEHOUSE_STATE_DIR: "/var/lib/lakehouse"
+  LAKEHOUSE_DLQ_PATH: "/var/lib/lakehouse/dlq.jsonl"
+---
+# 生产密钥不落 Git。用 External Secrets / Vault / KMS 注入，这里只声明键名。
+# 必需键：LAKEHOUSE_AES_KEYS、LAKEHOUSE_PLATE_HMAC_KEYS、LAKEHOUSE_API_TOKEN、
+#        LAKEHOUSE_KAFKA_SASL_USERNAME、LAKEHOUSE_KAFKA_SASL_PASSWORD
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lakehouse-secrets
+  namespace: lakehouse
+type: Opaque
+stringData:
+  LAKEHOUSE_AES_KEYS: '{"v1":"base64:REPLACE_ME","v2":"base64:REPLACE_ME","v3":"base64:REPLACE_ME"}'
+  LAKEHOUSE_PLATE_HMAC_KEYS: '{"v1":"hex:REPLACE_ME","v2":"hex:REPLACE_ME"}'
+  LAKEHOUSE_API_TOKEN: "REPLACE_WITH_32+_CHAR_RANDOM_TOKEN"
+  LAKEHOUSE_KAFKA_SASL_USERNAME: "lakehouse"
+  LAKEHOUSE_KAFKA_SASL_PASSWORD: "REPLACE_ME"

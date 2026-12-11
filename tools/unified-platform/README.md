@@ -206,6 +206,14 @@ python3 tools/unified-platform/tests/test_toolchain.py
 - `TestMetricDiff` / `TestReconcile` / `TestMigrations`：阈值判定、缺口分类、迁移分流
 - `TestEsCutover`：用桩 ES 跑通 readiness→activate→rollback，含"报告不合格必须拒绝""拒绝时不得改动别名""切换必须单次请求"
 
+## 可执行服务
+
+规范落地的运行侧基线在 [car-monit-lakehouse](../../car-monit-lakehouse/README.md)：
+它直接消费本目录生成的 `contracts/unified-platform/json-schema/`，
+共享 `jcs.py` 实现（由 `tests/test_jcs_parity.py` 保证一致），
+并用 `tests/test_contract_engine_parity.py` 保证加速引擎与权威 `jsonschema` 判定一致。
+服务验证入口：`cd car-monit-lakehouse && ./scripts/verify_all.sh`。
+
 ## CI
 
 `.github/workflows/unified-platform-spec.yml` 跑四个 job，汇总为单一检查

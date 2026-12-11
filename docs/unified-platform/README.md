@@ -185,7 +185,15 @@ README 规模声明、Mermaid 结构、机读附录可解析、DDL 表清单、�
 
 ---
 
-## 9. 代码与设计基线链接
+## 9. 可执行基线
+
+| 入口 | 说明 |
+|---|---|
+| [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Bronze 归档基座服务：Kafka → 契约校验 → PII 保护 → Iceberg Bronze，含本地 E2E、压测、K8s 部署物与验证证据 |
+| [交接文档](../../car-monit-lakehouse/HANDOFF.md) | 默认决策、已知边界、复现命令与交付状态 |
+| [工具链](../../tools/unified-platform/README.md) | 契约生成、JCS、spec lint、对账、ES 切换的可执行门禁 |
+
+## 10. 代码与设计基线链接
 
 - [digital-brain-portal dev](https://github.com/kai-cn/digital-brain-portal/tree/dev)
 - [car-monit-backend master](https://github.com/kai-cn/car-monit-backend/tree/master)
