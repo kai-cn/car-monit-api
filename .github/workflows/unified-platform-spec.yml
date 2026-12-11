@@ -2,7 +2,8 @@
 # 文件：.github/workflows/unified-platform-spec.yml
 # 用途：统一平台架构基线（docs/unified-platform + contracts + deploy/sql）的质量门禁
 # 触发：PR / push（仅相关路径）、手动 dispatch
-# 主要 job：spec-lint（含版本基线/容量模型门禁）、contracts、migrations、toolchain-tests、ddl-harness（openGauss 7 + PG 18 实测）
+# 主要 job：spec-lint（含版本基线/容量模型门禁）、contracts、migrations、toolchain-tests、
+#          lakehouse（Silver/Gold 测试 + 层间契约）、ddl-harness（openGauss 7 + PG 18 实测）
 # 说明：全部门禁都是"改坏了就红"，不存在只提示不阻断的检查。
 # ============================================================================
 name: unified-platform-spec
@@ -14,6 +15,7 @@ on:
       - "contracts/unified-platform/**"
       - "deploy/sql/unified-platform/**"
       - "tools/unified-platform/**"
+      - "car-monit-lakehouse/**"
       - ".github/workflows/unified-platform-spec.yml"
   push:
     branches: ["master", "iot-flink-deepseek", "docs/unified-digital-brain-lakehouse-spec", "docs/unified-lakehouse-v1"]
@@ -22,6 +24,7 @@ on:
       - "contracts/unified-platform/**"
       - "deploy/sql/unified-platform/**"
       - "tools/unified-platform/**"
+      - "car-monit-lakehouse/**"
   workflow_dispatch:
 
 concurrency:
@@ -131,6 +134,47 @@ jobs:
       - name: 运行测试
         run: python tools/unified-platform/tests/test_toolchain.py
 
+  # ── job: lakehouse ──
+  # 湖仓侧的"能改坏"门禁：Silver/Gold 单测 + 层间契约静态检查。
+  # 层间契约用 --strict：Gold 指标要的表/列，Silver 没产出就必须红。
+  # "待接生产"（external/pending 生产者）不计入阻塞，但会在报告里列出来。
+  lakehouse:
+    name: lakehouse (silver/gold + layer contract)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet \
+            "pyiceberg[pyiceberg-core]>=0.12,<0.13" "pyarrow>=16" "sqlalchemy>=2.0" \
+            "jsonschema>=4.21" "fastjsonschema>=2.21" "orjson>=3.9" \
+            "cryptography>=42" "prometheus-client>=0.20" "pytest>=8" \
+            "fastapi>=0.110" "uvicorn>=0.29" "httpx>=0.27"
+
+      - name: 湖仓单测（Silver + Gold + 对账 + Trino 策略）
+        working-directory: car-monit-lakehouse
+        env:
+          PYTHONPATH: src
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: python -m pytest -q
+
+      - name: 层间契约（Gold 声明的 Silver 输入是否真的产出）
+        working-directory: car-monit-lakehouse
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_layer_contract.py --strict
+
+      - name: 本地端到端（Bronze → Silver → 对账）
+        working-directory: car-monit-lakehouse
+        run: ./scripts/run_local_e2e.sh
+
   # ── job: ddl-harness ──
   # DDL 在真实引擎上跑：openGauss 7（目标库）+ PostgreSQL 18（回归库）。
   # 证据：reviews/v1.4-dialect/03-实跑验证报告.md（修复前 15 失败 / 修复后双引擎 50/50、12/12）
@@ -195,7 +239,7 @@ jobs:
     name: Unified Platform Gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [spec-lint, contracts, migrations, toolchain-tests, ddl-harness]
+    needs: [spec-lint, contracts, migrations, toolchain-tests, lakehouse, ddl-harness]
     if: always()
     steps:
       - name: 汇总
@@ -204,11 +248,13 @@ jobs:
           echo "contracts=${{ needs.contracts.result }}"
           echo "migrations=${{ needs.migrations.result }}"
           echo "toolchain-tests=${{ needs.toolchain-tests.result }}"
+          echo "lakehouse=${{ needs.lakehouse.result }}"
           echo "ddl-harness=${{ needs.ddl-harness.result }}"
           if [ "${{ needs.spec-lint.result }}" != "success" ] \
             || [ "${{ needs.contracts.result }}" != "success" ] \
             || [ "${{ needs.migrations.result }}" != "success" ] \
             || [ "${{ needs.toolchain-tests.result }}" != "success" ] \
+            || [ "${{ needs.lakehouse.result }}" != "success" ] \
             || [ "${{ needs.ddl-harness.result }}" != "success" ]; then
             echo "::error::统一平台门禁未通过"
             exit 1

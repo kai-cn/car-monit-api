@@ -407,16 +407,33 @@ class TestMissingInput:
         assert gold_rows(gold_catalog, reg.THEME_TOLL_FEE_1D) == []
 
     def test_missing_column_is_not_zero(self, gold_catalog) -> None:
-        """营收字段还不在 Silver 契约里：整表记 INPUT_MISSING，不填 0。"""
+        """营收表缺金额列：整表记 INPUT_MISSING，不填 0。
+
+        第三轮起营收来自 `dwd_service_area_revenue`（独立日粒度事实表），
+        所以"缺列"要在那张表上造——在抓拍表上删列已经不构成缺口了，
+        这正是 ADR-068 想消除的歧义。
+        """
 
         rows = full_rows()
-        for row in rows["dwd_service_area_capture"]:
+        for row in rows["dwd_service_area_revenue"]:
             row.pop("revenue_fen", None)
         result = pipeline(gold_catalog).run(business_date=DAY, rows_by_table=rows)
 
         outcome = result.tables[reg.THEME_SERVICE_AREA_1H]
         assert outcome.status == STATUS_DEGRADED
         assert "缺字段" in outcome.skipped["service_area.yesterday_revenue"]
+        assert gold_rows(gold_catalog, reg.THEME_SERVICE_AREA_1H) == []
+
+    def test_missing_revenue_table_is_not_zero(self, gold_catalog) -> None:
+        """营收表整张不存在（当前生产状态）→ INPUT_MISSING，不是"营收为 0"。"""
+
+        rows = full_rows()
+        rows.pop("dwd_service_area_revenue")
+        result = pipeline(gold_catalog).run(business_date=DAY, rows_by_table=rows)
+
+        outcome = result.tables[reg.THEME_SERVICE_AREA_1H]
+        assert outcome.status == STATUS_DEGRADED
+        assert "缺表" in outcome.skipped["service_area.yesterday_revenue"]
         assert gold_rows(gold_catalog, reg.THEME_SERVICE_AREA_1H) == []
 
     def test_degraded_run_keeps_previous_data(self, gold_catalog) -> None:

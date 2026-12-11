@@ -469,7 +469,10 @@ SILVER_COMMON_COLUMNS: tuple[str, ...] = (
     "load_date",
 )
 
-# 00 §3.1 冻结的 10 张 Silver 事实表及其专属列（03 §4.3）
+# 00 §3.1 冻结的 Silver 事实表及其专属列（03 §4.3）。
+# 第三轮：`dwd_incident` / `dwd_device_status` / `dwd_toll_settlement` 已由 Silver
+# 升为冻结表，`dwd_device_availability` / `dwd_service_area_revenue` 为新增表，
+# 全部并入本清单——Gold 声明要读的表必须在这里有完整列清单，否则就是契约缺口。
 SILVER_TABLES: Mapping[str, tuple[str, ...]] = {
     "dwd_gantry_capture": (
         "gantry_id",
@@ -489,6 +492,7 @@ SILVER_TABLES: Mapping[str, tuple[str, ...]] = {
     "dwd_toll_transaction": (
         "entry_station_id",
         "exit_station_id",
+        "station_id",
         "fee_amount_fen",
         "transaction_type",
         "vehicle_class",
@@ -498,12 +502,6 @@ SILVER_TABLES: Mapping[str, tuple[str, ...]] = {
     "dwd_toll_exit": ("station_id", "lane_id", "exit_time", "fee_amount_fen"),
     "dwd_vehicle_location": ("device_id", "lon", "lat", "speed_kph", "accuracy_m"),
     "dwd_trajectory_point": ("cid", "point_uuid", "point_time", "lon", "lat", "point_type"),
-}
-
-# 03 §4.3 有、但 00 §3.1 本轮未冻结的表：有就按 03 的列名读，没有就整主题记
-# INPUT_MISSING，不猜、不造。这三张表是跨域缺口，已写进本轮报告的
-# 「需要协调者处理」一节，不能靠 C 线自己"顺手加一张表"解决。
-SILVER_PENDING_TABLES: Mapping[str, tuple[str, ...]] = {
     "dwd_vehicle_trajectory": (
         "cid",
         "trajectory_id",
@@ -515,7 +513,16 @@ SILVER_PENDING_TABLES: Mapping[str, tuple[str, ...]] = {
         "exit_time",
         "vehicle_type_code",
     ),
-    # 以下两张 03 §4.3 也没有：设备可用性与交通事件在本轮没有 Silver 事实表。
+    "dwd_incident": (
+        "incident_id",
+        "section_code",
+        "incident_type",
+        "handle_seconds",
+        "status",
+        "resolved_time",
+    ),
+    "dwd_device_status": ("device_id", "device_type", "online_status", "status_code"),
+    "dwd_toll_settlement": ("settlement_id", "station_id", "fee_amount_fen", "transaction_count"),
     "dwd_device_availability": (
         "device_id",
         "device_type",
@@ -524,14 +531,12 @@ SILVER_PENDING_TABLES: Mapping[str, tuple[str, ...]] = {
         "actual_samples",
         "expected_samples",
     ),
-    "dwd_incident": (
-        "incident_id",
-        "section_code",
-        "incident_type",
-        "handle_seconds",
-        "status",
-    ),
+    "dwd_service_area_revenue": ("service_area_id", "revenue_fen", "revenue_type"),
 }
+
+# 03 §4.3 有、但 Silver 尚无生产者的表。**空**表示没有"表都没建"的缺口了；
+# 保留常量是因为 `check_layer_contract.py` 与测试都按它区分"缺表"与"缺列"。
+SILVER_PENDING_TABLES: Mapping[str, tuple[str, ...]] = {}
 
 # 任何一张 Silver 表都必须有这几列，缺了就是契约违约（不是"缺数据"）
 SILVER_REQUIRED_ALWAYS: tuple[str, ...] = (

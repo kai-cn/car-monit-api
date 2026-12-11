@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 本轮（2026-12-12 第二轮）全部门禁，一次跑完并把输出落到 evidence/。
+# 全部门禁，一次跑完并把输出落到 evidence/。
+# 第三轮（2026-12-12）基线：lakehouse 466 passed（第二轮 220）。
 #
 # 为什么"不 fail-fast"：三条线互不依赖，一处红就退出会让人以为其余两条也红，
 # 于是重跑、再重跑。这里全部跑完，最后统一汇总，红的那条单独看。
@@ -39,7 +40,7 @@ run() {
 
 cd "$ROOT" || exit 1
 
-# --- 湖仓线：Silver + Gold（基线 156，本轮 220） -----------------------------
+# --- 湖仓线：Silver + Gold（基线 220，第三轮 466） ---------------------------
 run "lakehouse-pytest" "$OUT/pytest-lakehouse.txt" \
   python3 -m pytest car-monit-lakehouse
 
@@ -64,9 +65,10 @@ run "secret-scan" "$OUT/secret-scan.txt" \
   bash -c 'python3 docs/security/secret_scan.py --selftest && python3 docs/security/secret_scan.py .'
 
 # --- 层间契约：Gold 声明的输入 Silver 是否真的产出 ---------------------------
-# 非 strict：本轮存在已知跨域缺口，报告照常产出，红不红看 --strict。
+# 第三轮起用 --strict：10 处阻塞已清零，再有缺口必须红。
+# "待接生产"（external/pending 生产者）只报告不阻断——那是数据供给问题，不是契约问题。
 run "layer-contract" "$OUT/layer-contract.txt" \
-  python3 car-monit-lakehouse/scripts/check_layer_contract.py
+  python3 car-monit-lakehouse/scripts/check_layer_contract.py --strict
 
 echo
 echo "================ 汇总 ================"

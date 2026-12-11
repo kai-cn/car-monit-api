@@ -2,9 +2,10 @@
 
      lakehouse bootstrap     建表 / 校验表结构
      lakehouse ingest        Kafka → Bronze 常驻采集
+     lakehouse silver        Bronze → Silver 物化（含设备日可用性与维度刷新）
      lakehouse serve         只跑运维 API
      lakehouse maintain      快照过期 / 孤儿清理 / 小文件合并（默认 dry-run）
-     lakehouse reconcile     位点与行数对账
+     lakehouse reconcile     位点与行数对账（bronze / silver / all）
      lakehouse sample        生成可重放的样本 JSONL
      lakehouse doctor        启动前自检（配置/契约/表/密钥）
      lakehouse config        打印脱敏配置
@@ -46,6 +47,7 @@ from .metrics import Metrics
 from .pipeline import IngestPipeline, seed_dedupe
 from .reconcile import reconcile
 from .registry import RegistryError, load_registry, default_contracts_dir
+from .silver.pipeline import SilverPipeline
 from .sources import KafkaSource, ReplaySource, Source
 from .writer import BronzeWriter, WriteFailed
 
@@ -100,7 +102,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--end", default=None, help="结束业务日，默认同 start")
     p_rec.add_argument("--topics", default="", help="逗号分隔")
     p_rec.add_argument("--max-rows", type=int, default=20_000_000)
+    p_rec.add_argument(
+        "--scope",
+        default="bronze",
+        choices=["bronze", "silver", "all"],
+        help="bronze=位点连续性；silver=Bronze↔Silver 覆盖；all=两段都跑",
+    )
     p_rec.add_argument("--out", help="输出文件（.json/.md）")
+
+    p_silver = sub.add_parser("silver", help="Bronze → Silver 物化")
+    _add_common(p_silver)
+    p_silver.add_argument("--date", required=True, help="业务日 YYYY-MM-DD（上海时区）")
+    p_silver.add_argument(
+        "--skip-availability", action="store_true", help="不派生设备日可用性"
+    )
+    p_silver.add_argument("--skip-dims", action="store_true", help="不读/不刷新维度 SCD2")
+    p_silver.add_argument("--out", help="把结果写到文件")
 
     p_sample = sub.add_parser("sample", help="生成样本 JSONL")
     _add_common(p_sample)
@@ -315,29 +332,135 @@ def cmd_maintain(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_silver(args: argparse.Namespace) -> int:
+    """Bronze → Silver 物化 + 设备日可用性 + 维度 SCD2 刷新。
+
+    顺序不能反：先建维度表并读快照（本次物化要用它补 `org_code`/坐标），
+    再物化事实，最后用**本日事实**播种维度（新出现的门架/收费站进维度）。
+    先播种再物化会让当天新出现的设施在维度里"提前生效"，历史分区被重算时
+    会拿到未来版本。
+    """
+
+    cfg = _cfg(args)
+    catalog, table, _, registry, _ = _service_parts(cfg)
+    day = date.fromisoformat(args.date)
+
+    tokenizer = PlateTokenizer.from_config(cfg.crypto)
+    protector = PayloadProtector.from_config(cfg.crypto)
+
+    dim_store = None
+    snapshot = None
+    if not args.skip_dims:
+        from .silver.dims import DimensionStore
+
+        dim_store = DimensionStore(catalog)
+        dim_store.ensure()
+        snapshot = dim_store.snapshot()
+
+    pipeline = SilverPipeline(
+        catalog,
+        registry=registry,
+        protector=protector,
+        tokenizer=tokenizer,
+        dimensions=snapshot,
+        bronze_table=table,
+    )
+    result = pipeline.run(business_date=day)
+
+    payload: dict[str, Any] = {"silver": result.as_dict()}
+
+    if not args.skip_availability:
+        from .silver import availability
+
+        payload["availability"] = availability.materialize(
+            catalog, business_date=day
+        ).as_dict()
+
+    if dim_store is not None:
+        fact_tables = {
+            name: catalog.load_table(f"lh_silver.{name}")
+            for name in _silver_tables_present(catalog)
+        }
+        refreshed = dim_store.refresh_from_facts(fact_tables, business_date=day)
+        payload["dimensions"] = {
+            dim: {
+                "inserted": res.inserted,
+                "closed": res.closed,
+                "unchanged": res.unchanged,
+                "conflicts": res.conflicts,
+                "totalRows": res.total_rows,
+            }
+            for dim, res in refreshed.items()
+        }
+
+    text = json.dumps(payload, ensure_ascii=False, indent=2, default=str)
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(f"已写入 {args.out}")
+    else:
+        print(text)
+    return 0 if result.ok else 1
+
+
+def _silver_tables_present(catalog: Any) -> list[str]:
+    """`lh_silver` 下实际存在的表名（不猜：缺表就让 refresh 跳过）。"""
+
+    from pyiceberg.exceptions import NoSuchTableError
+
+    from .silver.tables import TABLES
+
+    present: list[str] = []
+    for name in TABLES:
+        try:
+            catalog.load_table(f"lh_silver.{name}")
+        except NoSuchTableError:
+            continue
+        present.append(name)
+    return present
+
+
 def cmd_reconcile(args: argparse.Namespace) -> int:
     cfg = _cfg(args)
     _, table, metrics, _, _ = _service_parts(cfg)
     start = date.fromisoformat(args.start)
     end = date.fromisoformat(args.end) if args.end else start
-    report = reconcile(
-        table,
-        start,
-        end,
-        topics=[t for t in args.topics.split(",") if t] or None,
-        max_rows=args.max_rows,
-    )
-    metrics.reconcile_runs.labels(result="ok" if report.ok else "gap").inc()
+    topics = [t for t in args.topics.split(",") if t] or None
+
+    sections: list[str] = []
+    ok = True
+
+    if args.scope in ("bronze", "all"):
+        report = reconcile(table, start, end, topics=topics, max_rows=args.max_rows)
+        metrics.reconcile_runs.labels(result="ok" if report.ok else "gap").inc()
+        sections.append(report.to_markdown())
+        ok = ok and report.ok
+
+    if args.scope in ("silver", "all"):
+        from .silver.reconcile import reconcile_silver
+
+        silver_report = reconcile_silver(
+            table,
+            catalog=build_catalog(cfg),
+            start=start,
+            end=end,
+        )
+        sections.append(silver_report.to_markdown())
+        ok = ok and silver_report.ok
+
+    text = "\n".join(sections)
     if args.out:
         path = Path(args.out)
-        path.write_text(
-            report.to_json() if path.suffix == ".json" else report.to_markdown(),
-            encoding="utf-8",
-        )
+        if path.suffix == ".json":
+            path.write_text(
+                json.dumps({"ok": ok, "sections": sections}, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        else:
+            path.write_text(text, encoding="utf-8")
         print(f"已写入 {path}")
     else:
-        print(report.to_markdown())
-    return 0 if report.ok else 1
+        print(text)
+    return 0 if ok else 1
 
 
 def cmd_sample(args: argparse.Namespace) -> int:
@@ -446,6 +569,7 @@ def cmd_config(args: argparse.Namespace) -> int:
 HANDLERS = {
     "bootstrap": cmd_bootstrap,
     "ingest": cmd_ingest,
+    "silver": cmd_silver,
     "serve": cmd_serve,
     "maintain": cmd_maintain,
     "reconcile": cmd_reconcile,

@@ -119,6 +119,19 @@ def service_area(event_id: str, minutes: int, **over) -> dict[str, Any]:
     return _base(event_id, at(minutes), **over)
 
 
+def service_area_revenue(event_id: str, minutes: int, revenue_fen: int, **over) -> dict[str, Any]:
+    """营收是**日粒度事实表**的行，不是抓拍行的属性（ADR-068）。
+
+    以前这条数据挂在 `dwd_service_area_capture` 上，同一天有 3 条抓拍就会
+    把 500 万分算成 1500 万分。这里按独立表造行，Gold 只按
+    `service_area_id` 求和。
+    """
+
+    over.setdefault("service_area_id", "SA1")
+    over.setdefault("revenue_type", "CASH")
+    return _base(event_id, at(minutes), revenue_fen=revenue_fen, **over)
+
+
 def toll(
     event_id: str,
     minutes: int,
@@ -206,7 +219,11 @@ def full_rows() -> dict[str, list[dict[str, Any]]]:
         "dwd_service_area_capture": [
             service_area("sa1", 5, plate_key="p1", stay_seconds=600),
             service_area("sa2", 20, passage_direction="EXIT", plate_key="p2", stay_seconds=900),
-            service_area("sa3", 40, plate_key="p3", stay_seconds=300, revenue_fen=5_000_000),
+            service_area("sa3", 40, plate_key="p3", stay_seconds=300),
+        ],
+        # 营收独立成表：抓拍行不带金额，否则同一天的营收被过车次数放大
+        "dwd_service_area_revenue": [
+            service_area_revenue("rv1", 5, 5_000_000),
         ],
         "dwd_toll_transaction": [
             toll("t1", 5, 1_000_000, vtype="CAR"),

@@ -3,42 +3,36 @@
   OK    dws_station_traffic_5m              1 / 0
   OK    dws_section_traffic_1h              1 / 0
   OK    dws_boundary_traffic_1d             3 / 0
-  BLOCK dws_service_area_traffic_1h         6 / 1
-  BLOCK dws_toll_fee_1d                     9 / 4
-  BLOCK dws_equipment_availability_1d       3 / 3
-  BLOCK dws_incident_1d                     3 / 1
-  BLOCK dws_trajectory_1d                   2 / 1
+  OK    dws_service_area_traffic_1h         6 / 0
+  OK    dws_toll_fee_1d                     9 / 0
+  OK    dws_equipment_availability_1d       3 / 0
+  OK    dws_incident_1d                     3 / 0
+  OK    dws_trajectory_1d                   2 / 0
 
-== 阻塞项（指标要的列，Silver 实际没有）: 10 处 ==
-  [缺表] dwd_device_availability: Silver 不产出该表
-      - equipment.collection_completeness
-      - equipment.online_rate
-      - highway.overview.equipment_online_rate
-  [缺列] dwd_incident: handle_seconds
-      - incident.avg_handle_minutes
-  [缺列] dwd_service_area_capture: revenue_fen
+== 阻塞项（指标要的列，Silver 实际没有）: 0 处 ==
+
+== 镜像漂移（Gold 列清单抄多/抄错）: 0 处 ==
+
+== 待接生产（表与列都对，但暂时没人写）: 2 张 ==
+  [pending] dwd_service_area_revenue: 12 个来源里没有服务区营收源；等第 13 个来源或业务改口径（ADR-068）
       - service_area.yesterday_revenue
-  [缺列] dwd_toll_transaction: station_id
-      - toll.summary.mom
-      - toll.summary.received_fee
-      - toll.summary.transaction_count
-      - toll.summary.yoy
-  [缺列] dwd_vehicle_trajectory: trajectory_id
+  [external] dwd_vehicle_trajectory: Flink 轨迹作业写入（car-monit-flink），本仓不产出
       - trajectory.complete_rate
-
-== 镜像漂移（Gold 列清单抄多/抄错）: 2 处 ==
-  [镜像] dwd_incident: Gold 清单有、Silver 无: handle_seconds
-  [镜像] dwd_vehicle_trajectory: Gold 清单有、Silver 无: trajectory_id
+      - vehicle.distinct_daily
 
 == 提示（Silver 多出的列，不影响读取） ==
   dwd_boundary_capture: confidence, coordinate_system, media_id, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
+  dwd_device_availability: first_seen_time, last_seen_time, schedule_source, status_source
+  dwd_device_status: road_code, section_code
   dwd_gantry_capture: coordinate_system, media_id, pile_no
-  dwd_incident: description, resolved_time, road_code, severity
+  dwd_incident: description, road_code, severity
   dwd_service_area_capture: confidence, coordinate_system, media_id, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
+  dwd_service_area_revenue: transaction_count
   dwd_station_capture: confidence, coordinate_system, media_id, pile_no, road_code, section_code, speed_kph, travel_direction
   dwd_toll_entry: confidence, coordinate_system, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
   dwd_toll_exit: confidence, coordinate_system, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
+  dwd_toll_settlement: settlement_type
   dwd_toll_transaction: axle_count, confidence, coordinate_system, last_gantry_id, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, weight_kg
   dwd_weigh_event: confidence, coordinate_system, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
 
-== 层间契约: FAIL（10 处阻塞，涉及 10 个指标） ==
+== 层间契约: PASS（Gold 指标要的表与列，Silver 全部产出；另有 2 张表待接生产（不计入阻塞）） ==

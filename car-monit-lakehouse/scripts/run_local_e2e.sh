@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 端到端自检：不依赖 Kafka/MinIO，用本地 sqlite catalog + JSONL 回放跑通
-# bootstrap → sample → ingest → reconcile → 维护计划 → API。
+# bootstrap → sample → ingest → silver（含设备日可用性与维度）→ reconcile → 维护计划 → API。
 #
 #   ./scripts/run_local_e2e.sh
 #
@@ -41,8 +41,20 @@ python3 -m lakehouse.cli ingest --replay "$WORK/sample.jsonl" --idle-timeout 1
 step "ingest（重放同一位点，应全部标重复）"
 python3 -m lakehouse.cli ingest --replay "$WORK/sample.jsonl" --seek-earliest --idle-timeout 1
 
-step "reconcile"
+step "reconcile（Bronze 位点）"
 python3 -m lakehouse.cli reconcile --start 2026-12-11 --end 2026-12-11
+
+step "silver（Bronze → Silver + 设备日可用性 + 维度）"
+python3 -m lakehouse.cli silver --date 2026-12-11
+
+step "silver（重跑，应全部 unchanged）"
+python3 -m lakehouse.cli silver --date 2026-12-11 | grep -E '"written"|"unchanged"' || true
+
+step "reconcile（Bronze↔Silver 覆盖）"
+python3 -m lakehouse.cli reconcile --start 2026-12-11 --end 2026-12-11 --scope silver
+
+step "layer-contract（Gold 要的输入 Silver 是否真的产出）"
+PYTHONPATH="$ROOT/src" python3 "$ROOT/scripts/check_layer_contract.py" --strict | tail -20
 
 step "maintain --plan-compaction"
 python3 -m lakehouse.cli maintain --plan-compaction | head -25

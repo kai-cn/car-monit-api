@@ -197,6 +197,13 @@ class MetricImpl:
     # 写 0 表示只用目标窗口内的数据。
     lookback_days: int = 0
     baseline: str | None = None
+    # 分子为空的行**不进分母**。
+    # 为什么需要：``incident.avg_handle_minutes`` 的分子是 ``handle_seconds``
+    # （未解除事件为空）、分母是 ``COUNT(DISTINCT incident_id)``。SUM 会跳过空值
+    # 但 COUNT 不会，于是"未解除事件"被算成"处置了 0 分钟"，平均值被系统性拉低，
+    # 而且看起来完全正常（09 §9.5 的同类事故：分子分母不同集合）。
+    # 置 True 时，分子字段为空的行在**两侧**都被排除，保证"同一个集合求平均"。
+    pairs_on_numerator: bool = False
     note: str = ""
 
     @property
@@ -467,12 +474,15 @@ _IMPLS: tuple[MetricImpl, ...] = (
         grain=GRAIN_1D,
         dims=("service_area_id",),
         kind=KIND_SUM,
-        source_tables=("dwd_service_area_capture",),
+        # 第三轮改读营收事实表（ADR-068）：营收不是过车事件的属性，
+        # 写进 dwd_service_area_capture 会被过车次数重复计入（SUM 放大 N 倍）。
+        source_tables=("dwd_service_area_revenue",),
         numerator_field="revenue_fen",
         display_divisor=1_000_000.0,  # 分 → 万元
-        note="营收字段不在本轮冻结的 Silver 契约里（00 §3.1 / 03 §4.3 的"
-        "dwd_service_area_capture 只有 service_area_id/entrance_type/stay_seconds）。"
-        "列先建好，缺字段时整表记 INPUT_MISSING，不填 0。",
+        note="营收来自收银/结算，不是抓拍：独立成日粒度事实表"
+        "dwd_service_area_revenue。该表当前**无生产者**（12 个来源没有营收源），"
+        "所以本指标仍为 INPUT_MISSING——这是数据缺口，不是契约违约，"
+        "绝不填 0（填 0 等于宣布「昨天服务区一分钱没收到」）。",
     ),
     MetricImpl(
         metric_id="service_area.on_site_estimate",
@@ -780,9 +790,11 @@ _IMPLS: tuple[MetricImpl, ...] = (
         denominator_field="incident_id",
         denominator_agg=AGG_COUNT_DISTINCT,
         value_scale=1.0 / 60.0,  # 秒 → 分钟
+        pairs_on_numerator=True,
         note="起点用「发现时间」（09 §10 待确认项的默认值），不是接报时间。"
         "处置时长以秒上报、以分钟展示，入库前 ÷60；直接写秒会让「平均处置 900」"
-        "看起来像 15 小时。",
+        "看起来像 15 小时。未解除事件（handle_seconds 为空）不进分母："
+        "否则它会被算成「处置了 0 分钟」，把均值拉低。",
     ),
     # ---------------- 轨迹 1 日 ----------------
     MetricImpl(

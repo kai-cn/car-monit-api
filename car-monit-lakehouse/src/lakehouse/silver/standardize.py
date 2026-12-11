@@ -406,9 +406,15 @@ def _weigh(payload: Mapping[str, Any], source: SourceDef) -> dict[str, Any]:
 def _toll_transaction(payload: Mapping[str, Any], source: SourceDef) -> dict[str, Any]:
     """收费交易（03 附录 A.2）。
 
-    **不臆造出口站**：现网 `ods_lwzxsfsj_fee_records_01` 没有独立的出口站字段时
+    **不臆造出口站**：现网 `ods_lwzsfsj_fee_records_01` 没有独立的出口站字段时
     就写 NULL，出口信息以 `gantryid`（最近门架）派生；A.2 明确要求"不得假设存在
     `extollstationid`"，所以这里按存在性逐级回退，不补默认值。
+
+    `station_id` 是**归属站**，与入口/出口两个原始列并存（第三轮补，ADR-065）：
+    09 §3 定"跨省交易按出口站归属"，所以取 `exit_station_id or entry_station_id`。
+    缺出口站时回退入口站而不是留空——留空会让这笔钱在 Gold 里落进 UNKNOWN 维度，
+    既算不出站级收费额，也无法在排障时追回。`facility_id` 与它同值，否则维度解析
+    会按入口站补 `org_code`，而指标按出口站分组，两边机构对不上。
     """
 
     entry = C.text_of(
@@ -423,10 +429,12 @@ def _toll_transaction(payload: Mapping[str, Any], source: SourceDef) -> dict[str
     exit_station = C.text_of(
         C.first(payload, "exitstationid", "extollstationid", "extollstationhex", "exit_station_id")
     )
-    facility_id, facility_code = _facility(entry or exit_station)
+    station = exit_station or entry
+    facility_id, facility_code = _facility(station)
     return {
         "entry_station_id": entry,
         "exit_station_id": exit_station,
+        "station_id": station,
         "last_gantry_id": C.text_of(C.first(payload, "gantryid", "lastgantryid", "gantryhex")),
         "fee_amount_fen": C.to_fen(C.first(payload, "fee", "transfee", "fee_amount")),
         "transaction_type": C.text_of(C.first(payload, "transtype", "tradetype")),
@@ -638,10 +646,14 @@ MEDIA_KEYS: dict[str, tuple[str, ...]] = {
 
 #: 各来源的"设施是否声明了方向"。注册表 direction.fields 为空表示方向无意义，
 #: 这时不能因为解析出 UNKNOWN 就打 `DIRECTION_UNKNOWN`（会把正常数据标成异常）。
-#: `ServiceAreaCapture` 的 `laneType` 是**出入口类型**不是行驶方向，故不在列。
+#: `ServiceAreaCapture` 的 `laneType` 是**出入口类型**不是行驶方向，故不在列；
+#: 同理 `StationCapture` 的 `cardirectioncode` 是**进出方向**（已进
+#: `passage_direction`），不是行驶方向——把它算进"声明了方向"会让每个只有
+#: 进出方向的收费站抓拍都背上一个假的 `DIRECTION_UNKNOWN`，污染 Gold 的
+#: "方向未知占比"。
 _DIRECTION_DECLARED: dict[str, tuple[str, ...]] = {
     "HUAWEI_IOTDA.GantryCapture": ("maindirection", "direction"),
-    "HUAWEI_IOTDA.StationCapture": ("maindirection", "direction", "cardirectioncode"),
+    "HUAWEI_IOTDA.StationCapture": ("maindirection", "direction"),
     "HUAWEI_IOTDA.ProvCapture": ("direction",),
     "HUAWEI_IOTDA.BorderWeighingCapture": ("direction",),
     "GPS_PLATFORM.VehicleLocation": ("heading",),
@@ -706,6 +718,7 @@ def _apply_quality_flags(
     coord_declared: bool,
     coord_ok: bool,
     dim_miss: bool,
+    extra: tuple[str, ...] = (),
 ) -> C.QualityFlags:
     flags = C.QualityFlags()
 
@@ -753,6 +766,8 @@ def _apply_quality_flags(
         flags = flags.add(C.RECOMPUTED)
     if not record.source_version:
         flags = flags.add(C.SOURCE_VERSION_UNKNOWN)
+    if extra:
+        flags = flags.add(*extra)
 
     return flags
 
@@ -768,6 +783,40 @@ def _reject_negative(row: Mapping[str, Any], *, event_id: str) -> None:
                 f"{column} 为负（{value}）",
                 {"event_id": event_id, "column": column, "value": value},
             )
+
+
+def _derive(row: dict[str, Any], record: BronzeRecord) -> tuple[str, ...]:
+    """跨列派生：需要同时看 payload 与信封时间的列在这里算，不在提取器里算。
+
+    提取器只拿得到 `payload`，而下面这些列的右操作数是**信封的业务时间**
+    （`event_time`），放进提取器会让 12 个来源各抄一遍 `record.event_time`。
+
+    目前两列：
+
+    - `dwd_incident.handle_seconds`：`resolved_time - event_time`。
+      起点用**发现时间**（09 §10 待确认项的默认值），与 Gold 侧默认口径一致；
+      两者不一致时"处置时长"会整体偏移一个"接报延迟"，而且没人能从结果看出来。
+      解除早于发现属于源数据错误：不写负数（会让平均值变小），留空 + `TIME_INVALID`。
+    - `dwd_vehicle_trajectory.trajectory_id`：取 `source_key`。
+      ADR-017 要求湖仓主键用 `trajectoryId`，`cid` 依赖首点到达顺序不可重建
+      （`silver/__init__.py` 第 5 条）。本表当前无 Bronze 来源（Flink 写入），
+      这条规则是给未来生产者定的，写在代码里比写在文档里更难绕过。
+    """
+
+    extra: list[str] = []
+    resolved = row.get("resolved_time")
+    event_time = row.get("event_time")
+    if resolved is not None and event_time is not None:
+        seconds = int((resolved - event_time).total_seconds())
+        if seconds < 0:
+            extra.append(C.TIME_INVALID)
+        else:
+            row["handle_seconds"] = seconds
+
+    if "trajectory_id" in row and not row.get("trajectory_id"):
+        row["trajectory_id"] = record.source_key or None
+
+    return tuple(extra)
 
 
 # ---------------------------------------------------------------------------
@@ -846,6 +895,12 @@ def standardize(
         row["longitude"] = C.to_decimal(coords[0], scale=6)
         row["latitude"] = C.to_decimal(coords[1], scale=6)
 
+    # --- 机构：payload 是主来源，维度是补充（列注释：payload 与维度都取不到才为空）---
+    # 只靠维度补会把"源里明明写了机构、维度还没接"的行算成无机构，
+    # Gold 的机构维度就会大面积落 UNKNOWN。
+    if row.get("org_code") is None:
+        row["org_code"] = C.text_of(C.first(record.payload, *_ORG_KEYS))
+
     # --- 维度补全：payload 优先，其次维度版本，最后留空 ---
     dim_miss = False
     if dim_row is not None:
@@ -861,6 +916,8 @@ def standardize(
         dim_miss = True
     row["dimension_version"] = dim_version
 
+    extra_flags = _derive(row, record)
+
     flags = _apply_quality_flags(
         record,
         source,
@@ -868,11 +925,16 @@ def standardize(
         coord_declared=coord_declared,
         coord_ok=coord_ok,
         dim_miss=dim_miss,
+        extra=extra_flags,
     )
     row["quality_flags"] = flags.as_list()
 
     _reject_negative(row, event_id=record.event_id)
-    return row
+    # 提取器可能产出表结构外的键（例如定位来源带的 road_code/section_code，
+    # 而 `dwd_vehicle_location` 按 03 §4.3 没有这两列）。裁到表结构内，
+    # 让"行的键集合 == 表的列集合"成为可断言的不变量：否则下游拿到一堆
+    # 表里不存在的键，写 Iceberg 时被静默丢弃，读回来又"少字段"，很难归因。
+    return {name: row.get(name) for name in spec.column_names}
 
 
 def _business_date(record: BronzeRecord, source: SourceDef) -> date:

@@ -13,4 +13,77 @@
 5. **结果文件有生命周期**：签名 URL 过期即删，不留长期可下载链接。
 
 验收：按窗口分档 SLO；任务可续跑；结果文件过期清理可验证。
+
+实现落点
+--------
+- `policy`：**去哪查**。纯函数，把 02 §10.1 的路由表写成可断言的结论，
+  并钉住"包含式模糊禁止回退 openGauss `LIKE`"这条硬规则。
+- `tasks`：**怎么跑完**。幂等提交、断点续跑、签名下载、过期回收。
+
+两者都不依赖真实 Trino 集群：策略是查表，任务状态机是内存/文件对象。
+真正的 `TrinoAdapter`（HTTP 客户端、SQL 生成、游标翻页）属于在线服务侧
+（`pro-business-api` 的 `query` 包），不在本仓实现——本仓只提供"湖仓侧要
+按什么规则把活派给 Trino"以及"派过去之后任务长什么样"。
 """
+
+from __future__ import annotations
+
+from .policy import (
+    AUDIT_TIMEOUT_S,
+    MAX_PAGE_SIZE,
+    MAX_SPAN_DAYS,
+    TRINO_MAX_CONCURRENCY,
+    Engine,
+    MatchType,
+    Mode,
+    QueryKind,
+    QueryRequest,
+    RouteDecision,
+    RouteError,
+    assert_not_online_like,
+    route,
+    tier_slo,
+)
+from .tasks import (
+    DEFAULT_DOWNLOAD_TTL,
+    DEFAULT_RETENTION_DAYS,
+    DOWNLOAD_TTL_CHOICES,
+    ExportFile,
+    ExportTask,
+    TaskExpired,
+    TaskNotFound,
+    TaskService,
+    TaskStateError,
+    TaskStatus,
+    TaskStore,
+    render_task_table,
+)
+
+__all__ = [
+    "AUDIT_TIMEOUT_S",
+    "DEFAULT_DOWNLOAD_TTL",
+    "DEFAULT_RETENTION_DAYS",
+    "DOWNLOAD_TTL_CHOICES",
+    "Engine",
+    "ExportFile",
+    "ExportTask",
+    "MAX_PAGE_SIZE",
+    "MAX_SPAN_DAYS",
+    "MatchType",
+    "Mode",
+    "QueryKind",
+    "QueryRequest",
+    "RouteDecision",
+    "RouteError",
+    "TRINO_MAX_CONCURRENCY",
+    "TaskExpired",
+    "TaskNotFound",
+    "TaskService",
+    "TaskStateError",
+    "TaskStatus",
+    "TaskStore",
+    "assert_not_online_like",
+    "render_task_table",
+    "route",
+    "tier_slo",
+]

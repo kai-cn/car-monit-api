@@ -241,6 +241,15 @@ def _aggregate(rows: Iterable[Mapping[str, Any]], impl: reg.MetricImpl, which: s
         and _matches(row, impl.filter_field, impl.filter_values)
         and _matches(row, side.filter_field, side.filter_values)
     ]
+    if impl.pairs_on_numerator:
+        # 分子分母必须来自同一批行：分子为空的行在两侧都排除。
+        # 只在分母侧生效就够（分子侧的空值本来就被 SUM 跳过），但两侧都过滤
+        # 更直白：读代码的人不用先知道 SUM 怎么处理空值。
+        selected = [
+            row
+            for row in selected
+            if row.get(impl.numerator_field) not in (None, "")
+        ]
     if side.agg == reg.AGG_COUNT_DISTINCT:
         if not side.field_name:
             raise ComputeError(f"{impl.metric_id}: count_distinct 缺去重字段")

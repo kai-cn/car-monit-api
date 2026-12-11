@@ -22,9 +22,28 @@
 注册表有 12 个来源，§4.3 只给了 10 类抓拍/收费/轨迹表。`TrafficIncident`、
 `DeviceStatus`、`TollSettlement` 三个来源在 §4.3 没有落表，但它们是 Gold
 `dws_incident_1d`、`dws_equipment_availability_1d`、`dws_toll_fee_1d` 的唯一输入。
-本轮补三张**扩展表**（`dwd_incident`、`dwd_device_status`、`dwd_toll_settlement`），
-结构与公共列完全一致，只多几个专属列。扩展表不改变已冻结的 10 张表，
-C 线不消费也不受影响；不建这三张表，12 个来源里就有 3 个无家可归。
+第二轮补了三张**扩展表**（`dwd_incident`、`dwd_device_status`、`dwd_toll_settlement`），
+结构与公共列完全一致，只多几个专属列。
+
+第三轮把这三张表**升级为冻结表**：它们已经有下游消费者（Gold 三个主题），
+继续挂 `frozen=False` 会让"下一轮改 Silver 时没人知道这张表不能随便动"。
+
+第三轮新增的两张表（都不来自 Bronze 事件）
+------------------------------------------
+- `dwd_device_availability`：**派生表**，由 `dwd_device_status` 的日状态流水算出
+  每设备每日在线分钟（`availability.py`）。Gold 的在线率/完整率直接读它，
+  因为"应在线分钟"无法从抓拍行推导。
+- `dwd_service_area_revenue`：**营收事实表**，粒度 `(service_area_id, business_date)`。
+  服务区营收来自收银/结算，不是过车事件；把它塞进 `dwd_service_area_capture`
+  会让同一天的营收被过车次数重复计入（`SUM` 放大 N 倍）。该表当前**无生产者**
+  （12 个来源里没有营收源），登记在 `PRODUCERS` 里等第 13 个来源接入，
+  Gold 侧保持 `INPUT_MISSING`，绝不填 0（ADR-068）。
+
+生产者登记（`PRODUCERS`）
+------------------------
+"表存在"不等于"表有数据"。`dwd_vehicle_trajectory` / `dwd_trajectory_point`
+由 Flink 轨迹作业写入，不来自 Bronze 事件；没有这份登记，层间契约检查只能
+看到"列都在"，看不到"这张表根本没人写"。
 """
 
 from __future__ import annotations
@@ -231,6 +250,12 @@ _WEIGH_FIELDS = (
 _TOLL_TXN_FIELDS = (
     _f("entry_station_id", "string", False, "入口站 ID"),
     _f("exit_station_id", "string", False, "出口站 ID（源无此列时为空，不臆造）"),
+    _f(
+        "station_id",
+        "string",
+        False,
+        "归属收费站：出口站优先，缺则入口站（09 §3 跨省交易按出口站归属）",
+    ),
     _f("last_gantry_id", "string", False, "最近门架 ID（03 附录 A.2 的 gantryid）"),
     _f("fee_amount_fen", "long", False, "通行费（分）"),
     _f("transaction_type", "string", False, "交易类型（源 transtype 字典）"),
@@ -258,6 +283,12 @@ _TOLL_EXIT_FIELDS = (
 
 _TRAJECTORY_FIELDS = (
     _f("cid", "string", False, "在线兼容键，仅展示；不可作可重建主键（ADR-017）"),
+    _f(
+        "trajectory_id",
+        "string",
+        False,
+        "湖仓轨迹主键 = 来源 trajectoryId（= source_key）；与 cid 并存，ADR-017 要求",
+    ),
     _f("trajectory_version", "string", False, "轨迹版本"),
     _f("completion_status", "string", False, "完整度状态"),
     _f("route_scope", "string", False, "行程范围"),
@@ -293,6 +324,12 @@ _INCIDENT_FIELDS = (
     _f("section_code", "string", False, "区间编码"),
     _f("description", "string", False, "事件描述"),
     _f("resolved_time", "timestamp", False, "解除时间（UTC）"),
+    _f(
+        "handle_seconds",
+        "long",
+        False,
+        "处置秒数 = resolved_time - event_time（发现时间口径，09 §10 默认值）；未解除为空",
+    ),
 )
 
 _DEVICE_STATUS_FIELDS = (
@@ -312,6 +349,29 @@ _SETTLEMENT_FIELDS = (
     _f("settlement_type", "string", False, "结算类型"),
 )
 
+#: 设备日可用性：**派生表**，由 `dwd_device_status` 算出（`availability.py`）。
+#: 列名与 Gold `equipment.*` 指标的分子/分母逐字对应，改一个名字就是断契约。
+_DEVICE_AVAILABILITY_FIELDS = (
+    _f("device_id", "string", True, "设备 ID"),
+    _f("device_type", "string", False, "设备类型（取当日最后一次上报值）"),
+    _f("online_minutes", "long", False, "在线分钟（缺报 >10min 计离线）"),
+    _f("expected_minutes", "long", False, "应在线分钟（当前无排班源，默认整日 1440）"),
+    _f("actual_samples", "long", False, "当日状态上报次数"),
+    _f("expected_samples", "long", False, "应上报次数 = expected_minutes / 采样间隔"),
+    _f("first_seen_time", "timestamp", False, "当日首次上报时间（UTC）"),
+    _f("last_seen_time", "timestamp", False, "当日末次上报时间（UTC）"),
+    _f("schedule_source", "string", False, "应在线分钟的来源：DEFAULT_1440 / 排班源名"),
+    _f("status_source", "string", False, "状态流来源，如 DEVICE_PLATFORM.DeviceStatus"),
+)
+
+#: 服务区营收：日粒度事实表。**不是**抓拍属性——同一天多条抓拍会把营收重复计入。
+_SERVICE_AREA_REVENUE_FIELDS = (
+    _f("service_area_id", "string", False, "服务区 ID（维度外键）"),
+    _f("revenue_fen", "long", False, "营收金额（分）"),
+    _f("revenue_type", "string", False, "营收类型：CASH/ETC/OTHER"),
+    _f("transaction_count", "long", False, "消费笔数"),
+)
+
 
 TABLE_SPECS: tuple[TableSpec, ...] = (
     _spec("dwd_gantry_capture", _GANTRY_FIELDS, "门架抓拍（03 §4.3 冻结）"),
@@ -328,26 +388,34 @@ TABLE_SPECS: tuple[TableSpec, ...] = (
     _spec(
         "dwd_incident",
         _INCIDENT_FIELDS,
-        "交通事件（扩展表：03 §4.3 未列，补 TrafficIncident 来源）",
-        frozen=False,
+        "交通事件（03 §4.3 未列，补 TrafficIncident 来源；第三轮升为冻结表）",
     ),
     _spec(
         "dwd_device_status",
         _DEVICE_STATUS_FIELDS,
-        "设备状态（扩展表：补 DeviceStatus 来源，供在线率指标）",
-        frozen=False,
+        "设备状态流水（补 DeviceStatus 来源；第三轮升为冻结表，派生日可用性）",
     ),
     _spec(
         "dwd_toll_settlement",
         _SETTLEMENT_FIELDS,
-        "清分结算（扩展表：补 TollSettlement 来源）",
-        frozen=False,
+        "清分结算（补 TollSettlement 来源；第三轮升为冻结表）",
+    ),
+    _spec(
+        "dwd_device_availability",
+        _DEVICE_AVAILABILITY_FIELDS,
+        "设备日可用性（派生表：dwd_device_status → 每日在线分钟；无 Bronze 来源）",
+    ),
+    _spec(
+        "dwd_service_area_revenue",
+        _SERVICE_AREA_REVENUE_FIELDS,
+        "服务区日营收（营收事实表；当前无生产者，等第 13 个来源，见 PRODUCERS）",
     ),
 )
 
 TABLES: dict[str, TableSpec] = {spec.name: spec for spec in TABLE_SPECS}
 
-#: 已冻结的 10 张表（C 线按这些表名消费，缺一张 Gold 就少一个主题）。
+#: 全部表结构均已冻结（`frozen=True`）。保留该常量是为了让"哪些表被下游消费"
+#: 这件事有唯一的查询入口：Gold 声明要读的表必须全部在这个元组里。
 FROZEN_TABLES: tuple[str, ...] = tuple(s.name for s in TABLE_SPECS if s.frozen)
 
 #: 12 个来源 → 目标表。键是 `sourceSystem.sourceEventType`，与注册表逐字一致；
@@ -370,6 +438,49 @@ SOURCE_TABLE: dict[str, str] = {
 PARTITION_SOURCE = "business_date"
 PARTITION_FIELD_ID = 1000
 PARTITION_NAME = "business_date_day"
+
+# ---------------------------------------------------------------------------
+# 生产者登记：谁往这张表写数据
+# ---------------------------------------------------------------------------
+# 四种生产者，缺一类就会出"表在、列在、永远没数据"的静默故障：
+#   event    —— Bronze 事件经 `standardize` 落表（12 个来源）
+#   derived  —— 由本模块内的派生作业产出（设备日可用性）
+#   external —— 由别的系统写入（Flink 轨迹作业），本仓只定义表结构
+#   pending  —— 尚未接来源，表结构先冻结，Gold 保持 INPUT_MISSING
+PRODUCER_EVENT = "event"
+PRODUCER_DERIVED = "derived"
+PRODUCER_EXTERNAL = "external"
+PRODUCER_PENDING = "pending"
+
+PRODUCERS: dict[str, tuple[str, str]] = {
+    # 表名 → (类型, 说明)
+    **{
+        table: (PRODUCER_EVENT, f"Bronze 事件：{source}")
+        for source, table in SOURCE_TABLE.items()
+    },
+    "dwd_device_availability": (
+        PRODUCER_DERIVED,
+        "availability.py 由 dwd_device_status 按日聚合",
+    ),
+    "dwd_vehicle_trajectory": (
+        PRODUCER_EXTERNAL,
+        "Flink 轨迹作业写入（car-monit-flink），本仓不产出",
+    ),
+    "dwd_trajectory_point": (
+        PRODUCER_EXTERNAL,
+        "Flink 轨迹作业写入（car-monit-flink），本仓不产出",
+    ),
+    "dwd_service_area_revenue": (
+        PRODUCER_PENDING,
+        "12 个来源里没有服务区营收源；等第 13 个来源或业务改口径（ADR-068）",
+    ),
+}
+
+
+def producer_of(table: str) -> tuple[str, str] | None:
+    """`(类型, 说明)`；未登记返回 ``None``（调用方按契约缺口处理）。"""
+
+    return PRODUCERS.get(table)
 
 
 def table_properties(spec: TableSpec) -> dict[str, str]:
@@ -653,6 +764,11 @@ __all__ = [
     "DIM_NAMESPACE",
     "FROZEN_TABLES",
     "FieldSpec",
+    "PRODUCERS",
+    "PRODUCER_DERIVED",
+    "PRODUCER_EVENT",
+    "PRODUCER_EXTERNAL",
+    "PRODUCER_PENDING",
     "SILVER_NAMESPACE",
     "SOURCE_TABLE",
     "TABLES",
@@ -662,6 +778,7 @@ __all__ = [
     "describe",
     "ensure_silver_tables",
     "ensure_table",
+    "producer_of",
     "rows_to_arrow",
     "spec_arrow_schema",
     "spec_schema",

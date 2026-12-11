@@ -23,6 +23,21 @@ INPUT_MISSING。2 只是 C 线的抄本，抄错不算生产事故，但会让 1
 所以单独列成"镜像漂移"提示。Silver 多出来的列（1 有 2 无）不是问题——Gold 按名
 取列，多一列不影响读取，只提示不阻断。
 
+第四类检查：**有没有人写这张表**（第三轮新增）
+--------------------------------------------
+"表在、列在、永远没数据"是最难发现的一种缺口：三边测试全绿，生产上指标恒为
+`INPUT_MISSING`。`silver.tables.PRODUCERS` 登记了每张表的生产者类型：
+
+| 类型 | 含义 | 处置 |
+|---|---|---|
+| `event` | Bronze 事件经 standardize 落表 | 正常 |
+| `derived` | 本仓派生作业写入（设备日可用性） | 正常 |
+| `external` | 外部系统写入（Flink 轨迹作业） | 报"待接生产"，等 T-05 |
+| `pending` | 尚无来源 | 报"待接生产"，等业务/新来源 |
+
+`external` / `pending` 不计入"阻塞"：契约没错，缺的是数据供给，`--strict` 不该红。
+但必须打印出来，否则"指标算不出"会被误当成"代码写错了"。
+
 用法::
 
     PYTHONPATH=src python3 scripts/check_layer_contract.py            # 报告，总是 exit 0
@@ -43,6 +58,7 @@ from dataclasses import dataclass
 
 from lakehouse.gold import registry as gold_reg
 from lakehouse.gold import tables as gold_tables
+from lakehouse.silver import tables as silver_tables
 from lakehouse.silver.tables import TABLES as SILVER_ACTUAL
 
 
@@ -132,6 +148,30 @@ def collect_extras() -> dict[str, list[str]]:
     return extras
 
 
+def collect_producers() -> list[tuple[str, str, str, list[str]]]:
+    """Gold 要读的表，其生产者类型是否已就绪。
+
+    返回 `(表, 类型, 说明, 受影响指标)`；只列 `external` / `pending` / 未登记的，
+    `event` 与 `derived` 是"有人在写"，不报。
+    """
+
+    consumed: dict[str, list[str]] = defaultdict(list)
+    for impl in _gold_impls():
+        for table in impl.source_tables:
+            consumed[table].append(impl.metric_id)
+
+    out: list[tuple[str, str, str, list[str]]] = []
+    for table in sorted(consumed):
+        producer = silver_tables.producer_of(table)
+        if producer is None:
+            out.append((table, "未登记", "PRODUCERS 里没有这张表", sorted(set(consumed[table]))))
+            continue
+        kind, detail = producer
+        if kind in (silver_tables.PRODUCER_EXTERNAL, silver_tables.PRODUCER_PENDING):
+            out.append((table, kind, detail, sorted(set(consumed[table]))))
+    return out
+
+
 def _theme_readiness() -> dict[str, tuple[int, int]]:
     """每个主题：(指标数, 被阻塞的指标数)。"""
 
@@ -154,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     blocking = collect_blocking()
     mirror = collect_mirror()
     extras = collect_extras()
+    producers = collect_producers()
 
     print("== Gold 主题就绪度（指标数 / 被阻塞的指标数） ==")
     for theme, (total, bad) in _theme_readiness().items():
@@ -175,13 +216,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [镜像] {d.table}: {d.detail}")
 
     print()
+    print(f"== 待接生产（表与列都对，但暂时没人写）: {len(producers)} 张 ==")
+    for table, kind, detail, subjects in producers:
+        print(f"  [{kind}] {table}: {detail}")
+        for subject in subjects:
+            print(f"      - {subject}")
+
+    print()
     print("== 提示（Silver 多出的列，不影响读取） ==")
     for table, cols in extras.items():
         print(f"  {table}: {', '.join(cols)}")
 
     print()
     if not blocking:
-        print("== 层间契约: PASS（Gold 指标要的表与列，Silver 全部产出） ==")
+        tail = ""
+        if producers:
+            tail = f"；另有 {len(producers)} 张表待接生产（不计入阻塞）"
+        print(f"== 层间契约: PASS（Gold 指标要的表与列，Silver 全部产出{tail}） ==")
         return 0
     print(f"== 层间契约: FAIL（{len(blocking)} 处阻塞，涉及 "
           f"{len({d.subject for d in blocking})} 个指标） ==")

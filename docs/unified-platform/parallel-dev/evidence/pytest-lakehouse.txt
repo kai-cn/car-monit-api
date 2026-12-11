@@ -1,13 +1,15 @@
-........................................................................ [ 32%]
-........................................................................ [ 65%]
-........................................................................ [ 98%]
-....                                                                     [100%]
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 77%]
+........................................................................ [ 92%]
+..................................                                       [100%]
 =============================== warnings summary ===============================
-../../root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/starlette/testclient.py:45
-  /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
-
-tests/test_gold_pipeline.py: 36 warnings
+tests/test_gold_pipeline.py: 37 warnings
+tests/test_silver_availability.py: 5 warnings
+tests/test_silver_pipeline.py: 11 warnings
+tests/test_silver_reconcile.py: 4 warnings
   /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:721: UserWarning: Delete operation did not match any records
     self.delete(
 
@@ -17,4 +19,4 @@ tests/test_gold_pipeline.py::TestMissingInput::test_zero_events_is_empty_not_deg
     tx.delete(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-220 passed, 39 warnings in 33.58s
+466 passed, 59 warnings in 30.30s

@@ -14,7 +14,7 @@
   C11 指标阈值规则           ok  (0 错)
   C12 迁移集一致性           ok  (0 错)
 ------------------------------------------------------------------
-统计: links=317  adr=22  open=20  endpoints=452  disposition={'KEEP': 112, 'OUT_OF_SCOPE': 153, 'MIGRATE': 66, 'ADAPT': 121}  wildcard_metrics=2  sources=12  event_types=12  source_pairs=12  mermaid=10  ddl_tables=11  metric_rules=35  migration_tables=11
+统计: links=318  adr=22  open=20  endpoints=452  disposition={'KEEP': 112, 'OUT_OF_SCOPE': 153, 'MIGRATE': 66, 'ADAPT': 121}  wildcard_metrics=2  sources=12  event_types=12  source_pairs=12  mermaid=10  ddl_tables=11  metric_rules=35  migration_tables=11
 ------------------------------------------------------------------
 WARN  C06 [C-指标注册表.csv]  export.task.rows 端点 /portal/export/* 为跨切面指标，未绑定单一 OpenAPI 路径
 WARN  C06 [C-指标注册表.csv]  api.freshness_seconds 端点 所有 /portal/* 为跨切面指标，未绑定单一 OpenAPI 路径
