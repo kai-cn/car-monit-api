@@ -1,0 +1,62 @@
+# 最小权限网络策略：采集只出 Kafka / Catalog / 对象存储，API 只被监控与运维网段访问。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lakehouse-ingest-egress
+  namespace: lakehouse
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lakehouse-ingest
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: msg
+      ports:
+        - protocol: TCP
+          port: 9093
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: lakehouse
+      ports:
+        - protocol: TCP
+          port: 8181   # Iceberg REST
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: storage
+      ports:
+        - protocol: TCP
+          port: 443    # 对象存储
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53     # DNS
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lakehouse-api-ingress
+  namespace: lakehouse
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lakehouse-api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080

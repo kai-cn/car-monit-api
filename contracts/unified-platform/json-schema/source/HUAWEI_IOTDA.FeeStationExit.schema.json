@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://car-monit-api/contracts/unified-platform/source/HUAWEI_IOTDA.FeeStationExit.schema.json",
+  "title": "RawEnvelope v1 — HUAWEI_IOTDA.FeeStationExit",
+  "description": "联网收费中心 来源；标准事件类型 EXIT；ODS 表 ods_lwzxsfsj_fee_station_exit_01。",
+  "$defs": {
+    "envelope": {
+      "title": "RawEnvelope v1",
+      "description": "02 §2 统一信封。生产者写入 Kafka 前必须满足；Archive 落 Bronze 时原样保留。",
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "sourceSystem",
+        "sourceEventType",
+        "sourceKey",
+        "operation",
+        "eventTime",
+        "ingestTime",
+        "payload"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^(IOTDA|[A-Z][A-Z0-9_]*):[A-Za-z][A-Za-z0-9_]*:\\S+$",
+          "description": "IoTDA 沿用 IOTDA:{stateType}:{sourceKey}；新源 {sourceSystem}:{sourceEventType}:{sourceKey}"
+        },
+        "pointUuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceSystem": {
+          "enum": [
+            "HUAWEI_IOTDA",
+            "ETC_CENTER",
+            "WEIGH_PLATFORM",
+            "SERVICE_AREA",
+            "GPS_PLATFORM",
+            "INCIDENT_PLATFORM",
+            "DEVICE_PLATFORM",
+            "IMAGE_GATEWAY"
+          ]
+        },
+        "sourceTopic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceEventType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versionQuality": {
+          "enum": [
+            "ORDERED",
+            "SOURCE_VERSION_UNKNOWN"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "INSERT",
+            "UPDATE",
+            "DELETE",
+            "SNAPSHOT",
+            "REPAIR"
+          ]
+        },
+        "deviceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eventTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "captureTime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ingestTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceTimeZone": {
+          "type": "string"
+        },
+        "plateRaw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plateGroupKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plateColorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locationCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payloadHash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "schemaRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "description": "DELETE 的 payload 必须为空对象；业务键仍在信封上参与哈希",
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        {
+          "description": "有 sourceVersion 必须 ORDERED，无版本必须 SOURCE_VERSION_UNKNOWN",
+          "if": {
+            "properties": {
+              "sourceVersion": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "versionQuality": {
+                "const": "SOURCE_VERSION_UNKNOWN"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/envelope"
+    },
+    {
+      "description": "非 DELETE 事件 payload 必须含主键列（构造 sourceKey 所需）",
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "INSERT"
+            ]
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": [
+              "id"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "sourceSystem": {
+      "const": "HUAWEI_IOTDA"
+    },
+    "sourceEventType": {
+      "const": "FeeStationExit"
+    },
+    "operation": {
+      "enum": [
+        "INSERT"
+      ]
+    }
+  },
+  "x-registry": {
+    "eventType": "EXIT",
+    "businessTimeColumn": "extime",
+    "timezone": "Asia/Shanghai",
+    "plateColumn": "envehicleid",
+    "primaryKey": [
+      "id"
+    ],
+    "primaryKeyFallback": [
+      "passid"
+    ],
+    "pointUuid": [
+      "id"
+    ],
+    "facilityType": "STATION",
+    "directionFields": [],
+    "retentionDays": 90,
+    "maxLatencyMinutes": 30,
+    "unsupportedOperations": [
+      "UPDATE",
+      "DELETE",
+      "SNAPSHOT",
+      "REPAIR"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "eventId": "IOTDA:ProvCapture:SAMPLE-0001",
+  "pointUuid": "SAMPLE-0001",
+  "sourceSystem": "HUAWEI_IOTDA",
+  "sourceTopic": "traffic.raw.v1",
+  "sourceEventType": "ProvCapture",
+  "sourceKey": "SAMPLE-0001",
+  "sourceVersion": null,
+  "versionQuality": "SOURCE_VERSION_UNKNOWN",
+  "operation": "INSERT",
+  "deviceId": "SAMPLE-DEVICE",
+  "eventTime": "2026-12-11T02:20:30.000Z",
+  "captureTime": "2026-12-11T10:20:30+08:00",
+  "ingestTime": "2026-12-11T02:20:31.120Z",
+  "sourceTimeZone": "Asia/Shanghai",
+  "plateRaw": null,
+  "plateGroupKey": "赣B21E85",
+  "plateColorCode": "0",
+  "locationCode": null,
+  "schemaRef": "traffic-event/1",
+  "traceId": "sample-trace",
+  "payload": {
+    "big_id": "SAMPLE-0001",
+    "headcapturetime": "2026-12-11 10:20:30",
+    "platenumber": "赣B21E85",
+    "direction": "0"
+  },
+  "payloadHash": "sha256:c91b4c37dba670b6ada2bc22a3d6d87bbade00fa0fa49ec2a66602384af6d293"
+}

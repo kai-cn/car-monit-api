@@ -1,0 +1,479 @@
+"""命令行入口。
+
+     lakehouse bootstrap     建表 / 校验表结构
+     lakehouse ingest        Kafka → Bronze 常驻采集
+     lakehouse serve         只跑运维 API
+     lakehouse maintain      快照过期 / 孤儿清理 / 小文件合并（默认 dry-run）
+     lakehouse reconcile     位点与行数对账
+     lakehouse sample        生成可重放的样本 JSONL
+     lakehouse doctor        启动前自检（配置/契约/表/密钥）
+     lakehouse config        打印脱敏配置
+
+退出码：0 成功，1 业务失败（对账有缺口、提交失败），2 配置/参数错误。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import signal
+import sys
+import threading
+import time
+from datetime import date
+from pathlib import Path
+from typing import Any, Sequence
+
+from . import jcs
+from .api import ServiceContext, create_app
+from .catalog import build_catalog, open_table, table_summary
+from .config import Config, ConfigError
+from .crypto import CryptoError, PlateTokenizer, PayloadProtector
+from .dedupe import DedupeCache
+from .dlq import from_env as build_dlq
+from .envelope import ContractValidator
+from .logging import get_logger, setup_logging
+from .maintenance import (
+    MaintenanceError,
+    compact_partition,
+    compaction_plan,
+    expire_snapshots,
+    plan_snapshots,
+    remove_orphans,
+)
+from . import offsets as offsets_mod
+from .metrics import Metrics
+from .pipeline import IngestPipeline, seed_dedupe
+from .reconcile import reconcile
+from .registry import RegistryError, load_registry, default_contracts_dir
+from .sources import KafkaSource, ReplaySource, Source
+from .writer import BronzeWriter, WriteFailed
+
+log = get_logger("lakehouse.cli")
+
+
+def _add_common(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--log-level", default=None, help="DEBUG/INFO/WARN/ERROR")
+    parser.add_argument("--log-format", default=None, choices=["json", "text"])
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="lakehouse", description="湖仓基座服务")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_boot = sub.add_parser("bootstrap", help="建表或校验既有表结构")
+    _add_common(p_boot)
+    p_boot.add_argument("--print-schema", action="store_true")
+
+    p_ingest = sub.add_parser("ingest", help="Kafka → Bronze 采集")
+    _add_common(p_ingest)
+    p_ingest.add_argument("--replay", help="用 JSONL 重放代替 Kafka（本地/联调）")
+    p_ingest.add_argument("--max-batches", type=int, default=None)
+    p_ingest.add_argument("--idle-timeout", type=float, default=None, help="空闲多少秒后退出")
+    p_ingest.add_argument("--with-api", action="store_true", help="同进程起运维 API（仅 dev）")
+    p_ingest.add_argument("--no-seed", action="store_true", help="跳过去重缓存回填")
+    p_ingest.add_argument(
+        "--seek-earliest",
+        action="store_true",
+        help="忽略快照里的位点，从 auto.offset.reset 重新消费（仅补数/演练用）",
+    )
+
+    p_serve = sub.add_parser("serve", help="只跑运维 API")
+    _add_common(p_serve)
+
+    p_maint = sub.add_parser("maintain", help="表维护")
+    _add_common(p_maint)
+    p_maint.add_argument("--expire-days", type=int, default=None, help="过期早于 N 天的快照")
+    p_maint.add_argument("--retain-last", type=int, default=5)
+    p_maint.add_argument("--orphans", action="store_true", help="扫描孤儿文件")
+    p_maint.add_argument("--orphan-min-age-days", type=int, default=7)
+    p_maint.add_argument("--plan-compaction", action="store_true")
+    p_maint.add_argument("--compact-day", help="合并指定业务日分区 YYYY-MM-DD")
+    p_maint.add_argument("--min-files", type=int, default=4)
+    p_maint.add_argument("--execute", action="store_true", help="真正执行（默认只出计划）")
+    p_maint.add_argument("--exclusive", action="store_true", help="确认已暂停写入（合并必需）")
+    p_maint.add_argument("--out", help="把结果写到文件")
+
+    p_rec = sub.add_parser("reconcile", help="位点/行数对账")
+    _add_common(p_rec)
+    p_rec.add_argument("--start", required=True, help="起始业务日 YYYY-MM-DD")
+    p_rec.add_argument("--end", default=None, help="结束业务日，默认同 start")
+    p_rec.add_argument("--topics", default="", help="逗号分隔")
+    p_rec.add_argument("--max-rows", type=int, default=20_000_000)
+    p_rec.add_argument("--out", help="输出文件（.json/.md）")
+
+    p_sample = sub.add_parser("sample", help="生成样本 JSONL")
+    _add_common(p_sample)
+    p_sample.add_argument("--out", required=True)
+    p_sample.add_argument("--per-source", type=int, default=2)
+    p_sample.add_argument(
+        "--duplicates",
+        type=int,
+        default=0,
+        help="同一事件额外投递 N 次（新位点；按契约不算重复，只用于验证下游 eventId 去重）",
+    )
+
+    p_doc = sub.add_parser("doctor", help="启动前自检")
+    _add_common(p_doc)
+
+    p_cfg = sub.add_parser("config", help="打印脱敏配置")
+    _add_common(p_cfg)
+    return parser
+
+
+# ----------------------------------------------------------------------
+def _cfg(args: argparse.Namespace) -> Config:
+    cfg = Config.load()
+    if args.log_level:
+        cfg = cfg.with_overrides(log_level=args.log_level.upper())
+    if args.log_format:
+        cfg = cfg.with_overrides(log_format=args.log_format)
+    return cfg
+
+
+def _service_parts(cfg: Config) -> tuple[Any, Any, Metrics, Any, ContractValidator]:
+    catalog = build_catalog(cfg)
+    table = open_table(cfg, catalog)
+    metrics = Metrics()
+    registry = load_registry(cfg.registry_path or None)
+    validator = ContractValidator(cfg.contracts_dir or None, registry)
+    return catalog, table, metrics, registry, validator
+
+
+def cmd_bootstrap(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    catalog, table, _, registry, validator = _service_parts(cfg)
+    summary = table_summary(table)
+    print(json.dumps({"ok": True, "table": summary, "registrySources": len(registry)}, ensure_ascii=False, indent=2))
+    if args.print_schema:
+        from . import schema as schema_mod
+
+        print(json.dumps(schema_mod.describe(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    _, table, metrics, registry, validator = _service_parts(cfg)
+
+    protector = PayloadProtector.from_config(cfg.crypto)
+    tokenizer = PlateTokenizer.from_config(cfg.crypto)
+    if not tokenizer.enabled:
+        log.warning("未配置车牌 HMAC 密钥，plate_token 将为空（生产环境配置校验会拒绝启动）")
+
+    source: Source
+    if args.replay:
+        source = ReplaySource.from_jsonl(args.replay)
+        log.info("使用 JSONL 重放源", extra={"path": args.replay})
+    else:
+        source = KafkaSource(cfg.kafka, topics=[cfg.kafka.topic])
+
+    dedupe = DedupeCache(max_entries=cfg.dedupe.max_entries, ttl_s=cfg.dedupe.ttl_s)
+    if not args.no_seed:
+        started = time.time()
+        seeded = seed_dedupe(table, dedupe, cfg.dedupe.seed_days)
+        log.info(
+            "去重缓存已回填",
+            extra={"entries": seeded, "days": cfg.dedupe.seed_days, "elapsedS": round(time.time() - started, 2)},
+        )
+
+    recovered = {} if args.seek_earliest else offsets_mod.offsets_from_table(table)
+    if recovered:
+        log.info("从 Iceberg 快照恢复位点", extra={"partitions": len(recovered)})
+        source.seek(recovered)
+    elif args.seek_earliest:
+        log.warning("忽略快照位点，按 auto.offset.reset 重新消费（会产生重复行）")
+
+    dlq = build_dlq(cfg.dlq_path, cfg.dlq_topic, cfg.kafka.bootstrap)
+    writer = BronzeWriter(table, cfg.writer, metrics=metrics)
+    pipeline = IngestPipeline(
+        cfg,
+        source=source,
+        writer=writer,
+        registry=registry,
+        validator=validator,
+        dedupe=dedupe,
+        dlq=dlq,
+        metrics=metrics,
+        protector=protector,
+        tokenizer=tokenizer,
+    )
+
+    api_server = None
+    if args.with_api:
+        api_server = _start_api_thread(cfg, table, metrics, registry, validator, pipeline)
+
+    def _stop(signum: int, _frame: Any) -> None:
+        log.info("收到退出信号，准备收尾", extra={"signal": signum})
+        pipeline.stop()
+
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
+
+    try:
+        stats = pipeline.run(max_batches=args.max_batches, idle_timeout_s=args.idle_timeout)
+    except WriteFailed as exc:
+        log.error("写入失败，进程退出（位点未提交，重启后会重放）", extra={"error": str(exc)})
+        return 1
+    finally:
+        pipeline.close()
+        if api_server is not None:
+            api_server.should_exit = True
+
+    print(json.dumps({"ok": True, "stats": stats.as_dict(), "dedupe": dedupe.stats()}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _start_api_thread(
+    cfg: Config,
+    table: Any,
+    metrics: Metrics,
+    registry: Any,
+    validator: ContractValidator,
+    pipeline: IngestPipeline,
+) -> Any:
+    import uvicorn
+
+    ctx = ServiceContext(
+        cfg=cfg,
+        catalog=build_catalog(cfg),
+        table=table,
+        metrics=metrics,
+        registry=registry,
+        validator=validator,
+        stats=lambda: pipeline.stats.as_dict(),
+    )
+    app = create_app(ctx)
+    config = uvicorn.Config(app, host=cfg.api.host, port=cfg.api.port, log_level="warning")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, name="lakehouse-api", daemon=True)
+    thread.start()
+    log.info("运维 API 已启动", extra={"host": cfg.api.host, "port": cfg.api.port})
+    return server
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    cfg = _cfg(args)
+    catalog, table, metrics, registry, validator = _service_parts(cfg)
+    if not cfg.api.token:
+        log.warning("未配置 LAKEHOUSE_API_TOKEN，管理接口无鉴权（仅限 dev）")
+    ctx = ServiceContext(
+        cfg=cfg,
+        catalog=catalog,
+        table=table,
+        metrics=metrics,
+        registry=registry,
+        validator=validator,
+    )
+    app = create_app(ctx)
+    uvicorn.run(app, host=cfg.api.host, port=cfg.api.port, log_level="info")
+    return 0
+
+
+def cmd_maintain(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    _, table, _, _, _ = _service_parts(cfg)
+    result: dict[str, Any] = {"table": cfg.fqn, "execute": bool(args.execute)}
+
+    if args.expire_days is not None:
+        result["snapshots"] = expire_snapshots(
+            table,
+            older_than_days=args.expire_days,
+            retain_last=args.retain_last,
+            execute=args.execute,
+        )
+    else:
+        result["snapshots"] = plan_snapshots(
+            table, older_than_days=30, retain_last=args.retain_last
+        ).as_dict()
+
+    if args.orphans:
+        orphans = remove_orphans(
+            table, min_age_days=args.orphan_min_age_days, execute=args.execute
+        )
+        if not args.execute:
+            orphans["orphans"] = orphans["orphans"][:50]
+        result["orphans"] = orphans
+
+    if args.plan_compaction:
+        result["compaction"] = compaction_plan(table, min_files=args.min_files)
+
+    if args.compact_day:
+        day = date.fromisoformat(args.compact_day)
+        result["compact"] = compact_partition(
+            table, day=day, execute=args.execute, exclusive=args.exclusive
+        )
+
+    text = json.dumps(result, ensure_ascii=False, indent=2, default=str)
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(f"已写入 {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_reconcile(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    _, table, metrics, _, _ = _service_parts(cfg)
+    start = date.fromisoformat(args.start)
+    end = date.fromisoformat(args.end) if args.end else start
+    report = reconcile(
+        table,
+        start,
+        end,
+        topics=[t for t in args.topics.split(",") if t] or None,
+        max_rows=args.max_rows,
+    )
+    metrics.reconcile_runs.labels(result="ok" if report.ok else "gap").inc()
+    if args.out:
+        path = Path(args.out)
+        path.write_text(
+            report.to_json() if path.suffix == ".json" else report.to_markdown(),
+            encoding="utf-8",
+        )
+        print(f"已写入 {path}")
+    else:
+        print(report.to_markdown())
+    return 0 if report.ok else 1
+
+
+def cmd_sample(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    registry = load_registry(cfg.registry_path or None)
+    contracts = Path(cfg.contracts_dir) if cfg.contracts_dir else default_contracts_dir()
+    examples = contracts.parent / "examples"
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    lines: list[str] = []
+    offsets: dict[tuple[str, int], int] = {}
+    produced = 0
+    for source in registry:
+        example = examples / f"{source.key}.json"
+        if not example.exists():
+            log.warning("缺少 golden 样本", extra={"source": source.key, "path": str(example)})
+            continue
+        base = json.loads(example.read_text(encoding="utf-8"))
+        base.pop("_note", None)
+        for index in range(max(args.per_source, 1)):
+            event = json.loads(json.dumps(base))
+            event["eventId"] = f"{event['eventId']}-{index}"
+            event["sourceKey"] = f"{event['sourceKey']}-{index}"
+            if event.get("payload"):
+                for key in list(event["payload"].keys()):
+                    if key in {"big_id", "datauuid"}:
+                        event["payload"][key] = f"{event['payload'][key]}-{index}"
+            topic = source.topic or cfg.kafka.topic
+            key = (topic, 0)
+            # 改过 payload 必须重算 payloadHash，否则样本会被 DQ-003 拒收（这正是规则该干的事）
+            event["payloadHash"] = jcs.payload_hash(
+                {
+                    "sourceSystem": event["sourceSystem"],
+                    "sourceEventType": event["sourceEventType"],
+                    "sourceKey": event["sourceKey"],
+                    "operation": event["operation"],
+                    "payload": event.get("payload") or {},
+                }
+            )
+            for _ in range(max(args.duplicates, 0) + 1):
+                offset = offsets.get(key, 0)
+                offsets[key] = offset + 1
+                lines.append(
+                    json.dumps(
+                        {"topic": topic, "partition": 0, "offset": offset, "value": event},
+                        ensure_ascii=False,
+                    )
+                )
+                produced += 1
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(json.dumps({"ok": True, "path": str(out_path), "events": produced}, ensure_ascii=False))
+    return 0
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    checks: list[dict[str, Any]] = []
+
+    def add(name: str, ok: bool, detail: Any = None) -> None:
+        checks.append({"check": name, "ok": ok, "detail": detail})
+
+    add("config", True, {"env": cfg.env, "problems": cfg.problems()})
+    try:
+        registry = load_registry(cfg.registry_path or None)
+        add("registry", True, {"version": registry.version, "sources": len(registry)})
+    except RegistryError as exc:
+        add("registry", False, str(exc))
+        registry = None
+
+    try:
+        validator = ContractValidator(cfg.contracts_dir or None, registry)
+        count = len(list((Path(validator.contracts_dir) / "source").glob("*.json")))
+        add("contracts", count > 0, {"dir": str(validator.contracts_dir), "schemas": count})
+    except Exception as exc:  # noqa: BLE001
+        add("contracts", False, str(exc))
+
+    try:
+        catalog = build_catalog(cfg)
+        table = open_table(cfg, catalog)
+        add("catalog", True, table_summary(table))
+    except Exception as exc:  # noqa: BLE001
+        add("catalog", False, str(exc))
+
+    try:
+        PayloadProtector.from_config(cfg.crypto)
+        add("payload-crypto", True, {"mode": cfg.crypto.payload_mode})
+    except CryptoError as exc:
+        add("payload-crypto", False, str(exc))
+
+    tokenizer = PlateTokenizer.from_config(cfg.crypto)
+    add("plate-token", tokenizer.enabled, {"enabled": tokenizer.enabled})
+    add("api-token", bool(cfg.api.token), {"configured": bool(cfg.api.token)})
+
+    ok = all(c["ok"] for c in checks if c["check"] in {"config", "registry", "contracts", "catalog", "payload-crypto"})
+    print(json.dumps({"ok": ok, "checks": checks}, ensure_ascii=False, indent=2, default=str))
+    return 0 if ok else 1
+
+
+def cmd_config(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    print(json.dumps(cfg.redacted(), ensure_ascii=False, indent=2))
+    return 0
+
+
+HANDLERS = {
+    "bootstrap": cmd_bootstrap,
+    "ingest": cmd_ingest,
+    "serve": cmd_serve,
+    "maintain": cmd_maintain,
+    "reconcile": cmd_reconcile,
+    "sample": cmd_sample,
+    "doctor": cmd_doctor,
+    "config": cmd_config,
+}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        cfg = _cfg(args)
+    except ConfigError as exc:
+        setup_logging("INFO", "text")
+        for problem in exc.problems:
+            print(f"配置错误：{problem}", file=sys.stderr)
+        return 2
+    setup_logging(cfg.log_level, cfg.log_format)
+    try:
+        return HANDLERS[args.command](args)
+    except MaintenanceError as exc:
+        print(f"维护作业拒绝执行：{exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

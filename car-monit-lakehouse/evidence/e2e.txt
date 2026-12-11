@@ -1,0 +1,133 @@
+
+[1m== bootstrap ==[0m
+{
+  "ok": true,
+  "table": {
+    "identifier": "bronze.bronze_raw_event",
+    "location": "file:///tmp/lakehouse-e2e/warehouse/bronze/bronze_raw_event",
+    "schemaId": 0,
+    "columns": 26,
+    "snapshots": 0,
+    "currentSnapshotId": null,
+    "properties": {
+      "write.parquet.compression-codec": "zstd",
+      "write.parquet.compression-level": "3",
+      "write.target-file-size-bytes": "268435456",
+      "write.distribution-mode": "hash",
+      "write.metadata.delete-after-commit.enabled": "true",
+      "write.metadata.previous-versions-max": "20",
+      "history.expire.max-snapshot-age-ms": "2592000000",
+      "history.expire.min-snapshots-to-keep": "5",
+      "comment": "RawEvent 归档层：append-only，自 bronze_start_at 起为历史权威"
+    }
+
+[1m== sample ==[0m
+{"ok": true, "path": "/tmp/lakehouse-e2e/sample.jsonl", "events": 36}
+
+[1m== ingest（首次） ==[0m
+{
+  "ok": true,
+  "stats": {
+    "polls": 20,
+    "consumed": 36,
+    "written": 36,
+    "duplicates": 0,
+    "invalid": 0,
+    "batches": 1,
+    "offsetCommits": 1,
+    "eventsPerSecond": 32.89,
+    "uptimeSeconds": 1.1
+  },
+  "dedupe": {
+    "entries": 36,
+    "max_entries": 2000000,
+    "seeded": 0,
+    "evictions": 0,
+    "expired": 0
+  }
+}
+
+[1m== ingest（重放同一位点，应全部标重复） ==[0m
+2026-12-11 18:02:41,915 WARNING lakehouse.cli 忽略快照位点，按 auto.offset.reset 重新消费（会产生重复行）
+{
+  "ok": true,
+  "stats": {
+    "polls": 20,
+    "consumed": 36,
+    "written": 36,
+    "duplicates": 36,
+    "invalid": 0,
+    "batches": 1,
+    "offsetCommits": 1,
+    "eventsPerSecond": 32.75,
+    "uptimeSeconds": 1.1
+  },
+  "dedupe": {
+    "entries": 36,
+    "max_entries": 2000000,
+    "seeded": 36,
+    "evictions": 0,
+    "expired": 0
+  }
+}
+
+[1m== reconcile ==[0m
+# Bronze 对账 2026-12-11 ~ 2026-12-11
+
+- 结论：**通过**
+- 扫描行数：72
+- 分区数：1
+- 重复行：36
+- 缺失位点：0
+
+| topic | partition | day | rows | dup | min | max | expected | missing |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| traffic.raw.v1 | 0 | 2026-12-11 | 72 | 36 | 0 | 35 | 36 | 0 |
+
+
+[1m== maintain --plan-compaction ==[0m
+{
+  "table": "lake.bronze.bronze_raw_event",
+  "execute": false,
+  "snapshots": {
+    "totalSnapshots": 2,
+    "expireCount": 0,
+    "keepCount": 2,
+    "expire": []
+  },
+  "compaction": {
+    "table": "bronze.bronze_raw_event",
+    "partitions": 1,
+    "candidates": 1,
+    "candidateBytes": 33978,
+    "targetBytes": 268435456,
+    "plan": [
+      {
+        "partition": {
+          "event_time_day": "2026-12-11"
+        },
+        "files": 2,
+        "bytes": 33978,
+        "records": 72,
+        "avgFileBytes": 16989,
+        "reason": "small_files"
+
+[1m== serve + 探活 ==[0m
+INFO:     Started server process [46599]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:33534 - "GET /healthz HTTP/1.1" 200 OK
+{"status":"ok","service":"car-monit-lakehouse","env":"dev"}
+INFO:     127.0.0.1:33540 - "GET /readyz HTTP/1.1" 200 OK
+{"status":"ready","checks":{"catalog":"ok","table":"bronze.bronze_raw_event","lastCommitAgeSeconds":10.6,"freshness":"ok"}}
+INFO:     127.0.0.1:33554 - "GET /v1/status HTTP/1.1" 200 OK
+{"env":"dev","table":{"identifier":"bronze.bronze_raw_event","location":"file:///tmp/lakehouse-e2e/warehouse/bronze/bronze_raw_event","schemaId":0,"columns":26,"snapshots":2,"currentSnapshotId":8872335070905993697,"properties":{"write.parquet.compression-codec":"zstd","write.parquet.compression-level":"3","write.target-file-size-bytes":"268435456","write.distribution-mode":"hash","write.metadata.d
+INFO:     127.0.0.1:33568 - "GET /metrics HTTP/1.1" 200 OK
+指标条数: 41
+
+[32m端到端自检通过[0m  工作目录：/tmp/lakehouse-e2e
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [46599]

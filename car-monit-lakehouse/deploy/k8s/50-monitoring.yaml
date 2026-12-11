@@ -1,0 +1,88 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lakehouse
+  namespace: lakehouse
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lakehouse-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lakehouse-alerts
+  namespace: lakehouse
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: lakehouse-archive
+      rules:
+        - alert: LakehouseNoCommit
+          # 有积压但长时间没有新快照 = 采集卡住（写不进去或循环挂了）
+          expr: |
+            max(lakehouse_last_commit_timestamp_seconds) < (time() - 1800)
+            and sum(lakehouse_consumer_lag) > 0
+          for: 5m
+          labels:
+            severity: P1
+            team: lakehouse
+          annotations:
+            summary: "Bronze 归档超过 30 分钟没有新提交，且存在积压"
+            runbook: "docs/unified-platform/10-实施路线与迁移Runbook.md#bronze-归档中断"
+
+        - alert: LakehouseArchiveLagHigh
+          expr: sum(lakehouse_consumer_lag) > 500000
+          for: 15m
+          labels:
+            severity: P1
+            team: lakehouse
+          annotations:
+            summary: "Bronze 归档 lag 超过 50 万条并持续 15 分钟"
+
+        - alert: LakehouseCommitFailures
+          expr: increase(lakehouse_commit_failures_total[10m]) > 0
+          for: 1m
+          labels:
+            severity: P0
+            team: lakehouse
+          annotations:
+            summary: "Iceberg 提交最终失败，采集进程将退出重启（位点未提交，不会丢数）"
+
+        - alert: LakehouseDlqRateHigh
+          expr: |
+            sum(rate(lakehouse_dlq_writes_total[10m]))
+              / clamp_min(sum(rate(lakehouse_events_consumed_total[10m])), 1) > 0.01
+          for: 15m
+          labels:
+            severity: P2
+            team: lakehouse
+          annotations:
+            summary: "死信率超过 1%，检查上游契约或数据质量"
+
+        - alert: LakehouseDedupeEvictions
+          # 淘汰意味着窗口内的重复可能漏标，需要扩容缓存或缩短 seed 窗口
+          expr: increase(lakehouse_dedupe_evictions_total[30m]) > 1000
+          for: 10m
+          labels:
+            severity: P2
+            team: lakehouse
+          annotations:
+            summary: "去重缓存频繁淘汰，重复标记可能失真"
+
+        - alert: LakehouseApiDown
+          expr: up{job="lakehouse"} == 0
+          for: 5m
+          labels:
+            severity: P1
+            team: lakehouse
+          annotations:
+            summary: "湖仓运维 API 不可用（不影响采集，但影响排障）"

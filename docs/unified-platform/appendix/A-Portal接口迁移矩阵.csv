@@ -1,0 +1,453 @@
+﻿endpointId,category,controller,method,path,riskClass,currentSource,disposition,targetApiOrGold,phase,owner,switch,contractTest,rollback,reason,description
+EP-0001,平台支撑,MonitorController,GET,/getHealthCheck,HEALTH,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,健康检查探针，供 LB/K8s 存活与就绪探测
+EP-0002,门户配置与权限,TBrainBoardController,POST,/board/tBrainBoard/saveOrUpdateTBrainBoard,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,增加或修改对象
+EP-0003,门户配置与权限,TBrainBoardController,POST,/board/tBrainBoard/delTBrainById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,根据id删除对象
+EP-0004,门户配置与权限,TBrainBoardController,POST,/board/tBrainBoard/delTBrainByIds,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,根据id批量删除对象
+EP-0005,门户配置与权限,TBrainBoardController,POST,/board/tBrainBoard/deleteMultiple,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,板块多选删除操作
+EP-0006,门户配置与权限,TBrainBoardController,GET,/board/tBrainBoard/getParentBoard,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,所属上级板块
+EP-0007,门户配置与权限,TBrainBoardController,GET,/board/tBrainBoard/getTBrainBoardById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,根据id获取对象
+EP-0008,门户配置与权限,TBrainBoardController,GET,/board/tBrainBoard/getTBrainByBoardType,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,根据板块类型获取对象
+EP-0009,门户配置与权限,TBrainBoardController,GET,/board/tBrainBoard/pageDataList,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,根据类型id及pageSize和pageNum进行分页查询 
+EP-0010,门户配置与权限,TBrainBoardController,POST,/board/tBrainBoard/setMultiple,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏板块配置,设置板块多选操作
+EP-0011,门户配置与权限,BrainUIController,GET,/brainUI/getJurisdiction,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户 UI 配置,获取当前登录用户的板块页面权限
+EP-0012,门户配置与权限,TBrainGroupController,POST,/group/tBrainGroup/saveOrUpdateTBrainGroup,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,增加或修改对象
+EP-0013,门户配置与权限,TBrainGroupController,POST,/group/tBrainGroup/delTBrainGroupById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,根据id删除对象
+EP-0014,门户配置与权限,TBrainGroupController,POST,/group/tBrainGroup/delTBrainGroupByIds,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,批量删除对象
+EP-0015,门户配置与权限,TBrainGroupController,GET,/group/tBrainGroup/getAllGroup,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,查询所有群组
+EP-0016,门户配置与权限,TBrainGroupController,GET,/group/tBrainGroup/getOrgTree,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,查询组织机构树
+EP-0017,门户配置与权限,TBrainGroupController,GET,/group/tBrainGroup/getTBrainGroupById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,根据id获取对象
+EP-0018,门户配置与权限,TBrainGroupController,GET,/group/tBrainGroup/pageDataList,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,群组分页查询
+EP-0019,门户配置与权限,TBrainGroupController,POST,/group/tBrainGroup/setDefaultGroup,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,设置默认群组
+EP-0020,门户配置与权限,TBrainGroupController,POST,/group/tBrainGroup/setUserToGroup,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组配置,人员设置提交
+EP-0021,门户配置与权限,UserBoardPageController,GET,/permission/user/getPages,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,用户看板配置,获取用户所拥有的版块页面
+EP-0022,门户配置与权限,XtUserController,GET,/group/xtUser/getXtUserById,AUTH,本地服务,KEEP,-,M0,Portal-认证,-,-,n/a,门户用户管理,根据id获取对象
+EP-0023,门户配置与权限,XtUserController,GET,/group/xtUser/pageDataListLeft,AUTH,本地服务,KEEP,-,M0,Portal-认证,-,-,n/a,门户用户管理,分页查询左
+EP-0024,门户配置与权限,XtUserController,GET,/group/xtUser/pageDataListRight,AUTH,本地服务,KEEP,-,M0,Portal-认证,-,-,n/a,门户用户管理,分页查询右
+EP-0025,门户配置与权限,TBrainGroupTypeController,POST,/groupType/tBrainGroupType/saveOrUpdateTBrainGroupType,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组类型,增加或修改对象
+EP-0026,门户配置与权限,TBrainGroupTypeController,POST,/groupType/tBrainGroupType/delTBrainGroupTypeById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组类型,根据id删除对象
+EP-0027,门户配置与权限,TBrainGroupTypeController,POST,/groupType/tBrainGroupType/delTBrainGroupTypeByIds,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组类型,根据id批量删除对象
+EP-0028,门户配置与权限,TBrainGroupTypeController,GET,/groupType/tBrainGroupType/pageDataList,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏分组类型,根据类型id及pageSize和pageNum进行分页查询 
+EP-0029,门户配置与权限,TBrainPageController,POST,/page/tBrain/saveOrUpdateTBrain,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,增加或修改对象
+EP-0030,门户配置与权限,TBrainPageController,POST,/page/tBrain/delTBrainById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,根据id删除对象
+EP-0031,门户配置与权限,TBrainPageController,POST,/page/tBrain/delTBrainsById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,根据id批量删除对象
+EP-0032,门户配置与权限,TBrainPageController,POST,/page/tBrain/filesave,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,上传图片
+EP-0033,门户配置与权限,TBrainPageController,GET,/page/tBrain/getTBrainById,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,根据id获取对象
+EP-0034,门户配置与权限,TBrainPageController,GET,/page/tBrain/pageDataList,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,大屏页面配置,根据类型id及pageSize和pageNum进行分页查询 
+EP-0035,门户配置与权限,SyncController,POST,/sync/fullBasicData/org,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户同步管理,机构全量同步至数字大脑
+EP-0036,门户配置与权限,SyncController,POST,/sync/fullBasicData/user,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户同步管理,人员全量同步至数字大脑
+EP-0037,门户配置与权限,SyncController,POST,/sync/updateUserByPortal,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户同步管理,个人信息修改并下发
+EP-0038,门户配置与权限,SyncController,POST,/sync/updatePasswd,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户同步管理,修改密码并下发
+EP-0039,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getAssetOverview,DATA_METRIC,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,集团资产信息
+EP-0040,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getAssetOverviewFK,DATA_METRIC,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,分控统计信息
+EP-0041,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getAssetOverviewType,DATA_METRIC,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,资产类别统计信息
+EP-0042,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getDigitalAssetCloudData,DATA_DETAIL,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,内部数据
+EP-0043,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getDigitalAssetCompare,DATA_DETAIL,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,数字资产本年/去年对比情况
+EP-0044,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getDigitalAssetDf,DATA_DETAIL,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,内部数据
+EP-0045,大屏可视化,AssetCloudController,GET,/bigScreen/asset/getDigitalAssetInfo,DATA_DETAIL,资产云 API,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,资产云业务，非车辆事实域,数字资产概况信息
+EP-0046,大屏可视化,BigScreenController,GET,/bigScreen/GantryBlockMileagesData,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-046,switch=off,总览指标,区间车速
+EP-0047,大屏可视化,BigScreenController,GET,/bigScreen/construct,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,大屏建管工程（已废弃）
+EP-0048,大屏可视化,BigScreenController,GET,/bigScreen/getBigScreenVehicle,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/events/search,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-048,switch=off,车辆/事件检索,左下两客一危
+EP-0049,大屏可视化,BigScreenController,GET,/bigScreen/getBoundaryCityFlowRankData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/boundary/summary,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-049,switch=off,省界/地市流量,路网动态-省界总及出入口车流量
+EP-0050,大屏可视化,BigScreenController,GET,/bigScreen/getCarFlowData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-050,switch=off,流量指标,"""全路网车流量(日月年"
+EP-0051,大屏可视化,BigScreenController,GET,/bigScreen/getCurrentCarFlowData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-051,switch=off,流量指标,"""实时路况(当日出、入口车流量"
+EP-0052,大屏可视化,BigScreenController,GET,/bigScreen/getCurrentCarFlowSectionData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-052,switch=off,流量指标,"""实时路况(区间车速列表"
+EP-0053,大屏可视化,BigScreenController,GET,/bigScreen/getCurrentCarFlowSectionData/{startCode}/{endCode},DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-053,switch=off,流量指标,"""实时路况(区间车速详情"
+EP-0054,大屏可视化,BigScreenController,GET,/bigScreen/getEquipmentInfo,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-054,switch=off,设备在线率/监控,大屏机电养护 - 新
+EP-0055,大屏可视化,BigScreenController,GET,/bigScreen/getEquipmentOnline,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-055,switch=off,设备在线率/监控,获取设备的在线率（已废弃）
+EP-0056,大屏可视化,BigScreenController,GET,/bigScreen/getGreenEneMap,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,首页——绿能地图
+EP-0057,大屏可视化,BigScreenController,GET,/bigScreen/getHighwayAssets,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,公路资产-数据统计
+EP-0058,大屏可视化,BigScreenController,GET,/bigScreen/getHighwayAssets/info,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,"""公路资产-桥梁基础信息(列表"
+EP-0059,大屏可视化,BigScreenController,GET,/bigScreen/getHighwayAssets/info/{keyCode},DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,"""公路资产-桥梁基础信息(详情"
+EP-0060,大屏可视化,BigScreenController,GET,/bigScreen/getHolDayFlowData/{key},DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-060,switch=off,流量指标,"""全路网车流量(节假日"
+EP-0061,大屏可视化,BigScreenController,GET,/bigScreen/getHolDayFlowData/{year}/{key},DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-061,switch=off,流量指标,"""全路网车流量(历史节假日"
+EP-0062,大屏可视化,BigScreenController,GET,/bigScreen/getHolDayFlowYear,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-062,switch=off,流量指标,按年统计节假日流量（大屏流量指标）
+EP-0063,大屏可视化,BigScreenController,GET,/bigScreen/getMaintainCarDetails,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,获取养护车辆详情
+EP-0064,大屏可视化,BigScreenController,GET,/bigScreen/getMaintainInfoList,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,获取养护信息
+EP-0065,大屏可视化,BigScreenController,GET,/bigScreen/getMaintainRepairDetails,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,获取维修作业点详情
+EP-0066,大屏可视化,BigScreenController,GET,/bigScreen/getMaintainStatistics,DATA_METRIC,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,获取土建养护统计
+EP-0067,大屏可视化,BigScreenController,GET,/bigScreen/getManageCenterFlowRankData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-067,switch=off,排名,路网动态-中心车流量
+EP-0068,大屏可视化,BigScreenController,GET,/bigScreen/getMonitorOnlineStatistic,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-068,switch=off,设备在线率/监控,获取监控在线率
+EP-0069,大屏可视化,BigScreenController,GET,/bigScreen/getNewScreenLeft,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-069,switch=off,总览指标,新大屏首页左侧
+EP-0070,大屏可视化,BigScreenController,GET,/bigScreen/getPartyConstruct,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,获取党建信息
+EP-0071,大屏可视化,BigScreenController,GET,/bigScreen/getPersonnelOnDuty,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,值班人员
+EP-0072,大屏可视化,BigScreenController,GET,/bigScreen/getRecentHoliday,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-072,switch=off,流量指标,获取最近节假日类型
+EP-0073,大屏可视化,BigScreenController,GET,/bigScreen/getSafetySupervisionData,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,车辆救援
+EP-0074,大屏可视化,BigScreenController,GET,/bigScreen/getSectionYd,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-074,switch=off,流量指标,路段拥堵
+EP-0075,大屏可视化,BigScreenController,GET,/bigScreen/getServiceOperate,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-075,switch=off,服务区指标,右侧服务区运营（已废弃）
+EP-0076,大屏可视化,BigScreenController,GET,/bigScreen/getYd,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-076,switch=off,流量指标,当日拥堵（已废弃）
+EP-0077,大屏可视化,BigScreenController,GET,/bigScreen/investment,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,大屏投资进度
+EP-0078,大屏可视化,BigScreenController,GET,/bigScreen/leftFlowData,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-078,switch=off,流量指标,全路网当日车流量（已废弃）
+EP-0079,大屏可视化,BigScreenController,GET,/bigScreen/newConstruct,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,新建管工程
+EP-0080,大屏可视化,BigScreenController,GET,/bigScreen/online,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-080,switch=off,设备在线率/监控,大屏机电养护在线率（已废弃）
+EP-0081,大屏可视化,DailyController,GET,/daily/download,DATA_DETAIL,Redis + TrafficFlow,ADAPT,/api/v1/portal/metrics/highway/overview,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-081,switch=off,日报数据改读 Gold；编辑/归档保留,日报文件下载
+EP-0082,大屏可视化,DailyController,GET,/daily/getDailyInfo,DATA_DETAIL,Redis + TrafficFlow,ADAPT,/api/v1/portal/metrics/highway/overview,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-082,switch=off,日报数据改读 Gold；编辑/归档保留,日报查询
+EP-0083,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getAccAndRescueCar,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,事故及救援车辆列表
+EP-0084,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getAccAndRescueCarDetail/{rescueNo},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援工单详情
+EP-0085,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getAccAndRescueCarUrl/{rescueNo},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援工单车载视频详情
+EP-0086,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getAccidentCountByCarCache/{period}/{accident},DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,事件车辆类型构成
+EP-0087,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getFrequentIncident,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,频发路段
+EP-0088,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getFrequentSectionCountCache/{period}/{accident},DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,频发路段统计
+EP-0089,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getFrequentTimeCountCache/{period},DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,频发时段统计
+EP-0090,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getMajorRescueEventsCache,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,重大救援事件类型
+EP-0091,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getManagementMileage,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,管理里程
+EP-0092,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getNetSafeInfo,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,网络安全信息
+EP-0093,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRealTimeStatistic,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援实时统计数据
+EP-0094,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescueCarComposition,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援车辆构成占比
+EP-0095,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescueCarHisLoc,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,获取救援车辆历史轨迹
+EP-0096,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescueDurDistCache/{period}/{accident},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援处理时长分布
+EP-0097,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescuePersonComposition,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援人员构成
+EP-0098,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescueTeam,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援大队
+EP-0099,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRescueWorkOrderCondition,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,救援工单概况
+EP-0100,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getRoadDamageClaim,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,路损理赔情况
+EP-0101,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getSafetyHazardInfo,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,隐患排查、隐患整改、隐患排名数据
+EP-0102,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getStagnationPointData,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,驻点基础数据-列表
+EP-0103,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getStagnationPointData/{pointId},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,驻点基础数据-详情
+EP-0104,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getStandbyCarAndPerson,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,待命人车
+EP-0105,大屏可视化,DispatchController,GET,/bigScreen/dispatch/getWeatherInfo,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域；保留入口与统一鉴权,天气实况
+EP-0106,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/emedis,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询灾害隐患（南昌北）
+EP-0107,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/emestation,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询应急站点（南昌北）
+EP-0108,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/emewarehouse,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询应急仓库（南昌北）
+EP-0109,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/getAllHik,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询监控目录
+EP-0110,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/getCountNums,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,应急资源数量统计
+EP-0111,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/getCountRescues,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,本月应急事件
+EP-0112,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/getNearBy,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询附近应急资源
+EP-0113,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/icedis,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询冰雪灾害预警（南昌北）
+EP-0114,大屏可视化,DispatchNewController,POST,/bigScreen/dispatchNew/saveicedis,CONFIG,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,存储冰雪灾害预警（南昌北）
+EP-0115,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/situationawaren,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询事态感知事件
+EP-0116,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/situationawaren/{id},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询事态感知事件
+EP-0117,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tMaintainGroup/list,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询养护站
+EP-0118,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tMaintainGroup/{id},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询养护站详情
+EP-0119,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tRescueCar/list,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询救援车辆
+EP-0120,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tRescueCar/{id},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询救援车辆详情
+EP-0121,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tSyncOrgExtension/list,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询维护组
+EP-0122,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tSyncOrgExtension/{id},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询维护组详情
+EP-0123,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/Statistics,DATA_METRIC,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询视频终端统计信息
+EP-0124,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/downloadStatistics,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询视频终端统计信息
+EP-0125,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/findByName,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询指定名称视频终端
+EP-0126,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/list,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询视频终端
+EP-0127,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/orgTree,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询视频终端统计信息
+EP-0128,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/tVideoTerminals/{id},DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询视频终端详情
+EP-0129,大屏可视化,DispatchNewController,GET,/bigScreen/dispatchNew/trafficsituation,DATA_DETAIL,调度云 API,OUT_OF_SCOPE,-,M0,Portal-调度,-,-,n/a,调度云业务，非车辆事实域,查询交通态势（路段）
+EP-0130,大屏可视化,InControlController,GET,/bigScreen/inControl/lFir,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,左第一行
+EP-0131,大屏可视化,InControlController,GET,/bigScreen/inControl/lSec,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,左第二行
+EP-0132,大屏可视化,InControlController,GET,/bigScreen/inControl/lThi,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,左第三行
+EP-0133,大屏可视化,InControlController,GET,/bigScreen/inControl/middle,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,中间
+EP-0134,大屏可视化,InControlController,GET,/bigScreen/inControl/rFir,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,右第一行
+EP-0135,大屏可视化,InControlController,GET,/bigScreen/inControl/rSec,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,右第二行
+EP-0136,大屏可视化,InControlController,GET,/bigScreen/inControl/rThi,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-资产,-,-,n/a,管控业务，非车辆事实域,右第三行
+EP-0137,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,pc养护智慧作业地图
+EP-0138,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getBridgeCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,桥梁信息
+EP-0139,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getBridgeInfo/{keyCode},DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护桥梁信息
+EP-0140,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getBridgeInfos,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护桥梁信息
+EP-0141,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getConstruct,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护施工
+EP-0142,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getDailyFundStatistical,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电日常资金统计
+EP-0143,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getDisasterCensus/{id},DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,安全普查详情
+EP-0144,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getDisasterCensuses,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,安全普查地图
+EP-0145,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getDisasterCensusesStatis,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,安全普查统计
+EP-0146,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getDisasterSection,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,灾害路段及山洪淹没区风险路段地图
+EP-0147,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getEnergyConsumptionCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电能耗管理
+EP-0148,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getEquipmentMaintain,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,设备维修统计
+EP-0149,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getFundInvestCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电资金管理
+EP-0150,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getHighwayInfos,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,公路技术状况
+EP-0151,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getInfrastructureWarn,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,监测预警
+EP-0152,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getInvestment,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,"""历史(年度"
+EP-0153,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getJdyhStatisDataCache,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电养护
+EP-0154,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMaintain,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,日常养护管理
+EP-0155,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMaintainPatrolCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,"""日常巡查病害(new"
+EP-0156,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMaintainPatrolCacheMap,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,日常巡查地图
+EP-0157,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMaintainStatistics,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,公路技术状况统计
+EP-0158,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMapDataStatistics,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,获取地图左上角统计数据
+EP-0159,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMapPoint,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,获取地图坐标
+EP-0160,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMapPointInfo/{id}/{type},DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,获取地图坐标详细信息
+EP-0161,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMilageGlzx,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,管辖里程
+EP-0162,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMileageCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,管辖里程
+EP-0163,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getMonthlyPatrolAndHitchCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电日常管理
+EP-0164,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getOrderStatistics/{dateType},DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,设备工单统计
+EP-0165,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getPlan,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护方案金额分布
+EP-0166,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getPlanExecuteInfos,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,计划执行情况
+EP-0167,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getRoadConditions,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,道路技术状况
+EP-0168,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getSmoJobInfo/{id},DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,作业安全详情
+EP-0169,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getSmoJobs,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,作业安全管理
+EP-0170,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getSpecialProjectInfoCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电专项管理
+EP-0171,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getSpecialStatistical,DATA_METRIC,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,机电专项统计
+EP-0172,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getTunnel/{keyCode},DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护隧道信息
+EP-0173,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getTunnelCache,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,隧道信息
+EP-0174,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getTunnelPop,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,获取隧道弹窗地址
+EP-0175,大屏可视化,MaintainCloudController,GET,/bigScreen/maintain/getTunnels,DATA_DETAIL,养护云 API,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护云业务，非车辆事实域,养护隧道信息
+EP-0176,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getComposition,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-176,switch=off,总览指标,排版获取
+EP-0177,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getCongestWithVideo,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-177,switch=off,拥堵/事件,路段拥堵监控详情
+EP-0178,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getCongestion,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-178,switch=off,拥堵/事件,路段拥堵详情
+EP-0179,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getCongestionList,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-179,switch=off,拥堵/事件,拥堵路段和收费站统计
+EP-0180,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getCongestionTb,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-180,switch=off,拥堵/事件,路段拥堵填报详情
+EP-0181,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getDutyList,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,值班列表查询
+EP-0182,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getEmeBaseMap,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,应急基地
+EP-0183,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getFilterMap,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-183,switch=off,总览指标,地图搜寻
+EP-0184,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getGantryInfo,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-184,switch=off,总览指标,门架详情
+EP-0185,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getManagerCenter,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-185,switch=off,总览指标,管理中心
+EP-0186,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getManagerCenterDetail,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-186,switch=off,总览指标,管理中心详情
+EP-0187,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getMonitorDropdown,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-187,switch=off,设备在线率/监控,监控在线率下拉列表
+EP-0188,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getMonitorRateList,DATA_METRIC,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-METRIC-188,switch=off,设备在线率/监控,监控在线率列表
+EP-0189,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getParkingEvent,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-189,switch=off,拥堵/事件,异常停车信息
+EP-0190,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getRescueList,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,救援列表
+EP-0191,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getScreenHead,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-191,switch=off,总览指标,大屏头部
+EP-0192,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getScreenLeft,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-192,switch=off,总览指标,大屏左侧
+EP-0193,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getTerTreeList,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/events/search,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-193,switch=off,车辆/事件检索,应急单兵、电话
+EP-0194,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getTollCongestion,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-194,switch=off,收费指标,收费站拥堵详情
+EP-0195,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getTollCongestionTb,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-195,switch=off,收费指标,收费站拥堵填报详情
+EP-0196,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getYg,DATA_DETAIL,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/highway/overview,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-DETAIL-196,switch=off,总览指标,大屏左侧预估刷新
+EP-0197,大屏可视化,NewBigScreenController,POST,/new/bigScreen/updateCongestion,CONFIG,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-CONFIG-197,switch=off,拥堵/事件,更新拥堵路段
+EP-0198,大屏可视化,NewBigScreenController,POST,/new/bigScreen/updateTollCongestion,CONFIG,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-CONFIG-198,switch=off,收费指标,更新拥堵收费站
+EP-0199,大屏可视化,NewBigScreenController,GET,/new/bigScreen/exportMonitorRateList,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/equipment/availability,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-199,switch=off,设备在线率/监控,监控在线率列表导出
+EP-0200,大屏可视化,NewBigScreenController,GET,/new/bigScreen/exportTunnelEvent,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-200,switch=off,拥堵/事件,监控在线率列表导出
+EP-0201,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getWxPreWarning,DATA_METRIC,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,天气降雨量预警信息
+EP-0202,大屏可视化,NewBigScreenController,GET,/new/bigScreen/getWxWeatherWarning,DATA_METRIC,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,天气预警信息
+EP-0203,大屏可视化,NewBigScreenController,GET,/new/bigScreen/pageDataList,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/events/search,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-203,switch=off,车辆/事件检索,根据类型id及pageSize和pageNum进行分页查询 
+EP-0204,大屏可视化,NewBigScreenController,POST,/new/bigScreen/selectGeoList,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/events/search,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-204,switch=off,车辆/事件检索,根据缓冲区查询附件道路区域
+EP-0205,大屏可视化,NewBigScreenController,GET,/new/bigScreen/selectListByDistance,DATA_METRIC,Redis 读模型 + 外部统计 API,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-大屏,portal.metrics.bigscreen.mode,CT-BIGSCREEN-METRIC-205,switch=off,流量指标,按坐标、距离查询附近点列表
+EP-0206,大屏可视化,NewBigScreenController,POST,/new/bigScreen/selectListByGeo,DATA_DETAIL,Redis 读模型 + 外部统计 API,ADAPT,/api/v1/portal/events/search,M2,Portal-大屏,portal.adapter.bigscreen.mode,CT-BIGSCREEN-DETAIL-206,switch=off,车辆/事件检索,根据缓冲区查询附件道路监控
+EP-0207,大屏可视化,NewBigScreenController,GET,/new/bigScreen/wxWeather,DATA_DETAIL,Redis 读模型 + 外部统计 API,OUT_OF_SCOPE,-,M0,Portal-大屏,-,-,n/a,非车辆事实域（建设/养护/党建/值班/天气/救援），保留入口,微信天气
+EP-0208,大屏可视化,ServiceCloudController,POST,/bigScreen/service/getDeviceDetail,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-208,switch=off,服务区指标接入 Gold；三项硬编码指标 BLOCKED_BUSINESS,分页获取所有设备详情数据
+EP-0209,大屏可视化,ServiceCloudController,POST,/bigScreen/service/getPieDiagramData,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-209,switch=off,服务区指标接入 Gold；三项硬编码指标 BLOCKED_BUSINESS,设备详情统计图数据
+EP-0210,大屏可视化,ServiceCloudController,GET,/bigScreen/service/getPositionLocationDeviceNum,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-210,switch=off,服务区指标接入 Gold；三项硬编码指标 BLOCKED_BUSINESS,获取位置场景的设备数量统计数据
+EP-0211,大屏可视化,ServiceCloudController,GET,/bigScreen/service/serviceABVehicleCount,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-211,switch=off,服务区指标接入 Gold；三项硬编码指标 BLOCKED_BUSINESS,两客一危车辆统计
+EP-0212,大屏可视化,ServiceCloudController,GET,/bigScreen/service/serviceAreaRevenue,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-212,switch=off,服务区指标接入 Gold；三项硬编码指标 BLOCKED_BUSINESS,服务区营收
+EP-0213,大屏可视化,TollCloudController,GET,/bigScreen/toll/carTruckFeeRatio,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-213,switch=off,收费指标收敛,收费客货比
+EP-0214,大屏可视化,TollCloudController,GET,/bigScreen/toll/chargeRanking,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-214,switch=off,收费指标收敛,收费排名
+EP-0215,大屏可视化,TollCloudController,GET,/bigScreen/toll/feeProfile,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-215,switch=off,收费指标收敛,收费概况
+EP-0216,大屏可视化,TollCloudController,GET,/bigScreen/toll/laneFlowRanking,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-216,switch=off,收费指标收敛,单车道流量排名
+EP-0217,大屏可视化,TollCloudController,GET,/bigScreen/toll/topLeftFlowAndFee,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-217,switch=off,收费指标收敛,地图左上车流及收费
+EP-0218,养护与机电,WeighController,GET,/pc/bridge/weigh/getBridgeCount,DATA_METRIC,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-METRIC-218,switch=off,称重,桥梁基础信息统计
+EP-0219,养护与机电,WeighController,GET,/pc/bridge/weigh/getBridgeTechnical,DATA_DETAIL,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-DETAIL-219,switch=off,称重,桥梁近两次技术状况信息（已废弃）
+EP-0220,养护与机电,WeighController,GET,/pc/bridge/weigh/getDataList,DATA_DETAIL,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-DETAIL-220,switch=off,称重,称重数据列表
+EP-0221,养护与机电,WeighController,GET,/pc/bridge/weigh/getDataRatio,DATA_METRIC,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-METRIC-221,switch=off,称重,称重数据占比
+EP-0222,养护与机电,WeighController,GET,/pc/bridge/weigh/getRealtimeMonitoring,DATA_DETAIL,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-DETAIL-222,switch=off,称重,超重车辆
+EP-0223,养护与机电,WeighController,GET,/pc/bridge/weigh/getTrafficFlow,DATA_METRIC,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-METRIC-223,switch=off,称重,车流量汇总
+EP-0224,养护与机电,WeighController,GET,/pc/bridge/weigh/getWeigh,DATA_DETAIL,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-DETAIL-224,switch=off,称重,称重检测
+EP-0225,养护与机电,WeighController,GET,/pc/bridge/weigh/getWeighPointList,DATA_DETAIL,数字平台 API,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-称重,portal.adapter.weigh.mode,CT-WEIGH-DETAIL-225,switch=off,称重,称重检测列表
+EP-0226,养护与机电,MaintainController,GET,/pc/electromechanical/detail,DATA_DETAIL,养护系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护业务，非车辆事实域,机电详细信息
+EP-0227,养护与机电,MaintainController,GET,/pc/maintain/detail,DATA_DETAIL,养护系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护业务，非车辆事实域,养护详细信息（已废弃）
+EP-0228,养护与机电,MaintainController,GET,/pc/safetySupervision/rescueDetail,DATA_DETAIL,养护系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,养护业务，非车辆事实域,安监救援详情（已废弃）
+EP-0229,视频监控,MonitorController,GET,/pc/monitor,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,获取监控在线率（已废弃）
+EP-0230,视频监控,MonitorController,GET,/pc/monitor/getAccidentVtInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,查询事故监控
+EP-0231,视频监控,MonitorController,GET,/pc/monitor/getByCode,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,监控问题上报查询
+EP-0232,视频监控,MonitorController,GET,/pc/monitor/getCongVtInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,查询拥堵监控
+EP-0233,视频监控,MonitorController,GET,/pc/monitor/getCustomizeVtByUser,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,查询用户自定义监控
+EP-0234,视频监控,MonitorController,POST,/pc/monitor/saveCustomizeVtByUser,CONFIG,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,保存用户自定义监控
+EP-0235,视频监控,MonitorController,POST,/pc/monitor/saveMonitoryReport,CONFIG,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频/监控平台入口,监控问题上报
+EP-0236,路网监测与流量分析,NewEnergyController,GET,/newEnergy/annualComparison,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-能源,-,-,n/a,新能源业务，非车辆事实域,年度对比
+EP-0237,路网监测与流量分析,NewEnergyController,GET,/newEnergy/exportRegionalRanking,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-能源,-,-,n/a,新能源业务，非车辆事实域,区域排名
+EP-0238,路网监测与流量分析,NewEnergyController,GET,/newEnergy/flowTrend,DATA_METRIC,外部服务,OUT_OF_SCOPE,-,M0,Portal-能源,-,-,n/a,新能源业务，非车辆事实域,流量走势
+EP-0239,路网监测与流量分析,NewEnergyController,GET,/newEnergy/regionalRanking,DATA_METRIC,外部服务,OUT_OF_SCOPE,-,M0,Portal-能源,-,-,n/a,新能源业务，非车辆事实域,区域排名
+EP-0240,门户配置与权限,PermissionController,GET,/pc/permission,AUTH,UUM/本地,KEEP,-,M0,Portal-认证,-,-,n/a,权限管理，保留；BFF 复用 UUM,pc用户权限信息
+EP-0241,门户配置与权限,PermissionController,GET,/pc/permission/orgSelect,AUTH,UUM/本地,KEEP,-,M0,Portal-认证,-,-,n/a,权限管理，保留；BFF 复用 UUM,用户组织选择
+EP-0242,门户配置与权限,PermissionController,GET,/pc/permission/userOrg,AUTH,UUM/本地,KEEP,-,M0,Portal-认证,-,-,n/a,权限管理，保留；BFF 复用 UUM,pc用户组织（管理中心以上层级）
+EP-0243,门户配置与权限,PermissionController,GET,/pc/permission/select,AUTH,UUM/本地,KEEP,-,M0,Portal-认证,-,-,n/a,权限管理，保留；BFF 复用 UUM,pc用户选择的权限信息
+EP-0244,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/findAll,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-244,switch=off,实时事件,实时事件信息
+EP-0245,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/findAllByMp,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-245,switch=off,实时事件,实时事件信息从中台获取
+EP-0246,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getAccidentVideo,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-246,switch=off,实时事件,获取事故相关监控
+EP-0247,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getDetail,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-247,switch=off,实时事件,获取事件信息详情
+EP-0248,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getDetailByMp,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-248,switch=off,实时事件,获取事件信息详情
+EP-0249,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getPileLocationEvent,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-249,switch=off,实时事件,获取事故相关监控
+EP-0250,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getWeaChart,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-250,switch=off,实时事件,气象点图表详情
+EP-0251,路网监测与流量分析,RealTimeEventController,GET,/pc/realTimeEvent/getWeaDetail,DATA_DETAIL,Redis + 本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-251,switch=off,实时事件,气象点详情
+EP-0252,路网监测与流量分析,PcRealTimeTrafficController,GET,/pc/realTimeTraffic/getTrafficInfo,DATA_DETAIL,Redis + 外部路况,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-252,switch=off,PC 实时路况,获取事故故障详情，包含救援车（已废弃）
+EP-0253,路网监测与流量分析,PcRealTimeTrafficController,GET,/pc/realTimeTraffic/realTimeTiafficStatic,DATA_METRIC,Redis + 外部路况,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-253,switch=off,PC 实时路况,详情_实时路况数量信息详情
+EP-0254,大屏可视化,RescueStaticsController,GET,/bigScreen/rescue/statics,DATA_METRIC,救援平台,OUT_OF_SCOPE,-,M0,Portal-救援,-,-,n/a,救援统计由救援平台提供,故救援统计（已废弃）
+EP-0255,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/copy,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-复制广播内容
+EP-0256,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/getAudioList,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-音频列表
+EP-0257,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/getCurrentPlayContext,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-当前播放上下文
+EP-0258,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/getCurrentState,DATA_METRIC,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-当前播放状态
+EP-0259,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/getRoadBroadcast,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-广播详情
+EP-0260,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/getRoadBroadcastMap,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-地图点位数据
+EP-0261,路网监测与流量分析,RoadBroadcastController,POST,/roadBroadcast/playBroadcast,DATA_DETAIL,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-发起播报
+EP-0262,路网监测与流量分析,RoadBroadcastController,GET,/roadBroadcast/stopBroadcast,DATA_METRIC,外部服务,OUT_OF_SCOPE,-,M0,Portal-路播,-,-,n/a,路网广播，非车辆事实域,路网广播-停止播报
+EP-0263,养护与机电,SafetySupervisionController,GET,/pc/count,DATA_METRIC,本地服务,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,安全监督，非车辆事实域,pc底部数据统计/大屏左侧安监车辆救援/大屏右侧土建养护数据
+EP-0264,养护与机电,SafetySupervisionController,GET,/pc/getTargetFeeList,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,安全监督，非车辆事实域,获取集团/路网/管理中心目标金额列表
+EP-0265,路网监测与流量分析,SectionController,GET,/pc/section/infoList,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-265,switch=off,路段流量,路段_当日流量（画点数据未定）（已废弃）
+EP-0266,路网监测与流量分析,SectionController,GET,/pc/section/rightBoard,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-266,switch=off,路段流量,路段_右侧板块/大屏左-省界地市
+EP-0267,服务区运营,ServiceAreaPcBigScreenController,GET,/pc/serviceAreaBigScreen/getBigScreenVehicle,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-267,switch=off,服务区大屏指标,大屏_两客一危（已废弃）
+EP-0268,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/InformationBoardList,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-268,switch=off,服务区 PC 指标/明细,情报板列表查询
+EP-0269,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/getServiceAreaCapacityStatistics,DATA_METRIC,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-269,switch=off,服务区 PC 指标/明细,服务区服务能力统计
+EP-0270,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/getServiceAreaFlowStatistics,DATA_METRIC,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-270,switch=off,服务区 PC 指标/明细,服务区流量统计
+EP-0271,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/getServiceAreaRandList,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-271,switch=off,服务区 PC 指标/明细,获取服务区列表
+EP-0272,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/getServiceAreaRevenueStatistics,DATA_METRIC,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-272,switch=off,服务区 PC 指标/明细,服务区营收统计
+EP-0273,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/informationBoardInfo,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-273,switch=off,服务区 PC 指标/明细,情报板详情弹窗
+EP-0274,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/mainBoard,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-274,switch=off,服务区 PC 指标/明细,首页_主页信息板
+EP-0275,服务区运营,ServiceAreaPcController,GET,/pc/serviceArea/rightBoard,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-275,switch=off,服务区 PC 指标/明细,首页_右侧信息板/大屏右侧_服务区
+EP-0276,服务区运营,ServiceAreaPcPopupController,GET,/pc/serviceAreaPopup/getAbnormalParkingCar,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-276,switch=off,服务区弹窗指标,服务区非正常卡口监测车辆
+EP-0277,服务区运营,ServiceAreaPcPopupController,GET,/pc/serviceAreaPopup/getPopupLeft,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-277,switch=off,服务区弹窗指标,弹窗左侧面板
+EP-0278,服务区运营,ServiceAreaPcPopupController,GET,/pc/serviceAreaPopup/getPopupRight,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-278,switch=off,服务区弹窗指标,弹窗右侧面板
+EP-0279,收费运营,ScreenTollController,GET,/pc/screenToll/detailsFee,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-279,switch=off,大屏收费指标,收费业务详情
+EP-0280,收费运营,ScreenTollController,GET,/pc/screenToll/overGovernanceToll,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-280,switch=off,大屏收费指标,治超收费站列表
+EP-0281,收费运营,ScreenTollController,GET,/pc/screenToll/overGovernanceVehicle/{tollCode},DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-281,switch=off,大屏收费指标,治超车辆列表
+EP-0282,收费运营,ScreenTollController,GET,/pc/screenToll/overGovernanceVehicleDetail/{id},DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-282,switch=off,大屏收费指标,治超车辆详情
+EP-0283,收费运营,ScreenTollController,GET,/pc/screenToll/rightBoard,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-283,switch=off,大屏收费指标,收费站右侧面板
+EP-0284,收费运营,ScreenTollController,GET,/pc/screenToll/tollScreenData,DATA_METRIC,Redis 读模型,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-284,switch=off,大屏收费指标,收费站屏幕数据
+EP-0285,收费运营,TollLineNumberController,GET,/pc/lineNumber/getDifLineNumToll,CONFIG,本地服务,KEEP,-,M0,Portal-收费,-,-,n/a,收费线路配置，非事实域,获取车道总数量对应不上的收费站（已废弃）
+EP-0286,收费运营,TollageController,GET,/pc/tollage/downLoadOrg,DATA_DETAIL,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-DETAIL-286,switch=off,收费汇总/机构,管理中心-收费站/门架异常-数据导出
+EP-0287,收费运营,TollageController,GET,/pc/tollage/getCeCfDict,CONFIG,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-CONFIG-287,switch=off,收费运营流量/收费指标,查询差额差幅字典
+EP-0288,收费运营,TollageController,GET,/pc/tollage/queryFlowData,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-288,switch=off,流量明细/汇总,省界/收费站车流-折线图
+EP-0289,收费运营,TollageController,GET,/pc/tollage/queryFlowData/downLoad,DATA_DETAIL,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-DETAIL-289,switch=off,流量明细/汇总,省界/收费站车流-数据导出
+EP-0290,收费运营,TollageController,GET,/pc/tollage/queryFlowData/form,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-290,switch=off,流量明细/汇总,省界/收费站车流-表单
+EP-0291,收费运营,TollageController,GET,/pc/tollage/queryFlowDetail,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-291,switch=off,流量明细/汇总,省界/收费站车流-折线图-详情
+EP-0292,收费运营,TollageController,GET,/pc/tollage/queryFlowFee,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-292,switch=off,收费汇总/机构,收费车流量分析
+EP-0293,收费运营,TollageController,GET,/pc/tollage/queryMonthTollFlowDetail,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-293,switch=off,流量明细/汇总,"""本月出入口总流量(31日"
+EP-0294,收费运营,TollageController,GET,/pc/tollage/queryOrgData,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-294,switch=off,收费汇总/机构,管理中心-收费站/门架异常-折线图
+EP-0295,收费运营,TollageController,GET,/pc/tollage/queryOrgForm,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/toll/summary,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-295,switch=off,收费汇总/机构,管理中心-收费站/门架异常-表单
+EP-0296,收费运营,TollageController,GET,/pc/tollage/queryThisMonthTollFlowDetail,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-296,switch=off,流量明细/汇总,"""本月出入口总流量(当月"
+EP-0297,收费运营,TollageController,GET,/pc/tollage/queryTodayTollFlowDetail/{dateTime},DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-297,switch=off,流量明细/汇总,当日出入口总流量
+EP-0298,收费运营,TollageController,GET,/pc/tollage/queryTodayTollFlowSummary,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-298,switch=off,流量明细/汇总,出入口总流量概览（已废弃）
+EP-0299,收费运营,TollageController,GET,/pc/tollage/queryYearTollFlowDetail,DATA_METRIC,Redis + TrafficFlow,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-收费,portal.metrics.toll.mode,CT-TOLL-METRIC-299,switch=off,流量明细/汇总,本年出入口总流量
+EP-0300,收费运营,WindowTollController,GET,/pc/windowToll/oftenFlushData,DATA_METRIC,本地服务,KEEP,-,M0,Portal-收费,-,-,n/a,窗口收费业务，暂不迁,获取频繁刷新的数据
+EP-0301,收费运营,WindowTollController,GET,/pc/windowToll/stableData,DATA_METRIC,本地服务,KEEP,-,M0,Portal-收费,-,-,n/a,窗口收费业务，暂不迁,获取固定的数据
+EP-0302,路网监测与流量分析,TrafficIncidentController,GET,/pc/trafficIncident,DATA_DETAIL,本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-302,switch=off,交通事件生命周期,智慧检测交通事件集合
+EP-0303,路网监测与流量分析,TrafficIncidentController,GET,/pc/trafficIncident/getAccidentEventStatics,DATA_METRIC,本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-303,switch=off,交通事件生命周期,交通事故信息集合
+EP-0304,路网监测与流量分析,TrafficIncidentController,GET,/pc/trafficIncident/getTrafficIncident,DATA_DETAIL,本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-304,switch=off,交通事件生命周期,单个智慧检测交通事件
+EP-0305,路网监测与流量分析,TrafficPoliceController,POST,/trafficPolice/event/savePlay,CONFIG,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-CONFIG-305,switch=off,交警业务事件,保存播报记录
+EP-0306,路网监测与流量分析,TrafficPoliceController,POST,/trafficPolice/event/saveSign,CONFIG,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-CONFIG-306,switch=off,交警业务事件,保存签收记录
+EP-0307,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/findAllByMp,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-307,switch=off,交警业务事件,实时事件信息从中台获取
+EP-0308,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getBridge,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-308,switch=off,交警业务事件,桥梁
+EP-0309,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getBroadcastList,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-309,switch=off,交警业务事件,广播
+EP-0310,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getCongestionList,DATA_METRIC,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-310,switch=off,交警业务事件,拥堵路段和收费站统计
+EP-0311,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getGantryList,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-311,switch=off,交警业务事件,门架
+EP-0312,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getInformationBoardList,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-312,switch=off,交警业务事件,情报板
+EP-0313,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getRescueList,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-313,switch=off,交警业务事件,救援列表
+EP-0314,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getServiceArea,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-314,switch=off,交警业务事件,服务区
+EP-0315,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/getWarnEvents,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-315,switch=off,交警业务事件,预警事件
+EP-0316,路网监测与流量分析,TrafficPoliceController,ANY,/trafficPolice/getInfo,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-316,switch=off,交警业务事件,救援列表
+EP-0317,路网监测与流量分析,TrafficPoliceController,ANY,/trafficPolice/getTree,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-317,switch=off,交警业务事件,救援列表
+EP-0318,路网监测与流量分析,TrafficPoliceController,GET,/trafficPolice/pageDataList,DATA_DETAIL,外部交警平台,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-318,switch=off,交警业务事件,实时事件信息从中台获取
+EP-0319,养护与机电,TunnelController,GET,/pc/tunnel/exportAlarmExcel,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,动环告警excel导出
+EP-0320,养护与机电,TunnelController,GET,/pc/tunnel/getAlarmChart,DATA_METRIC,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,动环告警设备图表
+EP-0321,养护与机电,TunnelController,GET,/pc/tunnel/getDeviceOnline,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,获取设备在线率及数量
+EP-0322,养护与机电,TunnelController,GET,/pc/tunnel/getDynamicLoopDeviceInfo,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,动环设备报警信息
+EP-0323,养护与机电,TunnelController,GET,/pc/tunnel/getDynamicLoopTunnelInfo,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,动环隧道隧道信息及动环选项卡
+EP-0324,养护与机电,TunnelController,GET,/pc/tunnel/getDynamicLoopTunnelMap,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,动环隧道地图展示
+EP-0325,养护与机电,TunnelController,GET,/pc/tunnel/getEvents,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,隧道事件信息
+EP-0326,养护与机电,TunnelController,GET,/pc/tunnel/getEventsMap,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,隧道事件地图展示
+EP-0327,养护与机电,TunnelController,GET,/pc/tunnel/getTunnelAlarms,DATA_METRIC,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,隧道实时报警
+EP-0328,养护与机电,TunnelController,GET,/pc/tunnel/getTunnelEquipFaults,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,隧道设备故障信息
+EP-0329,养护与机电,TunnelController,GET,/pc/tunnel/getTunnelMap,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,隧道地图展示
+EP-0330,养护与机电,TunnelController,GET,/pc/tunnel/updateIsError,DATA_DETAIL,隧道系统,OUT_OF_SCOPE,-,M0,Portal-养护,-,-,n/a,隧道机电，非车辆事实域,更新告警误报信息接口
+EP-0331,视频监控,PcVideoCloudController,GET,/pc/videoCloud/videoData,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频云播放，保留原链路,详情_视频详情
+EP-0332,视频监控,PcVideoCloudController,GET,/pc/videoCloud/videoForDynamicLoop,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频云播放，保留原链路,动环配电房监控设备id
+EP-0333,视频监控,PcVideoCloudController,GET,/pc/videoCloud/videoInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频云播放，保留原链路,列表_视频信息
+EP-0334,视频监控,PcVideoController,GET,/pc/video/cameraListByTypeAndCode,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_根据事件类型及编码获取摄像头列表
+EP-0335,视频监控,PcVideoController,GET,/pc/video/getAlarmCameras,DATA_METRIC,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_获取告警摄像头
+EP-0336,视频监控,PcVideoController,GET,/pc/video/getInitAlarmCameras,DATA_METRIC,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_获取初始化告警摄像头
+EP-0337,视频监控,PcVideoController,GET,/pc/video/getVideoListByLngLat,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,根据经纬度集合获取摄像头列表
+EP-0338,视频监控,PcVideoController,GET,/pc/video/videoData,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_收费站视频信息
+EP-0339,视频监控,PcVideoController,GET,/pc/video/videoDataWs,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_收费站视频信息
+EP-0340,视频监控,PcVideoController,GET,/pc/video/videoInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_摄像头视频地址详情
+EP-0341,视频监控,PcVideoController,GET,/pc/video/videoInfoWs,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_摄像头视频地址详情
+EP-0342,移动端,PhoneCarFlowController,GET,/phone/carflow/carDayFlow,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-342,switch=off,移动端车流,详情_单日 /月日/节日车流
+EP-0343,移动端,PhoneCarFlowController,GET,/phone/carflow/carDayFlowLine,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-343,switch=off,移动端车流,详情_出入口车流量时间折线图
+EP-0344,移动端,PhoneCarFlowController,GET,/phone/carflow/carFlowTrendLine,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-344,switch=off,移动端车流,详情_车流量趋势折线图
+EP-0345,移动端,PhoneCarFlowController,GET,/phone/carflow/lastDayBrief,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-345,switch=off,移动端车流,详情_车流量昨日简报
+EP-0346,移动端,PhoneCarFlowController,GET,/phone/carflow/totalCarFlow,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-346,switch=off,移动端车流,详情_日 / 月 总通行车流
+EP-0347,移动端,GantryPhoneController,GET,/phone/gantry/gantryCarInfo,DATA_DETAIL,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-347,switch=off,移动端门架流量复用 API,"""详情_异常车辆情况(陶志强"
+EP-0348,移动端,GantryPhoneController,GET,/phone/gantry/gantryFlowCondition,DATA_METRIC,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-348,switch=off,移动端门架流量复用 API,门架抓拍流情况
+EP-0349,移动端,GantryPhoneController,GET,/phone/gantry/gantryList,DATA_DETAIL,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-349,switch=off,移动端门架流量复用 API,列表_门架信息列表
+EP-0350,移动端,GantryPhoneController,GET,/phone/gantry/gantryTakeAndRate,DATA_METRIC,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-350,switch=off,移动端门架流量复用 API,"""详情_门架抓拍/一周抓拍折线/管理中心误差/门架误差(陶志强"
+EP-0351,移动端,GantryPhoneController,GET,/phone/gantry/gantryTakeFault,DATA_DETAIL,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-351,switch=off,移动端门架流量复用 API,"""详情_设备故障/一周故障折线/管理中心故障/门架故障(陶志强"
+EP-0352,移动端,GantryPhoneController,GET,/phone/gantry/queryGantryDeviationRate,DATA_METRIC,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-352,switch=off,移动端门架流量复用 API,门架误差率
+EP-0353,移动端,GantryPhoneController,GET,/phone/gantry/queryGantryWeekly,DATA_DETAIL,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-353,switch=off,移动端门架流量复用 API,近一周抓拍图表
+EP-0354,移动端,GantryPhoneController,GET,/phone/gantry/queryOrgDeviationRate,DATA_METRIC,Redis + API,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-354,switch=off,移动端门架流量复用 API,管理中心误差率
+EP-0355,移动端,HitchController,GET,/phone/hitch/detail,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-移动,-,-,n/a,顺风车业务，非车辆监测域,详情_救援信息详情 - pc事故弹窗逻辑
+EP-0356,移动端,HitchController,GET,/phone/hitch/getAccidentList,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-移动,-,-,n/a,顺风车业务，非车辆监测域,获取事故点集合
+EP-0357,移动端,HitchController,GET,/phone/hitch/hitchIngList,DATA_DETAIL,本地服务,OUT_OF_SCOPE,-,M0,Portal-移动,-,-,n/a,顺风车业务，非车辆监测域,详情_当前救援信息列表详情
+EP-0358,移动端,NearbyController,GET,/phone/nearby/search,DATA_DETAIL,本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-358,switch=off,附近事件/设施查询,搜索列表
+EP-0359,移动端,NearbyController,GET,/phone/nearby/selectListByDistance,DATA_METRIC,本地服务,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-359,switch=off,附近事件/设施查询,按坐标、距离查询附近点列表
+EP-0360,服务区运营,ServiceAreaController,GET,/phone/serviceArea/totalCarFlow,DATA_METRIC,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-METRIC-360,switch=off,服务区指标,详情_两客一危信息
+EP-0361,服务区运营,ServiceAreaController,GET,/phone/serviceArea/totalVehicleCondition,DATA_DETAIL,Redis + 外部服务,ADAPT,/api/v1/portal/metrics/service-area/summary,M2,Portal-服务区,portal.adapter.servicearea.mode,CT-SERVICEAREA-DETAIL-361,switch=off,服务区指标,两客一危停放情况
+EP-0362,统一认证,SsoController,GET,/sso/appPhoneSendSms,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,发送验证码
+EP-0363,统一认证,SsoController,GET,/sso/appPhoneSendSmsVer,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,验证手机和验证码是否匹配
+EP-0364,统一认证,SsoController,GET,/sso/appResetPwd,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,重置密码
+EP-0365,统一认证,SsoController,GET,/sso/getAppVersion/{appType},AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,app版本验证
+EP-0366,统一认证,SsoController,GET,/sso/getTokenUrl,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,token换url
+EP-0367,统一认证,SsoController,GET,/sso/login,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,app登录验证
+EP-0368,统一认证,SsoController,GET,/sso/loginForSso,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,手机号单点登录
+EP-0369,统一认证,SsoController,POST,/sso/mobile,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,oa进入验证
+EP-0370,统一认证,SsoController,GET,/sso/phoneLogin,AUTH,UUM/SSO,KEEP,-,M0,Portal-认证,-,-,n/a,统一认证入口，保留并由 BFF 复用,手机号验证码登录
+EP-0371,路网监测与流量分析,AlarmController,GET,/alarm/alarmData,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-371,switch=off,告警转交通事件,列表_告警列表信息
+EP-0372,路网监测与流量分析,AlarmController,GET,/alarm/alarmDataCamera,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-372,switch=off,告警转交通事件,列表_路况预警摄像头列表信息（已废弃）
+EP-0373,路网监测与流量分析,AlarmController,GET,/alarm/bnormalLatent,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-373,switch=off,告警转交通事件,详情_异常隐患信息
+EP-0374,路网监测与流量分析,AlarmController,GET,/alarm/getCongestionInfo,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-374,switch=off,告警转交通事件,详情_拥堵信息详情（已废弃）
+EP-0375,路网监测与流量分析,AlarmController,GET,/alarm/getCongestionList,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-375,switch=off,告警转交通事件,列表_拥堵信息列表（已废弃）
+EP-0376,路网监测与流量分析,AlarmController,GET,/alarm/getCongestionListCamera,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-376,switch=off,告警转交通事件,列表_拥堵摄像头信息列表（已废弃）
+EP-0377,路网监测与流量分析,AlarmController,GET,/alarm/getGdConList,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-377,switch=off,告警转交通事件,列表_高德交通事件列表（已废弃）
+EP-0378,路网监测与流量分析,AlarmController,GET,/alarm/helpAlarm,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-378,switch=off,告警转交通事件,详情_求助救援位置详情（已废弃）
+EP-0379,路网监测与流量分析,AlarmController,GET,/alarm/test,DATA_METRIC,Redis + 本地服务,ADAPT,/api/v1/portal/metrics/traffic/incidents,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-379,switch=off,告警转交通事件,列表_告警列表信息
+EP-0380,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/export,DATA_DETAIL,外部 BrainFlowRank,ADAPT,/api/v1/portal/metrics/traffic/rank,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-380,switch=off,排名导出走异步导出,数据_流量列表导出
+EP-0381,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/exportCongestFlowDetail,DATA_DETAIL,外部 BrainFlowRank,ADAPT,/api/v1/portal/metrics/traffic/rank,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-381,switch=off,排名导出走异步导出,拥堵流量明细导出（异步导出任务）
+EP-0382,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/exportOdFlowDetail,DATA_DETAIL,外部 BrainFlowRank,ADAPT,/api/v1/portal/metrics/traffic/rank,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-382,switch=off,排名导出走异步导出,OD 流量明细导出（异步导出任务）
+EP-0383,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getCache,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-383,switch=off,排名/变化率,缓存_获取
+EP-0384,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getChange,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-384,switch=off,排名/变化率,数据_变化趋势（已废弃）
+EP-0385,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getCongestFlowDetail,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/incidents,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-385,switch=off,拥堵,拥堵流量明细查询
+EP-0386,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getCongestSource,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/incidents,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-386,switch=off,拥堵,拥堵来源构成分析
+EP-0387,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getHourTollList,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-387,switch=off,排名/变化率,收费站分时流量表
+EP-0388,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getList,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-388,switch=off,排名/变化率,数据_流量列表
+EP-0389,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getListTopFive,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-389,switch=off,排名/变化率,数据_列表前五
+EP-0390,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getListTopFiveWithAuth,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-390,switch=off,排名/变化率,数据_列表前五_权限
+EP-0391,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getOdFlow,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-391,switch=off,OD 分析,OD 流量汇总
+EP-0392,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getOdFlowDetail,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-392,switch=off,OD 分析,OD 流量明细
+EP-0393,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getRatio,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-393,switch=off,排名/变化率,数据_流量占比（已废弃）
+EP-0394,路网监测与流量分析,BrainFlowRankController,GET,/brainFlowRank/getSectionDetail,DATA_METRIC,外部 BrainFlowRank,MIGRATE,/api/v1/portal/metrics/traffic/rank,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-394,switch=off,排名/变化率,数据_路段详情
+EP-0395,路网监测与流量分析,BriefController,GET,/lastDayBrief/carFlow,DATA_METRIC,外部 TrafficFlow,ADAPT,/api/v1/portal/metrics/highway/overview,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-395,switch=off,简报指标,昨日简介_车流量--废弃
+EP-0396,路网监测与流量分析,BriefController,GET,/lastDayBrief/carFlow/{date},DATA_METRIC,外部 TrafficFlow,ADAPT,/api/v1/portal/metrics/highway/overview,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-396,switch=off,简报指标,每日简介
+EP-0397,路网监测与流量分析,BriefController,GET,/lastDayBrief/carFlowNew,DATA_METRIC,外部 TrafficFlow,ADAPT,/api/v1/portal/metrics/highway/overview,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-397,switch=off,简报指标,"""每日简介(新增联网收费"
+EP-0398,路网监测与流量分析,CarFlowCacheController,GET,/carFlow,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-398,switch=off,车流缓存兼容,详情_总车流及金额信息
+EP-0399,路网监测与流量分析,CarFlowCacheController,GET,/carFlow/carFlowTrend,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-399,switch=off,车流缓存兼容,详情_车流量变化信息（已废弃）
+EP-0400,路网监测与流量分析,CarFlowCacheController,GET,/carFlow/specialCarFlow,DATA_METRIC,Redis,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-400,switch=off,车流缓存兼容,详情_重点车流量信息（已废弃）
+EP-0401,路网监测与流量分析,CrossCacheController,GET,/cross/crossDataList,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-401,switch=off,省界缓存兼容,列表_卡口详细信息数据
+EP-0402,路网监测与流量分析,CrossCacheController,GET,/cross/crossDetailInfo,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-402,switch=off,省界缓存兼容,服务区详细信息 / 隧道详细信息
+EP-0403,路网监测与流量分析,CrossCacheController,GET,/cross/crossFlag,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-403,switch=off,省界缓存兼容,列表_卡口类型
+EP-0404,路网监测与流量分析,CrossCacheController,GET,/cross/crossInfo,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-404,switch=off,省界缓存兼容,详情_门架 / 服务区信息
+EP-0405,路网监测与流量分析,CrossCacheController,GET,/cross/crossNameListByCrossFlag,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-405,switch=off,省界缓存兼容,列表_卡口数据信息（已废弃）
+EP-0406,路网监测与流量分析,CrossCacheController,GET,/cross/getCarData,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-406,switch=off,省界缓存兼容,列表_车牌号对应的行驶车辆位置信息集（已废弃）
+EP-0407,路网监测与流量分析,CrossCacheController,GET,/cross/getLineInfo,DATA_DETAIL,Redis,ADAPT,/api/v1/portal/metrics/boundary/summary,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-407,switch=off,省界缓存兼容,详情_车量行驶轨迹（已废弃）
+EP-0408,路网监测与流量分析,CarFlowController,GET,/flow/flowInfo,DATA_METRIC,Redis,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-408,switch=off,车流指标,列表_流量排行（已废弃）
+EP-0409,路网监测与流量分析,CarFlowController,GET,/flow/flowRank,DATA_METRIC,Redis,MIGRATE,/api/v1/portal/metrics/traffic/flow,M3,Portal-路网,portal.metrics.traffic.mode,CT-TRAFFIC-METRIC-409,switch=off,车流指标,列表_流量排行弹框（已废弃）
+EP-0410,路网监测与流量分析,HandleAreaResourceController,GET,/areaResource/resourceList,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,区域资源配置,列表_区域资源列表（已废弃）
+EP-0411,路网监测与流量分析,LaneCacheController,GET,/lane/laneDataList,DATA_DETAIL,Redis,KEEP,-,M0,Portal-路网,-,-,n/a,车道缓存兼容,列表_收费站车道列表（已废弃）
+EP-0412,路网监测与流量分析,LocationPlatformController,GET,/locationPlatform/getEquipmentVideo,DATA_DETAIL,位置平台,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-412,switch=off,位置平台 latest 查询；历史走 DWD,获取设备视频流（已废弃）
+EP-0413,路网监测与流量分析,LocationPlatformController,GET,/locationPlatform/getHisGis,DATA_DETAIL,位置平台,ADAPT,/api/v1/portal/events/search,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-DETAIL-413,switch=off,位置平台 latest 查询；历史走 DWD,获取轨迹（已废弃）
+EP-0414,路网监测与流量分析,OptionController,GET,/option/helpOption,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,列表_选项栏业务数据集（已废弃）
+EP-0415,路网监测与流量分析,OptionController,GET,/option/helpOptionCamera,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,列表_选项栏业务摄像头数据集（已废弃）
+EP-0416,路网监测与流量分析,OptionController,GET,/option/hitchTeamInfo,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,详情_排障队伍工作状态
+EP-0417,路网监测与流量分析,OptionController,GET,/option/optionDetail,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,详情_救援 / 排障详情信息（已废弃）
+EP-0418,路网监测与流量分析,OptionController,GET,/option/optionInfo,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,详情_选项栏统计数据信息（已废弃）
+EP-0419,路网监测与流量分析,OptionController,GET,/option/optionInfoNew,CONFIG,本地服务,KEEP,-,M0,Portal-平台,-,-,n/a,门户配置项,"""(新"
+EP-0420,路网监测与流量分析,RealTimeTrafficController,GET,/realTimeTraffic/realTimeTiafficStatic,DATA_METRIC,Redis + 外部路况,ADAPT,/api/v1/portal/metrics/traffic/flow,M2,Portal-路网,portal.adapter.traffic.mode,CT-TRAFFIC-METRIC-420,switch=off,实时路况,详情_实时路况数量信息详情
+EP-0421,收费运营,TollDynamicController,GET,/tollDynamic/tollDynamic,CONFIG,本地服务,KEEP,-,M0,Portal-收费,-,-,n/a,收费动态配置,动环监控
+EP-0422,收费运营,TollCacheController,GET,/toll/carData,DATA_METRIC,Redis,KEEP,-,M0,Portal-收费,-,-,n/a,兼容缓存读取，M5 前保留,列表_车名-车型数据
+EP-0423,收费运营,TollCacheController,GET,/toll/carType,DATA_METRIC,Redis,KEEP,-,M0,Portal-收费,-,-,n/a,兼容缓存读取，M5 前保留,列表_车型列表
+EP-0424,收费运营,TollCacheController,GET,/toll/tollCloseData,DATA_METRIC,Redis,KEEP,-,M0,Portal-收费,-,-,n/a,兼容缓存读取，M5 前保留,详情_收费站车道关闭数据统计信息
+EP-0425,收费运营,TollCacheController,GET,/toll/tollInfo,DATA_METRIC,Redis,KEEP,-,M0,Portal-收费,-,-,n/a,兼容缓存读取，M5 前保留,详情_收费站详情信息
+EP-0426,收费运营,TollCacheController,GET,/toll/tollRamp,DATA_METRIC,Redis,KEEP,-,M0,Portal-收费,-,-,n/a,兼容缓存读取，M5 前保留,详情_收费站拥堵详情
+EP-0427,视频监控,VideoCloudController,GET,/videoCloud/videoData,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频云，保留原链路,详情_视频详情
+EP-0428,视频监控,VideoCloudController,GET,/videoCloud/videoInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频云，保留原链路,列表_视频信息
+EP-0429,视频监控,VideoController,GET,/video/presetsSea,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,云台控制
+EP-0430,视频监控,VideoController,GET,/video/ptzsVideo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,云台控制
+EP-0431,视频监控,VideoController,GET,/video/cameraListByTypeAndCode,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_根据事件类型及编码获取摄像头列表
+EP-0432,视频监控,VideoController,GET,/video/getAlarmCameras,DATA_METRIC,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_获取告警摄像头
+EP-0433,视频监控,VideoController,GET,/video/getInitAlarmCameras,DATA_METRIC,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,列表_获取初始化告警摄像头
+EP-0434,视频监控,VideoController,GET,/video/videoData,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_收费站视频信息
+EP-0435,视频监控,VideoController,GET,/video/videoDataWs,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_收费站视频信息
+EP-0436,视频监控,VideoController,GET,/video/videoInfo,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_摄像头视频地址详情
+EP-0437,视频监控,VideoController,GET,/video/videoInfoWs,DATA_DETAIL,视频平台,KEEP,-,M0,Portal-视频,-,-,n/a,视频播放，保留原链路,详情_摄像头视频地址详情
+EP-0438,对外接口,TollMonitorController,POST,/api/expose/getTollInOutVideo,DATA_METRIC,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,获取收费站内外广场视频url
+EP-0439,对外接口,TollMonitorController,POST,/api/expose/getTollInfo,DATA_METRIC,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,获取收费站信息
+EP-0440,对外接口,TollMonitorController,POST,/api/expose/getTollMonitoring,DATA_METRIC,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,获取收费站监控设备id
+EP-0441,对外接口,TollMonitorController,POST,/api/expose/getTollMonitoringForBigScreen,DATA_METRIC,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,"""获取收费站监控设备id(大屏"
+EP-0442,对外接口,TollMonitorController,POST,/api/expose/laneCloseTolls,CONFIG,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,获取所有车道封闭收费站集合
+EP-0443,对外接口,TollMonitorController,POST,/api/expose/videoInfo,DATA_DETAIL,本地服务,KEEP,-,M0,Portal-对外,-,-,n/a,对外收费监控契约，冻结,详情_摄像头视频地址详情
+EP-0444,平台支撑,GeneratorController,GET,/common/generator/batchCode,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-批量生成编码
+EP-0445,平台支撑,GeneratorController,GET,/common/generator/code/{tableName},CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-按表名生成代码
+EP-0446,平台支撑,GeneratorController,POST,/common/generator/importList,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,导入list数据
+EP-0447,平台支撑,GeneratorController,POST,/common/generator/importWbs,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,导入wbs数据
+EP-0448,平台支撑,GeneratorController,GET,/gen/generate,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-生成后端代码
+EP-0449,平台支撑,GeneratorController,GET,/gen/generateWeb,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-生成前端代码
+EP-0450,平台支撑,GeneratorController,GET,/gen/getApiInfo,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-获取接口元信息
+EP-0451,平台支撑,GeneratorController,GET,/gen/getMouldList,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-模板列表
+EP-0452,平台支撑,GeneratorController,GET,/gen/getTableList,CONFIG,本地,KEEP,-,M0,Portal-平台,-,-,n/a,代码生成器，非业务端点,代码生成器-表清单

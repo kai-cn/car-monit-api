@@ -1,0 +1,167 @@
+"""死信。
+
+原则：**坏消息不能阻塞好数据**。单条事件校验失败就写死信并继续，绝不让一批
+两万条因为一条脏数据整体回滚——那样会让一个字段的脏值停掉整条采集链路。
+
+死信内容保留原始字节（base64）+ 错误码 + 位点，保证可重放、可追责。
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import threading
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Protocol
+
+from .logging import get_logger
+from .message import Message
+
+log = get_logger("lakehouse.dlq")
+
+
+class DeadLetterSink(Protocol):
+    def write(self, record: dict[str, Any]) -> None: ...
+    def close(self) -> None: ...
+
+
+class NullDeadLetter:
+    """没配死信目的地时用：只打日志，不落盘。"""
+
+    def write(self, record: dict[str, Any]) -> None:
+        log.error(
+            "事件进入死信（未配置死信目的地）",
+            extra={
+                "code": record.get("code"),
+                "topic": record.get("topic"),
+                "partition": record.get("partition"),
+                "offset": record.get("offset"),
+                "message": record.get("message"),
+            },
+        )
+
+    def close(self) -> None:  # pragma: no cover - 无资源
+        pass
+
+
+class JsonlDeadLetter:
+    """按行追加的 JSONL。适合单机/预发，生产建议直接进 Kafka 死信主题。"""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+
+    def write(self, record: dict[str, Any]) -> None:
+        line = json.dumps(record, ensure_ascii=False, default=str)
+        with self._lock:
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+
+    def close(self) -> None:  # pragma: no cover - 文件句柄即开即关
+        pass
+
+
+class KafkaDeadLetter:
+    """生产用：写 Kafka 死信主题（注册表 dlq.topic）。"""
+
+    def __init__(self, bootstrap: str, topic: str, options: dict[str, Any] | None = None) -> None:
+        from confluent_kafka import Producer  # 延迟导入，测试无需装
+
+        self.topic = topic
+        conf = {"bootstrap.servers": bootstrap, "acks": "all", "enable.idempotence": True}
+        conf.update(options or {})
+        self._producer = Producer(conf)
+
+    def write(self, record: dict[str, Any]) -> None:
+        body = json.dumps(record, ensure_ascii=False, default=str).encode("utf-8")
+        self._producer.produce(self.topic, value=body)
+        self._producer.poll(0)
+
+    def close(self) -> None:
+        self._producer.flush(10)
+
+
+class MultiDeadLetter:
+    def __init__(self, *sinks: DeadLetterSink) -> None:
+        self.sinks = sinks
+
+    def write(self, record: dict[str, Any]) -> None:
+        for sink in self.sinks:
+            try:
+                sink.write(record)
+            except Exception as exc:  # noqa: BLE001 - 死信写失败不能再抛
+                log.error("死信写入失败", extra={"sink": type(sink).__name__, "error": str(exc)})
+
+    def close(self) -> None:
+        for sink in self.sinks:
+            try:
+                sink.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def build_record(
+    msg: Message,
+    *,
+    code: str,
+    message: str,
+    detail: dict[str, Any] | None = None,
+    severity: str = "error",
+) -> dict[str, Any]:
+    return {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "code": code,
+        "severity": severity,
+        "message": message,
+        "detail": detail or {},
+        "topic": msg.topic,
+        "partition": msg.partition,
+        "offset": msg.offset,
+        "key": _safe_key(msg.key),
+        "rawLen": len(msg.value),
+        "rawB64": base64.b64encode(msg.value).decode("ascii"),
+        "rawPreview": _preview(msg.value),
+    }
+
+
+def _safe_key(key: bytes | None) -> str | None:
+    if not key:
+        return None
+    try:
+        return key.decode("utf-8")
+    except UnicodeDecodeError:
+        return base64.b64encode(key).decode("ascii")
+
+
+def _preview(value: bytes, limit: int = 512) -> str:
+    try:
+        return value[:limit].decode("utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def from_env(dlq_path: str, dlq_topic: str, kafka_bootstrap: str) -> DeadLetterSink:
+    """按配置挑一个死信实现；两个都配就都写（文件留档 + Kafka 供下游重放）。"""
+
+    sinks: list[DeadLetterSink] = []
+    if dlq_path:
+        sinks.append(JsonlDeadLetter(dlq_path))
+    if dlq_topic:
+        try:
+            sinks.append(KafkaDeadLetter(kafka_bootstrap, dlq_topic))
+        except Exception as exc:  # noqa: BLE001
+            log.error("Kafka 死信初始化失败，退化为仅日志", extra={"error": str(exc)})
+    if not sinks:
+        return NullDeadLetter()
+    if len(sinks) == 1:
+        return sinks[0]
+    return MultiDeadLetter(*sinks)
+
+
+def ensure_dir(path: str) -> None:
+    if path:
+        os.makedirs(Path(path).parent, exist_ok=True)

@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lakehouse-ingest
+  namespace: lakehouse
+  labels:
+    app.kubernetes.io/name: lakehouse-ingest
+    app.kubernetes.io/part-of: car-monit
+spec:
+  # 副本数 = Kafka 分区数 / 单副本可承载分区数。96 分区、单副本 8～12 分区时取 8～12。
+  replicas: 8
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lakehouse-ingest
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lakehouse-ingest
+        app.kubernetes.io/part-of: car-monit
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: lakehouse
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 90  # 留足时间 flush 缓冲区并提交位点
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: lakehouse-ingest
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: lakehouse-ingest
+      containers:
+        - name: ingest
+          image: registry.example.com/car-monit/lakehouse:1.0.0
+          imagePullPolicy: IfNotPresent
+          # --with-api 只用于探针与指标，不对外暴露 Service
+          args: ["ingest", "--with-api"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: lakehouse-config
+            - secretRef:
+                name: lakehouse-secrets
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/lakehouse
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            # 反映"归档是否还在推进"：最近一次提交超过 30min 判未就绪。
+            # 不接 Service，所以不会摘流量；用于看板与告警，不用于重启。
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+      volumes:
+        - name: state
+          emptyDir:
+            sizeLimit: 20Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lakehouse
+  namespace: lakehouse
+automountServiceAccountToken: false

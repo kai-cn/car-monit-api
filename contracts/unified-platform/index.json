@@ -1,0 +1,161 @@
+{
+  "generator": "tools/unified-platform/gen_contracts.py",
+  "source": "docs/unified-platform/appendix/D-来源注册表.json",
+  "registryVersion": "1.0",
+  "tenant": "jx",
+  "schemaVersion": 1,
+  "count": 12,
+  "sources": [
+    {
+      "name": "HUAWEI_IOTDA.GantryCapture",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "GantryCapture",
+      "eventType": "GANTRY_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_addcode",
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.GantryCapture.schema.json",
+      "example": "examples/HUAWEI_IOTDA.GantryCapture.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.StationCapture",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "StationCapture",
+      "eventType": "STATION_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.StationCapture.schema.json",
+      "example": "examples/HUAWEI_IOTDA.StationCapture.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.ProvCapture",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "ProvCapture",
+      "eventType": "PROVINCE_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.ProvCapture.schema.json",
+      "example": "examples/HUAWEI_IOTDA.ProvCapture.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.BorderWeighingCapture",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "BorderWeighingCapture",
+      "eventType": "WEIGH",
+      "odsTable": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "operations": [
+        "INSERT"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.BorderWeighingCapture.schema.json",
+      "example": "examples/HUAWEI_IOTDA.BorderWeighingCapture.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.ServiceAreaCapture",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "ServiceAreaCapture",
+      "eventType": "SERVICE_AREA_PASS",
+      "odsTable": "ods_cxzt_fwqclls",
+      "operations": [
+        "INSERT"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.ServiceAreaCapture.schema.json",
+      "example": "examples/HUAWEI_IOTDA.ServiceAreaCapture.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.FeeRecord",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeRecord",
+      "eventType": "TOLL_TXN",
+      "odsTable": "ods_lwzxsfsj_fee_records_01",
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.FeeRecord.schema.json",
+      "example": "examples/HUAWEI_IOTDA.FeeRecord.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.FeeStationEnter",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeStationEnter",
+      "eventType": "ENTRY",
+      "odsTable": "ods_lwzxsfsj_fee_station_enter_01",
+      "operations": [
+        "INSERT"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.FeeStationEnter.schema.json",
+      "example": "examples/HUAWEI_IOTDA.FeeStationEnter.json"
+    },
+    {
+      "name": "HUAWEI_IOTDA.FeeStationExit",
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeStationExit",
+      "eventType": "EXIT",
+      "odsTable": "ods_lwzxsfsj_fee_station_exit_01",
+      "operations": [
+        "INSERT"
+      ],
+      "schema": "json-schema/source/HUAWEI_IOTDA.FeeStationExit.schema.json",
+      "example": "examples/HUAWEI_IOTDA.FeeStationExit.json"
+    },
+    {
+      "name": "GPS_PLATFORM.VehicleLocation",
+      "sourceSystem": "GPS_PLATFORM",
+      "sourceEventType": "VehicleLocation",
+      "eventType": "LOCATION",
+      "odsTable": null,
+      "operations": [
+        "INSERT"
+      ],
+      "schema": "json-schema/source/GPS_PLATFORM.VehicleLocation.schema.json",
+      "example": "examples/GPS_PLATFORM.VehicleLocation.json"
+    },
+    {
+      "name": "INCIDENT_PLATFORM.TrafficIncident",
+      "sourceSystem": "INCIDENT_PLATFORM",
+      "sourceEventType": "TrafficIncident",
+      "eventType": "INCIDENT",
+      "odsTable": null,
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/INCIDENT_PLATFORM.TrafficIncident.schema.json",
+      "example": "examples/INCIDENT_PLATFORM.TrafficIncident.json"
+    },
+    {
+      "name": "DEVICE_PLATFORM.DeviceStatus",
+      "sourceSystem": "DEVICE_PLATFORM",
+      "sourceEventType": "DeviceStatus",
+      "eventType": "DEVICE_STATUS",
+      "odsTable": null,
+      "operations": [
+        "INSERT",
+        "UPDATE"
+      ],
+      "schema": "json-schema/source/DEVICE_PLATFORM.DeviceStatus.schema.json",
+      "example": "examples/DEVICE_PLATFORM.DeviceStatus.json"
+    },
+    {
+      "name": "ETC_CENTER.TollSettlement",
+      "sourceSystem": "ETC_CENTER",
+      "sourceEventType": "TollSettlement",
+      "eventType": "SETTLEMENT",
+      "odsTable": null,
+      "operations": [
+        "INSERT",
+        "SNAPSHOT"
+      ],
+      "schema": "json-schema/source/ETC_CENTER.TollSettlement.schema.json",
+      "example": "examples/ETC_CENTER.TollSettlement.json"
+    }
+  ]
+}

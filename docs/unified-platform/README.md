@@ -1,98 +1,131 @@
-# 数字大脑 × 车辆监测 × 湖仓一体：统一架构与迁移 Spec
+# 江西省高速一体化监控平台 · 统一架构基线（v1.3）
 
-- 文档版本：v0.1
-- 日期：2026-12-10
-- 文档类型：生产级总体架构、数据契约、接口迁移与验收规格
+- 文档版本：**v1.3**（合并基线；上一版 v1.2 / v1.0-spec）
+- 日期：2026-12-12
+- 文档类型：总体架构、数据契约、接口迁移、数据库与对象存储设计、容量成本、部署验收、决策记录
 - 主维护仓库：`kai-cn/car-monit-api`
-- 文档分支：`docs/unified-digital-brain-lakehouse-spec`
-- 基线分支：`iot-flink-deepseek`
-- 基线提交：`7abd157ac986c57bb3706856341e5648993d9a97`
-- 状态：**架构与迁移设计稿，待业务口径、平台能力和部署现场评审；不是生产变更授权**
+- **基线分支：`docs/unified-lakehouse-v1`**（本分支；由 `iot-flink-deepseek` + `docs/unified-digital-brain-lakehouse-spec` + `docs/unified-lakehouse-v1` 合并而成）
+- 设计输入：平时日均 **1,000 万**条、峰值日 **1 亿**条抓拍流水；图片日均 **3,000 万**张、日增 TB 级、滚动 PB 级
+- 状态：**可开工的架构基线**。架构缺陷已按 [v1.3 审查与决策](./reviews/v1.3-audit/02-决策记录.md) 关闭；生产实施仍需现场能力验证与业务/安全签字（见 §6）
 
-> **当前可执行规格集**：[`v1.0/`](./v1.0/00-README.md)（v1.1 架构复核版，2026-12-10）。本文是 v0.1 方向性文档，保留作为决策历史与背景依据；两者冲突时以 `v1.0/` 为准。
+---
 
-> 本文将 `digital-brain-portal`、`car-monit-backend`、`car-monit-api` 和新增湖仓平台定义为一个分层业务系统。它不要求三个仓库合并，也不要求把 Kafka/Flink/Iceberg 塞入数字大脑门户。主设计维护在 `car-monit-api`，其余仓库通过可版本化 API、事件契约和迁移清单协作。
+## 1. 基线声明（先读这一节）
 
-## 1. 文档索引
+本仓库此前存在两条并行的"v1.0"谱系，口径互相冲突（GaussDB 7 天 vs 3 天、ES 90 天 vs 7 天、成本 264 万 vs 359 万）。v1.3 起**只保留一条基线**，规则如下：
 
-| 文档 | 解决的问题 | 主要读者 |
+| 主题 | 唯一权威 | 说明 |
 |---|---|---|
-| [01-总体架构设计](./01-总体架构设计.md) | 系统边界、目标拓扑、组件职责、存储权威、部署与容量策略 | 架构师、平台负责人、运维、DBA |
-| [02-统一事件模型与湖仓数据契约](./02-统一事件模型与湖仓数据契约.md) | 原始事件信封、8类车辆来源、维度、Bronze/Silver/Gold、演进和质量规则 | 数据研发、Flink、湖仓、数据治理 |
-| [03-digital-brain-portal接口迁移Spec](./03-digital-brain-portal接口迁移Spec.md) | 门户业务模块与新API映射、兼容Redis读模型、双轨核对和灰度切换 | Portal、Backend、API研发 |
-| [04-生产部署安全与验收Spec](./04-生产部署安全与验收Spec.md) | 部署域、容量验证、安全、SLO、测试、灾备、上线和回滚 | 平台运维、安全、测试、项目负责人 |
-| [05-ADR与待决事项](./05-ADR与待决事项.md) | 架构决策记录、待业务确认口径、交付责任和决策门禁 | 项目决策人、业务专家、技术负责人 |
+| 总体架构、存储分层、保留期、容量、成本、SLO | **[v1.0/ 文档集](./v1.0/00-README.md)（内容版本 v1.3）** | 本分支唯一架构基线；顶层 `01-10` 与 `v1.0/` 冲突时以 `v1.0/` 为准 |
+| 接口迁移矩阵（452 端点）、Portal 迁移 | [appendix/A](./appendix/A-Portal接口迁移矩阵说明.md) + [03-digital-brain-portal接口迁移Spec](./03-digital-brain-portal接口迁移Spec.md) | spec 谱系产物，仍有效；架构结论不沿用 |
+| 事件契约（JSON Schema / golden 样本） | [contracts/unified-platform](../../contracts/unified-platform/README.md) | 由来源注册表单向生成，CI 校验 |
+| 保留期与容量输入 | [model/platform-model.yaml](./model/platform-model.yaml) | **单一事实源**：DDL/文档/成本全部由它渲染与校验 |
+| Bronze 归档实现 | [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Kafka → 契约校验 → PII → Iceberg Bronze |
+| 审查证据链 | [reviews/](./reviews/) | v1.2 对抗审核 + v1.3 复审，全部保留不改写 |
+
+顶层 `01-10` 是 2026-12-10 的 spec 谱系，保留作为接口矩阵、契约与工具链的来源；其架构、保留期、容量与成本口径**已被 v1.3 取代**，每篇文首均有谱系声明。
+
+---
 
 ## 2. 一句话架构决策
 
-**`digital-brain-portal` 负责门户业务展示与管理；`car-monit-backend` 负责管理端业务编排和权限界面；`car-monit-api` 是车辆流水、轨迹、查询、导出和在线数据服务的唯一业务数据访问入口；独立湖仓平台保存可追溯的历史原始数据、标准数据和分析主题。**
+**Portal 负责门户/大屏/展示与业务管理；Backend 负责管理端、权限、业务编排；API 是车辆流水、轨迹、检索、导出与在线指标的唯一入口；独立湖仓平台保存可追溯的历史原始数据、标准事实与分析指标。**
 
-- 在线事实查询：GaussDB（或经目标版本验证的兼容数据库）是在线业务记录的系统记录源（SoR）。
-- 模糊检索和大范围分页：Elasticsearch 是可重建的查询投影，不是事实源。
-- 实时缓存：Redis 保存短时状态、热点指标和兼容读模型，不承担全量历史流水归档。
-- 长期历史与跨主题分析：OBS/S3 + Iceberg 是新增的数据资产层；Trino 面向分析查询，Spark/Flink 承担批流计算。
-- 门户与 Backend 不直连 Kafka、Flink、Iceberg、Trino、GaussDB 或 ES；通过受控 API 和缓存适配器消费业务数据。
+- **在线热窗口**：GaussDB 保留抓拍流水 **3 天**（可配 1–7），承担事务、精确详情与 Outbox。
+- **检索投影**：ES 保留 **7 天**（可配 7–30）车牌包含式模糊与宽范围列表，可重建。
+- **服务层**：StarRocks 保留 **90 天明细 + 13 个月聚合**，承担大屏、列表、聚合与导出。
+- **历史权威**：OBS + Iceberg Bronze/Silver/Gold，自 `bronze_start_at` 起为原始事件权威，保留 3 年+。
+- **图片**：OBS 单对象/张 + 预生成缩略图 + 生命周期分层；元数据按月分区，在线只留 90 天，历史入湖。
+- **禁止**：Portal/Backend 直连 GaussDB、ES、Kafka、Iceberg、Trino、StarRocks、OBS。
 
-## 3. 仓库基线与事实边界
+## 3. 文档索引（v1.3 基线）
 
-| 系统 | 本次核对基线 | 已核实的定位 |
-|---|---|---|
-| `digital-brain-portal` | `dev`，`11364814b794dd32cc0c52cf96cd7726ef2ceadc`，提交日期 2026-02-06 | Java 8 / Spring Boot 2.2.1 的多模块门户应用；大屏业务大量读取 Redis 并调用 TrafficFlow、BrainFlowRank、视频、位置、称重、服务区等外部 API |
-| `car-monit-backend` | `master`，`c78d3dd30b3b9f7cebe048d50ddf595916867a64`，提交日期 2026-12-04 | RuoYi 系后台和管理端；`vehicleMonitor.baseUrl` 指向 `car-monit-api`，已存在类型化 `TrafficApiClient`、超时/重试/熔断、缓存和灰度降级设计 |
-| `car-monit-api` | `iot-flink-deepseek`，`7abd157ac986c57bb3706856341e5648993d9a97`，提交日期 2026-12-09 | 多源流水、轨迹、Kafka/Flink、GaussDB、Redis、ES、CDC/Outbox、查询与导出实现和测试文档 |
+| 文档 | 解决的问题 |
+|---|---|
+| [00-README](./v1.0/00-README.md) | 基线说明、阅读顺序、18 个数据服务端点、权威源表 |
+| [01-概要设计](./v1.0/01-概要设计.md) | 业务目标、量级差距、容量模型、总体架构、选型、部署、SLO、成本概览 |
+| [02-详细设计](./v1.0/02-详细设计.md) | 端到端时序、Kafka、接入标准化、Flink 在线/湖仓、Gold、服务层、查询路由、导出、轨迹、媒体、重算、容灾 |
+| [03-数据库设计](./v1.0/03-数据库设计.md) | GaussDB/Iceberg/StarRocks/ES/Redis 数据模型与 DDL 说明、分区与保留 |
+| [04-接口设计](./v1.0/04-接口设计.md) | 18 个对外端点 + 内部端点、鉴权、分页、错误码、导出审批 |
+| [05-对象存储与图片方案](./v1.0/05-对象存储与图片方案.md) | Key 布局、上传/读取、缩略图、生命周期、WORM、PB 成本、存量迁移 |
+| [06-测试方案](./v1.0/06-测试方案.md) | 单测/契约/压测/对账/故障注入/验收矩阵 |
+| [07-落地实施方案](./v1.0/07-落地实施方案.md) | 46 周计划、工作包、人日、门禁 |
+| [08-容量与成本测算](./v1.0/08-容量与成本测算.md) | 存储/计算 BOM、三场景成本、TCO、敏感性 |
+| [09-指标字典与口径](./v1.0/09-指标字典与口径.md) | 35 个指标定义、口径、精度、迟到与重算规则 |
+| [10-行业对标与规模验证](./v1.0/10-行业对标与规模验证.md) | 省级高速亿级流水/千亿级湖仓/图片云联网对标 |
+| [11-架构复核与决策记录](./v1.0/11-架构复核与决策记录.md) | ADR-024～ADR-040、v1.1 复核结论 |
+| [12-v3架构演进与兼容迁移](./v1.0/12-v3架构演进与兼容迁移.md) | v3 兼容层、回灌双读、读写切换、回滚分级 |
+| [13-生产就绪与运行设计](./v1.0/13-生产就绪与运行设计.md) | 七个就绪条件、水位、FMEA、Runbook、演练、Go-Live |
+| [SQL/OpenAPI](./v1.0/sql/) | 可执行 DDL、ES mapping、Redis Key、Lakehouse OpenAPI |
 
-重要限制：`digital-brain-portal/dev` 快照比其他两个基线早约十个月；代码中存在公开仓库明文凭据，且部分定时任务配置关闭或 Bean 注解被注释。本文只能把它作为遗留代码基线，不能推断当前生产环境仍按该配置运行。上线前必须重新盘点生产部署、数据源、实际 API 版本、凭据和任务运行状态。
+### 3.1 本轮审查与决策
 
-本次文档落地只新增设计文档，不修改业务代码、数据库、消息主题、API 路由、Redis Key、生产配置或生产流量。
+| 文档 | 内容 |
+|---|---|
+| [00-审查章程](./reviews/v1.3-audit/00-审查章程.md) | 复审范围、方法、证据要求、与 v1.2 的关系 |
+| [01-缺陷清单](./reviews/v1.3-audit/01-缺陷清单.md) | **D-01～D-21**：分级、证据、根因、修复位置、验证方式 |
+| [02-决策记录](./reviews/v1.3-audit/02-决策记录.md) | **ADR-041～ADR-056**：选项、取舍、后果、复核条件 |
+| [03-复算与验证报告](./reviews/v1.3-audit/03-复算与验证报告.md) | 容量/成本复算、DDL 实跑、门禁输出、未闭环项 |
 
 ## 4. 关键原则
 
-1. 一个数据域只能有明确的事实源；门户 Redis、ES 索引和 Iceberg Gold 不可互相冒充事实源。
-2. 原始事件必须保留来源主键、业务时间、接收时间、原始载荷、Schema 版本和处理血缘；不可只保存最终轨迹或聚合结果。
-3. 当前 Flink 轨迹链路与新湖仓归档链路故障隔离；湖仓写入迟滞不能阻塞在线轨迹、GaussDB 事实写入或 Portal 查询。
-4. 同步语义按 source/table/key 定义；不得把不同来源的 LSN、outbox ID、业务 ID 当成可比较的全局版本。
-5. 车牌、位置、设备和组织权限属于安全敏感数据；使用受控 HMAC 标识、加密、行级授权和审计。
-6. 迁移以现有 API 兼容、同口径对账、灰度、回滚为先；不做一次性推倒重写。
-7. 性能数字必须来自明确数据集、机器规格、软件版本和可复现实验；规划假设不得标为生产实测。
+1. **一个数据域一个事实源**：GaussDB（在线 SoR）、Iceberg（历史资产）、ES/StarRocks/Redis（可重建投影）不可互相冒充。
+2. **原始事件可追溯**：来源主键、业务时间、接收时间、原始载荷、Schema 版本、处理血缘；不只保存最终轨迹。
+3. **在线与归档故障隔离**：湖仓写入迟滞不阻塞在线轨迹、GaussDB 事实写入或 Portal 查询。
+4. **同步语义按 source/table/key 定义**：不同来源的 LSN、Outbox ID、业务 ID 不可比较。
+5. **车牌/位置/图片是敏感数据**：在线 `plateKey`（HMAC+keyVersion）、湖仓 token、行级授权、导出审计。
+6. **迁移以兼容、对账、灰度、回滚为先**：不做一次性推倒重写。
+7. **数字必须可复算**：容量、成本、保留期由 [model/platform-model.yaml](./model/platform-model.yaml) 驱动，CI 对拍；禁止裸数字。
+8. **失败不得伪装成空结果**：降级必须带 `asOf/source/degraded`。
 
-## 5. 必须先决策的业务口径
+## 5. 必须先决策的业务口径（未签字项）
 
-- `trailtype` 当前文档出现不同解释：入口/出口完整性与跨省/同省分类不能共用一个枚举。必须拆分语义并由业务确认旧字段映射。
-- `direction` 同时可能表达道路上/下行与收费站进/出；统一事件模型必须拆成 `travelDirection` 与 `passageDirection`。
-- 车牌标准化、颜色码、临牌、无牌车、跨来源关联算法需统一并形成可测试契约。
-- 门架、收费站、省界、称重点、服务区等业务编码要有主数据所有者和有效期规则。
-- 每日/小时流量、车辆数、收费额、OD、跨日去重和异常车辆口径要有指标字典；不可将跨日 HLL 近似数误当精确 distinct。
-- GPS 坐标需保存原坐标系，并明确 WGS84/GCJ02/BD09 的转换责任与精度。
-- 数据保留期、车牌明文查看权限、图片/视频引用保留期、跨域共享与审计必须由业务及合规确认。
+- `trailtype`：保留旧字段，新增 `completionStatus`/`routeScope`；旧字段按 `TrailTypePolicy` 映射。
+- `direction`：拆 `travelDirection`/`passageDirection`，逐源映射。
+- 车牌：`plateKey` 是否跨机构统一 key。
+- 保留期：结构化 3 年、图片 90 天滚动 + 重点 1 年 + 证据 3 年（成本价签见 08 §7.3）。
+- `pre_bronze_gap` 可接受性。
+- 服务区 `31.04/1.84/3.06` 硬编码指标。
+- RTO/RPO 与机房级灾备预算（v1.3 已把"机房级 RTO 4h"降级为待签字项，见 ADR-052）。
 
 ## 6. 变更与验收门禁
 
-本 Spec 的状态是设计稿。进入生产实施前，必须完成：
-
-- [ ] 三仓代码基线与生产部署版本重新核验。
-- [ ] 门架、收费站、收费流水、省界称重、服务区、定位、交通事件等来源清单及数据所有者签字。
-- [ ] 对 `trailtype`、方向、车牌规范化、迟到修订、入口出口关联形成 ADR 并通过行为测试。
-- [ ] 目标 GaussDB 的 CDC/logical decoding 能力探测；不能支持时确认 Outbox 或 API 增量提取替代路径。
-- [ ] OBS/S3、Iceberg Catalog、Flink/Spark、Trino 的目标版本、HA、备份、容量和成本完成 POC。
-- [ ] API 契约、Portal Redis 兼容结构、鉴权与机构数据范围通过契约测试。
-- [ ] 新旧数据双轨核对达到验收阈值，具备灰度开关和一键回滚。
-- [ ] 安全凭据完成轮换，敏感字段分级、脱敏、授权、审计和保留期完成评审。
+- [ ] 三仓生产版本/配置/数据源重新核验。
+- [ ] 452 端点矩阵 100% 处置码，CI 空值 0。
+- [ ] 事件契约、双键、修订流、字段映射通过 golden。
+- [ ] 身份桥与 8 类越权测试通过。
+- [ ] 导出审批与 introspection 通过。
+- [ ] ES 五步门禁 + `REBUILD` + `payloadHash` 通过。
+- [ ] Bronze offset 全覆盖对账 + `pre_bronze_gap` 签字。
+- [ ] 图片生命周期/对账/删除审计通过。
+- [ ] 容量压测 T1–T12 达标（含 5,000/s 突发、1 亿/日连续 30 天）。
+- [ ] 业务指标、PII/保留、RTO/RPO、成本签字。
+- [ ] 公开仓库凭据轮换 + Secret Scan 门禁。
 
 ## 7. 本文不承诺的事项
 
-- 不宣称 Iceberg、OBS、Trino 或 StarRocks 已经在现网部署。
-- 不宣称当前 Kafka/Flink 作业已经把全部来源写入 Iceberg。
-- 不宣称 `digital-brain-portal` 当前生产服务仍运行在 dev 分支对应的配置上。
-- 不把 800万～1,000万条/日、2,000万～3,000万高峰、5,000～10,000条/秒等规划数写成现网实测；它们只作为压测场景候选，须由真实采集统计修订。
-- 不把测试环境 PostgreSQL 或兼容方言的压测结果直接外推为 GaussDB 生产性能。
+- 不宣称 Iceberg、StarRocks、Trino、Kafka 分层存储已在现网部署。
+- 不宣称当前 Kafka/Flink 已把全部来源写入 Bronze。
+- 不宣称 `digital-brain-portal` 生产运行在 `dev` 快照配置上。
+- 不把 1,000 万/1 亿条/日、5,000/s、P95 指标写成现网实测。
+- 不把测试环境 PostgreSQL/openGauss 结果外推为目标数据库生产性能。
+- 不承诺机房级双活；同城灾备需单独立项（ADR-052）。
 
-## 8. 代码与设计基线链接
+## 8. 版本历史
 
-- [digital-brain-portal dev](https://github.com/kai-cn/digital-brain-portal/tree/dev)
-- [car-monit-backend master](https://github.com/kai-cn/car-monit-backend/tree/master)
-- [car-monit-api iot-flink-deepseek](https://github.com/kai-cn/car-monit-api/tree/iot-flink-deepseek)
-- [Flink 架构评审与实现决策](../flink/00-架构评审与实现决策.md)
-- [Flink 数据契约与轨迹点格式](../flink/01-数据契约与轨迹点格式.md)
-- [CDC 与 ES 一致性设计 Spec](../flink/10-CDC与ES一致性-架构设计与开发Spec.md)
-- [8亿级大表查询设计](../8亿级大表查询架构设计与落地方案.md)
-- [Backend V3 决策记录](https://github.com/kai-cn/car-monit-backend/blob/master/docs/decisions-v3.md)
+| 版本 | 日期 | 变更 |
+|---|---|---|
+| v0.1 | 2026-12-10 | 初版 01–05 |
+| v0.2.2 | 2026-12-10 | 圆桌修订 R3-1～R3-6 |
+| v1.0-spec | 2026-12-11 | spec 谱系：452 矩阵、契约、工具链、Bronze 服务 |
+| v1.2 | 2026-12-11 | 对抗审核 68 条闭环（3 审查员 × 3 轮） |
+| **v1.3** | **2026-12-12** | **三分支合并 + 21 条残留缺陷修复 + 容量模型单一事实源 + DDL 实跑验证** |
+
+## 9. 可执行基线
+
+| 入口 | 说明 |
+|---|---|
+| [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Bronze 归档基座服务：Kafka → 契约校验 → PII → Iceberg Bronze |
+| [工具链](../../tools/unified-platform/README.md) | 契约生成、JCS、spec lint、对账、ES 切换、容量模型复算 |
+| [容量模型](./model/platform-model.yaml) | 保留期/容量/成本输入的唯一事实源 |
+| [CI 门禁](../../.github/workflows/unified-platform-spec.yml) | 汇总为单一检查 `Unified Platform Gate` |

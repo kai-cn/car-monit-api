@@ -1,0 +1,789 @@
+{
+  "version": "1.0",
+  "date": "2026-12-11",
+  "tenant": "jx",
+  "description": "统一事件来源注册表（机器可读）。CI 用它生成 JSON Schema、golden 样本与接入检查。",
+  "enums": {
+    "operation": [
+      "INSERT",
+      "UPDATE",
+      "DELETE",
+      "SNAPSHOT",
+      "REPAIR"
+    ],
+    "travelDirection": [
+      "UP",
+      "DOWN",
+      "UNKNOWN"
+    ],
+    "passageDirection": [
+      "ENTRY",
+      "EXIT",
+      "NONE",
+      "UNKNOWN"
+    ],
+    "versionQuality": [
+      "ORDERED",
+      "SOURCE_VERSION_UNKNOWN"
+    ],
+    "archiveSource": [
+      "KAFKA",
+      "REPAIR"
+    ]
+  },
+  "sources": [
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "GantryCapture",
+      "eventType": "GANTRY_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_addcode",
+      "primaryKey": {
+        "columns": [
+          "big_id"
+        ],
+        "fallback": [
+          "datauuid"
+        ],
+        "pointUuid": [
+          "datauuid"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "snapshottime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "platenumber",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "GANTRY",
+        "idFrom": "gantryip/deviceId"
+      },
+      "direction": {
+        "fields": [
+          "maindirection",
+          "cardirectioncode"
+        ],
+        "travel": "maindirection→UP/DOWN",
+        "passage": "NONE"
+      },
+      "owner": "ETC门架系统",
+      "sla": {
+        "maxLatencyMinutes": 5,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "打 LEGACY_UPDATE 标记，按 pointUuid 去重",
+        "delete": "不支持"
+      },
+      "retentionDays": 7,
+      "notes": "在线轨迹主来源；Kafka key=plateGroupKey 保证同车有序"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "StationCapture",
+      "eventType": "STATION_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+      "primaryKey": {
+        "columns": [
+          "big_id"
+        ],
+        "fallback": [
+          "datauuid"
+        ],
+        "pointUuid": [
+          "datauuid"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "snapshottime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "platenumber",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "STATION",
+        "idFrom": "stationcode/tollstationid"
+      },
+      "direction": {
+        "fields": [
+          "maindirection",
+          "cardirectioncode"
+        ],
+        "travel": "maindirection→UP/DOWN",
+        "passage": "cardirectioncode→ENTRY/EXIT"
+      },
+      "owner": "收费站系统",
+      "sla": {
+        "maxLatencyMinutes": 5,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "标记去重",
+        "delete": "不支持"
+      },
+      "retentionDays": 7,
+      "notes": "出入口语义必须与收费交易分开"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "ProvCapture",
+      "eventType": "PROVINCE_PASS",
+      "odsTable": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "primaryKey": {
+        "columns": [
+          "big_id"
+        ],
+        "fallback": [
+          "guid"
+        ],
+        "pointUuid": [
+          "guid"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "headcapturetime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "platenumber",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "BOUNDARY",
+        "idFrom": "boundarycode/gantrycode"
+      },
+      "direction": {
+        "fields": [
+          "direction"
+        ],
+        "travel": "省界方向字典→UP/DOWN",
+        "passage": "NONE"
+      },
+      "owner": "省界系统",
+      "sla": {
+        "maxLatencyMinutes": 10,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "标记去重",
+        "delete": "不支持"
+      },
+      "retentionDays": 7,
+      "notes": "跨省行程判定的关键证据"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "BorderWeighingCapture",
+      "eventType": "WEIGH",
+      "odsTable": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "primaryKey": {
+        "columns": [
+          "datauuid"
+        ],
+        "fallback": [
+          "big_id"
+        ],
+        "pointUuid": [
+          "datauuid"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "checkTime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "plateNo",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "WEIGH",
+        "idFrom": "weighpointcode"
+      },
+      "direction": {
+        "fields": [
+          "direction"
+        ],
+        "travel": "省界方向字典",
+        "passage": "NONE"
+      },
+      "owner": "称重平台",
+      "sla": {
+        "maxLatencyMinutes": 15,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT"
+        ],
+        "update": "不支持",
+        "delete": "不支持"
+      },
+      "retentionDays": 30,
+      "notes": "总重/轴重单位需逐源确认（kg）"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "ServiceAreaCapture",
+      "eventType": "SERVICE_AREA_PASS",
+      "odsTable": "ods_cxzt_fwqclls",
+      "primaryKey": {
+        "columns": [
+          "datauuid"
+        ],
+        "fallback": [
+          "big_id"
+        ],
+        "pointUuid": [
+          "datauuid"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "crosstime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "plateNo",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "SERVICE_AREA",
+        "idFrom": "serviceareacode"
+      },
+      "direction": {
+        "fields": [
+          "laneType",
+          "inoutFlag"
+        ],
+        "travel": "服务区方向字典",
+        "passage": "ENTRY/EXIT/UNKNOWN"
+      },
+      "owner": "服务区系统",
+      "sla": {
+        "maxLatencyMinutes": 10,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT"
+        ],
+        "update": "不支持",
+        "delete": "不支持"
+      },
+      "retentionDays": 30,
+      "notes": "进出场语义需源确认；不能由 Redis 快照反推"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeRecord",
+      "eventType": "TOLL_TXN",
+      "odsTable": "ods_lwzxsfsj_fee_records_01",
+      "primaryKey": {
+        "columns": [
+          "big_id"
+        ],
+        "fallback": [
+          "datauuid"
+        ],
+        "pointUuid": [
+          "big_id"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "transtime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "vehicleplate",
+        "format": "plate_core_color_suffix",
+        "colorColumn": "_suffix"
+      },
+      "facility": {
+        "type": "STATION",
+        "idFrom": "exitstationid/entrystationid"
+      },
+      "direction": {
+        "fields": [
+          "entryexit"
+        ],
+        "travel": "UNKNOWN",
+        "passage": "ENTRY/EXIT"
+      },
+      "owner": "联网收费中心",
+      "sla": {
+        "maxLatencyMinutes": 30,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "冲正/补记以新交易表达",
+        "delete": "不支持"
+      },
+      "retentionDays": 90,
+      "notes": "金额权威在源；冲正单列，不做负向覆盖"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeStationEnter",
+      "eventType": "ENTRY",
+      "odsTable": "ods_lwzxsfsj_fee_station_enter_01",
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "fallback": [
+          "passid"
+        ],
+        "pointUuid": [
+          "id"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "entime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "identifyvehicleid",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "STATION",
+        "idFrom": "entrystationid"
+      },
+      "direction": {
+        "fields": [],
+        "travel": "UNKNOWN",
+        "passage": "ENTRY"
+      },
+      "owner": "联网收费中心",
+      "sla": {
+        "maxLatencyMinutes": 30,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT"
+        ],
+        "update": "不支持",
+        "delete": "不支持"
+      },
+      "retentionDays": 90,
+      "notes": "sourceKey=id/passid，修正 v0.1 的 big_id"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "HUAWEI_IOTDA",
+      "sourceEventType": "FeeStationExit",
+      "eventType": "EXIT",
+      "odsTable": "ods_lwzxsfsj_fee_station_exit_01",
+      "primaryKey": {
+        "columns": [
+          "id"
+        ],
+        "fallback": [
+          "passid"
+        ],
+        "pointUuid": [
+          "id"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "extime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "envehicleid",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "STATION",
+        "idFrom": "exitstationid"
+      },
+      "direction": {
+        "fields": [],
+        "travel": "UNKNOWN",
+        "passage": "EXIT"
+      },
+      "owner": "联网收费中心",
+      "sla": {
+        "maxLatencyMinutes": 30,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT"
+        ],
+        "update": "不支持",
+        "delete": "不支持"
+      },
+      "retentionDays": 90,
+      "notes": "sourceKey=id/passid，修正 v0.1 的 big_id"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "GPS_PLATFORM",
+      "sourceEventType": "VehicleLocation",
+      "eventType": "LOCATION",
+      "odsTable": null,
+      "primaryKey": {
+        "columns": [
+          "deviceId",
+          "reportTime"
+        ],
+        "fallback": [],
+        "pointUuid": [
+          "deviceId",
+          "reportTime"
+        ],
+        "encoding": "concat"
+      },
+      "businessTime": {
+        "column": "reportTime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": "plate",
+        "format": "plate_core",
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "ROAD",
+        "idFrom": "roadCode/pileNo"
+      },
+      "direction": {
+        "fields": [
+          "heading"
+        ],
+        "travel": "航向+路段匹配（标 INFERRED）",
+        "passage": "NONE"
+      },
+      "owner": "位置平台",
+      "sla": {
+        "maxLatencyMinutes": 5,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT"
+        ],
+        "update": "不支持",
+        "delete": "不支持"
+      },
+      "retentionDays": 90,
+      "notes": "只接历史点；不用 latest 推断轨迹；坐标系需声明"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "INCIDENT_PLATFORM",
+      "sourceEventType": "TrafficIncident",
+      "eventType": "INCIDENT",
+      "odsTable": null,
+      "primaryKey": {
+        "columns": [
+          "incidentId",
+          "version"
+        ],
+        "fallback": [],
+        "pointUuid": [
+          "incidentId"
+        ],
+        "encoding": "concat"
+      },
+      "businessTime": {
+        "column": "occurTime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": null,
+        "format": null,
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "SECTION",
+        "idFrom": "sectionCode"
+      },
+      "direction": {
+        "fields": [],
+        "travel": "UNKNOWN",
+        "passage": "NONE"
+      },
+      "owner": "路网中心",
+      "sla": {
+        "maxLatencyMinutes": 2,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "状态机变更",
+        "delete": "支持 tombstone"
+      },
+      "retentionDays": 365,
+      "notes": "生命周期事件，不是快照"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "DEVICE_PLATFORM",
+      "sourceEventType": "DeviceStatus",
+      "eventType": "DEVICE_STATUS",
+      "odsTable": null,
+      "primaryKey": {
+        "columns": [
+          "deviceId",
+          "eventTime"
+        ],
+        "fallback": [],
+        "pointUuid": [
+          "deviceId",
+          "eventTime"
+        ],
+        "encoding": "concat"
+      },
+      "businessTime": {
+        "column": "eventTime",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": null,
+        "format": null,
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "DEVICE",
+        "idFrom": "deviceId"
+      },
+      "direction": {
+        "fields": [],
+        "travel": "UNKNOWN",
+        "passage": "NONE"
+      },
+      "owner": "机电平台",
+      "sla": {
+        "maxLatencyMinutes": 5,
+        "availability": "99.5%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "UPDATE"
+        ],
+        "update": "状态变更",
+        "delete": "不支持"
+      },
+      "retentionDays": 365,
+      "notes": "在线率按分钟采样，需采集完整率"
+    },
+    {
+      "tenant": "jx",
+      "schemaRef": "traffic-event/1",
+      "transport": {
+        "topic": "traffic.raw.v1",
+        "key": "plateGroupKey",
+        "format": "json+zstd"
+      },
+      "dlq": {
+        "topic": "trail-invalid-dlq",
+        "policy": "3 次重试后入 DLQ，保留 7 天"
+      },
+      "sourceSystem": "ETC_CENTER",
+      "sourceEventType": "TollSettlement",
+      "eventType": "SETTLEMENT",
+      "odsTable": null,
+      "primaryKey": {
+        "columns": [
+          "settlementId"
+        ],
+        "fallback": [],
+        "pointUuid": [
+          "settlementId"
+        ],
+        "encoding": "raw"
+      },
+      "businessTime": {
+        "column": "settleDate",
+        "timezone": "Asia/Shanghai"
+      },
+      "plate": {
+        "column": null,
+        "format": null,
+        "colorColumn": null
+      },
+      "facility": {
+        "type": "STATION",
+        "idFrom": "stationId"
+      },
+      "direction": {
+        "fields": [],
+        "travel": "UNKNOWN",
+        "passage": "NONE"
+      },
+      "owner": "联网收费中心",
+      "sla": {
+        "maxLatencyMinutes": 1440,
+        "availability": "99.9%"
+      },
+      "operations": {
+        "supported": [
+          "INSERT",
+          "SNAPSHOT"
+        ],
+        "update": "批次重跑",
+        "delete": "不支持"
+      },
+      "retentionDays": 1095,
+      "notes": "清分结算，批量文件/API，非实时"
+    }
+  ]
+}

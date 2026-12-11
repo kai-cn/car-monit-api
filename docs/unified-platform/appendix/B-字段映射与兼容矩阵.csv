@@ -1,0 +1,53 @@
+﻿序号,类别,现有对象/字段,v1字段,类型,必填,转换规则,兼容策略,空值/默认,golden测试
+1,Envelope,RawEnvelope.eventId,eventId,string,是,IoTDA 沿用 IOTDA:{stateType.code()}:{sourceKey}；新源 {sourceSystem}:{sourceEventType}:{sourceKey},保留原值；IOTDA 作为 HUAWEI_IOTDA 别名登记,禁止为空；为空进 DLQ,EVT-001 同源重放 eventId 不变
+2,Envelope,RawEnvelope.pointUuid,pointUuid,string,轨迹必填,原值；缺失回退 sourceKey,保留原字段名,缺失时=sourceKey,EVT-002 重试不重新生成
+3,Envelope,RawEnvelope.stateType,sourceEventType,string,是,StateType.code()；ZdTrails: 前缀单独映射,新增 sourceEventType，保留 stateType 别名,未知值→UNKNOWN + DQ 标记,EVT-003 8 类枚举全覆盖
+4,Envelope,RawEnvelope.sourceKey,sourcePrimaryKey,string,是,原值；多列主键按 k1=v1|k2=v2 字典序编码,保留 sourceKey 别名,禁止为空,EVT-004 多列主键编码稳定
+5,Envelope,RawEnvelope.operationType,operation,enum,是,INSERT/UPDATE/DELETE/SNAPSHOT/REPAIR,未知值→DLQ,默认 INSERT,EVT-005 DELETE 不进入在线链路
+6,Envelope,RawEnvelope.eventTime / captureTime,eventTime,instant(UTC),是,无时区按 Asia/Shanghai 解释；统一转 UTC,保留 captureTime 别名,缺失→质量标记，不用 ingestTime 替代,EVT-006 跨时区/无时区样本
+7,Envelope,RawEnvelope.ingestTime,ingestTime,instant(UTC),是,平台首次接收时间,新增,系统生成,EVT-007 单调性检查
+8,Envelope,无,sourceVersion,string,否,CDC=LSN；Outbox=记录ID；API=updated_at+PK,新增 nullable,null + versionQuality=SOURCE_VERSION_UNKNOWN,EVT-008 同实体版本收敛
+9,Envelope,无,payloadHash,string(64),是,"JCS 规范化 {sourceSystem,sourceEventType,sourceKey,operation,payload} → SHA-256",新增,排除 ingestTime/offset/rawRef,"EVT-009 {a:1,b:x} 固定 hash"
+10,Envelope,RawEnvelope.plateKey,plateGroupKey,string,是（有牌时）,沿用 PlateNormalizer 输出；颜色码按 key-with-color 配置,在线语义完全不变,无牌→null + DQ 标记,EVT-010 与现网 plateKey 逐字节一致
+11,Envelope,RawEnvelope.plateRaw,plateRaw,string(加密),否,仅受限通道；普通 topic 置 null,新增,null,SEC-001 明文不入普通 topic
+12,Envelope,RawEnvelope.locationCode,deviceId/locationCode,string,否,gantryip: 前缀剥离后作 deviceId；原值保留 lineage,新增 deviceId,未知→UNKNOWN,EVT-011 设备 IP 迁移样本
+13,StandardEvent,无,eventType,enum,是,sourceEventType → 标准事件类型（GANTRY_PASS/STATION_PASS/TOLL_TXN/WEIGH/LOCATION/INCIDENT/DEVICE_STATUS）,新增,未知→UNKNOWN_EVENT,EVT-012 8 类映射
+14,StandardEvent,无,businessDate,date,是,eventTime 转 Asia/Shanghai 的日期,新增,时区缺失按 Registry,EVT-013 跨日 23:59/00:01
+15,StandardEvent,plateKey（含颜色）,plateColorCode,string,否,按 _ 后缀拆分；dict_plate_color 校验,保留原颜色码,非法→UNKNOWN + 标记,EVT-014 赣B21E85_0
+16,StandardEvent,无,plateToken,string,湖仓必填,"HMAC-SHA-256(KMS keyVersion, plateGroupKey)",仅湖仓；在线不返回,keyVersion 缺失→作业失败,SEC-002 同输入稳定、不同 key 变化
+17,StandardEvent,车型字段,vehicleTypeCode,string,否,按收费车型字典归一；保留源代码,新增,未知→UNKNOWN,EVT-015 客货/轴数
+18,StandardEvent,设备/设施字段,facilityType/facilityId/facilityCode,string,是,按来源映射 GANTRY/STATION/BOUNDARY/WEIGH/SERVICE_AREA/LANE,新增统一 ID；源代码入 lineage,未命中→UNKNOWN 代理键 + DQ-DIM-MISS,EVT-016 维度关联
+19,StandardEvent,orgname/sectionname/roadname,roadCode/sectionCode/organizationCode,string,是,名称→编码；以主数据为准,不直接用名称,未命中→UNKNOWN,EVT-017 改名不影响历史
+20,StandardEvent,direction（二义）,travelDirection,enum,是,按来源映射 UP/DOWN/UNKNOWN,旧字段保留在 Bronze,未知→UNKNOWN,EVT-018 8 源方向矩阵
+21,StandardEvent,direction（二义）,passageDirection,enum,是,Enter→ENTRY；Exit→EXIT；Station 按 cardirectioncode；其余 NONE,新增,未知→UNKNOWN,EVT-019 进出不混
+22,StandardEvent,经度/纬度,longitude/latitude,double,否,保留原值；Silver 转 WGS84,原始值留 Bronze,缺失→null + DQ-005,GEO-001 GCJ02→WGS84
+23,StandardEvent,无,coordinateSystem/sourceCoordinateSystem,string,是,Silver=WGS84；源坐标系登记,新增,未知→UNKNOWN + 不转换,GEO-002 坐标系未知不猜
+24,StandardEvent,金额字段,feeAmountFen,long,否,元→分（×100，四舍五入到分）；字符串去千分位,新增；旧接口仍返回元,null 表示无金额，不用 0 冒充,FIN-001 0.01 元边界
+25,StandardEvent,重量字段,weightKg,int,否,吨→千克；保留原始单位,新增,null,FIN-002 单位换算
+26,StandardEvent,图片路径/URL,imageId,string,否,由图片网关内容寻址生成；不存 URL,旧字段保留只读,无图→null,IMG-001 同图同 ID
+27,StandardEvent,无,qualityFlags,array<string>,是,DQ 规则产生；空数组表示无异常,新增,[],DQ-001 标记可枚举
+28,StandardEvent,无,dimensionVersion,instant,是,维度快照时间,新增,作业时间,DIM-001 SCD2 关联
+29,来源,GantryCapture.snapshottime,eventTime,instant,是,Asia/Shanghai → UTC,原字符串留 Bronze,缺失→DLQ,SRC-GANTRY-001
+30,来源,GantryCapture.platenumber,plateGroupKey,string,是,PlateNormalizer,原逻辑,空→DQ,SRC-GANTRY-002
+31,来源,GantryCapture.big_id/datauuid,sourceKey/pointUuid,string,是,sourceKey=big_id（回退 datauuid）；pointUuid=datauuid,保留双列,均空→DLQ,SRC-GANTRY-003
+32,来源,StationCapture.maindirection/cardirectioncode,travelDirection/passageDirection,enum,是,maindirection→UP/DOWN；cardirectioncode→ENTRY/EXIT,新增,未知→UNKNOWN,SRC-STATION-001
+33,来源,FeeRecord.vehicleplate（赣B21E85_0）,plateGroupKey/plateColorCode,string,是,按 _ 拆分核心与颜色；颜色码字典校验,兼容旧格式（无后缀）,颜色非法→UNKNOWN,SRC-FEE-001
+34,来源,FeeRecord.transtime,eventTime,instant,是,Asia/Shanghai → UTC,原字符串留 Bronze,缺失→DLQ,SRC-FEE-002
+35,来源,FeeStationEnter.id/passid,sourceKey/pointUuid,string,是,sourceKey=id（回退 passid）；pointUuid=id,修正 v0.1 的 big_id 错误,均空→DLQ,SRC-ENTER-001
+36,来源,FeeStationExit.id/passid,sourceKey/pointUuid,string,是,sourceKey=id（回退 passid）；pointUuid=id,修正 v0.1 的 big_id 错误,均空→DLQ,SRC-EXIT-001
+37,来源,BorderWeighingCapture.checkTime,eventTime,instant,是,Asia/Shanghai → UTC,原字符串留 Bronze,缺失→DLQ,SRC-WEIGH-001
+38,来源,ProvCapture.headcapturetime,eventTime,instant,是,Asia/Shanghai → UTC,原字符串留 Bronze,缺失→DLQ,SRC-PROV-001
+39,来源,ServiceAreaCapture.crosstime,eventTime,instant,是,Asia/Shanghai → UTC；crosstime 为通过时间,原字符串留 Bronze,缺失→DLQ,SRC-SA-001
+40,轨迹,trailtype,trailtype（保留）,int,是,由 completionStatus/routeScope 经 LegacyTrailTypeMapping 计算；CROSS_PROVINCE 默认策略,旧接口/旧表不变,未签字前不切换,TRJ-001 与现网一致
+41,轨迹,无,completionStatus,enum,是,OPEN/ENTRY_ONLY/EXIT_ONLY/COMPLETE/UNKNOWN,新增,UNKNOWN,TRJ-002 出入口闭合
+42,轨迹,无,routeScope,enum,是,WITHIN_PROVINCE/CROSS_PROVINCE/UNKNOWN,新增,UNKNOWN,TRJ-003 跨省判定
+43,轨迹,Hashing.trailCid,cid,string,是,md5(plateGroupKey|firstPointUuid) 不变,在线兼容键,不重算,TRJ-004 与现网 cid 一致
+44,轨迹,无,trajectoryId,string,湖仓必填,sha256(plateToken|entryStation|entryTime|exitStation|exitTime|UNKNOWN),新增,入口/出口缺失用 UNKNOWN 标记,TRJ-005 可从事件流复现
+45,轨迹,无,trajectoryVersion,int,是,同 trajectoryId 修订递增,新增,1,TRJ-006 修订收敛
+46,归档,ods_raw_event_archive,bronze_raw_event,table,是,独立 Archive 写入；append-only；每次投递一行,旧表降级为排查副本,不参与回填,ARC-001 行数规则
+47,归档,无,ingestId,string(26),是,ULID，Archive 生成,新增物理键,唯一,ARC-002 全局唯一
+48,归档,无,dedupeKey,string,是,有版本=event_id|source_version|operation；无版本有 offset=event_id|offset:topic:partition:offset；都无=event_id|operation|payload_hash,新增,不猜版本,ARC-003 三种分支
+49,归档,无,isDuplicate/duplicateOf,bool/string,是,"(dedupeKey,payloadHash) 已存在→true + 首个 ingestId",新增,false/null,ARC-004 重复行数
+50,图片,snaplicturepath 等,imageId/objectKey/sha256,string,是,内容寻址；对象键 jx/img/v1/...；sha256 校验,旧字段只读,无图→null,IMG-002 对象与元数据一致
+51,指标,dws_*.car_cnt,metricId,string,是,每指标注册；跨日 distinct 标近似,旧字段保留,DRAFT 不得上线,MET-001 指标 fixture
+52,权限,X-Internal-Token,JWT sub/orgScopes,claim,是,BFF 签发；API 验签求交,内部 token 仅运维,缺失→401,SEC-003 8 类越权
