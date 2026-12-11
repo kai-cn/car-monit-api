@@ -217,8 +217,8 @@
       <tr><td>GaussDB</td><td class="num">0.3 亿行</td><td class="num">3 亿行</td><td class="num">0.54 TB</td><td>3 天日分区</td></tr>
       <tr><td>Elasticsearch</td><td class="num">0.7 亿文档</td><td class="num">7 亿文档</td><td class="num">0.84 TB</td><td>7 天 ILM · 6 分片/日</td></tr>
       <tr><td>StarRocks</td><td class="num">33 亿行</td><td class="num">90 亿行</td><td class="num">5.2 TB（3 副本）</td><td>明细 90 天 + 聚合 13 个月</td></tr>
-      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">33.5 TB</td><td>混合口径逐行标注（v1.2 C-024）；Iceberg 含快照临时 7.7 TB</td></tr>
-      <tr><td>图片</td><td class="num">3,000 万张/日</td><td class="num">1 亿张/日</td><td class="num">1.1 PB/90 天</td><td>单图 350 KB</td></tr>
+      <tr><td>结构化总量</td><td class="num">15 GB/日</td><td class="num">150 GB/日</td><td class="num">31.0 TiB</td><td>常驻（含快照临时 39.4 TiB）；由 model_check 渲染，v1.3 D-06</td></tr>
+      <tr><td>图片</td><td class="num">3,000 万张/日</td><td class="num">1 亿张/日</td><td class="num">1.02 PiB/90 天</td><td>单图 350 KiB；1 年 4.23 PiB</td></tr>
     </tbody>
   </table>
 
@@ -247,7 +247,7 @@
     <a class="doc" href="../05-对象存储与图片方案.md"><div class="n">05</div><div class="t">对象存储与图片</div><div class="d">桶/前缀/生命周期、上传下载、CDN、PB 成本、证据 WORM</div></a>
     <a class="doc" href="../06-测试方案.md"><div class="n">06</div><div class="t">测试方案</div><div class="d">功能/契约/性能/容量/混沌/安全/对账、10 道验收门禁</div></a>
     <a class="doc" href="../07-落地实施方案.md"><div class="n">07</div><div class="t">落地实施</div><div class="d">M0–M6、WBS、RACI、灰度、回滚、Go-Live 清单</div></a>
-    <a class="doc" href="../08-容量与成本测算.md"><div class="n">08</div><div class="t">容量与成本</div><div class="d">BOM（83 节点/912 vCPU）、三套场景（C ≈359 万/年）、三年 TCO ≈2,222 万（含人力）、推导式价签</div></a>
+    <a class="doc" href="../08-容量与成本测算.md"><div class="n">08</div><div class="t">容量与成本</div><div class="d">BOM（83 节点/912 vCPU）、三套场景（C ≈349 万/年）、三年 TCO ≈2,190 万（含人力）、推导式价签</div></a>
     <a class="doc" href="../09-指标字典与口径.md"><div class="n">09</div><div class="t">指标字典</div><div class="d">32 个指标 + 3 个稽核指标、去重键、精确性、新鲜度</div></a>
     <a class="doc" href="../10-行业对标与规模验证.md"><div class="n">10</div><div class="t">行业对标</div><div class="d">广东 2.5 亿/日、15 PB 图片等六个案例、七条原则、三条不照搬</div></a>
     <a class="doc" href="../11-架构复核与决策记录.md"><div class="n">11</div><div class="t">架构复核</div><div class="d">规模拐点、ADR-024～041、否决方案；v1.2 增对抗审核 ADR</div></a>
