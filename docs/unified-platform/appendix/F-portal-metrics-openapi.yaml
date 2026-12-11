@@ -1,0 +1,552 @@
+openapi: 3.1.0
+info:
+  title: Digital Brain Portal Metrics API
+  version: 1.0.0
+  description: |
+    江西省高速一体化平台 · 数字大脑门户指标与车辆查询 API。
+    所有端点均为**拟新增契约**（`/api/v1/portal/*`），旧 `/api/v1/bigscreen/stats/*` body 冻结。
+    鉴权：Portal BFF 签发的 RS256 JWT（aud=car-monit-api，exp<=300s）；orgCodes 必须与 JWT orgScopes 求交。
+    响应统一包含 Meta（asOf/source/freshnessTier/dataCutoff/isPartial/stale/degraded/quality）。
+servers:
+  - url: https://api.internal/car-monit
+    description: 生产内网
+  - url: https://api.preprod.internal/car-monit
+    description: 预生产
+security:
+  - bearerAuth: []
+tags:
+  - name: metrics
+  - name: search
+  - name: vehicle
+paths:
+  /api/v1/portal/metrics/highway/overview:
+    post:
+      tags: [metrics]
+      operationId: portalHighwayOverview
+      summary: 全省/机构总览
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MetricsQuery' }
+            example:
+              startTime: "2026-12-10T00:00:00Z"
+              endTime: "2026-12-11T00:00:00Z"
+              grain: DAY
+              orgCodes: ["ORG-3601"]
+              filters: { vehicleClasses: [PASSENGER, TRUCK] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HighwayOverviewResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/portal/metrics/traffic/flow:
+    post:
+      tags: [metrics]
+      operationId: portalTrafficFlow
+      summary: 流量时序
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MetricsQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrafficFlowResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/traffic/rank:
+    post:
+      tags: [metrics]
+      operationId: portalTrafficRank
+      summary: 排名（门架/站/省界/服务区/路段）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RankQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RankResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/toll/summary:
+    post:
+      tags: [metrics]
+      operationId: portalTollSummary
+      summary: 收费汇总
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TollQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TollResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/boundary/summary:
+    post:
+      tags: [metrics]
+      operationId: portalBoundarySummary
+      summary: 省界过境汇总
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoundaryQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoundaryResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/service-area/summary:
+    post:
+      tags: [metrics]
+      operationId: portalServiceAreaSummary
+      summary: 服务区汇总
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceAreaQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceAreaResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/traffic/incidents:
+    post:
+      tags: [metrics]
+      operationId: portalTrafficIncidents
+      summary: 交通事件统计
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IncidentQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/metrics/equipment/availability:
+    post:
+      tags: [metrics]
+      operationId: portalEquipmentAvailability
+      summary: 设备在线率
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EquipmentQuery' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipmentResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/portal/events/search:
+    post:
+      tags: [search]
+      operationId: portalEventSearch
+      summary: 事件检索（游标分页）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventSearchQuery' }
+            example:
+              startTime: "2026-12-10T00:00:00Z"
+              endTime: "2026-12-11T00:00:00Z"
+              grain: HOUR
+              vehicleRef: { scheme: LEGACY_PLATE, value: "赣B21E85", partialPlate: false }
+              page: { limit: 50, cursor: null }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventSearchResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/portal/vehicles/trajectory:
+    post:
+      tags: [vehicle]
+      operationId: portalVehicleTrajectory
+      summary: 车辆轨迹（body vehicleRef；不接受 token）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrajectoryQuery' }
+            example:
+              vehicleRef: { scheme: LEGACY_PLATE, value: "赣B21E85", partialPlate: false, plateColor: BLUE }
+              startTime: "2026-12-09T00:00:00Z"
+              endTime: "2026-12-11T00:00:00Z"
+              states: [COMPLETE]
+              fields: [eventTime, lon, lat]
+              page: { limit: 50, cursor: null }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrajectoryResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: BFF 签发 RS256 JWT；aud=car-monit-api；exp<=300s
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, maxLength: 64 }
+  schemas:
+    Page:
+      type: object
+      properties:
+        limit: { type: integer, minimum: 1, maximum: 1000, default: 50 }
+        cursor: { type: [string, 'null'] }
+    VehicleRef:
+      type: object
+      required: [scheme, value]
+      properties:
+        scheme: { type: string, enum: [LEGACY_PLATE] }
+        value: { type: string, minLength: 2, description: 规范化车牌；partialPlate=true 时允许片段 }
+        partialPlate: { type: boolean, default: false }
+        plateColor: { type: [string, 'null'], description: 仅消歧，不参与授权 }
+    MetricsQuery:
+      type: object
+      required: [startTime, endTime, grain]
+      properties:
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        grain: { type: string, enum: [FIVE_MIN, HOUR, DAY] }
+        orgCodes: { type: array, items: { type: string } }
+        roadCodes: { type: array, items: { type: string } }
+        sectionCodes: { type: array, items: { type: string } }
+        facilityCodes: { type: array, items: { type: string } }
+        filters:
+          type: object
+          properties:
+            vehicleClasses: { type: array, items: { type: string, enum: [PASSENGER, TRUCK, OTHER] } }
+            travelDirection: { type: string, enum: [UP, DOWN, UNKNOWN] }
+            passageDirection: { type: string, enum: [ENTRY, EXIT, NONE, UNKNOWN] }
+            vehicleTypeCodes: { type: array, items: { type: string } }
+        page: { $ref: '#/components/schemas/Page' }
+    RankQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            rankType: { type: string, enum: [GANTRY, TOLL, BOUNDARY, SERVICE_AREA, SECTION] }
+            limit: { type: integer, maximum: 200, default: 10 }
+    TollQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            amountBasis: { type: string, enum: [RECEIVED, TRANSACTION], default: RECEIVED }
+    BoundaryQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            neighborProvinces: { type: array, items: { type: string } }
+    ServiceAreaQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            serviceAreaCodes: { type: array, items: { type: string } }
+    IncidentQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            incidentTypes: { type: array, items: { type: string } }
+            status: { type: string }
+    EquipmentQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            deviceTypes: { type: array, items: { type: string } }
+            facilityTypes: { type: array, items: { type: string } }
+    EventSearchQuery:
+      allOf:
+        - $ref: '#/components/schemas/MetricsQuery'
+        - type: object
+          properties:
+            eventTypes: { type: array, items: { type: string } }
+            vehicleRef: { $ref: '#/components/schemas/VehicleRef' }
+    TrajectoryQuery:
+      type: object
+      required: [vehicleRef, startTime, endTime]
+      properties:
+        vehicleRef: { $ref: '#/components/schemas/VehicleRef' }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        states: { type: array, items: { type: string, enum: [COMPLETE, ENTRY_ONLY, EXIT_ONLY, OPEN, UNKNOWN] } }
+        fields: { type: array, items: { type: string } }
+        page: { $ref: '#/components/schemas/Page' }
+    Meta:
+      type: object
+      required: [requestId, asOf, source, freshnessTier, dataCutoff, isPartial, stale]
+      properties:
+        requestId: { type: string }
+        asOf: { type: string, format: date-time }
+        source: { type: string, enum: [GOLD_DWS, ONLINE_DB, ES, STARROCKS, REDIS] }
+        freshnessTier: { type: string, enum: [REALTIME, FIVE_MIN, HOURLY, DAILY] }
+        dataCutoff: { type: string, format: date-time }
+        isPartial: { type: boolean }
+        stale: { type: boolean }
+        degraded: { type: boolean }
+        quality:
+          type: object
+          properties:
+            status: { type: string, enum: [OK, WARN, DEGRADED] }
+            lateEventCount: { type: integer }
+            approximate: { type: boolean }
+            metricVersion: { type: string }
+    ErrorBody:
+      type: object
+      required: [requestId, code, message, retryable, details]
+      properties:
+        requestId: { type: string }
+        code:
+          type: string
+          enum: [INVALID_ARGUMENT, INVALID_VEHICLE_REF, UNAUTHENTICATED, FORBIDDEN_SCOPE, APPROVAL_INVALID, NOT_FOUND, CONFLICT, UNPROCESSABLE_QUERY, RATE_LIMITED, DATA_UNAVAILABLE, AUTHZ_UPSTREAM_UNAVAILABLE, UPSTREAM_TIMEOUT, INTERNAL]
+        message: { type: string }
+        retryable: { type: boolean }
+        details: { type: object }
+    HighwayOverviewResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                totalFlow: { type: integer }
+                receivedFeeFen: { type: integer }
+                incidentCount: { type: integer }
+                equipmentOnlineRate: { type: number }
+                byVehicleClass: { type: object, additionalProperties: { type: integer } }
+    TrafficFlowResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                series:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      bucketStart: { type: string, format: date-time }
+                      direction: { type: string }
+                      passenger: { type: integer }
+                      truck: { type: integer }
+                      total: { type: integer }
+                      unit: { type: string, default: vehicle }
+    RankResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      rank: { type: integer }
+                      facilityType: { type: string }
+                      facilityCode: { type: string }
+                      value: { type: number }
+                      unit: { type: string }
+                      changePct: { type: number }
+                totalCount: { type: integer }
+    TollResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                receivedFeeFen: { type: integer }
+                transactionCount: { type: integer }
+                passengerFlow: { type: integer }
+                truckFlow: { type: integer }
+                yoyPct: { type: number }
+                momPct: { type: number }
+    BoundaryResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                crossProvinceFlow: { type: integer }
+                neighborBreakdown:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      neighborProvince: { type: string }
+                      flow: { type: integer }
+                weightKg: { type: integer }
+    ServiceAreaResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                inFlow: { type: integer }
+                outFlow: { type: integer }
+                onSiteEstimate: { type: integer }
+                avgStayMinutes: { type: number }
+                revenueFen: { type: integer }
+                alerts: { type: integer }
+    IncidentResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                total: { type: integer }
+                byType: { type: object, additionalProperties: { type: integer } }
+                byStatus: { type: object, additionalProperties: { type: integer } }
+                avgHandleMinutes: { type: number }
+    EquipmentResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                onlineRate: { type: number }
+                onlineMinutes: { type: integer }
+                expectedMinutes: { type: integer }
+                faultCount: { type: integer }
+                collectionCompleteness: { type: number }
+    EventSearchResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      eventId: { type: string }
+                      eventTime: { type: string, format: date-time }
+                      facilityCode: { type: string }
+                      plateMasked: { type: string }
+                      operation: { type: string }
+                      qualityFlags: { type: array, items: { type: string } }
+                nextCursor: { type: [string, 'null'] }
+                hasMore: { type: boolean }
+                limit: { type: integer }
+    TrajectoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/Meta'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                vehicleRefMasked: { type: string }
+                trajectoryVersion: { type: string }
+                points:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      eventTime: { type: string, format: date-time }
+                      lon: { type: number }
+                      lat: { type: number }
+                      coordinateSystem: { type: string }
+                      facilityCode: { type: string }
+                      speed: { type: number }
+                nextCursor: { type: [string, 'null'] }
+                hasMore: { type: boolean }
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+          example: { requestId: "req-1", code: INVALID_ARGUMENT, message: "endTime must be after startTime", retryable: false, details: {} }
+    Unauthenticated:
+      description: 未认证
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Forbidden:
+      description: 越权/无审批
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+          example: { requestId: "req-2", code: FORBIDDEN_SCOPE, message: "orgCodes exceeds authorized scope", retryable: false, details: {} }
+    RateLimited:
+      description: 限流
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Unavailable:
+      description: 数据源不可用
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+          example: { requestId: "req-3", code: DATA_UNAVAILABLE, message: "starrocks unavailable; hot window limited to 7d", retryable: true, details: {} }
