@@ -1,10 +1,10 @@
-# Java service image (Spring Boot 4.1.2 / JDK 17, bytecode --release 17)
+# Java service image (Spring Boot 4.1.2 / JDK 21, bytecode --release 21)
 # Build context = repo root:
 #   docker build -f docker/java.Dockerfile -t car-monit-api .
-# Boot 4.1.2 / Spring Framework 7 require JDK 17+; this branch builds and runs on JDK 17.
+# Boot 4.1.2 / Spring Framework 7 require JDK 17+; this branch builds and runs on JDK 21.
 # Credentials/URLs are injected via Spring environment variables, never baked into the image.
 # Orika 1.5.4 needs --add-opens=java.base/java.lang=ALL-UNNAMED on JDK 17+ (Object#clone reflection).
-FROM maven:3.9.9-eclipse-temurin-17 AS build
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /build
 
@@ -17,7 +17,7 @@ COPY pro-business-api/src pro-business-api/src
 
 RUN mvn -B -ntp -DskipTests package
 
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:21-jre-jammy
 
 RUN groupadd --system carmonit \
  && useradd --system --gid carmonit --no-create-home carmonit
