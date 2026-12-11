@@ -91,6 +91,37 @@ PROPERTIES (
   "dynamic_partition.create_history_partition" = "true"
 );
 
+-- -----------------------------------------------------------------------------
+-- 1b. 车牌后 4 位检索表（v1.3 ADR-047）
+--     背景：ES 只保留 7 天，8–90 天"包含式"模糊在 90 亿行明细上无法用 ngram 实现。
+--     方案：把"后 4 位"抽成窄表，前缀索引 + 分区裁剪直接命中；命中后按 event_id 回查明细。
+--     代价：约 450 GiB/副本（9 亿行 × 50 B），3 副本 1.35 TiB，已计入 08 BOM 的 sr_detail 余量。
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS lake.dwd_plate_lookup (
+  plate_tail4   VARCHAR(8)   NOT NULL COMMENT '车牌后 4 位，统一大写；无牌/临牌为空串',
+  business_date DATE         NOT NULL COMMENT '分区列',
+  event_id      VARCHAR(128) NOT NULL,
+  event_time    DATETIME(3)  NOT NULL,
+  plate_masked  VARCHAR(32)  COMMENT '脱敏车牌，列表直接展示'
+)
+PRIMARY KEY (plate_tail4, business_date, event_id)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (plate_tail4) BUCKETS 16
+PROPERTIES (
+  "replication_num" = "3",
+  "storage_medium" = "SSD",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-90",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "16",
+  "dynamic_partition.create_history_partition" = "true"
+);
+
+
 CREATE INDEX idx_capture_org ON lake.dwd_capture_event (org_code) USING BITMAP;
 CREATE INDEX idx_capture_facility ON lake.dwd_capture_event (facility_id) USING BITMAP;
 
@@ -666,21 +697,60 @@ PROPERTIES (
 -- 保留期谓词由 lake.retention_config 渲染（detail=90），禁止手写改动。
 -- -----------------------------------------------------------------------------
 CREATE VIEW IF NOT EXISTS lake.v_capture_all AS
-SELECT business_date, event_time, event_id, event_type, plate_key, plate_masked,
-       plate_color_code, vehicle_type_code, facility_id, facility_code, road_code,
-       section_code, org_code, lane_code, travel_direction, passage_direction,
-       longitude, latitude, speed_kph, weight_kg, fee_amount_fen, media_id,
-       quality_flags, is_deleted
+-- 热分支：StarRocks 本地 90 天明细（四类抓拍已统一入 dwd_capture_event）
+-- v1.3 修复 D-04：冷分支补全 4 类抓拍 + 双侧时间界；weight/fee 仅热窗口有，冷分支置 NULL
+SELECT
+       business_date, event_time, event_id, event_type, plate_key, plate_masked, plate_color_code,
+       vehicle_type_code, facility_id, facility_code, road_code, section_code, org_code, lane_code,
+       travel_direction, passage_direction, longitude, latitude, speed_kph, media_id,
+       quality_flags, is_deleted, weight_kg, fee_amount_fen
 FROM lake.dwd_capture_event
 WHERE business_date >= date_sub(current_date(), 90)
+  AND business_date <  current_date()
 UNION ALL
-SELECT business_date, event_time, event_id, 'GANTRY_PASS' AS event_type, plate_key, plate_masked,
-       plate_color_code, vehicle_type_code, facility_id, NULL AS facility_code, road_code,
-       NULL AS section_code, org_code, NULL AS lane_code, travel_direction, NULL AS passage_direction,
-       longitude, latitude, speed_kph, NULL AS weight_kg, NULL AS fee_amount_fen, media_id,
-       array_join(quality_flags, ',') AS quality_flags, false AS is_deleted
+-- 冷分支：GANTRY_PASS
+SELECT
+       business_date, event_time, event_id, 'GANTRY_PASS' AS event_type, plate_key, plate_masked,
+       plate_color_code, vehicle_type_code, facility_id, facility_code, road_code, section_code,
+       org_code, lane_code, travel_direction, passage_direction, longitude, latitude, speed_kph,
+       media_id, quality_flags, is_deleted, CAST(NULL AS DECIMAL(6,2)) AS weight_kg,
+       CAST(NULL AS BIGINT) AS fee_amount_fen
 FROM iceberg_lh.lh_silver.dwd_gantry_capture
-WHERE business_date < date_sub(current_date(), 90);
+WHERE business_date <  date_sub(current_date(), 90)
+  AND business_date >= date_sub(current_date(), 1095)
+UNION ALL
+-- 冷分支：STATION_PASS
+SELECT
+       business_date, event_time, event_id, 'STATION_PASS' AS event_type, plate_key, plate_masked,
+       plate_color_code, vehicle_type_code, facility_id, facility_code, road_code, section_code,
+       org_code, lane_code, travel_direction, passage_direction, longitude, latitude, speed_kph,
+       media_id, quality_flags, is_deleted, CAST(NULL AS DECIMAL(6,2)) AS weight_kg,
+       CAST(NULL AS BIGINT) AS fee_amount_fen
+FROM iceberg_lh.lh_silver.dwd_station_capture
+WHERE business_date <  date_sub(current_date(), 90)
+  AND business_date >= date_sub(current_date(), 1095)
+UNION ALL
+-- 冷分支：BOUNDARY_PASS
+SELECT
+       business_date, event_time, event_id, 'BOUNDARY_PASS' AS event_type, plate_key, plate_masked,
+       plate_color_code, vehicle_type_code, facility_id, facility_code, road_code, section_code,
+       org_code, lane_code, travel_direction, passage_direction, longitude, latitude, speed_kph,
+       media_id, quality_flags, is_deleted, CAST(NULL AS DECIMAL(6,2)) AS weight_kg,
+       CAST(NULL AS BIGINT) AS fee_amount_fen
+FROM iceberg_lh.lh_silver.dwd_boundary_capture
+WHERE business_date <  date_sub(current_date(), 90)
+  AND business_date >= date_sub(current_date(), 1095)
+UNION ALL
+-- 冷分支：SERVICE_AREA_PASS
+SELECT
+       business_date, event_time, event_id, 'SERVICE_AREA_PASS' AS event_type, plate_key,
+       plate_masked, plate_color_code, vehicle_type_code, facility_id, facility_code, road_code,
+       section_code, org_code, lane_code, travel_direction, passage_direction, longitude, latitude,
+       speed_kph, media_id, quality_flags, is_deleted, CAST(NULL AS DECIMAL(6,2)) AS weight_kg,
+       CAST(NULL AS BIGINT) AS fee_amount_fen
+FROM iceberg_lh.lh_silver.dwd_service_area_capture
+WHERE business_date <  date_sub(current_date(), 90)
+  AND business_date >= date_sub(current_date(), 1095);
 
 -- -----------------------------------------------------------------------------
 -- 12. 常用查询验证

@@ -237,3 +237,25 @@ python3 tools/unified-platform/tests/test_toolchain.py
 4. 提交注册表 + 产物；CI 用 `--check` 拦截"改了注册表没重新生成"
 
 迁移集同理：改 `appendix/E-核心DDL.sql` → `gen_migrations.py` → 提交。
+
+
+## v1.3 新增：容量模型门禁与 DDL 实跑
+
+| 工具 | 解决的问题 | 对应文档 |
+|---|---|---|
+| `model_check.py` | 容量/成本/保留期由 `docs/unified-platform/model/platform-model.yaml` 单一事实源渲染；`--check` 拦截文档漂移、约束越界与 DDL 保留期不一致 | `v1.0/01`、`v1.0/05`、`v1.0/08`、`v1.0/sql` |
+| `ddl_harness.py` | 用 PostgreSQL 执行 GaussDB 兼容子集（剥离 `DISTRIBUTE BY`），并对分区创建/删除、水位门禁、媒体分区做 12 项功能断言 | `v1.0/sql/01_gaussdb_ddl.sql` |
+
+```bash
+python3 tools/unified-platform/model_check.py --check     # CI 门禁（无需数据库）
+python3 tools/unified-platform/model_check.py --write     # 重算并回写文档生成块
+python3 tools/unified-platform/ddl_harness.py --embedded  # 内置 PostgreSQL
+python3 tools/unified-platform/ddl_harness.py --dsn "$LH_PG_DSN"
+```
+
+设计要点：
+
+- **文档里的数字是渲染结果，不是手写**：`<!-- MODEL:capacity.bom:BEGIN -->` 与 `END` 之间的表格由脚本生成，改了 YAML 不同步就失败。
+- **门禁必须能失败**：`ddl_harness.py` 对 v1.2 的 DDL 会报 2 条语句失败、8 项断言失败；对 v1.3 是 0 失败、12 项全过。这个"修复前会红"的对照写在 `docs/unified-platform/reviews/v1.3-audit/03-复算与验证报告.md`。
+- **GaussDB 差异不隐藏**：`--embedded` 只验证语法与函数逻辑，不验证目标库性能；`DISTRIBUTE BY` 等子句在验证时被剥离，目标库仍需 M0 现场探测。
+

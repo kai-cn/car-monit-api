@@ -48,8 +48,10 @@ from metric_diff import parse_rule, parse_tolerance  # noqa: E402
 # 常量：与文档约定绑定的期望值。改动需同步 README 与 08 决策记录。
 # --------------------------------------------------------------------------
 
-EXPECTED_VERSION = "v1.0"
+EXPECTED_VERSION = "v1.0"       # spec 谱系（冻结）
 EXPECTED_DATE = "2026-12-11"
+BASELINE_VERSION = "v1.3"       # v1.3 合并基线（README）
+BASELINE_DATE = "2026-12-12"
 
 EXPECTED_ENDPOINTS = 452
 EXPECTED_FIELD_MAPPINGS = 52
@@ -170,6 +172,9 @@ def check_links(report: Report) -> None:
             total += 1
             decoded = urllib.parse.unquote(target)
             resolved = (md.parent / decoded).resolve()
+            # 只校验文档集内部链接；指向仓库其他目录（../../）的链接由各目录自检
+            if SPEC_DIR.resolve() not in resolved.parents and resolved != SPEC_DIR.resolve():
+                continue
             if not resolved.exists():
                 report.error(
                     "C01",
@@ -187,10 +192,12 @@ def check_links(report: Report) -> None:
 def check_headers(report: Report) -> None:
     for md in md_files():
         head = "\n".join(read_text(md).splitlines()[:12])
-        if EXPECTED_VERSION not in head:
-            report.error("C02", f"缺少版本头 {EXPECTED_VERSION}", md.name)
-        if EXPECTED_DATE not in head:
-            report.error("C02", f"缺少日期 {EXPECTED_DATE}", md.name)
+        # README 是 v1.3 合并基线的入口，版本头单独校验（spec 谱系已冻结）
+        version, date = (BASELINE_VERSION, BASELINE_DATE) if md.name == "README.md" else (EXPECTED_VERSION, EXPECTED_DATE)
+        if version not in head:
+            report.error("C02", f"缺少版本头 {version}", md.name)
+        if date not in head:
+            report.error("C02", f"缺少日期 {date}", md.name)
 
 
 # --------------------------------------------------------------------------

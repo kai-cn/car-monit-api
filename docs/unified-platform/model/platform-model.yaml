@@ -1,0 +1,94 @@
+# 江西省高速一体化平台 · 容量与成本模型（单一事实源）
+# 规则：本文件是保留期/容量/成本的唯一输入；文档中的容量表与成本表由
+#       tools/unified-platform/model_check.py 渲染，禁止手写。
+# 单位：容量 GiB/TiB/PiB（1024 进制，与 OBS 计费一致）；吞吐 GB/s（10 进制）；金额 元。
+version: "1.3"
+as_of: "2026-12-12"
+
+inputs:
+  events_per_day_normal: 10_000_000
+  events_per_day_peak: 100_000_000
+  peak_days_per_year: 30
+  avg_event_bytes: 1536            # JSON 信封 + 原始载荷，未压缩
+  capture_share: 0.8               # 门架/收费站/省界/服务区占比
+  images_per_capture_normal: 3.0   # 1,000 万抓拍 × 3.0 = 3,000 万张
+  images_per_capture_peak: 1.0     # 1 亿抓拍 × 1.0 = 1 亿张
+  image_bytes: 358_400             # 350 KiB
+  thumb_bytes: 12_288              # 12 KiB，预生成
+  video_segments_normal: 3000
+  video_segments_peak: 10000
+  video_bytes: 5_242_880           # 5 MiB
+  query_qps_normal: 200
+  query_qps_peak: 800
+  export_jobs_normal: 20
+  export_jobs_peak: 200
+  export_max_rows: 100_000_000
+
+retention:
+  kafka_days: 7
+  gaussdb_days: 3
+  es_days: 7
+  starrocks_detail_days: 90
+  starrocks_agg_months: 13
+  starrocks_agg_5m_days: 7
+  iceberg_bronze_days: 1095
+  iceberg_silver_days: 1095
+  iceberg_gold_days: 1825
+  media_hot_days: 30
+  media_warm_days: 60
+  media_cold_days: 275
+  media_evidence_days: 1095
+  media_online_meta_days: 90
+  audit_days: 1095
+
+sizing:
+  gaussdb_row_bytes: 600           # 行 + 索引摊薄
+  gaussdb_index_factor: 1.5
+  gaussdb_replicas: 2
+  es_doc_bytes: 600                # 原始文档
+  es_disk_factor: 2.0              # ngram 倒排 + doc_values + _source 的实际盘占用倍率
+  es_replicas: 2
+  starrocks_row_bytes: 150         # 列存 + ZSTD 压缩后
+  starrocks_replicas: 3
+  starrocks_overhead: 1.2
+  iceberg_compression: 0.35
+  iceberg_silver_factor: 1.5
+  iceberg_gold_factor: 0.05
+  iceberg_snapshot_factor: 0.35
+  kafka_replicas: 3
+  kafka_broker_raw_tib: 7.68       # 2 × 3.84 TB NVMe
+  kafka_brokers: 6
+
+prices:
+  obs_standard_gib_month: 0.099
+  obs_ia_gib_month: 0.033
+  obs_archive_gib_month: 0.014
+  cdn_gib: 0.20
+  origin_gib: 0.15
+  compute_month: 114_140           # 83 节点 + 20% 机电 + 10% 支持（08 §3.2）
+  cross_az_month: 10_000           # 占位，M0 询价回填
+  network_month: 27_131            # CDN/回源/专线/NAT（08 §4）
+  backup_month: 4_000
+  contingency: 0.10
+  person_day: 1500
+  build_person_days: 1150
+  run_fte: 10
+  run_fte_cost_year: 300_000
+
+capacity:
+  # 非结构化（图片）保留期分层，单位 TiB；由 model_check.py 计算填充
+  media_hot_days: 30
+  media_warm_days: 60
+  media_cold_days: 275
+  evidence_tib: 75
+
+constraints:
+  # 硬约束：违反则 model_check.py 失败
+  max_objects_per_bucket: 20_000_000_000
+  max_es_docs_per_shard: 50_000_000
+  es_shards_per_day: 6
+  max_gaussdb_rows_online: 400_000_000
+  media_meta_online_days: 90
+  bucket_scheme: quarter          # year / quarter / month；对象数超过单桶阈值时按此分桶
+  kafka_sizing_basis: peak_day    # Kafka 按峰值日（1 亿条）而非设计上限（20k/s）采购
+  kafka_ceiling_retention_hours: 72   # 设计上限持续时，retention.bytes 兜底后的有效重放窗口
