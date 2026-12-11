@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把附录 E 的核心 DDL 拆成可执行迁移集。
 
-为什么要拆：`ctl.*` 是 PostgreSQL/GaussDB 表，走 Flyway；`lake.*` 是 Iceberg 表，
+为什么要拆：`ctl.*` 是 PostgreSQL/openGauss 表，走 Flyway；`lake.*` 是 Iceberg 表，
 必须用 Spark/Flink SQL 执行（Flyway 不认识 `USING iceberg`）。混在一个文件里，
 DBA 与数据平台只能各复制一半，迟早出现"线上少建了一张表"。
 
@@ -46,7 +46,7 @@ SECTION_MAP: dict[int, tuple[str, str]] = {
 }
 
 HEADER = {
-    "ctl": """-- 控制面表（PostgreSQL / GaussDB）
+    "ctl": """-- 控制面表（PostgreSQL / openGauss）
 -- 由 tools/unified-platform/gen_migrations.py 从 appendix/E-核心DDL.sql 生成，请勿手改。
 -- 执行：Flyway（baselineOnMigrate=true）或 psql -v ON_ERROR_STOP=1 -f
 """,
@@ -65,7 +65,7 @@ README = """# 统一平台迁移集
 
 | 目录 | 引擎 | 执行方式 | 说明 |
 |---|---|---|---|
-| `ctl/` | PostgreSQL / GaussDB | Flyway、psql | 控制面：审计、起点、缺口、修订、选主、导出、图片元数据 |
+| `ctl/` | PostgreSQL / openGauss | Flyway、psql | 控制面：审计、起点、缺口、修订、选主、导出、图片元数据 |
 | `lake/` | Iceberg v2 | `spark-sql -f` | 湖仓：Bronze/Silver/Gold；`USING iceberg` 语法 Flyway 不支持 |
 
 混在一个文件里会导致"只建了一半表"，所以按引擎拆开，各自独立演进。

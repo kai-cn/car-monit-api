@@ -239,18 +239,21 @@ python3 tools/unified-platform/tests/test_toolchain.py
 迁移集同理：改 `appendix/E-核心DDL.sql` → `gen_migrations.py` → 提交。
 
 
-## v1.3 新增：容量模型门禁与 DDL 实跑
+## v1.3/v1.4 新增：容量模型门禁、DDL 实跑与版本门禁
 
 | 工具 | 解决的问题 | 对应文档 |
 |---|---|---|
 | `model_check.py` | 容量/成本/保留期由 `docs/unified-platform/model/platform-model.yaml` 单一事实源渲染；`--check` 拦截文档漂移、约束越界与 DDL 保留期不一致 | `v1.0/01`、`v1.0/05`、`v1.0/08`、`v1.0/sql` |
-| `ddl_harness.py` | 用 PostgreSQL 执行 GaussDB 兼容子集（剥离 `DISTRIBUTE BY`），并对分区创建/删除、水位门禁、媒体分区做 12 项功能断言 | `v1.0/sql/01_gaussdb_ddl.sql` |
+| `ddl_harness.py` | 在 **openGauss 7** 与 **PostgreSQL 18** 上执行同一份 DDL（单机剥离 `DISTRIBUTE BY`），对分区创建/删除、水位门禁、媒体分区做 12 项功能断言；引擎低于基线直接拒绝 | `v1.0/sql/01_opengauss_ddl.sql` |
+| `version_check.py` | 扫描设计文档，拦截旧版本口径（Kafka 3.7+ / Redis 7 / ES 8.x / GaussDB / Iceberg 1.6+ / StarRocks 3.2+），并校验验证台的引擎下限 | `v1.0/14-版本基线与镜像清单.md` |
 
 ```bash
-python3 tools/unified-platform/model_check.py --check     # CI 门禁（无需数据库）
+python3 tools/unified-platform/model_check.py --check     # 容量/成本/保留期门禁（无需数据库）
 python3 tools/unified-platform/model_check.py --write     # 重算并回写文档生成块
-python3 tools/unified-platform/ddl_harness.py --embedded  # 内置 PostgreSQL
-python3 tools/unified-platform/ddl_harness.py --dsn "$LH_PG_DSN"
+python3 tools/unified-platform/version_check.py           # 版本口径门禁
+python3 tools/unified-platform/ddl_harness.py --dsn "$LH_OG_DSN"   # openGauss 7（目标库）
+python3 tools/unified-platform/ddl_harness.py --dsn "$LH_PG_DSN"   # PostgreSQL 18（回归代理）
+python3 tools/unified-platform/ddl_harness.py --embedded  # 内置 PG（仅应急，版本不足会拒绝）
 ```
 
 设计要点：

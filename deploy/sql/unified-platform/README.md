@@ -7,7 +7,7 @@
 
 | 目录 | 引擎 | 执行方式 | 说明 |
 |---|---|---|---|
-| `ctl/` | PostgreSQL / GaussDB | Flyway、psql | 控制面：审计、起点、缺口、修订、选主、导出、图片元数据 |
+| `ctl/` | PostgreSQL / openGauss | Flyway、psql | 控制面：审计、起点、缺口、修订、选主、导出、图片元数据 |
 | `lake/` | Iceberg v2 | `spark-sql -f` | 湖仓：Bronze/Silver/Gold；`USING iceberg` 语法 Flyway 不支持 |
 
 混在一个文件里会导致"只建了一半表"，所以按引擎拆开，各自独立演进。

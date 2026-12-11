@@ -1,4 +1,4 @@
--- 控制面表（PostgreSQL / GaussDB）
+-- 控制面表（PostgreSQL / openGauss）
 -- 由 tools/unified-platform/gen_migrations.py 从 appendix/E-核心DDL.sql 生成，请勿手改。
 -- 执行：Flyway（baselineOnMigrate=true）或 psql -v ON_ERROR_STOP=1 -f
 

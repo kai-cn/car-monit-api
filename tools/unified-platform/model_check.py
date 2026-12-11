@@ -125,7 +125,7 @@ def render_bom(r: dict, m: dict) -> str:
     b = r["bom"]
     rows = [
         ("Kafka（峰值日 × 7 天 × 3 副本）", b["kafka"], "峰值日"),
-        ("GaussDB（1 亿/日 × 3 天，含索引与主备）", b["gaussdb"], "峰值日"),
+        ("openGauss 7（1 亿/日 × 3 天，含索引与主备）", b["gaussdb"], "峰值日"),
         ("Elasticsearch（7 亿文档，ngram 倒排 × 2 副本）", b["es"], "峰值日"),
         ("StarRocks 明细（混合 90 天）", b["sr_detail"], "混合"),
         ("StarRocks 聚合（13 个月）", b["sr_agg"], "混合"),
@@ -248,7 +248,7 @@ def check_constraints(m: dict, r: dict) -> list[str]:
         errs.append(f"ES 单分片 {docs_per_shard/1e6:.1f}M 文档 超过阈值 {c['max_es_docs_per_shard']/1e6:.0f}M")
     rows = m["inputs"]["events_per_day_peak"] * m["retention"]["gaussdb_days"]
     if rows > c["max_gaussdb_rows_online"]:
-        errs.append(f"GaussDB 在线行数 {rows/1e8:.1f} 亿 超过阈值 {c['max_gaussdb_rows_online']/1e8:.1f} 亿")
+        errs.append(f"openGauss 在线行数 {rows/1e8:.1f} 亿 超过阈值 {c['max_gaussdb_rows_online']/1e8:.1f} 亿")
     if not r["kafka_ok"] and c.get("kafka_sizing_basis") != "peak_day":
         errs.append(f"Kafka 设计上限 20k/s × 7 天需 {r['kafka_ceiling_need']:.1f} TiB，"
                     f"裸盘仅 {r['kafka_raw']:.1f} TiB（80% 水位 {r['kafka_raw']*0.8:.1f} TiB）")
@@ -257,10 +257,10 @@ def check_constraints(m: dict, r: dict) -> list[str]:
 
 def check_ddl(m: dict) -> list[str]:
     errs = []
-    sql01 = (DOCS / "v1.0/sql/01_gaussdb_ddl.sql").read_text(encoding="utf-8")
-    m1 = re.search(r"\('gaussdb_online',\s*(\d+)", sql01)
+    sql01 = (DOCS / "v1.0/sql/01_opengauss_ddl.sql").read_text(encoding="utf-8")
+    m1 = re.search(r"\('opengauss_online',\s*(\d+)", sql01)
     if not m1 or int(m1.group(1)) != m["retention"]["gaussdb_days"]:
-        errs.append(f"GaussDB 保留期配置与模型不一致：{m1.group(1) if m1 else 'missing'}")
+        errs.append(f"openGauss 保留期配置与模型不一致：{m1.group(1) if m1 else 'missing'}")
     if "lh_drop_partitions(p_keep_days int DEFAULT NULL)" not in sql01:
         errs.append("lh_drop_partitions 必须从 lh_retention_config 读取保留期（DEFAULT NULL）")
     sql03 = (DOCS / "v1.0/sql/03_starrocks_ddl.sql").read_text(encoding="utf-8")

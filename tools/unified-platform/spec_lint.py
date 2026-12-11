@@ -50,7 +50,7 @@ from metric_diff import parse_rule, parse_tolerance  # noqa: E402
 
 EXPECTED_VERSION = "v1.0"       # spec 谱系（冻结）
 EXPECTED_DATE = "2026-12-11"
-BASELINE_VERSION = "v1.3"       # v1.3 合并基线（README）
+BASELINE_VERSION = "v1.4"       # v1.4 目标库校准基线（README）
 BASELINE_DATE = "2026-12-12"
 
 EXPECTED_ENDPOINTS = 452
