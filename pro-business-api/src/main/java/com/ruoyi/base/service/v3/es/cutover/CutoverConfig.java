@@ -22,7 +22,18 @@ public class CutoverConfig {
     }
 
     @Bean
-    public CutoverService cutoverService(ActivationGate gate, RestHighLevelClient esClient) {
-        return new CutoverService(gate, new EsAliasSwapper(esClient));
+    public AliasInspector aliasInspector(RestHighLevelClient esClient) {
+        return new EsAliasInspector(esClient);
+    }
+
+    @Bean
+    public CutoverAudit cutoverAudit() {
+        return new LoggingCutoverAudit();
+    }
+
+    @Bean
+    public CutoverService cutoverService(ActivationGate gate, RestHighLevelClient esClient,
+                                        AliasInspector inspector, CutoverAudit audit) {
+        return new CutoverService(gate, new EsAliasSwapper(esClient), inspector, audit);
     }
 }
