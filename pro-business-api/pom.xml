@@ -50,6 +50,14 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- H2：T-16 的 Gold 取数测试需要一条真实 SQL 执行路径。
+             用 H2 而不是 mock Connection，是为了让"SUM/AVG/BETWEEN/IN"这些
+             真正会写错的语法在 CI 里就跑一遍。 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Spring Kafka：Boot 4 把 KafkaAutoConfiguration 拆成独立模块，
              必须用 starter 才能拿到 kafkaListenerContainerFactory（原来只引 spring-kafka） -->
         <dependency>

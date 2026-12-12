@@ -1,7 +1,9 @@
 package com.ruoyi.base.portal;
 
 import com.ruoyi.base.auth.OrgScopeGuard;
+import com.ruoyi.base.rollout.DomainSwitches;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -20,16 +22,28 @@ import org.springframework.core.Ordered;
 @Configuration
 public class PortalConfig {
 
+    /**
+     * 未接入 Gold 时的默认数据源。{@code traffic.portal.toll.gold.enabled=true} 时由
+     * {@code TollAdapterConfig} 提供真正的 Gold 读实现，这里让位（否则同类型两个 Bean 冲突）。
+     */
     @Bean
+    @ConditionalOnProperty(name = "traffic.portal.toll.gold.enabled", havingValue = "false", matchIfMissing = true)
     public MetricsSource metricsSource() {
         return new UnavailableMetricsSource("Gold 指标表尚未接入（依赖 T-09/T-13 产出）");
+    }
+
+    /** 六域灰度开关：{@code traffic.rollout.<domain>=off|shadow|on}，缺省 OFF。 */
+    @Bean
+    public DomainSwitches domainSwitches(org.springframework.core.env.Environment environment) {
+        return DomainSwitches.from(environment);
     }
 
     @Bean
     public PortalMetricsService portalMetricsService(MetricsSource metricsSource,
                                                      PortalQueryValidator validator,
-                                                     OrgScopeGuard orgScopeGuard) {
-        return new PortalMetricsService(metricsSource, validator, orgScopeGuard);
+                                                     OrgScopeGuard orgScopeGuard,
+                                                     DomainSwitches domainSwitches) {
+        return new PortalMetricsService(metricsSource, validator, orgScopeGuard, domainSwitches);
     }
 
     /**
