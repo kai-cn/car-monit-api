@@ -3,6 +3,7 @@ package com.ruoyi.base.portal;
 import com.ruoyi.base.auth.AuthErrorWriter;
 import com.ruoyi.base.auth.OrgScopeGuard;
 import com.ruoyi.base.auth.PortalPrincipal;
+import com.ruoyi.base.rollout.DomainSwitches;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,16 +29,31 @@ public class PortalMetricsService {
     private final MetricsSource source;
     private final PortalQueryValidator validator;
     private final OrgScopeGuard orgScopeGuard;
+    private final DomainSwitches switches;
 
+    /** 未接入灰度开关时的兼容构造：等价于"全部域 ON"，保持既有行为不变。 */
     public PortalMetricsService(MetricsSource source, PortalQueryValidator validator, OrgScopeGuard orgScopeGuard) {
+        this(source, validator, orgScopeGuard, DomainSwitches.allOn());
+    }
+
+    public PortalMetricsService(MetricsSource source, PortalQueryValidator validator,
+                                OrgScopeGuard orgScopeGuard, DomainSwitches switches) {
         this.source = source;
         this.validator = validator;
         this.orgScopeGuard = orgScopeGuard;
+        this.switches = switches == null ? DomainSwitches.allOff() : switches;
     }
 
     public Map<String, Object> query(String metricId, MetricsQuery query, PortalQueryValidator.Kind kind,
                                      HttpServletRequest request) {
         validator.validate(query, kind);
+
+        // 灰度开关在鉴权之前：域关闭时连"你有没有权限"都不该回答，
+        // 否则 403/503 的差异会泄露"这个域存在但你没权限"。
+        String domain = DomainSwitches.domainOf(metricId);
+        if (!domain.isEmpty() && !switches.readable(domain)) {
+            throw PortalException.unavailable("域 " + domain + " 未开放（灰度开关 off）：" + metricId);
+        }
 
         PortalPrincipal principal = principal();
         if (!principal.hasScope(SCOPE_READ)) {
