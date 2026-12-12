@@ -58,7 +58,10 @@ class BigscreenHeaderFilterTest {
         assertThat(result.getResponse().getHeader(BigscreenHeaderFilter.HDR_SOURCE)).isEqualTo("GOLD_DWS");
         assertThat(result.getResponse().getHeader(BigscreenHeaderFilter.HDR_DEGRADE)).isEqualTo("L0");
         assertThat(result.getResponse().getHeader(BigscreenHeaderFilter.HDR_CACHE)).isEqualTo("HIT");
-        assertThat(result.getResponse().getHeader(BigscreenHeaderFilter.HDR_AGE_MS)).isEqualTo("0");
+        // age 是"现在 - asOf"，两次取时钟之间可能跨 1ms；断言"是一个很小的非负数"，
+        // 而不是死等 0——写死 0 会让这条用例在负载高的机器上随机红。
+        assertThat(Integer.parseInt(result.getResponse().getHeader(BigscreenHeaderFilter.HDR_AGE_MS)))
+                .isBetween(0, 1_000);
     }
 
     @Test
