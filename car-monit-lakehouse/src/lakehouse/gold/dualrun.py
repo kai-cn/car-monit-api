@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Mapping, Sequence
 
 from pyiceberg.catalog import Catalog
@@ -385,6 +385,59 @@ class DualRunReport:
         return "\n".join(lines)
 
 
+@dataclass
+class DualRunRangeReport:
+    """多日双跑的汇总（定时化入口：一次调度覆盖一个回溯窗口）。"""
+
+    start: date
+    end: date
+    days: list[DualRunReport] = field(default_factory=list)
+    #: 某天重算抛异常时记这里，不让它拖垮整批——但整批结论仍是 FAIL。
+    errors: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors and all(d.ok for d in self.days)
+
+    @property
+    def total_diffs(self) -> int:
+        return sum(d.total_diffs for d in self.days)
+
+    @property
+    def failed_days(self) -> tuple[str, ...]:
+        return tuple(d.business_date.isoformat() for d in self.days if not d.ok)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "start": self.start.isoformat(),
+            "end": self.end.isoformat(),
+            "ok": self.ok,
+            "totalDiffs": self.total_diffs,
+            "failedDays": list(self.failed_days),
+            "errors": dict(self.errors),
+            "days": [d.as_dict() for d in self.days],
+        }
+
+    def to_markdown(self) -> str:
+        head = "PASS" if self.ok else "FAIL"
+        lines = [
+            f"## 双跑区间 {self.start.isoformat()} ～ {self.end.isoformat()}",
+            "",
+            f"- 结论：**{head}**，{len(self.days)} 天，累计差异 {self.total_diffs} 处",
+            "",
+            "| 业务日 | 差异 | 失败表 | 结论 |",
+            "|---|---:|---|---|",
+        ]
+        for d in self.days:
+            lines.append(
+                f"| {d.business_date.isoformat()} | {d.total_diffs} "
+                f"| {', '.join(d.failed_tables) or '-'} | {'PASS' if d.ok else 'FAIL'} |"
+            )
+        for day, err in self.errors.items():
+            lines.append(f"| {day} | - | 重算异常：{err} | FAIL |")
+        return "\n".join(lines)
+
+
 # ---------------------------------------------------------------------------
 # 读取已存的 Gold
 # ---------------------------------------------------------------------------
@@ -700,3 +753,50 @@ def compare_day(
         report.tables[spec.name] = comparison
 
     return report
+
+
+def compare_range(
+    catalog: Catalog,
+    start: date,
+    end: date,
+    *,
+    registry: reg.MetricRegistry | None = None,
+    themes: Sequence[str] | None = None,
+    rows_by_table: Mapping[date, Mapping[str, Sequence[Mapping[str, Any]]]] | None = None,
+    sample_limit: int = SAMPLE_LIMIT,
+    on_error: Callable[[date, Exception], bool] | None = None,
+) -> DualRunRangeReport:
+    """逐日双跑并汇总。定时化入口：一次调度覆盖一个回溯窗口。
+
+    ``on_error``
+        某天重算抛异常时的回调，返回 ``True`` 表示"跳过这天继续"（例如
+        Silver 那天还没落地）；默认 ``None`` 表示异常直接冒泡。无论是否
+        跳过，``errors`` 都会记录，整批 ``ok`` 都是 ``False``——跳过只是
+        "不让一天拖垮整批"，不是"这天没问题"。
+    """
+
+    if end < start:
+        raise ValueError(f"结束日 {end} 早于起始日 {start}")
+    reg_ = registry or reg.default_metric_registry()
+    result = DualRunRangeReport(start=start, end=end)
+    day = start
+    while day <= end:
+        try:
+            result.days.append(
+                compare_day(
+                    catalog,
+                    day,
+                    registry=reg_,
+                    themes=themes,
+                    rows_by_table=(
+                        rows_by_table.get(day) if rows_by_table is not None else None
+                    ),
+                    sample_limit=sample_limit,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 - 定时化要能跳过坏的一天
+            if on_error is None or not on_error(day, exc):
+                raise
+            result.errors[day.isoformat()] = f"{type(exc).__name__}: {exc}"
+        day += timedelta(days=1)
+    return result

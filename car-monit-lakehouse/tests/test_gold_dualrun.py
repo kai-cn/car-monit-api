@@ -7,6 +7,7 @@
 2. `diff_within` —— 逐格容差判定。重点在 NULL：``None`` 与 ``0`` 不是一回事。
 3. `compare_table` —— 纯函数层：行键差、数值差、Top-N 集合、版本错配。
 4. `compare_day` —— 端到端：先物化再双跑应当 PASS；改坏一个数必须红。
+5. `compare_range` —— 定时化入口：多日汇总、失败日定位、异常跳过仍判 FAIL。
 """
 
 from __future__ import annotations
@@ -424,3 +425,116 @@ class TestCompareDay:
         assert comparison.stored_rows == 0
         assert comparison.recomputed_rows == 0
         assert comparison.ok
+
+
+
+# ---------------------------------------------------------------------------
+# 5. compare_range —— 定时化入口（区间汇总）
+# ---------------------------------------------------------------------------
+
+
+class TestCompareRange:
+    def test_two_days_both_pass(self, gold_catalog):
+        """物化两天 → 区间双跑应全绿。"""
+
+        d1, d2 = DAY, date(2026, 12, 12)
+        for day in (d1, d2):
+            GoldPipeline(gold_catalog).run(day, rows_by_table=full_rows())
+
+        report = dualrun.compare_range(
+            gold_catalog, d1, d2,
+            rows_by_table={d1: full_rows(), d2: full_rows()},
+        )
+        assert report.ok
+        assert len(report.days) == 2
+        assert report.total_diffs == 0
+        assert report.failed_days == ()
+        assert "PASS" in report.to_markdown()
+
+    def test_one_bad_day_makes_range_fail(self, gold_catalog, monkeypatch):
+        """某天 report 不 OK → 区间 FAIL，failed_days 精确指出是哪天。"""
+
+        GoldPipeline(gold_catalog).run(DAY, rows_by_table=full_rows())
+        good = dualrun.compare_day(
+            gold_catalog, DAY, rows_by_table=full_rows()
+        )
+        assert good.ok
+        # 构造一个失败报告：某张表多出一行（GHOST），必然 FAIL
+        spec = table_spec(reg.THEME_GANTRY_5M)
+        bad_table = dualrun.compare_table(
+            spec,
+            [_row(spec, window=NOW, gantry_id="GHOST", capture_cnt=1)],
+            [],
+            metrics=[_metric("traffic.flow.series")],
+        )
+        assert not bad_table.ok
+        bad = dualrun.DualRunReport(
+            business_date=date(2026, 12, 12),
+            computed_at=NOW,
+            algorithm_version=good.algorithm_version,
+            tables={spec.name: bad_table},
+        )
+        assert not bad.ok
+
+        def fake(catalog, day, **kwargs):
+            return good if day == DAY else bad
+
+        monkeypatch.setattr(dualrun, "compare_day", fake)
+        report = dualrun.compare_range(gold_catalog, DAY, date(2026, 12, 12))
+        assert not report.ok
+        assert report.failed_days == ("2026-12-12",)
+        assert report.total_diffs == bad.total_diffs
+        assert "FAIL" in report.to_markdown()
+
+    def test_skip_errors_records_but_continues(self, gold_catalog, monkeypatch):
+        """on_error 返回 True 时跳过坏日继续，但整批仍 FAIL。"""
+
+        calls: list[date] = []
+        real = dualrun.compare_day
+
+        def flaky(catalog, day, **kwargs):
+            if day == date(2026, 12, 12):
+                raise RuntimeError("临时故障")
+            return real(catalog, day, **kwargs)
+
+        monkeypatch.setattr(dualrun, "compare_day", flaky)
+
+        def on_error(day: date, exc: Exception) -> bool:
+            calls.append(day)
+            return True
+
+        report = dualrun.compare_range(
+            gold_catalog, DAY, date(2026, 12, 12),
+            rows_by_table={DAY: full_rows(), date(2026, 12, 12): full_rows()},
+            on_error=on_error,
+        )
+        assert calls == [date(2026, 12, 12)]
+        assert len(report.days) == 1
+        assert "2026-12-12" in report.errors
+        assert not report.ok  # 跳过不等于通过
+
+    def test_error_bubbles_without_callback(self, gold_catalog, monkeypatch):
+        """没给 on_error 时异常直接冒泡（默认严格，不静默吞错）。"""
+
+        def boom(catalog, day, **kwargs):
+            raise RuntimeError("boom")
+
+        monkeypatch.setattr(dualrun, "compare_day", boom)
+        with pytest.raises(RuntimeError, match="boom"):
+            dualrun.compare_range(gold_catalog, DAY, DAY)
+
+    def test_reversed_range_rejected(self, gold_catalog):
+        with pytest.raises(ValueError, match="早于"):
+            dualrun.compare_range(gold_catalog, date(2026, 12, 12), DAY)
+
+    def test_as_dict_shape(self, gold_catalog):
+        GoldPipeline(gold_catalog).run(DAY, rows_by_table=full_rows())
+        report = dualrun.compare_range(
+            gold_catalog, DAY, DAY,
+            rows_by_table={DAY: full_rows()},
+        )
+        body = report.as_dict()
+        assert body["start"] == DAY.isoformat()
+        assert body["end"] == DAY.isoformat()
+        assert body["ok"] is True
+        assert body["days"][0]["businessDate"] == DAY.isoformat()

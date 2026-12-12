@@ -1,13 +1,13 @@
 ........................................................................ [ 13%]
 ........................................................................ [ 26%]
-........................................................................ [ 40%]
+........................................................................ [ 39%]
 ........................................................................ [ 53%]
-........................................................................ [ 67%]
-........................................................................ [ 80%]
-........................................................................ [ 94%]
-................................                                         [100%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 92%]
+......................................                                   [100%]
 =============================== warnings summary ===============================
-tests/test_gold_dualrun.py: 6 warnings
+tests/test_gold_dualrun.py: 9 warnings
 tests/test_gold_pipeline.py: 37 warnings
 tests/test_silver_availability.py: 5 warnings
 tests/test_silver_pipeline.py: 11 warnings
@@ -15,10 +15,11 @@ tests/test_silver_reconcile.py: 4 warnings
   /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:721: UserWarning: Delete operation did not match any records
     self.delete(
 
+tests/test_gold_dualrun.py::TestCompareRange::test_two_days_both_pass
 tests/test_gold_pipeline.py::TestIdempotency::test_other_days_are_untouched
 tests/test_gold_pipeline.py::TestMissingInput::test_zero_events_is_empty_not_degraded
   /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:1795: UserWarning: Delete operation did not match any records
     tx.delete(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-536 passed, 65 warnings in 32.73s
+542 passed, 69 warnings in 33.59s

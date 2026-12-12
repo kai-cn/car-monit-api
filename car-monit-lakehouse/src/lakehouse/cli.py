@@ -148,7 +148,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_dual = sub.add_parser("dualrun", help="双跑比对：重算 Gold 与表里已存的数比")
     _add_common(p_dual)
-    p_dual.add_argument("--date", required=True, help="业务日 YYYY-MM-DD（上海时区）")
+    p_dual.add_argument("--date", help="业务日 YYYY-MM-DD（上海时区），单日模式")
+    p_dual.add_argument("--start", help="区间起始日，定时化模式（配 --end 用）")
+    p_dual.add_argument("--end", help="区间结束日（含）")
+    p_dual.add_argument(
+        "--skip-errors",
+        action="store_true",
+        help="区间模式下某天重算异常时跳过继续（仍计入失败）",
+    )
     p_dual.add_argument(
         "--theme",
         default="",
@@ -611,17 +618,41 @@ def cmd_dualrun(args: argparse.Namespace) -> int:
     ``dualrun`` 比的是**数值**（算得对不对）。两者都过才算这一天可信。
     """
 
-    from .gold.dualrun import compare_day
+    from .gold.dualrun import compare_day, compare_range
+
+    has_date = bool(args.date)
+    has_range = bool(args.start or args.end)
+    if has_date == has_range:
+        print("二选一：用 --date 跑单日，或用 --start/--end 跑区间", file=sys.stderr)
+        return 2
+    if has_range and not (args.start and args.end):
+        print("区间模式必须同时给 --start 和 --end", file=sys.stderr)
+        return 2
 
     cfg = _cfg(args)
     catalog = build_catalog(cfg)
     themes = [t for t in args.theme.split(",") if t] or None
-    report = compare_day(
-        catalog,
-        date.fromisoformat(args.date),
-        themes=themes,
-        sample_limit=args.samples,
-    )
+
+    if has_range:
+        report = compare_range(
+            catalog,
+            date.fromisoformat(args.start),
+            date.fromisoformat(args.end),
+            themes=themes,
+            sample_limit=args.samples,
+            on_error=(
+                (lambda _d, exc: log.warning("双跑跳过异常日", extra={"error": str(exc)}) or True)
+                if args.skip_errors
+                else None
+            ),
+        )
+    else:
+        report = compare_day(
+            catalog,
+            date.fromisoformat(args.date),
+            themes=themes,
+            sample_limit=args.samples,
+        )
 
     text = report.to_markdown()
     if args.out:

@@ -81,6 +81,10 @@ run_gold "$WORK/gold2.json"
 step "dualrun（重算 vs 表里已存，应 0 差异）"
 python3 -m lakehouse.cli dualrun --date 2026-12-11
 
+step "dualrun 区间模式（定时化入口，start=end）"
+python3 -m lakehouse.cli dualrun --start 2026-12-11 --end 2026-12-11 --out "$WORK/dualrun-range.json" > /dev/null
+python3 -c 'import json; d=json.load(open("'"$WORK"'/dualrun-range.json")); print("区间:", d["start"], "~", d["end"], "| 结论:", "PASS" if d["ok"] else "FAIL", "| 天数:", len(d["days"]))'
+
 step "layer-contract（Gold 要的输入 Silver 是否真的产出）"
 PYTHONPATH="$ROOT/src" python3 "$ROOT/scripts/check_layer_contract.py" --strict | tail -20
 
