@@ -20,6 +20,17 @@
 | `reconcile_bronze.py` | Bronze offset 对账、缺口分类 | 02 §12、附录 E | 是（缺口签字前可先算） |
 | `gen_migrations.py` | 附录 E → 可执行迁移集（ctl/lake 分流） | 附录 E、04 §10.1 | 是 |
 | `es_cutover.py` | ES 五步门禁：就绪校验 + 原子别名切换 + 回滚 | 08 P1-11、04 §10.2 | 是（切流决策仍需人签字） |
+| `version_check.py` | 版本基线单一事实源（V01–V03）：文档版本头与产物一致 | README §1、附录 A | 是 |
+| `model_check.py` | 容量/成本/保留期模型可复算（YAML 为唯一事实源） | 06 容量模型 | 是 |
+| `runbook_check.py` | 六域 × 四要素灰度 Runbook 完整 | 16 灰度 Runbook | 是（切流仍需签字） |
+| `matrix_review.py` | 452 矩阵处置码复核（M01–M05） | 11 矩阵 | 是（处置码需业务签字） |
+| `dr_check.py` | 灾备 RTO/RPO 预算逐环节可加总 | v1.6-dr 方案 | 是（实测值待演练） |
+| `golive_check.py` | Go-Live 11 项清单：证据文件存在 + 责任人 + 签字位 | 17 Go-Live 清单 | 是（签字本身需人） |
+| `workflow_check.py` | 门禁自身的自洽：`gate.needs` 覆盖引用、脚本存在、`if: always()`、工具清单同步 | 本文件 | 是 |
+| `ddl_harness.py` | DDL 在真实引擎（openGauss 7 / PG 18）上跑 | 附录 E | 是（需容器） |
+| `portal_parity.py` | Portal 指标双读影子比对（0 分容差） | 05 Portal | 是（现网 SQL 待提供） |
+| `negative_cases.py` | 16 条负向样本的唯一来源（Python/Java/Flink 三方共用） | 02 §13 | 是 |
+| `doc_consistency.py` | 台账条数与 README 声明一致 | backlog.csv | 是 |
 
 需要外部输入的（UUM 契约、GaussDB 解码能力、OBS/Catalog POC、业务口径签字、
 PII/保留签字、RTO/RPO）**不在本目录**——那些等签字，不是写代码能解决的。

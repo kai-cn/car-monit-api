@@ -19,6 +19,11 @@ W02 needs 里的每个 job 必须在工作流中真实定义
 W03 每个 job 至少一个 step，且每个 step 有 `run` 或 `uses`
 W04 工作流里 `python tools/unified-platform/<x>.py` 引用的脚本必须存在
 W05 gate 必须 `if: always()`，否则前置失败时会被 skip
+W06 本目录的每个门禁脚本都必须登记在 README 的「工具清单」表里
+
+W06 的由来：`version_check` / `model_check` / `runbook_check` / `matrix_review` /
+`dr_check` / `golive_check` 六个脚本加进来时都没登记，清单表停在 v1.3 的八行。
+下一个接手的人按清单找门禁，会以为这六个不存在。
 
 用法
 ----
@@ -37,7 +42,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/unified-platform-spec.yml"
+TOOLS_README = ROOT / "tools/unified-platform/README.md"
+TOOL_DIR = ROOT / "tools/unified-platform"
 GATE_JOB = "gate"
+
+# 目录里的库模块/样本源不算"门禁脚本"，不要求在清单表里出现
+NOT_A_GATE = {"jcs.py", "negative_cases.py", "gen_metric_fixtures.py"}
 
 # gate 的汇总步骤里形如 `${{ needs.python-suites.result }}`
 NEEDS_REF = re.compile(r"needs\.([A-Za-z0-9_-]+)\.result")
@@ -110,6 +120,22 @@ def check_text(text: str) -> list[str]:
     if str(gate.get("if", "")).strip() != "always()":
         errors.append("W05 `gate` 必须写 `if: always()`，否则前置 job 失败时它会被 skip")
 
+    errors.extend(_check_tools_index())
+
+    return errors
+
+
+def _check_tools_index() -> list[str]:
+    """W06：门禁脚本与 README 工具清单表双向一致。"""
+
+    if not TOOLS_README.exists():
+        return ["W06 缺少 tools/unified-platform/README.md，工具清单无从校验"]
+    text = TOOLS_README.read_text(encoding="utf-8")
+    listed = set(re.findall(r"^\| `([A-Za-z0-9_]+\.py)`", text, re.M))
+    all_scripts = {p.name for p in TOOL_DIR.glob("*.py") if not p.name.startswith("_")}
+    must_list = all_scripts - NOT_A_GATE
+    errors = [f"W06 门禁脚本未登记在 README 工具清单：{n}" for n in sorted(must_list - listed)]
+    errors += [f"W06 README 工具清单里有不存在的脚本：{n}" for n in sorted(listed - all_scripts)]
     return errors
 
 
@@ -147,7 +173,19 @@ def selftest() -> int:
     )
     assert any("W04" in e for e in check_text(broken4)), "W04 未按预期报错"
 
-    print("workflow_check selftest: 4 个负向用例全部按预期报错")
+    # 负向 5：清单表漏登记一个门禁脚本
+    readme = TOOLS_README.read_text(encoding="utf-8")
+    broken5 = readme.replace("| `workflow_check.py` |", "| `workflow_check_x.py` |", 1)
+    assert broken5 != readme, "负向 5 构造失败：没找到清单行"
+    orig = TOOLS_README.read_text(encoding="utf-8")
+    TOOLS_README.write_text(broken5, encoding="utf-8")
+    try:
+        caught = [e for e in check_text(original) if "W06" in e]
+    finally:
+        TOOLS_README.write_text(orig, encoding="utf-8")
+    assert caught, "W06 未按预期报错"
+
+    print("workflow_check selftest: 5 个负向用例全部按预期报错")
     return 0
 
 
@@ -164,7 +202,10 @@ def main(argv: list[str] | None = None) -> int:
     if not errors:
         doc = load()
         jobs = list((doc.get("jobs") or {}))
-        print(f"✓ CI 工作流自洽：{len(jobs)} 个 job，gate 的 needs 覆盖全部引用")
+        print(
+            f"✓ 工程门禁自洽：{len(jobs)} 个 job，gate 的 needs 覆盖全部引用，"
+            "工具清单与脚本一一对应"
+        )
     return 0 if not errors else 1
 
 

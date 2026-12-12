@@ -709,6 +709,21 @@ class WorkflowGateTest(unittest.TestCase):
         self.assertNotEqual(broken, self.original, "构造失败：没找到 gate 的 if")
         self.assertTrue(any("W05" in e for e in self.mod.check_text(broken)))
 
+    def test_tools_index_missing_entry_detected(self) -> None:
+        """清单表漏登记门禁脚本必须报错（v1.3 之后六个脚本都没登记过）。"""
+
+        readme = self.mod.TOOLS_README
+        original = readme.read_text(encoding="utf-8")
+        broken = original.replace("| `golive_check.py` |", "| `golive_check_x.py` |", 1)
+        self.assertNotEqual(broken, original, "构造失败：没找到清单行")
+        readme.write_text(broken, encoding="utf-8")
+        try:
+            errors = self.mod.check()
+        finally:
+            readme.write_text(original, encoding="utf-8")
+        self.assertTrue(any("W06" in e for e in errors))
+        self.assertEqual(self.mod.check(), [], "还原后必须重新全绿")
+
     def test_missing_gate_script_detected(self) -> None:
         broken = self.original.replace(
             "python tools/unified-platform/golive_check.py",
