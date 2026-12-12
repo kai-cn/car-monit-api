@@ -314,7 +314,8 @@ NEGATIVE_CASES: list[tuple[str, dict[str, Any], list[str]]] = [
     ("e005_missing_pk", _mutate(payload={"other": "x"}), ["E005"]),
     ("e006_source_key", _mutate(sourceKey="WRONG"), ["E006"]),
     ("e007_operation", _mutate(operation="UPSERT"), ["E007"]),
-    ("e008_delete_payload", _mutate(operation="DELETE", payload={"big_id": "x"}), ["E006", "E007", "E008"]),
+    # DELETE 不参与主键推导，因此这里只有"能力不支持 + payload 非空"，没有 E006
+    ("e008_delete_payload", _mutate(operation="DELETE", payload={"big_id": "x"}), ["E007", "E008"]),
     ("v001_unknown_quality", _mutate(versionQuality="ORDERED"), ["V001"]),
     ("v002_ordered_quality", _mutate(sourceVersion="v1", versionQuality="SOURCE_VERSION_UNKNOWN"), ["V002"]),
     ("t001_unknown_tz", _mutate(sourceTimeZone="Mars/Olympus"), ["T001"]),
@@ -354,6 +355,35 @@ def test_golden_events_pass_on_both_sides() -> None:
         assert py_ok, f"{event.get('eventId')}: Python 拒收 {py_codes}"
         assert result.get("ok") is True, f"{event.get('eventId')}: Java 拒收 {result}"
         assert result.get("codes") == [], f"{event.get('eventId')}: Java 报了错码 {result}"
+
+
+def test_legal_delete_passes_on_both_sides(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """合法 DELETE 不能被主键规则误杀（跨语言）。
+
+    现网注册表里没有来源支持 DELETE，这条语义只被负向用例间接覆盖：把主键推导改回
+    "无条件执行"，负向用例只是多报一个 E006，看起来仍然"两侧一致"，而真正的合法
+    DELETE 会被 E005 直接拒收——这正是修复前 Java/Python 各自的真实缺陷。
+
+    这里临时给 GantryCapture 放开 DELETE 能力，喂一条空 payload 的 DELETE：
+    两侧都不应出现 E005/E006/E008。S* 不参与断言（schema 是构建期按旧能力生成的
+    静态文件，且 Java 运行时按设计不做 JSON Schema 校验）。
+    """
+
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    for source in registry["sources"]:
+        if source["sourceSystem"] == "HUAWEI_IOTDA" and source["sourceEventType"] == "GantryCapture":
+            source["operations"]["supported"] = ["INSERT", "UPDATE", "DELETE"]
+    registry_path = tmp_path / "registry-with-delete.json"
+    registry_path.write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(validate_events, "REGISTRY", registry_path)
+
+    event = _mutate(operation="DELETE", payload={})
+    _py_ok, py_codes = _python_judgement(event)
+    assert py_codes == [], f"合法 DELETE 被信封规则误杀：{py_codes}"
+
+    result = _run_java("validate", [event], registry=registry_path)[0]
+    assert result.get("codes") == [], f"Java 侧误杀合法 DELETE：{result}"
+    assert result.get("ok") is True, result
 
 
 # ---------------------------------------------------------------------------

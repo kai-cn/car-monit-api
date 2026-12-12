@@ -182,15 +182,21 @@ class Validator:
             err("E004", "payload 必须是对象")
             payload = {}
 
-        source_key = event.get("sourceKey")
-        want_key = expected_source_key(src, payload)
-        if want_key is None:
-            missing = [c for c in src["primaryKey"]["columns"] if c not in payload]
-            err("E005", f"payload 缺少主键列 {missing}")
-        elif source_key != want_key:
-            err("E006", f"sourceKey={source_key!r} 与主键推导值 {want_key!r} 不一致")
-
         op = event.get("operation")
+
+        # DELETE 的业务键只落在信封 sourceKey 上，payload 必须是空对象（E008）：
+        # 拿空 payload 推导主键必然"缺列"，会把合法 DELETE 误判成 E005；拿非空 payload
+        # 推导又只是在 E008 之上叠一条无意义的 E006。所以 DELETE 整段跳过推导，
+        # sourceKey 非空由 S 组规则兜底。语义与 Java 运行时 EventValidator.checkSourceKey 对齐。
+        if op != "DELETE":
+            source_key = event.get("sourceKey")
+            want_key = expected_source_key(src, payload)
+            if want_key is None:
+                missing = [c for c in src["primaryKey"]["columns"] if c not in payload]
+                err("E005", f"payload 缺少主键列 {missing}")
+            elif source_key != want_key:
+                err("E006", f"sourceKey={source_key!r} 与主键推导值 {want_key!r} 不一致")
+
         allowed = src["operations"]["supported"]
         if op not in allowed:
             err("E007", f"operation={op!r} 不在该来源能力 {allowed} 内")

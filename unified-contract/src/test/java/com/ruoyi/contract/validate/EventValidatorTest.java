@@ -141,6 +141,34 @@ public class EventValidatorTest {
     }
 
     @Test
+    public void deleteEmptyPayloadDoesNotRequirePrimaryKey() {
+        // DELETE 的业务键在信封 sourceKey 上，payload 必须是空对象；
+        // 若仍按 payload 推导主键，会误报 E005 —— Python 侧与 schema 已按此语义修正
+        Map<String, SourceSpec> map = new LinkedHashMap<String, SourceSpec>();
+        SourceSpec revision = new SourceSpec("TEST", "Revision",
+                Arrays.asList("id"), true,
+                Arrays.asList("INSERT", "DELETE"), "Asia/Shanghai", null);
+        map.put(revision.key(), revision);
+        EventValidator validator = new EventValidator(new SourceRegistry(map), true);
+
+        Map<String, JsonValue> event = base();
+        event.put("eventId", JsonValue.of("TEST:Revision:1"));
+        event.put("sourceSystem", JsonValue.of("TEST"));
+        event.put("sourceEventType", JsonValue.of("Revision"));
+        event.put("sourceKey", JsonValue.of("1"));
+        event.put("operation", JsonValue.of("DELETE"));
+        event.put("payload", JsonValue.object(new LinkedHashMap<String, JsonValue>()));
+        event.put("plateGroupKey", JsonValue.ofNull());
+
+        List<String> errorCodes = EventValidator.errorCodes(
+                validator.validate(JsonValue.object(event)));
+        assertFalse("DELETE 空 payload 不应报 E005: " + errorCodes,
+                errorCodes.contains("E005"));
+        assertFalse("DELETE 空 payload 不应报 E008: " + errorCodes,
+                errorCodes.contains("E008"));
+    }
+
+    @Test
     public void v001MissingVersionNeedsUnknownQuality() {
         Map<String, JsonValue> event = base();
         event.put("versionQuality", JsonValue.of("ORDERED"));

@@ -108,7 +108,9 @@ cat events.ndjson | python3 tools/unified-platform/validate_events.py -
 规则分组：`S` 结构、`E` 信封、`V` 版本、`T` 时间、`H` 哈希、`P` 车牌。几条关键的：
 
 - `E002/E003`：`eventId` 前缀与事件类型必须和 `sourceSystem/sourceEventType` 一致（`IOTDA` 作为 `HUAWEI_IOTDA` 别名）
-- `E006`：`sourceKey` 必须等于主键列推导值（多列按 `k1=v1|k2=v2` 字典序）
+- `E005/E006`：`payload` 必须含主键列，且 `sourceKey` 等于主键列推导值（多列按 `k1=v1|k2=v2` 字典序）。
+  **`DELETE` 不参与推导**——业务键只在信封 `sourceKey` 上，`payload` 必须为空对象（`E008`），
+  再拿空 `payload` 推主键只会把合法删除判成缺列
 - `E007`：`operation` 必须在该来源注册的能力内（如 `GantryCapture` 不支持 `DELETE`）
 - `V001/V002`：无版本必须 `SOURCE_VERSION_UNKNOWN`，有版本必须 `ORDERED`
 - `T006`：`businessDate` 必须等于 `eventTime` 在来源时区下的日期

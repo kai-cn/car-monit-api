@@ -136,6 +136,12 @@ public final class EventValidator {
     }
 
     private void checkSourceKey(JsonValue event, SourceSpec source, JsonValue payload, List<Issue> issues) {
+        // DELETE 的 payload 必须为空对象（E008），主键列不在 payload 里；
+        // 业务键仍在信封 sourceKey 上，由 S 组规则保证非空，这里不做推导。
+        JsonValue opValue = event.get("operation");
+        if (opValue != null && opValue.isString() && "DELETE".equals(opValue.asString())) {
+            return;
+        }
         String want = expectedSourceKey(source, payload);
         JsonValue keyValue = event.get("sourceKey");
         String actual = keyValue != null && keyValue.isString() ? keyValue.asString() : null;
