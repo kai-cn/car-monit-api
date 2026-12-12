@@ -275,6 +275,9 @@ traffic:
   es:
     # 启动自动创建 ILM/模板/月索引；生产建议 false，使用 scripts/v3/es-init.ps1
     auto-bootstrap: false
+    # 别名切换（五步门禁 activate）接受的 readiness 报告最大年龄。
+    # 报告太旧等于切到一个越来越旧的索引，所以宁可让运维重新生成一次。
+    report-max-age: 30m
     bootstrap-months: 13
     forward-months: 1
     pit-keep-alive: 2m
