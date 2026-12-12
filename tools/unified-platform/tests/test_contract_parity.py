@@ -43,6 +43,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "tools" / "unified-platform"))
 
 import jcs  # noqa: E402
+import negative_cases  # noqa: E402
 import validate_events  # noqa: E402
 
 CONTRACT_CLASSES = REPO_ROOT / "unified-contract" / "target" / "classes"
@@ -274,57 +275,11 @@ def test_payload_hash_matches_all_golden_examples() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _base_event() -> dict[str, Any]:
-    event = _golden_examples()[0]
-    # 统一用同一个来源，避免样本顺序变化导致断言失效
-    event = dict(event)
-    event["sourceSystem"] = "HUAWEI_IOTDA"
-    event["sourceEventType"] = "GantryCapture"
-    event["eventId"] = "IOTDA:GantryCapture:SAMPLE-0001"
-    event["sourceKey"] = "SAMPLE-0001"
-    event["payload"] = {
-        "big_id": "SAMPLE-0001",
-        "platenumber": "赣B21E85",
-        "snapshottime": "2026-12-11 10:20:30",
-    }
-    event["payloadHash"] = jcs.payload_hash(event)
-    return event
-
-
-def _mutate(**changes: Any) -> dict[str, Any]:
-    event = _base_event()
-    for key, value in changes.items():
-        if value is _DROP:
-            event.pop(key, None)
-        else:
-            event[key] = value
-    if "payloadHash" not in changes:
-        event["payloadHash"] = jcs.payload_hash(event)
-    return event
-
-
-_DROP = object()
-
-
-NEGATIVE_CASES: list[tuple[str, dict[str, Any], list[str]]] = [
-    ("e001_event_id_format", _mutate(eventId="no-colons"), ["E001"]),
-    ("e002_prefix_mismatch", _mutate(eventId="GPS_PLATFORM:GantryCapture:SAMPLE-0001"), ["E002"]),
-    ("e003_type_mismatch", _mutate(eventId="IOTDA:StationCapture:SAMPLE-0001"), ["E003"]),
-    ("e004_payload_type", _mutate(payload="not-an-object"), ["E004", "E005"]),
-    ("e005_missing_pk", _mutate(payload={"other": "x"}), ["E005"]),
-    ("e006_source_key", _mutate(sourceKey="WRONG"), ["E006"]),
-    ("e007_operation", _mutate(operation="UPSERT"), ["E007"]),
-    # DELETE 不参与主键推导，因此这里只有"能力不支持 + payload 非空"，没有 E006
-    ("e008_delete_payload", _mutate(operation="DELETE", payload={"big_id": "x"}), ["E007", "E008"]),
-    ("v001_unknown_quality", _mutate(versionQuality="ORDERED"), ["V001"]),
-    ("v002_ordered_quality", _mutate(sourceVersion="v1", versionQuality="SOURCE_VERSION_UNKNOWN"), ["V002"]),
-    ("t001_unknown_tz", _mutate(sourceTimeZone="Mars/Olympus"), ["T001"]),
-    ("t002_bad_event_time", _mutate(eventTime="not-a-time"), ["T002"]),
-    ("t003_bad_ingest_time", _mutate(ingestTime="2026-12-11"), ["T003"]),
-    ("t004_clock_skew", _mutate(eventTime="2026-12-11T10:30:00+08:00", ingestTime="2026-12-11T10:20:00+08:00"), ["T004"]),
-    ("t006_business_date", _mutate(businessDate="2020-01-01"), ["T006"]),
-    ("h002_hash_mismatch", _mutate(payloadHash="sha256:deadbeef"), ["H002"]),
-]
+# 样本与期望码定义在 negative_cases.py：同一份数据还要导出成 JSONL 给 Java/Flink 侧消费，
+# 定义在测试文件里就等于强迫另外两侧抄一遍期望值——`e008` 那条 E006 就是这么漏的。
+_base_event = negative_cases.base_event
+_mutate = negative_cases.mutate
+NEGATIVE_CASES = negative_cases.NEGATIVE_CASES
 
 
 def _python_judgement(event: dict[str, Any]) -> tuple[bool, list[str]]:
