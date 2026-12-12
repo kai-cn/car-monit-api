@@ -4,6 +4,7 @@
      lakehouse ingest        Kafka → Bronze 常驻采集
      lakehouse silver        Bronze → Silver 物化（含设备日可用性与维度刷新）
      lakehouse serve         只跑运维 API
+     lakehouse export        导出任务运维：list / approve / recover / sweep
      lakehouse maintain      快照过期 / 孤儿清理 / 小文件合并（默认 dry-run）
      lakehouse reconcile     位点与行数对账（bronze / silver / all）
      lakehouse gold          Silver → Gold 物化（9 主题）
@@ -85,6 +86,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_serve = sub.add_parser("serve", help="只跑运维 API")
     _add_common(p_serve)
+
+    p_export = sub.add_parser("export", help="T-17 导出任务运维（审批/列表/回收）")
+    _add_common(p_export)
+    p_export.add_argument(
+        "action",
+        choices=["list", "approve", "recover", "sweep"],
+        help="list=列任务；approve=放行待审批；recover=回收僵死；sweep=回收过期",
+    )
+    p_export.add_argument("--task", default="", help="approve 用的 taskId")
+    p_export.add_argument("--stale-minutes", type=int, default=15)
+    p_export.add_argument("--out", help="输出文件")
 
     p_maint = sub.add_parser("maintain", help="表维护")
     _add_common(p_maint)
@@ -285,6 +297,7 @@ def _start_api_thread(
         registry=registry,
         validator=validator,
         stats=lambda: pipeline.stats.as_dict(),
+        **_export_ctx_kwargs(cfg),
     )
     app = create_app(ctx)
     config = uvicorn.Config(app, host=cfg.api.host, port=cfg.api.port, log_level="warning")
@@ -293,6 +306,65 @@ def _start_api_thread(
     thread.start()
     log.info("运维 API 已启动", extra={"host": cfg.api.host, "port": cfg.api.port})
     return server
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    """导出任务运维。审批/回收是低危操作，但会改任务状态，所以放在 CLI 而非 GET 请求里。"""
+
+    from .trino import TaskNotFound, TaskStateError, render_task_table
+    from .trino.api import build_export_service
+
+    cfg = _cfg(args)
+    service = build_export_service(cfg, cfg.state_dir)
+    if service is None:
+        print("导出未启用（LAKEHOUSE_EXPORT_ENABLED=false）", file=sys.stderr)
+        return 2
+
+    payload: dict[str, Any] = {"action": args.action}
+    if args.action == "list":
+        tasks = service.all()
+        print(render_task_table(tasks))
+        payload["tasks"] = [t.as_api() for t in tasks]
+    elif args.action == "approve":
+        if not args.task:
+            print("approve 需要 --task <taskId>", file=sys.stderr)
+            return 2
+        try:
+            task = service.approve(args.task)
+        except (TaskNotFound, TaskStateError) as exc:
+            print(f"审批失败：{exc}", file=sys.stderr)
+            return 1
+        print(render_task_table([task]))
+        payload["task"] = task.as_api()
+    elif args.action == "recover":
+        ids = service.recover_stale(stale_minutes=args.stale_minutes)
+        payload["recovered"] = ids
+        print(f"回收僵死任务 {len(ids)} 个：{ids}")
+    else:  # sweep
+        ids = service.expire_due()
+        payload["expired"] = ids
+        print(f"回收过期导出物 {len(ids)} 个：{ids}")
+
+    if args.out:
+        Path(args.out).write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    return 0
+
+
+def _export_ctx_kwargs(cfg: Config) -> dict[str, Any]:
+    """T-17：把导出服务接进运维 API；未启用时返回空字典（不挂路由）。"""
+
+    from .trino.api import build_export_service
+
+    service = build_export_service(cfg, cfg.state_dir)
+    if service is None:
+        return {}
+    return {
+        "export_service": service,
+        "export_approval_tokens": cfg.export.approval_set,
+        "trino_available": cfg.export.trino_available,
+    }
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
@@ -309,6 +381,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
         metrics=metrics,
         registry=registry,
         validator=validator,
+        **_export_ctx_kwargs(cfg),
     )
     app = create_app(ctx)
     uvicorn.run(app, host=cfg.api.host, port=cfg.api.port, log_level="info")
@@ -673,6 +746,7 @@ HANDLERS = {
     "ingest": cmd_ingest,
     "silver": cmd_silver,
     "serve": cmd_serve,
+    "export": cmd_export,
     "maintain": cmd_maintain,
     "reconcile": cmd_reconcile,
     "gold": cmd_gold,

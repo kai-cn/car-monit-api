@@ -27,15 +27,15 @@
 [INFO] Running com.ruoyi.contract.ContractModuleTest
 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.ruoyi.contract.ContractModuleTest
 [INFO] Running com.ruoyi.contract.GateCanFailTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.ruoyi.contract.GateCanFailTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.ruoyi.contract.GateCanFailTest
 [INFO] Running com.ruoyi.contract.hash.PayloadHashTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.ruoyi.contract.hash.PayloadHashTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.ruoyi.contract.hash.PayloadHashTest
 [INFO] Running com.ruoyi.contract.jcs.JcsNumberTest
 [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.ruoyi.contract.jcs.JcsNumberTest
 [INFO] Running com.ruoyi.contract.jcs.JcsStructureTest
 [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.ruoyi.contract.jcs.JcsStructureTest
 [INFO] Running com.ruoyi.contract.validate.EventValidatorTest
-[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.ruoyi.contract.validate.EventValidatorTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.ruoyi.contract.validate.EventValidatorTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -44,6 +44,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  1.324 s
-[INFO] Finished at: 2026-12-12T03:37:29+08:00
+[INFO] Total time:  1.228 s
+[INFO] Finished at: 2026-12-12T16:14:58+08:00
 [INFO] ------------------------------------------------------------------------

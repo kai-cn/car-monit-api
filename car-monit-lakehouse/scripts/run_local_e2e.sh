@@ -24,6 +24,9 @@ export LAKEHOUSE_PLATE_HMAC_ACTIVE_KEY=v1
 export LAKEHOUSE_API_TOKEN=local-dev-token-0123456789abcdef0123456789abcdef
 export LAKEHOUSE_DLQ_PATH="$WORK/dlq.jsonl"
 export LAKEHOUSE_STATE_DIR="$WORK/state"
+# T-17：启用冷查询导出接口（本地 dev，签名密钥用固定测试值）
+export LAKEHOUSE_EXPORT_ENABLED=true
+export LAKEHOUSE_EXPORT_SIGNING_SECRET="local-dev-signing-secret-0123456789"
 export LAKEHOUSE_FLUSH_ROWS=50
 export LAKEHOUSE_LOG_FORMAT=text
 export LAKEHOUSE_LOG_LEVEL=WARNING
@@ -94,5 +97,23 @@ curl -fsS "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/readyz"; echo
 curl -fsS -H "X-Internal-Token: $LAKEHOUSE_API_TOKEN" \
   "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/v1/status" | head -c 400; echo
 curl -fsS "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/metrics" | grep -c '^lakehouse_' | xargs echo "指标条数:"
+
+step "export（T-17 冷查询导出接口：提交 → 幂等重放 → 查询）"
+EXPORT_BODY='{"dataset":"CAPTURE","query":{"start":"2024-01-01","end":"2025-12-31","match":"NONE"},"fields":["eventId","plateMasked"],"format":"CSV","reason":"e2e 自检"}'
+FIRST=$(curl -fsS -X POST \
+  -H "X-Internal-Token: $LAKEHOUSE_API_TOKEN" -H "Idempotency-Key: e2e-export-1" \
+  -H 'Content-Type: application/json' -d "$EXPORT_BODY" \
+  "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/v1/exports")
+echo "$FIRST" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("taskId:", d["data"]["taskId"], "engine:", d["meta"]["source"], "status:", d["data"]["status"])'
+TASK_ID=$(echo "$FIRST" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["taskId"])')
+REPLAY=$(curl -fsS -X POST \
+  -H "X-Internal-Token: $LAKEHOUSE_API_TOKEN" -H "Idempotency-Key: e2e-export-1" \
+  -H 'Content-Type: application/json' -d "$EXPORT_BODY" \
+  "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/v1/exports")
+REPLAY_ID=$(echo "$REPLAY" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["taskId"])')
+test "$TASK_ID" = "$REPLAY_ID" && echo "幂等重放返回同一 taskId ✓"
+curl -fsS -H "X-Internal-Token: $LAKEHOUSE_API_TOKEN" \
+  "http://127.0.0.1:${LAKEHOUSE_API_PORT:-8080}/v1/exports/$TASK_ID" \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("查询状态:", d["data"]["status"])'
 
 printf '\n\033[32m端到端自检通过\033[0m  工作目录：%s\n' "$WORK"

@@ -17,7 +17,7 @@ T-13,Gold 9 主题 + StarRocks materializer,湖仓,P1,W3,T-09,lakehouse/gold/**;
 T-14,指标双跑 + fixture,数据,P1,W3,T-13,tools/unified-platform/tests/fixtures/metrics/,每 metricId 3 组 fixture + 双跑报告,metric_diff.py 对故意改坏的 fixture 必须报差异; blocked/none/sla 单独记账不静默,A-数据,4,W3-parallel,todo,
 T-15,三路对账体系（Kafka↔Bronze↔Silver↔Gold）,湖仓,P1,W3,T-05,lakehouse/reconcile/**; 调度注册,offset 全覆盖 + 主键集合 + 重算对账,未知差异=验收失败; pre_bronze_gap 按 topic/partition 登记; RETENTION_EXPIRED 单独列出,A-湖仓,5,W3-parallel,done,三段齐：Kafka↔Bronze（既有）、Bronze↔Silver（silver/reconcile.py）、Silver↔Gold 双跑（gold/dualrun.py，容差读 CSV 阈值规则）
 T-16,Portal 双读 Adapter（收费域首个）,在线,P1,W3,T-07; T-13,.../portal/adapter/toll/**,5 个 Controller Adapter + 开关 portal.adapter.toll.mode,shadow 7 天 0 未解释差异; 开关 off 能回旧读; 金额 0 分差,A-API,8,W3-serial,todo,
-T-17,Trino 冷查询 / >90 天异步检索,湖仓,P1,W3,T-09,.../large/**; lakehouse/trino/**,异步任务 + 结果落 OBS + 签名 URL,按窗口分档 SLO; 不回退 openGauss LIKE; 任务可续跑,A-湖仓,6,W3-parallel,partial,策略层+9 状态机完成（24+33 用例）；Trino 客户端/OBS 落地/API 接线未做
+T-17,Trino 冷查询 / >90 天异步检索,湖仓,P1,W3,T-09,.../large/**; lakehouse/trino/**,异步任务 + 结果落 OBS + 签名 URL,按窗口分档 SLO; 不回退 openGauss LIKE; 任务可续跑,A-湖仓,6,W3-parallel,done,策略+9状态机+API接线(25例)+运维调度(list/approve/recover/sweep)完成；TrinoAdapter/OBS上传属在线服务侧(pro-business-api)，不在本仓
 T-18,452 矩阵处置码业务复核,治理,P1,W3,-,appendix/A-Portal接口迁移矩阵.csv,452 行 Owner 与理由补全,空值 0; 112 个 KEEP 有 owner+理由; DEPRECATE 有下线日期,A-数据,3,W3-parallel,todo,
 T-19,容量压测 T1–T12,验收,P2,W4,T-05; T-09; T-13,tests/perf/**; docs/reviews/,压测报告 + 扩容触发线,T1–T12 全达标（含 5000/s 突发、1 亿/日×30 天）,A-验收,10,W4-serial,todo,
 T-20,灾备演练 RTO/RPO,验收,P2,W4,T-07; T-13,docs/reviews/,演练报告,在线 RTO 5min/RPO 0; 湖仓 RTO 2h/RPO 15min,A-验收,5,W4-serial,todo,

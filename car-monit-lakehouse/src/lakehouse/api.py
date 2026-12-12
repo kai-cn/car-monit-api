@@ -28,6 +28,8 @@ from .maintenance import compaction_plan
 from .metrics import Metrics
 from .reconcile import reconcile
 from .registry import Registry
+from .trino.api import create_export_router
+from .trino.tasks import TaskService
 
 log = get_logger("lakehouse.api")
 
@@ -41,6 +43,11 @@ class ServiceContext:
     registry: Registry
     validator: ContractValidator
     stats: Callable[[], dict[str, Any]] | None = None
+    # T-17 导出任务。可选：没配就不挂 /v1/exports，dev/单测无需 OBS。
+    export_service: TaskService | None = None
+    #: 审批令牌白名单；非空时导出必须带 approvalToken（契约 403）。
+    export_approval_tokens: frozenset[str] = frozenset()
+    trino_available: bool = True
 
     def fresh_table(self) -> Table:
         try:
@@ -178,5 +185,17 @@ def create_app(ctx: ServiceContext) -> FastAPI:
                 for (topic, partition), value in sorted(recovered.items())
             },
         }
+
+    # T-17：冷查询导出。没注入 TaskService 就不挂——多数部署（只做归档）
+    # 不需要 OBS/Trino，挂一个永远 503 的路由只会误导调用方。
+    if ctx.export_service is not None:
+        app.include_router(
+            create_export_router(
+                ctx.export_service,
+                require_token=require_token,
+                approval_tokens=ctx.export_approval_tokens,
+                trino_available=ctx.trino_available,
+            )
+        )
 
     return app

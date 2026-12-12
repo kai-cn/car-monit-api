@@ -183,6 +183,26 @@ class ApiConfig:
 
 
 @dataclass(frozen=True)
+class ExportConfig:
+    """T-17 冷查询导出。默认关闭（enabled=False 时不挂路由）。"""
+
+    enabled: bool = False
+    #: OBS 桶名与签名密钥。空密钥时 dev 用内置默认值并告警。
+    bucket: str = "lakehouse-exports"
+    signing_secret: str = ""
+    #: 审批令牌白名单（逗号分隔加载）。非空则所有导出必须带 approvalToken。
+    approval_tokens: tuple[str, ...] = ()
+    trino_available: bool = True
+    #: 任务状态文件（相对 state_dir）。
+    state_file: str = "export-tasks.json"
+    retention_days: int = 7
+
+    @property
+    def approval_set(self) -> frozenset[str]:
+        return frozenset(t for t in self.approval_tokens if t)
+
+
+@dataclass(frozen=True)
 class Config:
     env: str = "dev"
     catalog: CatalogConfig = field(default_factory=CatalogConfig)
@@ -192,6 +212,7 @@ class Config:
     crypto: CryptoConfig = field(default_factory=CryptoConfig)
     limits: LimitsConfig = field(default_factory=LimitsConfig)
     api: ApiConfig = field(default_factory=ApiConfig)
+    export: ExportConfig = field(default_factory=ExportConfig)
 
     namespace: str = "bronze"
     table_name: str = "bronze_raw_event"
@@ -274,6 +295,19 @@ class Config:
                 token=_str(e, "LAKEHOUSE_API_TOKEN"),
                 ready_max_commit_age_s=_int(e, "LAKEHOUSE_READY_MAX_COMMIT_AGE_S", 900),
             ),
+            export=ExportConfig(
+                enabled=_bool(e, "LAKEHOUSE_EXPORT_ENABLED", False),
+                bucket=_str(e, "LAKEHOUSE_EXPORT_BUCKET", "lakehouse-exports"),
+                signing_secret=_str(e, "LAKEHOUSE_EXPORT_SIGNING_SECRET"),
+                approval_tokens=tuple(
+                    t.strip()
+                    for t in _str(e, "LAKEHOUSE_EXPORT_APPROVAL_TOKENS").split(",")
+                    if t.strip()
+                ),
+                trino_available=_bool(e, "LAKEHOUSE_TRINO_AVAILABLE", True),
+                state_file=_str(e, "LAKEHOUSE_EXPORT_STATE_FILE", "export-tasks.json"),
+                retention_days=_int(e, "LAKEHOUSE_EXPORT_RETENTION_DAYS", 7),
+            ),
             namespace=_str(e, "LAKEHOUSE_NAMESPACE", "bronze"),
             table_name=_str(e, "LAKEHOUSE_TABLE", "bronze_raw_event"),
             registry_path=_str(e, "LAKEHOUSE_REGISTRY_PATH"),
@@ -337,6 +371,16 @@ class Config:
         if self.limits.max_future_skew_s < 0:
             p.append("LAKEHOUSE_MAX_FUTURE_SKEW_S 不能为负")
 
+        if self.export.enabled:
+            if not self.export.bucket:
+                p.append("导出启用时 LAKEHOUSE_EXPORT_BUCKET 不能为空")
+            if self.export.retention_days <= 0:
+                p.append("LAKEHOUSE_EXPORT_RETENTION_DAYS 必须 > 0")
+            if self.is_prod and not self.export.signing_secret:
+                p.append("生产环境启用导出必须配置 LAKEHOUSE_EXPORT_SIGNING_SECRET")
+            if self.is_prod and not self.export.approval_tokens:
+                p.append("生产环境启用导出必须配置 LAKEHOUSE_EXPORT_APPROVAL_TOKENS")
+
         if self.is_prod:
             if self.crypto.payload_mode != "aesgcm":
                 p.append("生产环境 LAKEHOUSE_PAYLOAD_MODE 必须为 aesgcm")
@@ -395,6 +439,14 @@ class Config:
                 "max_future_skew_s": self.limits.max_future_skew_s,
             },
             "api": {"host": self.api.host, "port": self.api.port, "token": mask(self.api.token)},
+            "export": {
+                "enabled": self.export.enabled,
+                "bucket": self.export.bucket,
+                "signingSecret": mask(self.export.signing_secret),
+                "approvalTokenCount": len(self.export.approval_tokens),
+                "trinoAvailable": self.export.trino_available,
+                "retentionDays": self.export.retention_days,
+            },
             "table": self.fqn,
             "dlq": self.dlq_path or self.dlq_topic or "(未配置)",
             "state_dir": self.state_dir,

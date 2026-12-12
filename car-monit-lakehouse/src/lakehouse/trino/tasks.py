@@ -133,6 +133,10 @@ class ExportTask:
     error: str | None = None
     idempotency_key: str | None = None
     object_prefix: str | None = None
+    #: 提交时的路由决策（tier/engine/degraded/timeout/reason）。
+    #: 存下来是为了幂等重放与状态查询返回**同一份** meta——重算会因默认
+    #: 查询窗口不同而变，让同一个任务在两个接口里显示不同引擎。
+    route: dict[str, Any] = field(default_factory=dict)
 
     @property
     def file_count(self) -> int:
@@ -269,6 +273,7 @@ class TaskService:
         idempotency_key: str | None = None,
         requires_approval: bool = False,
         row_estimate: int = 0,
+        route: dict[str, Any] | None = None,
     ) -> ExportTask:
         """提交任务；同一 `Idempotency-Key` 重复提交返回既有任务（不新建）。"""
 
@@ -290,6 +295,7 @@ class TaskService:
             row_estimate=row_estimate,
             idempotency_key=idempotency_key,
             object_prefix=f"exports/{now.date().isoformat()}",
+            route=dict(route or {}),
         )
         self._tasks[task.task_id] = task
         self._transition(
