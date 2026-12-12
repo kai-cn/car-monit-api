@@ -60,6 +60,18 @@ jobs:
       - name: 容量/成本/保留期模型门禁
         run: python tools/unified-platform/model_check.py --check
 
+      - name: 灰度 Runbook 门禁（六域 × 四要素）
+        run: python tools/unified-platform/runbook_check.py
+
+      - name: 452 矩阵处置码门禁
+        run: python tools/unified-platform/matrix_review.py
+
+      - name: 灾备预算门禁（RTO/RPO）
+        run: python tools/unified-platform/dr_check.py
+
+      - name: Go-Live 清单门禁
+        run: python tools/unified-platform/golive_check.py
+
       - name: 运行一致性门禁
         run: python tools/unified-platform/spec_lint.py
 
@@ -175,6 +187,33 @@ jobs:
         working-directory: car-monit-lakehouse
         run: ./scripts/run_local_e2e.sh
 
+  # ── job: python-suites ──
+  # 生命周期模拟、容量压测脚手架、湖仓媒体语义：都是纯 Python，可在 runner 上真跑
+  python-suites:
+    name: python suites (lifecycle / perf / lakehouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装湖仓依赖
+        run: python -m pip install --quiet -r car-monit-lakehouse/requirements.txt
+
+      - name: 生命周期 40 天模拟（T-22）
+        run: python -m pytest tests/lifecycle -q
+
+      - name: 容量压测脚手架（T-19）
+        run: python -m pytest tests/perf -q
+
+      - name: 湖仓测试（含媒体键/TTL/删除审计）
+        run: |
+          cd car-monit-lakehouse
+          PYTHONPATH=src python -m pytest -q
+
   # ── job: ddl-harness ──
   # DDL 在真实引擎上跑：openGauss 7（目标库）+ PostgreSQL 18（回归库）。
   # 证据：reviews/v1.4-dialect/03-实跑验证报告.md（修复前 15 失败 / 修复后双引擎 50/50、12/12）
@@ -248,12 +287,14 @@ jobs:
           echo "contracts=${{ needs.contracts.result }}"
           echo "migrations=${{ needs.migrations.result }}"
           echo "toolchain-tests=${{ needs.toolchain-tests.result }}"
+          echo "python-suites=${{ needs.python-suites.result }}"
           echo "lakehouse=${{ needs.lakehouse.result }}"
           echo "ddl-harness=${{ needs.ddl-harness.result }}"
           if [ "${{ needs.spec-lint.result }}" != "success" ] \
             || [ "${{ needs.contracts.result }}" != "success" ] \
             || [ "${{ needs.migrations.result }}" != "success" ] \
             || [ "${{ needs.toolchain-tests.result }}" != "success" ] \
+            || [ "${{ needs.python-suites.result }}" != "success" ] \
             || [ "${{ needs.lakehouse.result }}" != "success" ] \
             || [ "${{ needs.ddl-harness.result }}" != "success" ]; then
             echo "::error::统一平台门禁未通过"
