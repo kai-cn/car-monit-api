@@ -285,6 +285,28 @@ class TestCancel:
         assert client.post("/v1/exports/nope/cancel", headers=HEADERS).status_code == 404
 
 
+def _route_paths(app) -> set[str]:
+    """收集 FastAPI 应用实际暴露的路径（跨版本稳定）。
+
+    背景：CI 装的是 ``fastapi>=0.110`` 的最新版（实测 0.168 + starlette 1.10），
+    ``include_router`` 会往 ``app.routes`` 里塞延迟解析的 ``_IncludedRouter``，
+    该对象没有 ``path`` 属性 —— 直接 ``r.path`` 会 AttributeError；只做 getattr
+    过滤又会让被挂载的 /v1/exports 从集合里消失。因此以 OpenAPI 文档为权威来源
+    （它对两种版本都会把 include_router 的路由展开），再并上可直接读到的 path。
+    """
+
+    paths: set[str] = set()
+    try:
+        paths.update(app.openapi().get("paths") or {})
+    except Exception:  # pragma: no cover - 文档关闭时退化为纯路由扫描
+        pass
+    for route in app.routes:
+        path = getattr(route, "path", None)
+        if isinstance(path, str) and path:
+            paths.add(path)
+    return paths
+
+
 class TestMountIntoService:
     def test_service_context_without_export_service_has_no_routes(self, cfg, table) -> None:
         """未注入 TaskService 时不挂路由，运维单部署不受影响。"""
@@ -297,7 +319,7 @@ class TestMountIntoService:
             registry=load_registry(),
             validator=ContractValidator(registry=load_registry()),
         )
-        paths = {r.path for r in create_app(ctx).routes}
+        paths = _route_paths(create_app(ctx))
         assert "/v1/exports" not in paths
 
     def test_service_context_with_export_service_mounts_routes(self, cfg, table, tmp_path) -> None:
@@ -310,7 +332,7 @@ class TestMountIntoService:
             validator=ContractValidator(registry=load_registry()),
             export_service=_service(tmp_path),
         )
-        paths = {r.path for r in create_app(ctx).routes}
+        paths = _route_paths(create_app(ctx))
         assert "/v1/exports" in paths
         assert "/v1/exports/{task_id}/download" in paths
 
