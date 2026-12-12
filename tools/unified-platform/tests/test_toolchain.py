@@ -675,5 +675,49 @@ class TestSpecLint(unittest.TestCase):
         self.assertIn("C01", proc.stdout)
 
 
+class WorkflowGateTest(unittest.TestCase):
+    """CI 工作流自洽：门禁自己写错了必须能被门禁抓到。
+
+    真实事故：第五轮新增 python-suites job 时漏了同步 gate.needs，gate 里的
+    needs.python-suites.result 取到空串，导致 gate 恒红；日志只说"门禁未通过"。
+    """
+
+    def setUp(self) -> None:
+        import workflow_check
+
+        self.mod = workflow_check
+        self.original = workflow_check.WORKFLOW.read_text(encoding="utf-8")
+
+    def test_current_workflow_is_consistent(self) -> None:
+        self.assertEqual(self.mod.check(), [])
+
+    def test_missing_need_detected(self) -> None:
+        broken = self.original.replace(", python-suites, ddl-harness]", ", ddl-harness]", 1)
+        self.assertNotEqual(broken, self.original, "构造失败：没找到 needs 行")
+        self.assertTrue(any("W01" in e for e in self.mod.check_text(broken)))
+
+    def test_unknown_need_detected(self) -> None:
+        broken = self.original.replace("toolchain-tests, lakehouse", "toolchain-tests, ghost-job", 1)
+        self.assertTrue(any("W02" in e for e in self.mod.check_text(broken)))
+
+    def test_gate_without_always_detected(self) -> None:
+        broken = self.original.replace(
+            "    if: always()\n    steps:\n      - name: 汇总",
+            "    steps:\n      - name: 汇总",
+            1,
+        )
+        self.assertNotEqual(broken, self.original, "构造失败：没找到 gate 的 if")
+        self.assertTrue(any("W05" in e for e in self.mod.check_text(broken)))
+
+    def test_missing_gate_script_detected(self) -> None:
+        broken = self.original.replace(
+            "python tools/unified-platform/golive_check.py",
+            "python tools/unified-platform/no_such_gate.py",
+            1,
+        )
+        self.assertTrue(any("W04" in e for e in self.mod.check_text(broken)))
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
