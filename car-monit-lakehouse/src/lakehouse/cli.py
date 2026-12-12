@@ -689,12 +689,9 @@ def cmd_sample(args: argparse.Namespace) -> int:
         base.pop("_note", None)
         for index in range(max(args.per_source, 1)):
             event = json.loads(json.dumps(base))
+            # 只唯一化 eventId：主键列可能是时间型（如 GPS 的 reportTime），
+            # 加后缀会破坏格式并触发 E006/E005；payload 不变则 payloadHash 也不必重算。
             event["eventId"] = f"{event['eventId']}-{index}"
-            event["sourceKey"] = f"{event['sourceKey']}-{index}"
-            if event.get("payload"):
-                for key in list(event["payload"].keys()):
-                    if key in {"big_id", "datauuid"}:
-                        event["payload"][key] = f"{event['payload'][key]}-{index}"
             topic = source.topic or cfg.kafka.topic
             key = (topic, 0)
             # 改过 payload 必须重算 payloadHash，否则样本会被 DQ-003 拒收（这正是规则该干的事）
