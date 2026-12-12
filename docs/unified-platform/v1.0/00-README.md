@@ -1,6 +1,6 @@
 # 江西省高速一体化监控平台 · 湖仓数据基座 Spec v1.4
 
-- 文档版本：**v1.4**（目标库校准：在 v1.3 的 21 条修复之上，用 openGauss 7.0.0 与 PostgreSQL 18.7 双引擎实跑，修复 12 条方言/版本缺陷；证据链见 `../reviews/v1.3-audit/` 与 `../reviews/v1.4-dialect/`）
+- 版本：**v1.4**（目标库校准：在 v1.3 的 21 条修复之上，用 openGauss 7.0.0 与 PostgreSQL 18.7 双引擎实跑，修复 12 条方言/版本缺陷；证据链见 `../reviews/v1.3-audit/` 与 `../reviews/v1.4-dialect/`）
 - 日期：2026-12-12
 - 适用仓库：`kai-cn/car-monit-api`（主维护）、`kai-cn/car-monit-backend`、`kai-cn/digital-brain-portal`
 - 代码基线：`car-monit-api@iot-flink-deepseek`（7abd157a）、`car-monit-backend@master`（c78d3dd3）、`digital-brain-portal@dev`（11364814）
@@ -156,5 +156,5 @@
 | v0.1 | 2026-12-10 | 统一架构、事件模型、Portal 迁移、部署验收、ADR | 架构组 |
 | v0.2.2 | 2026-12-10 | 圆桌评审修订：Bronze 权威、vehicleRef、approvalToken、ES 门禁 | 圆桌 A/B/C |
 | v1.0 | 2026-12-10 | 亿级容量、StarRocks 服务层、四层分级、OSS 方案、DDL、OpenAPI、测试与实施方案 | 数据平台组 |
-| **v1.2** | **2026-12-11** | **对抗性审核（3 人 × 3 轮）**：68 条缺陷（P0×17/P1×34/P2×16）全部表决闭环；StarRocks/openGauss 7/Iceberg/ES DDL 重做（分区列入 Key、保留期对齐、审计哈希链）；成本决策链修正（场景 C 补冷层 +59 万/年、保留期价签、TCO 补人力）；02/12 保留期残留清理；对账体系（lh_recon_diff + SOP）；回滚分级（W4 移上线后 90 天）；工期 40 → 46 周；指标 8 处二义修正 | **数据平台组 + 审核小组 R1/R2/R3** |
+| **v1.2** | **2026-12-11** | **对抗性审核（3 人 × 3 轮）**：65 条缺陷（P0×17/P1×35/P2×13）全部表决闭环（原记 68 条是两次修订叠加的口径，2026-12-12 按 `变更台账.md` 逐条复核订正，机器校验见 `tools/unified-platform/doc_consistency.py`）；StarRocks/openGauss 7/Iceberg/ES DDL 重做（分区列入 Key、保留期对齐、审计哈希链）；成本决策链修正（场景 C 补冷层 +59 万/年、保留期价签、TCO 补人力）；02/12 保留期残留清理；对账体系（lh_recon_diff + SOP）；回滚分级（W4 移上线后 90 天）；工期 40 → 46 周；指标 8 处二义修正 | **数据平台组 + 审核小组 R1/R2/R3** |
 | v1.1 | 2026-12-10 | **行业对标、保留期重设（3d/7d/90d）、投影源改 Kafka、模糊三级路由、v3 迁移、生产就绪；新增文档 10–13、ADR-024～040** | **数据平台组** |
