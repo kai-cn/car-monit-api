@@ -1,0 +1,285 @@
+{
+  "metrics": {
+    "api.freshness_seconds": {
+      "rule": "sla",
+      "scenarios": {
+        "beyond": "MANUAL",
+        "same": "MANUAL",
+        "within": "MANUAL"
+      }
+    },
+    "bigscreen.toll.yd_percentage": {
+      "rule": "none",
+      "scenarios": {
+        "beyond": "SKIPPED",
+        "same": "SKIPPED",
+        "within": "SKIPPED"
+      }
+    },
+    "boundary.cross_province_flow": {
+      "rule": "rel",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "boundary.weight_total": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "equipment.collection_completeness": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "equipment.online_rate": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "export.task.rows": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "highway.overview.equipment_online_rate": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "highway.overview.incident_count": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "highway.overview.received_fee": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "highway.overview.total_flow": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "incident.avg_handle_minutes": {
+      "rule": "abs",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "incident.count": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "service_area.avg_stay_minutes": {
+      "rule": "abs",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "service_area.cash_consume_ratio": {
+      "rule": "blocked",
+      "scenarios": {
+        "beyond": "BLOCKED",
+        "same": "BLOCKED",
+        "within": "BLOCKED"
+      }
+    },
+    "service_area.customer_average_price": {
+      "rule": "blocked",
+      "scenarios": {
+        "beyond": "BLOCKED",
+        "same": "BLOCKED",
+        "within": "BLOCKED"
+      }
+    },
+    "service_area.electronic_payment_ratio": {
+      "rule": "blocked",
+      "scenarios": {
+        "beyond": "BLOCKED",
+        "same": "BLOCKED",
+        "within": "BLOCKED"
+      }
+    },
+    "service_area.on_site_estimate": {
+      "rule": "rel",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "service_area.yesterday_revenue": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.car_truck_flow": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.fee_profile.cur_month_income": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.fee_profile.cur_month_ratio": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.summary.mom": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.summary.received_fee": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.summary.transaction_count": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "toll.summary.yoy": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.flow.passenger": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.flow.series": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.flow.truck": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.rank.boundary": {
+      "rule": "topn",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.rank.gantry": {
+      "rule": "topn",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.rank.section": {
+      "rule": "topn",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "traffic.rank.toll": {
+      "rule": "topn",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "trajectory.complete_rate": {
+      "rule": "pp",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    },
+    "vehicle.distinct_daily": {
+      "rule": "exact",
+      "scenarios": {
+        "beyond": "FAIL",
+        "same": "PASS",
+        "within": "PASS"
+      }
+    }
+  },
+  "version": 1
+}

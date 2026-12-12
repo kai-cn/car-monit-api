@@ -516,10 +516,11 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(report)
 
+    # --json 时 stdout 必须是纯 JSON：下游用 jq/管道消费，多一行中文摘要就解析失败
     if failed:
         print(f"\n不通过 {len(failed)}/{len(diffs)} 项", file=sys.stderr)
         return 1
-    print(f"全部通过 {len(diffs)} 项")
+    print(f"全部通过 {len(diffs)} 项", file=sys.stderr if args.json else sys.stdout)
     return 0
 
 
