@@ -21,6 +21,8 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicLong;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * GaussDB ↔ Elasticsearch 一致性对账与修复服务
@@ -176,6 +178,7 @@ public class GaussEsConsistencyService {
      *   - 仅当漂移超过阈值时异步触发 repairSync，避免风暴
      *   - 逐月而非整年一次性，控制单次 COUNT/Count 的资源占用
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(cron = "${consistency.reconcile.cron:0 30 2 * * ?}")
     public void scheduledReconcile() {
         if (!reconcileEnabled) {

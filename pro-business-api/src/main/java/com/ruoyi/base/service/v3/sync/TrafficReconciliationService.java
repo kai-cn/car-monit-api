@@ -33,6 +33,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * GaussDB ↔ ES 分钟桶对账与按桶补偿（设计 §5.6.3）。
@@ -68,6 +70,7 @@ public class TrafficReconciliationService {
         this.properties = properties;
     }
 
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(cron = "${traffic.reconcile.cron:0 30 2 * * ?}")
     public void scheduledReconcile() {
         if (!properties.getReconcile().isEnabled()) {

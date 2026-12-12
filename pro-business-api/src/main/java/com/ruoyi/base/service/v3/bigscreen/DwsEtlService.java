@@ -21,6 +21,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * 阶段一大屏预聚合 ETL：MySQL carmonitdb -> GaussDB jl_data01.dws_*。
@@ -44,6 +46,7 @@ public class DwsEtlService {
         this.properties = properties;
     }
 
+    @LeaderOnly(SchedulerUnit.DWS_WORKER)
     @Scheduled(fixedDelayString = "${traffic.bigscreen.etl.interval-ms:600000}")
     public void scheduled() {
         TrafficV3Properties.BigScreen.Etl etl = properties.getBigscreen().getEtl();

@@ -18,6 +18,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * car_warning_info 变更采集（生产首选 Debezium CDC；阶段一实现按 update_time 增量扫描，
@@ -44,6 +46,7 @@ public class CarWarningChangeProducer {
         this.properties = properties;
     }
 
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(fixedDelayString = "${traffic.sync.car-warning-poll-interval-ms:30000}")
     public void scheduled() {
         TrafficV3Properties.Sync sync = properties.getSync();

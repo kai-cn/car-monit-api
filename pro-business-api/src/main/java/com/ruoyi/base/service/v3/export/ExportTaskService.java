@@ -45,6 +45,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPOutputStream;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * 导出任务服务（设计 §5.5 双路径）。
@@ -709,6 +711,7 @@ public class ExportTaskService {
      * 导出任务与临时文件生命周期：超过 retentionHours 的已结束任务从内存移除，
      * 对应文件先截断再删除；目录中不再被任何任务引用的过期孤儿文件同样清理。
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(fixedDelayString = "${traffic.export.cleanup-interval-ms:600000}")
     public void cleanupExpiredTasks() {
         int retentionHours = Math.max(1, properties.getExport().getRetentionHours());

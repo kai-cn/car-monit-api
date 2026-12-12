@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * Outbox Relay：轮询 {@code search_sync_outbox}，发送到 Kafka {@code search-sync}。
@@ -45,6 +47,7 @@ public class OutboxRelayService {
         this.documentLoader = documentLoader;
     }
 
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(fixedDelayString = "${traffic.sync.poll-interval-ms:5000}")
     public void relay() {
         if (!properties.getSync().isEnabled()) {

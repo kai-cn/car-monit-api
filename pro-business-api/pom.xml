@@ -33,6 +33,12 @@
             <artifactId>pro-base-common</artifactId>
         </dependency>
         <!-- 单元测试（仅 test scope；V3 修复项的自证用，不进入运行时依赖） -->
+        <!-- 选主：@LeaderOnly 靠 Spring AOP 拦截非 leader 实例上的定时任务（T-04） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

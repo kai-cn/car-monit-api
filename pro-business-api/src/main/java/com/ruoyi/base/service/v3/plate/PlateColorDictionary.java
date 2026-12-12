@@ -15,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
  * 车牌颜色字典（单一事实源：MySQL carmonitdb.sys_dict_type / sys_dict_data，
@@ -55,6 +57,7 @@ public class PlateColorDictionary {
     /**
      * 定时刷新；与启动加载共用同一逻辑。刷新失败保留旧快照。
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(fixedDelayString = "${traffic.plate.color.dict.refresh-interval-ms:300000}")
     public void scheduledRefresh() {
         refresh();

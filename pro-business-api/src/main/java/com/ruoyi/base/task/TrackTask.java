@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.SchedulerUnit;
 
 @Component
 @EnableScheduling
@@ -51,8 +53,9 @@ public class TrackTask {
      * 每三分钟执行一次
      * 车俩实时轨迹同步
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(cron = "0 0/3 * * * ?")
-    private void syncCurrentTrack() {
+    void syncCurrentTrack() {
         log.info("每3分钟（同步当前轨迹轨迹）开始 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         sysUtilService.syncTrack(new CarParaVO());
         log.info("每3分钟（同步当前轨迹轨迹）结束 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
@@ -63,8 +66,9 @@ public class TrackTask {
      * 每天凌晨0点
      * 同步基础信息
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(cron = "0 0 0 * * ?")
-    private void syncBaseInfo() {
+    void syncBaseInfo() {
         log.info("每天凌晨0点执行（同步基础信息）开始 " +new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         odsSzdnGantryService.saveGantryRedis(); // 门架信息：用于门架转名称收费流水列表
         odsSzdnGantryIpService.updateRedis();  // 门架ip redis
@@ -81,8 +85,9 @@ public class TrackTask {
      * 每天凌晨4点
      * 同步历史轨迹
      */
+    @LeaderOnly(SchedulerUnit.SCHEDULER)
     @Scheduled(cron = "0 0 4 * * ?")
-    private void syncHistroyTrack() {
+    void syncHistroyTrack() {
         log.info("每天凌晨4点执行（同步历史轨迹）开始 " +new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         // 重点车俩库
         List<CarVO> carlist = new ArrayList<>();
