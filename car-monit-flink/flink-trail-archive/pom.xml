@@ -44,6 +44,36 @@
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
+        <!-- 契约运行时：JCS / payloadHash / 信封校验，禁止在 Flink 里另写一份 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>unified-contract</artifactId>
+            <version>1.0</version>
+        </dependency>
+
+        <!-- Kafka source（版本由父 pom 锁定：5.1.0-2.2，对应 Flink 2.2） -->
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-connector-kafka</artifactId>
+        </dependency>
+
+        <!-- Iceberg Flink runtime：1.12.0 起提供 flink-2.2 构建，与 Flink 2.2.1 对齐 -->
+        <dependency>
+            <groupId>org.apache.iceberg</groupId>
+            <artifactId>iceberg-flink-runtime-2.2</artifactId>
+            <version>${iceberg.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Iceberg 的 InMemoryCatalog/FileIO 需要 hadoop Configuration；
+             生产由 Flink 集群提供，测试期用 shaded runtime 补齐（含 woodstox 等） -->
+        <dependency>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>hadoop-client-runtime</artifactId>
+            <version>${hadoop.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -52,14 +82,39 @@
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-test-utils</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Flink 2.x 把 DataStream API（StreamExecutionEnvironment/ProcessFunction）
+             放在 flink-runtime 里；必须是 provided 而不是 test，否则主代码编译缺类 -->
+        <dependency>
+            <groupId>org.apache.flink</groupId>
+            <artifactId>flink-runtime</artifactId>
+            <version>${flink.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 传递依赖把 log4j-api 拉到 2.24.3，与父 pom 锁定的 core 2.20.0 不兼容
+             （ThreadContextDataInjector 静态初始化失败）；测试期显式对齐 -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>${log4j.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
+    <properties>
+        <iceberg.version>1.12.0</iceberg.version>
+        <hadoop.version>3.4.1</hadoop.version>
+    </properties>
+
     <!--
-      T-00 刻意不做的三件事（由 T-05 连同 CI 一起补，避免半成品接线）：
-      1. 不声明 com.ruoyi:unified-contract 依赖 —— 它是根 reactor 的模块，
-         一旦声明，`mvn -f car-monit-flink/pom.xml` 就不能独立构建，
-         而 .github/workflows/flink-ci.yml 正是这么构建的。见 ADR-062。
-      2. 不加 maven-shade-plugin —— 没有 Main 类时打 fat jar 没有意义。
-      3. 不加 flink-connector-kafka —— 连接器版本与 Flink 2.2 的对应关系由 T-05 实测后锁。
+      T-05 构建顺序（unified-contract 是根 reactor 模块，不在 car-monit-flink 里）：
+        mvn -B -ntp -pl unified-contract install -DskipTests
+        mvn -B -ntp -f car-monit-flink/pom.xml -pl flink-trail-archive -am package
+      生产打包用 maven-shade-plugin 打 fat jar（见 build/plugins）。
     -->
 </project>
