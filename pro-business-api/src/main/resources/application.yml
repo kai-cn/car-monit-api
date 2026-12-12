@@ -221,6 +221,44 @@ traffic:
   # 为空时仅允许回环调用；多机部署必须配置为同一令牌，并由 backend/运维脚本注入 X-Internal-Token。
   security:
     internal-token: ${TRAFFIC_INTERNAL_TOKEN:}
+  # 身份桥（T-02）：BFF 签 RS256 JWT，本服务用 JWKS 验签 + org scope 求交。
+  # 三条铁律的实现位置：fail-closed 在 HttpUumClient/UumHealthProbe，
+  # 空范围与越界 403 在 OrgScopeGuard，共享令牌不当身份在 JwtAuthenticationFilter。
+  auth:
+    enabled: ${TRAFFIC_AUTH_ENABLED:true}
+    issuer: ${TRAFFIC_AUTH_ISSUER:car-monit-bff}
+    audience: ${TRAFFIC_AUTH_AUDIENCE:car-monit-api}
+    # BFF 的 JWKS；为空时任何 Bearer 令牌都会被判 401（验不了签就不放行）
+    jwks-url: ${TRAFFIC_AUTH_JWKS_URL:}
+    jwks-cache-ttl: 5m
+    jwks-timeout: 2s
+    # 令牌有效期上限：BFF 签 300s，这里再卡一道
+    max-ttl: 300s
+    clock-skew: 30s
+    # UUM 校验（opaque token → 身份）；不可用时 503，且探针会主动发现
+    uum-url: ${TRAFFIC_AUTH_UUM_URL:}
+    uum-timeout: 2s
+    uum-cache-ttl: 60s
+    uum-probe-interval: 10s
+    # 需要用户身份的路径；其余路径保持内部令牌语义，避免打断 backend 直连
+    protected-paths:
+      - /base/**
+      - /api/v1/portal/**
+    # 审批令牌有效期上限（Backend 签 <=600s，这里再卡一道）
+    approval-max-ttl: 600s
+    # 导出审批（T-03）：Backend 签 approvalToken（exp<=600s），本服务验签 + introspection
+    approval:
+      # 安全默认开。灰度期若 Backend 尚未下发审批令牌，可临时设 false，
+      # 但必须在变更单里写明收回时间——关着就等于没有审批。
+      enabled: ${TRAFFIC_APPROVAL_ENABLED:true}
+      introspection-url: ${TRAFFIC_APPROVAL_INTROSPECTION_URL:}
+      required-scope: lake:export
+      timeout: 2s
+      protected-paths:
+        - /api/v3/export/full
+        - /api/v3/export/display
+        - /api/v1/large/export/download/*
+
   # 业务时区：查询解析/JDBC 时间窗/导出格式化统一口径（容器默认 UTC 时避免偏 8 小时）
   timezone: Asia/Shanghai
   query:

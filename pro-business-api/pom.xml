@@ -33,6 +33,12 @@
             <artifactId>pro-base-common</artifactId>
         </dependency>
         <!-- 单元测试（仅 test scope；V3 修复项的自证用，不进入运行时依赖） -->
+        <!-- 身份桥：Security 7 的 SecurityFilterChain 实现（T-02/T-03），替代被注释掉的 SecurityInterceptor -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <!-- 选主：@LeaderOnly 靠 Spring AOP 拦截非 leader 实例上的定时任务（T-04） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

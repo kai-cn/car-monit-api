@@ -19,7 +19,9 @@ import org.junit.jupiter.api.Test;
  * <p>没有归属的定时任务 = 一个没人管的重复写入点。这类缺陷不会让任何测试变红，
  * 只会在多副本上线后表现为"同一窗口两份结果"，而那时已经很难定位到是哪台机器写的。
  *
- * <p>白名单只有一个：{@link LeaderHeartbeat#beat()} —— 它就是选主本身，必须所有实例都跑。
+ * <p>白名单只有两个，共同点是"每个实例都必须跑"：
+ * {@link LeaderHeartbeat#beat()}（选主本身）与
+ * {@code UumHealthProbe#probe()}（上游探活——只有 leader 探活，follower 会一直活在自己的缓存里）。
  *
  * @author A-调度
  * @since T-04
@@ -29,7 +31,9 @@ class ScheduledTaskOwnershipTest {
     private static final Path SOURCE_ROOT = Paths.get("src", "main", "java");
 
     /** 允许没有 @LeaderOnly 的定时任务：类名#方法名 -> 理由。 */
-    private static final Set<String> EXEMPT = Set.of("LeaderHeartbeat#beat");
+    private static final Set<String> EXEMPT = Set.of(
+            "LeaderHeartbeat#beat",
+            "UumHealthProbe#probe");
 
     @Test
     void everyScheduledMethodIsOwned() throws IOException {
@@ -60,10 +64,22 @@ class ScheduledTaskOwnershipTest {
 
     @Test
     void exemptListIsStillNeeded() throws IOException {
-        // 白名单不能变成"永久豁免"：如果 LeaderHeartbeat 里已经没有 @Scheduled，
+        // 白名单不能变成"永久豁免"：条目对应的类里如果已经没有 @Scheduled，
         // 说明结构变了，白名单该删掉，否则它会掩盖以后新增的无归属任务。
-        Path heartbeat = SOURCE_ROOT.resolve("com/ruoyi/base/scheduler/LeaderHeartbeat.java");
-        assertThat(Files.readString(heartbeat, StandardCharsets.UTF_8)).contains("@Scheduled");
+        List<String> stale = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(SOURCE_ROOT)) {
+            List<Path> javaFiles = files.filter(p -> p.toString().endsWith(".java")).toList();
+            for (String entry : EXEMPT) {
+                String simpleName = entry.substring(0, entry.indexOf('#'));
+                Path owner = javaFiles.stream()
+                        .filter(p -> p.getFileName().toString().equals(simpleName + ".java"))
+                        .findFirst().orElse(null);
+                if (owner == null || !Files.readString(owner, StandardCharsets.UTF_8).contains("@Scheduled")) {
+                    stale.add(entry);
+                }
+            }
+        }
+        assertThat(stale).as("白名单里已经没有 @Scheduled 的条目（应删除，否则会掩盖新增任务）").isEmpty();
     }
 
     @Test
