@@ -1,0 +1,35 @@
+# PG 18.7 + Citus 14.2（含 columnar）固化镜像
+#
+# 为什么需要这个 Dockerfile
+# ------------------------
+# `postgres:18.7` 官方镜像不带 citus，而基准环境的 PGDATA 里写死了
+# `shared_preload_libraries = 'citus'`。一旦容器被 `docker rm` 重建，
+# 扩展的 .so 随可写层一起消失，PG 直接
+#   FATAL: could not access file "citus"
+# 起不来；此时再跑 setup 脚本也没用——它的"等 PG 就绪"在装扩展之前，必然超时。
+#
+# 把 citus 装进镜像，容器重建后扩展仍在，PGDATA 可以直接启动。
+#
+# 构建
+# ----
+#   docker build -f scripts/Dockerfile.pg18-citus -t car-monit/pg18-citus:14.2 .
+#
+# 版本必须与 docs/flink/25 的口径一致：citus 14.2 + citus_columnar 14.2。
+FROM docker.1ms.run/library/postgres:18.7
+
+# 一次性装完并清缓存；`postgresql-18-citus-14.2` 同时带 citus 与 citus_columnar
+# 两个扩展（citus_columnar.so 由同一包提供）。
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends curl ca-certificates; \
+    curl -fsSL https://install.citusdata.com/community/deb.sh | bash; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends postgresql-18-citus-14.2; \
+    test -f /usr/lib/postgresql/18/lib/citus.so; \
+    test -f /usr/lib/postgresql/18/lib/citus_columnar.so; \
+    apt-get purge -y --auto-remove curl; \
+    rm -rf /var/lib/apt/lists/*
+
+# 构建期自检：镜像里必须能查到两个扩展的控制文件
+RUN ls /usr/share/postgresql/18/extension/citus.control \
+       /usr/share/postgresql/18/extension/citus_columnar.control

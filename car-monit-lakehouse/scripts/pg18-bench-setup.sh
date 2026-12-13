@@ -26,7 +26,13 @@
 set -uo pipefail
 
 CONTAINER=pg18bench
-IMAGE=docker.1ms.run/library/postgres:18.7
+# 用固化镜像：citus 装在镜像层，`docker rm` 重建容器不会丢。
+# 直接跑官方 postgres:18.7 会在容器重建后报
+#   FATAL: could not access file "citus"
+# 因为 PGDATA 里写死了 shared_preload_libraries='citus'，而扩展 .so 在可写层。
+IMAGE="${IMAGE:-car-monit/pg18-citus:14.2}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+IMAGE_DOCKERFILE="$SCRIPT_DIR/Dockerfile.pg18-citus"
 PORT=55418
 DB=bench
 PASSWORD=bench
@@ -40,6 +46,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --reset) RESET=1; shift ;;
     --container) CONTAINER="$2"; shift 2 ;;
+    --image) IMAGE="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --data-root) DATA_ROOT="$2"; shift 2 ;;
     *) echo "unknown arg: $1"; exit 2 ;;
@@ -56,6 +63,18 @@ if [[ "$RESET" == "1" ]]; then
   docker rm -f "$CONTAINER" >/dev/null 2>&1
 fi
 
+# 镜像不存在就本地构建：citus 在镜像层，容器重建不会丢。
+if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  log "镜像 $IMAGE 不存在，从 Dockerfile 构建（约 1-2 分钟）"
+  docker build -f "$IMAGE_DOCKERFILE" -t "$IMAGE" "$SCRIPT_DIR" >/dev/null 2>&1 \
+    || die "镜像构建失败；可手工执行：docker build -f $IMAGE_DOCKERFILE -t $IMAGE $SCRIPT_DIR"
+fi
+# 不接受"看起来叫这个名字但没有 citus"的镜像：PGDATA 预加载 citus，缺 .so 会直接起不来。
+if ! docker run --rm --entrypoint test "$IMAGE" -f /usr/lib/postgresql/18/lib/citus.so >/dev/null 2>&1; then
+  die "镜像 $IMAGE 不含 citus.so；请重建：docker build -f $IMAGE_DOCKERFILE -t $IMAGE $SCRIPT_DIR"
+fi
+log "镜像 $IMAGE 已就绪（citus 固化在镜像层）"
+
 if docker inspect "$CONTAINER" >/dev/null 2>&1; then
   if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER")" != "true" ]]; then
     log "容器存在但已停止，重新启动"
@@ -64,8 +83,6 @@ if docker inspect "$CONTAINER" >/dev/null 2>&1; then
     log "容器已在运行，复用"
   fi
 else
-  log "拉取镜像 $IMAGE"
-  docker pull "$IMAGE" >/dev/null 2>&1 || die "拉镜像失败（检查网络或镜像仓库可达性）"
   mkdir -p "$DATA_ROOT/pgdata" "$DATA_ROOT/tmp"
   # 宿主目录默认 755，覆盖容器 /tmp 后丢掉 1777 粘滞位，apt 降权到 _apt 用户
   # 写临时文件会 Permission denied（表现为 "Unable to locate package curl"）。
@@ -85,26 +102,21 @@ for i in $(seq 1 40); do
     break
   fi
   sleep 1
-  [[ "$i" == "40" ]] && die "PG 40s 内未就绪"
+  if [[ "$i" == "40" ]]; then
+    docker logs "$CONTAINER" 2>&1 | tail -5 >&2
+    die "PG 40s 内未就绪（若日志是 crash recovery，等它追平即可；若是 citus 缺失，重建镜像）"
+  fi
 done
 
 # ---------------------------------------------------------------------------
-# citus 14.2：从 citusdata 官方源装
+# citus 14.2 已在镜像层，容器里只做幂等的 CREATE EXTENSION。
+# 旧流程是容器起来后 apt 装扩展：容器一重建 .so 就没了，PGDATA 还预加载 citus，
+# 于是 "could not access file citus" 起不来。现在不再走那条路。
 # ---------------------------------------------------------------------------
 if ! docker exec "$CONTAINER" test -f /usr/lib/postgresql/18/lib/citus.so; then
-  log "安装 citus 14.2（首次约 1-3 分钟）"
-  docker exec "$CONTAINER" bash -lc '
-    set -e
-    apt-get update -qq >/dev/null 2>&1 || true
-    apt-get install -y -qq curl ca-certificates >/dev/null 2>&1
-    curl -fsSL https://install.citusdata.com/community/deb.sh | bash >/dev/null 2>&1
-    apt-get update -qq >/dev/null 2>&1
-    apt-get install -y -qq postgresql-18-citus-14.2 >/dev/null 2>&1
-    test -f /usr/lib/postgresql/18/lib/citus.so
-  ' || die "citus 安装失败（检查 install.citusdata.com 可达性）"
-else
-  log "citus 已安装，跳过"
+  die "容器里没有 citus.so，但镜像检查已通过——请检查是否误用了 --image 指向旧镜像"
 fi
+log "citus 已随镜像固化，跳过运行时安装"
 
 # ---------------------------------------------------------------------------
 # 参数：PGDATA 路径随镜像版本变，用 `show data_directory` 问出来，不硬编码
