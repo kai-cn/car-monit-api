@@ -24,6 +24,20 @@
 # ----
 #   ./pg18-columnar-100m.sh --rows 100000000 --reps 3
 #   ./pg18-columnar-100m.sh --rows 1000000 --reps 2 --keep   # 快速自检
+#   ./pg18-columnar-100m.sh --rows 100000000 --reps 3 --indexes  # 生产索引口径
+#
+# --indexes 做什么
+# ----------------
+# 给两种存储建**逐字相同**的 4 个索引，回答"生产形态下"的三个问题：
+# 索引让写入掉多少？点查是否降到毫秒？聚合是否走 index-only？
+#
+# 关键顺序：**先 COPY 再 CREATE INDEX**。100 万行实测同一份数据文件：
+#   先 COPY 再建索引 11.26s；空表先建索引再 COPY 15.83s（慢 41%）。
+# 带索引 COPY 每行要维护 4 棵 B-tree，而 PG 对满表 CREATE INDEX 走排序批量构建。
+# 所以不要"先建索引再灌数"——那是最慢的一种。
+#
+# 输出隔离：带索引跑出来的文件是 bench-<rows>-idx.csv / queries-<rows>-idx.csv /
+# bench-<rows>-idx.log，**不覆盖**无索引的原始证据。
 #
 # 依赖：docker（镜像固定为 docker.1ms.run/library/postgres:18.7）、
 #       citus 14.2（脚本内装，见 docs/flink/25 §1）
@@ -35,6 +49,7 @@ REPS=3
 CONTAINER=pg18bench
 PORT=55418
 DB=bench
+INDEXES=0
 DEFAULT_OUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/docs/flink/evidence/20261213-pg18-columnar-100m"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT}"
 DATA_FILE=/tmp/bench_pg18.bin
@@ -49,16 +64,34 @@ while [[ $# -gt 0 ]]; do
     --db) DB="$2"; shift 2 ;;
     --out) OUT_DIR="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --indexes) INDEXES=1; shift ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
 
+# 带索引的跑批全部加 -idx 后缀：绝不能覆盖无索引的原始证据
+SUFFIX=""
+[[ "$INDEXES" == "1" ]] && SUFFIX="-idx"
+
 mkdir -p "$OUT_DIR"
-CSV="$OUT_DIR/bench-$ROWS.csv"
-LOG="$OUT_DIR/bench-$ROWS.log"
+CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
+LOG="$OUT_DIR/bench-$ROWS$SUFFIX.log"
+QCSV="$OUT_DIR/queries-$ROWS$SUFFIX.csv"
 : >"$LOG"
+# 表头列数变了就不能往旧文件里追加：旧的无索引 CSV 是 7 列，现在是 9 列
+# （多了 index_seconds / index_bytes）。直接 append 会得到错列的行，
+# 而且**不会报错**——后面读 CSV 的人会看到一堆错位的数字。
+# 这里检测到表头不匹配就把旧文件改名留档，再开新文件。
+HEADER="rows,storage,rep,seconds,rows_per_sec,table_bytes,bytes_per_row,index_seconds,index_bytes"
+if [[ -f "$CSV" ]]; then
+  existing=$(head -1 "$CSV")
+  if [[ "$existing" != "$HEADER" ]]; then
+    mv "$CSV" "$CSV.legacy-$(date +%Y%m%d%H%M%S)"
+    say "-- 旧 CSV 表头与当前列数不一致，已改名留档：$(basename "$CSV").legacy-*"
+  fi
+fi
 if [[ ! -f "$CSV" ]]; then
-  echo "rows,storage,rep,seconds,rows_per_sec,table_bytes,bytes_per_row" >"$CSV"
+  echo "$HEADER" >"$CSV"
 fi
 
 say() { echo "$@" | tee -a "$LOG"; }
@@ -103,6 +136,24 @@ CREATE TABLE $schema.fact_capture (
   section_code    text        NOT NULL,
   raw_ref         text        NOT NULL
 ) $storage;
+SQL
+}
+
+# 生产索引集：两种存储用**逐字相同**的 DDL。
+# citus columnar 14.2 实测支持普通 btree 与 UNIQUE（100 万行冒烟已确认
+# pg_index.indisunique），所以不需要为列存降级成"两种都普通 btree"。
+# 四个索引各自对应一类真实查询，不是"多建几个跑分好看"：
+#   UNIQUE(event_id)                 详情页按 event_id 取一条 + 唯一性约束
+#   (business_date, facility_id)     单日按门架聚合（Q1），可走 index-only
+#   (plate_key, business_date)       去重计数 / 车辆轨迹按车牌查历史（Q2）
+#   (facility_id, event_time)        抓拍列表 keyset 分页
+index_ddl() {
+  local schema="$1"
+  cat <<SQL
+CREATE UNIQUE INDEX idx_${schema}_event_id        ON $schema.fact_capture (event_id);
+CREATE INDEX        idx_${schema}_date_facility   ON $schema.fact_capture (business_date, facility_id);
+CREATE INDEX        idx_${schema}_plate_date      ON $schema.fact_capture (plate_key, business_date);
+CREATE INDEX        idx_${schema}_facility_time   ON $schema.fact_capture (facility_id, event_time);
 SQL
 }
 
@@ -188,8 +239,25 @@ run_one() {
   rps=$(echo "scale=0; $ROWS / $sec" | bc)
   bytes=$(require_num "表体积" "$("${PSQL[@]}" -Atc "SELECT pg_total_relation_size('$schema.fact_capture')" 2>&1)")
   bpr=$(echo "scale=1; $bytes / $ROWS" | bc)
+
+  # 索引构建：COPY 之后再建（100 万行实测比"空表先建索引再 COPY"快 29%）。
+  # 构建耗时与索引体积单独记，因为它们回答的是不同问题：
+  # 写入吞吐掉多少（sec 的对比）vs 建索引要多久、占多少盘（这两列）。
+  local isec=0 ibytes=0
+  if [[ "$INDEXES" == "1" ]]; then
+    local it0 it1
+    it0=$(date +%s.%N)
+    "${PSQL[@]}" -c "$(index_ddl "$schema")" >>"$LOG" 2>&1
+    it1=$(date +%s.%N)
+    isec=$(echo "$it1 - $it0" | bc)
+    ibytes=$(require_num "索引体积" "$("${PSQL[@]}" -Atc "
+      SELECT coalesce(sum(pg_relation_size(indexrelid)), 0)
+      FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
+    say "-- [$label r$rep] 索引构建 $(printf '%.3f' "$isec")s，索引体积 $((ibytes / 1024 / 1024)) MiB"
+  fi
+
   say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB  ${bpr} B/行"
-  echo "$ROWS,$storage,$rep,$sec,$rps,$bytes,$bpr" >>"$CSV"
+  echo "$ROWS,$storage,$rep,$sec,$rps,$bytes,$bpr,$isec,$ibytes" >>"$CSV"
 }
 
 for rep in $(seq 1 "$REPS"); do
@@ -222,17 +290,30 @@ SQL
     fi
     sec=$(echo "scale=4; $ms / 1000" | bc)
     say "  [$label#$pass] $(printf '%.4f' "$sec")s"
-    echo "$label#$pass,$sec" >>"$OUT_DIR/queries-$ROWS.csv"
+    echo "$label#$pass,$sec" >>"$QCSV"
   done
 }
 
-echo "query,seconds" >"$OUT_DIR/queries-$ROWS.csv"
+echo "query,seconds" >"$QCSV"
+
+# Q1 的查询日期必须落在**有数据的区间内**，否则测的是"扫一个空日期"。
+# 造数公式是 `(g/1000) % 2592000` 秒（30 天循环）：
+#   1 亿行 → 覆盖 30 天，2026-11-15 有数据；
+#   100 万行 → 只覆盖约 16 分钟，全落在 2026-11-01，2026-11-15 是 0 行。
+# 冒烟时实测到这一点（0.141ms、rows=0.00），原脚本写死 11-15 会让低行数
+# 档位的 Q1 变成"扫空表"，数字好看但没意义。这里按数据实际分布取中位日。
+Q1_DATE=$("${PSQL[@]}" -Atc "
+  SELECT business_date FROM bench_heap.fact_capture
+  GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1" 2>&1)
+Q1_DATE=$(require_num "Q1 日期（取不到说明表为空）" "$(echo "$Q1_DATE" | tr -d '-')")
+Q1_DATE="${Q1_DATE:0:4}-${Q1_DATE:4:2}-${Q1_DATE:6:2}"
+say "-- Q1 聚合日期取数据中行数最多的一天：$Q1_DATE"
 for schema in bench_heap bench_col; do
   label=${schema#bench_}
   # Q1 单日按门架聚合（Gold 5m 主题的典型形态）
   query "$schema" "$label:agg_1d" \
     "SELECT facility_id, count(*), sum(speed_kph) FROM $schema.fact_capture
-     WHERE business_date = DATE '2026-11-15' GROUP BY 1"
+     WHERE business_date = DATE '$Q1_DATE' GROUP BY 1"
   # Q2 全表去重计数（大屏"全省总流量"口径）
   query "$schema" "$label:count_distinct" \
     "SELECT count(DISTINCT plate_key) FROM $schema.fact_capture WHERE business_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-07'"
@@ -243,5 +324,44 @@ done
 
 say ""
 say "finished_at=$(date -Is)"
+
+# 索引命中证据：带 --indexes 时把 Q1/Q3 的执行计划落盘。
+# 只报"变快了"不够——要能指到"走了哪个索引、是不是 index-only"，
+# 否则下次有人改 SQL 或换数据分布，快慢变化无法归因。
+if [[ "$INDEXES" == "1" ]]; then
+  say ""
+  say "== 执行计划（索引命中证据） =="
+  {
+    echo "### heap Q1 (agg_1d, date=$Q1_DATE)"
+    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+      SELECT facility_id, count(*), sum(speed_kph) FROM bench_heap.fact_capture
+      WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
+    echo "### heap Q3 (point)"
+    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+      SELECT event_id, speed_kph FROM bench_heap.fact_capture
+      WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
+    echo "### columnar Q1 (agg_1d, date=$Q1_DATE)"
+    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+      SELECT facility_id, count(*), sum(speed_kph) FROM bench_col.fact_capture
+      WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
+    echo "### columnar Q3 (point)"
+    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+      SELECT event_id, speed_kph FROM bench_col.fact_capture
+      WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
+  } >"$OUT_DIR/explain-$ROWS$SUFFIX.txt" 2>&1
+  say "执行计划已写入 $OUT_DIR/explain-$ROWS$SUFFIX.txt"
+  # 顺带确认索引确实建上了（数量 + unique 标记），而不是静默失败。
+  # 用 pg_index/pg_class 直连而不是 pg_indexes：pg_indexes.indexname 是 text，
+  # 拼 schema 前缀后 `::regclass` 会按 search_path 解析失败（冒烟实测报
+  # `relation "idx_bench_heap_event_id" does not exist`）。
+  "${PSQL[@]}" -Atc "
+    SELECT n.nspname || '.' || c.relname || ' unique=' || i.indisunique
+    FROM pg_index i
+    JOIN pg_class c ON c.oid = i.indexrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE i.indrelid IN ('bench_heap.fact_capture'::regclass, 'bench_col.fact_capture'::regclass)
+    ORDER BY 1" 2>&1 | tee -a "$LOG"
+fi
+
 say "CSV: $CSV"
 [[ "${KEEP:-0}" == "1" ]] || say "（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）"
