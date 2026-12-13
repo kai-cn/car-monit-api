@@ -35,6 +35,20 @@ PENDING: dict[str, str] = {
     "/api/v1/lake/exports/{taskId}/cancel": "同上",
 }
 
+#: 路径挂上了、但**响应形态与契约不一致** → 原因。
+#:
+#: 与 PENDING 分开记：PENDING 是"没实现"，这里是"实现了但长得不一样"。
+#: 混在一起会让"路径存在性"这个门禁失真。
+SHAPE_DEVIATIONS: dict[str, str] = {
+    "/api/v1/lake/media/{mediaId}/thumbnail": (
+        "契约写 302 + Location 重定向到 CDN；实现返回 200 + JSON（MediaUrl）。"
+        "原因：契约用 bearerAuth，而 <img src> 带不了 Authorization 头，"
+        "302 在前端直连场景根本用不起来——必须先拿到签名 URL 再赋值给 img.src。"
+        "另：契约的 w/h/q 缩放参数实现未支持（返回原图签名 URL）。"
+        "两处都需在契约 v1.1 收敛，届时删掉本条目。"
+    ),
+}
+
 
 def _spec_paths() -> dict[str, set[str]]:
     doc = yaml.safe_load(SPEC.read_text(encoding="utf-8"))
@@ -107,6 +121,55 @@ class TestCoverage:
             if p.startswith("/api/v1/lake") and p not in declared
         ]
         assert not extra, "契约里没有这些路径：\n  " + "\n  ".join(sorted(extra))
+
+    def test_shape_deviations_are_real(self) -> None:
+        """登记了形态偏差的路径必须真的存在——否则这条登记就是过期噪音。"""
+
+        routes = _app_routes()
+        stale = [p for p in SHAPE_DEVIATIONS if p not in routes]
+        assert not stale, "这些路径并不存在，请从 SHAPE_DEVIATIONS 删掉：\n  " + "\n  ".join(
+            sorted(stale)
+        )
+
+    def test_thumbnail_returns_200_not_302(self) -> None:
+        """把"契约说 302、实现是 200"这条偏差钉死在测试里。
+
+        不这么做的话，两种结局都不好：有人照契约改成 302（前端直连失效），
+        或有人以为契约已经过时（没人再去收敛）。这条测试的作用是：
+        改实现前必须先看 SHAPE_DEVIATIONS 里的原因。
+        """
+
+        from lakehouse.media.catalog import ImageRecord, InMemoryImageCatalog
+
+        class _Store:
+            def presign(self, key: str, ttl_seconds: int | None = None) -> str:
+                return f"https://obs.example/{key}?ttl={ttl_seconds}"
+
+        catalog = InMemoryImageCatalog()
+        catalog.put(
+            ImageRecord(
+                image_id="m1",
+                object_key="capture/2026/12/11/00/m1.jpg",
+                bucket="b",
+                status="OK",
+                content_type="image/jpeg",
+            )
+        )
+        ctx = ServiceContext(
+            cfg=Config(env="test", state_dir="/tmp/lakehouse-test"),
+            catalog=None,  # type: ignore[arg-type]
+            table=None,  # type: ignore[arg-type]
+            metrics=Metrics(),
+            registry=load_registry(),
+            validator=ContractValidator(registry=load_registry()),
+            media_catalog=catalog,
+            media_store=_Store(),
+        )
+        resp = TestClient(create_app(ctx)).get(
+            "/api/v1/lake/media/m1/thumbnail", follow_redirects=False
+        )
+        assert resp.status_code == 200, "实现是 200 + JSON；若改成 302，请同步删掉 SHAPE_DEVIATIONS"
+        assert resp.json()["data"]["kind"] == "thumbnail"
 
     def test_openapi_generation_succeeds(self) -> None:
         """能生成 OpenAPI 说明路由签名没有歧义（``Query`` 默认值冲突之类）。"""
