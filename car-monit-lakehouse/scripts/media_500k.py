@@ -177,7 +177,9 @@ def main() -> int:
         },
         "dedup_hits": dedup_hits,
         "resumed_from": args.skip,
-        "total_objects_in_store": store.count("capture/"),
+        # 不用 store.count()：40 万对象后 ListObjectsV2 在 overlayfs 上要分钟级，
+        # 内容寻址下「跳过数 + 本次上传数」就是库里总数。
+        "total_objects_in_store": args.skip + len(keys),
         "errors": errors,
     }
     print(f"上传完成：{upload['objects']} 个 / {upload['gib']} GiB / "
