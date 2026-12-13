@@ -1,0 +1,20 @@
+=== spec_lint ===
+统计: links=322  adr=22  open=20  endpoints=452  disposition={'KEEP': 112, 'OUT_OF_SCOPE': 153, 'MIGRATE': 66, 'ADAPT': 121}  wildcard_metrics=2  sources=12  event_types=12  source_pairs=12  mermaid=10  ddl_tables=11  metric_rules=35  migration_tables=34  generated_tables=25
+------------------------------------------------------------------
+WARN  C06 [C-指标注册表.csv]  export.task.rows 端点 /portal/export/* 为跨切面指标，未绑定单一 OpenAPI 路径
+WARN  C06 [C-指标注册表.csv]  api.freshness_seconds 端点 所有 /portal/* 为跨切面指标，未绑定单一 OpenAPI 路径
+==================================================================
+结果: PASS  errors=0 warnings=2
+
+=== portal_parity ===
+Portal 契约对拍通过：10 个端点、13 个错误码一致
+
+=== doc_consistency ===
+文档口径一致：台账 65 条（P0×17/P1×35/P2×13），18 篇版本头可解析
+
+=== image_pins ===
+
+== 镜像固化: PASS（活跃入口与 deploy/images.env 一致） ==
+
+=== workflow_check ===
+✓ 工程门禁自洽：8 个 job，gate 的 needs 覆盖全部引用，工具清单与脚本一一对应
