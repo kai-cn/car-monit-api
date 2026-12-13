@@ -720,7 +720,13 @@ def create_query_router(
         catalog = getattr(ctx, "media_catalog", None)
         if catalog is None:
             raise unavailable("图片目录未接线（LAKEHOUSE_CTL_DSN），无法定位对象键")
-        record = catalog.lookup(mediaId)
+        try:
+            record = catalog.lookup(mediaId)
+        except Exception as exc:  # noqa: BLE001 - 目录实现可能抛 MediaCatalogError
+            # 目录查不了（DB 挂了 / 表不存在）是**不可用**，不是内部错误。
+            # 不接这一层的话会冒成 500：调用方看到 500 会以为是自己请求的问题，
+            # 而 503 才是"稍后重试"的正确信号，也不会把栈打到响应里。
+            raise unavailable(f"图片目录不可用：{exc}") from exc
         if record is None:
             raise not_found(f"图片不存在：{mediaId}")
         if not record.available:

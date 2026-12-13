@@ -133,6 +133,25 @@ class TestMediaHttp:
         assert resp.status_code == 410
         assert resp.json()["code"] == "GONE"
 
+    def test_catalog_failure_is_503_not_500(self) -> None:
+        """目录查不了（DB 挂）必须 503，不能冒成 500。
+
+        500 会让调用方以为是自己请求写错了；503 才是"稍后重试"的信号，
+        而且不会把内部栈暴露到响应里。
+        """
+
+        from lakehouse.media.catalog import MediaCatalogError
+
+        class _BrokenCatalog:
+            def lookup(self, image_id: str) -> None:
+                raise MediaCatalogError("查 ctl.image_catalog 失败：connection refused")
+
+        resp = _client(media_catalog=_BrokenCatalog(), media_store=RecordingStore()).get(
+            f"{BASE}/media/{MEDIA_ID}/url"
+        )
+        assert resp.status_code == 503, resp.text
+        assert "图片目录不可用" in resp.json()["message"]
+
 
 class TestMediaAssembly:
     """装配层：环境变量 → ServiceContext 字段。
