@@ -1,0 +1,15 @@
+query,seconds
+heap:agg_1d#1,191.1968
+heap:agg_1d#2,185.8088
+heap:count_distinct#1,309.1220
+heap:count_distinct#2,321.8079
+heap:count_distinct#3,294.4090
+heap:point#1,184.9306
+heap:point#2,184.7608
+col:agg_1d#1,0.0903
+col:agg_1d#2,0.0533
+col:count_distinct#1,355.5284
+col:count_distinct#2,349.5459
+col:count_distinct#3,206.0019
+col:point#1,0.0859
+col:point#2,0.0523

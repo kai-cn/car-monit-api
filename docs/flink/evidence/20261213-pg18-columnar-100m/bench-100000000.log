@@ -1,0 +1,49 @@
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=3 container=pg18bench out=/workspace/repo/docs/flink/evidence/20261213-pg18-columnar-100m
+started_at=2026-12-13T15:52:56+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+-- 生成耗时 385.188295252s，文件 25995 MiB，272 B/行（binary COPY）
+NOTICE:  schema "bench_heap" does not exist, skipping
+-- [heap r1] 1031.926s  96906 行/s  22984 MiB  241.0 B/行
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap r2] 996.058s  100395 行/s  22984 MiB  241.0 B/行
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap r3] 1020.288s  98011 行/s  22984 MiB  241.0 B/行
+NOTICE:  schema "bench_col" does not exist, skipping
+-- [columnar r1] 1014.696s  98551 行/s  2452 MiB  25.7 B/行
+NOTICE:  drop cascades to table bench_col.fact_capture
+-- [columnar r2] 963.507s  103787 行/s  2452 MiB  25.7 B/行
+NOTICE:  drop cascades to table bench_col.fact_capture
+-- [columnar r3] 924.826s  108128 行/s  2452 MiB  25.7 B/行
+
+== 查询对比（heap vs columnar，同数据） ==
+  [heap:agg_1d#1] 191.1968s
+  [heap:agg_1d#2] 185.8088s
+  [heap:count_distinct#1] 309.1220s
+  [heap:count_distinct#2] 321.8079s
+  [heap:point#1] 184.9306s
+  [heap:point#2] 184.7608s
+  [col:agg_1d#1] 0.0903s
+  [col:agg_1d#2] 0.0533s
+  [col:count_distinct#1] 355.5284s
+
+== 中断与补跑 ==
+interrupted_at=2026-12-13T18:12+08:00 原因：沙箱重启，容器与脚本进程被强杀
+PGDATA 与造数文件在宿主 bind mount 上，容器重建后两表各 100000000 行完好
+  [col:count_distinct#2] 349.5459s（重启后补跑，冷缓存）
+  [col:point#1] 0.0859s
+  [col:point#2] 0.0523s
+== 热缓存对照（同一 SQL，紧接上一轮） ==
+  [heap:count_distinct#3] 294.4090s
+  [col:count_distinct#4] 206.0019s
+finished_at=2026-12-13T19:09+08:00
