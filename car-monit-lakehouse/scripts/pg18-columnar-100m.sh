@@ -52,7 +52,6 @@ DB=bench
 INDEXES=0
 DEFAULT_OUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/docs/flink/evidence/20261213-pg18-columnar-100m"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT}"
-DATA_FILE=/tmp/bench_pg18.bin
 PSQL=(docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -X -q)
 
 while [[ $# -gt 0 ]]; do
@@ -72,6 +71,12 @@ done
 # 带索引的跑批全部加 -idx 后缀：绝不能覆盖无索引的原始证据
 SUFFIX=""
 [[ "$INDEXES" == "1" ]] && SUFFIX="-idx"
+
+# 造数文件名必须带行数，且**必须在 --rows 解析之后**再拼。
+# 曾经把它写在参数解析之前，${ROWS} 还是默认值 100000000，于是
+# `--rows 1000000` 也会去读 1 亿行的文件——COPY 悄悄灌了 1 亿行，
+# 看起来只是"变慢了"，很难往文件路径上想。
+DATA_FILE=/tmp/bench_pg18_${ROWS}.bin
 
 mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
@@ -246,32 +251,82 @@ run_one() {
   bytes=$(require_num "表体积" "$("${PSQL[@]}" -Atc "SELECT pg_total_relation_size('$schema.fact_capture')" 2>&1)")
   bpr=$(echo "scale=1; $bytes / $ROWS" | bc)
 
-  # 索引构建：COPY 之后再建（100 万行实测比"空表先建索引再 COPY"快 29%）。
-  # 构建耗时与索引体积单独记，因为它们回答的是不同问题：
-  # 写入吞吐掉多少（sec 的对比）vs 建索引要多久、占多少盘（这两列）。
-  local isec=0 ibytes=0
-  if [[ "$INDEXES" == "1" ]]; then
-    local it0 it1
-    it0=$(date +%s.%N)
-    "${PSQL[@]}" -c "$(index_ddl "$schema")" >>"$LOG" 2>&1
-    it1=$(date +%s.%N)
-    isec=$(echo "$it1 - $it0" | bc)
-    ibytes=$(require_num "索引体积" "$("${PSQL[@]}" -Atc "
-      SELECT coalesce(sum(pg_relation_size(indexrelid)), 0)
-      FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
-    say "-- [$label r$rep] 索引构建 $(printf '%.3f' "$isec")s，索引体积 $((ibytes / 1024 / 1024)) MiB"
-  fi
-
   say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB  ${bpr} B/行"
-  echo "$ROWS,$storage,$rep,$sec,$rps,$bytes,$bpr,$isec,$ibytes" >>"$CSV"
+  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,0,0" >>"$CSV"
 }
 
-for rep in $(seq 1 "$REPS"); do
-  run_one bench_heap "" "$rep" heap
-done
-for rep in $(seq 1 "$REPS"); do
-  run_one bench_col "USING columnar" "$rep" columnar
-done
+# 带索引的写入口径（与无索引那轮**不同**，这是刻意的）
+#
+# 问题"索引让写入吞吐掉多少"要测的是**往已有索引的表里灌数**——生产就是这样：
+# 索引先存在，数据持续流入，每插一行维护 4 棵 B-tree。
+#
+# 而"COPY 完再 CREATE INDEX"测的是"批量导入 + 事后建索引"，那是离线回灌的形态，
+# 不是在线写入。两者差异很大：前者是逐行维护，后者是排序批量构建。
+#
+# 所以带 --indexes 时流程是：
+#   建表 → CREATE INDEX（测构建耗时，只做一次）→ 每轮 TRUNCATE（保留索引）→ COPY
+# 索引只建一次，既省时间（16 次构建 → 2 次），口径也更贴近生产。
+prepare_indexed() {
+  local schema="$1" storage="$2" label="$3"
+  "${PSQL[@]}" -c "$(ddl "$schema" "$storage")" >>"$LOG" 2>&1
+  "${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
+
+  # 必须先灌数再建索引：在空表上 CREATE INDEX 只要 0.1s、体积 32KB，
+  # 测出来的是"建了个空索引"，完全没有意义。这一步的 COPY 不计入写入口径
+  # （它没有索引，属于"无索引写入"，与 §2 那轮同口径，不重复记账）。
+  say "-- [$label] 预热灌数（供建索引，不计入写入口径）"
+  "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
+
+  local it0 it1
+  it0=$(date +%s.%N)
+  "${PSQL[@]}" -c "$(index_ddl "$schema")" >>"$LOG" 2>&1
+  it1=$(date +%s.%N)
+  IDX_SEC=$(echo "$it1 - $it0" | bc)
+  IDX_BYTES=$(require_num "索引体积" "$("${PSQL[@]}" -Atc "
+    SELECT coalesce(sum(pg_relation_size(indexrelid)), 0)
+    FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
+  say "-- [$label] 索引构建 $(printf '%.3f' "$IDX_SEC")s，索引体积 $((IDX_BYTES / 1024 / 1024)) MiB"
+  echo "$label,$IDX_SEC,$IDX_BYTES" >>"$OUT_DIR/index-$ROWS$SUFFIX.csv"
+}
+
+run_one_indexed() {
+  local schema="$1" storage="$2" rep="$3" label="$4"
+  # TRUNCATE 保留索引定义：清空数据但不重建索引，这正是"索引已存在"的形态。
+  "${PSQL[@]}" -c "TRUNCATE $schema.fact_capture" >>"$LOG" 2>&1
+  "${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
+
+  local t0 t1 sec rps bytes bpr
+  t0=$(date +%s.%N)
+  "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
+  t1=$(date +%s.%N)
+  sec=$(echo "$t1 - $t0" | bc)
+  rps=$(echo "scale=0; $ROWS / $sec" | bc)
+  # 带索引时 pg_total_relation_size 含索引体积，报告里要说明这一点
+  bytes=$(require_num "表体积" "$("${PSQL[@]}" -Atc "SELECT pg_total_relation_size('$schema.fact_capture')" 2>&1)")
+  bpr=$(echo "scale=1; $bytes / $ROWS" | bc)
+
+  say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB（含索引）  ${bpr} B/行"
+  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,$IDX_SEC,$IDX_BYTES" >>"$CSV"
+}
+
+if [[ "$INDEXES" == "1" ]]; then
+  echo "storage,index_seconds,index_bytes" >"$OUT_DIR/index-$ROWS$SUFFIX.csv"
+  prepare_indexed bench_heap "" heap
+  for rep in $(seq 1 "$REPS"); do
+    run_one_indexed bench_heap "" "$rep" heap
+  done
+  prepare_indexed bench_col "USING columnar" columnar
+  for rep in $(seq 1 "$REPS"); do
+    run_one_indexed bench_col "USING columnar" "$rep" columnar
+  done
+else
+  for rep in $(seq 1 "$REPS"); do
+    run_one bench_heap "" "$rep" heap
+  done
+  for rep in $(seq 1 "$REPS"); do
+    run_one bench_col "USING columnar" "$rep" columnar
+  done
+fi
 
 # ---------------------------------------------------------------------------
 # 3. 查询对比（两份表都在，数据相同）
