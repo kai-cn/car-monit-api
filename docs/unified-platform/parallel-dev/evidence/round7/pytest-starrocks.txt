@@ -1,0 +1,8 @@
+................................                                         [100%]
+=============================== warnings summary ===============================
+tests/test_gold_starrocks.py: 10 warnings
+  /root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/pyiceberg/table/__init__.py:721: UserWarning: Delete operation did not match any records
+    self.delete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+32 passed, 10 warnings in 24.70s

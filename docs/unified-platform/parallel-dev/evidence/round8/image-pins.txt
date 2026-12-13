@@ -1,0 +1,24 @@
+== 固化基线（deploy/images.env） ==
+  elasticsearch  docker.1ms.run/library/elasticsearch:9.5.7
+  flink          docker.1ms.run/library/flink:2.2.1-java21
+  iceberg_rest   tabulario/iceberg-rest:1.6.0
+  kafka          docker.1ms.run/apache/kafka:4.4.0
+  minio          minio/minio:RELEASE.2025-04-22T22-12-26Z
+  minio_mc       minio/mc:RELEASE.2025-04-16T18-13-26Z
+  opengauss      docker.1ms.run/apecloud/opengauss:7.0.0
+  postgres       docker.1ms.run/library/postgres:18.7
+  redis          docker.1ms.run/redis:8.2
+
+== 豁免 3 处（有原因，不算失败） ==
+  .github/workflows/_python.yml:146  elasticsearch:7.17.13
+      原因：car-monit-api-python 锁定 elasticsearch-py 7.17（requirements.txt `<8.0`），7.x 客户端会拒绝 9.x 服务端；升级客户端属独立任务，不在镜像固化范围
+  .github/workflows/readonly-parity-cloud.yml:102  docker.elastic.co/elasticsearch/elasticsearch:7.17.13
+      原因：pro-business-api 用 elasticsearch-rest-high-level-client 7.17.0，7.x 客户端对 9.x 服务端会拒绝（product check）；升级客户端属独立任务
+  .github/workflows/readonly-parity-cloud.yml:291  docker.elastic.co/elasticsearch/elasticsearch:7.17.13
+      原因：pro-business-api 用 elasticsearch-rest-high-level-client 7.17.0，7.x 客户端对 9.x 服务端会拒绝（product check）；升级客户端属独立任务
+
+== 镜像固化: PASS（活跃入口与 deploy/images.env 一致） ==
+--- 门禁自测 ---
+tools/unified-platform/tests/test_image_pins.py ........                 [100%]
+
+============================== 8 passed in 0.12s ===============================
