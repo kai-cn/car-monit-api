@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-13T02:16:34.994317+00:00",
+  "endpoint": "http://127.0.0.1:9000",
+  "bucket": "lake",
+  "prefix": "media-bench",
+  "object_size_bytes": 102400,
+  "sources": [
+    "GantryCapture",
+    "StationCapture",
+    "ProvCapture",
+    "FeeStationEnter",
+    "FeeStationExit",
+    "FeeRecord",
+    "BorderWeighingCapture",
+    "OverloadCapture",
+    "CheckpointCapture",
+    "ParkingCapture",
+    "MobileCapture",
+    "EvidenceCapture"
+  ],
+  "upload": {
+    "objects": 100,
+    "bytes": 10240000,
+    "gib": 0.01,
+    "seconds": 0.46,
+    "ops_per_second": 218.7,
+    "mb_per_second": 21.36,
+    "latency_ms": {
+      "p50": 32.07,
+      "p95": 62.77,
+      "p99": 74.79,
+      "max": 81.98
+    },
+    "dedup_hits": 93,
+    "errors": []
+  },
+  "idempotency": {
+    "reuploaded": 100,
+    "deduplicated": 100,
+    "new_objects_created": 0,
+    "seconds": 0.69,
+    "objects_after": 1955
+  },
+  "reads": {
+    "sampled": 30,
+    "verified": 30,
+    "latency_ms": {
+      "p50": 7.13,
+      "p95": 11.65,
+      "p99": 12.0
+    }
+  },
+  "tiering": {
+    "rule": "0-29 STANDARD / 30-89 IA / 90-364 ARCHIVE / >=365 删除",
+    "objects": {
+      "STANDARD": 30,
+      "IA": 60,
+      "ARCHIVE": 10,
+      "EXPIRED": 0
+    },
+    "gib": {
+      "STANDARD": 0.0,
+      "IA": 0.01,
+      "ARCHIVE": 0.0,
+      "EXPIRED": 0.0
+    },
+    "monthly_cost_yuan": {
+      "STANDARD": 0.0,
+      "IA": 0.0,
+      "ARCHIVE": 0.0
+    },
+    "monthly_cost_total_yuan": 0.0
+  },
+  "deletion": {
+    "deleted": 10,
+    "certificates": 10,
+    "sample_certificate": {
+      "mediaId": "img_JE6SY75EYV73VD9RV7PSGFMQ31",
+      "sha256": "938d9f1caef6ce3db538d9ed983e971866b8bff2f0eb60d74365164d548d08d7",
+      "reason": "生命周期到期（T-10 演练）",
+      "operator": "bench-bot",
+      "approver": "compliance-lead",
+      "deletedAt": "2026-12-13T02:16:43.326224+00:00",
+      "objectKey": "capture/2026/12/13/02/JE6S/img_JE6SY75EYV73VD9RV7PSGFMQ31.jpg",
+      "certificateVersion": "v1"
+    },
+    "negative": {
+      "wrong_sha_rejected": true,
+      "same_person_rejected": true
+    }
+  }
+}

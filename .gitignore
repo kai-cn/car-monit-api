@@ -94,3 +94,6 @@ car-monit-flink/out/
 
 # 运行时产物（基准 CSV、造数日志、Flink 日志）不入库
 car-monit-flink/runtime-logs/
+
+### 本地开发密钥（E2E）###
+keys.env

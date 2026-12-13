@@ -1,0 +1,65 @@
+{
+  "silver": {
+    "businessDates": [
+      "2026-12-13"
+    ],
+    "read": 500000,
+    "written": 350903,
+    "unchanged": 0,
+    "tombstones": 0,
+    "rejected": 0,
+    "superseded": 149097,
+    "conflicts": 117692,
+    "unknownVersion": 350903,
+    "tables": {
+      "dwd_boundary_capture": 6866,
+      "dwd_gantry_capture": 154779,
+      "dwd_service_area_capture": 1789,
+      "dwd_station_capture": 22750,
+      "dwd_toll_entry": 11610,
+      "dwd_toll_exit": 11579,
+      "dwd_toll_transaction": 139672,
+      "dwd_weigh_event": 1858
+    },
+    "elapsedSeconds": 90.582
+  },
+  "availability": {
+    "businessDate": "2026-12-13",
+    "devices": 0,
+    "written": 0,
+    "unchanged": true,
+    "statusRows": 0,
+    "ignoredRows": 0,
+    "elapsedSeconds": 0.085
+  },
+  "dimensions": {
+    "dim_gantry": {
+      "inserted": 428,
+      "closed": 0,
+      "unchanged": 0,
+      "conflicts": 0,
+      "totalRows": 428
+    },
+    "dim_toll_station": {
+      "inserted": 29,
+      "closed": 0,
+      "unchanged": 0,
+      "conflicts": 0,
+      "totalRows": 29
+    },
+    "dim_boundary": {
+      "inserted": 16,
+      "closed": 0,
+      "unchanged": 0,
+      "conflicts": 0,
+      "totalRows": 16
+    },
+    "dim_weigh_point": {
+      "inserted": 7,
+      "closed": 0,
+      "unchanged": 0,
+      "conflicts": 0,
+      "totalRows": 7
+    }
+  }
+}

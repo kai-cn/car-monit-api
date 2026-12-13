@@ -1,0 +1,162 @@
+{
+  "businessDate": "2026-12-13",
+  "computedAt": "2026-12-13T06:01:33.171709",
+  "algorithmVersion": "gold-batch-v1",
+  "epoch": null,
+  "ok": true,
+  "totalRows": 15145,
+  "degradedTables": [],
+  "tables": {
+    "dws_gantry_traffic_5m": {
+      "table": "lh_gold.dws_gantry_traffic_5m",
+      "status": "WRITTEN",
+      "rows": 13534,
+      "metrics": [
+        "highway.overview.total_flow",
+        "traffic.flow.series",
+        "traffic.flow.passenger",
+        "traffic.flow.truck",
+        "traffic.rank.gantry"
+      ],
+      "skipped": {},
+      "quality": {
+        "OK": 13534
+      },
+      "snapshotId": 6378153143906798316
+    },
+    "dws_station_traffic_5m": {
+      "table": "lh_gold.dws_station_traffic_5m",
+      "status": "WRITTEN",
+      "rows": 1393,
+      "metrics": [
+        "traffic.rank.toll"
+      ],
+      "skipped": {},
+      "quality": {
+        "OK": 1393
+      },
+      "snapshotId": 2588394736709699671
+    },
+    "dws_section_traffic_1h": {
+      "table": "lh_gold.dws_section_traffic_1h",
+      "status": "WRITTEN",
+      "rows": 192,
+      "metrics": [
+        "traffic.rank.section"
+      ],
+      "skipped": {},
+      "quality": {
+        "OK": 192
+      },
+      "snapshotId": 4932184762404964873
+    },
+    "dws_boundary_traffic_1d": {
+      "table": "lh_gold.dws_boundary_traffic_1d",
+      "status": "WRITTEN",
+      "rows": 17,
+      "metrics": [
+        "traffic.rank.boundary",
+        "boundary.cross_province_flow",
+        "boundary.weight_total"
+      ],
+      "skipped": {},
+      "quality": {
+        "OK": 1,
+        "APPROX": 16
+      },
+      "snapshotId": 7265124484194814899
+    },
+    "dws_service_area_traffic_1h": {
+      "table": "lh_gold.dws_service_area_traffic_1h",
+      "status": "WRITTEN",
+      "rows": 7,
+      "metrics": [
+        "service_area.yesterday_revenue",
+        "service_area.on_site_estimate",
+        "service_area.avg_stay_minutes"
+      ],
+      "skipped": {
+        "service_area.yesterday_revenue": "INPUT_MISSING:窗口内无数据",
+        "service_area.customer_average_price": "blocked",
+        "service_area.cash_consume_ratio": "blocked",
+        "service_area.electronic_payment_ratio": "blocked"
+      },
+      "quality": {
+        "LOW_CONFIDENCE": 7
+      },
+      "snapshotId": 1227619829199958136
+    },
+    "dws_toll_fee_1d": {
+      "table": "lh_gold.dws_toll_fee_1d",
+      "status": "WRITTEN",
+      "rows": 2,
+      "metrics": [
+        "highway.overview.received_fee",
+        "toll.summary.received_fee",
+        "toll.summary.transaction_count",
+        "toll.summary.yoy",
+        "toll.summary.mom",
+        "toll.fee_profile.cur_month_income",
+        "toll.fee_profile.cur_month_ratio",
+        "toll.car_truck_flow"
+      ],
+      "skipped": {
+        "bigscreen.toll.yd_percentage": "deprecated"
+      },
+      "quality": {
+        "OK": 1,
+        "BASELINE_MISSING": 1
+      },
+      "snapshotId": 5703141638080759167
+    },
+    "dws_equipment_availability_1d": {
+      "table": "lh_gold.dws_equipment_availability_1d",
+      "status": "EMPTY",
+      "rows": 0,
+      "metrics": [
+        "highway.overview.equipment_online_rate",
+        "equipment.online_rate",
+        "equipment.collection_completeness"
+      ],
+      "skipped": {
+        "highway.overview.equipment_online_rate": "INPUT_MISSING:窗口内无数据",
+        "equipment.online_rate": "INPUT_MISSING:窗口内无数据",
+        "equipment.collection_completeness": "INPUT_MISSING:窗口内无数据"
+      },
+      "quality": {},
+      "snapshotId": null
+    },
+    "dws_incident_1d": {
+      "table": "lh_gold.dws_incident_1d",
+      "status": "EMPTY",
+      "rows": 0,
+      "metrics": [
+        "highway.overview.incident_count",
+        "incident.count",
+        "incident.avg_handle_minutes"
+      ],
+      "skipped": {
+        "highway.overview.incident_count": "INPUT_MISSING:窗口内无数据",
+        "incident.count": "INPUT_MISSING:窗口内无数据",
+        "incident.avg_handle_minutes": "INPUT_MISSING:窗口内无数据"
+      },
+      "quality": {},
+      "snapshotId": null
+    },
+    "dws_trajectory_1d": {
+      "table": "lh_gold.dws_trajectory_1d",
+      "status": "EMPTY",
+      "rows": 0,
+      "metrics": [
+        "trajectory.complete_rate",
+        "vehicle.distinct_daily"
+      ],
+      "skipped": {
+        "trajectory.complete_rate": "INPUT_MISSING:窗口内无数据",
+        "vehicle.distinct_daily": "INPUT_MISSING:窗口内无数据"
+      },
+      "quality": {},
+      "snapshotId": null
+    }
+  }
+}

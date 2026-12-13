@@ -1,0 +1,67 @@
+name: lakehouse-e2e
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: e2e-kafka
+    logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_RETENTION_HOURS: 2
+      KAFKA_LOG_SEGMENT_BYTES: 268435456
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms512m"
+      KAFKA_NUM_PARTITIONS: 6
+      # 默认日志目录是 /opt/kafka/logs，与挂载点不一致会导致重启后 topic 全丢（实测踩到）
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: ["/workspace/data/kafka:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      retries: 12
+  minio:
+    image: bitnamilegacy/minio:latest
+    container_name: e2e-minio
+    logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      MINIO_ROOT_USER: lakeadmin
+      MINIO_ROOT_PASSWORD: lakeadmin123
+      MINIO_DEFAULT_BUCKETS: lake
+    volumes: ["/workspace/data/minio:/bitnami/minio/data"]
+  pg:
+    image: postgres:15-alpine
+    container_name: e2e-pg
+    logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
+    ports: ["5433:5432"]
+    environment:
+      POSTGRES_USER: lake
+      POSTGRES_PASSWORD: lake
+      POSTGRES_DB: catalog
+    volumes: ["/workspace/data/pg:/var/lib/postgresql/data"]
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    container_name: e2e-iceberg-rest
+    logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
+    ports: ["8181:8181"]
+    environment:
+      CATALOG_WAREHOUSE: s3://lake/warehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      AWS_ACCESS_KEY_ID: lakeadmin
+      AWS_SECRET_ACCESS_KEY: lakeadmin123
+      AWS_REGION: us-east-1
+      CATALOG_JDBC_DRIVER: org.postgresql.Driver
+      CATALOG_URI: jdbc:postgresql://pg:5432/catalog
+      CATALOG_JDBC_USER: lake
+      CATALOG_JDBC_PASSWORD: lake
+    depends_on: [minio, pg]
