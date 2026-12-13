@@ -278,3 +278,40 @@ class TestBothStartupPathsWireMedia:
             and getattr(n.func, "id", None) == "_media_ctx_kwargs"
         ]
         assert calls, "cmd_serve 没有调用 _media_ctx_kwargs()"
+
+
+class TestRealS3StorePresign:
+    """用**真实** S3MediaStore（假凭据）跑通端点，不需要 MinIO 在线。
+
+    前面 TestMediaHttp 用的是手写假 store，只能证明"路由调了 presign"。
+    这一组换成真实实现，验证 s3v4 签名、path-style、TTL 真的写进了 URL——
+    这是接线后最容易出问题的一环：签名版本或寻址方式配错，URL 照样能
+    生成，但对象存储会 403，而且报错发生在**浏览器**里，服务端日志干净。
+    """
+
+    def test_presign_produces_signed_url_with_ttl(self) -> None:
+        pytest.importorskip("boto3", reason="S3MediaStore 依赖 boto3")
+        from lakehouse.media.store_s3 import S3MediaStore
+
+        store = S3MediaStore("http://127.0.0.1:9000", "car-monit-media", "ak", "sk")
+        url = store.presign(OBJECT_KEY, TTL_SECONDS["detail"])
+        assert "X-Amz-Signature=" in url, "缺少签名参数，对象存储会 403"
+        assert f"X-Amz-Expires={TTL_SECONDS['detail']}" in url, "TTL 没写进 URL"
+        assert "AWS4-HMAC-SHA256" in url, "签名算法不是 s3v4"
+        # path-style：MinIO/OBS 常见部署不支持 virtual-host 风格
+        assert url.startswith("http://127.0.0.1:9000/car-monit-media/"), url
+
+    def test_endpoint_returns_real_presigned_url(self) -> None:
+        """真实 store 走完整 HTTP 路径：目录查键 → 签名 → 返回。"""
+
+        pytest.importorskip("boto3", reason="S3MediaStore 依赖 boto3")
+        from lakehouse.media.store_s3 import S3MediaStore
+
+        store = S3MediaStore("http://127.0.0.1:9000", "car-monit-media", "ak", "sk")
+        resp = _client(media_catalog=_catalog(), media_store=store).get(
+            f"{BASE}/media/{MEDIA_ID}/url"
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()["data"]
+        assert "X-Amz-Signature=" in body["url"]
+        assert body["kind"] == "capture"
