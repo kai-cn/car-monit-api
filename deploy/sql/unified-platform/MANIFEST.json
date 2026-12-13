@@ -4,8 +4,6 @@
   "files": {
     "ctl/V1__baseline.sql": "f3343eab5f1d45cc3b98dee5a6942e029e5166ecc69d121958afc3294a4fab93",
     "lake/V1__bronze.sql": "e08eeb35ae247e131b3085d2b611973b8661cc8f58306948032da6d88ef870e8",
-    "lake/V2__silver.sql": "4f807da57cde3d81e51a19de9c563bd087aa2a5c21b61521421c133551410a15",
-    "lake/V3__gold.sql": "2bc31df525b58cf1d3261b68d328b20a9d4b8ed61b5c0825f932f23b41003542",
-    "README.md": "4da54866230bb1301fcfb92a43ec3f6a3c8c36fa3a8843619121397ac0040521"
+    "README.md": "66c4fbb14cf81cc80a5dce6c3a7b01687dc3802ce0963fc5900a14f77de78073"
   }
 }

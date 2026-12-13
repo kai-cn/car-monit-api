@@ -10,11 +10,16 @@ DBA 与数据平台只能各复制一半，迟早出现"线上少建了一张表
     deploy/sql/unified-platform/
       ctl/V1__baseline.sql        PostgreSQL，Flyway 可直接执行
       lake/V1__bronze.sql         Iceberg，spark-sql 执行
-      lake/V2__silver.sql
-      lake/V3__gold.sql
       README.md                   执行顺序与校验方式
 
-源仍是 `appendix/E-核心DDL.sql`：E 改了必须重新生成本目录，`--check` 会在 CI 拦截漂移。
+**lake/V2__silver.sql 与 lake/V3__gold.sql 不由本脚本生成**：它们的列定义在
+`car-monit-lakehouse/src/lakehouse/{silver,gold}/tables.py` 里，由
+`car-monit-lakehouse/scripts/gen_lake_migrations.py` 从代码派生。
+原因很直接——附录 E 只抽了 1 张 Silver + 1 张 Gold 当样例，而代码里是 16 + 9 张，
+按 E 生成必然少 23 张表。本脚本只保留 `ctl/*` 与 `lake/V1__bronze.sql`（Bronze
+只有一张表，且 E 里的定义就是它的唯一事实源）。
+
+源是 `appendix/E-核心DDL.sql`：E 改了必须重新生成本目录，`--check` 会在 CI 拦截漂移。
 """
 
 from __future__ import annotations
@@ -41,8 +46,8 @@ SECTION_MAP: dict[int, tuple[str, str]] = {
     6: ("ctl", "V1__baseline.sql"),
     7: ("ctl", "V1__baseline.sql"),
     8: ("ctl", "V1__baseline.sql"),
-    9: ("lake", "V2__silver.sql"),
-    10: ("lake", "V3__gold.sql"),
+    # 9/10 是 Silver / Gold 章节，已改由代码派生（见模块 docstring），
+    # 这里刻意不登记——登记了就会把附录里的"样例表"重新写回去，覆盖掉 25 张真表。
 }
 
 HEADER = {
@@ -72,10 +77,10 @@ README = """# 统一平台迁移集
 
 ## 执行顺序
 
-1. `lake/V1__bronze.sql` —— Bronze 必须先于 Archive 启动
+1. `lake/V1__bronze.sql` —— Bronze 必须先于 Archive 启动（本脚本生成）
 2. `ctl/V1__baseline.sql` —— 控制面，Archive 启动前必须存在
-3. `lake/V2__silver.sql` —— Silver 作业上线前
-4. `lake/V3__gold.sql` —— Gold 物化任务上线前
+3. `lake/V2__silver.sql` —— Silver 作业上线前（由 `car-monit-lakehouse/scripts/gen_lake_migrations.py` 生成）
+4. `lake/V3__gold.sql` —— Gold 物化任务上线前（同上）
 
 `ctl` 的 `V1` 是基线：新建库用 `flyway baseline` 后再 migrate。
 
@@ -85,9 +90,12 @@ README = """# 统一平台迁移集
 # 1) 迁移集与 DDL 附录是否一致
 python3 tools/unified-platform/gen_migrations.py --check
 
-# 2) 建表数量与附录一致（ctl 7 张 + lake 4 张）
+# 2) 建表数量：ctl 7 张；lake = bronze 1 + silver 16 + gold 9
 grep -c 'CREATE TABLE' deploy/sql/unified-platform/ctl/*.sql
 grep -c 'CREATE TABLE' deploy/sql/unified-platform/lake/*.sql
+
+# 3) lake 迁移与代码表定义一致（V2/V3 由代码派生）
+cd car-monit-lakehouse && PYTHONPATH=src python3 scripts/gen_lake_migrations.py --check
 ```
 
 ## 注意

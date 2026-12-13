@@ -14,10 +14,10 @@
 
 ## 执行顺序
 
-1. `lake/V1__bronze.sql` —— Bronze 必须先于 Archive 启动
+1. `lake/V1__bronze.sql` —— Bronze 必须先于 Archive 启动（本脚本生成）
 2. `ctl/V1__baseline.sql` —— 控制面，Archive 启动前必须存在
-3. `lake/V2__silver.sql` —— Silver 作业上线前
-4. `lake/V3__gold.sql` —— Gold 物化任务上线前
+3. `lake/V2__silver.sql` —— Silver 作业上线前（由 `car-monit-lakehouse/scripts/gen_lake_migrations.py` 生成）
+4. `lake/V3__gold.sql` —— Gold 物化任务上线前（同上）
 
 `ctl` 的 `V1` 是基线：新建库用 `flyway baseline` 后再 migrate。
 
@@ -27,9 +27,12 @@
 # 1) 迁移集与 DDL 附录是否一致
 python3 tools/unified-platform/gen_migrations.py --check
 
-# 2) 建表数量与附录一致（ctl 7 张 + lake 4 张）
+# 2) 建表数量：ctl 7 张；lake = bronze 1 + silver 16 + gold 9
 grep -c 'CREATE TABLE' deploy/sql/unified-platform/ctl/*.sql
 grep -c 'CREATE TABLE' deploy/sql/unified-platform/lake/*.sql
+
+# 3) lake 迁移与代码表定义一致（V2/V3 由代码派生）
+cd car-monit-lakehouse && PYTHONPATH=src python3 scripts/gen_lake_migrations.py --check
 ```
 
 ## 注意
