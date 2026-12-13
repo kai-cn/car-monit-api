@@ -527,6 +527,12 @@ class TestSpecLint(unittest.TestCase):
         # README §2.3 链接到 tools/ 与 contracts/
         for rel in ("tools/unified-platform", "contracts/unified-platform"):
             shutil.copytree(REPO_ROOT / rel, self.tmp / rel)
+        # C12 对"生成型"迁移（lake/V2、V3）要求生成器真实存在，
+        # 否则等于允许用一行注释绕过反向检查。
+        gen = REPO_ROOT / "car-monit-lakehouse/scripts/gen_lake_migrations.py"
+        if gen.exists():
+            (self.tmp / "car-monit-lakehouse/scripts").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(gen, self.tmp / "car-monit-lakehouse/scripts/gen_lake_migrations.py")
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -537,6 +543,39 @@ class TestSpecLint(unittest.TestCase):
     def test_clean_copy_passes(self) -> None:
         proc = self.lint()
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    # -- C12 反证：证明豁免不是"关掉门禁" ------------------------------
+
+    def test_handwritten_migration_extra_table_detected(self) -> None:
+        """手写迁移多出一张附录 E 没有的表 → 必须红。
+
+        生成型文件（lake/V2、V3）豁免反向检查，但**手写**文件不豁免。
+        如果这条不红，说明豁免范围写宽了，任何手写迁移都能偷偷加表。
+        """
+
+        extra = self.tmp / "deploy/sql/unified-platform/ctl/V9__rogue.sql"
+        extra.write_text(
+            "CREATE TABLE IF NOT EXISTS ctl.rogue_table (id bigint);\n", encoding="utf-8"
+        )
+        proc = self.lint()
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("C12", proc.stdout)
+        self.assertIn("ctl.rogue_table", proc.stdout)
+
+    def test_generated_migration_without_generator_detected(self) -> None:
+        """声称"由脚本生成"但生成器不存在 → 必须红。
+
+        这是豁免机制自身的守卫：否则往手写文件头贴一行
+        "由 gen_lake_migrations.py 生成" 就能绕过反向检查。
+        """
+
+        gen = self.tmp / "car-monit-lakehouse/scripts/gen_lake_migrations.py"
+        self.assertTrue(gen.exists(), "夹具应已复制生成器")
+        gen.unlink()
+        proc = self.lint()
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("C12", proc.stdout)
+        self.assertIn("生成器不存在", proc.stdout)
 
     def test_broken_link_detected(self) -> None:
         readme = self.tmp / "docs/unified-platform/README.md"

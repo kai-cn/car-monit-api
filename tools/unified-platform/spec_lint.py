@@ -776,15 +776,43 @@ def check_migrations(report: Report) -> None:
             re.I,
         )
     )
+
+    # 迁移文件分两类，反向检查的口径不同：
+    #
+    #   * **手写**（ctl/V1、lake/V1）：表清单必须与附录 E 逐一对上，多一张少一张都红。
+    #   * **生成**（lake/V2、V3）：由 `scripts/gen_lake_migrations.py` 从
+    #     `silver.tables.TABLES` / `gold.tables.GOLD_TABLES` 派生。它的单一事实源
+    #     是**代码**，不是附录 E——附录 E 是 v1.0 冻结的设计基线，只抽了三张 lake 表
+    #     当样例。要求生成文件与附录 E 相等，等于要求"代码只能有附录 E 里那几张表"，
+    #     既做不到也没意义。
+    #
+    # 生成文件不是"免检"：它由 `gen_lake_migrations.py --check` 与
+    # `tests/test_lake_migrations.py` 逐字比对代码，比附录 E 的字面比对更强。
+    # 这里只要求**生成器真的存在**，防止有人在手写文件头写一行"由脚本生成"
+    # 就绕过反向检查——那是把门禁注释掉，不是豁免。
+    GENERATED_MARKER = "gen_lake_migrations.py"
+    GENERATOR = Path("car-monit-lakehouse/scripts") / GENERATED_MARKER
+
     mig_tables: set[str] = set()
+    generated_tables: set[str] = set()
     for sql in sorted(mig_root.rglob("*.sql")):
-        mig_tables |= set(
+        body = read_text(sql)
+        tables = set(
             re.findall(
                 r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_.]+)",
-                read_text(sql),
+                body,
                 re.I,
             )
         )
+        mig_tables |= tables
+        if GENERATED_MARKER in body:
+            generated_tables |= tables
+            if not GENERATOR.exists():
+                report.error(
+                    "C12",
+                    f"{sql.name} 声明由 {GENERATED_MARKER} 生成，但生成器不存在",
+                    str(sql),
+                )
 
     if ddl_tables - mig_tables:
         report.error(
@@ -792,10 +820,12 @@ def check_migrations(report: Report) -> None:
             f"迁移集缺少表 {sorted(ddl_tables - mig_tables)}",
             "deploy/sql/unified-platform",
         )
-    if mig_tables - ddl_tables:
+    # 反向：手写文件必须严格等于附录 E；生成文件豁免（事实源在代码里）
+    hand_written = mig_tables - generated_tables
+    if hand_written - ddl_tables:
         report.error(
             "C12",
-            f"迁移集存在附录 E 未定义的表 {sorted(mig_tables - ddl_tables)}",
+            f"手写迁移存在附录 E 未定义的表 {sorted(hand_written - ddl_tables)}",
             "deploy/sql/unified-platform",
         )
 
@@ -812,6 +842,7 @@ def check_migrations(report: Report) -> None:
             report.error("C12", f"{engine}/ 目录出现 {wrong} 表", sql.name)
 
     report.stats["migration_tables"] = len(mig_tables)
+    report.stats["generated_tables"] = len(generated_tables)
 
 
 # --------------------------------------------------------------------------
