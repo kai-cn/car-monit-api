@@ -1,0 +1,32 @@
+ts,index_name,phase,tuples_done,tuples_total
+13:45:13,-,building index: loading tuples in tree,41533196,100000000
+13:45:28,-,building index: loading tuples in tree,61884469,100000000
+13:45:44,-,building index: loading tuples in tree,80438092,100000000
+13:45:59,-,building index: loading tuples in tree,91649997,100000000
+13:46:14,-,building index: scanning table,0,0
+13:46:29,-,building index: scanning table,0,0
+13:46:45,-,building index: scanning table,0,0
+13:47:00,-,building index: scanning table,0,0
+13:47:16,-,building index: sorting live tuples,0,0
+13:47:31,-,building index: loading tuples in tree,36482187,100000000
+13:47:46,-,building index: scanning table,0,0
+13:48:01,-,building index: scanning table,0,0
+13:48:17,-,building index: scanning table,0,0
+13:48:33,-,building index: scanning table,0,0
+13:48:48,-,building index: scanning table,0,0
+13:49:03,-,building index: scanning table,0,0
+13:49:22,-,building index: scanning table,0,0
+13:49:37,-,building index: scanning table,0,0
+13:49:53,-,building index: sorting live tuples,0,100000000
+13:50:08,-,building index: loading tuples in tree,12953922,100000000
+13:50:36,-,building index: loading tuples in tree,33446677,100000000
+13:50:51,-,building index: loading tuples in tree,53656128,100000000
+13:51:06,-,building index: loading tuples in tree,73483951,100000000
+13:51:33,-,building index: loading tuples in tree,91755442,100000000
+13:51:48,-,building index: scanning table,0,0
+13:52:04,-,building index: scanning table,0,0
+13:52:19,-,building index: scanning table,0,0
+13:52:36,-,building index: scanning table,0,0
+13:52:52,-,building index: sorting live tuples,0,0
+13:53:07,-,building index: sorting live tuples,0,100000000
+13:53:22,-,building index: loading tuples in tree,67027237,100000000

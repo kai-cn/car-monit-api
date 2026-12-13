@@ -67,7 +67,17 @@ INDEXES=0
 SKIP_QUERIES=0
 ONLY=both
 QUERIES_ONLY=0
-DEFAULT_OUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/docs/flink/evidence/20261213-pg18-columnar-100m"
+# 默认输出目录按**当前工作目录所属的 git 仓库**解析，不按脚本自身位置。
+# 曾经用 dirname($0)/../..：交接文档建议"把脚本复制到 /tmp 再跑，避免边跑边改"，
+# 一旦复制，$0 变成 /tmp/bench-frozen.sh，/tmp/../.. 就是 /，证据被静默写到
+# //docs/flink/evidence/... 下——脚本一路"成功"，仓库里却没有新文件。
+# 找不到仓库就要求显式 --out，不要猜。
+REPO_ROOT="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "$REPO_ROOT" ]]; then
+  echo "FATAL: 当前目录不在 git 仓库内，无法确定默认输出目录；请用 --out 指定" >&2
+  exit 1
+fi
+DEFAULT_OUT="$REPO_ROOT/docs/flink/evidence/20261213-pg18-columnar-100m"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT}"
 PSQL=(docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -X -q)
 
@@ -254,6 +264,15 @@ else
   size=$(require_num "数据文件大小" "$(docker exec "$CONTAINER" stat -c %s "$DATA_FILE" 2>/dev/null)")
   say "-- 复用已有数据文件：$((size / 1024 / 1024)) MiB"
 fi
+
+# 造数公式是 `(g/1000) % 2592000` 秒，**行数决定时间跨度**：
+# 1 亿行只覆盖 1.16 天，100 万行只覆盖 17 分钟。跨度一小，"单日聚合"这类
+# 带日期过滤的查询就没有选择性可言——曾经因此拿 `business_date='2026-11-15'`
+# 去测 1 亿行的日聚合，而那天是 0 行，得出的"2,600×"是"扫全表返回空"的比值。
+# 所以每次跑批都把实际跨度打出来，看数字前先看它。
+span_sec=$(( ROWS / 1000 ))
+if (( span_sec > 2592000 )); then span_sec=2592000; fi
+say "-- 数据时间跨度约 ${span_sec}s（≈ $(echo "scale=2; $span_sec / 86400" | bc) 天）；单日过滤的选择性 ≈ 1 天 / 该跨度"
 
 # ---------------------------------------------------------------------------
 # 2. 写入 A/B

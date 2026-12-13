@@ -1,0 +1,85 @@
+### heap Q1 (agg_1d, date=2026-11-01)
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=17405.941..17427.640 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=17886 read=2923386
+   ->  Gather Merge (actual time=17405.916..17427.035 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=17886 read=2923386
+         ->  Sort (actual time=17385.982..17385.994 rows=428.00 loops=5)
+               Sort Key: facility_id
+               Sort Method: quicksort  Memory: 68kB
+               Buffers: shared hit=17886 read=2923386
+               Worker 0:  Sort Method: quicksort  Memory: 68kB
+               Worker 1:  Sort Method: quicksort  Memory: 68kB
+               Worker 2:  Sort Method: quicksort  Memory: 68kB
+               Worker 3:  Sort Method: quicksort  Memory: 68kB
+               ->  Partial HashAggregate (actual time=17385.303..17385.485 rows=428.00 loops=5)
+                     Group Key: facility_id
+                     Batches: 1  Memory Usage: 320kB
+                     Buffers: shared hit=17854 read=2923386
+                     Worker 0:  Batches: 1  Memory Usage: 320kB
+                     Worker 1:  Batches: 1  Memory Usage: 320kB
+                     Worker 2:  Batches: 1  Memory Usage: 320kB
+                     Worker 3:  Batches: 1  Memory Usage: 320kB
+                     ->  Parallel Seq Scan on fact_capture (actual time=331.173..12662.526 rows=17279999.80 loops=5)
+                           Filter: (business_date = '2026-11-01'::date)
+                           Rows Removed by Filter: 2720000
+                           Buffers: shared hit=17854 read=2923386
+ Planning:
+   Buffers: shared hit=255
+ Planning Time: 1.701 ms
+ Execution Time: 17446.470 ms
+(31 rows)
+
+### heap Q3 (point)
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_heap_event_id on fact_capture (actual time=0.035..0.049 rows=1.00 loops=1)
+   Index Cond: (event_id = 'HG0000000000000050000000'::text)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=171
+ Planning Time: 1.480 ms
+ Execution Time: 0.072 ms
+(8 rows)
+
+### columnar Q1 (agg_1d, date=2026-11-01)
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=19542.511..19542.595 rows=428.00 loops=1)
+   Group Key: facility_id
+   Batches: 1  Memory Usage: 320kB
+   Buffers: shared hit=106557
+   ->  Custom Scan (ColumnarScan) on fact_capture (actual time=95.344..7300.426 rows=86399999.00 loops=1)
+         Filter: (business_date = '2026-11-01'::date)
+         Rows Removed by Filter: 1
+         Columnar Projected Columns: business_date, facility_id, speed_kph
+         Columnar Chunk Group Filters: (business_date = '2026-11-01'::date)
+         Columnar Chunk Groups Removed by Filter: 1360
+         Buffers: shared hit=106557
+ Planning:
+   Buffers: shared hit=497
+ Planning Time: 3.693 ms
+ Execution Time: 19569.941 ms
+(15 rows)
+
+### columnar Q3 (point)
+                                        QUERY PLAN                                         
+-------------------------------------------------------------------------------------------
+ Custom Scan (ColumnarScan) on fact_capture (actual time=36.934..73.385 rows=1.00 loops=1)
+   Filter: (event_id = 'HG0000000000000050000000'::text)
+   Rows Removed by Filter: 9999
+   Columnar Projected Columns: event_id, speed_kph
+   Columnar Chunk Group Filters: (event_id = 'HG0000000000000050000000'::text)
+   Columnar Chunk Groups Removed by Filter: 9999
+   Buffers: shared hit=42047
+ Planning:
+   Buffers: shared hit=462
+ Planning Time: 3.479 ms
+ Execution Time: 73.426 ms
+(11 rows)
+
