@@ -25,7 +25,7 @@ import signal
 import sys
 import threading
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -148,6 +148,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="leader epoch（单写入者 fencing）；离线重算不传",
     )
     p_gold.add_argument("--out", help="把结果写到文件")
+
+    p_sr = sub.add_parser("starrocks", help="Gold → StarRocks 物化（Stream Load）")
+    _add_common(p_sr)
+    p_sr.add_argument("--date", help="业务日 YYYY-MM-DD（上海时区）；与 --since 二选一")
+    p_sr.add_argument("--since", help="区间起始日（含），配 --until 用")
+    p_sr.add_argument("--until", help="区间结束日（含）")
+    p_sr.add_argument("--table", default="", help="逗号分隔的 Gold 表名，默认全部 9 张")
+    p_sr.add_argument("--dry-run", action="store_true", help="只算 payload 与 label，不发请求")
+    p_sr.add_argument("--force", action="store_true", help="忽略水位，按 label 去重重投")
+    p_sr.add_argument("--ddl", action="store_true", help="只打印 lh_gold 建表语句，不写数")
+    p_sr.add_argument("--out", help="把结果写到文件")
 
     p_dual = sub.add_parser("dualrun", help="双跑比对：重算 Gold 与表里已存的数比")
     _add_common(p_dual)
@@ -377,6 +388,36 @@ def _export_ctx_kwargs(cfg: Config) -> dict[str, Any]:
     }
 
 
+def _media_ctx_kwargs() -> dict[str, Any]:
+    """媒体查询的两个依赖：图片目录（ctl）与对象存储。
+
+    任一缺失都不阻止服务启动——对应接口返回 503 并写明缺哪个，
+    比整个服务起不来好：归档与运维接口还能用。
+    """
+
+    import os
+
+    from .media import catalog as media_catalog
+    from .media.store_s3 import S3MediaStore
+
+    kwargs: dict[str, Any] = {}
+
+    cat = media_catalog.build_catalog(os.environ.get("LAKEHOUSE_CTL_DSN", ""))
+    if cat is not None:
+        kwargs["media_catalog"] = cat
+
+    endpoint = os.environ.get("LAKEHOUSE_MEDIA_ENDPOINT", "")
+    bucket = os.environ.get("LAKEHOUSE_MEDIA_BUCKET", "")
+    access = os.environ.get("LAKEHOUSE_MEDIA_ACCESS_KEY", "")
+    secret = os.environ.get("LAKEHOUSE_MEDIA_SECRET_KEY", "")
+    if endpoint and bucket and access and secret:
+        try:
+            kwargs["media_store"] = S3MediaStore(endpoint, bucket, access, secret)
+        except Exception as exc:  # noqa: BLE001 - boto3 缺失或参数错都不该阻止启动
+            log.warning("媒体存储初始化失败，/media/* 将返回 503", extra={"error": str(exc)})
+    return kwargs
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -392,6 +433,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
         registry=registry,
         validator=validator,
         **_export_ctx_kwargs(cfg),
+        **_media_ctx_kwargs(),
     )
     app = create_app(ctx)
     uvicorn.run(app, host=cfg.api.host, port=cfg.api.port, log_level="info")
@@ -620,6 +662,68 @@ def cmd_gold(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_starrocks(args: argparse.Namespace) -> int:
+    """把 Gold 结果推进 StarRocks。
+
+    退出码与 ``gold`` 一致的三档：0 全成功（含幂等重放与空日跳过）、
+    3 部分失败、1 全失败或配置错误。**空日不算失败**——那天确实没事件，
+    写一个空 batch 反而会掩盖"本该有数"。
+    """
+
+    from .gold.starrocks import GoldMaterializer, StarRocksClient, StarRocksConfig
+
+    cfg = _cfg(args)
+    catalog = build_catalog(cfg)
+    tables = [t for t in args.table.split(",") if t] or None
+
+    sr_cfg = StarRocksConfig.from_env()
+    client = StarRocksClient(sr_cfg)
+    materializer = GoldMaterializer(catalog, client, state_dir=cfg.state_dir)
+
+    if args.ddl:
+        print(materializer.ddl(tables))
+        return 0
+
+    if args.since:
+        if not args.until:
+            print("--since 需要配 --until", file=sys.stderr)
+            return 1
+        days = _date_range(date.fromisoformat(args.since), date.fromisoformat(args.until))
+    elif args.date:
+        days = [date.fromisoformat(args.date)]
+    else:
+        print("需要 --date 或 --since/--until", file=sys.stderr)
+        return 1
+
+    reports = [
+        materializer.materialize(day, tables, dry_run=args.dry_run, force=args.force)
+        for day in days
+    ]
+    payload = {
+        "target": f"{sr_cfg.base_url}/{sr_cfg.database}",
+        "dry_run": args.dry_run,
+        "days": [r.as_dict() for r in reports],
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"已写入 {args.out}")
+    else:
+        print(text)
+
+    failed = [r for rep in reports for r in rep.failed]
+    if not failed:
+        return 0
+    print(f"FAILED {len(failed)} 张表：" + ", ".join(r.table for r in failed), file=sys.stderr)
+    return 1 if len(failed) == sum(len(r.results) for r in reports) else 3
+
+
+def _date_range(start: date, end: date) -> list[date]:
+    if end < start:
+        raise SystemExit(f"--until {end} 早于 --since {start}")
+    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
+
+
 def cmd_dualrun(args: argparse.Namespace) -> int:
     """双跑：从 Silver 重算一遍，与 lh_gold 里已存的数逐格比。
 
@@ -787,6 +891,7 @@ HANDLERS = {
     "maintain": cmd_maintain,
     "reconcile": cmd_reconcile,
     "gold": cmd_gold,
+    "starrocks": cmd_starrocks,
     "dualrun": cmd_dualrun,
     "sample": cmd_sample,
     "doctor": cmd_doctor,
