@@ -133,14 +133,19 @@ if ! docker exec "$CONTAINER" grep -q "shared_preload_libraries = 'citus'" "$CON
 shared_preload_libraries = 'citus'
 shared_buffers = 2GB
 work_mem = 32MB
-maintenance_work_mem = 512MB
+# 512MB 在 1 亿行 UNIQUE 索引上会让排序落盘（实测临时文件 1.9GB，
+# 单个 UNIQUE 索引近 19 分钟、进度 45%）。4GB 能把 100M 个 22B 键的
+# 排序放进内存。**这个参数只影响 CREATE INDEX / VACUUM，不影响 COPY
+# 与查询**，所以调大不会破坏写入吞吐与查询耗时的可比性；
+# 但它会让"索引构建耗时"这一列偏乐观，报告里必须写明本口径。
+maintenance_work_mem = 4GB
 max_wal_size = 8GB
 checkpoint_timeout = 10min
 synchronous_commit = on
 fsync = on
 full_page_writes = on
 max_parallel_workers_per_gather = 4
-max_parallel_maintenance_workers = 4
+max_parallel_maintenance_workers = 8
 EOF"
   log "重启容器使参数生效"
   docker restart "$CONTAINER" >/dev/null
@@ -150,7 +155,47 @@ EOF"
     [[ "$i" == "40" ]] && die "重启后 PG 未就绪"
   done
 else
-  log "参数已写入，跳过"
+  # 幂等不等于"写过就再也不更新"：参数值会随结论调整（本轮就把
+  # maintenance_work_mem 从 512MB 调到 4GB）。只判断"有没有写过"的话，
+  # 改值后重建容器仍然用旧值，而且**看起来成功了**——本轮就踩了这个坑。
+  # 这里逐键 upsert：有则改值，无则追加。
+  log "校准已有基准参数（值可能与脚本不同）"
+  changed=0
+  for kv in \
+    "shared_buffers = 2GB" \
+    "work_mem = 32MB" \
+    "maintenance_work_mem = 4GB" \
+    "max_wal_size = 8GB" \
+    "checkpoint_timeout = 10min" \
+    "synchronous_commit = on" \
+    "fsync = on" \
+    "full_page_writes = on" \
+    "max_parallel_workers_per_gather = 4" \
+    "max_parallel_maintenance_workers = 8"
+  do
+    key="${kv%% = *}"
+    cur=$(docker exec "$CONTAINER" grep -E "^${key} = " "$CONF" | head -1)
+    if [[ "$cur" != "$kv" ]]; then
+      if [[ -n "$cur" ]]; then
+        docker exec "$CONTAINER" sed -i "s|^${key} = .*|${kv}|" "$CONF"
+      else
+        echo "$kv" | docker exec -i "$CONTAINER" tee -a "$CONF" >/dev/null
+      fi
+      log "  $key: ${cur:-<未设置>} → $kv"
+      changed=1
+    fi
+  done
+  if [[ "$changed" == "1" ]]; then
+    log "参数有变更，重启容器"
+    docker restart "$CONTAINER" >/dev/null
+    for i in $(seq 1 40); do
+      docker exec "$CONTAINER" pg_isready -U postgres -d "$DB" >/dev/null 2>&1 && break
+      sleep 1
+      [[ "$i" == "40" ]] && die "重启后 PG 未就绪"
+    done
+  else
+    log "参数与脚本一致，无需重启"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
