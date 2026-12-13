@@ -25,16 +25,30 @@
 #   ./pg18-columnar-100m.sh --rows 100000000 --reps 3
 #   ./pg18-columnar-100m.sh --rows 1000000 --reps 2 --keep   # 快速自检
 #   ./pg18-columnar-100m.sh --rows 100000000 --reps 3 --indexes  # 生产索引口径
+#   ./pg18-columnar-100m.sh --rows 100000000 --reps 2 --skip-queries  # 只测写入
+#   ./pg18-columnar-100m.sh --rows 100000000 --reps 1 --indexes --only columnar
+#   ./pg18-columnar-100m.sh --rows 100000000 --queries-only --indexes  # 表已就位，只补查询
+#     （--queries-only 必须连 --indexes 一起给，否则输出会落到无索引那轮的
+#       queries-<rows>.csv 上，把原始证据覆盖掉）
 #
 # --indexes 做什么
 # ----------------
 # 给两种存储建**逐字相同**的 4 个索引，回答"生产形态下"的三个问题：
 # 索引让写入掉多少？点查是否降到毫秒？聚合是否走 index-only？
 #
-# 关键顺序：**先 COPY 再 CREATE INDEX**。100 万行实测同一份数据文件：
-#   先 COPY 再建索引 11.26s；空表先建索引再 COPY 15.83s（慢 41%）。
-# 带索引 COPY 每行要维护 4 棵 B-tree，而 PG 对满表 CREATE INDEX 走排序批量构建。
-# 所以不要"先建索引再灌数"——那是最慢的一种。
+# 流程（v2）：建表 → 预热灌数 → CREATE INDEX（测构建耗时/体积）
+#            → 每轮 TRUNCATE（保留索引）→ COPY（测带索引写入）
+#
+# 为什么不再沿用 v1 的"每轮 COPY 完再建索引"：那样测的是**离线回灌**
+# （批量导入 + 事后排序建索引），不是生产形态。生产是索引先存在、数据持续流入，
+# 每插一行维护 4 棵 B-tree——这正是要量化的代价。
+#
+# 100 万行档位曾测出"先 COPY 再建索引 11.26s，空表先建索引再 COPY 15.83s"，
+# 那条结论说的是**一次性导入的总耗时**（建索引 + 灌数），不适用于这里：
+# 本轮每次只建一次索引，之后多轮 TRUNCATE+COPY 都是"索引已存在"的形态。
+#
+# 注意 `--indexes` 下 `pg_total_relation_size` 含索引体积，CSV 的
+# `table_bytes` 与无索引那轮**不是同一个口径**，比值要另算。
 #
 # 输出隔离：带索引跑出来的文件是 bench-<rows>-idx.csv / queries-<rows>-idx.csv /
 # bench-<rows>-idx.log，**不覆盖**无索引的原始证据。
@@ -50,6 +64,9 @@ CONTAINER=pg18bench
 PORT=55418
 DB=bench
 INDEXES=0
+SKIP_QUERIES=0
+ONLY=both
+QUERIES_ONLY=0
 DEFAULT_OUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/docs/flink/evidence/20261213-pg18-columnar-100m"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT}"
 PSQL=(docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -X -q)
@@ -64,6 +81,9 @@ while [[ $# -gt 0 ]]; do
     --out) OUT_DIR="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     --indexes) INDEXES=1; shift ;;
+    --skip-queries) SKIP_QUERIES=1; shift ;;
+    --only) ONLY="$2"; shift 2 ;;
+    --queries-only) QUERIES_ONLY=1; shift ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
@@ -82,6 +102,7 @@ mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
 LOG="$OUT_DIR/bench-$ROWS$SUFFIX.log"
 QCSV="$OUT_DIR/queries-$ROWS$SUFFIX.csv"
+PWCSV="$OUT_DIR/prewarm-$ROWS$SUFFIX.csv"
 : >"$LOG"
 # 表头列数变了就不能往旧文件里追加：旧的无索引 CSV 是 7 列，现在是 9 列
 # （多了 index_seconds / index_bytes）。直接 append 会得到错列的行，
@@ -274,8 +295,17 @@ prepare_indexed() {
   # 必须先灌数再建索引：在空表上 CREATE INDEX 只要 0.1s、体积 32KB，
   # 测出来的是"建了个空索引"，完全没有意义。这一步的 COPY 不计入写入口径
   # （它没有索引，属于"无索引写入"，与 §2 那轮同口径，不重复记账）。
+  #
+  # 但它的**耗时仍然要记**：这是同一台机器、同一份数据文件上的"无索引 COPY"，
+  # 可以作为带索引写入的**同机对照**——跨机器/跨配置的基线不能直接比。
   say "-- [$label] 预热灌数（供建索引，不计入写入口径）"
+  local p0 p1 psec
+  p0=$(date +%s.%N)
   "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
+  p1=$(date +%s.%N)
+  psec=$(echo "$p1 - $p0" | bc)
+  say "-- [$label] 预热灌数 $(printf '%.3f' "$psec")s  $(echo "scale=0; $ROWS / $psec" | bc) 行/s（无索引，冷盘）"
+  echo "$label,$psec,$(echo "scale=0; $ROWS / $psec" | bc)" >>"$PWCSV"
 
   local it0 it1
   it0=$(date +%s.%N)
@@ -286,7 +316,7 @@ prepare_indexed() {
     SELECT coalesce(sum(pg_relation_size(indexrelid)), 0)
     FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
   say "-- [$label] 索引构建 $(printf '%.3f' "$IDX_SEC")s，索引体积 $((IDX_BYTES / 1024 / 1024)) MiB"
-  echo "$label,$IDX_SEC,$IDX_BYTES" >>"$OUT_DIR/index-$ROWS$SUFFIX.csv"
+  echo "$label,$IDX_SEC,$IDX_BYTES" >>"$IDXCSV"
 }
 
 run_one_indexed() {
@@ -309,16 +339,28 @@ run_one_indexed() {
   echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,$IDX_SEC,$IDX_BYTES" >>"$CSV"
 }
 
-if [[ "$INDEXES" == "1" ]]; then
-  echo "storage,index_seconds,index_bytes" >"$OUT_DIR/index-$ROWS$SUFFIX.csv"
-  prepare_indexed bench_heap "" heap
-  for rep in $(seq 1 "$REPS"); do
-    run_one_indexed bench_heap "" "$rep" heap
-  done
-  prepare_indexed bench_col "USING columnar" columnar
-  for rep in $(seq 1 "$REPS"); do
-    run_one_indexed bench_col "USING columnar" "$rep" columnar
-  done
+# --only / --queries-only：带索引的 1 亿行跑批一轮就要 1 小时以上，中途要能
+# 单独补某一侧、或跳过写入直接跑查询。缺了这两个开关，补一次数据就得重跑全流程。
+if [[ "$QUERIES_ONLY" != "1" && "$INDEXES" == "1" ]]; then
+  # 只在文件不存在时写表头：支持"分两次跑"（先 heap、再 --only columnar 补列存），
+  # 否则第二次运行会用 `>` 把第一次的索引构建记录清空。
+  IDXCSV="$OUT_DIR/index-$ROWS$SUFFIX.csv"
+  [[ -f "$IDXCSV" ]] || echo "storage,index_seconds,index_bytes" >"$IDXCSV"
+  [[ -f "$PWCSV" ]] || echo "storage,seconds,rows_per_sec" >"$PWCSV"
+  if [[ "$ONLY" != "columnar" ]]; then
+    prepare_indexed bench_heap "" heap
+    for rep in $(seq 1 "$REPS"); do
+      run_one_indexed bench_heap "" "$rep" heap
+    done
+  fi
+  if [[ "$ONLY" != "heap" ]]; then
+    prepare_indexed bench_col "USING columnar" columnar
+    for rep in $(seq 1 "$REPS"); do
+      run_one_indexed bench_col "USING columnar" "$rep" columnar
+    done
+  fi
+elif [[ "$QUERIES_ONLY" == "1" ]]; then
+  say "-- 已指定 --queries-only：跳过写入，直接查现有表（表必须已灌满数据）"
 else
   for rep in $(seq 1 "$REPS"); do
     run_one bench_heap "" "$rep" heap
@@ -332,6 +374,13 @@ fi
 # 3. 查询对比（两份表都在，数据相同）
 # ---------------------------------------------------------------------------
 say ""
+if [[ "$SKIP_QUERIES" == "1" ]]; then
+  # 只做"写入 A/B"的对照组时用：查询阶段要 40 分钟，且与写入结论无关。
+  # 必须留下显式标记，否则日志看起来像"跑一半挂了"。
+  say "-- 已指定 --skip-queries：跳过查询对比（本文件只有写入口径）"
+  say "== 完成（仅写入） =="
+  exit 0
+fi
 say "== 查询对比（heap vs columnar，同数据） =="
 # 用 psql 的 \timing 取**服务端执行时间**，不把 psql 启动（~60ms）算进去——
 # 否则毫秒级的点查会被启动开销淹没，列存与 heap 看起来一样快。
