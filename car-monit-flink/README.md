@@ -2,7 +2,10 @@
 
 高速公路车辆轨迹 Flink 流处理模块：**IoTDA 多源流水 → Kafka → Flink 轨迹拼接 → GaussDB / Redis / ES（Outbox）**。
 
-本模块独立于 Spring Boot 业务工程构建（避免 BOM 冲突），Java 8 + Flink 1.17.2。
+本模块独立于 Spring Boot 业务工程构建（避免 BOM 冲突）。**Flink 2.2.1 + 源码级 Java 17**
+（`car-monit-flink/pom.xml` 的 `maven.compiler.release=17`、`flink.version=2.2.1`），
+运行时用 **JDK 21**（镜像 `flink:2.2.1-java21`）。**JDK 8/11 编不过**（`release version 17 not supported`），
+准备环境请直接装 JDK 17 或 21；升级过程与实测见 [23-组件升级与造数性能影响](../docs/flink/23-组件升级与造数性能影响.md)。
 
 ---
 
@@ -22,6 +25,8 @@ car-monit-flink/
 ```
 
 ## 2. 五分钟跑通（无需 Docker / GaussDB）
+
+前置：**JDK 17+**（推荐 21）与 Maven 3.6+，`java -version` 低于 17 会在 `package` 阶段直接失败。
 
 ```bash
 mvn -f car-monit-flink/pom.xml -B -DskipTests package
@@ -159,6 +164,6 @@ java -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar sql \
   生产部署仍需 `deploy/sql/05-outbox-v2.sql` + `04-cdc-v2.sql`（见 §17）。
 - **交付状态**：9 张表各 1000 万行已造好（`ruoyi` 库，9000 万行 / 73 GB，SQL 基线已测）；
   车辆池版本（`gen10m2` 库）已重造完成并复测，结论不变。GitHub Actions **已在 GitHub 真实触发并通过**
-  （`flink-ci` 的 JDK 8/11 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，5 个 job 全绿），
-  细节见 [05-CICD](../docs/flink/05-CICD.md) 与
+  （`flink-ci` 的 JDK 17 单测与内嵌 e2e、`flink-full-link` 的 service container 全链路，全部 job 绿；
+  Flink 2.2.1 起 JDK 8/11 双矩阵已收成单 17），细节见 [05-CICD](../docs/flink/05-CICD.md) 与
   [06-任务现状与交接](../docs/flink/06-任务现状与交接.md)。

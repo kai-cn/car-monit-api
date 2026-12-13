@@ -78,6 +78,7 @@ docs/unified-platform/
 
 | 文档 | 内容 |
 |---|---|
+| [2026-12-13 实现盘点与偏差说明](./reviews/2026-12-13-实现盘点与偏差说明.md) | 全仓代码 vs 设计盘点：落地证据、**10 条偏差**、优先级（偏差 6 已修复） |
 | [00-审查说明（v1.4）](./reviews/v1.4-dialect/00-审查说明.md) | 目标库校准：为什么 PG16 通过不等于 openGauss 通过 |
 | [01-缺陷清单（v1.4）](./reviews/v1.4-dialect/01-缺陷清单.md) | **D-22～D-33**：openGauss 7 实跑发现的 12 条方言/版本缺陷 |
 | [00-审查章程（v1.3）](./reviews/v1.3-audit/00-审查章程.md) | 复审范围、方法、证据要求、与 v1.2 的关系 |
@@ -146,7 +147,7 @@ docs/unified-platform/
 | 入口 | 说明 |
 |---|---|
 | [car-monit-lakehouse](../../car-monit-lakehouse/README.md) | Bronze 归档基座服务：Kafka → 契约校验 → PII → Iceberg Bronze |
-| [unified-contract](../../unified-contract/README.md) | 统一契约运行时（Java 8 / 零依赖），供 API 与 Flink 共用一份 `payloadHash` |
+| [unified-contract](../../unified-contract/README.md) | 统一契约运行时（Java 21 字节码 / 零依赖），供 API 与 Flink 共用一份 `payloadHash` |
 | [flink-trail-archive](../../car-monit-flink/flink-trail-archive/README.md) | Bronze 归档作业（Flink），与基座服务同表同位点语义 |
 | [工具链](../../tools/unified-platform/README.md) | 契约生成、JCS、spec lint、对账、ES 切换、容量模型复算 |
 | [容量模型](./model/platform-model.yaml) | 保留期/容量/成本输入的唯一事实源 |
