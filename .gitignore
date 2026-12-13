@@ -40,6 +40,8 @@ target/
 ### logs ####
 /logs/
 *.log
+# 证据目录里的控制台日志是交付物的一部分（交接文档会引用），不受上面的通配影响
+!docs/**/evidence/**/*.log
 
 ### temp ignore ###
 *.cache

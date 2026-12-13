@@ -1,0 +1,3 @@
+e2e-iceberg-rest e2e-pg e2e-kafka e2e-minio 
+底图 12 张，目标单图 102400 B，计划上传 500000 个对象，并发 32
+上传完成：100000 个 / 9.54 GiB / 313.0 ops/s / p95 138.62 ms
