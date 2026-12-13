@@ -28,6 +28,7 @@ from .maintenance import compaction_plan
 from .metrics import Metrics
 from .reconcile import reconcile
 from .registry import Registry
+from .query.router import create_query_router
 from .trino.api import create_export_router
 from .trino.tasks import TaskService
 
@@ -48,6 +49,14 @@ class ServiceContext:
     #: 审批令牌白名单；非空时导出必须带 approvalToken（契约 403）。
     export_approval_tokens: frozenset[str] = frozenset()
     trino_available: bool = True
+    #: 媒体存储（可选）。没注入时 /media/* 返回 503 并说明原因，
+    #: 而不是 200 + 空 URL——空 URL 会让前端渲染一个坏图，比报错更难查。
+    media_store: Any = None
+    #: 图片目录（ctl.image_catalog）。键里含日期分区，只有 mediaId 推不出对象键，
+    #: 所以签 URL 前必须先查它。
+    media_catalog: Any = None
+    #: 重算入队回调（可选）。不注入时 /admin/recompute 返回 503。
+    recompute_queue: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
     def fresh_table(self) -> Table:
         try:
@@ -185,6 +194,17 @@ def create_app(ctx: ServiceContext) -> FastAPI:
                 for (topic, partition), value in sorted(recovered.items())
             },
         }
+
+    # 湖仓业务查询 API（14 条）。与运维接口分开挂：运维接口是内部 token，
+    # 业务接口将来要接 JWT + 权限点，前缀也不同（/api/v1/lake）。
+    app.include_router(
+        create_query_router(
+            ctx,
+            require_token=require_token,
+            trino_available=ctx.trino_available,
+            recompute_queue=ctx.recompute_queue,
+        )
+    )
 
     # T-17：冷查询导出。没注入 TaskService 就不挂——多数部署（只做归档）
     # 不需要 OBS/Trino，挂一个永远 503 的路由只会误导调用方。
