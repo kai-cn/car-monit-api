@@ -61,7 +61,14 @@ class SqlImageCatalog:
         from sqlalchemy import create_engine, text
 
         self._text = text
-        self.engine = create_engine(dsn, pool_pre_ping=True, pool_size=4, max_overflow=4)
+        # SQLite（本地联调/单测）用 SingletonThreadPool，不认 pool_size/max_overflow，
+        # 传了直接 TypeError。生产是 PostgreSQL，连接池参数有意义；这里做一次
+        # 兼容降级，避免"本地跑不起来、生产才正常"的反向坑。
+        pool_kwargs = {"pool_pre_ping": True, "pool_size": 4, "max_overflow": 4}
+        try:
+            self.engine = create_engine(dsn, **pool_kwargs)
+        except TypeError:
+            self.engine = create_engine(dsn, pool_pre_ping=True)
 
     def lookup(self, image_id: str) -> ImageRecord | None:
         from sqlalchemy.exc import SQLAlchemyError

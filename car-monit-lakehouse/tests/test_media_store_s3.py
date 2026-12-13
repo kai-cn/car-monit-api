@@ -16,6 +16,12 @@ from urllib.parse import urlparse
 
 import pytest
 
+# boto3 是可选依赖（pyproject 的 [s3]/[dev] extra）。顶层直接 import 会让
+# "没装 boto3" 的干净环境在 **collection 阶段** 就中断整个 pytest 会话——
+# 连不相关的测试都跑不了。importorskip 让这一文件整体 skip，与本文件
+# docstring 里"没跑要显式出现在报告里"的约定一致。
+pytest.importorskip("boto3", reason="boto3 是可选依赖，未安装时跳过 S3 语义测试")
+
 from lakehouse.media.keys import image_id, object_key, sha256_of
 from lakehouse.media.policy import DeletionRequest
 from lakehouse.media.store_s3 import S3MediaStore

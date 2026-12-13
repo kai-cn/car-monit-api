@@ -319,6 +319,9 @@ def _start_api_thread(
         validator=validator,
         stats=lambda: pipeline.stats.as_dict(),
         **_export_ctx_kwargs(cfg),
+        # 与 cmd_serve 保持一致：ingest 带 --api 时也要能签媒体 URL，
+        # 否则同一份配置在两种启动方式下行为不同（serve 200 / ingest 503）。
+        **_media_ctx_kwargs(),
     )
     app = create_app(ctx)
     config = uvicorn.Config(app, host=cfg.api.host, port=cfg.api.port, log_level="warning")
@@ -398,7 +401,6 @@ def _media_ctx_kwargs() -> dict[str, Any]:
     import os
 
     from .media import catalog as media_catalog
-    from .media.store_s3 import S3MediaStore
 
     kwargs: dict[str, Any] = {}
 
@@ -411,9 +413,20 @@ def _media_ctx_kwargs() -> dict[str, Any]:
     access = os.environ.get("LAKEHOUSE_MEDIA_ACCESS_KEY", "")
     secret = os.environ.get("LAKEHOUSE_MEDIA_SECRET_KEY", "")
     if endpoint and bucket and access and secret:
+        # 导入放在分支内：`store_s3` 顶层 `import boto3`，没装 boto3 的部署
+        # （只做归档、不接媒体）会在这里抛 ImportError。放在函数顶部会让
+        # cmd_serve / cmd_ingest 在**启动阶段**崩掉，而不是让 /media/* 返回 503——
+        # 那与本函数"任一缺失都不阻止服务启动"的约定正好相反。
         try:
+            from .media.store_s3 import S3MediaStore
+
             kwargs["media_store"] = S3MediaStore(endpoint, bucket, access, secret)
-        except Exception as exc:  # noqa: BLE001 - boto3 缺失或参数错都不该阻止启动
+        except ImportError as exc:
+            log.warning(
+                "媒体存储依赖缺失（boto3 未安装），/media/* 将返回 503",
+                extra={"error": str(exc)},
+            )
+        except Exception as exc:  # noqa: BLE001 - 参数错也不该阻止启动
             log.warning("媒体存储初始化失败，/media/* 将返回 503", extra={"error": str(exc)})
     return kwargs
 
