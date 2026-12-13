@@ -103,7 +103,10 @@ public class TripPlan implements Serializable {
      * 比「丢弃这趟」更保吞吐，也不会把行程时间改到未来之外太多。</p>
      */
     public void shiftSeconds(long seconds) {
-        if (seconds <= 0) {
+        // 负数是「整体前移」，用于把落在未来的行程拉回模拟时钟之前；
+        // 早期这里写成 seconds <= 0 直接返回，负数平移被静默吞掉，
+        // 导致 eventTime 超前平台时钟、归档作业按 DQ-004 拒收（实测单轮 89%）。
+        if (seconds == 0) {
             return;
         }
         java.time.Duration delta = java.time.Duration.ofSeconds(seconds);

@@ -234,10 +234,30 @@ public final class SimulatorCli {
                     if (busyUntil != null && plan.getEntryTime().isBefore(busyUntil)) {
                         plan.shiftSeconds(java.time.Duration.between(plan.getEntryTime(), busyUntil).getSeconds() + 60L);
                     }
-                    vehicleBusyUntil.put(plan.getVehicle().getPlateCore(),
-                            plan.getExitTime() == null ? plan.getEntryTime() : plan.getExitTime());
-                    List<SimEvent> tripEvents = factory.build(plan, random, Instant.now());
+                    // 整趟行程是「瞬间回放」：出口/门架时间一旦超过模拟时钟就整体前移，
+                    // 保证 eventTime <= ingestTime（否则契约 T004 / DQ-004 判未来时间）。
+                    // 以「最后一个轨迹点」为准而非 exitTime：开放行程没有出口时间，
+                    // 门架点仍可能跑到未来。
+                    Instant latest = plan.getEntryTime();
+                    for (com.ruoyi.flink.simulator.gen.TripPoint point : plan.getPoints()) {
+                        if (point.getTime() != null && point.getTime().isAfter(latest)) {
+                            latest = point.getTime();
+                        }
+                    }
+                    long aheadSeconds = java.time.Duration.between(simulatedNow, latest).getSeconds();
+                    if (aheadSeconds > 0) {
+                        plan.shiftSeconds(-aheadSeconds - 5L);
+                        latest = latest.minusSeconds(aheadSeconds + 5L);
+                    }
+                    Instant exit = plan.getExitTime() == null ? latest : plan.getExitTime();
+                    vehicleBusyUntil.put(plan.getVehicle().getPlateCore(), exit);
+                    List<SimEvent> tripEvents = factory.build(plan, random, simulatedNow);
                     for (SimEvent event : tripEvents) {
+                        // 兜底：任何事件的 eventTime 都不得晚于 ingestTime（契约 T004）。
+                        if (event.getIngestTime() == null
+                                || event.getIngestTime().isBefore(event.getCaptureTime())) {
+                            event.setIngestTime(event.getCaptureTime().plusSeconds(1));
+                        }
                         boolean duplicate = random.nextDouble() < dupRate;
                         if (random.nextDouble() < lateRate) {
                             // 迟到投递：先缓存，稍后发送，制造跨车牌/跨断面的乱序

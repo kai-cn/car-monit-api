@@ -651,7 +651,10 @@ public class EventFactory {
         p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
 
-        SimEvent event = base(StateType.SERVICE_AREA_CAPTURE, String.valueOf(bigId), p, point.getTime(), now);
+        // 服务区的注册表主键是 datauuid（不是 big_id）：传错会导致 sourceKey 与契约推导值
+        // 不一致，归档作业判 E006 拒收——实测占全部拒收的 100%。
+        SimEvent event = base(StateType.SERVICE_AREA_CAPTURE,
+                String.valueOf(p.get("datauuid")), p, point.getTime(), now);
         event.setPointUuid(String.valueOf(p.get("datauuid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());

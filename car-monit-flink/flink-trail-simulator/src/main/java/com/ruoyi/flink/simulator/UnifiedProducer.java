@@ -83,6 +83,12 @@ public class UnifiedProducer implements AutoCloseable {
         envelope.put("eventId", "IOTDA:" + event.getStateType().code() + ":" + event.getSourceKey());
         envelope.put("pointUuid", event.getPointUuid());
         envelope.put("stateType", event.getStateType().code());
+        // 契约信封必填：sourceEventType 与 StateType.code() 一一对应（附录 D 注册表）
+        envelope.put("sourceEventType", event.getStateType().code());
+        // 模拟器只产生新增流水；去重与迟到由 dup-rate / late-rate 表达
+        envelope.put("operation", "INSERT");
+        // 无 sourceVersion（模拟数据不带源端版本号），按契约要求标记未知质量
+        envelope.put("versionQuality", "SOURCE_VERSION_UNKNOWN");
         envelope.put("sourceSystem", "HUAWEI_IOTDA");
         Object deviceId = event.getPayload().get("deviceid");
         if (deviceId == null) {

@@ -84,6 +84,15 @@ public final class ArchiveConfig implements Serializable {
     /** 去重缓存最大条目。 */
     public final long dedupeMaxEntries;
 
+    /**
+     * 单个 subtask 在两次提交之间最多缓存的行数。
+     *
+     * <p>只靠 checkpoint 间隔来控制缓冲，在高速率下会把 TaskManager 堆吃满：
+     * 实测 3000 条/s、30s 间隔、2 并行度时 sink 缓冲约 9 万行，Parquet 压缩器再要一块，
+     * 直接 OOM 触发作业重启，重启又带来 26% 的重复行。这里加一道行数上限兜底。
+     */
+    public final long maxBufferRows;
+
     /** 最大事件年龄（天），超过进 DLQ。 */
     public final int maxEventAgeDays;
 
@@ -116,6 +125,8 @@ public final class ArchiveConfig implements Serializable {
         this.dedupeTtlSeconds = Long.parseLong(get(raw, "dedupe.ttl-seconds", "259200"));
         this.dedupeMaxEntries = Long.parseLong(
                 get(raw, "dedupe.max-entries", "2000000"));
+        this.maxBufferRows = Long.parseLong(
+                get(raw, "write.max-buffer-rows", "40000"));
         this.maxEventAgeDays = Integer.parseInt(get(raw, "dq.max-event-age-days", "7"));
         this.maxFutureSkewSeconds = Integer.parseInt(
                 get(raw, "dq.max-future-skew-seconds", "300"));

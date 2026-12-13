@@ -131,13 +131,27 @@ public final class BronzeSchema {
             SupportsNamespaces namespaces = (SupportsNamespaces) catalog;
             Namespace namespace = Namespace.of(NAMESPACE);
             if (!namespaces.namespaceExists(namespace)) {
-                namespaces.createNamespace(namespace);
+                try {
+                    namespaces.createNamespace(namespace);
+                } catch (RuntimeException ignored) {
+                    // 另一个 subtask 同时建了同名 namespace：正常并发，忽略后继续 load
+                }
             }
         }
         if (catalog.tableExists(identifier)) {
             return catalog.loadTable(identifier);
         }
-        return catalog.createTable(identifier, SCHEMA, SPEC, properties(targetFileSizeBytes));
+        try {
+            return catalog.createTable(identifier, SCHEMA, SPEC, properties(targetFileSizeBytes));
+        } catch (RuntimeException createFailed) {
+            // 并行度 > 1 时两个 subtask 会同时"看不到表"然后都去建，
+            // 后到者拿到 AlreadyExists / ServiceFailure（REST 层是 500 + 唯一键冲突），
+            // 这不是错误——重新 load 即可。不接这一手，作业启动即失败重启一次。
+            if (catalog.tableExists(identifier)) {
+                return catalog.loadTable(identifier);
+            }
+            throw createFailed;
+        }
     }
 
     /**

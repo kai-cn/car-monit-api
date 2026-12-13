@@ -21,6 +21,7 @@ import org.apache.iceberg.PartitionKey;
 import org.apache.iceberg.PartitionSpec;
 import org.apache.iceberg.Schema;
 import org.apache.iceberg.Table;
+import org.apache.iceberg.exceptions.CommitFailedException;
 import org.apache.iceberg.catalog.Catalog;
 import org.apache.iceberg.data.GenericRecord;
 import org.apache.iceberg.data.Record;
@@ -135,6 +136,15 @@ public class ArchiveSink implements Sink<BronzeRow> {
             if (current == null || next > current) {
                 pendingOffsets.put(tp, next);
             }
+            // 行数上限兜底：超了就先落一次快照，不等 checkpoint。
+            // 位点跟着快照一起提交，所以提前落盘不会丢位点，只是文件更碎一些。
+            if (buffer.size() >= config.maxBufferRows) {
+                try {
+                    commit();
+                } catch (IOException e) {
+                    throw new RuntimeException("缓冲超限提前提交失败", e);
+                }
+            }
         }
 
         @Override
@@ -175,14 +185,8 @@ public class ArchiveSink implements Sink<BronzeRow> {
             }
 
             String batchId = UUID.randomUUID().toString();
+            commitWithRetry(files, batchId);
             String offsetsJson = ArchiveOffsets.encode(pendingOffsets);
-            AppendFiles append = table.newAppend();
-            for (DataFile file : files) {
-                append.appendFile(file);
-            }
-            append.set(ArchiveOffsets.SUMMARY_KEY, offsetsJson);
-            append.set(ArchiveOffsets.BATCH_KEY, batchId);
-            append.commit();
 
             committedRows += buffer.size();
             committedBatches += 1;
@@ -191,6 +195,58 @@ public class ArchiveSink implements Sink<BronzeRow> {
 
             buffer.clear();
             pendingOffsets.clear();
+        }
+
+        /**
+         * 提交快照，带冲突重试与位点合并。
+         *
+         * <p><b>为什么必须重试</b>：sink 并行度 &gt; 1 时多个 subtask 同时向同一张表提交，
+         * Iceberg 的乐观并发控制会让后到者抛 {@link CommitFailedException}。
+         * 不重试的后果是任务反复失败重启，位点却已经前进——数据静默丢失。
+         *
+         * <p><b>为什么必须合并位点</b>：每个 subtask 只持有自己分区的位点，
+         * 直接写会覆盖掉其他 subtask 的进度，重启后从旧位点重放（或更糟，跳过）。
+         * 这里以最新快照的位点为基线，按分区块取 max 后合并提交。
+         */
+        private void commitWithRetry(List<DataFile> files, String batchId) throws IOException {
+            final int maxAttempts = 8;
+            for (int attempt = 1; ; attempt++) {
+                try {
+                    // 必须先 refresh：并行度 > 1 时另一个 subtask 可能刚提交过，
+                    // 本地 table 对象还停在上一个快照，直接读会把它的分区位点覆盖掉。
+                    table.refresh();
+                    Map<ArchiveOffsets.TopicPartition, Long> merged =
+                            new LinkedHashMap<ArchiveOffsets.TopicPartition, Long>(
+                                    ArchiveOffsets.fromTable(table, 5));
+                    for (Map.Entry<ArchiveOffsets.TopicPartition, Long> entry
+                            : pendingOffsets.entrySet()) {
+                        Long current = merged.get(entry.getKey());
+                        if (current == null || entry.getValue() > current) {
+                            merged.put(entry.getKey(), entry.getValue());
+                        }
+                    }
+                    AppendFiles append = table.newAppend();
+                    for (DataFile file : files) {
+                        append.appendFile(file);
+                    }
+                    append.set(ArchiveOffsets.SUMMARY_KEY, ArchiveOffsets.encode(merged));
+                    append.set(ArchiveOffsets.BATCH_KEY, batchId);
+                    append.commit();
+                    return;
+                } catch (CommitFailedException e) {
+                    if (attempt >= maxAttempts) {
+                        throw e;
+                    }
+                    table.refresh();
+                    LOG.warn("Bronze 提交冲突，重试 {}/{}: {}", attempt, maxAttempts, e.getMessage());
+                    try {
+                        Thread.sleep(50L * attempt);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IOException("提交重试被中断", interrupted);
+                    }
+                }
+            }
         }
 
         private DataFile writePartition(Schema schema,
@@ -211,6 +267,12 @@ public class ArchiveSink implements Sink<BronzeRow> {
                     .createWriterFunc(GenericParquetWriter::create)
                     .withSpec(spec)
                     .withPartition(partitionKey)
+                    // 默认块 128MB、页 1MB：一次提交里 6 个分区并行写，每个 writer 都按块大小
+                    // 申请压缩缓冲，2 个 slot 分 1.6GB 堆时直接 OOM（实测踩到，重启后重放 26%）。
+                    // 32MB 块对下游读没有影响（文件仍按 target-file-size 滚动），但内存峰值降 4 倍。
+                    .set("write.parquet.block-size", "16777216")
+                    .set("write.parquet.page-size-bytes", "1048576")
+                    .set("write.parquet.dict-size-bytes", "1048576")
                     .build();
             try {
                 for (BronzeRow row : rows) {

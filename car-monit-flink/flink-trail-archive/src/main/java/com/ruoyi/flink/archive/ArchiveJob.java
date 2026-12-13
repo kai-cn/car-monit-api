@@ -6,8 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.functions.OpenContext;
-import org.apache.flink.api.common.state.ValueState;
-import org.apache.flink.api.common.state.ValueStateDescriptor;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.connector.kafka.source.reader.deserializer.KafkaRecordDeserializationSchema;
@@ -190,7 +188,8 @@ public final class ArchiveJob {
 
         private transient BronzeRowFactory factory;
 
-        private transient ValueState<Long> rejected;
+        /** 拒收计数：用算子级 metric counter（非 keyed state，避免流必须 keyBy）。 */
+        private transient org.apache.flink.metrics.Counter rejected;
 
         /** 去重缓存：dedupe_key → 首个 ingest_id（LRU，subtask 内近似）。 */
         private transient java.util.LinkedHashMap<String, String> dedupe;
@@ -210,7 +209,7 @@ public final class ArchiveJob {
                     config.strictHash,
                     config.maxFutureSkewSeconds,
                     Clock.systemUTC());
-            rejected = runtime.getState(new ValueStateDescriptor<Long>("rejected-count", Long.class));
+            rejected = runtime.getMetricGroup().counter("archive.rejected");
             final int maxEntries = (int) Math.min(Integer.MAX_VALUE, config.dedupeMaxEntries);
             dedupe = new java.util.LinkedHashMap<String, String>(1024, 0.75f, true) {
                 private static final long serialVersionUID = 1L;
@@ -239,6 +238,9 @@ public final class ArchiveJob {
                 out.collect(row);
             } catch (ArchiveRejectedException e) {
                 ctx.output(DLQ_TAG, e.code() + "\t" + e.reason());
+                if (rejected != null && rejected.getCount() < 20) {
+                    LOG.warn("拒收 {}: {}", e.code(), e.reason());
+                }
                 bumpRejected();
             } catch (RuntimeException e) {
                 ctx.output(DLQ_TAG, "S999\t" + e.getClass().getSimpleName() + ": " + e.getMessage());
@@ -247,11 +249,8 @@ public final class ArchiveJob {
         }
 
         private void bumpRejected() {
-            try {
-                Long current = rejected.value();
-                rejected.update(current == null ? 1L : current + 1);
-            } catch (Exception ignored) {
-                // 状态不可用时不阻断主链路
+            if (rejected != null) {
+                rejected.inc();
             }
         }
     }
