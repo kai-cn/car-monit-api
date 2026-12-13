@@ -1,0 +1,31 @@
+IoTDA MQTT 设备接入验证
+执行时间: 2026-12-14 02:01:23 
+接入点: e4f7c293dc.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883
+设备: 6b1ebd29cbb0cf6bb9a07e1f_dev001
+
+===== 1. 凭据计算（算法自检） =====
+UTC 时间戳(小时): 2026121318
+ClientId: 6b1ebd29cbb0cf6bb9a07e1f_dev001_0_0_2026121318
+Username: 6b1ebd29cbb0cf6bb9a07e1f_dev001
+Password: 364bfd835237ed82259e87299f021332fb0b8941d07779daf6dab07557d13216
+算法: hex(HMAC-SHA256(key=时间戳, msg=deviceSecret))，小写
+Secret 长度: 32 字符（用于确认没被截断）
+
+===== 2. TLS 连接 =====
+OK: TLS 握手成功，协议 TLSv1.3
+    证书主题: {'countryName': 'CN', 'stateOrProvinceName': 'Jiangsu', 'localityName': 'Nanjing', 'organizationName': 'Huawei Software Technologies Co., Ltd.', 'commonName': '*.st1.iotda-device.cn-north-4.myhuaweicloud.com'}
+
+===== 3. MQTT CONNECT =====
+CONNACK: rc=0 ACCEPTED
+OK: 鉴权通过
+
+===== 4. 订阅命令下行主题 =====
+OK: SUBACK granted QoS=1，主题 $oc/devices/6b1ebd29cbb0cf6bb9a07e1f_dev001/sys/commands/#
+
+===== 6. 保持连接 3s，等待下行命令 =====
+未收到下行命令（正常：需在控制台主动下发）
+
+===== 结论 =====
+PASS: 设备接入链路验证通过（CONNACK rc=0）
+
+证据已写入: /mnt/d/work/IdeaProjects/car-monit-api/docs/iotda/evidence/20261214-020123/02-mqtt-probe.txt

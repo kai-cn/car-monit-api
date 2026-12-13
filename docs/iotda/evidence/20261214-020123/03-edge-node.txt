@@ -1,0 +1,56 @@
+边缘节点状态验证
+执行时间: 2026-12-14 02:01:27 +0800
+主机: LAPTOP-R2ABR5SO
+
+===== 1. edgedaemon 服务 =====
+服务状态: active
+主进程:
+  MainPID=8677
+
+===== 2. 系统容器 =====
+OK  sys-edge-hub | swr.cn-north-4.myhuaweicloud.com/huawei-iot-edge-app/edgehub-go:2025.0928.1423.56 | Up About an hour
+OK  sys-edge-agent | swr.cn-north-4.myhuaweicloud.com/huawei-iot-edge-app/edgeagent_x86_64:2025.1208.0913.56 | Up About an hour
+
+===== 2.1 容器端口 =====
+  7882/tcp -> 0.0.0.0:7882
+  7883/tcp -> 0.0.0.0:7883
+  8943/tcp -> 0.0.0.0:8943
+
+===== 3. 本地 socket =====
+OK  /opt/IoTEdge/edgeDaemon/socket/edgedaemon.sock
+OK  /opt/IoTEdge/edgeDaemon/socket/edgedaemon-admin.sock
+OK  /opt/IoTEdge/edgeAgent/socket/edgeagent.sock
+
+===== 4. 云边通道（daemon 日志） =====
+健康心跳出现次数（最近 200 行）: 14
+OK: agent 健康
+最近一次模块列表轮询:
+  Dec 14 02:01:23 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:23.459+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+
+最近 10 行 daemon 日志:
+  Dec 14 02:00:48 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:00:48.417+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:00:53 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:00:53.424+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 5, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:00:58 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:00:58.429+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:03 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:03.434+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:08 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:08.440+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:13 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:13.447+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:18 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:18.453+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 5, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:23 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:23.459+0800 | INFO | middleware/logger.go:31 | GET /modules/list | {"status_code": 200, "cost": 4, "client_ip": "", "error_msg": "", "body_size": 1365}
+  Dec 14 02:01:24 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:24.402+0800 | INFO | agent/monitor.go:108 | check agent state
+  Dec 14 02:01:24 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T02:01:24.404+0800 | INFO | agent/monitor.go:117 | agent state is running and health
+
+===== 5. 节点身份（preConfig.json） =====
+  node_id: 1329652736215756800
+  node_type: standard
+  deploy_type: cloud
+  address: iotedge-south.cn-north-4.myhuaweicloud.com
+  port: 8943
+  project_id: cd580aa981bc4bc58897a862ee52cf89
+
+节点类型判读: node_type=standard
+  → 专业版节点（Docker 运行时）。应用下发走「边缘节点 > 应用管理」，**不是** chart 应用模板
+
+===== 结论 =====
+PASS: 边缘节点运行正常
+
+证据已写入: /mnt/d/work/IdeaProjects/car-monit-api/docs/iotda/evidence/20261214-020123/03-edge-node.txt

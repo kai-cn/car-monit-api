@@ -1,0 +1,49 @@
+环境基线检查
+执行时间: 2026-12-14 02:01:23 +0800
+主机: LAPTOP-R2ABR5SO
+
+===== 1. 操作系统 =====
+发行版: openEuler 24.03 (LTS-SP4)
+内核: 6.18.58.1-microsoft-standard-WSL2
+架构: x86_64
+
+===== 2. 内存与磁盘 =====
+内存总量: 7944 MB
+内存可用: 6391 MB
+OK: 内存满足同机运行要求
+磁盘:
+  Filesystem      Size  Used Avail Use% Mounted on
+  /dev/sdd       1007G   39G  917G   5% /
+
+===== 3. Docker =====
+版本: 25.0.3
+运行中容器:
+user-nginx  Up 23 minutes
+sys-edge-hub  Up About an hour
+sys-edge-agent  Up About an hour
+k3d-v3-serverlb  Up 2 hours
+k3d-v3-agent-1  Up 2 hours
+k3d-v3-agent-0  Up 2 hours
+k3d-v3-server-0  Up 2 hours
+
+===== 4. 边缘运行时（可选，未安装不算失败） =====
+edgedaemon: 已注册
+  当前状态: active
+  sys-edge-hub: Up
+  sys-edge-agent: Up
+
+===== 5. 出网能力（IoTDA 接入点） =====
+  OK   设备侧 MQTT/TLS e4f7c293dc.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883 TLS=TLSv1.3
+  OK   应用侧 AMQP/TLS e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com:5671 TLS=TLSv1.2
+
+===== 6. 工具链 =====
+  python3: /usr/bin/python3
+  curl: /usr/bin/curl
+  openssl: /usr/bin/openssl
+  helm: /usr/local/bin/helm
+  kubectl: /usr/local/bin/kubectl
+
+===== 结论 =====
+PASS: 环境满足验证前置条件
+
+证据已写入: /mnt/d/work/IdeaProjects/car-monit-api/docs/iotda/evidence/20261214-020123/01-env-check.txt

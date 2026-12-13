@@ -1,0 +1,54 @@
+边缘应用远程下发验证
+执行时间: 2026-12-14 02:01:27 +0800
+
+===== 1. 平台托管容器（label: iot-edge-module-label） =====
+  [应用] user-nginx  state=running  image=nginx:alpine
+  [系统] sys-edge-hub  state=running  image=swr.cn-north-4.myhuaweicloud.com/huawei-iot-edge-app/edgehub-go:2025.0928.1423.56
+  [系统] sys-edge-agent  state=running  image=swr.cn-north-4.myhuaweicloud.com/huawei-iot-edge-app/edgeagent_x86_64:2025.1208.0913.56
+
+===== 2. 容器详情: user-nginx =====
+  Created:     2026-12-13T17:37:59.209090208Z
+  Image:       nginx:alpine
+  State:       running  ExitCode=0
+  NetworkMode: host
+  PortBindings:null
+  NanoCpus:    200000000
+  Memory:      536870912
+  Restart:     no
+  Labels:      {"iot-edge-module-label":"iot-edge-module-label","maintainer":"NGINX Docker Maintainers <docker-maint@nginx.com>"}
+  → CPU 配额 0.20 核
+  → 内存配额 512 MiB
+  → 主机网络：容器与节点共享 IP，端口冲突会导致 bind 失败
+
+===== 3. daemon 下发日志时间线 =====
+最近 20 条与模块创建/启动相关的日志：
+  Dec 14 01:36:56 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:36:56.322+0800 | INFO | service/module.go:72 | start module: user_nginx_913293
+  Dec 14 01:36:56 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:36:56.322+0800 | INFO | docker/module.go:148 | start module user_nginx_913293 now
+  Dec 14 01:37:01 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:01.365+0800 | INFO | service/module.go:72 | start module: user_nginx_913293
+  Dec 14 01:37:01 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:01.366+0800 | INFO | docker/module.go:148 | start module user_nginx_913293 now
+  Dec 14 01:37:06 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:06.370+0800 | INFO | service/module.go:72 | start module: user_nginx_913293
+  Dec 14 01:37:06 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:06.370+0800 | INFO | docker/module.go:148 | start module user_nginx_913293 now
+  Dec 14 01:37:06 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:06.624+0800 | INFO | docker/module.go:171 | start module user_nginx_913293 success
+  Dec 14 01:37:06 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:06.628+0800 | INFO | service/module.go:84 | start module: user_nginx_913293 success
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.158+0800 | INFO | service/packages.go:27 | down package:nginx:alpine from cloud
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.158+0800 | INFO | docker/image.go:94 | start pull images nginx:alpine
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.159+0800 | INFO | docker/image.go:99 | image nginx:alpine is existed, do not need pull
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.206+0800 | INFO | service/module.go:34 | create module: user_nginx
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.206+0800 | INFO | docker/module.go:103 | start create module user_nginx
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.237+0800 | INFO | docker/module.go:132 | create container user-nginx success, containerId: 4911fe843bf2
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.240+0800 | INFO | service/module.go:67 | create module: user_nginx success
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.241+0800 | INFO | service/module.go:72 | start module: user_nginx
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.241+0800 | INFO | docker/module.go:148 | start module user_nginx now
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.350+0800 | INFO | docker/module.go:171 | start module user_nginx success
+  Dec 14 01:37:59 LAPTOP-R2ABR5SO edgeDaemon[8677]: 2026-12-14T01:37:59.354+0800 | INFO | service/module.go:84 | start module: user_nginx success
+
+===== 4. HTTP 可达性 =====
+  localhost:80 -> HTTP 200
+  （未列出的端口表示无服务或未映射）
+
+===== 5. 已知失败模式自查 =====
+
+===== 结论 =====
+PASS: 检测到平台托管的用户应用容器
+
+证据已写入: docs/iotda/evidence/20261214-app-deploy-verify.txt

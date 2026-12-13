@@ -1,0 +1,27 @@
+IoTDA 出网端口探测
+执行时间: 2026-12-14 02:01:34 
+实例: e4f7c293dc  区域: cn-north-4
+====================================================================================
+  [OK  ] 8883  设备侧 MQTT/TLS（鉴权与上报）
+         e4f7c293dc.st1.iotda-device.cn-north-4.myhuaweicloud.com
+         └─ TLS 握手成功 TLSv1.3，证书 1938 字节
+  [OK  ] 1883  设备侧 MQTT 明文
+         e4f7c293dc.st1.iotda-device.cn-north-4.myhuaweicloud.com
+         └─ TCP 可达（未做 TLS 握手）
+  [OK  ] 5671  应用侧 AMQP/TLS（数据订阅，桥接用）
+         e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com
+         └─ TLS 握手成功 TLSv1.2，证书 1929 字节
+  [FAIL] 5672  应用侧 AMQP 明文
+         e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com
+         └─ ERROR [Errno 101] Network is unreachable
+  [OK  ] 8883  共享接入点（对照，不能接专属实例设备）
+         iot-mqtts.cn-north-4.myhuaweicloud.com
+         └─ TLS 握手成功 TLSv1.3，证书 2041 字节
+====================================================================================
+
+判读说明：
+  * 8883 不通 → 设备无法接入，先查公司网络/代理是否拦截该端口
+  * 5671 不通 → 桥接无法订阅，路径 A 不可行（5672 明文本来就不开放，属正常）
+  * 共享接入点 8883 通但专属接入点不通 → 域名拼错，核对实例 ID
+
+PASS: 关键端口（8883 / 5671）均可达
