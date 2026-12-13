@@ -1,7 +1,7 @@
 name: lakehouse-e2e
 services:
   kafka:
-    image: apache/kafka:3.9.1
+    image: docker.1ms.run/apache/kafka:4.4.0
     container_name: e2e-kafka
     logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
     ports: ["9092:9092"]
@@ -38,7 +38,7 @@ services:
       MINIO_DEFAULT_BUCKETS: lake
     volumes: ["/workspace/data/minio:/bitnami/minio/data"]
   pg:
-    image: postgres:15-alpine
+    image: docker.1ms.run/library/postgres:18.7
     container_name: e2e-pg
     logging: { driver: json-file, options: { max-size: '20m', max-file: '2' } }
     ports: ["5433:5432"]

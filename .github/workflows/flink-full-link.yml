@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:15
+        image: docker.1ms.run/library/postgres:18.7
         env:
           POSTGRES_DB: ruoyi
           POSTGRES_USER: gaussdb
@@ -67,7 +67,7 @@ jobs:
           --health-retries 30
           --shm-size 256m
       kafka:
-        image: apache/kafka:3.7.0
+        image: docker.1ms.run/apache/kafka:4.4.0
         env:
           KAFKA_NODE_ID: 1
           KAFKA_PROCESS_ROLES: broker,controller

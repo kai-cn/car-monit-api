@@ -17,7 +17,7 @@ name: car-monit-e2e
 
 services:
   kafka:
-    image: apache/kafka:3.7.0
+    image: docker.1ms.run/apache/kafka:4.4.0
     container_name: cmt-kafka
     environment:
       KAFKA_NODE_ID: 1
@@ -47,7 +47,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:7-alpine
+    image: docker.1ms.run/redis:8.2
     container_name: cmt-redis
     command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
     ports:
@@ -68,7 +68,7 @@ services:
 
   jobmanager:
     profiles: ["flink"]
-    image: flink:1.17.2-scala_2.12-java11
+    image: docker.1ms.run/library/flink:2.2.1-java21
     container_name: cmt-flink-jm
     command: jobmanager
     environment:
@@ -101,7 +101,7 @@ services:
 
   taskmanager:
     profiles: ["flink"]
-    image: flink:1.17.2-scala_2.12-java11
+    image: docker.1ms.run/library/flink:2.2.1-java21
     container_name: cmt-flink-tm
     command: taskmanager
     environment:
@@ -123,7 +123,7 @@ services:
 
   elasticsearch:
     profiles: ["es"]
-    image: elasticsearch:8.11.3
+    image: docker.1ms.run/library/elasticsearch:9.5.7
     container_name: cmt-es
     environment:
       - discovery.type=single-node

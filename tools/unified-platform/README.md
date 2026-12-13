@@ -27,6 +27,7 @@
 | `dr_check.py` | 灾备 RTO/RPO 预算逐环节可加总 | v1.6-dr 方案 | 是（实测值待演练） |
 | `golive_check.py` | Go-Live 11 项清单：证据文件存在 + 责任人 + 签字位 | 17 Go-Live 清单 | 是（签字本身需人） |
 | `workflow_check.py` | 门禁自身的自洽：`gate.needs` 覆盖引用、脚本存在、`if: always()`、工具清单同步 | 本文件 | 是 |
+| `image_pins.py` | 镜像固化：compose/CI 里的镜像 tag 必须等于 `deploy/images.env`；未登记镜像与无原因豁免都红 | `v1.0/14-版本基线与镜像清单.md` §2.1 | 是 |
 | `ddl_harness.py` | DDL 在真实引擎（openGauss 7 / PG 18）上跑 | 附录 E | 是（需容器） |
 | `portal_parity.py` | Portal 指标双读影子比对（0 分容差） | 05 Portal | 是（现网 SQL 待提供） |
 | `negative_cases.py` | 16 条负向样本的唯一来源（Python/Java/Flink 三方共用） | 02 §13 | 是 |
@@ -259,11 +260,13 @@ python3 tools/unified-platform/tests/test_toolchain.py
 | `model_check.py` | 容量/成本/保留期由 `docs/unified-platform/model/platform-model.yaml` 单一事实源渲染；`--check` 拦截文档漂移、约束越界与 DDL 保留期不一致 | `v1.0/01`、`v1.0/05`、`v1.0/08`、`v1.0/sql` |
 | `ddl_harness.py` | 在 **openGauss 7** 与 **PostgreSQL 18** 上执行同一份 DDL（单机剥离 `DISTRIBUTE BY`），对分区创建/删除、水位门禁、媒体分区做 12 项功能断言；引擎低于基线直接拒绝 | `v1.0/sql/01_opengauss_ddl.sql` |
 | `version_check.py` | 扫描设计文档，拦截旧版本口径（Kafka 3.7+ / Redis 7 / ES 8.x / GaussDB / Iceberg 1.6+ / StarRocks 3.2+），并校验验证台的引擎下限 | `v1.0/14-版本基线与镜像清单.md` |
+| `image_pins.py` | 扫描 compose / CI / 脚本里的**镜像引用本身**，要求与 `deploy/images.env` 逐字一致；解决"文档口径收敛了、yaml 里还写着 Flink 1.17.2"这类漂移 | `v1.0/14` §2.1、`deploy/images.env` |
 
 ```bash
 python3 tools/unified-platform/model_check.py --check     # 容量/成本/保留期门禁（无需数据库）
 python3 tools/unified-platform/model_check.py --write     # 重算并回写文档生成块
 python3 tools/unified-platform/version_check.py           # 版本口径门禁
+python3 tools/unified-platform/image_pins.py              # 镜像 tag 固化门禁
 python3 tools/unified-platform/ddl_harness.py --dsn "$LH_OG_DSN"   # openGauss 7（目标库）
 python3 tools/unified-platform/ddl_harness.py --dsn "$LH_PG_DSN"   # PostgreSQL 18（回归代理）
 python3 tools/unified-platform/ddl_harness.py --embedded  # 内置 PG（仅应急，版本不足会拒绝）

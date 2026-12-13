@@ -17,7 +17,7 @@ name: car-monit-trail
 
 services:
   postgres:
-    image: postgres:15-alpine
+    image: docker.1ms.run/library/postgres:18.7
     container_name: car-monit-pg
     environment:
       POSTGRES_DB: ruoyi
@@ -53,7 +53,7 @@ services:
       retries: 30
 
   kafka:
-    image: apache/kafka:3.7.0
+    image: docker.1ms.run/apache/kafka:4.4.0
     container_name: car-monit-kafka
     environment:
       KAFKA_NODE_ID: 1
@@ -80,7 +80,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:7-alpine
+    image: docker.1ms.run/redis:8.2
     container_name: car-monit-redis
     command: ["redis-server", "--appendonly", "no", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lru"]
     ports:
@@ -99,7 +99,7 @@ services:
       - flink-checkpoints:/cp
 
   jobmanager:
-    image: flink:1.17.2-scala_2.12-java11
+    image: docker.1ms.run/library/flink:2.2.1-java21
     container_name: car-monit-flink-jm
     command: jobmanager
     environment:
@@ -127,7 +127,7 @@ services:
         condition: service_completed_successfully
 
   taskmanager:
-    image: flink:1.17.2-scala_2.12-java11
+    image: docker.1ms.run/library/flink:2.2.1-java21
     container_name: car-monit-flink-tm
     command: taskmanager
     environment:
@@ -145,7 +145,7 @@ services:
       - jobmanager
 
   elasticsearch:
-    image: elasticsearch:8.11.3
+    image: docker.1ms.run/library/elasticsearch:9.5.7
     container_name: car-monit-es
     environment:
       - discovery.type=single-node
@@ -255,7 +255,7 @@ services:
   # 同步作业提交（profile cdc）：fat jar 已排除 Flink 运行时，由集群提供
   search-sync-submit:
     profiles: ["cdc"]
-    image: flink:1.17.2-scala_2.12-java11
+    image: docker.1ms.run/library/flink:2.2.1-java21
     container_name: car-monit-sync-submit
     entrypoint: ["/bin/bash", "-c"]
     command:

@@ -22,7 +22,7 @@ name: car-monit-api-local
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: docker.1ms.run/library/postgres:18.7
     restart: unless-stopped
     environment:
       POSTGRES_DB: RuoYi
@@ -48,7 +48,7 @@ services:
     networks: [carmonit]
 
   redis:
-    image: redis:7-alpine
+    image: docker.1ms.run/redis:8.2
     restart: unless-stopped
     # 本地环境不设密码，仅监听回环端口；生产必须启用认证/TLS。
     command: ["redis-server", "--appendonly", "yes"]
@@ -69,7 +69,7 @@ services:
 
   kafka:
     # 官方 Apache Kafka 镜像，KRaft 单节点（无 ZooKeeper）。
-    image: apache/kafka:3.8.0
+    image: docker.1ms.run/apache/kafka:4.4.0
     restart: unless-stopped
     environment:
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk

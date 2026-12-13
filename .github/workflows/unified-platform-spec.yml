@@ -62,6 +62,9 @@ jobs:
       - name: 版本基线门禁（V01–V03）
         run: python tools/unified-platform/version_check.py
 
+      - name: 镜像固化门禁（compose/CI 必须用 deploy/images.env 的 tag）
+        run: python tools/unified-platform/image_pins.py
+
       - name: 容量/成本/保留期模型门禁
         run: python tools/unified-platform/model_check.py --check
 
@@ -187,6 +190,13 @@ jobs:
           PYTHONPATH: src
         run: python scripts/check_layer_contract.py --strict
 
+      # V2/V3 迁移由代码派生（附录 E 只抽了 1+1 张样例表，按它生成会少 23 张）
+      - name: 湖仓迁移与代码表定义一致
+        working-directory: car-monit-lakehouse
+        env:
+          PYTHONPATH: src
+        run: python scripts/gen_lake_migrations.py --check
+
       - name: 本地端到端（Bronze → Silver → 对账）
         working-directory: car-monit-lakehouse
         run: ./scripts/run_local_e2e.sh
@@ -247,7 +257,7 @@ jobs:
         run: |
           docker run -d --name og7 --privileged=true \
             -e single=1 -e GS_PASSWORD='Enmo@12345' -e dbport=5432 \
-            -p 5433:5432 apecloud/opengauss:7.0.0
+            -p 5433:5432 docker.1ms.run/apecloud/opengauss:7.0.0
           for i in $(seq 1 60); do
             if docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then break; fi
             sleep 5
@@ -264,7 +274,7 @@ jobs:
 
       - name: 启动 PostgreSQL 18
         run: |
-          docker run -d --name pg18 -e POSTGRES_PASSWORD='Pg@12345' -p 5434:5432 postgres:18
+          docker run -d --name pg18 -e POSTGRES_PASSWORD='Pg@12345' -p 5434:5432 docker.1ms.run/library/postgres:18.7
           for i in $(seq 1 30); do
             if docker exec pg18 pg_isready -U postgres >/dev/null 2>&1; then break; fi
             sleep 2

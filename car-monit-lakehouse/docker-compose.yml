@@ -15,7 +15,7 @@ name: lakehouse
 
 services:
   kafka:
-    image: apache/kafka:3.9.0
+    image: docker.1ms.run/apache/kafka:4.4.0
     container_name: lakehouse-kafka
     ports:
       - "9092:9092"
@@ -71,7 +71,7 @@ services:
       echo 'bucket ready'"
 
   postgres:
-    image: postgres:16-alpine
+    image: docker.1ms.run/library/postgres:18.7
     container_name: lakehouse-postgres
     environment:
       POSTGRES_DB: iceberg

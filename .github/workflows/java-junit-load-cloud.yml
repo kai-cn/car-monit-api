@@ -181,13 +181,13 @@ jobs:
 
           if [ '${{ inputs.app }}' = 'api' ]; then
 
-            docker run -d --name pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=RuoYi -p 5432:5432 postgres:16-alpine
+            docker run -d --name pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=RuoYi -p 5432:5432 docker.1ms.run/library/postgres:18.7
 
           fi
 
           docker run -d --name my -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=carmonitdb -p 3306:3306 mysql:8.0 --default-authentication-plugin=mysql_native_password
 
-          docker run -d --name rd -p 6379:6379 redis:7-alpine
+          docker run -d --name rd -p 6379:6379 docker.1ms.run/redis:8.2
 
           for i in $(seq 1 90); do docker exec my mysql -h127.0.0.1 -P3306 --protocol=TCP -uroot -proot -e 'select 1' >/dev/null 2>&1 && break; sleep 2; done
 
