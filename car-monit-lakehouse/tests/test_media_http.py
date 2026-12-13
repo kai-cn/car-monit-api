@@ -209,3 +209,72 @@ class TestMediaAssembly:
         monkeypatch.setenv("LAKEHOUSE_CTL_DSN", "sqlite:///:memory:")
         kwargs = _media_ctx_kwargs()
         assert "media_catalog" in kwargs
+
+
+class TestBothStartupPathsWireMedia:
+    """两条启动路径都必须注入媒体依赖。
+
+    这是一个真实踩过的坑：`cmd_serve` 注入了，但 `_start_api_thread`
+    （`ingest --api` 的常驻 API 线程）没注入，导致同一份配置在两种启动方式下
+    行为不同——serve 能签 URL、ingest 返回 503。
+
+    用 AST 检查而不是真启动服务：启动要连 catalog、起 uvicorn，代价大且不稳定；
+    这里要守的只是"调用点有没有把 kwargs 传进去"这个结构事实。
+    """
+
+    def test_start_api_thread_passes_media_kwargs(self) -> None:
+        import ast
+        from pathlib import Path
+
+        src = (
+            Path(__file__).resolve().parents[1] / "src/lakehouse/cli.py"
+        ).read_text(encoding="utf-8")
+        tree = ast.parse(src)
+
+        func = next(
+            (
+                n
+                for n in ast.walk(tree)
+                if isinstance(n, ast.FunctionDef) and n.name == "_start_api_thread"
+            ),
+            None,
+        )
+        assert func is not None, "找不到 _start_api_thread"
+
+        calls = [
+            n
+            for n in ast.walk(func)
+            if isinstance(n, ast.Call)
+            and getattr(n.func, "id", None) == "_media_ctx_kwargs"
+        ]
+        assert calls, (
+            "_start_api_thread 没有调用 _media_ctx_kwargs()："
+            "ingest --api 启动的 API 线程会签不出媒体 URL"
+        )
+
+    def test_cmd_serve_passes_media_kwargs(self) -> None:
+        import ast
+        from pathlib import Path
+
+        src = (
+            Path(__file__).resolve().parents[1] / "src/lakehouse/cli.py"
+        ).read_text(encoding="utf-8")
+        tree = ast.parse(src)
+
+        func = next(
+            (
+                n
+                for n in ast.walk(tree)
+                if isinstance(n, ast.FunctionDef) and n.name == "cmd_serve"
+            ),
+            None,
+        )
+        assert func is not None, "找不到 cmd_serve"
+
+        calls = [
+            n
+            for n in ast.walk(func)
+            if isinstance(n, ast.Call)
+            and getattr(n.func, "id", None) == "_media_ctx_kwargs"
+        ]
+        assert calls, "cmd_serve 没有调用 _media_ctx_kwargs()"
