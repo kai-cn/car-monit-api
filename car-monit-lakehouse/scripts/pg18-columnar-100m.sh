@@ -217,7 +217,9 @@ if [[ ! -s /tmp/bench_pg18.bin ]] || [[ "$(docker exec "$CONTAINER" stat -c %s "
   gen_sec=$(echo "$end - $start" | bc)
   size=$(require_num "数据文件大小" "$(docker exec "$CONTAINER" stat -c %s "$DATA_FILE" 2>/dev/null)")
   say "-- 生成耗时 ${gen_sec}s，文件 $((size / 1024 / 1024)) MiB，$((size / ROWS)) B/行（binary COPY）"
-  echo "gen_seconds=$gen_sec,file_bytes=$size" >>"$OUT_DIR/gen-$ROWS.txt"
+  # 造数记录也要带 -idx 后缀：否则带索引跑批会往**无索引那轮的原始证据**里
+  # 追加一行，两个 run 的造数耗时混在一个文件里，分不清哪个属于哪轮。
+  echo "gen_seconds=$gen_sec,file_bytes=$size" >>"$OUT_DIR/gen-$ROWS$SUFFIX.txt"
 else
   size=$(require_num "数据文件大小" "$(docker exec "$CONTAINER" stat -c %s "$DATA_FILE" 2>/dev/null)")
   say "-- 复用已有数据文件：$((size / 1024 / 1024)) MiB"
