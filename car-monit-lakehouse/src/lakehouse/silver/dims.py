@@ -283,12 +283,19 @@ class DimApplyResult:
 
 
 def _signature(values: Mapping[str, Any], names: Iterable[str]) -> tuple[Any, ...]:
+    """属性快照，既用于判等也用于「取更完整的一条」的大小比较。
+
+    列里出现 None 时直接放原值会让 tuple 比较炸掉（`None > "str"` 是 TypeError）。
+    这里把每列包成 `(是否为空, 值)`：一边为空时只比第一个元素就短路，
+    两边都不为空时类型一致，仍按原值比大小。空值排在最后（视为最不完整）。
+    """
+
     out = []
     for name in names:
         value = values.get(name)
         if isinstance(value, float):
             value = round(value, 6)
-        out.append(value)
+        out.append((value is None, "" if value is None else value))
     return tuple(out)
 
 

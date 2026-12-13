@@ -128,6 +128,7 @@ class SilverPipeline:
         self,
         rows: Iterable[Mapping[str, Any]] | None = None,
         business_date: date | None = None,
+        limit: int | None = None,
     ) -> SilverRunResult:
         """物化一批 Bronze 行；`rows=None` 时从 Bronze 表按业务日读。
 
@@ -137,7 +138,9 @@ class SilverPipeline:
         """
 
         started = self._clock()
-        source_rows = list(rows) if rows is not None else self._read_bronze(business_date)
+        source_rows = (
+            list(rows) if rows is not None else self._read_bronze(business_date, limit)
+        )
 
         result = SilverRunResult(read=len(source_rows))
         grouped: dict[str, list[dict[str, Any]]] = {}
@@ -192,20 +195,22 @@ class SilverPipeline:
         return result
 
     # ------------------------------------------------------------------
-    def _read_bronze(self, business_date: date | None) -> list[dict[str, Any]]:
+    def _read_bronze(
+        self, business_date: date | None, limit: int | None = None
+    ) -> list[dict[str, Any]]:
         if self.bronze_table is None:
             raise C.SilverError(
                 "PIPELINE",
                 "未提供 Bronze 表且没有传入 rows；无法物化 Silver",
             )
-        scan = (
-            self.bronze_table.scan()
-            if business_date is None
-            else self.bronze_table.scan(
-                row_filter=EqualTo("business_date", business_date)
-            )
-        )
-        return scan.to_arrow().to_pylist()
+        # limit 只能走构造参数（0.12 的 DataScan.limit 是字段不是方法）。
+        # 全量 700 万行一次性 to_pylist 会吃掉十几 GB，压测时按行数截断。
+        kwargs: dict[str, Any] = {}
+        if business_date is not None:
+            kwargs["row_filter"] = EqualTo("business_date", business_date)
+        if limit:
+            kwargs["limit"] = limit
+        return self.bronze_table.scan(**kwargs).to_arrow().to_pylist()
 
     def _write_table(
         self,

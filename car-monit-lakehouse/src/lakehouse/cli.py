@@ -132,6 +132,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--skip-availability", action="store_true", help="不派生设备日可用性"
     )
     p_silver.add_argument("--skip-dims", action="store_true", help="不读/不刷新维度 SCD2")
+    p_silver.add_argument(
+        "--limit", type=int, default=0, help="只处理前 N 行 Bronze（0=全量；压测/内存受限时用）"
+    )
     p_silver.add_argument("--out", help="把结果写到文件")
 
     p_gold = sub.add_parser("gold", help="Silver → Gold 物化（9 主题）")
@@ -471,7 +474,13 @@ def cmd_silver(args: argparse.Namespace) -> int:
         dimensions=snapshot,
         bronze_table=table,
     )
-    result = pipeline.run(business_date=day)
+    # 可用性派生要读 dwd_device_status：当天没有状态流水时物化不会建这张表，
+    # 后面就会以「表不存在」失败。先把 14 张表建齐（幂等）。
+    from .silver.tables import ensure_silver_tables
+
+    ensure_silver_tables(catalog)
+
+    result = pipeline.run(business_date=day, limit=args.limit or None)
 
     payload: dict[str, Any] = {"silver": result.as_dict()}
 
