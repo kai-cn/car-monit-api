@@ -10,7 +10,7 @@
 
 1. **8 GiB cgroup 是这轮实验的硬上限**。`shared_buffers=32GB`（第一次）与
    `3GB + 排序 3GB`（第二次）都在建索引时被 OOM killer 杀（`memory.events` 的
-   `oom_kill` 累计 4 次）。1 亿行 4 索引的体积是 **13.8 GB**，要把它装进
+   `oom_kill` 累计 4 次）。1 亿行 4 索引的体积是 **13.8 GB**（顺序 `event_id`）/ **14.6 GB**（UUID），要把它装进
    `shared_buffers` 至少需要 16 GB 缓冲 + 4 GB 排序 + OS —— 本环境（8 GiB）**不可达**。
 2. **在"装得下"的规模（2500 万行 / 30 天 / 4 索引 = 3.5 GB）做 A/B**：
    `shared_buffers` 1 GB → 4 GB，写入 **35,294 → 43,269 行/秒（+23%）**，
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | A | `shared_buffers=32GB`、排序 4 GB、并行建索引 | 建索引阶段 OOM，容器被 kill | `evidence/20261214-sb32-idx-30d/` |
 | B | `shared_buffers=3GB`、排序 3 GB、并行建索引 | 建索引 2 分钟 OOM（`oom_kill=4`） | `evidence/20261215-sb3g-idx-30d/` |
-| C | `shared_buffers=2GB`、排序 1.5 GB、**关并行** | 可跑，但 1 亿行单索引 20+ 分钟（见 §4.2） | `evidence/20261215-uuid-100m/` |
+| C | `shared_buffers=2GB`、排序 1.5 GB、**关并行** | 可跑：4 索引建了 1628 s（27 分钟），写入跑到 35M 行终止（§4.4） | `evidence/20261215-uuid-100m/` |
 
 根因不是"机器内存不够"（`docker info` 显示 123.3 GiB），而是**沙箱本身在 8 GiB cgroup 里**：
 
