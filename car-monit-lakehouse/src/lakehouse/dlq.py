@@ -179,8 +179,9 @@ def from_env(dlq_path: str, dlq_topic: str, kafka_bootstrap: str) -> DeadLetterS
     if dlq_topic:
         try:
             sinks.append(KafkaDeadLetter(kafka_bootstrap, dlq_topic))
-        except Exception as exc:  # noqa: BLE001
-            log.error("Kafka 死信初始化失败，退化为仅日志", extra={"error": str(exc)})
+        except Exception as exc:  # noqa: BLE001 - 配置了权威 Kafka DLQ 就不能静默降级
+            log.exception("Kafka 死信初始化失败，拒绝启动归档消费者")
+            raise RuntimeError("Kafka DLQ 初始化失败，拒绝降级到本地文件/日志") from exc
     if not sinks:
         raise RuntimeError(
             "未配置可靠的 DLQ 目的地；必须设置 LAKEHOUSE_DLQ_TOPIC（生产）或 "

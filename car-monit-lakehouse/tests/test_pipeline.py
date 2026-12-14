@@ -209,6 +209,20 @@ class TestFailureSemantics:
         with pytest.raises(OSError, match="sink failed"):
             sink.write({"topic": "traffic.raw.v1", "partition": 0, "offset": 1})
 
+    def test_kafka_dlq_init_failure_does_not_fallback_to_file(self, tmp_path, monkeypatch) -> None:
+        import sys
+        from types import SimpleNamespace
+
+        from lakehouse.dlq import from_env
+
+        class BrokenProducer:
+            def __init__(self, _config):
+                raise OSError("broker config invalid")
+
+        monkeypatch.setitem(sys.modules, "confluent_kafka", SimpleNamespace(Producer=BrokenProducer))
+        with pytest.raises(RuntimeError, match="拒绝降级"):
+            from_env(str(tmp_path / "dlq.jsonl"), "traffic.dlq.v1", "localhost:9092")
+
     def test_no_dlq_destination_is_configuration_error(self) -> None:
         from lakehouse.dlq import from_env
 
