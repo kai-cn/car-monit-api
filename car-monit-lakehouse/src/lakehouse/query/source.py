@@ -30,7 +30,7 @@ from pyiceberg.expressions import (
     Or,
 )
 
-from ..query.envelope import unavailable
+from ..query.envelope import ApiError, too_broad, unavailable
 from ..logging import get_logger
 
 log = get_logger("lakehouse.query.source")
@@ -118,8 +118,37 @@ class IcebergSource:
         *,
         row_filter: Any = None,
         columns: Sequence[str] | None = None,
+        max_rows: int = 100_000,
     ) -> list[dict[str, Any]]:
-        return self.scan(ref, row_filter=row_filter, columns=columns).to_pylist()
+        """流式读取并限制单次请求物化到内存的行数。
+
+        不能先 to_arrow().to_pylist() 再检查大小：那时内存峰值已经发生。
+        超限返回 413，不允许悄悄截断，否则 API 会把不完整数据伪装成完整结果。
+        """
+
+        table = self.require(ref)
+        kwargs: dict[str, Any] = {}
+        if row_filter is not None:
+            kwargs["row_filter"] = row_filter
+        if columns:
+            kwargs["selected_fields"] = tuple(columns)
+        if max_rows < 0:
+            raise ValueError("max_rows 不能为负")
+        try:
+            reader = table.scan(**kwargs).to_arrow_batch_reader()
+            result: list[dict[str, Any]] = []
+            for batch in reader:
+                result.extend(batch.to_pylist())
+                if len(result) > max_rows:
+                    raise too_broad(
+                        f"{ref.identifier} 匹配行数超过单次查询上限 {max_rows}；"
+                        "请缩小时间窗或使用异步导出/Trino 查询"
+                    )
+            return result
+        except ApiError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise unavailable(f"扫描 {ref.identifier} 失败：{exc}") from exc
 
 
 # ---------------------------------------------------------------------------

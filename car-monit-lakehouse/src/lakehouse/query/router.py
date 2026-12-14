@@ -345,6 +345,9 @@ def create_query_router(
 
         wanted = [eventType] if eventType else list(CAPTURE_TABLES)
         rows: list[dict[str, Any]] = []
+        # 六类事件合并查询共享一个物化预算，避免每张表各自 100k 导致
+        # 单个请求累计把数十万/百万行全部搬进 API 进程。
+        max_capture_rows = 100_000
         available = 0
         for kind in wanted:
             table = CAPTURE_TABLES[kind]
@@ -378,6 +381,7 @@ def create_query_router(
                 ref,
                 row_filter=alive_filter(*filters),
                 columns=_project(table, src),
+                max_rows=max_capture_rows - len(rows),
             )
             rows.extend(chunk)
 

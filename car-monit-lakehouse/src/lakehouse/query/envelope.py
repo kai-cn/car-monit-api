@@ -72,6 +72,10 @@ def unavailable(message: str) -> ApiError:
     return ApiError(503, "UNAVAILABLE", message)
 
 
+def too_broad(message: str) -> ApiError:
+    return ApiError(413, "QUERY_TOO_BROAD", message)
+
+
 def forbidden(message: str) -> ApiError:
     return ApiError(403, "FORBIDDEN", message)
 

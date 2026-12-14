@@ -187,6 +187,16 @@ class TestCaptures:
         ).json()["data"]
         assert {r["eventType"] for r in rows} == {"GANTRY_PASS", "TOLL_TRANSACTION"}
 
+    def test_query_source_enforces_streaming_row_budget(self, seeded) -> None:
+        from lakehouse.envelope import ApiError
+        from lakehouse.query.source import IcebergSource, TableRef
+
+        source = IcebergSource(seeded)
+        with pytest.raises(ApiError) as exc:
+            source.rows(TableRef("lh_silver", "dwd_gantry_capture"), max_rows=2)
+        assert exc.value.status_code == 413
+        assert exc.value.code == "QUERY_TOO_BROAD"
+
     def test_one_table_scan_failure_must_not_return_partial_success(self, seeded, monkeypatch) -> None:
         from lakehouse.envelope import unavailable
         from lakehouse.query.source import IcebergSource
