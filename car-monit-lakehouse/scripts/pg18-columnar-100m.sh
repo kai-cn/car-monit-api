@@ -30,6 +30,19 @@
 #   ./pg18-columnar-100m.sh --rows 100000000 --queries-only --indexes  # 表已就位，只补查询
 #     （--queries-only 必须连 --indexes 一起给，否则输出会落到无索引那轮的
 #       queries-<rows>.csv 上，把原始证据覆盖掉）
+#   ./pg18-columnar-100m.sh --rows 100000000 --reps 1 --brin   # 用 BRIN 替掉日期 btree
+#
+# --brin 做什么
+# -------------
+# 把 `(business_date, facility_id)` 那个 btree 换成 `USING brin (business_date)`。
+# 两种用法：
+#   --brin            只有 BRIN（隔离实验：BRIN 自己的构建成本/体积/查询收益）
+#   --indexes --brin  生产形态（3 个 btree + 1 个 BRIN），量"换掉一个 btree 省多少写入"
+# 输出带 `-brin` 后缀，与 `-idx`、无索引那两轮互不覆盖。
+#
+# 为什么值得测：append-only 表按时间顺序写入，business_date 与物理顺序强相关，
+# 正是 BRIN 的适用场景。索引体积约 btree 的 1/1000，写入几乎零代价——
+# 如果查询不退化，它就能把 §8.3 里"4 个索引打到 1 万行/s"的结论改写一半。
 #
 # --indexes 做什么
 # ----------------
@@ -64,6 +77,9 @@ CONTAINER=pg18bench
 PORT=55418
 DB=bench
 INDEXES=0
+BRIN=0
+RAMP=0
+SPAN_DAYS=0
 SKIP_QUERIES=0
 ONLY=both
 QUERIES_ONLY=0
@@ -91,6 +107,9 @@ while [[ $# -gt 0 ]]; do
     --out) OUT_DIR="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     --indexes) INDEXES=1; shift ;;
+    --brin) BRIN=1; shift ;;
+    --index-ramp) RAMP=1; shift ;;
+    --span-days) SPAN_DAYS="$2"; shift 2 ;;
     --skip-queries) SKIP_QUERIES=1; shift ;;
     --only) ONLY="$2"; shift 2 ;;
     --queries-only) QUERIES_ONLY=1; shift ;;
@@ -99,14 +118,31 @@ while [[ $# -gt 0 ]]; do
 done
 
 # 带索引的跑批全部加 -idx 后缀：绝不能覆盖无索引的原始证据
+# 数据时间跨度：显式 --span-days 优先，否则沿用历史口径（ROWS/1000 秒，上限 30 天）。
+# **为什么要有这个开关**：造数公式原本"想"覆盖 30 天，实际跨度由行数决定——
+# 1 亿行只有 1.16 天，于是"单日聚合"命中 86% 的行，选择性完全失真（§8.7 的教训）。
+# 想验证"30 天留存下按天过滤"，必须能造出真正 30 天的数据。
+if (( SPAN_DAYS > 0 )); then
+  SPAN_SEC=$(( SPAN_DAYS * 86400 ))
+  SPAN_TAG="_span${SPAN_DAYS}d"
+else
+  SPAN_SEC=$(( ROWS / 1000 ))
+  (( SPAN_SEC > 2592000 )) && SPAN_SEC=2592000
+  SPAN_TAG=""
+fi
+
 SUFFIX=""
 [[ "$INDEXES" == "1" ]] && SUFFIX="-idx"
+# BRIN 那轮单独一份证据：`-brin`（只有 BRIN）或 `-idx-brin`（3 btree + BRIN）
+[[ "$BRIN" == "1" ]] && SUFFIX="$SUFFIX-brin"
+[[ "$RAMP" == "1" ]] && SUFFIX="$SUFFIX-ramp"
+[[ -n "$SPAN_TAG" ]] && SUFFIX="$SUFFIX${SPAN_TAG}"
 
 # 造数文件名必须带行数，且**必须在 --rows 解析之后**再拼。
 # 曾经把它写在参数解析之前，${ROWS} 还是默认值 100000000，于是
 # `--rows 1000000` 也会去读 1 亿行的文件——COPY 悄悄灌了 1 亿行，
 # 看起来只是"变慢了"，很难往文件路径上想。
-DATA_FILE=/tmp/bench_pg18_${ROWS}.bin
+DATA_FILE=/tmp/bench_pg18_${ROWS}${SPAN_TAG}.bin
 
 mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
@@ -147,7 +183,14 @@ say() { echo "$@" | tee -a "$LOG"; }
 require_num() {
   local what="$1" value="$2"
   if [[ ! "$value" =~ ^[0-9]+$ ]]; then
-    say "FATAL: $what 不是数字（容器可能已退出）：${value:0:200}"
+    # 必须写 stderr 并**杀掉主脚本**，不能只 `exit 1`：
+    # 所有调用点都是 `var=$(require_num ...)`，函数跑在命令替换的子 shell 里，
+    # 那里的 exit 只结束子 shell，父脚本会拿着**空变量**继续跑。
+    # 曾经因此把错误信息本身当成数字：`$((size / 1024))` 把 "FATAL: ..." 当表达式求值，
+    # 报出 `line 325: FATAL: unbound variable`——一个和真正原因（造数失败）毫无关系的错误。
+    echo "FATAL: $what 不是数字（容器可能已退出）：${value:0:200}" >&2
+    # $$ 在子 shell 里仍是主脚本 PID，这是唯一能从命令替换里终止父进程的办法
+    kill -TERM $$ 2>/dev/null || true
     exit 1
   fi
   printf '%s' "$value"
@@ -193,9 +236,31 @@ SQL
 #   (facility_id, event_time)        抓拍列表 keyset 分页
 index_ddl() {
   local schema="$1"
+  # BRIN 只替日期那一棵：另外三棵各自对应点查/轨迹/分页，BRIN 替不了。
+  # pages_per_range 用默认 128（约 1 MB 堆页 / 一个 range），不为了跑分调参——
+  # 调小了索引变大、调大了裁剪变粗，两个方向都能"调出"好看的数字。
+  local brin_sql="CREATE INDEX        idx_${schema}_date_brin       ON $schema.fact_capture USING brin (business_date);"
+  local date_sql="CREATE INDEX        idx_${schema}_date_facility   ON $schema.fact_capture (business_date, facility_id);"
+
+  if [[ "$BRIN" == "1" ]]; then
+    if [[ "$INDEXES" == "1" ]]; then
+      # 生产形态：3 个 btree + 1 个 BRIN
+      cat <<SQL
+CREATE UNIQUE INDEX idx_${schema}_event_id        ON $schema.fact_capture (event_id);
+$brin_sql
+CREATE INDEX        idx_${schema}_plate_date      ON $schema.fact_capture (plate_key, business_date);
+CREATE INDEX        idx_${schema}_facility_time   ON $schema.fact_capture (facility_id, event_time);
+SQL
+    else
+      # 隔离实验：只有 BRIN，量它自己的成本与收益
+      echo "$brin_sql"
+    fi
+    return
+  fi
+
   cat <<SQL
 CREATE UNIQUE INDEX idx_${schema}_event_id        ON $schema.fact_capture (event_id);
-CREATE INDEX        idx_${schema}_date_facility   ON $schema.fact_capture (business_date, facility_id);
+$date_sql
 CREATE INDEX        idx_${schema}_plate_date      ON $schema.fact_capture (plate_key, business_date);
 CREATE INDEX        idx_${schema}_facility_time   ON $schema.fact_capture (facility_id, event_time);
 SQL
@@ -208,8 +273,8 @@ COPY (
   SELECT
     'HG' || lpad(g::text, 22, '0')                                AS event_id,
     TIMESTAMPTZ '2026-11-01 00:00:00+08'
-      + ((g / 1000) % 2592000) * INTERVAL '1 second'              AS event_time,
-    (DATE '2026-11-01' + (((g / 1000) % 2592000) / 86400))        AS business_date,
+      + ((g::bigint * $SPAN_SEC) / $ROWS) * INTERVAL '1 second'    AS event_time,
+    (DATE '2026-11-01' + ((((g::bigint * $SPAN_SEC) / $ROWS) / 86400)::int)) AS business_date,
     'G' || lpad(((g::bigint * 7919) % 428)::text, 6, '0')         AS facility_id,
     md5(g::text)                                                  AS plate_key,
     ((g % 6))::smallint                                           AS plate_color,
@@ -260,7 +325,13 @@ SQL
 if [[ "$(docker exec "$CONTAINER" stat -c %s "$DATA_FILE" 2>/dev/null || echo 0)" == "0" ]]; then
   say "-- 生成数据文件（不计入写入吞吐）"
   start=$(date +%s.%N)
-  "${PSQL[@]}" -c "$(gen_sql)" 2>&1 | tee -a "$LOG"
+  if ! "${PSQL[@]}" -c "$(gen_sql)" 2>&1 | tee -a "$LOG"; then
+    # COPY TO 失败会留下**半截文件**；下一轮看到 size!=0 就"复用"它，
+    # 灌进去的行数不足，吞吐看着正常、结论全错。必须删掉再退出。
+    docker exec "$CONTAINER" rm -f "$DATA_FILE" 2>/dev/null || true
+    say "FATAL: 造数失败，已删除半截文件 $DATA_FILE"
+    exit 1
+  fi
   end=$(date +%s.%N)
   gen_sec=$(echo "$end - $start" | bc)
   size=$(require_num "数据文件大小" "$(docker exec "$CONTAINER" stat -c %s "$DATA_FILE" 2>/dev/null)")
@@ -278,9 +349,69 @@ fi
 # 带日期过滤的查询就没有选择性可言——曾经因此拿 `business_date='2026-11-15'`
 # 去测 1 亿行的日聚合，而那天是 0 行，得出的"2,600×"是"扫全表返回空"的比值。
 # 所以每次跑批都把实际跨度打出来，看数字前先看它。
-span_sec=$(( ROWS / 1000 ))
-if (( span_sec > 2592000 )); then span_sec=2592000; fi
+span_sec=$SPAN_SEC
 say "-- 数据时间跨度约 ${span_sec}s（≈ $(echo "scale=2; $span_sec / 86400" | bc) 天）；单日过滤的选择性 ≈ 1 天 / 该跨度"
+
+# ---------------------------------------------------------------------------
+# 1.5 索引增量实验（--index-ramp）
+# ---------------------------------------------------------------------------
+# 问题：4 个索引一起量，只知道"总共掉了 35 倍"，不知道**哪一个最贵**。
+# 做法：同一张表，从无索引开始，每次**加一个索引**，再 TRUNCATE 重灌一遍计时。
+# 每步只比上一步多一棵 B-tree，差值就是这棵树的边际写入代价。
+#
+# 顺序即生产顺序（event_id 幂等键 → 车牌轨迹 → 门架分页 → 日期聚合），
+# 越靠后测到的代价越大（前面几棵也在维护），这是**刻意**的：
+# 生产是逐步加索引，不是一次加满。
+#
+# 最后一步把日期 btree 换成 BRIN，直接对比"同样支撑 Q1，两棵树差多少"。
+run_ramp() {
+  local schema="$1" storage="$2" label="$3"
+  local csv="$OUT_DIR/ramp-$ROWS.csv"
+  [[ -f "$csv" ]] || echo "storage,step,index_added,indexes,index_bytes,index_build_s,copy_s,rows_per_sec" >"$csv"
+
+  "${PSQL[@]}" -c "$(ddl "$schema" "$storage")" >>"$LOG" 2>&1 || { say "FATAL: 建表失败 $schema"; exit 1; }
+
+  local step idx_sql b0 b1 sec rps nbytes icount
+  for step in none event_id plate_date facility_time date_facility date_brin; do
+    case "$step" in
+      none)          idx_sql="" ;;
+      event_id)      idx_sql="CREATE UNIQUE INDEX idx_${schema}_event_id ON $schema.fact_capture (event_id);" ;;
+      plate_date)    idx_sql="CREATE INDEX idx_${schema}_plate_date ON $schema.fact_capture (plate_key, business_date);" ;;
+      facility_time) idx_sql="CREATE INDEX idx_${schema}_facility_time ON $schema.fact_capture (facility_id, event_time);" ;;
+      date_facility) idx_sql="CREATE INDEX idx_${schema}_date_facility ON $schema.fact_capture (business_date, facility_id);" ;;
+      date_brin)
+        # 换树：先拆 btree，再建 BRIN。citus_columnar 会拒绝非 btree 访问方法，
+        # 这一步失败本身就是结论（列存上 BRIN 不可用），如实记进 CSV 后结束。
+        idx_sql="DROP INDEX IF EXISTS ${schema}.idx_${schema}_date_facility;
+CREATE INDEX idx_${schema}_date_brin ON $schema.fact_capture USING brin (business_date);"
+        ;;
+    esac
+
+    b0=$(date +%s.%N)
+    if [[ -n "$idx_sql" ]]; then
+      if ! "${PSQL[@]}" -c "$idx_sql" >>"$LOG" 2>&1; then
+        say "-- [$label] 步骤 $step：索引创建失败（见日志），记 unsupported 后结束该存储"
+        echo "$label,$step,unsupported,,,," >>"$csv"
+        return 0
+      fi
+    fi
+    b1=$(date +%s.%N)
+
+    "${PSQL[@]}" -c "TRUNCATE $schema.fact_capture" >>"$LOG" 2>&1
+    "${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
+    local t0 t1
+    t0=$(date +%s.%N)
+    "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
+    t1=$(date +%s.%N)
+    sec=$(echo "$t1 - $t0" | bc)
+    rps=$(echo "scale=0; $ROWS / $sec" | bc)
+    icount=$("${PSQL[@]}" -Atc "SELECT count(*) FROM pg_index WHERE indrelid='$schema.fact_capture'::regclass" 2>&1)
+    nbytes=$("${PSQL[@]}" -Atc "SELECT coalesce(sum(pg_relation_size(indexrelid)),0) FROM pg_index WHERE indrelid='$schema.fact_capture'::regclass" 2>&1)
+
+    say "-- [$label] ramp=$step 索引 $icount 个（$(printf '%s' "$nbytes" | awk '{printf "%.0f", $1/1024}') KiB）  COPY $(printf '%.3f' "$sec")s  ${rps} 行/s"
+    echo "$label,$step,$step,$icount,$nbytes,$(echo "$b1 - $b0" | bc),$sec,$rps" >>"$csv"
+  done
+}
 
 # ---------------------------------------------------------------------------
 # 2. 写入 A/B
@@ -334,15 +465,36 @@ prepare_indexed() {
   say "-- [$label] 预热灌数 $(printf '%.3f' "$psec")s  $(echo "scale=0; $ROWS / $psec" | bc) 行/s（无索引，冷盘）"
   echo "$label,$psec,$(echo "scale=0; $ROWS / $psec" | bc)" >>"$PWCSV"
 
-  local it0 it1
+  local it0 it1 idx_sql want got
+  idx_sql=$(index_ddl "$schema")
+  # 期望索引数 = DDL 里的 CREATE 行数。**必须校验**：
+  # citus_columnar 对非 btree 访问方法会报 `unsupported access method`，
+  # 而 psql 的退出码曾被忽略，于是"建索引失败"被记成"0.1 秒建了 0 MiB 索引"，
+  # 后面照常跑完、照常出 CSV——一个完全无效的对照组看起来像成功的实验。
+  want=$(printf '%s\n' "$idx_sql" | grep -c '^CREATE')
   it0=$(date +%s.%N)
-  "${PSQL[@]}" -c "$(index_ddl "$schema")" >>"$LOG" 2>&1
+  if ! "${PSQL[@]}" -c "$idx_sql" >>"$LOG" 2>&1; then
+    say "FATAL: [$label] 索引创建失败（期望 $want 个），见 $LOG"
+    exit 1
+  fi
   it1=$(date +%s.%N)
   IDX_SEC=$(echo "$it1 - $it0" | bc)
+  got=$(require_num "索引数量" "$("${PSQL[@]}" -Atc "
+    SELECT count(*) FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
+  if [[ "$got" != "$want" ]]; then
+    say "FATAL: [$label] 索引数量不符：期望 $want，实际 $got（DDL 静默失败？）"
+    exit 1
+  fi
   IDX_BYTES=$(require_num "索引体积" "$("${PSQL[@]}" -Atc "
     SELECT coalesce(sum(pg_relation_size(indexrelid)), 0)
     FROM pg_index WHERE indrelid = '$schema.fact_capture'::regclass" 2>&1)")
-  say "-- [$label] 索引构建 $(printf '%.3f' "$IDX_SEC")s，索引体积 $((IDX_BYTES / 1024 / 1024)) MiB"
+  # BRIN 在 1 亿行也只有几百 KB，用 MiB 取整会显示成 0——按量级换单位
+  local human
+  if   (( IDX_BYTES >= 1048576 )); then human="$((IDX_BYTES / 1024 / 1024)) MiB"
+  elif (( IDX_BYTES >= 1024    )); then human="$((IDX_BYTES / 1024)) KiB"
+  else                                 human="$IDX_BYTES B"
+  fi
+  say "-- [$label] 索引构建 $(printf '%.3f' "$IDX_SEC")s，索引体积 $human（$want 个）"
   echo "$label,$IDX_SEC,$IDX_BYTES" >>"$IDXCSV"
 }
 
@@ -368,7 +520,14 @@ run_one_indexed() {
 
 # --only / --queries-only：带索引的 1 亿行跑批一轮就要 1 小时以上，中途要能
 # 单独补某一侧、或跳过写入直接跑查询。缺了这两个开关，补一次数据就得重跑全流程。
-if [[ "$QUERIES_ONLY" != "1" && "$INDEXES" == "1" ]]; then
+if [[ "$RAMP" == "1" ]]; then
+  if [[ "$ONLY" != "columnar" ]]; then run_ramp bench_heap "" heap; fi
+  if [[ "$ONLY" != "heap" ]];     then run_ramp bench_col "USING columnar" columnar; fi
+  say ""
+  say "== 索引增量实验完成：$OUT_DIR/ramp-$ROWS.csv =="
+  exit 0
+fi
+if [[ "$QUERIES_ONLY" != "1" && ( "$INDEXES" == "1" || "$BRIN" == "1" ) ]]; then
   # 只在文件不存在时写表头：支持"分两次跑"（先 heap、再 --only columnar 补列存），
   # 否则第二次运行会用 `>` 把第一次的索引构建记录清空。
   IDXCSV="$OUT_DIR/index-$ROWS$SUFFIX.csv"
@@ -389,12 +548,18 @@ if [[ "$QUERIES_ONLY" != "1" && "$INDEXES" == "1" ]]; then
 elif [[ "$QUERIES_ONLY" == "1" ]]; then
   say "-- 已指定 --queries-only：跳过写入，直接查现有表（表必须已灌满数据）"
 else
-  for rep in $(seq 1 "$REPS"); do
-    run_one bench_heap "" "$rep" heap
-  done
-  for rep in $(seq 1 "$REPS"); do
-    run_one bench_col "USING columnar" "$rep" columnar
-  done
+  # 无索引分支也必须尊重 --only：否则 `--only heap` 会顺带把列存那张表
+  # DROP 重建一遍，日志里多出一段 columnar 数字，读的人以为跑错了配置。
+  if [[ "$ONLY" != "columnar" ]]; then
+    for rep in $(seq 1 "$REPS"); do
+      run_one bench_heap "" "$rep" heap
+    done
+  fi
+  if [[ "$ONLY" != "heap" ]]; then
+    for rep in $(seq 1 "$REPS"); do
+      run_one bench_col "USING columnar" "$rep" columnar
+    done
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -445,7 +610,13 @@ Q1_DATE=$("${PSQL[@]}" -Atc "
 Q1_DATE=$(require_num "Q1 日期（取不到说明表为空）" "$(echo "$Q1_DATE" | tr -d '-')")
 Q1_DATE="${Q1_DATE:0:4}-${Q1_DATE:4:2}-${Q1_DATE:6:2}"
 say "-- Q1 聚合日期取数据中行数最多的一天：$Q1_DATE"
-for schema in bench_heap bench_col; do
+# --only heap / --only columnar 时另一张表根本不存在，查询阶段必须跟着收窄。
+# 曾经无条件跑两个 schema：--only 那轮的另一半会报"relation does not exist"，
+# 而 query() 只是打个"取时间失败"就继续，日志看起来像跑完了、CSV 里少一半行。
+QUERY_SCHEMAS=(bench_heap bench_col)
+[[ "$ONLY" == "heap" ]]     && QUERY_SCHEMAS=(bench_heap)
+[[ "$ONLY" == "columnar" ]] && QUERY_SCHEMAS=(bench_col)
+for schema in "${QUERY_SCHEMAS[@]}"; do
   label=${schema#bench_}
   # Q1 单日按门架聚合（Gold 5m 主题的典型形态）
   query "$schema" "$label:agg_1d" \
@@ -465,26 +636,23 @@ say "finished_at=$(date -Is)"
 # 索引命中证据：带 --indexes 时把 Q1/Q3 的执行计划落盘。
 # 只报"变快了"不够——要能指到"走了哪个索引、是不是 index-only"，
 # 否则下次有人改 SQL 或换数据分布，快慢变化无法归因。
-if [[ "$INDEXES" == "1" ]]; then
+if [[ "$INDEXES" == "1" || "$BRIN" == "1" ]]; then
   say ""
   say "== 执行计划（索引命中证据） =="
   {
-    echo "### heap Q1 (agg_1d, date=$Q1_DATE)"
-    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
-      SELECT facility_id, count(*), sum(speed_kph) FROM bench_heap.fact_capture
-      WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
-    echo "### heap Q3 (point)"
-    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
-      SELECT event_id, speed_kph FROM bench_heap.fact_capture
-      WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
-    echo "### columnar Q1 (agg_1d, date=$Q1_DATE)"
-    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
-      SELECT facility_id, count(*), sum(speed_kph) FROM bench_col.fact_capture
-      WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
-    echo "### columnar Q3 (point)"
-    "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
-      SELECT event_id, speed_kph FROM bench_col.fact_capture
-      WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
+    # 只导出本轮真跑过的 schema：--only 时另一张表不存在，
+    # 无条件 EXPLAIN 会往证据文件里写两段 "relation does not exist"。
+    for _s in "${QUERY_SCHEMAS[@]}"; do
+      _label=${_s#bench_}
+      echo "### $_label Q1 (agg_1d, date=$Q1_DATE)"
+      "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+        SELECT facility_id, count(*), sum(speed_kph) FROM $_s.fact_capture
+        WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
+      echo "### $_label Q3 (point)"
+      "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+        SELECT event_id, speed_kph FROM $_s.fact_capture
+        WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
+    done
   } >"$OUT_DIR/explain-$ROWS$SUFFIX.txt" 2>&1
   say "执行计划已写入 $OUT_DIR/explain-$ROWS$SUFFIX.txt"
   # 顺带确认索引确实建上了（数量 + unique 标记），而不是静默失败。
@@ -496,7 +664,10 @@ if [[ "$INDEXES" == "1" ]]; then
     FROM pg_index i
     JOIN pg_class c ON c.oid = i.indexrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE i.indrelid IN ('bench_heap.fact_capture'::regclass, 'bench_col.fact_capture'::regclass)
+    WHERE n.nspname LIKE 'bench\_%'
+      AND c.relkind = 'i'
+      AND EXISTS (SELECT 1 FROM pg_class t JOIN pg_namespace tn ON tn.oid = t.relnamespace
+                  WHERE t.oid = i.indrelid AND tn.nspname = n.nspname AND t.relname = 'fact_capture')
     ORDER BY 1" 2>&1 | tee -a "$LOG"
 fi
 
