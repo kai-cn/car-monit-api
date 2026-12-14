@@ -487,6 +487,44 @@ class TestMeta:
         assert body["data"]["expiresAt"]
         assert body["data"]["contentType"] == "image/jpeg"
 
+    def test_freshness_catalog_failure_is_not_reported_as_missing(self, seeded, monkeypatch) -> None:
+        from lakehouse.envelope import unavailable
+        from lakehouse.query.source import IcebergSource
+
+        original = IcebergSource.has_table
+
+        def fail_catalog(self, ref):  # noqa: ANN001
+            if ref.name == "dwd_gantry_capture":
+                raise unavailable("simulated catalog outage")
+            return original(self, ref)
+
+        monkeypatch.setattr(IcebergSource, "has_table", fail_catalog)
+        response = _client(seeded).get(f"{BASE}/meta/freshness")
+        assert response.status_code == 503
+        assert response.json()["code"] == "UNAVAILABLE"
+
+    def test_media_presign_must_accept_policy_ttl(self, seeded) -> None:
+        from lakehouse.media.catalog import ImageRecord, InMemoryImageCatalog
+
+        class LegacyStore:
+            def presign(self, key: str) -> str:
+                return f"https://obs.example/{key}"
+
+        catalog = InMemoryImageCatalog()
+        catalog.put(
+            ImageRecord(
+                image_id="m1",
+                object_key="capture/2026/12/11/00/m1.jpg",
+                bucket="b",
+                status="OK",
+                content_type="image/jpeg",
+            )
+        )
+        response = _client(seeded, media_catalog=catalog, media_store=LegacyStore()).get(
+            f"{BASE}/media/m1/url"
+        )
+        assert response.status_code == 503
+
     def test_freshness_reports_missing_and_ok(self, seeded) -> None:
         rows = _client(seeded).get(f"{BASE}/meta/freshness").json()["data"]
         status = {r["dataset"]: r["status"] for r in rows}

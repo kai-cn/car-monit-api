@@ -747,10 +747,8 @@ def create_query_router(
         ttl = policy.ttl_for(purpose)
         expires = datetime.now(timezone.utc) + timedelta(seconds=ttl)
         try:
+            # 不允许因旧签名接口缺少 ttl 参数而回退到存储 SDK 默认有效期。
             url = store.presign(record.object_key, ttl)
-        except TypeError:
-            # 兼容只接受 (key) 的实现
-            url = store.presign(record.object_key)
         except Exception as exc:  # noqa: BLE001
             raise unavailable(f"签名失败：{exc}") from exc
 
@@ -837,17 +835,18 @@ def _freshness_seconds(reference: datetime) -> int:
 
 
 def _freshness_of(src: IcebergSource, ref: TableRef) -> dict[str, Any]:
-    try:
-        table = src.require(ref)
-        snapshot = table.current_snapshot()
-    except ApiError as exc:
+    # 只有明确的 NoSuchTable 才是 MISSING；Catalog/网络故障必须向上抛 503，
+    # 不能把基础设施不可用伪装成某张数据集尚未产出。
+    if not src.has_table(ref):
         return {
             "dataset": ref.identifier,
             "status": "MISSING",
             "lastCommitAt": None,
             "freshnessSeconds": None,
-            "reason": exc.message,
+            "reason": "表不存在或尚未物化",
         }
+    table = src.require(ref)
+    snapshot = table.current_snapshot()
     if snapshot is None:
         return {
             "dataset": ref.identifier,
