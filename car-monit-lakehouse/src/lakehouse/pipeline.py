@@ -238,7 +238,15 @@ class IngestPipeline:
         self.stats.invalid += 1
         self.metrics.consumed.labels(result="invalid").inc()
         self.metrics.dlq_writes.labels(reason=code).inc()
-        self.dlq.write(build_record(msg, code=code, message=message, detail=dict(detail or {})))
+        self.dlq.write(
+            build_record(
+                msg,
+                code=code,
+                message=message,
+                protector=self.protector,
+                detail=dict(detail or {}),
+            )
+        )
 
     # ------------------------------------------------------------------
     def _due_for_flush(self) -> bool:

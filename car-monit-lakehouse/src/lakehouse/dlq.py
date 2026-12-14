@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
+from .crypto import PayloadProtector
 from .logging import get_logger
 from .message import Message
 
@@ -135,9 +136,18 @@ def build_record(
     *,
     code: str,
     message: str,
+    protector: PayloadProtector,
     detail: dict[str, Any] | None = None,
     severity: str = "error",
 ) -> dict[str, Any]:
+    # 原始事件和 Kafka key 都可能包含车牌等 PII。不能把 rawPreview/key 明文写进
+    # DLQ；把两者一起交给与 Bronze 相同的 PayloadProtector（生产强制 AES-GCM）。
+    protected = protector.protect(
+        {
+            "rawB64": base64.b64encode(msg.value).decode("ascii"),
+            "keyB64": base64.b64encode(msg.key).decode("ascii") if msg.key else None,
+        }
+    )
     return {
         "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
         "code": code,
@@ -147,10 +157,12 @@ def build_record(
         "topic": msg.topic,
         "partition": msg.partition,
         "offset": msg.offset,
-        "key": _safe_key(msg.key),
+        "keySha256": __import__("hashlib").sha256(msg.key).hexdigest() if msg.key else None,
         "rawLen": len(msg.value),
-        "rawB64": base64.b64encode(msg.value).decode("ascii"),
-        "rawPreview": _preview(msg.value),
+        "rawB64": base64.b64encode(protected).decode("ascii"),
+        "rawProtection": protector.mode,
+        "rawSchemaVersion": 1,
+        "rawPreview": None,
     }
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from datetime import datetime
 
@@ -113,7 +114,11 @@ class TestDeadLetter:
         assert source.committed == {("traffic.raw.v1", 0): 2}, "坏消息也要推进位点"
         records = read_dlq(cfg.dlq_path)
         assert records[0]["code"] == "E001"
-        assert records[0]["rawPreview"].startswith("not-json")
+        assert records[0]["rawPreview"] is None
+        assert "key" not in records[0]
+        protected = base64.b64decode(records[0]["rawB64"])
+        decoded = json.loads(pipeline.protector.unprotect(protected))
+        assert base64.b64decode(decoded["rawB64"]) == b"not-json"
 
     def test_hash_mismatch_rejected(self, cfg, table) -> None:
         event = base_event()
