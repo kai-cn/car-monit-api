@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 import pytest
 from pyiceberg.exceptions import CommitFailedException
@@ -77,7 +78,10 @@ class TestDuplicates:
         pipeline.run(max_batches=5, idle_timeout_s=0.2)
 
         cache = DedupeCache()
-        seeded = seed_dedupe(table, cache, days=2)
+        # 必须显式传 now：seed_dedupe 默认取 datetime.now()，而 golden 样本的
+        # event_time 是固定的 2026-12-11。不传的话这条测试只在"当天正好落在
+        # 样本后 2 天内"时通过，隔两天就变成 0 行——一条会自己过期的测试。
+        seeded = seed_dedupe(table, cache, days=2, now=datetime(2026, 12, 12, 3, 0))
         assert seeded == 2
 
         again, _ = build_pipeline(cfg, table, messages, dedupe=cache)

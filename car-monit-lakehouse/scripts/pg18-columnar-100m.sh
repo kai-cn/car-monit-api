@@ -113,7 +113,15 @@ CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
 LOG="$OUT_DIR/bench-$ROWS$SUFFIX.log"
 QCSV="$OUT_DIR/queries-$ROWS$SUFFIX.csv"
 PWCSV="$OUT_DIR/prewarm-$ROWS$SUFFIX.csv"
-: >"$LOG"
+# 日志**不截断**，只追加分隔行。
+#
+# CSV 本来就是跨轮追加的（heap 与 columnar 两行落在同一个文件里），
+# 日志却曾经每轮 `: >"$LOG"` 清空——于是出现"CSV 有两行、日志只剩最后一轮"的
+# 证据缺口：heap 那轮的 PG 版本、NOTICE、失败重试全丢了。
+# 跑第二批（--only columnar）时把第一批的日志覆盖掉了，事后只能从 git 里捞回来。
+if [[ -s "$LOG" ]]; then
+  printf '\n===== 新的一轮 %s =====\n' "$(date -Is)" >>"$LOG"
+fi
 # 表头列数变了就不能往旧文件里追加：旧的无索引 CSV 是 7 列，现在是 9 列
 # （多了 index_seconds / index_bytes）。直接 append 会得到错列的行，
 # 而且**不会报错**——后面读 CSV 的人会看到一堆错位的数字。
