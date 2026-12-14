@@ -93,6 +93,16 @@ EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
         "同上：Java 侧 HLRC 7.17 客户端锁定 ES 7.x 服务端",
     ),
     (
+        ".github/workflows/unified-platform-spec.yml",
+        "opengauss",
+        "GitHub-hosted runner 直拉 docker.1ms.run 的 openGauss 层曾返回 CloudFront 403；DDL harness 改用 Docker Hub 同版本镜像，生产/Compose 仍跟随 deploy/images.env 镜像站基线",
+    ),
+    (
+        ".github/workflows/unified-platform-spec.yml",
+        "postgres",
+        "GitHub-hosted runner 直拉 docker.1ms.run 的 PostgreSQL 层曾返回 CloudFront 403；DDL harness 改用 Docker Hub 同版本镜像，生产/Compose 仍跟随 deploy/images.env 镜像站基线",
+    ),
+    (
         "scripts/v3/ops/dbupgrade/*.sh",
         "*",
         "数据库版本升级实验脚本：old/new 两侧的版本是被测变量本身，不能统一",

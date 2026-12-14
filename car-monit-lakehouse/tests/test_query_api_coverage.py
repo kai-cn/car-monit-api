@@ -68,13 +68,18 @@ def _app_routes() -> dict[str, set[str]]:
         validator=ContractValidator(registry=load_registry()),
     )
     app = create_app(ctx)
+    # FastAPI 新版会把 include_router 延迟包装为 _IncludedRouter，
+    # 不能依赖 app.routes 的内部对象结构。OpenAPI 是稳定公开接口，
+    # 也正是本测试需要核对的最终对外路由契约。
+    schema = app.openapi()
     out: dict[str, set[str]] = {}
-    for route in app.routes:
-        path = getattr(route, "path", None)
-        methods = getattr(route, "methods", None)
-        if not path or not methods:
-            continue
-        out.setdefault(path, set()).update(m for m in methods if m != "HEAD")
+    for path, operations in schema.get("paths", {}).items():
+        methods = {
+            method.upper()
+            for method in operations
+            if method.lower() in {"get", "post", "put", "delete", "patch", "options", "head"}
+        }
+        out[path] = methods - {"HEAD"}
     return out
 
 
