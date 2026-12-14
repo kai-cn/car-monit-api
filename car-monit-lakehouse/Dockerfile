@@ -9,7 +9,7 @@ COPY pyproject.toml ./
 COPY src ./src
 RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip install --upgrade pip \
- && /opt/venv/bin/pip install ".[kafka]"
+ && /opt/venv/bin/pip install ".[kafka,postgres]"
 
 FROM python:3.12-slim
 

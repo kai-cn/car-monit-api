@@ -46,6 +46,7 @@ pip install -e .
 | `LAKEHOUSE_FLUSH_ROWS` / `FLUSH_INTERVAL_S` | 批提交阈值 | 单次 poll 超阈值立即提交 |
 | `LAKEHOUSE_DLQ_PATH` / `DLQ_TOPIC` | 死信落点 | JSONL 文件 / Kafka topic |
 | `LAKEHOUSE_API_TOKEN` | 管理端点令牌 | `X-Internal-Token` 头 |
+| `LAKEHOUSE_CONTROL_DSN` | Gold leader fencing 控制库 | 生产必填；连接 `ctl.leader_epoch`，由 Secret 注入 |
 
 ## 4. CLI
 
@@ -80,7 +81,7 @@ python3 -m lakehouse.cli serve                     # 只跑运维 API
 
 ## 6. 核心机制
 
-**位点恢复（为什么快照是唯一真相源）**：Kafka `__consumer_offsets` 只能证明"消费到哪"，不能证明"数据进了湖"。服务把 **next offset** 写进 Iceberg 快照的 `snapshot_properties`（键 `lakehouse.kafka.offsets`），与数据一次提交。重启后从表当前快照恢复位点，即使 consumer group 被重置、换组或灾备重建，也不会重灌历史。维护作业产生的快照不带位点，恢复时向前查找最近一个带位点的快照。
+**位点恢复（为什么快照是唯一真相源）**：Kafka `__consumer_offsets` 只能证明"消费到哪"，不能证明"数据进了湖"。服务把 **next offset** 写进 Iceberg 快照的 `snapshot_properties`（键 `lakehouse.kafka.offsets`），与数据一次提交。重启后从表当前快照恢复位点，即使 consumer group 被重置、换组或灾备重建，也不会重灌历史。Bronze compaction 创建维护快照时会继承最近的 Kafka checkpoint 与 batch_id；快照过期只清理旧锚点，当前快照始终保留恢复位点。
 
 **契约校验**：从 `contracts/unified-platform/json-schema/` 加载 12 来源 schema；`sourceSystem`/`sourceEventType` 未注册时 fail-closed 进 DLQ。默认 `fastjsonschema`（约 14µs/条，jsonschema 约 208µs/条），方言不兼容时自动回退；[parity 测试](tests/test_contract_engine_parity.py) 保证两种引擎对同一批事件的 accept/reject 与错误码完全一致。
 
