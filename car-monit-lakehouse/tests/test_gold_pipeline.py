@@ -338,6 +338,85 @@ class TestIdempotency:
 
 
 class TestEpochFencing:
+    def test_postgres_epoch_source_reads_active_lease(self, monkeypatch) -> None:
+        import sys
+        from types import SimpleNamespace
+
+        from lakehouse.gold.epoch import postgres_epoch_source
+
+        observed = {}
+
+        class Cursor:
+            def execute(self, query, params):
+                observed["query"] = query
+                observed["params"] = params
+
+            def fetchone(self):
+                return (17,)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        class Connection:
+            def cursor(self):
+                return Cursor()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        def connect(dsn, connect_timeout):
+            observed["dsn"] = dsn
+            observed["timeout"] = connect_timeout
+            return Connection()
+
+        monkeypatch.setitem(sys.modules, "psycopg", SimpleNamespace(connect=connect))
+        assert postgres_epoch_source("postgresql://test")() == 17
+        assert observed["params"] == ("metrics-materializer",)
+        assert "lease_until > now()" in observed["query"]
+        assert observed["timeout"] == 3
+
+    def test_postgres_epoch_source_returns_none_for_expired_or_missing_lease(self, monkeypatch) -> None:
+        import sys
+        from types import SimpleNamespace
+
+        from lakehouse.gold.epoch import postgres_epoch_source
+
+        class Cursor:
+            def execute(self, *_args):
+                return None
+
+            def fetchone(self):
+                return None
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        class Connection:
+            def cursor(self):
+                return Cursor()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        monkeypatch.setitem(
+            sys.modules,
+            "psycopg",
+            SimpleNamespace(connect=lambda *_args, **_kwargs: Connection()),
+        )
+        assert postgres_epoch_source("postgresql://test")() is None
+
     def test_stale_epoch_rejected_before_write(self, gold_catalog) -> None:
         pipe = pipeline(gold_catalog, epoch_source=lambda: 7)
         with pytest.raises(EpochExpired, match="落后"):

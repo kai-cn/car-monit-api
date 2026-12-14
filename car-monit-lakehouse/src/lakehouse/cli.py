@@ -650,7 +650,22 @@ def cmd_gold(args: argparse.Namespace) -> int:
     cfg = _cfg(args)
     catalog = build_catalog(cfg)
     themes = [t for t in args.theme.split(",") if t] or None
-    result = run_gold(catalog, date.fromisoformat(args.date), epoch=args.epoch)
+    epoch_source = None
+    if cfg.is_prod:
+        if args.epoch is None:
+            raise ValueError("生产环境执行 Gold 必须提供 leader epoch（--epoch）")
+        control_dsn = os.getenv("LAKEHOUSE_CONTROL_DSN", "").strip()
+        if not control_dsn:
+            raise ValueError("生产环境执行 Gold 必须配置 LAKEHOUSE_CONTROL_DSN")
+        from .gold.epoch import postgres_epoch_source
+
+        epoch_source = postgres_epoch_source(control_dsn, lock_name="metrics-materializer")
+    result = run_gold(
+        catalog,
+        date.fromisoformat(args.date),
+        epoch=args.epoch,
+        epoch_source=epoch_source,
+    )
 
     payload = result.as_dict()
     if themes:
