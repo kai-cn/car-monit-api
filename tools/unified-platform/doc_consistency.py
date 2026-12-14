@@ -12,7 +12,9 @@
 
 检查项：
 - 台账 C-ID 行数与分级分布 == 00-README 的声明；
-- 每篇 `v1.0/*.md` 有且仅有一行版本声明，且能解析出 `vX.Y[.Z]` 与日期。
+- 每篇 `v1.0/*.md` 有且仅有一行版本声明，且能解析出 `vX.Y[.Z]` 与日期；
+- ADR 索引：引用必有定义、定义不重复、`ADR索引.md` 与生成结果一致
+  （实现见 `adr_index.py`，这里只做汇总，避免两处各写一套扫描逻辑）。
 
 退出码：0 一致，1 有差异，2 读不到输入。
 """
@@ -148,13 +150,19 @@ def main(argv: list[str] | None = None) -> int:
         elif lines[0].startswith("缺少日期"):
             problems.append(f"{name} {lines[0]}")
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from adr_index import check as adr_check, scan as adr_scan  # noqa: E402
+
+    problems.extend(adr_check())
+    adr_total = len(adr_scan().primary)
+
     if problems:
         print(f"文档口径不一致，{len(problems)} 项：", file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
         return 1
     print(f"文档口径一致：台账 {total} 条（P0×{levels['P0']}/P1×{levels['P1']}/P2×{levels['P2']}），"
-          f"{len(headers)} 篇版本头可解析")
+          f"{len(headers)} 篇版本头可解析，ADR 索引 {adr_total} 条无断链")
     return 0
 
 
