@@ -78,6 +78,22 @@ public final class IotdaMessage {
      */
     @SuppressWarnings("unchecked")
     public static IotdaMessage parse(String json) {
+        return parse(null, json);
+    }
+
+    /**
+     * 解析一条报文，并接受外部传入的 topic。
+     *
+     * <p>AMQP 场景下 topic 在 body 里，传 {@code null} 即可；MQTT 场景下 topic 是订阅时
+     * 拿到的真实主题（形如 {@code traffic/dev001/GantryCapture}），事件类型直接出现在
+     * 末段——这是比报文内 {@code service_id} 更可靠的一条识别路径，作为兜底传入。</p>
+     *
+     * @param externalTopic 外部 topic；为 {@code null} 时只从 body 里找
+     * @param json          报文原文
+     * @return 解析结果；JSON 非法或缺少必要结构时返回 {@code null}（调用方进 DLQ）
+     */
+    @SuppressWarnings("unchecked")
+    public static IotdaMessage parse(String externalTopic, String json) {
         if (json == null || json.trim().isEmpty()) {
             return null;
         }
@@ -98,6 +114,13 @@ public final class IotdaMessage {
         JsonNode notify = root.path("notify_data");
         JsonNode header = notify.path("header");
         JsonNode body = notify.path("body");
+        if (!notify.isObject()) {
+            // MQTT 直连（IOTDA_SOURCE=mqtt）时没有 notify_data 外壳，
+            // 报文本身就是「消息上报」信封 {name,id,content}，直接当 body 用。
+            // 注意判断的是「外壳不存在」而不是「body 为空」——后者是 AMQP 侧的
+            // 畸形报文，应当继续走「无业务字段 → 返回 null」的路径进 DLQ。
+            body = root;
+        }
 
         // 设备身份：标准外壳在 header 里；规则引擎用「自定义模板」时会丢掉 header，
         // 把 device_id 平铺到 body 或顶层，两条都要兼容。
@@ -109,7 +132,13 @@ public final class IotdaMessage {
                 text(header, "product_id"),
                 text(root, "product_id"),
                 text(body, "product_id"));
-        String topic = text(body, "topic");
+        // body.topic（AMQP 外壳）优先；没有则用调用方给的订阅 topic（MQTT 直连）
+        String topic = firstNonEmpty(text(body, "topic"), externalTopic);
+        if (deviceId == null && externalTopic != null) {
+            // MQTT 直连的报文没有 device_id 字段，设备身份只在 topic 里：
+            // 约定 {prefix}/{deviceId}/{stateType}
+            deviceId = deviceIdFromTopic(externalTopic);
+        }
 
         // ---- 业务字段定位：按可能性从高到低尝试 ----
         // 1) 消息上报（真实链路）：body.content 是 IoTDA 的消息信封 {name,id,content}，
@@ -276,6 +305,29 @@ public final class IotdaMessage {
         for (StateType type : StateType.values()) {
             if (topic.contains(type.code())) {
                 return type.code();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 从 MQTT 订阅 topic 里取设备 ID。
+     *
+     * <p>约定 {@code {prefix}/{deviceId}/{stateType}}，例如 {@code traffic/dev001/GantryCapture}。
+     * 只有在「末段确实是已知事件类型」时才认，避免把任意三级 topic 都误判成设备报文。</p>
+     */
+    static String deviceIdFromTopic(String topic) {
+        if (topic == null || topic.isEmpty()) {
+            return null;
+        }
+        String[] parts = topic.split("/");
+        if (parts.length < 3) {
+            return null;
+        }
+        String last = parts[parts.length - 1];
+        for (StateType type : StateType.values()) {
+            if (type.code().equals(last)) {
+                return parts[parts.length - 2];
             }
         }
         return null;

@@ -46,7 +46,7 @@ public final class SimulatorCli {
 
     /** 支持的模式白名单。 */
     private static final java.util.Set<String> MODES = new java.util.LinkedHashSet<String>(java.util.Arrays.asList(
-            "produce", "iotda", "dump-network", "seed-dictionary", "mutate", "bulk"));
+            "produce", "iotda", "mqtt", "dump-network", "seed-dictionary", "mutate", "bulk"));
 
     private SimulatorCli() {
     }
@@ -163,6 +163,11 @@ public final class SimulatorCli {
             return;
         }
 
+        if ("mqtt".equals(mode)) {
+            publishToMqtt(network, options);
+            return;
+        }
+
         produce(network, options);
     }
 
@@ -199,6 +204,63 @@ public final class SimulatorCli {
                     + "java -jar flink-trail-simulator.jar --mode=iotda --trips=10");
         }
 
+        com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher publisher =
+                new com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher(
+                        host, port, deviceId, secret, insecure);
+        Runtime.getRuntime().addShutdownHook(new Thread(publisher::close));
+
+        LOG.info("开始向 IoTDA 上报: {}:{} deviceId={} upTopic={}",
+                host, port, deviceId, publisher.upTopic());
+
+        publisher.connect();
+        runPublishLoop(publisher, network, options, "IoTDA");
+    }
+
+    /**
+     * 通用 MQTT 上报模式：把流水经标准 MQTT 发到自建 broker（Mosquitto / EMQX 等）。
+     *
+     * <p>与 {@code --mode=iotda} 的唯一差别是「连哪、以什么身份、发到哪个 topic」，
+     * 报文体完全一致，因此桥接与下游无需改动——验证的是同一条数据链路，
+     * 只是数据源从 IoTDA 换成了自建 broker。</p>
+     *
+     * <p>topic 形如 {@code traffic/dev001/GantryCapture}，类型在末段，桥接订阅
+     * {@code traffic/+/+} 即可。</p>
+     */
+    private static void publishToMqtt(RoadNetwork network, Map<String, String> options) throws Exception {
+        String host = optionOrEnv(options, "broker-host", "MQTT_HOST", "127.0.0.1");
+        int port = Integer.parseInt(optionOrEnv(options, "broker-port", "MQTT_PORT", "1883"));
+        boolean tls = Boolean.parseBoolean(options.getOrDefault("tls", "false"));
+        String username = optionOrEnv(options, "username", "MQTT_USERNAME", null);
+        String password = optionOrEnv(options, "password", "MQTT_PASSWORD", null);
+        String topicPrefix = options.getOrDefault("topic-prefix", "traffic");
+        String deviceId = optionOrEnv(options, "device-id", "MQTT_DEVICE_ID", "dev001");
+        int qos = Integer.parseInt(options.getOrDefault("qos", "1"));
+        boolean cleanSession = Boolean.parseBoolean(options.getOrDefault("clean-session", "true"));
+
+        com.ruoyi.flink.simulator.mqtt.PlainAuthStrategy strategy =
+                new com.ruoyi.flink.simulator.mqtt.PlainAuthStrategy(
+                        host, port, tls, username, password, topicPrefix, deviceId, qos, cleanSession);
+        com.ruoyi.flink.simulator.mqtt.GenericMqttPublisher publisher =
+                new com.ruoyi.flink.simulator.mqtt.GenericMqttPublisher(strategy);
+        Runtime.getRuntime().addShutdownHook(new Thread(publisher::close));
+
+        LOG.info("开始向 MQTT broker 上报: {}", strategy.describe());
+
+        publisher.connect();
+        runPublishLoop(publisher, network, options, "MQTT");
+    }
+
+    /**
+     * 发布循环。两种上报模式共用——差别全部收敛在 {@link EventPublisher} 的实现里。
+     *
+     * @param publisher 已连接的上报端
+     * @param network   路网
+     * @param options   命令行参数
+     * @param label     日志前缀（IoTDA / MQTT）
+     */
+    private static void runPublishLoop(com.ruoyi.flink.simulator.mqtt.EventPublisher publisher,
+                                       RoadNetwork network, Map<String, String> options,
+                                       String label) throws Exception {
         double tripsPerSecond = Double.parseDouble(options.getOrDefault("rate", "1"));
         long durationSeconds = Long.parseLong(options.getOrDefault("duration", "120"));
         long maxTrips = Long.parseLong(options.getOrDefault("trips", "20"));
@@ -211,19 +273,12 @@ public final class SimulatorCli {
         if (simulatedNow == null) {
             throw new IllegalArgumentException("--start 时间格式非法: " + startText);
         }
+        LOG.info("{} 上报参数: rate={} trips/s, duration={}s, trips<={}, interval={}ms",
+                label, tripsPerSecond, durationSeconds, maxTrips, intervalMs);
 
         Random random = new Random(seed);
         TripPlanner planner = new TripPlanner(network);
         EventFactory factory = new EventFactory();
-        com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher publisher =
-                new com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher(
-                        host, port, deviceId, secret, insecure);
-        Runtime.getRuntime().addShutdownHook(new Thread(publisher::close));
-
-        LOG.info("开始向 IoTDA 上报: {}:{} deviceId={} upTopic={} rate={} trips/s, "
-                        + "duration={}s, trips<={}, interval={}ms",
-                host, port, deviceId, publisher.upTopic(),
-                tripsPerSecond, durationSeconds, maxTrips, intervalMs);
 
         long startedAt = System.currentTimeMillis();
         long trips = 0;
@@ -232,7 +287,6 @@ public final class SimulatorCli {
         Map<String, Instant> vehicleBusyUntil = new java.util.HashMap<String, Instant>();
         double carry = 0D;
 
-        publisher.connect();
         try {
             while (true) {
                 long elapsedMs = System.currentTimeMillis() - startedAt;
@@ -308,8 +362,8 @@ public final class SimulatorCli {
         } finally {
             publisher.close();
         }
-        LOG.info("IoTDA 上报结束: trips={} events={} published={} failed={}",
-                trips, events, publisher.publishedCount(), failed);
+        LOG.info("{} 上报结束: trips={} events={} published={} failed={}",
+                label, trips, events, publisher.publishedCount(), failed);
     }
 
     /** 取参数：命令行 &gt; 环境变量 &gt; 默认值；空串视为未设置。 */

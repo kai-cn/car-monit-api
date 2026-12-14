@@ -31,9 +31,16 @@ public final class EnvelopeMapper {
 
     /** 契约里 sourceTopic 的固定值，与 Flink ArchiveJob 的默认消费 topic 一致。 */
     private static final String SOURCE_TOPIC = "traffic.raw.v1";
-    private static final String SOURCE_SYSTEM = "HUAWEI_IOTDA";
     private static final String SCHEMA_REF = "traffic-event/1";
     private static final String VERSION_QUALITY = "SOURCE_VERSION_UNKNOWN";
+
+    /**
+     * 数据来源标识，写进信封的 {@code sourceSystem}，也是 {@code eventId} 的前缀。
+     *
+     * <p>必须按实际来源区分：MQTT 直连的数据如果也标成 {@code HUAWEI_IOTDA}，
+     * 下游就无法判断「这条是平台转发的还是设备直连的」，溯源与对账都会失真。</p>
+     */
+    private final String sourceSystem;
 
     /**
      * 分组键是否带颜色码。
@@ -41,6 +48,20 @@ public final class EnvelopeMapper {
      * 颜色参与分组会人为拆车——与模拟器的默认口径保持一致。
      */
     private final PlateNormalizer plateNormalizer = new PlateNormalizer(false);
+
+    /** 默认构造：IoTDA 规则引擎转发的数据。 */
+    public EnvelopeMapper() {
+        this("HUAWEI_IOTDA");
+    }
+
+    /**
+     * @param sourceSystem 数据来源标识，如 {@code HUAWEI_IOTDA} / {@code MQTT_BROKER}
+     */
+    public EnvelopeMapper(String sourceSystem) {
+        this.sourceSystem = sourceSystem == null || sourceSystem.trim().isEmpty()
+                ? "HUAWEI_IOTDA"
+                : sourceSystem.trim();
+    }
 
     /**
      * 映射一条消息。
@@ -93,11 +114,11 @@ public final class EnvelopeMapper {
 
         Map<String, Object> envelope = new LinkedHashMap<>();
         envelope.put("schemaVersion", 1);
-        envelope.put("eventId", "IOTDA:" + type.code() + ":" + sourceKey);
+        envelope.put("eventId", eventIdPrefix() + ":" + type.code() + ":" + sourceKey);
         // 只有会产生轨迹点的类型才需要 pointUuid，非抓拍点（如入口流水）留空
         envelope.put("pointUuid", type.isCapturePoint() ? sourceKey : null);
         envelope.put("stateType", type.code());
-        envelope.put("sourceSystem", SOURCE_SYSTEM);
+        envelope.put("sourceSystem", sourceSystem);
         envelope.put("sourceTopic", SOURCE_TOPIC);
         envelope.put("sourceEventType", type.code());
         envelope.put("sourceKey", sourceKey);
@@ -115,7 +136,7 @@ public final class EnvelopeMapper {
         envelope.put("locationCode", resolveLocationCode(type, payload));
         envelope.put("direction", resolveDirection(payload));
         envelope.put("schemaRef", SCHEMA_REF);
-        envelope.put("traceId", msg.deviceId() == null ? null : "iotda-" + msg.deviceId());
+        envelope.put("traceId", msg.deviceId() == null ? null : traceIdPrefix() + msg.deviceId());
         envelope.put("payload", payload);
         // 见类注释：payloadHash 交由 T-01 统一实现，此处不产出
         envelope.put("payloadHash", null);
@@ -135,6 +156,32 @@ public final class EnvelopeMapper {
      * {@code gantryip:}/{@code serviceip:} 前缀——{@code Dictionary} 对这两种前缀走的是
      * IP 索引，能正常命中。</p>
      */
+    /**
+     * {@code eventId} 的来源前缀。
+     *
+     * <p>保持 IoTDA 的 {@code IOTDA} 不变（既有数据与下游断言都依赖它），
+     * 其他来源取 {@code sourceSystem} 的首段，例如 {@code MQTT_BROKER → MQTT}。</p>
+     */
+    private String eventIdPrefix() {
+        return shortSourceName();
+    }
+
+    /** {@code traceId} 前缀，小写形式，例如 {@code iotda-} / {@code mqtt-}。 */
+    private String traceIdPrefix() {
+        return shortSourceName().toLowerCase() + "-";
+    }
+
+    /** {@code HUAWEI_IOTDA → IOTDA}、{@code MQTT_BROKER → MQTT}。 */
+    private String shortSourceName() {
+        String s = sourceSystem;
+        if (s.startsWith("HUAWEI_")) {
+            // IoTDA 的既有前缀是 IOTDA 而不是 HUAWEI，保持向后兼容
+            return s.substring("HUAWEI_".length());
+        }
+        int us = s.indexOf('_');
+        return us > 0 ? s.substring(0, us) : s;
+    }
+
     private String resolveLocationCode(StateType type, Map<String, Object> payload) {
         switch (type) {
             case GANTRY_CAPTURE:

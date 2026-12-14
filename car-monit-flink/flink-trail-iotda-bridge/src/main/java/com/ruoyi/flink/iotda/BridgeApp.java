@@ -49,14 +49,18 @@ public final class BridgeApp {
         LOG.info("IoTDA 桥接启动: {}", config.describe());
 
         EnvelopeSink sink = createSink(config);
-        EnvelopeMapper mapper = new EnvelopeMapper();
+        // 来源标识按输入源区分：MQTT 直连的数据不能标成 HUAWEI_IOTDA，
+        // 否则下游无法区分「平台转发」与「设备直连」，溯源与对账都会失真。
+        EnvelopeMapper mapper = new EnvelopeMapper(
+                "mqtt".equals(config.sourceType()) ? "MQTT_BROKER" : "HUAWEI_IOTDA");
         AtomicLong received = new AtomicLong();
         AtomicLong mapped = new AtomicLong();
         AtomicLong deadLettered = new AtomicLong();
 
-        AmqpConsumer consumer = new AmqpConsumer(config, body -> {
+        MessageSource consumer = createSource(config, (topic, body) -> {
             received.incrementAndGet();
-            IotdaMessage msg = IotdaMessage.parse(body);
+            // topic 用于 MQTT 直连时的事件类型兜底识别；AMQP 场景下传 null，类型在 body 里
+            IotdaMessage msg = IotdaMessage.parse(topic, body);
             if (msg == null) {
                 // 解析失败 = 毒消息，进 DLQ 后确认掉，否则会无限重投堵住队列
                 sink.deadLetter(body, "PARSE_FAILED", "JSON 非法或缺少 notify_data.body");
@@ -129,5 +133,20 @@ public final class BridgeApp {
         LOG.info("落地端=kafka：{} topic={} dlq={}",
                 config.kafkaBootstrap(), config.kafkaTopic(), config.dlqTopic());
         return new KafkaSink(config.kafkaBootstrap(), config.kafkaTopic(), config.dlqTopic());
+    }
+
+    /**
+     * 按配置选择输入源。
+     *
+     * <p>两条路径的差别只在「消息从哪来」：AMQP 走 IoTDA 规则引擎转发，MQTT 直连自建
+     * broker。之后的契约映射与落库完全相同，因此验证的是同一条数据链路。</p>
+     */
+    private static MessageSource createSource(BridgeConfig config, MessageSource.Handler handler) {
+        if ("mqtt".equals(config.sourceType())) {
+            LOG.info("输入源=mqtt：{}", config.mqtt().describe());
+            return new MqttConsumer(config, handler);
+        }
+        LOG.info("输入源=amqp：queue={}", config.queueName());
+        return new AmqpConsumer(config, handler);
     }
 }

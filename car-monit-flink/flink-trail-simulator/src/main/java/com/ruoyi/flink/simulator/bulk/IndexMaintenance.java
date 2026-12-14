@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,16 +77,154 @@ public final class IndexMaintenance {
 
     /**
      * 重建索引：执行 03-indexes.sql。脚本使用 IF NOT EXISTS，可重复执行。
+     *
+     * <p>不能把整段脚本丢给 {@code Statement.execute(String)} 一次执行：PG 的简单查询协议
+     * 会把多语句当成一个隐式事务，只要有一条失败（例如列存表上的 BRIN 索引），
+     * 整段重建全部回滚，最终留下「索引全没了」的库。所以这里逐条执行并逐条判定。</p>
+     *
+     * <p>列存表只支持 btree 索引（citus columnar 的限制）。03-indexes.sql 里的
+     * {@code USING BRIN} 在 heap 上有意义，在列存上必然报
+     * {@code unsupported access method for the index on columnar table}。
+     * 这类失败按「预期内」跳过并告警，其余失败仍然抛错。</p>
      */
     public static void recreateFromScript(Connection conn, File script) throws Exception {
         if (script == null || !script.isFile()) {
             throw new IllegalStateException("索引脚本不存在: " + script);
         }
         String sql = new String(Files.readAllBytes(script.toPath()), StandardCharsets.UTF_8);
-        try (Statement st = conn.createStatement()) {
-            st.execute(sql);
+        List<String> statements = splitStatements(sql);
+        List<String> skipped = new ArrayList<String>();
+        List<String> failed = new ArrayList<String>();
+        int executed = 0;
+        for (String statement : statements) {
+            try (Statement st = conn.createStatement()) {
+                st.execute(statement);
+                executed++;
+            } catch (SQLException e) {
+                if (isColumnarUnsupported(e)) {
+                    skipped.add(firstLine(statement) + "  ← " + e.getMessage());
+                } else {
+                    failed.add(firstLine(statement) + "  ← " + e.getMessage());
+                }
+            }
         }
-        LOG.info("索引重建完成: {}", script.getAbsolutePath());
+        if (!skipped.isEmpty()) {
+            LOG.warn("索引重建跳过 {} 条（列存只支持 btree，BRIN/哈希等不可用）:", skipped.size());
+            for (String s : skipped) {
+                LOG.warn("  跳过: {}", s);
+            }
+        }
+        if (!failed.isEmpty()) {
+            StringBuilder sb = new StringBuilder("索引重建失败 " + failed.size() + " 条，需人工处理:");
+            for (String s : failed) {
+                sb.append("\n  ").append(s);
+            }
+            throw new IllegalStateException(sb.toString());
+        }
+        LOG.info("索引重建完成: {}（成功 {} 条，跳过 {} 条）",
+                script.getAbsolutePath(), executed, skipped.size());
+    }
+
+    /** citus columnar 对非 btree 索引的报错判定。 */
+    private static boolean isColumnarUnsupported(SQLException e) {
+        String msg = e.getMessage();
+        if (msg == null) {
+            return false;
+        }
+        String lower = msg.toLowerCase();
+        return lower.contains("unsupported access method")
+                || (lower.contains("columnar") && lower.contains("index"));
+    }
+
+    private static String firstLine(String statement) {
+        String s = statement.trim().replaceAll("\\s+", " ");
+        return s.length() > 120 ? s.substring(0, 120) + "…" : s;
+    }
+
+    /**
+     * 按分号切分 SQL 脚本，正确跳过行注释、单引号字符串与 <code>$$ ... $$</code> 美元引用块。
+     *
+     * <p>03-indexes.sql 里有 {@code DO $$ ... END $$;} 这样的块，块内也有分号，
+     * 按 {@code ;} 裸切会把 PL/pgSQL 块切碎。这里必须做最小限度的词法识别。</p>
+     */
+    static List<String> splitStatements(String sql) {
+        List<String> out = new ArrayList<String>();
+        StringBuilder cur = new StringBuilder();
+        int i = 0;
+        int n = sql.length();
+        while (i < n) {
+            char c = sql.charAt(i);
+            // 行注释：整行丢弃到换行（保留换行，避免把两条语句粘在一起）
+            if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
+                while (i < n && sql.charAt(i) != '\n') {
+                    i++;
+                }
+                cur.append('\n');
+                continue;
+            }
+            // 块注释：整体丢弃
+            if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
+                i += 2;
+                while (i + 1 < n && !(sql.charAt(i) == '*' && sql.charAt(i + 1) == '/')) {
+                    i++;
+                }
+                i = Math.min(i + 2, n);
+                cur.append(' ');
+                continue;
+            }
+            // 单引号字符串：原样拷贝，内部的 '' 与 \' 都跳过
+            if (c == '\'') {
+                cur.append(c);
+                i++;
+                while (i < n) {
+                    char d = sql.charAt(i);
+                    cur.append(d);
+                    if (d == '\'' ) {
+                        // 连续两个单引号是转义，不是结束
+                        if (i + 1 < n && sql.charAt(i + 1) == '\'') {
+                            cur.append('\'');
+                            i += 2;
+                            continue;
+                        }
+                        i++;
+                        break;
+                    }
+                    i++;
+                }
+                continue;
+            }
+            // 美元引用块：$tag$ ... $tag$
+            if (c == '$') {
+                int j = i + 1;
+                while (j < n && (Character.isLetterOrDigit(sql.charAt(j)) || sql.charAt(j) == '_')) {
+                    j++;
+                }
+                if (j < n && sql.charAt(j) == '$') {
+                    String tag = sql.substring(i, j + 1);
+                    int end = sql.indexOf(tag, j + 1);
+                    int stop = end < 0 ? n : end + tag.length();
+                    cur.append(sql, i, stop);
+                    i = stop;
+                    continue;
+                }
+            }
+            if (c == ';') {
+                String stmt = cur.toString().trim();
+                if (!stmt.isEmpty()) {
+                    out.add(stmt);
+                }
+                cur.setLength(0);
+                i++;
+                continue;
+            }
+            cur.append(c);
+            i++;
+        }
+        String tail = cur.toString().trim();
+        if (!tail.isEmpty()) {
+            out.add(tail);
+        }
+        return out;
     }
 
     /** 在常见相对路径中定位 03-indexes.sql。 */

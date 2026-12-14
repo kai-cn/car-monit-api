@@ -44,14 +44,9 @@ import java.util.function.Function;
  * AUTO 模式下消息一进内存就被确认，进程崩溃会丢数据。所以改成手动确认，
  * 由 {@link Handler} 的返回值决定 ack 还是让平台重投。</p>
  */
-public final class AmqpConsumer implements AutoCloseable {
+public final class AmqpConsumer implements MessageSource {
 
     private static final Logger LOG = LoggerFactory.getLogger(AmqpConsumer.class);
-
-    /** 消息处理器。返回 true 表示处理成功、可以确认；false 表示失败、应让平台重投。 */
-    public interface Handler {
-        boolean handle(String body);
-    }
 
     private final BridgeConfig config;
     private final Function<String, Boolean> handler;
@@ -60,7 +55,9 @@ public final class AmqpConsumer implements AutoCloseable {
 
     public AmqpConsumer(BridgeConfig config, Handler handler) {
         this.config = config;
-        this.handler = handler::handle;
+        // AMQP 的 topic 在 body 里（body.topic），外部没有独立 topic 可传，
+        // 因此这里忽略 Handler 的 topic 参数。
+        this.handler = body -> handler.handle(null, body);
     }
 
     /**

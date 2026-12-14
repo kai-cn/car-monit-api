@@ -39,10 +39,12 @@ public final class BridgeConfig {
     private final String dlqTopic;
     private final boolean autoAck;
     private final String sinkType;
+    private final String sourceType;
+    private final MqttOptions mqtt;
 
     private BridgeConfig(String amqpUrl, String accessKey, String accessCode, String queueName,
                          String kafkaBootstrap, String kafkaTopic, String dlqTopic, boolean autoAck,
-                         String sinkType) {
+                         String sinkType, String sourceType, MqttOptions mqtt) {
         this.amqpUrl = amqpUrl;
         this.accessKey = accessKey;
         this.accessCode = accessCode;
@@ -52,6 +54,59 @@ public final class BridgeConfig {
         this.dlqTopic = dlqTopic;
         this.autoAck = autoAck;
         this.sinkType = sinkType;
+        this.sourceType = sourceType;
+        this.mqtt = mqtt;
+    }
+
+    /**
+     * 通用 MQTT 输入源配置。
+     *
+     * <p>与 AMQP 的关系是「二选一」：{@code IOTDA_SOURCE=amqp} 走 IoTDA 规则引擎转发，
+     * {@code IOTDA_SOURCE=mqtt} 直连自建 broker。下游的映射与落库完全相同。</p>
+     */
+    public static final class MqttOptions {
+        public final String host;
+        public final int port;
+        public final boolean tls;
+        public final String username;
+        public final String password;
+        public final String topicPrefix;
+        public final String clientId;
+        public final int qos;
+
+        MqttOptions(String host, int port, boolean tls, String username, String password,
+                    String topicPrefix, String clientId, int qos) {
+            this.host = host;
+            this.port = port;
+            this.tls = tls;
+            this.username = username;
+            this.password = password;
+            this.topicPrefix = topicPrefix;
+            this.clientId = clientId;
+            this.qos = qos;
+        }
+
+        /** 连接串，形如 {@code tcp://127.0.0.1:1883}。 */
+        public String brokerUri() {
+            return (tls ? "ssl://" : "tcp://") + host + ":" + port;
+        }
+
+        /**
+         * 订阅串。模拟器把事件类型放在 topic 末段，因此用两级通配即可覆盖全部 8 类：
+         * {@code traffic/+/GantryCapture} 会被 {@code traffic/+/+} 命中。
+         */
+        public String subscription() {
+            return topicPrefix + "/+/+";
+        }
+
+        /** 日志展示用，绝不包含密码。 */
+        public String describe() {
+            return "uri=" + brokerUri()
+                    + " topic=" + topicPrefix + "/+/+"
+                    + " clientId=" + clientId
+                    + " qos=" + qos
+                    + " user=" + (username == null || username.isEmpty() ? "(匿名)" : username);
+        }
     }
 
     /**
@@ -61,6 +116,14 @@ public final class BridgeConfig {
      * @throws IllegalStateException 缺少必填项时抛出，附带缺失清单（一次报全，不要让人试错）
      */
     public static BridgeConfig fromEnv() {
+        String source = get("iotda.source", "IOTDA_SOURCE", "amqp").toLowerCase();
+        if (!"amqp".equals(source) && !"mqtt".equals(source)) {
+            throw new IllegalStateException(
+                    "IOTDA_SOURCE 只能是 amqp 或 mqtt，当前=" + source + "\n"
+                            + "  amqp：IoTDA 规则引擎转发到 AMQP 队列（生产形态）\n"
+                            + "  mqtt：直连自建 broker（Mosquitto / EMQX）");
+        }
+
         String uucid = get("iotda.uucid", "IOTDA_UUCID", "");
         String region = get("iotda.region", "IOTDA_REGION", "cn-north-4");
         // 两种给法等价：完整连接串（IOTDA_AMQP_URL）或控制台上的接入地址（IOTDA_AMQP_HOST）。
@@ -86,26 +149,41 @@ public final class BridgeConfig {
                             + "  stdout ：把信封按行打印到标准输出（无 Kafka 时排障用）");
         }
 
-        List<String> missing = new ArrayList<>();
-        if (accessKey.isEmpty()) {
-            missing.add("IOTDA_ACCESS_KEY");
-        }
-        if (accessCode.isEmpty()) {
-            missing.add("IOTDA_ACCESS_CODE");
-        }
-        if (amqpUrl.isEmpty() && uucid.isEmpty()) {
-            missing.add("IOTDA_AMQP_HOST（或 IOTDA_AMQP_URL / IOTDA_UUCID）");
-        }
-        if (!missing.isEmpty()) {
-            throw new IllegalStateException(
-                    "缺少必填配置: " + String.join(", ", missing) + "\n"
-                            + "  接入凭证：控制台「实例详情 → 预置接入凭证」生成 accessKey / accessCode\n"
-                            + "  接入地址：控制台「实例详情 → 应用接入 → AMQPS (5671)」那一行的地址，\n"
-                            + "            整行复制给 IOTDA_AMQP_HOST 即可（不用手工拼 amqps:// 和端口）\n"
-                            + "  示例:\n"
-                            + "    export IOTDA_AMQP_HOST=<控制台上的 AMQPS 接入地址>\n"
-                            + "    export IOTDA_ACCESS_KEY=<accessKey>\n"
-                            + "    export IOTDA_ACCESS_CODE=<accessCode>");
+        MqttOptions mqtt = new MqttOptions(
+                get("mqtt.host", "MQTT_HOST", "127.0.0.1"),
+                Integer.parseInt(get("mqtt.port", "MQTT_PORT", "1883")),
+                Boolean.parseBoolean(get("mqtt.tls", "MQTT_TLS", "false")),
+                get("mqtt.username", "MQTT_USERNAME", ""),
+                get("mqtt.password", "MQTT_PASSWORD", ""),
+                get("mqtt.topic.prefix", "MQTT_TOPIC_PREFIX", "traffic"),
+                get("mqtt.client.id", "MQTT_CLIENT_ID", "iotda-bridge"),
+                Integer.parseInt(get("mqtt.qos", "MQTT_QOS", "1")));
+
+        // 只有 amqp 模式才校验 AMQP 凭证。mqtt 模式下这些变量本来就该是空的，
+        // 若无条件校验，切到 MQTT 反而起不来。
+        if ("amqp".equals(source)) {
+            List<String> missing = new ArrayList<>();
+            if (accessKey.isEmpty()) {
+                missing.add("IOTDA_ACCESS_KEY");
+            }
+            if (accessCode.isEmpty()) {
+                missing.add("IOTDA_ACCESS_CODE");
+            }
+            if (amqpUrl.isEmpty() && uucid.isEmpty()) {
+                missing.add("IOTDA_AMQP_HOST（或 IOTDA_AMQP_URL / IOTDA_UUCID）");
+            }
+            if (!missing.isEmpty()) {
+                throw new IllegalStateException(
+                        "缺少必填配置: " + String.join(", ", missing) + "\n"
+                                + "  接入凭证：控制台「实例详情 → 预置接入凭证」生成 accessKey / accessCode\n"
+                                + "  接入地址：控制台「实例详情 → 应用接入 → AMQPS (5671)」那一行的地址，\n"
+                                + "            整行复制给 IOTDA_AMQP_HOST 即可（不用手工拼 amqps:// 和端口）\n"
+                                + "  示例:\n"
+                                + "    export IOTDA_AMQP_HOST=<控制台上的 AMQPS 接入地址>\n"
+                                + "    export IOTDA_ACCESS_KEY=<accessKey>\n"
+                                + "    export IOTDA_ACCESS_CODE=<accessCode>\n"
+                                + "  若要走自建 broker：export IOTDA_SOURCE=mqtt");
+            }
         }
 
         if (amqpUrl.isEmpty()) {
@@ -114,7 +192,8 @@ public final class BridgeConfig {
             amqpUrl = normalizeAmqpUrl(amqpUrl);
         }
 
-        return new BridgeConfig(amqpUrl, accessKey, accessCode, queue, bootstrap, topic, dlq, autoAck, sink);
+        return new BridgeConfig(amqpUrl, accessKey, accessCode, queue, bootstrap, topic, dlq,
+                autoAck, sink, source, mqtt);
     }
 
     /**
@@ -215,9 +294,26 @@ public final class BridgeConfig {
         return sinkType;
     }
 
+    /** 输入源类型：{@code amqp}（IoTDA 转发）或 {@code mqtt}（自建 broker 直连）。 */
+    public String sourceType() {
+        return sourceType;
+    }
+
+    /** MQTT 输入源配置；{@code amqp} 模式下这些值不生效，但仍可读取。 */
+    public MqttOptions mqtt() {
+        return mqtt;
+    }
+
     /** 打印配置摘要，凭据一律脱敏。 */
     public String describe() {
-        return "amqpUrl=" + amqpUrl
+        if ("mqtt".equals(sourceType)) {
+            return "source=mqtt, " + mqtt.describe()
+                    + ", sink=" + sinkType
+                    + ", kafka=" + kafkaBootstrap
+                    + ", topic=" + kafkaTopic
+                    + ", dlq=" + dlqTopic;
+        }
+        return "source=amqp, amqpUrl=" + amqpUrl
                 + ", queue=" + queueName
                 + ", accessKey=" + mask(accessKey)
                 + ", accessCode=" + mask(accessCode)

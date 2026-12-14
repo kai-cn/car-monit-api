@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>timestamp 精确到小时且必须用 <b>UTC</b>：用本地时间会差 8 小时，同样只是 {@code rc=4}。
  * 因为凭据随小时变化，重连时必须重新生成，不能复用上次的 {@link MqttConnectOptions}。</p>
  */
-public final class IotdaMqttPublisher implements AutoCloseable {
+public final class IotdaMqttPublisher implements com.ruoyi.flink.simulator.mqtt.EventPublisher {
 
     private static final Logger LOG = LoggerFactory.getLogger(IotdaMqttPublisher.class);
 

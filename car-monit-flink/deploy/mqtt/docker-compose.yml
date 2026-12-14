@@ -1,0 +1,86 @@
+# ============================================================================
+# 自建 MQTT broker + PG18 列存编排（链路 A / 链路 B 共用）
+#
+# 与 docker-compose.e2e.yml 的关系：
+#   - Kafka 复用既有的 cmt-kafka（traffic.raw.v1 与下游 Flink 完全不变）
+#   - 本文件只补两样东西：Mosquitto（替代 IoTDA 作为 MQTT 接入点）
+#                          PG18 + citus columnar（链路 B 的目标库）
+#
+# 网络：全部 network_mode: host。
+#   镜像网络下 WSL 原生进程与 host 网络容器都能被 Windows 侧 127.0.0.1 访问，
+#   而 bridge 网络容器不行（见 docs/flink/07-WSL环境与服务清单.md）。
+#   代价是端口不能冲突，因此 PG 用 5433 避开 openGauss 的 5432。
+#
+# 用法：
+#   cp .env.example .env && vi .env          # 填 MQTT_PASSWORD / PG 密码
+#   docker compose up -d mosquitto           # 链路 A 只需要 broker
+#   docker compose --profile pg up -d        # 链路 B 再起 PG18
+#   docker compose down                      # 保留数据卷
+# ============================================================================
+name: car-monit-mqtt
+
+services:
+  mosquitto:
+    image: docker.1ms.run/library/eclipse-mosquitto:2.0
+    container_name: cmt-mosquitto
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      MQTT_USER: ${MQTT_USER:-sim}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?MQTT_PASSWORD 必须设置，见 .env.example}
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    healthcheck:
+      # 用 pub 而不是 sub：pub 走完整 CONNECT + 鉴权 + PUBLISH，能验证到密码文件是否生效
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -p 1883 -u \"$$MQTT_USER\" -P \"$$MQTT_PASSWORD\" -t healthcheck -m ping -q 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  pg18:
+    profiles: ["pg"]
+    # 固化镜像：citus 装在镜像层，容器重建后扩展不丢。
+    # 构建方式见 car-monit-lakehouse/scripts/Dockerfile.pg18-citus
+    image: car-monit/pg18-citus:14.2
+    container_name: cmt-pg18
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD 必须设置，见 .env.example}
+      POSTGRES_DB: ${PG_DATABASE:-traffic}
+      # 端口改 5433：openGauss 已占用 5432，host 网络下会直接冲突
+      PGPORT: 5433
+      TZ: Asia/Shanghai
+    command:
+      - postgres
+      # 列存要在 shared_preload_libraries 里加载 citus，否则 CREATE EXTENSION 会失败
+      - -c
+      - shared_preload_libraries=citus
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_wal_size=8GB
+      - -c
+      - checkpoint_timeout=10min
+      - -c
+      - max_parallel_workers_per_gather=4
+    volumes:
+      - pg18-data:/var/lib/postgresql/18/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5433 -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  mosquitto-data:
+  pg18-data:

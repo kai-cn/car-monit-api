@@ -35,6 +35,12 @@
             <artifactId>qpid-jms-client</artifactId>
         </dependency>
 
+        <!-- 自建 MQTT broker 直连（IOTDA_SOURCE=mqtt） -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.apache.kafka</groupId>
             <artifactId>kafka-clients</artifactId>

@@ -165,4 +165,82 @@ class BridgeConfigTest {
         assertThat(text).doesNotContain("test-ak").doesNotContain("abcdef123456");
         assertThat(text).contains("ab****56");
     }
+
+    // ------------------------------------------------------------------
+    // 输入源切换（amqp / mqtt）
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("默认输入源是 amqp，保持既有部署零改动")
+    void defaultSourceIsAmqp() {
+        setMinimalValid();
+
+        assertThat(BridgeConfig.fromEnv().sourceType()).isEqualTo("amqp");
+    }
+
+    @Test
+    @DisplayName("mqtt 模式不要求 AMQP 凭证——否则切过去反而起不来")
+    void mqttModeSkipsAmqpCredentials() {
+        set("iotda.source", "mqtt");
+        // 故意不设任何 IOTDA_ACCESS_* / AMQP 地址
+        BridgeConfig config = BridgeConfig.fromEnv();
+
+        assertThat(config.sourceType()).isEqualTo("mqtt");
+        assertThat(config.mqtt().host).isEqualTo("127.0.0.1");
+        assertThat(config.mqtt().port).isEqualTo(1883);
+        assertThat(config.mqtt().topicPrefix).isEqualTo("traffic");
+    }
+
+    @Test
+    @DisplayName("mqtt 模式读取自建 broker 配置")
+    void mqttModeReadsBrokerOptions() {
+        set("iotda.source", "mqtt");
+        set("mqtt.host", "mosquitto");
+        set("mqtt.port", "1884");
+        set("mqtt.username", "sim");
+        set("mqtt.password", "s3cret");
+        set("mqtt.topic.prefix", "traffic");
+        set("mqtt.qos", "1");
+
+        BridgeConfig.MqttOptions mqtt = BridgeConfig.fromEnv().mqtt();
+
+        assertThat(mqtt.brokerUri()).isEqualTo("tcp://mosquitto:1884");
+        assertThat(mqtt.subscription()).isEqualTo("traffic/+/+");
+        assertThat(mqtt.username).isEqualTo("sim");
+    }
+
+    @Test
+    @DisplayName("mqtt.tls=true 时连接串走 ssl://")
+    void mqttTlsUsesSslScheme() {
+        set("iotda.source", "mqtt");
+        set("mqtt.host", "broker");
+        set("mqtt.port", "8883");
+        set("mqtt.tls", "true");
+
+        assertThat(BridgeConfig.fromEnv().mqtt().brokerUri()).isEqualTo("ssl://broker:8883");
+    }
+
+    @Test
+    @DisplayName("非法 source 直接拒绝，不静默退回 amqp")
+    void rejectsUnknownSource() {
+        setMinimalValid();
+        set("iotda.source", "kafka");
+
+        assertThatThrownBy(BridgeConfig::fromEnv)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("IOTDA_SOURCE");
+    }
+
+    @Test
+    @DisplayName("mqtt 模式下 describe() 不泄漏 broker 密码")
+    void mqttDescribeHidesPassword() {
+        set("iotda.source", "mqtt");
+        set("mqtt.username", "sim");
+        set("mqtt.password", "sup3r-s3cret");
+
+        String text = BridgeConfig.fromEnv().describe();
+
+        assertThat(text).contains("source=mqtt").contains("sim");
+        assertThat(text).doesNotContain("sup3r-s3cret");
+    }
 }
