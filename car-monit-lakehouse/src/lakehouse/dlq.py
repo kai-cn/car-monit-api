@@ -78,11 +78,25 @@ class KafkaDeadLetter:
 
     def write(self, record: dict[str, Any]) -> None:
         body = json.dumps(record, ensure_ascii=False, default=str).encode("utf-8")
-        self._producer.produce(self.topic, value=body)
-        self._producer.poll(0)
+        delivery_errors: list[Exception] = []
+
+        def on_delivery(error: Any, _message: Any) -> None:
+            if error is not None:
+                delivery_errors.append(RuntimeError(f"Kafka DLQ delivery failed: {error}"))
+
+        # A successful produce() only means the record entered the local producer queue.
+        # Wait for broker delivery before allowing the source offset to advance.
+        self._producer.produce(self.topic, value=body, callback=on_delivery)
+        remaining = self._producer.flush(10)
+        if remaining:
+            raise TimeoutError(f"Kafka DLQ delivery timed out: {remaining} message(s) remain")
+        if delivery_errors:
+            raise delivery_errors[0]
 
     def close(self) -> None:
-        self._producer.flush(10)
+        remaining = self._producer.flush(10)
+        if remaining:
+            raise TimeoutError(f"Kafka DLQ close timed out: {remaining} message(s) remain")
 
 
 class MultiDeadLetter:
@@ -90,18 +104,30 @@ class MultiDeadLetter:
         self.sinks = sinks
 
     def write(self, record: dict[str, Any]) -> None:
+        # Fail closed: the caller must not commit the source offset unless every
+        # configured DLQ sink has durably accepted the record. Earlier sinks may
+        # already have written it, so downstream DLQ consumers must deduplicate by
+        # (topic, partition, offset) when fan-out is configured.
         for sink in self.sinks:
             try:
                 sink.write(record)
-            except Exception as exc:  # noqa: BLE001 - 死信写失败不能再抛
-                log.error("死信写入失败", extra={"sink": type(sink).__name__, "error": str(exc)})
+            except Exception as exc:
+                log.exception(
+                    "死信写入失败，阻止源位点提交",
+                    extra={"sink": type(sink).__name__, "error": str(exc)},
+                )
+                raise
 
     def close(self) -> None:
+        errors: list[Exception] = []
         for sink in self.sinks:
             try:
                 sink.close()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:
+                errors.append(exc)
+                log.exception("死信 Sink 关闭失败", extra={"sink": type(sink).__name__})
+        if errors:
+            raise RuntimeError(f"{len(errors)} DLQ sink(s) failed to close") from errors[0]
 
 
 def build_record(
@@ -156,7 +182,10 @@ def from_env(dlq_path: str, dlq_topic: str, kafka_bootstrap: str) -> DeadLetterS
         except Exception as exc:  # noqa: BLE001
             log.error("Kafka 死信初始化失败，退化为仅日志", extra={"error": str(exc)})
     if not sinks:
-        return NullDeadLetter()
+        raise RuntimeError(
+            "未配置可靠的 DLQ 目的地；必须设置 LAKEHOUSE_DLQ_TOPIC（生产）或 "
+            "LAKEHOUSE_DLQ_PATH（本地/测试），禁止仅记录日志后提交源位点"
+        )
     if len(sinks) == 1:
         return sinks[0]
     return MultiDeadLetter(*sinks)

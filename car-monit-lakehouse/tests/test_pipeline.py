@@ -166,6 +166,45 @@ class TestDeadLetter:
 
 
 class TestFailureSemantics:
+    def test_dlq_failure_does_not_commit_rejected_message_offset(self, cfg, table) -> None:
+        class FailingDeadLetter:
+            def write(self, record):  # noqa: ANN001
+                raise OSError("DLQ unavailable")
+
+            def close(self) -> None:
+                pass
+
+        message = make_message("not-json", offset=7)
+        pipeline, source = build_pipeline(cfg, table, [message], dlq=FailingDeadLetter())
+        with pytest.raises(OSError, match="DLQ unavailable"):
+            pipeline.run(max_batches=5, idle_timeout_s=0.2)
+        assert source.commits == 0, "DLQ 持久化失败时绝不能提交源位点"
+        assert len(rows(table)) == 0
+
+    def test_multidlq_propagates_any_sink_failure(self) -> None:
+        from lakehouse.dlq import MultiDeadLetter
+
+        class GoodSink:
+            def write(self, record):  # noqa: ANN001
+                return None
+
+            def close(self) -> None:
+                return None
+
+        class FailingSink(GoodSink):
+            def write(self, record):  # noqa: ANN001
+                raise OSError("sink failed")
+
+        sink = MultiDeadLetter(GoodSink(), FailingSink())
+        with pytest.raises(OSError, match="sink failed"):
+            sink.write({"topic": "traffic.raw.v1", "partition": 0, "offset": 1})
+
+    def test_no_dlq_destination_is_configuration_error(self) -> None:
+        from lakehouse.dlq import from_env
+
+        with pytest.raises(RuntimeError, match="未配置可靠的 DLQ"):
+            from_env("", "", "localhost:9092")
+
     def test_write_failure_does_not_commit_offsets(self, cfg, table, monkeypatch) -> None:
         def always_conflict(self, df, snapshot_properties=None, branch="main"):  # noqa: ANN001
             raise CommitFailedException("down")
