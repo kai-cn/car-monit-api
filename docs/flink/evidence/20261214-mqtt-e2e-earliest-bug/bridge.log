@@ -1,0 +1,137 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-14 17:21:15.252 INFO  [main] BridgeApp - IoTDA 桥接启动: source=mqtt, uri=tcp://127.0.0.1:1883 topic=traffic/+/+ clientId=bridge-e2e-53522 qos=1 user=sim, sink=kafka, kafka=127.0.0.1:9092, topic=traffic.raw.v1, dlq=traffic-invalid-dlq
+2026-12-14 17:21:15.258 INFO  [main] BridgeApp - 落地端=kafka：127.0.0.1:9092 topic=traffic.raw.v1 dlq=traffic-invalid-dlq
+2026-12-14 17:21:15.317 INFO  [main] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 65536
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 67108864
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = iotda-bridge
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = lz4
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-14 17:21:15.374 INFO  [main] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-14 17:21:15.418 INFO  [main] KafkaProducer - [Producer clientId=iotda-bridge] Instantiated an idempotent producer.
+2026-12-14 17:21:15.484 INFO  [main] AppInfoParser - Kafka version: 4.4.0
+2026-12-14 17:21:15.486 INFO  [main] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-14 17:21:15.488 INFO  [main] AppInfoParser - Kafka startTimeMs: 1797240075481
+2026-12-14 17:21:15.496 INFO  [main] BridgeApp - 输入源=mqtt：uri=tcp://127.0.0.1:1883 topic=traffic/+/+ clientId=bridge-e2e-53522 qos=1 user=sim
+2026-12-14 17:21:15.886 INFO  [MQTT Call: bridge-e2e-53522] MqttConsumer - MQTT 连接完成: uri=tcp://127.0.0.1:1883 reconnect=false
+2026-12-14 17:21:15.891 INFO  [main] MqttConsumer - MQTT 已连接并订阅: uri=tcp://127.0.0.1:1883 topic=traffic/+/+ qos=1 clientId=bridge-e2e-53522 cleanSession=false
+2026-12-14 17:21:16.222 INFO  [kafka-producer-network-thread | iotda-bridge] Metadata - [Producer clientId=iotda-bridge] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-14 17:21:16.225 INFO  [kafka-producer-network-thread | iotda-bridge] TransactionManager - [Producer clientId=iotda-bridge] ProducerId set to 1026 with epoch 0
+2026-12-14 17:21:45.504 INFO  [bridge-metrics] BridgeApp - 运行指标: received=44 mapped=44 sent=44 sendFailed=0 dlq=0
+2026-12-14 17:21:58.353 INFO  [bridge-shutdown] BridgeApp - 收到停机信号，正在关闭...

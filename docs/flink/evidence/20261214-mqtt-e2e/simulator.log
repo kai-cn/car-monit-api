@@ -1,0 +1,6 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-14 17:23:22.094 INFO  [main] SimulatorCli - 开始向 MQTT broker 上报: uri=tcp://127.0.0.1:1883 clientId=traffic-dev001-59708 user=sim qos=1 topic=traffic/dev001/{stateType}
+2026-12-14 17:23:22.463 INFO  [main] GenericMqttPublisher - 已连接 MQTT broker: uri=tcp://127.0.0.1:1883 clientId=traffic-dev001-59708 user=sim qos=1 topic=traffic/dev001/{stateType}
+2026-12-14 17:23:22.465 INFO  [main] SimulatorCli - MQTT 上报参数: rate=5.0 trips/s, duration=40s, trips<=20, interval=200ms
+2026-12-14 17:23:43.741 INFO  [main] SimulatorCli - 已上报 events=100 trips=3 failed=0
+2026-12-14 17:24:19.321 INFO  [main] SimulatorCli - MQTT 上报结束: trips=5 events=274 published=274 failed=0

@@ -1,0 +1,34 @@
+==================== 轨迹链路校验报告 ====================
+结论: FAIL
+流水入库行数:
+  ods_szdn_province_border_vehicle_weight_newstructure           7
+  ods_rt_szdn_snapshot_flow_addcode                              350
+  ods_rt_szdn_snapshot_flow_provcapture_addcode                  14
+  ods_cxzt_fwqclls                                               12
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode               32
+  ods_lwzxsfsj_fee_records_01                                    313
+  ods_lwzxsfsj_fee_station_enter_01                              16
+  ods_lwzxsfsj_fee_station_exit_01                               16
+轨迹行数: 8（去重 cid: 8，重复 cid: 0）
+轨迹点总数: 760，平均点数: 95.0，含坐标轨迹: 8/8
+原始归档行数: 760，Outbox 行数: 17（待发 17）
+轨迹类型分布: {0=3, 1=5}
+轨迹点来源分布: {ZdTrails:FeeStationEnter=16, ZdTrails:StationCapture=32, ZdTrails:GantryCapture=350, ZdTrails:FeeRecord=313, ZdTrails:ServiceAreaCapture=12, ZdTrails:ProvCapture=14, ZdTrails:BorderWeighing=7, ZdTrails:FeeStationExit=16}
+检查项:
+  [OK] 八类流水全部入库
+  [OK] 轨迹表非空
+  [OK] cid 无重复（幂等 upsert）
+  [OK] 轨迹点数组非空
+  [OK] 轨迹点均为合法 JSON 且字段齐全
+  [OK] 轨迹点可被契约解码（编码可逆）
+  [OK] 轨迹点按时间单调递增
+  [OK] 轨迹点具备经纬度
+  [FAIL] 相邻点速度物理可达
+  [OK] 完整轨迹具备出入口证据
+  [OK] 轨迹点覆盖多源类型
+  [OK] Outbox 已产生变更事件
+错误明细（每类最多 5 条）:
+  IMPLAUSIBLE_SPEED (3 条):
+    - e03c23b7b13b0bd16f056c69f81f550b 相邻点隐含速度 265km/h（FEE_RECORD -> FEE_STATION_EXIT）
+    - 5cec70425e13808e054cc1338b2395d8 相邻点隐含速度 932km/h（FEE_RECORD -> FEE_STATION_ENTER）
+    - ae6755dbaea0978df2e1f90e48af044e 相邻点隐含速度 2612km/h（GANTRY_CAPTURE -> FEE_STATION_ENTER）

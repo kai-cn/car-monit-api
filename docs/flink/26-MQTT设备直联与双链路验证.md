@@ -1,9 +1,9 @@
-# 26 MQTT 设备直联与双链路验证（链路 A 设备接入 / 链路 B 上亿容量）
+# 26 MQTT 设备直联与三链路验证（A 设备接入 / B 上亿容量 / E2E 全链贯通）
 
 > 日期：2026-12-14　分支：`docs/unified-lakehouse-v1`
-> 相关：[`06-任务现状与交接.md`](06-任务现状与交接.md) §27、[`25-PG18-1亿行列存实测.md`](25-PG18-1亿行列存实测.md)、[`../iotda/03-交接文档.md`](../iotda/03-交接文档.md)
-> 复现脚本：`car-monit-flink/scripts/run-link-a.sh`、`car-monit-flink/scripts/run-link-b.sh`
-> 证据目录：`docs/flink/evidence/20261214-mqtt-link/`
+> 相关：[`06-任务现状与交接.md`](06-任务现状与交接.md) §27~§28、[`25-PG18-1亿行列存实测.md`](25-PG18-1亿行列存实测.md)、[`../iotda/03-交接文档.md`](../iotda/03-交接文档.md)
+> 复现脚本：`car-monit-flink/scripts/run-link-a.sh`、`run-link-b.sh`、`run-link-e2e.sh`
+> 证据目录：`docs/flink/evidence/20261214-mqtt-link/`、`20261214-mqtt-e2e/`、`20261214-mqtt-e2e-earliest-bug/`
 
 ---
 
@@ -21,6 +21,13 @@
 - **链路 B（上亿容量）已跑通**：PG 18.7 + Citus 14.2 columnar，**1.7 亿行**
   （门架 1 亿 + 其余 7 表各 1000 万），纯写入 **521.4 s / 326,045 行/s**，
   数据 19 GB（117.8 B/行）、含索引 31 GB（193.8 B/行），8 张表全部列存，结论 PASS。
+- **链路 E2E（全链贯通）已跑通**：MQTT → Mosquitto → bridge → Kafka → **Flink 作业** →
+  PG18 列存 + Redis，`published=274` = Kafka `+274` = `ods_raw_event_archive +274`，
+  DLQ 0 条，轨迹 5 条 / outbox 20 条 / Redis 19 key，**TrailVerifier 11 项全绿**。
+- **列存的两个硬限制（本轮实测确认）**：citus columnar **不支持 DELETE/UPDATE**
+  （`UPDATE and CTID scans not supported for ColumnarScan`）、**不支持
+  `INSERT ... ON CONFLICT`**（`columnar_tuple_insert_speculative not implemented`）。
+  因此「整表转列存」对任何被 sink 写的表都不可行，必须走 §6 的冷热分区方案。
 - **一次真实事故**：链路 B 首次以 `--rows=100000000` 启动，实际是「**每表** 1 亿」= 8 亿行，
   把 Windows D: 盘写满 → COPY 抛 `SIGBUS` → WSL 的 ext4 损坏。处置与教训见 §5。
 
@@ -460,7 +467,97 @@ enter=10000000,exit=10000000,weight=10000000,service=10000000
 
 ---
 
-## 6. 复现方式
+## 6. 链路 E2E：全链贯通实测
+
+### 6.1 为什么还需要第三条链路
+
+前两条各缺一半：
+
+| 链路 | 覆盖到哪 | 缺什么 |
+|---|---|---|
+| A | 设备 → broker → bridge → Kafka | **没有 Flink 作业**，PG 里没有数据 |
+| B | 模拟器 bulk → PG | **绕过 Flink**，验证的是存储吞吐而非流处理 |
+
+所以链路 A 的「数据链路环节与 IoTDA 链路一致」只证明到 Kafka 为止；
+Flink 作业在真实 Kafka + 真实 PG18 列存上的行为，需要第三条链路来验。
+
+```
+MQTT 设备（--mode=mqtt）
+  → Mosquitto 2.0（鉴权 + persistence）
+  → iotda-bridge（IOTDA_SOURCE=mqtt，IOTDA_SINK=kafka）
+  → Kafka traffic.raw.v1
+  → TrailPipelineJob（mini-cluster，parallelism=2）
+      ├→ ods_raw_event_archive / 8 张 ODS 明细表（JDBC sink）
+      ├→ zdata_trail_fitting（轨迹聚合 + outbox 同事务）
+      └→ Redis trail:*（实时轨迹）
+  → TrailVerifier 11 项一致性校验
+```
+
+### 6.2 为此新增的编排能力
+
+`flink-trail-tools` 新增 **`job` 子命令**（`JobCli`）：只提交作业、不造数，数据由外部进程灌入。
+
+原有的 `e2e-real` 内嵌模拟器直接发 Kafka，一条命令跑完很方便，但**没法把 MQTT 和桥接纳入链路**。
+`job` 与 `e2e-real` 共用 `TrailPipelineJob.build()`，拓扑完全一致，不存在两套作业代码。
+
+输出 `JOB_READY <jobId>` 供脚本等待，`--duration=0`（默认）阻塞到 SIGTERM，
+收到信号时先 `cancel()` 让 sink 走完 close 刷盘。
+
+### 6.3 列存不能整表用——这是本轮最硬的结论
+
+第一版脚本把「所有流水表」都 `ALTER TABLE ... SET ACCESS METHOD columnar`，
+结果作业的每一条写入都被拒：
+
+```
+ERROR: UPDATE and CTID scans not supported for ColumnarScan
+ERROR: columnar_tuple_insert_speculative not implemented
+```
+
+| 限制 | 触发点 | 影响 |
+|---|---|---|
+| 不支持 DELETE / UPDATE | `RawOdsJdbcSink` 的「先 DELETE 再 INSERT」幂等、`TrailFittingJdbcSink` 的 `DELETE by cid` | ODS 与轨迹**全部写入失败**，进 DLQ |
+| 不支持 `INSERT ... ON CONFLICT` | `ods_raw_event_archive` 的 `ON CONFLICT (event_id) DO NOTHING` | 归档表也写不进去 |
+| 不支持 BRIN 等索引 | `03-indexes.sql` 的 `USING BRIN` | 索引重建整段回滚（见 §4.3 EV-23） |
+
+**正确用法是 `06-cold-hot-partitions.sql` 的冷热分区**（脚本设计说明里已写明这个限制）：
+
+| 分区 | 存储 | 承载 |
+|---|---|---|
+| `_p_hist` | columnar，append-only | 历史数据（99%） |
+| `_p_hot` | heap + 主键 | 实时写入与幂等 upsert |
+| `_p_max` | heap + 主键 | 兜底越界时间 |
+
+e2e 脚本因此改为执行 06 + 07，只让 `_p_hist` 是列存。实测 8 张 columnar / 27 张 heap，
+作业写入全部成功。
+
+### 6.4 实测结果（`evidence/20261214-mqtt-e2e/`）
+
+| 指标 | 值 |
+|---|---|
+| 上报 | `trips=20 rate=5 duration=40s` → `published=274 failed=0` |
+| 桥接 | `received=274 mapped=274 sent=274 sendFailed=0 dlq=0` |
+| Kafka | `traffic.raw.v1` 760 → 1034（**+274**），DLQ **+0** |
+| ODS 归档 | **+274**（与 Kafka 增量逐条相等） |
+| 轨迹 | +5 条，`cid` 无重复，幂等 upsert 生效 |
+| Outbox | +20 条变更事件 |
+| Redis | `trail:*` 19 个 key |
+| 一致性 | **TrailVerifier 11 项全绿**（含「相邻点速度物理可达」「轨迹点覆盖多源类型」） |
+
+### 6.5 三个被这条链路揪出来的缺陷
+
+| 编号 | 缺陷 | 表现 | 修复 |
+|---|---|---|---|
+| **EV-25** | `run-link-e2e.sh` 用 `--startup-mode=earliest` + 每轮新 `group.id` | 作业**从 Kafka 最早位点全量重放**，历史 716 条混进本轮，`archive` 显示 760 而实际只发了 44 条；更糟的是多轮数据混在一条轨迹里，TrailVerifier 报「相邻点 2612 km/h」这类**假阳性**，看起来像造数端坏了 | 改 `latest`（时序是「先起作业再灌数」，latest 正好），并让校验全部按**基线增量**判定。修完 11 项全绿，`archive +274 = Kafka +274` |
+| **EV-26** | 脚本整表转列存 | 见 §6.3，所有写入被拒 | 改走 06/07 冷热分区 |
+| **EV-27** | `DictionarySeeder` 在 `setAutoCommit(false)` 之后执行 `SET search_path` | 字典表若为列存，`DELETE` 失败使事务 abort，`SET` 随事务回滚，后续所有语句报 **`relation "ods_szdn_gantry" does not exist`**——错误信息完全误导，真实原因是事务已中止 | `SET search_path` 移到 autocommit 上下文执行 |
+| **EV-28** | `ToolCli.seed-dict` 不透传 `--schema` | 多 schema 环境下字典播到默认 `jl_data01`，作业读的却是 `jl_e2e`，表现为「字典 0 行、轨迹点解析不出站名」 | 补 `--schema` 透传 |
+
+EV-25 的教训值得单独记：**「造数数据质量差」这个判断可能是脚本自己造成的**。
+先怀疑验证工具，再怀疑被测对象。
+
+---
+
+## 7. 复现方式
 
 ```bash
 # 链路 A：MQTT 设备 → broker → bridge → Kafka
@@ -471,21 +568,34 @@ bash car-monit-flink/scripts/run-link-a.sh --trips=2 --offline-test
 export PG_PASSWORD=pg-test-2026
 bash car-monit-flink/scripts/run-link-b.sh --threads=2 --keep-pg
 
+# 链路 E2E：MQTT → broker → bridge → Kafka → Flink → PG18 列存 + Redis
+#   前置：Mosquitto / Kafka / PG18 三个容器在跑，Redis 可达
+set -a && . car-monit-flink/deploy/mqtt/.env && set +a
+bash car-monit-flink/scripts/run-link-e2e.sh            # 默认 trips=20 rate=5
+bash car-monit-flink/scripts/run-link-e2e.sh --keep     # 保留 schema 便于复查
+bash car-monit-flink/scripts/run-link-e2e.sh --no-columnar   # 全 heap 对照
+
 # 只做环境自检，不灌数
 bash car-monit-flink/scripts/run-link-b.sh --dry-run
 ```
 
-两个脚本都**不含 jar**：jar 不存在时会直接报错并给出构建命令
+三个脚本都**不含 jar**：jar 不存在时会直接报错并给出构建命令
 （`mvn -pl <module> -am -DskipTests package`）。
+
+e2e 脚本用独立 schema `jl_e2e`，**不会碰链路 B 的 `jl_data01`**；
+默认结束时 `DROP SCHEMA`，加 `--keep` 保留。
 
 ---
 
-## 7. 已知限制
+## 8. 已知限制
 
 | 项 | 说明 |
 |---|---|
 | IoTDA 免费单元 | 10 TPS / 10,000 条/天，只能做功能验证，容量验证必须走链路 B |
+| **列存与 upsert 不兼容** | columnar 不支持 DELETE/UPDATE 与 `ON CONFLICT`，被 sink 写的表必须 heap；列存只承载 `_p_hist` 历史分区与 bulk 造数（见 §6.3） |
 | `zdata_trail_fitting` | 保持 heap（分区表转列存要逐分区处理），本轮 `--seed-trails=false` 未写入 |
 | 列存索引 | 只支持 btree；`USING BRIN` 会被跳过（预期行为，已告警） |
 | Mosquitto `message_size_limit` | 2.0 已标记废弃，建议改 `max_packet_size`；当前仅告警不影响功能 |
 | 模拟器 `device_demo_mqttnet.exe` | .NET Framework 4.5.2 Windows 专属，Linux 容器跑不了；本轮用 Java 模拟器的 `--mode=mqtt` 替代 |
+| e2e 未接 Flink 集群 | 用 mini-cluster（单 JVM）跑，未验证 JobManager/TaskManager 分离部署下的 checkpoint 与重启；该场景由 `full-link-test.sh` 覆盖 |
+| e2e 未接 ES relay | outbox 停在 PENDING，`--require-outbox-drained=false`；relay 由 `cdc-acceptance.sh` 覆盖 |

@@ -1,0 +1,14 @@
+链路 E2E：MQTT → Mosquitto → bridge → Kafka → Flink → PG18 列存 + Redis
+时间：2026-12-14 17:25:02 +0800
+schema：jl_e2e　列存：yes
+并行度：2　Kafka group：e2e-jl_e2e-1797240187
+上报参数：trips=20 rate=5 duration=40s
+模拟器 published：274
+Kafka traffic.raw.v1 增量：274（760 → 1034）
+Kafka traffic-invalid-dlq 增量：0
+PG ods_raw_event_archive：+274（累计 274）
+PG zdata_trail_fitting：+5（累计 5）
+PG search_sync_outbox_v2：+20（累计 20）
+表访问方法：columnar=8 heap=27
+Redis trail:* keys：19
+结论：PASS
