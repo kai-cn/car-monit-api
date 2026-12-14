@@ -275,12 +275,14 @@ class IngestPipeline:
             self.stats.batches += 1
         self.metrics.buffer_rows.set(len(self.buffer))
 
+        # 无论 Kafka commit 成败都启动下一次重试间隔，避免失败时在热循环中
+        # 每次 poll 都重复提交；失败时 pending_offsets 仍保留。
+        self._last_flush = time.monotonic()
         try:
             self.source.commit(offsets)
             self.stats.offset_commits += 1
             # 仅在 Kafka 确认提交成功后清理；失败时保留，以便后续重试。
             self.pending_offsets.clear()
-            self._last_flush = time.monotonic()
         except Exception as exc:  # noqa: BLE001 - 位点提交失败可重放，不致命
             self.metrics.offset_commit_failures.inc()
             log.error(
