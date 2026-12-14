@@ -59,6 +59,12 @@ run "tools-pytest" "$OUT/pytest-tools.txt" \
   python3 -m pytest tools/unified-platform/tests
 run "spec-lint" "$OUT/spec-lint.txt" \
   python3 tools/unified-platform/spec_lint.py
+# 文档口径（台账条数 / 版本头 / ADR 索引无断链）
+run "doc-consistency" "$OUT/doc-consistency.txt" \
+  python3 tools/unified-platform/doc_consistency.py
+# 写域审计：jl_data01.dws_* 只允许一个写点，且守卫必须在（T-11 冻结）
+run "write-domain" "$OUT/write-domain.txt" \
+  python3 tools/unified-platform/write_domain.py
 
 # --- 安全线：自检必须能红，干净仓库必须 exit 0 -------------------------------
 run "secret-scan" "$OUT/secret-scan.txt" \

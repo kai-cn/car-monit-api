@@ -31,7 +31,9 @@
 | `ddl_harness.py` | DDL 在真实引擎（openGauss 7 / PG 18）上跑 | 附录 E | 是（需容器） |
 | `portal_parity.py` | Portal 指标双读影子比对（0 分容差） | 05 Portal | 是（现网 SQL 待提供） |
 | `negative_cases.py` | 16 条负向样本的唯一来源（Python/Java/Flink 三方共用） | 02 §13 | 是 |
-| `doc_consistency.py` | 台账条数与 README 声明一致 | backlog.csv | 是 |
+| `doc_consistency.py` | 台账条数与 README 声明一致；版本头可解析；ADR 索引无断链 | backlog.csv、`ADR索引.md` | 是 |
+| `adr_index.py` | 生成/校验 ADR 索引：引用必有定义、定义不重复、索引不过期 | `docs/unified-platform/ADR索引.md` | 是 |
+| `write_domain.py` | 写域审计：`jl_data01.dws_*` 只允许一个写点，且 `@LeaderOnly` + `isLeader` 守卫必须在 | `18-T11去写化冻结清单.md` | 是 |
 
 需要外部输入的（UUM 契约、GaussDB 解码能力、OBS/Catalog POC、业务口径签字、
 PII/保留签字、RTO/RPO）**不在本目录**——那些等签字，不是写代码能解决的。

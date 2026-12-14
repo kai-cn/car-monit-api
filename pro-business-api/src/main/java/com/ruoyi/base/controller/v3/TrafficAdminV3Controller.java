@@ -1,5 +1,6 @@
 package com.ruoyi.base.controller.v3;
 
+import com.ruoyi.base.scheduler.NotLeaderException;
 import com.ruoyi.base.service.v3.bigscreen.DwsEtlService;
 import com.ruoyi.base.service.v3.es.CarWarningBackfillService;
 import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
@@ -184,6 +185,12 @@ public class TrafficAdminV3Controller {
             result.put("code", 200);
             result.put("message", "DWS 回填完成");
             result.put("data", dwsEtlService.backfill(startTime, endTime));
+        } catch (NotLeaderException e) {
+            // 409 而不是 500：这不是"回填出错了"，是"这台机器不该写"。
+            // 用 500 会让运维去查数据问题，实际只需要换一台机器重试。
+            log.warn("[V3运维] DWS 回填被拒：{}", e.getMessage());
+            result.put("code", 409);
+            result.put("message", e.getMessage());
         } catch (Exception e) {
             log.error("[V3运维] DWS 回填失败", e);
             result.put("code", 500);

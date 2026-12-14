@@ -3,6 +3,7 @@ package com.ruoyi.base.service.v3.bigscreen;
 import com.ruoyi.base.service.v3.config.TrafficV3Properties;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -21,7 +22,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import com.ruoyi.base.scheduler.LeaderElection;
 import com.ruoyi.base.scheduler.LeaderOnly;
+import com.ruoyi.base.scheduler.NotLeaderException;
 import com.ruoyi.base.scheduler.SchedulerUnit;
 
 /**
@@ -29,6 +32,12 @@ import com.ruoyi.base.scheduler.SchedulerUnit;
  *
  * <p>设计最终由 Flink 承担；本服务用于初始化/对账补偿的批量回填，按 stat_date 整体重算，
  * 幂等可重跑。MySQL 是业务表事实源，GaussDB 是查询侧 DWS。</p>
+ *
+ * <p><b>写域（T-11）</b>：本类是<b>全仓唯一</b>写 {@code jl_data01.dws_*} 的地方
+ * （3 张表 × delete+insert），由 {@code tools/unified-platform/write_domain.py} 门禁钉住。
+ * 定时路径已用 {@link LeaderOnly} 保证单写入者；<b>管理端点绕过过它</b>——所以这里再守一道
+ * {@link LeaderElection}，非 leader 直接抛 {@link NotLeaderException}，
+ * 而不是"跳过"（端点有人在等结果，静默跳过等于谎报成功）。</p>
  */
 @Slf4j
 @Service
@@ -37,13 +46,20 @@ public class DwsEtlService {
     private final JdbcTemplate gaussJdbc;
     private final TransactionTemplate transactionTemplate;
     private final TrafficV3Properties properties;
+    /**
+     * 选主服务可能不存在（{@code scheduler.leader.enabled=false} 表示"本进程是唯一实例"），
+     * 所以用 {@link ObjectProvider} 而不是直接注入——否则单机开发会因缺 Bean 起不来。
+     */
+    private final ObjectProvider<LeaderElection> elections;
     private final AtomicBoolean running = new AtomicBoolean(false);
 
-    public DwsEtlService(DataSource dataSource, TrafficV3Properties properties) {
+    public DwsEtlService(DataSource dataSource, TrafficV3Properties properties,
+                         ObjectProvider<LeaderElection> elections) {
         this.gaussJdbc = new JdbcTemplate(dataSource);
         this.gaussJdbc.setQueryTimeout(60);
         this.transactionTemplate = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         this.properties = properties;
+        this.elections = elections;
     }
 
     @LeaderOnly(SchedulerUnit.DWS_WORKER)
@@ -85,6 +101,12 @@ public class DwsEtlService {
             }
             if (startMillis >= endMillis) {
                 throw new IllegalArgumentException("startTime 必须早于 endTime");
+            }
+            // 写域守卫：定时路径有 @LeaderOnly 挡着，管理端点没有。这里统一收口，
+            // 保证"任何入口都只有 leader 能写 dws_*"。没有选主 Bean 时视为单实例放行。
+            LeaderElection election = elections.getIfAvailable();
+            if (election != null && !election.isLeader(SchedulerUnit.DWS_WORKER)) {
+                throw new NotLeaderException(SchedulerUnit.DWS_WORKER, "DWS ETL 写入（" + startMillis + "~" + endMillis + "）");
             }
 
             DriverManagerDataSource mysql = new DriverManagerDataSource(
