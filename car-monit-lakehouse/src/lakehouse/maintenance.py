@@ -34,6 +34,7 @@ from pyiceberg.expressions import (
 )
 from pyiceberg.table import Table
 
+from . import offsets as offsets_mod
 from .catalog import table_name
 from .logging import get_logger
 
@@ -321,10 +322,25 @@ def compact_partition(
             f"读取期间表被并发提交（{before_id} → {current_id}），放弃本次合并"
         )
 
+    # compaction 会创建一个新的当前快照。必须把最近一次 Bronze 提交的
+    # Kafka checkpoint 与 batch_id 复制到该快照，否则旧 ingest snapshot 被
+    # expire_snapshots 清理后，消费者重启将失去恢复位点。
+    latest = offsets_mod.latest_batch(table)
+    checkpoint = offsets_mod.offsets_from_table(table)
+    properties = {
+        "lakehouse.maintenance": "compact",
+        "lakehouse.day": day.isoformat(),
+    }
+    if checkpoint:
+        properties[offsets_mod.SUMMARY_KEY] = offsets_mod.encode_offsets(checkpoint)
+    for key in (offsets_mod.BATCH_KEY, "lakehouse.rows", "lakehouse.duplicates"):
+        value = latest.get("summary", {}).get(key)
+        if value is not None:
+            properties[key] = str(value)
     table.overwrite(
         arrow,
         overwrite_filter=predicate,
-        snapshot_properties={"lakehouse.maintenance": "compact", "lakehouse.day": day.isoformat()},
+        snapshot_properties=properties,
     )
     plan["executed"] = True
     plan["snapshotAfter"] = table.current_snapshot().snapshot_id if table.current_snapshot() else None

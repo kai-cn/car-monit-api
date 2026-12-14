@@ -127,6 +127,19 @@ class TestCompaction:
         assert files_after < files_before
         assert table.scan().to_arrow().num_rows == 4
 
+    def test_compaction_carries_forward_kafka_checkpoint(self, cfg, table) -> None:
+        from lakehouse.offsets import latest_batch, offsets_from_table
+
+        _write_batches(cfg, table, batches=3, rows_per_batch=1)
+        before = offsets_from_table(table)
+        assert before == {("traffic.raw.v1", 0): 3}
+
+        compact_partition(table, day=date(2026, 12, 11), execute=True, exclusive=True)
+        table.refresh()
+        assert offsets_from_table(table) == before
+        assert latest_batch(table)["offsets"] == before
+        assert latest_batch(table)["batchId"]
+
     def test_spark_sql_mentions_procedures(self) -> None:
         sql = spark_compaction_sql()
         assert any("rewrite_data_files" in line for line in sql)
