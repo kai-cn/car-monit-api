@@ -80,8 +80,10 @@ class IcebergSource:
         try:
             self.catalog.load_table(ref.identifier)
             return True
-        except (NoSuchTableError, Exception):  # noqa: BLE001 - 命名空间不存在也走这里
+        except NoSuchTableError:
             return False
+        except Exception as exc:  # noqa: BLE001 - 元数据/网络错误不能伪装成表不存在
+            raise unavailable(f"读取 {ref.identifier} 元数据失败：{exc}") from exc
 
     def require(self, ref: TableRef) -> Any:
         try:

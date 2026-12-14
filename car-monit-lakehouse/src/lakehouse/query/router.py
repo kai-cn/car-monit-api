@@ -299,7 +299,9 @@ def create_query_router(
     src = IcebergSource(ctx.catalog)
     router = APIRouter(prefix="/api/v1/lake", tags=["query"])
     deps = [Depends(require_token)] if require_token else []
-    source, degraded, reason = source_label(trino=trino_available)
+    # 当前所有业务路由都通过 IcebergSource 直扫；Trino 只是部署可用性开关，
+    # 并未接入本路由的 SQL 执行。因此不能把 trino_available 当成真实数据来源。
+    source, degraded, reason = source_label(trino=False)
 
     # -- 抓拍 ---------------------------------------------------------
     def list_captures(
@@ -370,17 +372,13 @@ def create_query_router(
                     from pyiceberg.expressions import EqualTo
 
                     filters.append(EqualTo(column, value))
-            try:
-                chunk = src.rows(
-                    ref,
-                    row_filter=alive_filter(*filters),
-                    columns=_project(table, src),
-                )
-            except ApiError:
-                if eventType:
-                    raise
-                log.warning("captures.table.skipped", extra={"table": ref.identifier})
-                continue
+            # 表存在但扫描失败属于数据源故障，必须整体失败；不能跳过单表后
+            # 把不完整结果伪装成成功响应。表不存在已在 has_table 分支单独处理。
+            chunk = src.rows(
+                ref,
+                row_filter=alive_filter(*filters),
+                columns=_project(table, src),
+            )
             rows.extend(chunk)
 
         if available == 0:

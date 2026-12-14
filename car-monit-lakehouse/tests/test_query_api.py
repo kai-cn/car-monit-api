@@ -170,6 +170,9 @@ class TestCaptures:
             assert key in body["meta"]
         assert isinstance(body["data"], list)
         assert body["data"]
+        # 当前路由直扫 Iceberg，不能因 Trino 已部署就谎报 TRINO 数据来源。
+        assert body["meta"]["source"] == "CACHE"
+        assert body["meta"]["degraded"] is True
 
     def test_sorted_desc_by_event_time(self, seeded) -> None:
         rows = _client(seeded).get(
@@ -183,6 +186,24 @@ class TestCaptures:
             f"{BASE}/captures", params={"startTime": START, "endTime": END}
         ).json()["data"]
         assert {r["eventType"] for r in rows} == {"GANTRY_PASS", "TOLL_TRANSACTION"}
+
+    def test_one_table_scan_failure_must_not_return_partial_success(self, seeded, monkeypatch) -> None:
+        from lakehouse.envelope import unavailable
+        from lakehouse.query.source import IcebergSource
+
+        original = IcebergSource.rows
+
+        def fail_toll_table(self, ref, **kwargs):  # noqa: ANN001, ANN003
+            if ref.name == "dwd_toll_transaction":
+                raise unavailable("simulated catalog scan failure")
+            return original(self, ref, **kwargs)
+
+        monkeypatch.setattr(IcebergSource, "rows", fail_toll_table)
+        response = _client(seeded).get(
+            f"{BASE}/captures", params={"startTime": START, "endTime": END}
+        )
+        assert response.status_code == 503
+        assert response.json()["code"] == "UNAVAILABLE"
 
     def test_event_type_filter(self, seeded) -> None:
         rows = _client(seeded).get(
