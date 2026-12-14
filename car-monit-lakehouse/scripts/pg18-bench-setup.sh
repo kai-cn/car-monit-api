@@ -41,6 +41,16 @@ RESET=0
 # 直接把盘写满，COPY 中途报 "No space left on device"。所以 PGDATA 和造数文件
 # 都 bind mount 到宿主的大盘上。
 DATA_ROOT="${DATA_ROOT:-/workspace/.pgbench}"
+# shared_buffers 是"索引装不装得下"的唯一自变量：26 号文档 §6 第 6 条的生产建议
+# 就是"索引数按能否装进 shared_buffers 定"，但当时只测了 2 GB 一档。
+# 重测必须能改这一档，所以不再硬编码；默认仍是历史口径 2 GB，保证旧证据可复现。
+SHARED_BUFFERS="${SHARED_BUFFERS:-2GB}"
+WORK_MEM="${WORK_MEM:-32MB}"
+MAINTENANCE_WORK_MEM="${MAINTENANCE_WORK_MEM:-4GB}"
+MAX_WAL_SIZE="${MAX_WAL_SIZE:-8GB}"
+# 并行查询/建索引吃的是动态共享内存，容器默认 64 MB 会直接报
+# "could not resize shared memory segment"。shared_buffers 抬大时一并抬它。
+SHM_SIZE="${SHM_SIZE:-1g}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -49,6 +59,11 @@ while [[ $# -gt 0 ]]; do
     --image) IMAGE="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --data-root) DATA_ROOT="$2"; shift 2 ;;
+    --shared-buffers) SHARED_BUFFERS="$2"; shift 2 ;;
+    --work-mem) WORK_MEM="$2"; shift 2 ;;
+    --maintenance-work-mem) MAINTENANCE_WORK_MEM="$2"; shift 2 ;;
+    --max-wal-size) MAX_WAL_SIZE="$2"; shift 2 ;;
+    --shm-size) SHM_SIZE="$2"; shift 2 ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
@@ -90,7 +105,7 @@ else
   log "创建容器（PGDATA=$DATA_ROOT/pgdata，tmp=$DATA_ROOT/tmp）"
   docker run -d --name "$CONTAINER" \
     -e POSTGRES_PASSWORD="$PASSWORD" -e POSTGRES_DB="$DB" \
-    -p "${PORT}:5432" --shm-size=1g \
+    -p "${PORT}:5432" --shm-size="$SHM_SIZE" \
     -v "$DATA_ROOT/pgdata:/var/lib/postgresql/18/docker" \
     -v "$DATA_ROOT/tmp:/tmp" \
     "$IMAGE" >/dev/null || die "创建容器失败"
@@ -131,15 +146,15 @@ if ! docker exec "$CONTAINER" grep -q "shared_preload_libraries = 'citus'" "$CON
 
 # ---- pg18-columnar-100m bench ----
 shared_preload_libraries = 'citus'
-shared_buffers = 2GB
-work_mem = 32MB
+shared_buffers = $SHARED_BUFFERS
+work_mem = $WORK_MEM
 # 512MB 在 1 亿行 UNIQUE 索引上会让排序落盘（实测临时文件 1.9GB，
 # 单个 UNIQUE 索引近 19 分钟、进度 45%）。4GB 能把 100M 个 22B 键的
 # 排序放进内存。**这个参数只影响 CREATE INDEX / VACUUM，不影响 COPY
 # 与查询**，所以调大不会破坏写入吞吐与查询耗时的可比性；
 # 但它会让"索引构建耗时"这一列偏乐观，报告里必须写明本口径。
-maintenance_work_mem = 4GB
-max_wal_size = 8GB
+maintenance_work_mem = $MAINTENANCE_WORK_MEM
+max_wal_size = $MAX_WAL_SIZE
 checkpoint_timeout = 10min
 synchronous_commit = on
 fsync = on
@@ -162,10 +177,10 @@ else
   log "校准已有基准参数（值可能与脚本不同）"
   changed=0
   for kv in \
-    "shared_buffers = 2GB" \
-    "work_mem = 32MB" \
-    "maintenance_work_mem = 4GB" \
-    "max_wal_size = 8GB" \
+    "shared_buffers = $SHARED_BUFFERS" \
+    "work_mem = $WORK_MEM" \
+    "maintenance_work_mem = $MAINTENANCE_WORK_MEM" \
+    "max_wal_size = $MAX_WAL_SIZE" \
     "checkpoint_timeout = 10min" \
     "synchronous_commit = on" \
     "fsync = on" \
