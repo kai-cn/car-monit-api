@@ -1,0 +1,34 @@
+### heap Q1 (agg_1d, date=2026-11-04)
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=126.468..126.538 rows=428.00 loops=1)
+   Group Key: facility_id
+   Batches: 1  Memory Usage: 192kB
+   Buffers: shared hit=10235
+   ->  Bitmap Heap Scan on fact_capture (actual time=13.342..52.543 rows=333334.00 loops=1)
+         Recheck Cond: (business_date = '2026-11-04'::date)
+         Heap Blocks: exact=9805
+         Buffers: shared hit=10235
+         ->  Bitmap Index Scan on idx_bench_heap_date_facility (actual time=11.981..11.982 rows=333334.00 loops=1)
+               Index Cond: (business_date = '2026-11-04'::date)
+               Index Searches: 1
+               Buffers: shared hit=430
+ Planning:
+   Buffers: shared hit=250
+ Planning Time: 1.228 ms
+ Execution Time: 126.691 ms
+(16 rows)
+
+### heap Q3 (point)
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_heap_event_id on fact_capture (actual time=0.039..0.040 rows=1.00 loops=1)
+   Index Cond: (event_id = 'HG0000000000000005000000'::text)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=207
+ Planning Time: 1.259 ms
+ Execution Time: 0.055 ms
+(8 rows)
+

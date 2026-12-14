@@ -1,0 +1,71 @@
+=== 强制 BRIN：business_date = 2026-11-02（14%） ===
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=7464.079..8135.462 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=5735 read=394612 written=169922, temp read=38275 written=38295
+   ->  Gather Merge (actual time=7461.576..8134.479 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=5735 read=394612 written=169922, temp read=38275 written=38295
+         ->  Partial GroupAggregate (actual time=7118.250..7785.884 rows=428.00 loops=5)
+               Group Key: facility_id
+               Buffers: shared hit=5735 read=394612 written=169922, temp read=38275 written=38295
+               ->  Sort (actual time=7116.760..7446.799 rows=2720000.20 loops=5)
+                     Sort Key: facility_id
+                     Sort Method: external merge  Disk: 61760kB
+                     Buffers: shared hit=5735 read=394612 written=169922, temp read=38275 written=38295
+                     Worker 0:  Sort Method: external merge  Disk: 59744kB
+                     Worker 1:  Sort Method: external merge  Disk: 61776kB
+                     Worker 2:  Sort Method: external merge  Disk: 63648kB
+                     Worker 3:  Sort Method: external merge  Disk: 59272kB
+                     ->  Parallel Bitmap Heap Scan on fact_capture (actual time=135.750..3194.067 rows=2720000.20 loops=5)
+                           Recheck Cond: (business_date = '2026-11-02'::date)
+                           Rows Removed by Index Recheck: 819
+                           Heap Blocks: lossy=80688
+                           Buffers: shared hit=5703 read=394612 written=169922
+                           Worker 0:  Heap Blocks: lossy=78074
+                           Worker 1:  Heap Blocks: lossy=80700
+                           Worker 2:  Heap Blocks: lossy=83182
+                           Worker 3:  Heap Blocks: lossy=77484
+                           ->  Bitmap Index Scan on idx_bench_heap_date_brin (actual time=19.967..19.968 rows=4001280.00 loops=1)
+                                 Index Cond: (business_date = '2026-11-02'::date)
+                                 Index Searches: 1
+                                 Buffers: shared hit=32 read=75
+ Planning:
+   Buffers: shared hit=153 read=29
+ Planning Time: 5.068 ms
+ Execution Time: 8159.432 ms
+(35 rows)
+
+=== random_page_cost=1.1 且不强制：规划器是否自选 BRIN ===
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=19621.270..20246.038 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=260690 read=2680702, temp read=38275 written=38295
+   ->  Gather Merge (actual time=19619.840..20245.168 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=260690 read=2680702, temp read=38275 written=38295
+         ->  Partial GroupAggregate (actual time=19264.121..19913.375 rows=428.00 loops=5)
+               Group Key: facility_id
+               Buffers: shared hit=260690 read=2680702, temp read=38275 written=38295
+               ->  Sort (actual time=19262.739..19567.149 rows=2720000.20 loops=5)
+                     Sort Key: facility_id
+                     Sort Method: external merge  Disk: 63912kB
+                     Buffers: shared hit=260690 read=2680702, temp read=38275 written=38295
+                     Worker 0:  Sort Method: external merge  Disk: 60512kB
+                     Worker 1:  Sort Method: external merge  Disk: 63416kB
+                     Worker 2:  Sort Method: external merge  Disk: 61936kB
+                     Worker 3:  Sort Method: external merge  Disk: 56424kB
+                     ->  Parallel Seq Scan on fact_capture (actual time=107.894..15674.298 rows=2720000.20 loops=5)
+                           Filter: (business_date = '2026-11-02'::date)
+                           Rows Removed by Filter: 17280000
+                           Buffers: shared hit=260538 read=2680702
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.114 ms
+ Execution Time: 20255.546 ms
+(26 rows)
+

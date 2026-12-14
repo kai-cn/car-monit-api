@@ -1,0 +1,20 @@
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T15:10:00+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：25995 MiB
+-- 数据时间跨度约 100000s（≈ 1.15 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_col.fact_capture
+-- [columnar r1] 522.468s  191399 行/s  2452 MiB  25.7 B/行
+
+-- 已指定 --skip-queries：跳过查询对比（本文件只有写入口径）
+== 完成（仅写入） ==

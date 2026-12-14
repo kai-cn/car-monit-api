@@ -1,0 +1,7 @@
+query,seconds
+heap:agg_1d#1,41.6085
+heap:agg_1d#2,36.6491
+heap:count_distinct#1,118.7161
+heap:count_distinct#2,119.6979
+heap:point#1,16.2687
+heap:point#2,11.8154

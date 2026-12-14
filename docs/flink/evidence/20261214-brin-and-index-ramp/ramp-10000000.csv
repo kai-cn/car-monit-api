@@ -1,0 +1,13 @@
+storage,step,index_added,indexes,index_bytes,index_build_s,copy_s,rows_per_sec
+heap,none,none,0,0,.001174844,27.498343386,363658
+heap,event_id,event_id,1,497336320,14.321521028,61.156643678,163514
+heap,plate_date,plate_date,2,1263607808,21.851588325,116.988646862,85478
+heap,facility_time,facility_time,3,1666162688,12.839146751,160.197690521,62422
+heap,date_facility,date_facility,4,1733173248,23.510685248,191.890764483,52112
+heap,date_brin,date_brin,4,1666187264,9.692105972,166.306898528,60129
+columnar,none,none,0,0,.001120118,54.120733346,184772
+columnar,event_id,event_id,1,497336320,9.396764237,82.510287033,121197
+columnar,plate_date,plate_date,2,1263607808,36.667447844,141.198980427,70822
+columnar,facility_time,facility_time,3,1666162688,25.143075555,183.005450404,54643
+columnar,date_facility,date_facility,4,1733173248,22.169977384,214.584812859,46601
+columnar,date_brin,unsupported,,,,

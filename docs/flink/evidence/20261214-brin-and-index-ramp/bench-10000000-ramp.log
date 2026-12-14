@@ -1,0 +1,33 @@
+== PG18 columnar 1e8 bench ==
+rows=10000000 reps=3 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T13:58:44+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+-- 生成耗时 36.073320941s，文件 2590 MiB，271 B/行（binary COPY）
+-- 数据时间跨度约 10000s（≈ .11 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap] ramp=none 索引 0 个（0 KiB）  COPY 27.498s  363658 行/s
+-- [heap] ramp=event_id 索引 1 个（485680 KiB）  COPY 61.157s  163514 行/s
+-- [heap] ramp=plate_date 索引 2 个（1233992 KiB）  COPY 116.989s  85478 行/s
+-- [heap] ramp=facility_time 索引 3 个（1627112 KiB）  COPY 160.198s  62422 行/s
+-- [heap] ramp=date_facility 索引 4 个（1692552 KiB）  COPY 191.891s  52112 行/s
+-- [heap] ramp=date_brin 索引 4 个（1627136 KiB）  COPY 166.307s  60129 行/s
+NOTICE:  drop cascades to table bench_col.fact_capture
+-- [columnar] ramp=none 索引 0 个（0 KiB）  COPY 54.121s  184772 行/s
+-- [columnar] ramp=event_id 索引 1 个（485680 KiB）  COPY 82.510s  121197 行/s
+-- [columnar] ramp=plate_date 索引 2 个（1233992 KiB）  COPY 141.199s  70822 行/s
+-- [columnar] ramp=facility_time 索引 3 个（1627112 KiB）  COPY 183.005s  54643 行/s
+-- [columnar] ramp=date_facility 索引 4 个（1692552 KiB）  COPY 214.585s  46601 行/s
+ERROR:  unsupported access method for the index on columnar table fact_capture
+-- [columnar] 步骤 date_brin：索引创建失败（见日志），记 unsupported 后结束该存储
+
+== 索引增量实验完成：docs/flink/evidence/20261214-brin-and-index-ramp/ramp-10000000.csv ==

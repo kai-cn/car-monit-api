@@ -1,0 +1,40 @@
+== PG18 columnar 1e8 bench ==
+rows=10000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T15:02:29+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：2590 MiB
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 27.076s  369326 行/s（无索引，冷盘）
+-- [heap] 索引构建 39.825s，索引体积 1405 MiB（4 个）
+-- [heap r1] 190.962s  52366 行/s  4028 MiB（含索引）  422.3 B/行
+
+== 查询对比（heap vs columnar，同数据） ==
+-- Q1 聚合日期取数据中行数最多的一天：2026-11-04
+  [heap:agg_1d#1] 0.1278s
+  [heap:agg_1d#2] 0.1009s
+  [heap:count_distinct#1] 4.7557s
+  [heap:count_distinct#2] 4.6563s
+  [heap:point#1] 0.0033s
+  [heap:point#2] 0.0017s
+
+finished_at=2026-12-14T15:07:20+08:00
+
+== 执行计划（索引命中证据） ==
+执行计划已写入 docs/flink/evidence/20261214-brin-and-index-ramp/explain-10000000-idx_span30d.txt
+bench_heap.idx_bench_heap_date_facility unique=false
+bench_heap.idx_bench_heap_event_id unique=true
+bench_heap.idx_bench_heap_facility_time unique=false
+bench_heap.idx_bench_heap_plate_date unique=false
+CSV: docs/flink/evidence/20261214-brin-and-index-ramp/bench-10000000-idx_span30d.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）

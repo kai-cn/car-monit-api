@@ -1,0 +1,66 @@
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T14:26:05+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：25995 MiB
+-- 数据时间跨度约 100000s（≈ 1.15 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 275.900s  362449 行/s（无索引，冷盘）
+-- [heap] 索引构建 174.673s，索引体积 600 KiB（1 个）
+-- [heap r1] 273.567s  365540 行/s  22984 MiB（含索引）  241.0 B/行
+
+== 查询对比（heap vs columnar，同数据） ==
+-- Q1 聚合日期取数据中行数最多的一天：2026-11-01
+  [heap:agg_1d#1] 41.6085s
+  [heap:agg_1d#2] 36.6491s
+  [heap:count_distinct#1] 118.7161s
+  [heap:count_distinct#2] 119.6979s
+  [heap:point#1] 16.2687s
+  [heap:point#2] 11.8154s
+
+finished_at=2026-12-14T14:46:44+08:00
+
+== 执行计划（索引命中证据） ==
+执行计划已写入 docs/flink/evidence/20261214-brin-and-index-ramp/explain-100000000-brin.txt
+bench_col.idx_bench_col_date_facility unique=false
+bench_col.idx_bench_col_event_id unique=true
+bench_col.idx_bench_col_facility_time unique=false
+bench_col.idx_bench_col_plate_date unique=false
+bench_heap.idx_bench_heap_date_brin unique=false
+CSV: docs/flink/evidence/20261214-brin-and-index-ramp/bench-100000000-brin.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）
+
+===== 新的一轮 2026-12-14T15:20:09+08:00 =====
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T15:20:09+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：25995 MiB
+-- 数据时间跨度约 100000s（≈ 1.15 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 261.540s  382350 行/s（无索引，冷盘）
+-- [heap] 索引构建 128.881s，索引体积 600 KiB（1 个）
+-- [heap r1] 277.185s  360769 行/s  22984 MiB（含索引）  241.0 B/行
+
+-- 已指定 --skip-queries：跳过查询对比（本文件只有写入口径）
+== 完成（仅写入） ==

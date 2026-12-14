@@ -1,0 +1,86 @@
+== PG18 columnar 1e8 bench ==
+rows=10000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T14:57:17+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+ERROR:  operator does not exist: date + bigint
+LINE 6:     (DATE '2026-11-01' + (((g::bigint * 2592000) / 10000000)...
+                               ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+FATAL: 数据文件大小 不是数字（容器可能已退出）：
+
+===== 新的一轮 2026-12-14T14:57:53+08:00 =====
+== PG18 columnar 1e8 bench ==
+rows=10000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T14:57:53+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+-- 生成耗时 36.632840637s，文件 2590 MiB，271 B/行（binary COPY）
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap r1] 20.627s  484801 行/s  2298 MiB  241.0 B/行
+NOTICE:  drop cascades to table bench_col.fact_capture
+-- [columnar r1] 58.103s  172107 行/s  252 MiB  26.4 B/行
+
+== 查询对比（heap vs columnar，同数据） ==
+-- Q1 聚合日期取数据中行数最多的一天：2026-11-04
+  [heap:agg_1d#1] 0.4858s
+  [heap:agg_1d#2] 0.4317s
+  [heap:count_distinct#1] 2.3126s
+  [heap:count_distinct#2] 2.4047s
+  [heap:point#1] 0.3626s
+  [heap:point#2] 0.3735s
+
+finished_at=2026-12-14T15:00:07+08:00
+CSV: docs/flink/evidence/20261214-brin-and-index-ramp/bench-10000000_span30d.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）
+
+===== 新的一轮 2026-12-14T15:00:24+08:00 =====
+== PG18 columnar 1e8 bench ==
+rows=10000000 reps=1 container=pg18bench out=docs/flink/evidence/20261214-brin-and-index-ramp
+started_at=2026-12-14T15:00:24+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：2590 MiB
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap r1] 19.411s  515173 行/s  2298 MiB  241.0 B/行
+
+== 查询对比（heap vs columnar，同数据） ==
+-- Q1 聚合日期取数据中行数最多的一天：2026-11-04
+  [heap:agg_1d#1] 0.6579s
+  [heap:agg_1d#2] 0.5322s
+  [heap:count_distinct#1] 2.4537s
+  [heap:count_distinct#2] 2.4402s
+  [heap:point#1] 0.4036s
+  [heap:point#2] 0.4574s
+
+finished_at=2026-12-14T15:01:02+08:00
+CSV: docs/flink/evidence/20261214-brin-and-index-ramp/bench-10000000_span30d.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）

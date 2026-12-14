@@ -1,0 +1,48 @@
+### heap Q1 (agg_1d, date=2026-11-04)
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=613.047..635.891 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=12280 read=282008
+   ->  Gather Merge (actual time=612.960..634.745 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=12280 read=282008
+         ->  Partial GroupAggregate (actual time=575.561..590.492 rows=428.00 loops=5)
+               Group Key: facility_id
+               Buffers: shared hit=12280 read=282008
+               ->  Sort (actual time=575.476..579.255 rows=66666.80 loops=5)
+                     Sort Key: facility_id
+                     Sort Method: quicksort  Memory: 3441kB
+                     Buffers: shared hit=12280 read=282008
+                     Worker 0:  Sort Method: quicksort  Memory: 5270kB
+                     Worker 1:  Sort Method: quicksort  Memory: 3500kB
+                     Worker 2:  Sort Method: quicksort  Memory: 3441kB
+                     Worker 3:  Sort Method: quicksort  Memory: 5521kB
+                     ->  Parallel Seq Scan on fact_capture (actual time=427.977..501.681 rows=66666.80 loops=5)
+                           Filter: (business_date = '2026-11-04'::date)
+                           Rows Removed by Filter: 1933333
+                           Buffers: shared hit=12128 read=282008
+ Planning:
+   Buffers: shared hit=186
+ Planning Time: 1.224 ms
+ Execution Time: 653.374 ms
+(26 rows)
+
+### heap Q3 (point)
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Gather (actual time=388.756..395.412 rows=1.00 loops=1)
+   Workers Planned: 4
+   Workers Launched: 4
+   Buffers: shared hit=13568 read=280568
+   ->  Parallel Seq Scan on fact_capture (actual time=314.431..373.162 rows=0.20 loops=5)
+         Filter: (event_id = 'HG0000000000000005000000'::text)
+         Rows Removed by Filter: 2000000
+         Buffers: shared hit=13568 read=280568
+ Planning:
+   Buffers: shared hit=152
+ Planning Time: 1.205 ms
+ Execution Time: 412.770 ms
+(12 rows)
+
