@@ -52,11 +52,14 @@ public class DictionarySeeder {
         }
         int count = 0;
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
-            conn.setAutoCommit(false);
-            // 表名在脚本中未限定 schema，连接后统一设置 search_path，避免依赖数据库默认 schema
+            // search_path 必须在 autocommit 下设置：若在事务内 SET，后续任何一条语句失败
+            // （例如往列存表 DELETE）会让事务 abort，SET 随事务一起回滚，之后所有语句都报
+            // "relation does not exist"——真实原因是事务已中止，错误信息完全误导。
+            conn.setAutoCommit(true);
             try (java.sql.Statement st = conn.createStatement()) {
                 st.execute("SET search_path TO " + schema);
             }
+            conn.setAutoCommit(false);
             count += seedGantries(conn, network);
             count += seedGantryIps(conn, network);
             count += seedTolls(conn, network);

@@ -55,6 +55,9 @@ public final class ToolCli {
             case "e2e-real":
                 System.exit(RealE2ECli.run(opts));
                 break;
+            case "job":
+                System.exit(JobCli.run(opts));
+                break;
             case "seed-dict":
                 System.exit(seedDictionary(opts));
                 break;
@@ -189,9 +192,12 @@ public final class ToolCli {
             throw new IllegalArgumentException("缺少 --jdbc-url");
         }
         long seed = Long.parseLong(opts.getOrDefault("seed", "20261202"));
+        // schema 必须透传：多环境/多 schema 并存时，漏传会把字典播到默认 schema，
+        // 作业读的却是另一个 schema，表现为「字典 0 行、轨迹点解析不出站名」。
         int rows = new com.ruoyi.flink.simulator.bulk.DictionarySeeder(url,
                 opts.getOrDefault("jdbc-user", "gaussdb"),
-                opts.getOrDefault("jdbc-password", ""))
+                opts.getOrDefault("jdbc-password", ""),
+                opts.getOrDefault("schema", "jl_data01"))
                 .seed(RoadNetworkFactory.build(seed));
         System.out.println("字典播种完成: " + rows + " 行");
         return 0;
@@ -249,6 +255,7 @@ public final class ToolCli {
         System.out.println("用法: java -jar flink-trail-tools.jar <command> [options]");
         System.out.println("  e2e       内嵌 Kafka + PostgreSQL 跑通完整轨迹链路");
         System.out.println("  e2e-real  使用外部 Kafka/PostgreSQL/Redis 跑通完整轨迹链路（CI/现场）");
+        System.out.println("  job       只提交作业、不造数，数据由外部进程灌入（多进程全链路编排）");
         System.out.println("  seed-dict 向目标库播种路网字典（门架/收费站/服务区/IP）");
         System.out.println("  verify    校验轨迹表与流水表一致性（--recent-minutes=N 只逐点校验最近 N 分钟）");
         System.out.println("  map       生成轨迹地图预览 HTML");
