@@ -325,6 +325,9 @@ docker exec -i pg18bench psql -U postgres -d bench -X -q \
 - **没测 BRIN 的 `pages_per_range` 调参**。用默认 128，没做 32/512 的对比。
 - **30 天分布只跑了 10M 档**。1 亿行 × 30 天要重新造数（26 GB，约 6 分钟）+ 三种配置
   （其中 4 btree 那轮写入要 2.7 小时），时间不够。
+  → **2026-12-15 补测**：`shared_buffers` 档位与 UUID 形态见
+  [27-shared_buffers与UUID形态重测.md](27-shared_buffers与UUID形态重测.md)；
+  结论有订正（UUID 形态写入 **-48%**、"装得下"只回 **+23%**）。
 - **没给 `citus_columnar` 提 issue**。§4.4 的 `reltuples` 高估有完整证据，
   但提 issue 要上游仓库权限，本轮只落在文档里。
 

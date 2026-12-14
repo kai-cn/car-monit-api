@@ -77,6 +77,7 @@ CONTAINER=pg18bench
 PORT=55418
 DB=bench
 INDEXES=0
+UUID_EVENT_ID=0
 BRIN=0
 RAMP=0
 SPAN_DAYS=0
@@ -113,6 +114,7 @@ while [[ $# -gt 0 ]]; do
     --skip-queries) SKIP_QUERIES=1; shift ;;
     --only) ONLY="$2"; shift 2 ;;
     --queries-only) QUERIES_ONLY=1; shift ;;
+    --uuid-event-id) UUID_EVENT_ID=1; shift ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
@@ -136,13 +138,19 @@ SUFFIX=""
 # BRIN 那轮单独一份证据：`-brin`（只有 BRIN）或 `-idx-brin`（3 btree + BRIN）
 [[ "$BRIN" == "1" ]] && SUFFIX="$SUFFIX-brin"
 [[ "$RAMP" == "1" ]] && SUFFIX="$SUFFIX-ramp"
+# event_id 形态：顺序串（默认）与 UUID 是两组数据，证据与数据文件都必须分开
+[[ "$UUID_EVENT_ID" == "1" ]] && SUFFIX="$SUFFIX-uuid"
 [[ -n "$SPAN_TAG" ]] && SUFFIX="$SUFFIX${SPAN_TAG}"
 
 # 造数文件名必须带行数，且**必须在 --rows 解析之后**再拼。
 # 曾经把它写在参数解析之前，${ROWS} 还是默认值 100000000，于是
 # `--rows 1000000` 也会去读 1 亿行的文件——COPY 悄悄灌了 1 亿行，
 # 看起来只是"变慢了"，很难往文件路径上想。
-DATA_FILE=/tmp/bench_pg18_${ROWS}${SPAN_TAG}.bin
+# UUID 形态的数据文件必须与顺序 ID 的分开：两者只差 event_id 一列，
+# 但复用同一个文件会让"UUID 轮"实际跑的是顺序数据，且**不会报错**。
+UUID_TAG=""
+[[ "$UUID_EVENT_ID" == "1" ]] && UUID_TAG="_uuid"
+DATA_FILE=/tmp/bench_pg18_${ROWS}${SPAN_TAG}${UUID_TAG}.bin
 
 mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
@@ -268,10 +276,18 @@ SQL
 
 # 生成 SQL：确定性（同 --rows 同内容），不依赖 random()
 gen_sql() {
+  # event_id 形态：默认是单调顺序串（历史口径）；--uuid-event-id 换成真 UUID 形态。
+  # 25 号文档 §4 已经指出 Q3 的 2,700× 是"event_id 单调"的副产品——生产是 UUID，
+  # 所以既不能拿它证明点查能力，也不能拿它估 UNIQUE(event_id) 的写入代价：
+  # 顺序插入永远在最右页，UUID 插入在整棵 B-tree 上均匀分布（同 plate_key 的 md5）。
+  local event_id_expr="'HG' || lpad(g::text, 22, '0')"
+  if [[ "$UUID_EVENT_ID" == "1" ]]; then
+    event_id_expr="md5(g::text)::uuid::text"
+  fi
   cat <<SQL
 COPY (
   SELECT
-    'HG' || lpad(g::text, 22, '0')                                AS event_id,
+    $event_id_expr                                               AS event_id,
     TIMESTAMPTZ '2026-11-01 00:00:00+08'
       + ((g::bigint * $SPAN_SEC) / $ROWS) * INTERVAL '1 second'    AS event_time,
     (DATE '2026-11-01' + ((((g::bigint * $SPAN_SEC) / $ROWS) / 86400)::int)) AS business_date,

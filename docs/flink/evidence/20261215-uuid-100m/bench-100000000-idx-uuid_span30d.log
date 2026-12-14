@@ -1,0 +1,22 @@
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=1 container=pg18bench out=docs/flink/evidence/20261215-uuid-100m
+started_at=2026-12-15T01:32:16+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+-- 生成耗时 546.738378532s，文件 27139 MiB，284 B/行（binary COPY）
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  drop cascades to table bench_heap.fact_capture
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 276.488s  361678 行/s（无索引，冷盘）
+-- [heap] 索引构建 1628.539s，索引体积 14944 MiB（4 个）
+ERROR:  canceling statement due to user request
+CONTEXT:  COPY fact_capture, line 35029000
