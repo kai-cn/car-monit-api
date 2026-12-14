@@ -276,7 +276,7 @@ jobs:
         run: |
           docker run -d --name og7 --privileged=true \
             -e single=1 -e GS_PASSWORD="$OG_ADMIN_PASSWORD" -e dbport=5432 \
-            -p 5433:5432 docker.io/apecloud/opengauss:7.0.0
+            -p 5433:5432 docker.1ms.run/apecloud/opengauss:7.0.0
           for i in $(seq 1 60); do
             if docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then break; fi
             sleep 5
@@ -293,7 +293,7 @@ jobs:
 
       - name: 启动 PostgreSQL 18
         run: |
-          docker run -d --name pg18 -e POSTGRES_PASSWORD="$PG_TEST_PASSWORD" -p 5434:5432 docker.io/library/postgres:18.7
+          docker run -d --name pg18 -e POSTGRES_PASSWORD="$PG_TEST_PASSWORD" -p 5434:5432 docker.1ms.run/library/postgres:18.7
           for i in $(seq 1 30); do
             if docker exec pg18 pg_isready -U postgres >/dev/null 2>&1; then break; fi
             sleep 2
