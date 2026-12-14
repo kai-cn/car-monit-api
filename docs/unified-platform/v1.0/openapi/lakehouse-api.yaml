@@ -401,6 +401,16 @@ paths:
       tags: [media]
       summary: 获取缩略图
       operationId: getMediaThumbnail
+      description: |
+        返回**缩略图的签名 URL**（200 + JSON），不直接重定向。
+
+        为什么不是 302：本 API 用 `bearerAuth`，而 `<img src>` 发不出
+        `Authorization` 头。302 到 CDN 只在"浏览器能自己带凭证"时才成立，
+        在这个鉴权模型下走不通。前端必须先调本接口拿到 `url`，再赋给 `img.src`。
+
+        `w` / `h` / `q` 三个参数**当前接受但不生效**（返回原图签名 URL）：
+        缩放需要图片处理链路（OBS 图片处理或离线生成），尚未接入。
+        客户端不要依赖它们改变输出尺寸；接入后会在本描述里去掉这句。
       parameters:
         - name: mediaId
           in: path
@@ -408,19 +418,30 @@ paths:
           schema: { type: string, maxLength: 64 }
         - name: w
           in: query
+          description: 期望宽度（**当前不生效**，见接口描述）
           schema: { type: integer, default: 320, minimum: 64, maximum: 1280 }
         - name: h
           in: query
+          description: 期望高度（**当前不生效**，见接口描述）
           schema: { type: integer, minimum: 64, maximum: 1280 }
         - name: q
           in: query
+          description: 期望质量（**当前不生效**，见接口描述）
           schema: { type: integer, default: 80, minimum: 30, maximum: 95 }
       responses:
-        '302':
-          description: 重定向到 CDN
-          headers:
-            Location:
-              schema: { type: string }
+        '200':
+          description: 成功（`data.kind` 固定为 `thumbnail`，TTL 取 thumbnail 档 3600s）
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MediaUrl' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 
   /api/v1/lake/exports:
     post:
@@ -788,6 +809,10 @@ components:
         url: { type: string }
         expiresAt: { type: string, format: date-time }
         contentType: { type: string }
+        kind:
+          type: string
+          enum: [capture, thumbnail]
+          description: 取图用途。`thumbnail` 的 TTL 档位不同（3600s vs 300s）
         sizeBytes: { type: integer, format: int64 }
         width: { type: integer }
         height: { type: integer }

@@ -39,15 +39,13 @@ PENDING: dict[str, str] = {
 #:
 #: 与 PENDING 分开记：PENDING 是"没实现"，这里是"实现了但长得不一样"。
 #: 混在一起会让"路径存在性"这个门禁失真。
-SHAPE_DEVIATIONS: dict[str, str] = {
-    "/api/v1/lake/media/{mediaId}/thumbnail": (
-        "契约写 302 + Location 重定向到 CDN；实现返回 200 + JSON（MediaUrl）。"
-        "原因：契约用 bearerAuth，而 <img src> 带不了 Authorization 头，"
-        "302 在前端直连场景根本用不起来——必须先拿到签名 URL 再赋值给 img.src。"
-        "另：契约的 w/h/q 缩放参数实现未支持（返回原图签名 URL）。"
-        "两处都需在契约 v1.1 收敛，届时删掉本条目。"
-    ),
-}
+#:
+#: 2026-12-14 清空：缩略图那条（302 + Location vs 200 + JSON）已在**契约侧**收敛
+#: ——`lakehouse-api.yaml` 改成 200 + MediaUrl，并显式写明 `w/h/q` 当前不生效。
+#: 选择改契约而不是改实现，理由见 `docs/unified-platform/decisions-v3.md` ADR-070：
+#: 改实现是**运行时行为变更**（302 在 bearerAuth 下前端根本用不了），
+#: 改契约是**零运行时变更**（实现从来没返回过 302）。
+SHAPE_DEVIATIONS: dict[str, str] = {}
 
 
 def _spec_paths() -> dict[str, set[str]]:
@@ -132,11 +130,12 @@ class TestCoverage:
         )
 
     def test_thumbnail_returns_200_not_302(self) -> None:
-        """把"契约说 302、实现是 200"这条偏差钉死在测试里。
+        """缩略图必须是 200 + JSON，不许改回 302。
 
-        不这么做的话，两种结局都不好：有人照契约改成 302（前端直连失效），
-        或有人以为契约已经过时（没人再去收敛）。这条测试的作用是：
-        改实现前必须先看 SHAPE_DEVIATIONS 里的原因。
+        契约与实现现在都是 200（ADR-070）。这条测试防的是**回退**：
+        有人看到"缩略图"就想到 CDN 重定向，把实现改成 302——而本 API 用
+        bearerAuth，`<img src>` 发不出 Authorization 头，302 在前端直连下必然 401。
+        真要改，先把契约、前端取图方式、这条测试一起改。
         """
 
         from lakehouse.media.catalog import ImageRecord, InMemoryImageCatalog
