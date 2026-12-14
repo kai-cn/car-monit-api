@@ -1,0 +1,12 @@
+链路 B：模拟器 bulk 直写 PG 18.7 + Citus 14.2 columnar
+时间：2026-12-14 15:30:05 +0800
+镜像：car-monit/pg18-citus:14.2　端口：5433　schema：jl_data01
+压缩：lz4　stripe_row_limit=150000　chunk_group_row_limit=10000
+并行度：2 线程　commit_rows=500000　bulk_index_mode=true
+按表目标：gantry=100000000,fee=10000000,prov=10000000,station=10000000,enter=10000000,exit=10000000,weight=10000000,service=10000000
+目标总行数：170000000　实际新增：170000000
+墙钟耗时：1768s　端到端吞吐：96154 行/s
+数据写入完成: 总行数=170000000, 写入耗时=521.4s, 写入吞吐=326045 行/s
+新增体积：31425 MiB　行宽：193.8 B/行
+heap 残留表：0（应为 0）
+结论：PASS

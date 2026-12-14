@@ -1,0 +1,12 @@
+                       relname                        |  amname  
+------------------------------------------------------+----------
+ ods_cxzt_fwqclls                                     | columnar
+ ods_lwzxsfsj_fee_records_01                          | columnar
+ ods_lwzxsfsj_fee_station_enter_01                    | columnar
+ ods_lwzxsfsj_fee_station_exit_01                     | columnar
+ ods_rt_szdn_snapshot_flow_addcode                    | columnar
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        | columnar
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     | columnar
+ ods_szdn_province_border_vehicle_weight_newstructure | columnar
+(8 rows)
+

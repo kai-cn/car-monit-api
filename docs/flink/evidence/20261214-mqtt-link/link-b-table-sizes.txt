@@ -1,0 +1,16 @@
+                       relname                        |  total  |    am    
+------------------------------------------------------+---------+----------
+ ods_rt_szdn_snapshot_flow_addcode                    | 17 GB   | columnar
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        | 2484 MB | columnar
+ ods_lwzxsfsj_fee_records_01                          | 2361 MB | columnar
+ ods_lwzxsfsj_fee_station_exit_01                     | 1982 MB | columnar
+ ods_szdn_province_border_vehicle_weight_newstructure | 1925 MB | columnar
+ ods_cxzt_fwqclls                                     | 1803 MB | columnar
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     | 1615 MB | columnar
+ ods_lwzxsfsj_fee_station_enter_01                    | 1367 MB | columnar
+ zdata_trail_fitting_p20261207                        | 32 kB   | heap
+ zdata_trail_fitting_default                          | 32 kB   | heap
+ zdata_trail_fitting_p20261208                        | 32 kB   | heap
+ zdata_trail_fitting_p20261210                        | 32 kB   | heap
+(12 rows)
+
