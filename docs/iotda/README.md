@@ -92,8 +92,9 @@ bash docs/iotda/scripts/07-e2e-verify.sh --precheck-only
 2. **密码算法反了** → `HMAC(key=时间戳, msg=secret)`，不是反过来，写错也报 `rc=4`。
 3. **边缘产品线走错** → `node_type=standard` 走「边缘节点 → 应用管理」，**不要**去「边缘集群 → 应用模板」传 chart。
 
-数据链路上还有第四条：**UUCID ≠ 实例 ID**。AMQP 接入点用的是总览页的 UUCID，用实例 ID 会一直
-`unauthorized`，且服务端不给具体原因。
+数据链路上还有第四条：**AMQP 接入地址不要手工拼**。控制台「应用接入 → AMQPS (5671)」那行
+显示的就是完整接入地址，整行复制给 `IOTDA_AMQP_HOST` 即可，桥接会自动补 `amqps://`、端口和
+三个固定参数。手拼最容易漏 `amqp.vhost=default`。
 
 ---
 

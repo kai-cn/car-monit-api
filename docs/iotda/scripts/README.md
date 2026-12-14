@@ -46,7 +46,7 @@ bash docs/iotda/scripts/06-collect-evidence.sh
 **跑通整条数据链路**（设备 → IoTDA → AMQP → 桥接 → Kafka）：
 
 ```bash
-export IOTDA_UUCID='<总览页的 UUCID>'
+export IOTDA_AMQP_HOST='<控制台上的 AMQPS 接入地址>'
 export IOTDA_ACCESS_KEY='<预置接入凭证 accessKey>'
 export IOTDA_ACCESS_CODE='<预置接入凭证 accessCode>'
 export IOTDA_DEVICE_ID='<deviceId>'
@@ -75,7 +75,9 @@ bash docs/iotda/scripts/07-e2e-verify.sh --sink=stdout --trips=2
 | `IOTDA_PORT` | 端口 | `8883` |
 | `IOTDA_DEVICE_ID` | 设备 ID | `6b1ebd29cbb0cf6bb9a07e1f_dev001` |
 | `IOTDA_DEVICE_SECRET` | 设备密钥 | **无默认值，必填** |
-| `IOTDA_UUCID` | 实例 UUCID（**不是实例 ID**） | **无默认值，必填** |
+| `IOTDA_AMQP_HOST` | 控制台上的 AMQPS 接入地址（推荐，桥接自动补全） | 三选一必填 |
+| `IOTDA_AMQP_URL` | 完整连接串（自己拼好则原样使用） | 三选一必填 |
+| `IOTDA_UUCID` | 独立域名 ID，用于拼 `{uucid}.iot-amqps.{region}` | 三选一必填 |
 | `IOTDA_ACCESS_KEY` | 预置接入凭证 accessKey | **无默认值，必填** |
 | `IOTDA_ACCESS_CODE` | 预置接入凭证 accessCode | **无默认值，必填** |
 

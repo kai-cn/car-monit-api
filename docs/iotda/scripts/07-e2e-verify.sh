@@ -149,12 +149,13 @@ MISSING=""
 for v in IOTDA_ACCESS_KEY IOTDA_ACCESS_CODE; do
     [ -n "${!v:-}" ] || MISSING="${MISSING} ${v}"
 done
-if [ -z "${IOTDA_UUCID:-}" ] && [ -z "${IOTDA_AMQP_URL:-}" ]; then
-    MISSING="${MISSING} IOTDA_UUCID(或 IOTDA_AMQP_URL)"
+if [ -z "${IOTDA_AMQP_HOST:-}" ] && [ -z "${IOTDA_AMQP_URL:-}" ] && [ -z "${IOTDA_UUCID:-}" ]; then
+    MISSING="${MISSING} IOTDA_AMQP_HOST(或 IOTDA_AMQP_URL / IOTDA_UUCID)"
 fi
 if [ -n "$MISSING" ]; then
     skip "AMQP 凭证未提供（缺:${MISSING}）"
-    info "接入凭证在控制台「实例详情 → 预置接入凭证」生成；UUCID 在「总览页」"
+    info "接入凭证：控制台「实例详情 → 预置接入凭证」"
+    info "接入地址：控制台「实例详情 → 应用接入 → AMQPS (5671)」整行复制给 IOTDA_AMQP_HOST"
 else
     ok "AMQP 凭证已提供"
 fi
@@ -206,7 +207,7 @@ for _ in $(seq 1 20); do
         bad "桥接启动即退出"
         info "日志末尾："
         tail -15 "$BRIDGE_LOG" | sed 's/^/         /' >&2
-        die "桥接未能启动" "常见原因：AMQP 凭证错、UUCID 用了实例 ID、出网被拦"
+        die "桥接未能启动" "常见原因：accessCode 失效（重新预置过）、接入地址填错、出网被拦"
     fi
     sleep 1
 done

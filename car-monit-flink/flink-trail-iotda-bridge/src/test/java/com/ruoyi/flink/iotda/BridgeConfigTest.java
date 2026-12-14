@@ -63,7 +63,55 @@ class BridgeConfigTest {
         set("iotda.access.key", "test-ak");
         set("iotda.access.code", "test-ac");
 
-        assertThat(BridgeConfig.fromEnv().amqpUrl()).isEqualTo("amqps://custom.example.com:5671");
+        assertThat(BridgeConfig.fromEnv().amqpUrl())
+                .startsWith("amqps://custom.example.com:5671");
+    }
+
+    // ------------------------------------------------------------------
+    // 接入地址归一化：控制台复制出来的是裸域名
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("裸域名补 scheme、端口与固定参数")
+    void normalizesBareHost() {
+        assertThat(BridgeConfig.normalizeAmqpUrl(
+                "e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com"))
+                .isEqualTo("amqps://e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com:5671"
+                        + "?amqp.vhost=default&amqp.idleTimeout=8000&amqp.saslMechanisms=PLAIN");
+    }
+
+    @Test
+    @DisplayName("已带端口时不重复补端口")
+    void keepsExplicitPort() {
+        assertThat(BridgeConfig.normalizeAmqpUrl("amqps://h.example.com:5671"))
+                .startsWith("amqps://h.example.com:5671?");
+        assertThat(BridgeConfig.normalizeAmqpUrl("amqps://h.example.com:5671"))
+                .doesNotContain("5671:5671");
+    }
+
+    @Test
+    @DisplayName("已带参数的完整连接串原样使用，不做任何改写")
+    void leavesCompleteUrlUntouched() {
+        String complete = "amqps://h.example.com:5671?amqp.vhost=default&amqp.idleTimeout=8000";
+        assertThat(BridgeConfig.normalizeAmqpUrl(complete)).isEqualTo(complete);
+    }
+
+    @Test
+    @DisplayName("尾部斜杠被去掉")
+    void stripsTrailingSlash() {
+        assertThat(BridgeConfig.normalizeAmqpUrl("amqps://h.example.com:5671/"))
+                .startsWith("amqps://h.example.com:5671?");
+    }
+
+    @Test
+    @DisplayName("IOTDA_AMQP_HOST 与 IOTDA_AMQP_URL 等价")
+    void acceptsHostInsteadOfUrl() {
+        set("iotda.amqp.host", "e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com");
+        set("iotda.access.key", "test-ak");
+        set("iotda.access.code", "test-ac");
+
+        assertThat(BridgeConfig.fromEnv().amqpUrl())
+                .startsWith("amqps://e4f7c293dc.st1.iotda-app.cn-north-4.myhuaweicloud.com:5671?");
     }
 
     @Test

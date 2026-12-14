@@ -21,9 +21,14 @@ import java.util.List;
 public final class BridgeConfig {
 
     /** AMQP 连接串的固定参数。vhost 只支持 default，SASL 只支持 PLAIN。 */
+    private static final String AMQP_QUERY =
+            "?amqp.vhost=default&amqp.idleTimeout=8000&amqp.saslMechanisms=PLAIN";
+
     private static final String AMQP_URL_TEMPLATE =
-            "amqps://%s.iot-amqps.%s.myhuaweicloud.com:5671"
-                    + "?amqp.vhost=default&amqp.idleTimeout=8000&amqp.saslMechanisms=PLAIN";
+            "amqps://%s.iot-amqps.%s.myhuaweicloud.com:5671" + AMQP_QUERY;
+
+    /** 默认 AMQP 端口。 */
+    private static final String DEFAULT_AMQP_PORT = "5671";
 
     private final String amqpUrl;
     private final String accessKey;
@@ -58,7 +63,13 @@ public final class BridgeConfig {
     public static BridgeConfig fromEnv() {
         String uucid = get("iotda.uucid", "IOTDA_UUCID", "");
         String region = get("iotda.region", "IOTDA_REGION", "cn-north-4");
+        // 两种给法等价：完整连接串（IOTDA_AMQP_URL）或控制台上的接入地址（IOTDA_AMQP_HOST）。
+        // 后者是裸域名，本类负责补 scheme/端口/固定参数——控制台复制出来就是这种形态，
+        // 让人手工拼 "amqps://...:5671?amqp.vhost=..." 是最容易拼错的一步。
         String amqpUrl = get("iotda.amqp.url", "IOTDA_AMQP_URL", "");
+        if (amqpUrl.isEmpty()) {
+            amqpUrl = get("iotda.amqp.host", "IOTDA_AMQP_HOST", "");
+        }
         String accessKey = get("iotda.access.key", "IOTDA_ACCESS_KEY", "");
         String accessCode = get("iotda.access.code", "IOTDA_ACCESS_CODE", "");
         String queue = get("iotda.queue", "IOTDA_QUEUE", "amqp-mqtt-raw-data");
@@ -83,24 +94,63 @@ public final class BridgeConfig {
             missing.add("IOTDA_ACCESS_CODE");
         }
         if (amqpUrl.isEmpty() && uucid.isEmpty()) {
-            missing.add("IOTDA_UUCID（或直接给 IOTDA_AMQP_URL）");
+            missing.add("IOTDA_AMQP_HOST（或 IOTDA_AMQP_URL / IOTDA_UUCID）");
         }
         if (!missing.isEmpty()) {
             throw new IllegalStateException(
                     "缺少必填配置: " + String.join(", ", missing) + "\n"
-                            + "  接入凭证在 IoTDA 控制台「实例详情 → 预置接入凭证」生成\n"
-                            + "  UUCID 在「控制台总览页」获取\n"
+                            + "  接入凭证：控制台「实例详情 → 预置接入凭证」生成 accessKey / accessCode\n"
+                            + "  接入地址：控制台「实例详情 → 应用接入 → AMQPS (5671)」那一行的地址，\n"
+                            + "            整行复制给 IOTDA_AMQP_HOST 即可（不用手工拼 amqps:// 和端口）\n"
                             + "  示例:\n"
-                            + "    export IOTDA_UUCID=<uucid>\n"
+                            + "    export IOTDA_AMQP_HOST=<控制台上的 AMQPS 接入地址>\n"
                             + "    export IOTDA_ACCESS_KEY=<accessKey>\n"
                             + "    export IOTDA_ACCESS_CODE=<accessCode>");
         }
 
         if (amqpUrl.isEmpty()) {
             amqpUrl = String.format(AMQP_URL_TEMPLATE, uucid, region);
+        } else {
+            amqpUrl = normalizeAmqpUrl(amqpUrl);
         }
 
         return new BridgeConfig(amqpUrl, accessKey, accessCode, queue, bootstrap, topic, dlq, autoAck, sink);
+    }
+
+    /**
+     * 把控制台复制出来的接入地址补成完整连接串。
+     *
+     * <p>控制台给的是裸域名（如 {@code xxxx.st1.iotda-app.cn-north-4.myhuaweicloud.com}），
+     * 而 AMQP 需要 {@code amqps://host:5671?amqp.vhost=...} 这种形态。手工拼写是最容易
+     * 出错的一步，所以这里全部代劳：缺 scheme 补 {@code amqps://}，缺端口补 5671，
+     * 缺参数补三个固定项。</p>
+     *
+     * <p>已经带 {@code ?} 的串视为用户自己拼好的完整连接串，原样使用，不做任何改写。</p>
+     */
+    static String normalizeAmqpUrl(String raw) {
+        String v = raw.trim();
+        if (v.isEmpty()) {
+            return v;
+        }
+        if (v.contains("?")) {
+            return v;
+        }
+        if (!v.contains("://")) {
+            v = "amqps://" + v;
+        }
+        int schemeEnd = v.indexOf("://") + 3;
+        String scheme = v.substring(0, schemeEnd);
+        String authority = v.substring(schemeEnd);
+
+        // 去掉可能的尾部斜杠，qpid 不需要 path
+        while (authority.endsWith("/")) {
+            authority = authority.substring(0, authority.length() - 1);
+        }
+        // 只判断 authority 部分有没有端口，避免把 scheme 里的冒号算进来
+        if (authority.indexOf(':') < 0) {
+            authority = authority + ":" + DEFAULT_AMQP_PORT;
+        }
+        return scheme + authority + AMQP_QUERY;
     }
 
     /** 按「系统属性 &gt; 环境变量 &gt; 默认值」取值，空串视为未设置。 */
