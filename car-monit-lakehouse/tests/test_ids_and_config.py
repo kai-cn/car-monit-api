@@ -73,6 +73,7 @@ class TestConfig:
         assert "车牌" in problems
         assert "API_TOKEN" in problems
         assert "PLAINTEXT" in problems
+        assert "DLQ_TOPIC" in problems
 
     def test_prod_rejects_sqlite_catalog(self) -> None:
         with pytest.raises(ConfigError) as exc:

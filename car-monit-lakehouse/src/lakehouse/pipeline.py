@@ -246,47 +246,59 @@ class IngestPipeline:
         )
 
     def flush(self) -> None:
-        """写湖 + 提交位点。写湖失败会抛 WriteFailed，位点不提交。"""
+        """先持久化 Bronze（如有），再提交已处理消息的位点。
 
-        if not self.buffer:
+        纯 DLQ 批次没有 Bronze 行，但 DLQ 写入已在 _reject 中同步确认，
+        仍必须提交其位点；否则全坏消息批次会被无限重放。
+        """
+
+        if not self.buffer and not self.pending_offsets:
             return
         rows, self.buffer = self.buffer, []
         offsets = dict(self.pending_offsets)
+        result = None
         try:
-            result = self.writer.write(rows, offsets)
+            if rows:
+                result = self.writer.write(rows, offsets)
         except Exception:
             # 行放回缓冲区，位点不提交；由上层决定退出重启还是继续重试
             self.buffer = rows + self.buffer
             self.metrics.buffer_rows.set(len(self.buffer))
             raise
 
-        self.stats.written += result.rows
-        self.stats.batches += 1
-        self._last_flush = time.monotonic()
-        self.metrics.buffer_rows.set(0)
+        if result is not None:
+            self.stats.written += result.rows
+            self.stats.batches += 1
+            self._last_flush = time.monotonic()
+        self.metrics.buffer_rows.set(len(self.buffer))
 
         try:
             self.source.commit(offsets)
             self.stats.offset_commits += 1
+            # 仅在 Kafka 确认提交成功后清理；失败时保留，以便后续重试。
+            self.pending_offsets.clear()
         except Exception as exc:  # noqa: BLE001 - 位点提交失败可重放，不致命
             self.metrics.offset_commit_failures.inc()
             log.error(
-                "Kafka 位点提交失败（数据已入湖，重启后会重放并标记重复）",
+                "Kafka 位点提交失败（已持久化数据/DLQ 将在重放时幂等处理）",
                 extra={"error": str(exc), "offsets": len(offsets)},
             )
 
-        log.info(
-            "批次已提交",
-            extra={
-                "batchId": result.batch_id,
-                "rows": result.rows,
-                "duplicates": result.duplicates,
-                "attempts": result.attempts,
-                "elapsedS": round(result.elapsed_s, 3),
-                "alreadyCommitted": result.already_committed,
-                "snapshotId": result.snapshot_id,
-            },
-        )
+        if result is not None:
+            log.info(
+                "Bronze 批次已提交",
+                extra={
+                    "batchId": result.batch_id,
+                    "rows": result.rows,
+                    "duplicates": result.duplicates,
+                    "attempts": result.attempts,
+                    "elapsedS": round(result.elapsed_s, 3),
+                    "alreadyCommitted": result.already_committed,
+                    "snapshotId": result.snapshot_id,
+                },
+            )
+        else:
+            log.info("仅 DLQ 批次位点已提交", extra={"offsets": len(offsets)})
 
     # ------------------------------------------------------------------
     def _maybe_report_lag(self, interval_s: float = 30.0) -> None:

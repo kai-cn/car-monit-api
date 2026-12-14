@@ -382,6 +382,8 @@ class Config:
                 p.append("生产环境启用导出必须配置 LAKEHOUSE_EXPORT_APPROVAL_TOKENS")
 
         if self.is_prod:
+            if not self.dlq_topic:
+                p.append("生产环境必须配置 LAKEHOUSE_DLQ_TOPIC；本地文件/仅日志不能作为生产死信权威存储")
             if self.crypto.payload_mode != "aesgcm":
                 p.append("生产环境 LAKEHOUSE_PAYLOAD_MODE 必须为 aesgcm")
             if not self.crypto.plate_enabled:

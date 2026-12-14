@@ -90,6 +90,16 @@ class TestDuplicates:
 
 
 class TestDeadLetter:
+    def test_invalid_only_batch_commits_offsets_after_dlq_persistence(self, cfg, table) -> None:
+        pipeline, source = build_pipeline(cfg, table, [make_message("not-json", offset=9)])
+        stats = pipeline.run(max_batches=5, idle_timeout_s=0.2)
+
+        assert stats.invalid == 1
+        assert stats.written == 0
+        assert source.committed == {("traffic.raw.v1", 0): 10}
+        assert len(rows(table)) == 0
+        assert len(read_dlq(cfg.dlq_path)) == 1
+
     def test_bad_json_does_not_block_batch(self, cfg, table) -> None:
         messages = [
             make_message("not-json", offset=0),
