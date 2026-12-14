@@ -258,12 +258,13 @@ jobs:
           import os, secrets
           values = {
               "OG_ADMIN_PASSWORD": secrets.token_hex(24),
+              "OG_TEST_INITIAL_PASSWORD": secrets.token_hex(24),
               "OG_TEST_PASSWORD": secrets.token_hex(24),
               "PG_TEST_PASSWORD": secrets.token_hex(24),
           }
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               for key, value in values.items():
-                  env.write(f"{key}={value}\\n")
+                  env.write(f"{key}={value}\n")
                   print(f"::add-mask::{value}")
           PY
 
@@ -279,7 +280,7 @@ jobs:
             if docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then break; fi
             sleep 5
           done
-          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"CREATE USER lh_test WITH PASSWORD '$OG_TEST_PASSWORD' SYSADMIN;\""
+          docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"CREATE USER lh_test WITH PASSWORD '$OG_TEST_INITIAL_PASSWORD' SYSADMIN;\""
           docker exec og7 su - omm -c "gs_guc reload -D /var/lib/opengauss/data -c 'password_encryption_type=1'"
           docker exec og7 su - omm -c "gsql -d postgres -p 5432 -c \"ALTER USER lh_test PASSWORD '$OG_TEST_PASSWORD';\""
 
