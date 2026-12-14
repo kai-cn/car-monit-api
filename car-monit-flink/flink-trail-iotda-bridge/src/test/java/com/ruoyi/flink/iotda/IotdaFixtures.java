@@ -233,4 +233,59 @@ final class IotdaFixtures {
         root.put("notify_data", notify);
         return Json.write(root);
     }
+
+    // ------------------------------------------------------------------
+    // 真实链路报文
+    // ------------------------------------------------------------------
+
+    /**
+     * 复刻**真实 IoTDA 转发报文**（从实际 AMQP 队列抓取后脱敏，结构逐字段对齐）。
+     *
+     * <h3>与上面几个构造器的关键差异</h3>
+     * <p>设备往 {@code sys/messages/up} 发的是 IoTDA 规定的消息格式
+     * {@code {name, id, content}}，规则引擎转发到 AMQP 时会把这条消息<b>整体</b>塞进
+     * {@code body.content}，于是业务字段落到 {@code body.content.content}——比模拟器
+     * 自己编的样本多一层。</p>
+     *
+     * <p>这一层如果没拆，payload 会是 {@code [name, id, content]}，事件类型与主键全取不到。
+     * 单元测试当时全绿，是因为样本只按「body.content 就是业务字段」这一种结构写；
+     * 真实链路一跑才暴露。所以这个构造器存在的意义就是把真实结构固化进测试。</p>
+     */
+    static String realForwardedMessageReport(Map<String, Object> payload, String typeName) {
+        Map<String, Object> inner = new LinkedHashMap<String, Object>(payload);
+        // 模拟器 / 规则模板注入的类型提示
+        inner.put("service_id", typeName);
+
+        // 设备侧发出的 IoTDA 消息格式
+        Map<String, Object> message = new LinkedHashMap<String, Object>();
+        message.put("name", typeName);
+        message.put("id", String.valueOf(payload.get("datauuid")));
+        message.put("content", inner);
+
+        // 规则引擎转发到 AMQP 的 body
+        Map<String, Object> body = new LinkedHashMap<String, Object>();
+        body.put("topic", "$oc/devices/" + DEVICE_ID + "/sys/messages/up");
+        body.put("content", message);
+
+        Map<String, Object> header = new LinkedHashMap<String, Object>();
+        header.put("app_id", "app-0001");
+        header.put("device_id", DEVICE_ID);
+        header.put("node_id", "dev001");
+        header.put("product_id", PRODUCT_ID);
+        header.put("gateway_id", DEVICE_ID);
+
+        Map<String, Object> notify = new LinkedHashMap<String, Object>();
+        notify.put("header", header);
+        notify.put("body", body);
+
+        // 真实报文比我们构造的多两个顶层字段，解析必须容忍
+        Map<String, Object> root = new LinkedHashMap<String, Object>();
+        root.put("resource", "device.message");
+        root.put("event", "report");
+        root.put("event_time", EVENT_TIME);
+        root.put("event_time_ms", "2026-12-14T00:37:17.658Z");
+        root.put("request_id", "2b81dcb4-15f9-42df-804f-c710fcd41d1d");
+        root.put("notify_data", notify);
+        return Json.write(root);
+    }
 }

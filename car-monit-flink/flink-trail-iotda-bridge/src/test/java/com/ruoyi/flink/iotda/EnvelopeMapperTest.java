@@ -174,6 +174,67 @@ class EnvelopeMapperTest {
     }
 
     // ------------------------------------------------------------------
+    // 真实链路报文（业务字段在 body.content.content）
+    // ------------------------------------------------------------------
+
+    static Stream<Arguments> realMessages() {
+        return Stream.of(
+                Arguments.of("门架抓拍", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.gantryCapture(), "GantryCapture"),
+                        StateType.GANTRY_CAPTURE, "uuid-gantry-0001",
+                        "gantry:G000135001000100010"),
+                Arguments.of("省界抓拍", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.provCapture(), "ProvCapture"),
+                        StateType.PROV_CAPTURE, "uuid-prov-0001",
+                        "gantry:G000135001000100010"),
+                Arguments.of("省界称重", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.borderWeighing(), "BorderWeighingCapture"),
+                        StateType.BORDER_WEIGHING, "uuid-border-0001",
+                        "gantryip:10.2.2.2"),
+                Arguments.of("收费站抓拍", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.stationCapture(), "StationCapture"),
+                        StateType.STATION_CAPTURE, "uuid-station-0001",
+                        "toll:S0001350010010"),
+                Arguments.of("服务区抓拍", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.serviceAreaCapture(), "ServiceAreaCapture"),
+                        StateType.SERVICE_AREA_CAPTURE, "uuid-sa-0001",
+                        "serviceip:10.3.3.3"),
+                Arguments.of("计费交易", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.feeRecord(), "FeeRecord"),
+                        StateType.FEE_RECORD, "9006",
+                        "gantry:G000135001000100010"),
+                Arguments.of("入口流水", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.feeStationEnter(), "FeeStationEnter"),
+                        StateType.FEE_STATION_ENTER, "E9007",
+                        "toll:S0001350010010"),
+                Arguments.of("出口流水", IotdaFixtures.realForwardedMessageReport(
+                                IotdaFixtures.feeStationExit(), "FeeStationExit"),
+                        StateType.FEE_STATION_EXIT, "X9008",
+                        "toll:S0001350020020"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("realMessages")
+    @DisplayName("真实两层转发报文下 8 类事件仍能正确映射")
+    void mapsRealForwardedShape(String label, String json, StateType type, String sourceKey,
+                                String locationCode) throws Exception {
+        Map<String, Object> env = map(json);
+
+        assertThat(env.get("stateType")).isEqualTo(type.code());
+        assertThat(env.get("sourceKey")).isEqualTo(sourceKey);
+        assertThat(env.get("locationCode")).isEqualTo(locationCode);
+        for (String field : REQUIRED) {
+            assertThat(env.get(field)).as("必填字段 %s", field).isNotNull();
+        }
+        // 业务 payload 必须是内层业务字段，不能是 IoTDA 的消息信封 {name,id,content}
+        @SuppressWarnings("unchecked")
+        Map<String, Object> payload = (Map<String, Object>) env.get("payload");
+        assertThat(payload).containsKey("service_id");
+        assertThat(payload.keySet()).containsAnyOf(
+                "gantrycode", "gantryid", "tollcode", "datauuid", "id", "big_id");
+    }
+
+    // ------------------------------------------------------------------
     // T004：设备时钟超前
     // ------------------------------------------------------------------
 

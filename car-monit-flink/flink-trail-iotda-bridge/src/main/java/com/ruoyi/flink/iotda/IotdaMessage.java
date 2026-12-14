@@ -112,13 +112,16 @@ public final class IotdaMessage {
         String topic = text(body, "topic");
 
         // ---- 业务字段定位：按可能性从高到低尝试 ----
-        // 1) 属性上报：body.data.properties
-        // 2) 消息上报：body.content
-        // 3) 扁平：body.properties
-        // 4) body 本身就是业务字段（无包装）
-        // 5) 顶层 payload（兼容直接投递的简化格式）
+        // 1) 消息上报（真实链路）：body.content 是 IoTDA 的消息信封 {name,id,content}，
+        //    真正的业务字段在再下一层 body.content.content
+        // 2) 属性上报：body.data.properties
+        // 3) 消息上报（无信封）：body.content 直接就是业务字段
+        // 4) 扁平：body.properties
+        // 5) body 本身就是业务字段（无包装）
+        // 6) 顶层 payload（兼容直接投递的简化格式）
         JsonNode payloadNode = null;
         for (JsonNode candidate : new JsonNode[]{
+                unwrapMessageReport(body),
                 body.path("data").path("properties"),
                 body.path("content"),
                 body.path("properties"),
@@ -211,6 +214,33 @@ public final class IotdaMessage {
         }
         String s = v.asText();
         return s == null || s.trim().isEmpty() ? null : s.trim();
+    }
+
+    /**
+     * 拆掉「消息上报」的外层信封，取出真正的业务字段。
+     *
+     * <p>设备往 {@code $oc/devices/{id}/sys/messages/up} 发的是 IoTDA 规定的消息格式：</p>
+     * <pre>{ "name": "...", "id": "...", "content": { ...业务字段... } }</pre>
+     * <p>规则引擎转发到 AMQP 时，会把这条消息整体塞进 {@code body.content}，于是变成：</p>
+     * <pre>body.content = { name, id, content: { ...业务字段... } }</pre>
+     * <p>也就是业务字段实际在 {@code body.content.content}。不做这一层拆解，payload 会是
+     * {@code [name, id, content]}，事件类型和主键全部取不到，整批进 DLQ。</p>
+     *
+     * <p>只在「外层同时带 name 或 id」时才拆，避免把业务字段里恰好叫 {@code content}
+     * 的对象误当信封拆掉。</p>
+     *
+     * @return 内层业务对象；不是消息上报信封时返回 {@code null}，由调用方继续尝试其他结构
+     */
+    private static JsonNode unwrapMessageReport(JsonNode body) {
+        JsonNode outer = body.path("content");
+        if (!outer.isObject()) {
+            return null;
+        }
+        if (!outer.has("name") && !outer.has("id")) {
+            return null;
+        }
+        JsonNode inner = outer.path("content");
+        return inner.isObject() && inner.size() > 0 ? inner : null;
     }
 
     /**

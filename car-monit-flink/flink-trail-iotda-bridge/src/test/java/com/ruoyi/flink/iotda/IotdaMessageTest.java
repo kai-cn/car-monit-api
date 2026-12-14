@@ -83,6 +83,58 @@ class IotdaMessageTest {
         }
 
         @Test
+        @DisplayName("真实转发报文：业务字段在 body.content.content，必须拆两层")
+        void parsesRealForwardedShape() {
+            String json = IotdaFixtures.realForwardedMessageReport(
+                    IotdaFixtures.gantryCapture(), "GantryCapture");
+
+            IotdaMessage msg = IotdaMessage.parse(json);
+
+            assertThat(msg).isNotNull();
+            // 拆对了才有业务字段；拆错的话这里是 [name, id, content]
+            assertThat(msg.payload()).containsEntry("gantrycode", "G000135001000100010");
+            assertThat(msg.payload()).containsEntry("platenumber", "赣B21E85");
+            assertThat(msg.payload()).doesNotContainKeys("name", "id");
+            // 类型提示在业务层
+            assertThat(msg.payload()).containsKey("service_id");
+            assertThat(msg.resolveStateType()).isEqualTo(StateType.GANTRY_CAPTURE);
+            assertThat(msg.deviceId()).isEqualTo(IotdaFixtures.DEVICE_ID);
+        }
+
+        @Test
+        @DisplayName("真实报文的 event_time_ms / request_id 等额外字段不影响解析")
+        void toleratesExtraTopLevelFields() {
+            String json = IotdaFixtures.realForwardedMessageReport(
+                    IotdaFixtures.feeRecord(), "FeeRecord");
+
+            IotdaMessage msg = IotdaMessage.parse(json);
+
+            assertThat(msg.resolveStateType()).isEqualTo(StateType.FEE_RECORD);
+            assertThat(msg.resolveEventTime()).isEqualTo(IotdaFixtures.EVENT_INSTANT);
+            assertThat(msg.payload()).containsEntry("vehicleplate", "赣B21E85_0");
+        }
+
+        @Test
+        @DisplayName("业务字段里恰好叫 content 的对象不会被误当信封拆掉")
+        void doesNotUnwrapBusinessContent() {
+            Map<String, Object> business = IotdaFixtures.gantryCapture();
+            Map<String, Object> nested = new LinkedHashMap<String, Object>();
+            nested.put("nested", "value");
+            business.put("content", nested);
+
+            // 用 messageReportWithTopic 构造：body.content = business，外层没有 name/id
+            String json = IotdaFixtures.messageReportWithTopic(business,
+                    "$oc/devices/x/user/traffic/GantryCapture", IotdaFixtures.EVENT_TIME);
+
+            IotdaMessage msg = IotdaMessage.parse(json);
+
+            // 没被拆，业务字段完整保留
+            assertThat(msg.payload()).containsEntry("gantrycode", "G000135001000100010");
+            assertThat(msg.payload()).containsKey("content");
+            assertThat(msg.resolveStateType()).isEqualTo(StateType.GANTRY_CAPTURE);
+        }
+
+        @Test
         @DisplayName("兜底：body 本身就是业务字段时也能解析")
         void parsesFlatBody() {
             String json = "{\"notify_data\":{\"body\":{"
