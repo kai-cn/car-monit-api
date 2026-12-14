@@ -13,6 +13,10 @@
 | 边缘节点安装（专业版） | ✅ 通 | `node_type=standard`，hub/agent 均 Up |
 | 边缘应用远程下发 | ✅ 通 | 云端点部署 → 容器 Up，**196 ms** |
 | AMQP 数据订阅出网 | ✅ 通 | 5671 TLSv1.2 握手成功 |
+| 桥接服务 `iotda-bridge` | ✅ 完成 | 72 个单测通过，契约字段全覆盖 |
+| 模拟器 IoTDA 上报 | ✅ **实测** | 44 条全 PUBACK，0 失败 |
+| 桥接写 Kafka | ✅ **实测** | Windows→WSL Kafka 205 条，0 失败 |
+| AMQP 消费（第 ②③ 段） | ⏳ 待凭证 | 缺控制台的预置接入凭证，见 §四 |
 
 ---
 
@@ -23,6 +27,7 @@
 | [01-安装与验证全过程.md](01-安装与验证全过程.md) | 想了解每一步怎么做的、踩了哪些坑、根因是什么 |
 | [02-任务现状.md](02-任务现状.md) | 想知道现在到哪一步了、下一步做什么 |
 | [03-交接文档.md](03-交接文档.md) | 刚接手，想知道环境怎么恢复、有哪些坑不能踩 |
+| [04-数据链路联调手册.md](04-数据链路联调手册.md) | 要把设备数据接到 Kafka，逐跳验证与排障 |
 | [scripts/README.md](scripts/README.md) | 想直接跑脚本复现 |
 | [../plan/IoTDA数据源接入-整合方案.md](../plan/IoTDA数据源接入-整合方案.md) | 想把 IoTDA 接进 `traffic.raw.v1` 数据链路 |
 
@@ -36,7 +41,8 @@ docs/iotda/
 ├── 01-安装与验证全过程.md          完整过程记录（主文档）
 ├── 02-任务现状.md                  逐项状态与待办
 ├── 03-交接文档.md                  接手须知与已知坑
-├── scripts/                       复现脚本（6 个）
+├── 04-数据链路联调手册.md          桥接 + 模拟器 + 逐跳验证
+├── scripts/                       复现脚本（7 个）
 │   ├── README.md
 │   ├── 00-env-check.sh            环境基线检查
 │   ├── 01-mqtt-device-probe.py    MQTT 设备接入验证
@@ -44,7 +50,8 @@ docs/iotda/
 │   ├── 03-verify-edge-node.sh     边缘节点状态验证
 │   ├── 04-app-deploy-verify.sh    应用远程下发验证
 │   ├── 05-amqp-port-probe.py      出网端口探测
-│   └── 06-collect-evidence.sh     一键收集全套证据
+│   ├── 06-collect-evidence.sh     一键收集全套证据
+│   └── 07-e2e-verify.sh           端到端联调（预检→起桥接→灌数→核对）
 └── evidence/
     └── 20261214-020123/           本次证据包（5 项全 PASS）
         ├── 00-INDEX.md
@@ -72,6 +79,9 @@ python3 docs/iotda/scripts/01-mqtt-device-probe.py --subscribe
 
 # 边缘节点是否正常
 bash docs/iotda/scripts/03-verify-edge-node.sh
+
+# 整条数据链路是否通（需 AMQP 凭证，见 04 手册 §2）
+bash docs/iotda/scripts/07-e2e-verify.sh --precheck-only
 ```
 
 ---
@@ -81,6 +91,9 @@ bash docs/iotda/scripts/03-verify-edge-node.sh
 1. **接入点用错** → 必须用实例专属接入点（`{instance}.st1.iotda-device.*`），共享接入点不认专属实例设备，报 `rc=4`。
 2. **密码算法反了** → `HMAC(key=时间戳, msg=secret)`，不是反过来，写错也报 `rc=4`。
 3. **边缘产品线走错** → `node_type=standard` 走「边缘节点 → 应用管理」，**不要**去「边缘集群 → 应用模板」传 chart。
+
+数据链路上还有第四条：**UUCID ≠ 实例 ID**。AMQP 接入点用的是总览页的 UUCID，用实例 ID 会一直
+`unauthorized`，且服务端不给具体原因。
 
 ---
 
@@ -92,4 +105,8 @@ bash docs/iotda/scripts/03-verify-edge-node.sh
 
 造数模拟器 `flink-trail-simulator` 已经在伪造 IoTDA 身份（`sourceSystem=HUAWEI_IOTDA`），
 契约里 12 个来源有 8 个属于 `HUAWEI_IOTDA.*`。所以真实数据只要产出同构信封，
-**Flink 侧零改动**。桥接服务尚未开发，见 [02-任务现状.md](02-任务现状.md) §3。
+**Flink 侧零改动**。
+
+桥接服务 `flink-trail-iotda-bridge` 已完成，模拟器也补了 `--mode=iotda`（经真实 IoTDA 上报）。
+两端各自实测通过，**只差 AMQP 接入凭证就能合起来跑**——见
+[04-数据链路联调手册.md](04-数据链路联调手册.md)。

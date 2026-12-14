@@ -35,6 +35,12 @@
             <artifactId>postgresql</artifactId>
         </dependency>
 
+        <!-- iotda 模式：把流水经 MQTT 上报到 IoTDA，走真实云端链路 -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-slf4j-impl</artifactId>

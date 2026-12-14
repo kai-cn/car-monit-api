@@ -19,6 +19,7 @@ wsl -d openEuler-24.03-LTS-SP4 -- bash -lc 'cd /mnt/d/work/IdeaProjects/car-moni
 | `04-app-deploy-verify.sh` | 应用远程下发验证：托管容器识别 + 时间线 + 配额 | 否 | 否 |
 | `05-amqp-port-probe.py` | 出网端口探测：设备侧 8883 / 应用侧 5671 | 否 | 否 |
 | `06-collect-evidence.sh` | 一键跑全套并归档到 `evidence/<时间戳>/` | 是（MQTT 项） | 否 |
+| `07-e2e-verify.sh` | **端到端联调**：预检 → 起桥接 → 灌数 → 统计 Kafka 增量 | 是（AMQP + 设备） | 是（写 /tmp 日志） |
 
 ## 快速开始
 
@@ -42,6 +43,27 @@ python3 docs/iotda/scripts/01-mqtt-device-probe.py --subscribe --publish
 bash docs/iotda/scripts/06-collect-evidence.sh
 ```
 
+**跑通整条数据链路**（设备 → IoTDA → AMQP → 桥接 → Kafka）：
+
+```bash
+export IOTDA_UUCID='<总览页的 UUCID>'
+export IOTDA_ACCESS_KEY='<预置接入凭证 accessKey>'
+export IOTDA_ACCESS_CODE='<预置接入凭证 accessCode>'
+export IOTDA_DEVICE_ID='<deviceId>'
+export IOTDA_DEVICE_SECRET='<设备密钥>'
+
+# 先只做预检，确认环境与 jar 都就绪
+bash docs/iotda/scripts/07-e2e-verify.sh --precheck-only
+
+# 正式跑（默认 5 趟行程，Kafka sink）
+bash docs/iotda/scripts/07-e2e-verify.sh
+
+# 没有 Kafka 时，先只验证「AMQP 通不通、字段对不对」
+bash docs/iotda/scripts/07-e2e-verify.sh --sink=stdout --trips=2
+```
+
+详细判读口径见 [../04-数据链路联调手册.md](../04-数据链路联调手册.md) §4。
+
 ## 凭据约定
 
 **设备密钥不入库。** 本仓库曾因公开仓库暴露明文凭据出过事故（`docs/v3/review/09-public-repo-hardening.md`），
@@ -53,9 +75,12 @@ bash docs/iotda/scripts/06-collect-evidence.sh
 | `IOTDA_PORT` | 端口 | `8883` |
 | `IOTDA_DEVICE_ID` | 设备 ID | `6b1ebd29cbb0cf6bb9a07e1f_dev001` |
 | `IOTDA_DEVICE_SECRET` | 设备密钥 | **无默认值，必填** |
+| `IOTDA_UUCID` | 实例 UUCID（**不是实例 ID**） | **无默认值，必填** |
+| `IOTDA_ACCESS_KEY` | 预置接入凭证 accessKey | **无默认值，必填** |
+| `IOTDA_ACCESS_CODE` | 预置接入凭证 accessCode | **无默认值，必填** |
 
-密钥从 IoTDA 控制台「设备详情 → 接入信息」获取。接入点与设备 ID 不是敏感信息，可以入库；
-密钥是敏感信息，走环境变量。
+设备密钥从 IoTDA 控制台「设备详情 → 接入信息」获取；AMQP 三项从「实例详情 → 预置接入凭证」与
+「总览页」获取。接入点与设备 ID 不是敏感信息，可以入库；其余走环境变量。
 
 > 未设置 `IOTDA_DEVICE_SECRET` 时，`01` 会直接报错退出（退出码 2），`06` 会跳过 MQTT 项并标记 SKIPPED。
 

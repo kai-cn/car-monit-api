@@ -1,8 +1,10 @@
 /*
- * @description 模拟器命令行入口。支持三种模式：
+ * @description 模拟器命令行入口。支持以下模式：
  *              1) produce：按速率向 Kafka 持续产生多源流水（含重复投递/迟到投递注入）；
- *              2) dump-network：导出路网 JSON，供 Flink 字典与前端地图预览复用；
- *              3) seed-dictionary：把路网写入 GaussDB 基础表，供 API 查询与字典加载。
+ *              2) iotda：把流水经 MQTT 上报到真实 IoTDA，走「设备→规则引擎→AMQP」云端链路；
+ *              3) dump-network：导出路网 JSON，供 Flink 字典与前端地图预览复用；
+ *              4) seed-dictionary：把路网写入 GaussDB 基础表，供 API 查询与字典加载；
+ *              5) mutate / bulk：变更模拟与批量造数。
  * @author deepseek-v4.1-flash
  * @date 2026-12-02
  * @usage java -jar flink-trail-simulator.jar --bootstrap=127.0.0.1:9092 --rate=5 --duration=300
@@ -44,7 +46,7 @@ public final class SimulatorCli {
 
     /** 支持的模式白名单。 */
     private static final java.util.Set<String> MODES = new java.util.LinkedHashSet<String>(java.util.Arrays.asList(
-            "produce", "dump-network", "seed-dictionary", "mutate", "bulk"));
+            "produce", "iotda", "dump-network", "seed-dictionary", "mutate", "bulk"));
 
     private SimulatorCli() {
     }
@@ -156,7 +158,171 @@ public final class SimulatorCli {
             return;
         }
 
+        if ("iotda".equals(mode)) {
+            publishToIotda(network, options);
+            return;
+        }
+
         produce(network, options);
+    }
+
+    /**
+     * IoTDA 上报模式：把流水经 MQTT 发到真实云端，由规则引擎转发到 AMQP。
+     *
+     * <p>与 {@code produce} 的差别不是「换了个输出端」，而是<b>刻意去掉了混沌注入</b>：
+     * 重复投递与迟到投递是 Kafka 侧的压测手段，在 IoTDA 链路上做没有意义——平台自己
+     * 有重试与乱序，再叠一层只会让「到底是平台问题还是注入问题」说不清。这一模式的
+     * 目的是验证<b>链路是否通</b>，不是压测。</p>
+     *
+     * <p>因此也刻意放慢：默认每条消息间隔 200ms（约 5 条/秒）。IoTDA 免费单元有速率限制，
+     * 打满只会换来限流与重连，对验证毫无帮助。</p>
+     */
+    private static void publishToIotda(RoadNetwork network, Map<String, String> options) throws Exception {
+        String host = optionOrEnv(options, "host", "IOTDA_HOST",
+                "e4f7c293dc.st1.iotda-device.cn-north-4.myhuaweicloud.com");
+        int port = Integer.parseInt(optionOrEnv(options, "port", "IOTDA_PORT", "8883"));
+        String deviceId = optionOrEnv(options, "device-id", "IOTDA_DEVICE_ID", null);
+        String secret = optionOrEnv(options, "device-secret", "IOTDA_DEVICE_SECRET", null);
+        boolean insecure = Boolean.parseBoolean(options.getOrDefault("tls-insecure", "false"));
+
+        java.util.List<String> missing = new java.util.ArrayList<String>();
+        if (deviceId == null) {
+            missing.add("--device-id / IOTDA_DEVICE_ID");
+        }
+        if (secret == null) {
+            missing.add("--device-secret / IOTDA_DEVICE_SECRET");
+        }
+        if (!missing.isEmpty()) {
+            // 一次报全，别让人试错
+            throw new IllegalArgumentException("iotda 模式缺少必填项: " + missing
+                    + "\n  示例: IOTDA_DEVICE_ID=xxx IOTDA_DEVICE_SECRET=xxx "
+                    + "java -jar flink-trail-simulator.jar --mode=iotda --trips=10");
+        }
+
+        double tripsPerSecond = Double.parseDouble(options.getOrDefault("rate", "1"));
+        long durationSeconds = Long.parseLong(options.getOrDefault("duration", "120"));
+        long maxTrips = Long.parseLong(options.getOrDefault("trips", "20"));
+        long seed = Long.parseLong(options.getOrDefault("seed", "20261202"));
+        double timeScale = Double.parseDouble(options.getOrDefault("time-scale", "30"));
+        long intervalMs = Long.parseLong(options.getOrDefault("interval-ms", "200"));
+        String startText = options.get("start");
+
+        Instant simulatedNow = startText == null ? Instant.now() : TimeSupport.parse(startText);
+        if (simulatedNow == null) {
+            throw new IllegalArgumentException("--start 时间格式非法: " + startText);
+        }
+
+        Random random = new Random(seed);
+        TripPlanner planner = new TripPlanner(network);
+        EventFactory factory = new EventFactory();
+        com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher publisher =
+                new com.ruoyi.flink.simulator.iotda.IotdaMqttPublisher(
+                        host, port, deviceId, secret, insecure);
+        Runtime.getRuntime().addShutdownHook(new Thread(publisher::close));
+
+        LOG.info("开始向 IoTDA 上报: {}:{} deviceId={} upTopic={} rate={} trips/s, "
+                        + "duration={}s, trips<={}, interval={}ms",
+                host, port, deviceId, publisher.upTopic(),
+                tripsPerSecond, durationSeconds, maxTrips, intervalMs);
+
+        long startedAt = System.currentTimeMillis();
+        long trips = 0;
+        long events = 0;
+        long failed = 0;
+        Map<String, Instant> vehicleBusyUntil = new java.util.HashMap<String, Instant>();
+        double carry = 0D;
+
+        publisher.connect();
+        try {
+            while (true) {
+                long elapsedMs = System.currentTimeMillis() - startedAt;
+                if (durationSeconds > 0 && elapsedMs >= durationSeconds * 1000L) {
+                    break;
+                }
+                if (maxTrips > 0 && trips >= maxTrips) {
+                    break;
+                }
+
+                simulatedNow = simulatedNow.plusMillis((long) (timeScale * 1000D / Math.max(1D, tripsPerSecond)));
+                carry += tripsPerSecond / 20D;
+                int batch = (int) carry;
+                carry -= batch;
+                if (batch <= 0) {
+                    Thread.sleep(50L);
+                    continue;
+                }
+
+                for (int i = 0; i < batch; i++) {
+                    Instant entryTime = simulatedNow.minusSeconds(random.nextInt(600));
+                    TripPlan plan = planner.plan(random, entryTime);
+                    for (int attempt = 0; attempt < 3 && plan != null
+                            && overlaps(plan, vehicleBusyUntil); attempt++) {
+                        plan = planner.plan(random, entryTime);
+                    }
+                    if (plan == null) {
+                        continue;
+                    }
+                    Instant busyUntil = vehicleBusyUntil.get(plan.getVehicle().getPlateCore());
+                    if (busyUntil != null && plan.getEntryTime().isBefore(busyUntil)) {
+                        plan.shiftSeconds(
+                                java.time.Duration.between(plan.getEntryTime(), busyUntil).getSeconds() + 60L);
+                    }
+                    // 契约 T004：任何事件的 captureTime 都不得晚于「现在」，
+                    // 否则桥接只能把 ingestTime 抬到 eventTime，等于伪造接收时间。
+                    Instant latest = plan.getEntryTime();
+                    for (com.ruoyi.flink.simulator.gen.TripPoint point : plan.getPoints()) {
+                        if (point.getTime() != null && point.getTime().isAfter(latest)) {
+                            latest = point.getTime();
+                        }
+                    }
+                    long aheadSeconds = java.time.Duration.between(simulatedNow, latest).getSeconds();
+                    if (aheadSeconds > 0) {
+                        plan.shiftSeconds(-aheadSeconds - 5L);
+                        latest = latest.minusSeconds(aheadSeconds + 5L);
+                    }
+                    Instant exit = plan.getExitTime() == null ? latest : plan.getExitTime();
+                    vehicleBusyUntil.put(plan.getVehicle().getPlateCore(), exit);
+
+                    for (SimEvent event : factory.build(plan, random, simulatedNow)) {
+                        if (event.getIngestTime() == null
+                                || event.getIngestTime().isBefore(event.getCaptureTime())) {
+                            event.setIngestTime(event.getCaptureTime().plusSeconds(1));
+                        }
+                        if (publisher.publish(event)) {
+                            events++;
+                        } else {
+                            failed++;
+                        }
+                        if (intervalMs > 0) {
+                            Thread.sleep(intervalMs);
+                        }
+                    }
+                    trips++;
+                }
+
+                if (events > 0 && events % 100 == 0) {
+                    LOG.info("已上报 events={} trips={} failed={}", events, trips, failed);
+                }
+                Thread.sleep(50L);
+            }
+        } finally {
+            publisher.close();
+        }
+        LOG.info("IoTDA 上报结束: trips={} events={} published={} failed={}",
+                trips, events, publisher.publishedCount(), failed);
+    }
+
+    /** 取参数：命令行 &gt; 环境变量 &gt; 默认值；空串视为未设置。 */
+    private static String optionOrEnv(Map<String, String> options, String key,
+                                      String envKey, String defaultValue) {
+        String v = options.get(key);
+        if (v == null || v.trim().isEmpty()) {
+            v = System.getenv(envKey);
+        }
+        if (v == null || v.trim().isEmpty()) {
+            return defaultValue;
+        }
+        return v.trim();
     }
 
     private static void produce(RoadNetwork network, Map<String, String> options) throws Exception {
