@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""写域审计：谁在写 `jl_data01.dws_*`。
+"""写域审计：本仓是否还有 `jl_data01.dws_*` 写点。
 
 为什么需要这条门禁
 ------------------
@@ -7,17 +7,19 @@ T-11（Backend 去写化）的验收里有一句「单写入者 SQL 证明」。
 一旦有人在新服务里顺手加一句 `INSERT INTO dws_xxx`，**没有任何东西会红**——
 而多写入者的后果是同一 `stat_date` 被两个进程 delete+insert，数会跳。
 
-所以把"谁能写"变成可执行的断言：
+T-11 迁写完成后，本仓的目标从「写点只允许在一处」变成「**一处都不许有**」：
+`dws_*` 的写权限只属于独立进程 `dws-worker`（`car-monit-backend` 仓）。
 
-1. 扫全仓 `.java` / `.py`，找**同一行里既有写关键字又有 `dws_` 表名**的位置；
-2. 写点只允许出现在 `DwsEtlService`（当前唯一写域）；
-3. 该文件必须仍然带着 `@LeaderOnly` 与 `isLeader(` 守卫——否则"唯一写点"也只是
-   "唯一一处谁都能调的写点"。
+门禁自身的可信度
+----------------
+「零写点」有一个天然陷阱：扫描规则写坏了，结果也是零写点，门禁照样绿。
+所以脚本内置一条 **canary**（`CANARY` 常量）：每次运行先拿它验证正则还能匹配。
+canary 不匹配 → 直接判失败，并说明「不是仓库干净，是扫描器坏了」。
 
 局限（写清楚，别当它是万能的）
 ------------------------------
-- 只认**字面量**表名。`"DELETE FROM " + table` 这种拼出来的抓不到——
-  `DwsEtlService.deleteByDates()` 正是这种写法，所以它才必须留在白名单里。
+- 只认**字面量**表名。`"DELETE FROM " + table` 这种拼出来的抓不到；
+  这正是迁写必须整体搬走、而不是"留一个参数化写点"的原因。
 - 只扫 `.java` / `.py`。SQL 脚本（建表 DDL）不算写点，那是 schema 不是数据流。
 
 用法
@@ -37,20 +39,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-#: 允许写 `jl_data01.dws_*` 的唯一文件（T-11 目标：把它迁到独立 dws-worker）。
-ALLOWED = {
-    "pro-business-api/src/main/java/com/ruoyi/base/service/v3/bigscreen/DwsEtlService.java",
-}
-
-#: 白名单文件里必须同时存在的两道守卫。
-#: **用结构而不是关键字**：第一版写成 `"@LeaderOnly" in text`，结果文件里一句
-#: 注释"定时路径有 @LeaderOnly 挡着"就让门禁永远绿——反证时才发现。注释不算守卫。
-GUARDS = (
-    (re.compile(r"@LeaderOnly\([^)]*\)(?:\s*@\w+(?:\([^)]*\))?)*\s*public\s+void\s+scheduled\s*\("),
-     "@LeaderOnly 必须直接标注在 scheduled() 上"),
-    (re.compile(r"isLeader\s*\(\s*SchedulerUnit\.DWS_WORKER\s*\)"),
-     "写入口必须有 isLeader(SchedulerUnit.DWS_WORKER) 守卫"),
-)
+#: 允许写 `jl_data01.dws_*` 的文件集合。迁写后为空：本仓只读不写。
+ALLOWED: set[str] = set()
 
 SKIP_DIRS = {"target", "node_modules", ".git", "build", "dist", "__pycache__", ".venv"}
 
@@ -63,7 +53,10 @@ DWS_WRITE = re.compile(
     re.IGNORECASE,
 )
 
-#: 写域所在的库。换库要同步改这里，否则门禁会静默失效（扫不到任何写点会报错兜住）。
+#: 扫描器自检样本。改正则时必须让它继续匹配，否则门禁会静默失效。
+CANARY = "INSERT INTO jl_data01.dws_canary (stat_date) VALUES (CURRENT_DATE)"
+
+#: 写域所在的库。换库要同步改这里，否则门禁会静默失效（canary 兜住）。
 DWS_SCHEMA = "jl_data01"
 
 SELF = Path(__file__).resolve()
@@ -111,28 +104,28 @@ def scan() -> list[WritePoint]:
     return points
 
 
+def scanner_healthy() -> bool:
+    return DWS_WRITE.search(CANARY) is not None
+
+
 def audit() -> tuple[list[WritePoint], list[str]]:
     points = scan()
     problems: list[str] = []
+
+    if not scanner_healthy():
+        problems.append("扫描规则失效：canary 未被识别（这不是仓库干净，是门禁坏了）")
+        return points, problems
+
     for point in points:
         if point.path not in ALLOWED:
             problems.append(
-                f"白名单外的写点：{point.path}:{point.line} 写了 {point.table}（{point.verb}）")
+                f"本仓不允许写 jl_data01.dws_*：{point.path}:{point.line} 写了 "
+                f"{point.table}（{point.verb}）；写权限属于 dws-worker")
 
-    for rel in ALLOWED:
-        path = ROOT / rel
-        if not path.exists():
+    for rel in sorted(ALLOWED):
+        if not (ROOT / rel).exists():
             problems.append(f"白名单文件不存在：{rel}（改了路径就要同步改本脚本）")
-            continue
-        text = path.read_text(encoding="utf-8")
-        for pattern, message in GUARDS:
-            if not pattern.search(text):
-                problems.append(f"{rel}：{message}")
 
-    covered = {p.table for p in points}
-    if not covered:
-        problems.append("一个 dws_ 写点都没扫到——要么写域真的没了（该更新白名单），"
-                        "要么扫描规则失效（比漏报更危险）")
     return points, problems
 
 
@@ -147,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
             "allowed": sorted(ALLOWED),
             "write_points": [p.__dict__ for p in points],
             "problems": problems,
+            "scanner_healthy": scanner_healthy(),
         }, ensure_ascii=False, indent=2))
         return 1 if problems else 0
 
@@ -154,14 +148,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"写域审计失败，{len(problems)} 项：", file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
-        print("\n当前写点：", file=sys.stderr)
-        for point in points:
-            print(f"  {point.as_row()}", file=sys.stderr)
+        if points:
+            print("\n当前写点：", file=sys.stderr)
+            for point in points:
+                print(f"  {point.as_row()}", file=sys.stderr)
         return 1
 
-    tables = sorted({p.table for p in points})
-    print(f"写域审计通过：{len(points)} 处写点，全部在 {len(ALLOWED)} 个白名单文件内，"
-          f"覆盖 {len(tables)} 张表（{'、'.join(tables)}）")
+    print("写域审计通过：本仓 0 处 jl_data01.dws_* 写点（写权限属于 dws-worker）；"
+          "canary 自检通过")
     return 0
 
 

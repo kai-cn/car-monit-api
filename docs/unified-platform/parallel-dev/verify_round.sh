@@ -62,9 +62,12 @@ run "spec-lint" "$OUT/spec-lint.txt" \
 # 文档口径（台账条数 / 版本头 / ADR 索引无断链）
 run "doc-consistency" "$OUT/doc-consistency.txt" \
   python3 tools/unified-platform/doc_consistency.py
-# 写域审计：jl_data01.dws_* 只允许一个写点，且守卫必须在（T-11 冻结）
+# 写域审计：T-11 迁写后本仓应为 **0 处** dws_* 写点（写权限属于 dws-worker）
 run "write-domain" "$OUT/write-domain.txt" \
   python3 tools/unified-platform/write_domain.py
+# API 无 MySQL 连接（M5-B 验收第 1 条）：代码 + 依赖 + 字典改读副本表
+run "no-mysql" "$OUT/no-mysql.txt" \
+  python3 tools/unified-platform/check_no_mysql.py
 
 # --- 安全线：自检必须能红，干净仓库必须 exit 0 -------------------------------
 run "secret-scan" "$OUT/secret-scan.txt" \

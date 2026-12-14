@@ -89,12 +89,9 @@
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
-        <!-- MySQL JDBC：仅用于读取 carmonitdb.plate_color 字典（单一事实源） -->
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>runtime</scope>
-        </dependency>
+        <!-- T-11：API 进程已不连 MySQL。驱动依赖故意删掉——只要 jar 还在 classpath 上，
+             就总有人能再手工 new 一个数据源、绕过连接池与统一配置，而 CI 全绿。
+             门禁 tools/unified-platform/check_no_mysql.py 会同时检查代码与依赖。 -->
 
     </dependencies>
 

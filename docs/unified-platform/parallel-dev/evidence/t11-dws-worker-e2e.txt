@@ -1,0 +1,63 @@
+T-11 全链路 e2e 证据（主仓留档副本）
+====================================
+时间：2026-12-15 00:04 (Asia/Shanghai)
+链路：MySQL 8 (carmonitdb) -> dws-worker (两个实例 :18091/:18092) -> PostgreSQL 16 (jl_dws_e2e)
+脚本：car-monit-backend/dws-worker/scripts/run-e2e.sh（种子 dws-worker/scripts/seed-mysql.sql）
+完整证据：car-monit-backend/dws-worker/evidence/20261214-t11-e2e/（worker 日志、各端点 JSON、metrics.txt）
+复现：docker run mysql:8.0 + postgres:16-alpine 后 `SKIP_BUILD=1 bash dws-worker/scripts/run-e2e.sh`
+结论：18/18 断言 PASS
+
+== T-11 e2e 2026-12-15T00:05:02+08:00 ==
+schema=jl_dws_e2e mysql=127.0.0.1:3307 pg=127.0.0.1:55432
+-- 1/8 重置库并灌种子
+   源表 car_except_record = 200007 行（含 20 万批量行，用于制造锁竞争窗口）
+-- 2/8 跳过构建（SKIP_BUILD=1）
+-- 3/8 启动 worker A（:18091）
+   healthz: {"status":"UP"}
+-- 4/8 聚合作业
+   run1: {"job":"aggregate","ok":true,"startedAt":1797264309896,"finishedAt":1797264310636,"durationMs":740,"detail":{"escapeRows":5,"incomeRows":2,"warningRows":4,"escapeDates":["2026-12-12","2026-12-13"],"incomeDates":["2026-12-12","2026-12-13"],"warningDates":["2026-12-12","2026-12-13","2026-12-14"],"windowStart":"2026-12-12 00:00:00","windowEnd":"2026-12-14 23:59:59","costMs":665}}
+PASS  dws_escape_daily（org 1001/1002） = 2026-12-12|1001|A|3|30.00|2 ; 2026-12-12|1001|B|1|5.00|1 ; 2026-12-13|1002|A|2|15.00|2
+PASS  dws_income_daily（org 1001/1002） = 2026-12-12|1001|Org1001|suo|200.00|3 ; 2026-12-13|1002|Org1002|suo|40.00|1
+PASS  dws_warning_section_daily = 2026-12-12|R1|S1|2 ; 2026-12-12|R1|S2|1 ; 2026-12-13|R2|S3|3 ; 2026-12-14|R9|S9|2
+PASS  批量 org 9999 落成 2 行（按天） = 2
+PASS  重跑幂等（行数|cnt 和|amount 和） = 5|200006|200050.00
+-- 5/8 单写入者（静态）
+PASS  被别人的锁挡住时 HTTP 状态 = 409
+PASS  409 里带持有者 = yes
+-- 6/8 单写入者（并发，两个实例同时触发）
+PASS  至少一轮出现 200+409（锁真的互斥） = yes
+PASS  没有任何一轮两个都 200（并发写） = 0
+-- 7/8 car-warning 与 plate-color
+   run1: {"job":"car-warning","ok":true,"startedAt":1797264319336,"finishedAt":1797264319366,"durationMs":30,"detail":{"fetched":3,"outboxInserted":3,"watermarkFrom":"2026-12-14 00:05:19#0","watermarkTo":"2026-12-14 18:02:00#103","costMs":28}}
+   run2: {"job":"car-warning","ok":true,"startedAt":1797264319383,"finishedAt":1797264319388,"durationMs":5,"detail":{"fetched":0,"outboxInserted":0,"watermarkFrom":"2026-12-14 18:02:00#103","watermarkTo":"2026-12-14 18:02:00#103","costMs":2}}
+PASS  outbox 首次 3 条 = 3
+PASS  outbox 事件（pk:op） = 101:I,102:D,103:I
+PASS  payload 带 car_info 的 plate_color = yes
+PASS  第二轮 0 条（复合游标不重复投递） = 0
+PASS  水位落在 (18:02:00, 103) = 2026-12-14 18:02:00#103
+PASS  字典 5 条（status=1 被过滤） = 0:蓝色,1:黄色,5:绿色,6:白色,9:其他
+PASS  字典重跑不重复 = 5
+-- 8/8 健康与指标
+PASS  actuator health = UP
+PASS  指标含 dws_job_runs_total = yes
+
+================ 汇总 ================
+  PASS  dws_escape_daily（org 1001/1002） = 2026-12-12|1001|A|3|30.00|2 ; 2026-12-12|1001|B|1|5.00|1 ; 2026-12-13|1002|A|2|15.00|2
+  PASS  dws_income_daily（org 1001/1002） = 2026-12-12|1001|Org1001|suo|200.00|3 ; 2026-12-13|1002|Org1002|suo|40.00|1
+  PASS  dws_warning_section_daily = 2026-12-12|R1|S1|2 ; 2026-12-12|R1|S2|1 ; 2026-12-13|R2|S3|3 ; 2026-12-14|R9|S9|2
+  PASS  批量 org 9999 落成 2 行（按天） = 2
+  PASS  重跑幂等（行数|cnt 和|amount 和） = 5|200006|200050.00
+  PASS  被别人的锁挡住时 HTTP 状态 = 409
+  PASS  409 里带持有者 = yes
+  PASS  至少一轮出现 200+409（锁真的互斥） = yes
+  PASS  没有任何一轮两个都 200（并发写） = 0
+  PASS  outbox 首次 3 条 = 3
+  PASS  outbox 事件（pk:op） = 101:I,102:D,103:I
+  PASS  payload 带 car_info 的 plate_color = yes
+  PASS  第二轮 0 条（复合游标不重复投递） = 0
+  PASS  水位落在 (18:02:00, 103) = 2026-12-14 18:02:00#103
+  PASS  字典 5 条（status=1 被过滤） = 0:蓝色,1:黄色,5:绿色,6:白色,9:其他
+  PASS  字典重跑不重复 = 5
+  PASS  actuator health = UP
+  PASS  指标含 dws_job_runs_total = yes
+全部通过（18 项断言）；证据在 dws-worker/evidence/20261214-t11-e2e/

@@ -285,13 +285,12 @@ traffic:
     write-alias-suffix: -write
   plate:
     color:
-      # 单一事实源：MySQL carmonitdb.sys_dict_type/sys_dict_data，dict_type=plate_color
-      # 启动加载 + 每 5 分钟刷新；MySQL 不可用时保留上次成功快照；代码内无码表兜底
+      # 单一事实源仍是 MySQL carmonitdb.sys_dict_type/sys_dict_data，但**API 不再连它**：
+      # dws-worker 的 plate-color 作业把字典同步到 jl_data01.dim_plate_color，API 只读该表。
+      # 启动加载 + 每 5 分钟刷新；读库失败时保留上次成功快照；代码内无码表兜底。
       dict:
         enabled: true
-        url: jdbc:mysql://127.0.0.1:3307/carmonitdb?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&connectTimeout=3000&socketTimeout=3000
-        username: ${CARMONIT_MYSQL_USERNAME:}
-        password: ${CARMONIT_MYSQL_PASSWORD:}
+        schema: jl_data01
         dict-type: plate_color
         refresh-interval-ms: 300000
   sync:
@@ -305,10 +304,6 @@ traffic:
     bulk-size: 500
     # 运维回灌允许略大于在线查询窗口（14 个整月最长 428 天，留余量取 450）
     backfill-max-days: 450
-    # car-warning 增量采集（阶段一按 update_time 扫描 -> outbox；生产首选 Debezium CDC）
-    car-warning-enabled: true
-    car-warning-poll-interval-ms: 30000
-    car-warning-lookback-days: 7
   reconcile:
     enabled: false
     cron: "0 30 2 * * ?"
@@ -325,12 +320,4 @@ traffic:
     # 预聚合查询开关：dws_* 未回填前保持 false，backend 会按契约回退 legacy
     stats-enabled: false
     query-timeout-ms: 2000
-    etl:
-      # 阶段一批量回填：MySQL carmonitdb -> GaussDB dws_*；生产最终由 Flink 承担
-      enabled: false
-      mysql-url: jdbc:mysql://127.0.0.1:3307/carmonitdb?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&connectTimeout=3000&socketTimeout=3000
-      username: ${CARMONIT_MYSQL_USERNAME:}
-      password: ${CARMONIT_MYSQL_PASSWORD:}
-      interval-ms: 600000
-      lookback-days: 2
 

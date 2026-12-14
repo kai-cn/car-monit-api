@@ -1,14 +1,15 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.11.1, pytest-9.0.2, pluggy-1.6.0
-rootdir: /workspace/car-monit-api
-collected 115 items
+rootdir: /workspace/repo
+collected 122 items
 
-tools/unified-platform/tests/test_contract_parity.py ..............      [ 12%]
-tools/unified-platform/tests/test_doc_consistency.py .......             [ 18%]
-tools/unified-platform/tests/test_image_pins.py ........                 [ 25%]
-tools/unified-platform/tests/test_metric_fixtures.py ..........          [ 33%]
-tools/unified-platform/tests/test_portal_parity.py .......               [ 40%]
-tools/unified-platform/tests/test_toolchain.py ......................... [ 61%]
+tools/unified-platform/tests/test_contract_parity.py ..............      [ 11%]
+tools/unified-platform/tests/test_doc_consistency.py .......             [ 17%]
+tools/unified-platform/tests/test_image_pins.py ........                 [ 23%]
+tools/unified-platform/tests/test_metric_fixtures.py ..........          [ 31%]
+tools/unified-platform/tests/test_portal_parity.py .......               [ 37%]
+tools/unified-platform/tests/test_t11_gates.py .......                   [ 43%]
+tools/unified-platform/tests/test_toolchain.py ......................... [ 63%]
 ............................................                             [100%]
 
-============================= 115 passed in 10.07s =============================
+============================= 122 passed in 14.66s =============================

@@ -53,7 +53,7 @@ public class PortalConfig {
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public FilterRegistrationBean<BigscreenHeaderFilter> bigscreenHeaderFilter(
-            @Value("${traffic.portal.bigscreen-source:ONLINE_DB}") String source,
+            @Value("${traffic.portal.bigscreen-source:BACKEND_LEGACY_DB}") String source,
             @Value("${traffic.portal.bigscreen-degrade:L2}") String degrade,
             @Value("${traffic.portal.metric-version:v1.0.0}") String metricVersion) {
         FilterRegistrationBean<BigscreenHeaderFilter> registration =

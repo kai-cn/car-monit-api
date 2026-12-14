@@ -1,0 +1,1 @@
+API 无 MySQL 连接门禁通过：pro-business-api 下 0 处 MySQL 引用，字典读 dim_plate_color，schema 已配置

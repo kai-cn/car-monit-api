@@ -85,12 +85,11 @@ public class TrafficV3Properties {
             @Data
             public static class Dict {
                 private boolean enabled = true;
-                private String url = "jdbc:mysql://127.0.0.1:3307/carmonitdb"
-                        + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
-                        + "&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
-                        + "&connectTimeout=3000&socketTimeout=3000";
-                private String username = "root";
-                private String password = "root";
+                /**
+                 * 字典副本所在 schema。**API 不再连 MySQL**：字典由 dws-worker 从
+                 * carmonitdb.sys_dict_* 同步到 {@code dim_plate_color}，本进程只读该表。
+                 */
+                private String schema = "jl_data01";
                 private String dictType = "plate_color";
                 private long refreshIntervalMs = 300000L;
             }
@@ -114,10 +113,6 @@ public class TrafficV3Properties {
          * 因此取 450 天留出余量；脚本本身按月分片，单任务仅 1 个月。
          */
         private int backfillMaxDays = 450;
-        /** car-warning 增量采集开关 */
-        private boolean carWarningEnabled = true;
-        private long carWarningPollIntervalMs = 30000L;
-        private int carWarningLookbackDays = 7;
     }
 
     @Data
@@ -162,25 +157,10 @@ public class TrafficV3Properties {
         private boolean statsEnabled = false;
         /** 对账/预聚合查询超时（毫秒） */
         private int queryTimeoutMs = 2000;
-        private Etl etl = new Etl();
 
         /**
          * 阶段一批量 ETL：MySQL carmonitdb -> GaussDB jl_data01.dws_*。
          * 生产最终由 Flink 承担；该配置用于初始化/补偿回填。
          */
-        @Data
-        public static class Etl {
-            private boolean enabled = false;
-            private String mysqlUrl = "jdbc:mysql://127.0.0.1:3307/carmonitdb"
-                    + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
-                    + "&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
-                    + "&connectTimeout=3000&socketTimeout=3000";
-            private String username = "root";
-            private String password = "root";
-            /** 定时增量回填间隔（毫秒），仅 enabled=true 时生效 */
-            private long intervalMs = 600000L;
-            /** 每次定时回填回看天数 */
-            private int lookbackDays = 2;
-        }
     }
 }

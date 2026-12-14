@@ -19,9 +19,12 @@ import org.junit.jupiter.api.Test;
  * <p>没有归属的定时任务 = 一个没人管的重复写入点。这类缺陷不会让任何测试变红，
  * 只会在多副本上线后表现为"同一窗口两份结果"，而那时已经很难定位到是哪台机器写的。
  *
- * <p>白名单只有两个，共同点是"每个实例都必须跑"：
- * {@link LeaderHeartbeat#beat()}（选主本身）与
- * {@code UumHealthProbe#probe()}（上游探活——只有 leader 探活，follower 会一直活在自己的缓存里）。
+ * <p>白名单的共同点是"每个实例都必须跑"：
+ * {@link LeaderHeartbeat#beat()}（选主本身）、
+ * {@code UumHealthProbe#probe()}（上游探活——只有 leader 探活，follower 会一直活在自己的缓存里）、
+ * {@code PlateColorDictionary#scheduledRefresh()}（本地字典缓存——T-11 后字典读的是
+ * GaussDB 副本表，只有 leader 刷新会让 follower 的缓存永远为空；它不是写点，
+ * 重复执行只是多读一次小表）。
  *
  * @author A-调度
  * @since T-04
@@ -33,7 +36,8 @@ class ScheduledTaskOwnershipTest {
     /** 允许没有 @LeaderOnly 的定时任务：类名#方法名 -> 理由。 */
     private static final Set<String> EXEMPT = Set.of(
             "LeaderHeartbeat#beat",
-            "UumHealthProbe#probe");
+            "UumHealthProbe#probe",
+            "PlateColorDictionary#scheduledRefresh");
 
     @Test
     void everyScheduledMethodIsOwned() throws IOException {

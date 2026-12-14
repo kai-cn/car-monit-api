@@ -1,23 +1,22 @@
 package com.ruoyi.base.controller.v3;
 
-import com.ruoyi.base.scheduler.NotLeaderException;
-import com.ruoyi.base.service.v3.bigscreen.DwsEtlService;
 import com.ruoyi.base.service.v3.es.CarWarningBackfillService;
 import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import com.ruoyi.base.service.v3.query.TrafficQueryEngineService;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
-import com.ruoyi.base.service.v3.sync.CarWarningChangeProducer;
 import com.ruoyi.base.service.v3.sync.BackfillTask;
 import com.ruoyi.base.service.v3.sync.EsBackfillService;
 import com.ruoyi.base.service.v3.sync.OutboxRelayService;
 import com.ruoyi.base.service.v3.sync.TrafficReconciliationService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
@@ -44,8 +43,6 @@ public class TrafficAdminV3Controller {
     private final TrafficQueryEngineService queryEngineService;
     private final EsBackfillService backfillService;
     private final CarWarningBackfillService carWarningBackfillService;
-    private final DwsEtlService dwsEtlService;
-    private final CarWarningChangeProducer carWarningChangeProducer;
     private final TrafficReconciliationService reconciliationService;
     private final OutboxRelayService outboxRelayService;
 
@@ -53,16 +50,12 @@ public class TrafficAdminV3Controller {
                                     TrafficQueryEngineService queryEngineService,
                                     EsBackfillService backfillService,
                                     CarWarningBackfillService carWarningBackfillService,
-                                    DwsEtlService dwsEtlService,
-                                    CarWarningChangeProducer carWarningChangeProducer,
                                     TrafficReconciliationService reconciliationService,
                                     OutboxRelayService outboxRelayService) {
         this.indexService = indexService;
         this.queryEngineService = queryEngineService;
         this.backfillService = backfillService;
         this.carWarningBackfillService = carWarningBackfillService;
-        this.dwsEtlService = dwsEtlService;
-        this.carWarningChangeProducer = carWarningChangeProducer;
         this.reconciliationService = reconciliationService;
         this.outboxRelayService = outboxRelayService;
     }
@@ -173,48 +166,36 @@ public class TrafficAdminV3Controller {
     }
 
     /**
-     * 大屏 DWS 预聚合批量回填（MySQL -> GaussDB）。
-     * 时间格式：yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd。
+     * 已下线：DWS 预聚合回填已迁到独立进程 {@code dws-worker}（T-11 迁写）。
+     *
+     * <p>API 进程已不持有 MySQL 连接，也没有 {@code dws_*} 写权限，
+     * 保留一个"看起来还能用"的入口只会让人以为迁写没做完。</p>
      */
     @PostMapping("/sync/dws/backfill")
+    @ResponseStatus(HttpStatus.GONE)
     public Map<String, Object> backfillDws(
-            @RequestParam String startTime,
-            @RequestParam String endTime) {
+            @RequestParam(required = false) String startTime,
+            @RequestParam(required = false) String endTime) {
         Map<String, Object> result = new LinkedHashMap<>();
-        try {
-            result.put("code", 200);
-            result.put("message", "DWS 回填完成");
-            result.put("data", dwsEtlService.backfill(startTime, endTime));
-        } catch (NotLeaderException e) {
-            // 409 而不是 500：这不是"回填出错了"，是"这台机器不该写"。
-            // 用 500 会让运维去查数据问题，实际只需要换一台机器重试。
-            log.warn("[V3运维] DWS 回填被拒：{}", e.getMessage());
-            result.put("code", 409);
-            result.put("message", e.getMessage());
-        } catch (Exception e) {
-            log.error("[V3运维] DWS 回填失败", e);
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
+        result.put("code", 410);
+        result.put("message", "DWS 回填已迁至 dws-worker："
+                + "POST {dws-worker}/admin/jobs/aggregate?start=...&end=...（X-Admin-Token 鉴权）");
         return result;
     }
 
     /**
-     * car-warning 增量采集一次（MySQL update_time -> GaussDB outbox），
-     * 后续由 OutboxRelay 发 Kafka、SearchSyncConsumer 写入 ES。
+     * 已下线：car-warning 增量采集已迁到独立进程 {@code dws-worker}（T-11 迁写）。
+     *
+     * <p>返回 410 而不是 404：端点曾经存在，调用方需要知道"它搬走了、去哪找"，
+     * 而不是"路径写错了"。404 会让运维去查网关路由，410 直接告诉他换入口。</p>
      */
     @PostMapping("/sync/car-warning/outbox/poll")
+    @ResponseStatus(HttpStatus.GONE)
     public Map<String, Object> pollCarWarningOutbox() {
         Map<String, Object> result = new LinkedHashMap<>();
-        try {
-            result.put("code", 200);
-            result.put("message", "car-warning 增量采集完成");
-            result.put("data", carWarningChangeProducer.poll());
-        } catch (Exception e) {
-            log.error("[V3运维] car-warning 增量采集失败", e);
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
+        result.put("code", 410);
+        result.put("message", "car-warning 增量采集已迁至 dws-worker："
+                + "POST {dws-worker}/admin/jobs/car-warning（X-Admin-Token 鉴权）");
         return result;
     }
 
