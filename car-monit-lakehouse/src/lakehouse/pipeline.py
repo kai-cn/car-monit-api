@@ -156,7 +156,11 @@ class IngestPipeline:
                 self.buffer.append(row)
             self.pending_offsets[msg.position] = msg.next_offset
         self.metrics.buffer_rows.set(len(self.buffer))
-        if len(self.buffer) >= self.cfg.writer.flush_rows:
+        if len(self.buffer) >= self.cfg.writer.flush_rows or (
+            not self.buffer and self.pending_offsets
+        ):
+            # 纯 DLQ poll 批次没有 Bronze 行，必须立即提交已持久化死信的位点，
+            # 不能等到 30 秒 flush interval 或消费者空闲/退出。
             self.flush()
 
     def _handle(self, msg: Message) -> dict[str, Any] | None:
@@ -238,10 +242,10 @@ class IngestPipeline:
 
     # ------------------------------------------------------------------
     def _due_for_flush(self) -> bool:
-        if not self.buffer:
+        if not self.buffer and not self.pending_offsets:
             return False
         return (
-            len(self.buffer) >= self.cfg.writer.flush_rows
+            (bool(self.buffer) and len(self.buffer) >= self.cfg.writer.flush_rows)
             or (time.monotonic() - self._last_flush) >= self.cfg.writer.flush_interval_s
         )
 
@@ -269,7 +273,6 @@ class IngestPipeline:
         if result is not None:
             self.stats.written += result.rows
             self.stats.batches += 1
-            self._last_flush = time.monotonic()
         self.metrics.buffer_rows.set(len(self.buffer))
 
         try:
@@ -277,6 +280,7 @@ class IngestPipeline:
             self.stats.offset_commits += 1
             # 仅在 Kafka 确认提交成功后清理；失败时保留，以便后续重试。
             self.pending_offsets.clear()
+            self._last_flush = time.monotonic()
         except Exception as exc:  # noqa: BLE001 - 位点提交失败可重放，不致命
             self.metrics.offset_commit_failures.inc()
             log.error(
