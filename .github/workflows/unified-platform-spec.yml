@@ -25,6 +25,7 @@ on:
       - "deploy/sql/unified-platform/**"
       - "tools/unified-platform/**"
       - "car-monit-lakehouse/**"
+      - ".github/workflows/unified-platform-spec.yml"
   workflow_dispatch:
 
 concurrency:
