@@ -188,7 +188,7 @@ class TestCaptures:
         assert {r["eventType"] for r in rows} == {"GANTRY_PASS", "TOLL_TRANSACTION"}
 
     def test_query_source_enforces_streaming_row_budget(self, seeded) -> None:
-        from lakehouse.envelope import ApiError
+        from lakehouse.query.envelope import ApiError
         from lakehouse.query.source import IcebergSource, TableRef
 
         source = IcebergSource(seeded)
@@ -198,7 +198,7 @@ class TestCaptures:
         assert exc.value.code == "QUERY_TOO_BROAD"
 
     def test_one_table_scan_failure_must_not_return_partial_success(self, seeded, monkeypatch) -> None:
-        from lakehouse.envelope import unavailable
+        from lakehouse.query.envelope import unavailable
         from lakehouse.query.source import IcebergSource
 
         original = IcebergSource.rows
@@ -488,7 +488,7 @@ class TestMeta:
         assert body["data"]["contentType"] == "image/jpeg"
 
     def test_freshness_catalog_failure_is_not_reported_as_missing(self, seeded, monkeypatch) -> None:
-        from lakehouse.envelope import unavailable
+        from lakehouse.query.envelope import unavailable
         from lakehouse.query.source import IcebergSource
 
         original = IcebergSource.has_table
