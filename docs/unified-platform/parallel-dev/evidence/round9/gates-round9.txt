@@ -1,20 +1,64 @@
-=== spec_lint ===
-统计: links=322  adr=22  open=20  endpoints=452  disposition={'KEEP': 112, 'OUT_OF_SCOPE': 153, 'MIGRATE': 66, 'ADAPT': 121}  wildcard_metrics=2  sources=12  event_types=12  source_pairs=12  mermaid=10  ddl_tables=11  metric_rules=35  migration_tables=34  generated_tables=25
-------------------------------------------------------------------
+== 第九轮门禁复跑（2026-12-14，全量 verify_round.sh）==
+生成时间: 2026-12-14T11:50:07+0800
+命令: JAVA_HOME=JDK21 bash docs/unified-platform/parallel-dev/verify_round.sh
+
+=== 汇总 ===
+lakehouse-pytest PASS  672 passed, 10 skipped (73.16s)
+contract-mvn     PASS  BUILD SUCCESS (unified-contract)
+contract-parity  PASS  14 passed
+tools-pytest     PASS  115 passed
+spec-lint        PASS  errors=0 warnings=2
+doc-consistency  PASS  台账 65 条 / 18 篇版本头 / ADR 69 条
+write-domain     PASS  3 处写点 1 个白名单文件
+secret-scan      PASS  阻断 0 条
+layer-contract   PASS  2 张表待接生产（不计阻塞）
+
+=== 明细 ===
+--- pytest-lakehouse ---
+    tx.delete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+672 passed, 10 skipped, 114 warnings in 73.16s (0:01:13)
+
+--- pytest-parity ---
+
+tools/unified-platform/tests/test_contract_parity.py ..............      [100%]
+
+============================== 14 passed in 3.06s ==============================
+
+--- pytest-tools ---
+tools/unified-platform/tests/test_toolchain.py ......................... [ 61%]
+............................................                             [100%]
+
+============================= 115 passed in 10.47s =============================
+
+--- mvn-unified-contract ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.031 s
+[INFO] Finished at: 2026-12-14T11:49:22+08:00
+[INFO] ------------------------------------------------------------------------
+
+--- spec-lint ---
 WARN  C06 [C-指标注册表.csv]  export.task.rows 端点 /portal/export/* 为跨切面指标，未绑定单一 OpenAPI 路径
 WARN  C06 [C-指标注册表.csv]  api.freshness_seconds 端点 所有 /portal/* 为跨切面指标，未绑定单一 OpenAPI 路径
 ==================================================================
 结果: PASS  errors=0 warnings=2
 
-=== portal_parity ===
-Portal 契约对拍通过：10 个端点、13 个错误码一致
+--- doc-consistency ---
+文档口径一致：台账 65 条（P0×17/P1×35/P2×13），18 篇版本头可解析，ADR 索引 69 条无断链
 
-=== doc_consistency ===
-文档口径一致：台账 65 条（P0×17/P1×35/P2×13），18 篇版本头可解析
+--- write-domain ---
+写域审计通过：3 处写点，全部在 1 个白名单文件内，覆盖 3 张表（dws_escape_daily、dws_income_daily、dws_warning_section_daily）
 
-=== image_pins ===
+--- secret-scan ---
 
-== 镜像固化: PASS（活跃入口与 deploy/images.env 一致） ==
+基线豁免 15 条（已人工确认）。
 
-=== workflow_check ===
-✓ 工程门禁自洽：8 个 job，gate 的 needs 覆盖全部引用，工具清单与脚本一一对应
+结论: PASS  阻断 0 条，新增 12 条
+
+--- layer-contract ---
+  dwd_toll_transaction: axle_count, confidence, coordinate_system, last_gantry_id, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, weight_kg
+  dwd_weigh_event: confidence, coordinate_system, media_id, passage_direction, pile_no, road_code, section_code, speed_kph, travel_direction, vehicle_type_code
+
+== 层间契约: PASS（Gold 指标要的表与列，Silver 全部产出；另有 2 张表待接生产（不计入阻塞）） ==
+

@@ -1,8 +1,8 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.11.1, pytest-9.0.2, pluggy-1.6.0
-rootdir: /workspace/repo
-collected 13 items
+rootdir: /workspace/car-monit-api
+collected 14 items
 
-tools/unified-platform/tests/test_contract_parity.py .............       [100%]
+tools/unified-platform/tests/test_contract_parity.py ..............      [100%]
 
-============================== 13 passed in 3.24s ==============================
+============================== 14 passed in 3.06s ==============================

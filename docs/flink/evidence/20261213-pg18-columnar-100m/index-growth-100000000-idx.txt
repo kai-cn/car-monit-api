@@ -1,0 +1,25 @@
+== 列存表 4 个索引：CREATE INDEX 时 vs 在线写入一轮后 ==
+采集时间: 2026-12-14T11:43:28+0800
+库: bench / 容器: pg18bench / PG: 18.7 citus 14.2-1
+
+-- 表/索引/总计 --
+  table  | indexes | total 
+---------+---------+-------
+ 2453 MB | 16 GB   | 19 GB
+(1 row)
+
+-- 单索引（在线写入后） --
+           relname           |  size   |   bytes    
+-----------------------------+---------+------------
+ idx_bench_col_plate_date    | 7336 MB | 7692427264
+ idx_bench_col_event_id      | 4743 MB | 4973215744
+ idx_bench_col_facility_time | 3863 MB | 4050305024
+ idx_bench_col_date_facility | 619 MB  |  649240576
+(4 rows)
+
+-- 行数核对 --
+   count   
+-----------
+ 100000000
+(1 row)
+

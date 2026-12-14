@@ -1,0 +1,23 @@
+== PG18 columnar 1e8 bench ==
+rows=100000000 reps=1 container=pg18bench out=/workspace/car-monit-api/docs/flink/evidence/20261213-pg18-columnar-100m
+started_at=2026-12-14T08:42:21+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：25995 MiB
+-- 数据时间跨度约 100000s（≈ 1.15 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  schema "bench_col" does not exist, skipping
+-- [columnar] 预热灌数（供建索引，不计入写入口径）
+-- [columnar] 预热灌数 567.076s  176343 行/s（无索引，冷盘）
+-- [columnar] 索引构建 1340.391s，索引体积 13187 MiB
+-- [columnar r1] 8898.772s  11237 行/s  19013 MiB（含索引）  199.3 B/行
+
+-- 已指定 --skip-queries：跳过查询对比（本文件只有写入口径）
+== 完成（仅写入） ==
