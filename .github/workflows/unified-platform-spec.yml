@@ -256,12 +256,30 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import os, secrets
+          import os, secrets, string
+
+          # openGauss 默认 password_policy=1 要求「大写/小写/数字/特殊字符至少三类」，
+          # 纯 token_hex（只有小写+数字两类）会被 gs_initdb / CREATE USER 直接拒绝。
+          # 特殊字符只取 URL 安全的 - 与 _，这样连接串里无需百分号转义。
+          ALPHABET = string.ascii_letters + string.digits + "-_"
+
+          def strong_password(length=32):
+              while True:
+                  value = "".join(secrets.choice(ALPHABET) for _ in range(length))
+                  classes = (
+                      any(c.islower() for c in value),
+                      any(c.isupper() for c in value),
+                      any(c.isdigit() for c in value),
+                      any(c in "-_" for c in value),
+                  )
+                  if all(classes):
+                      return value
+
           values = {
-              "OG_ADMIN_PASSWORD": secrets.token_hex(24),
-              "OG_TEST_INITIAL_PASSWORD": secrets.token_hex(24),
-              "OG_TEST_PASSWORD": secrets.token_hex(24),
-              "PG_TEST_PASSWORD": secrets.token_hex(24),
+              "OG_ADMIN_PASSWORD": strong_password(),
+              "OG_TEST_INITIAL_PASSWORD": strong_password(),
+              "OG_TEST_PASSWORD": strong_password(),
+              "PG_TEST_PASSWORD": strong_password(),
           }
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               for key, value in values.items():
@@ -274,6 +292,14 @@ jobs:
       # ③ openGauss 拒绝"新密码=旧密码"，ALTER 时必须换一个密码
       - name: 启动 openGauss 7
         run: |
+          # GitHub-hosted runner 直拉镜像站该镜像层会返回 CloudFront 403（同一 blob
+          # 连续多次复现）。优先用 deploy/images.env 基线镜像；拉不到时回退 Docker Hub
+          # 同 tag 镜像并打回基线 tag，保证下面 docker run 仍引用唯一基线名。
+          if ! docker pull docker.1ms.run/apecloud/opengauss:7.0.0; then
+            echo "::warning::镜像站拉取失败，回退 Docker Hub 同版本镜像"
+            docker pull docker.io/apecloud/opengauss:7.0.0
+            docker tag docker.io/apecloud/opengauss:7.0.0 docker.1ms.run/apecloud/opengauss:7.0.0
+          fi
           docker run -d --name og7 --privileged=true \
             -e single=1 -e GS_PASSWORD="$OG_ADMIN_PASSWORD" -e dbport=5432 \
             -p 5433:5432 docker.1ms.run/apecloud/opengauss:7.0.0
@@ -293,6 +319,11 @@ jobs:
 
       - name: 启动 PostgreSQL 18
         run: |
+          if ! docker pull docker.1ms.run/library/postgres:18.7; then
+            echo "::warning::镜像站拉取失败，回退 Docker Hub 同版本镜像"
+            docker pull docker.io/library/postgres:18.7
+            docker tag docker.io/library/postgres:18.7 docker.1ms.run/library/postgres:18.7
+          fi
           docker run -d --name pg18 -e POSTGRES_PASSWORD="$PG_TEST_PASSWORD" -p 5434:5432 docker.1ms.run/library/postgres:18.7
           for i in $(seq 1 30); do
             if docker exec pg18 pg_isready -U postgres >/dev/null 2>&1; then break; fi

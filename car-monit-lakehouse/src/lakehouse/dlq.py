@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import threading
@@ -157,29 +158,13 @@ def build_record(
         "topic": msg.topic,
         "partition": msg.partition,
         "offset": msg.offset,
-        "keySha256": __import__("hashlib").sha256(msg.key).hexdigest() if msg.key else None,
+        "keySha256": hashlib.sha256(msg.key).hexdigest() if msg.key else None,
         "rawLen": len(msg.value),
         "rawB64": base64.b64encode(protected).decode("ascii"),
         "rawProtection": protector.mode,
         "rawSchemaVersion": 1,
         "rawPreview": None,
     }
-
-
-def _safe_key(key: bytes | None) -> str | None:
-    if not key:
-        return None
-    try:
-        return key.decode("utf-8")
-    except UnicodeDecodeError:
-        return base64.b64encode(key).decode("ascii")
-
-
-def _preview(value: bytes, limit: int = 512) -> str:
-    try:
-        return value[:limit].decode("utf-8", errors="replace")
-    except Exception:  # noqa: BLE001
-        return ""
 
 
 def from_env(dlq_path: str, dlq_topic: str, kafka_bootstrap: str) -> DeadLetterSink:

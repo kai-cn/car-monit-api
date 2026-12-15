@@ -23,3 +23,9 @@
 - 路由覆盖门禁重新执行，验证所有 OpenAPI 路径和 HTTP 方法。
 - 镜像固化脚本必须将上述两处标记为有原因的豁免，不能产生未登记漂移。
 - 新 CI run 必须真正启动两种数据库容器并执行 DDL harness。
+
+## 后续变更（2026-12-15 审核）
+
+`e1de624b` 回滚镜像引用到镜像站基线后，`docker run` 不再出现 Docker Hub 镜像，
+`image_pins.py` 中为本工作流登记的两条 `opengauss` / `postgres` 环境豁免已无匹配对象，已删除。
+Docker Hub 仅作为 `docker pull` 失败时的同 tag 回退源保留在工作流中（见 ADR-UNIFIED-002 后续变更）。

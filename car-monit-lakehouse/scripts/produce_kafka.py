@@ -5,6 +5,14 @@
     python scripts/produce_kafka.py --file dlq.jsonl --from-dlq --topic traffic.raw.v1
 
 `--from-dlq` 会从死信记录里还原原始字节（base64）重新投递，用于修复上游后补数。
+
+死信格式（ADR-UNIFIED-012）：
+- 新记录带 ``rawProtection``，``rawB64`` 是 PayloadProtector 的输出（生产为 AES-GCM，
+  开发为 gzip），必须先解封得到 ``{"rawB64": ..., "keyB64": ...}`` 才能取回原始
+  value / key；明文 key 已被 ``keySha256`` 指纹取代。
+- 旧记录没有 ``rawProtection``，``rawB64`` 即原始 value，``key`` 为明文。
+  解封需要与服务相同的密钥环境变量（LAKEHOUSE_PAYLOAD_MODE / LAKEHOUSE_AES_KEYS /
+  LAKEHOUSE_AES_ACTIVE_KEY）。
 """
 
 from __future__ import annotations
@@ -17,6 +25,19 @@ import time
 from pathlib import Path
 
 
+def _unprotect_dlq_payload(blob: bytes) -> tuple[bytes | None, bytes]:
+    """解封新格式死信：返回 (原始 key 或 None, 原始 value)。"""
+
+    from lakehouse.config import Config
+    from lakehouse.crypto import PayloadProtector
+
+    protector = PayloadProtector.from_config(Config.load().crypto)
+    inner = json.loads(protector.unprotect(blob))
+    raw = base64.b64decode(inner["rawB64"])
+    key_b64 = inner.get("keyB64")
+    return (base64.b64decode(key_b64) if key_b64 else None), raw
+
+
 def load_records(path: Path, from_dlq: bool) -> list[tuple[bytes | None, bytes]]:
     out: list[tuple[bytes | None, bytes]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -25,8 +46,14 @@ def load_records(path: Path, from_dlq: bool) -> list[tuple[bytes | None, bytes]]
             continue
         record = json.loads(line)
         if from_dlq:
-            raw = base64.b64decode(record["rawB64"])
-            key = (record.get("key") or "").encode("utf-8") or None
+            blob = base64.b64decode(record["rawB64"])
+            if record.get("rawProtection"):
+                # 新格式：rawB64 是受保护的封装，直接投递等于把密文灌回业务主题。
+                key, raw = _unprotect_dlq_payload(blob)
+            else:
+                # 旧格式：rawB64 即原始 value，key 为明文。
+                raw = blob
+                key = (record.get("key") or "").encode("utf-8") or None
         else:
             value = record.get("value", record)
             raw = value.encode("utf-8") if isinstance(value, str) else json.dumps(value, ensure_ascii=False).encode("utf-8")
