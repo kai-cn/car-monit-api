@@ -1,5 +1,5 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.11.1, pytest-9.0.2, pluggy-1.6.0
+platform linux -- Python 3.11.1, pytest-9.2.0, pluggy-1.7.0
 rootdir: /workspace/repo
 collected 122 items
 
@@ -12,4 +12,4 @@ tools/unified-platform/tests/test_t11_gates.py .......                   [ 43%]
 tools/unified-platform/tests/test_toolchain.py ......................... [ 63%]
 ............................................                             [100%]
 
-============================= 122 passed in 12.40s =============================
+============================= 122 passed in 7.32s ==============================

@@ -4,7 +4,7 @@
 > 门禁 `--check` 会验证：引用必有定义、定义不重复、本文件与生成结果一致。
 > 改 ADR 之后请重跑 `--write`，否则 CI 红。
 
-共 **70** 条，分布在 6 个文件。
+共 **71** 条，分布在 6 个文件。
 
 | 编号 | 主题 | 状态 | 出处 | 另见 |
 |---|---|---|---|---|
@@ -78,6 +78,7 @@
 | ADR-068 | 服务区营收独立成表，无生产者时登记为 pending 而非填 0 | — | `docs/unified-platform/v1.0/15-工程决策记录.md`:219 | — |
 | ADR-069 | 设备日可用性为派生表，心跳超时 10 分钟，应在线分钟默认全天 | — | `docs/unified-platform/v1.0/15-工程决策记录.md`:251 | — |
 | ADR-070 | 缩略图契约改为 200 + MediaUrl（改契约，不改实现） | — | `docs/unified-platform/v1.0/15-工程决策记录.md`:284 | — |
+| ADR-071 | 物理主键与业务幂等键分离：event_seq 雪花 ID 作主键，event_id 保留为业务键 | — | `docs/unified-platform/v1.0/15-工程决策记录.md`:316 | — |
 
 ## 按文件分布
 
@@ -88,4 +89,4 @@
 | `docs/unified-platform/spec-legacy/05-ADR与待决事项.md` | 22 | ADR-001–ADR-022 |
 | `docs/unified-platform/v1.0/01-概要设计.md` | 1 | ADR-023–ADR-023 |
 | `docs/unified-platform/v1.0/11-架构复核与决策记录.md` | 18 | ADR-024–ADR-041 |
-| `docs/unified-platform/v1.0/15-工程决策记录.md` | 9 | ADR-062–ADR-070 |
+| `docs/unified-platform/v1.0/15-工程决策记录.md` | 10 | ADR-062–ADR-071 |

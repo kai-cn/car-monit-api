@@ -31,6 +31,25 @@
 #     （--queries-only 必须连 --indexes 一起给，否则输出会落到无索引那轮的
 #       queries-<rows>.csv 上，把原始证据覆盖掉）
 #   ./pg18-columnar-100m.sh --rows 100000000 --reps 1 --brin   # 用 BRIN 替掉日期 btree
+#   ./pg18-columnar-100m.sh --rows 100000000 --reps 1 --indexes --pk-only \
+#       --only heap --span-days 30 --id-mode snowflake --out <dir>  # 仅主键索引 + 分布式 ID
+#
+# --id-mode 做什么
+# ---------------
+# event_id 的形态与列类型（两种存储/所有查询共用同一表达式）：
+#   seq-text      text    'HG'||lpad(g,22,'0')         历史默认，单调顺序串
+#   uuid-text     text    md5(g)::uuid::text            当前生产 UUID 形态（随机）
+#   uuidv7-text   text    确定性 UUIDv7 字符串           时间有序，零 DDL 改动
+#   uuidv7        uuid    确定性 UUIDv7（原生 16 字节）  时间有序 + 缩键宽
+#   snowflake     bigint  确定性 64 位雪花 ID           时间有序 + 8 字节（推荐目标）
+# `--uuid-event-id` 保留为 `--id-mode uuid-text` 的别名，旧证据可复现。
+# 每种模式的数据文件与输出文件都带模式后缀，不会互相覆盖或复用错数据。
+#
+# --pk-only 做什么
+# ----------------
+# 只建主键（`ALTER TABLE ... ADD PRIMARY KEY (event_id)`），跳过另外 3 棵非主键索引。
+# 8 GiB cgroup 里 4 索引（13.8–14.6 GB）装不进 shared_buffers，只有单主键索引
+# （约 2.5 GB）能在 4 GB 缓冲下跑完 1 亿行。Q1/Q2 无支撑索引，跳过并如实标注。
 #
 # --brin 做什么
 # -------------
@@ -78,6 +97,8 @@ PORT=55418
 DB=bench
 INDEXES=0
 UUID_EVENT_ID=0
+ID_MODE=""
+PK_ONLY=0
 BRIN=0
 RAMP=0
 SPAN_DAYS=0
@@ -115,9 +136,34 @@ while [[ $# -gt 0 ]]; do
     --only) ONLY="$2"; shift 2 ;;
     --queries-only) QUERIES_ONLY=1; shift ;;
     --uuid-event-id) UUID_EVENT_ID=1; shift ;;
+    --id-mode) ID_MODE="$2"; shift 2 ;;
+    --pk-only) PK_ONLY=1; shift ;;
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
+
+# event_id 形态：`--uuid-event-id` 是 `--id-mode uuid-text` 的别名。
+# 默认 seq-text 保留旧证据的路径与数据文件命名（27 号及之前的命令可原样复现）。
+if [[ "$UUID_EVENT_ID" == "1" ]]; then
+  if [[ -n "$ID_MODE" && "$ID_MODE" != "uuid-text" ]]; then
+    echo "FATAL: --uuid-event-id 与 --id-mode $ID_MODE 冲突" >&2
+    exit 2
+  fi
+  ID_MODE="uuid-text"
+fi
+ID_MODE="${ID_MODE:-seq-text}"
+case "$ID_MODE" in
+  seq-text)    ID_TYPE="text";   ID_SUFFIX="";             ID_FILE_TAG="" ;;
+  uuid-text)   ID_TYPE="text";   ID_SUFFIX="-uuid";        ID_FILE_TAG="_uuid" ;;
+  uuidv7-text) ID_TYPE="text";   ID_SUFFIX="-uuidv7-text"; ID_FILE_TAG="_uuidv7text" ;;
+  uuidv7)      ID_TYPE="uuid";   ID_SUFFIX="-uuidv7";      ID_FILE_TAG="_uuidv7" ;;
+  snowflake)   ID_TYPE="bigint"; ID_SUFFIX="-snowflake";   ID_FILE_TAG="_snowflake" ;;
+  *) echo "FATAL: 未知 --id-mode：$ID_MODE（可选 seq-text|uuid-text|uuidv7-text|uuidv7|snowflake）" >&2; exit 2 ;;
+esac
+# --pk-only 只有在建索引形态下才有意义：显式打开 --indexes，避免"以为在测主键其实没索引"
+if [[ "$PK_ONLY" == "1" ]]; then
+  INDEXES=1
+fi
 
 # 带索引的跑批全部加 -idx 后缀：绝不能覆盖无索引的原始证据
 # 数据时间跨度：显式 --span-days 优先，否则沿用历史口径（ROWS/1000 秒，上限 30 天）。
@@ -135,11 +181,12 @@ fi
 
 SUFFIX=""
 [[ "$INDEXES" == "1" ]] && SUFFIX="-idx"
+[[ "$PK_ONLY" == "1" ]] && SUFFIX="$SUFFIX-pk"
 # BRIN 那轮单独一份证据：`-brin`（只有 BRIN）或 `-idx-brin`（3 btree + BRIN）
 [[ "$BRIN" == "1" ]] && SUFFIX="$SUFFIX-brin"
 [[ "$RAMP" == "1" ]] && SUFFIX="$SUFFIX-ramp"
-# event_id 形态：顺序串（默认）与 UUID 是两组数据，证据与数据文件都必须分开
-[[ "$UUID_EVENT_ID" == "1" ]] && SUFFIX="$SUFFIX-uuid"
+# event_id 形态：不同模式是两组数据，证据与数据文件都必须分开
+SUFFIX="$SUFFIX${ID_SUFFIX}"
 [[ -n "$SPAN_TAG" ]] && SUFFIX="$SUFFIX${SPAN_TAG}"
 
 # 造数文件名必须带行数，且**必须在 --rows 解析之后**再拼。
@@ -148,9 +195,7 @@ SUFFIX=""
 # 看起来只是"变慢了"，很难往文件路径上想。
 # UUID 形态的数据文件必须与顺序 ID 的分开：两者只差 event_id 一列，
 # 但复用同一个文件会让"UUID 轮"实际跑的是顺序数据，且**不会报错**。
-UUID_TAG=""
-[[ "$UUID_EVENT_ID" == "1" ]] && UUID_TAG="_uuid"
-DATA_FILE=/tmp/bench_pg18_${ROWS}${SPAN_TAG}${UUID_TAG}.bin
+DATA_FILE=/tmp/bench_pg18_${ROWS}${SPAN_TAG}${ID_FILE_TAG}.bin
 
 mkdir -p "$OUT_DIR"
 CSV="$OUT_DIR/bench-$ROWS$SUFFIX.csv"
@@ -166,11 +211,14 @@ PWCSV="$OUT_DIR/prewarm-$ROWS$SUFFIX.csv"
 if [[ -s "$LOG" ]]; then
   printf '\n===== 新的一轮 %s =====\n' "$(date -Is)" >>"$LOG"
 fi
-# 表头列数变了就不能往旧文件里追加：旧的无索引 CSV 是 7 列，现在是 9 列
-# （多了 index_seconds / index_bytes）。直接 append 会得到错列的行，
-# 而且**不会报错**——后面读 CSV 的人会看到一堆错位的数字。
+
+say() { echo "$@" | tee -a "$LOG"; }
+
+# 表头列数变了就不能往旧文件里追加：旧的无索引 CSV 是 7 列，后来是 9 列
+# （多了 index_seconds / index_bytes），本轮再加 wal_bytes 变成 10 列。
+# 直接 append 会得到错列的行，而且**不会报错**——后面读 CSV 的人会看到一堆错位的数字。
 # 这里检测到表头不匹配就把旧文件改名留档，再开新文件。
-HEADER="rows,storage,rep,seconds,rows_per_sec,table_bytes,bytes_per_row,index_seconds,index_bytes"
+HEADER="rows,storage,rep,seconds,rows_per_sec,table_bytes,bytes_per_row,index_seconds,index_bytes,wal_bytes"
 if [[ -f "$CSV" ]]; then
   existing=$(head -1 "$CSV")
   if [[ "$existing" != "$HEADER" ]]; then
@@ -181,8 +229,6 @@ fi
 if [[ ! -f "$CSV" ]]; then
   echo "$HEADER" >"$CSV"
 fi
-
-say() { echo "$@" | tee -a "$LOG"; }
 
 # `docker exec` 失败时会把 "OCI runtime exec failed: ..." 打到 stdout，
 # 一旦这个字符串被算术展开或喂给 bc，报的错是 `OCI: unbound variable` /
@@ -213,7 +259,7 @@ ddl() {
 DROP SCHEMA IF EXISTS $schema CASCADE;
 CREATE SCHEMA $schema;
 CREATE TABLE $schema.fact_capture (
-  event_id        text        NOT NULL,
+  event_id        $ID_TYPE    NOT NULL,
   event_time      timestamptz NOT NULL,
   business_date   date        NOT NULL,
   facility_id     text        NOT NULL,
@@ -244,6 +290,13 @@ SQL
 #   (facility_id, event_time)        抓拍列表 keyset 分页
 index_ddl() {
   local schema="$1"
+  if [[ "$PK_ONLY" == "1" ]]; then
+    # 主键口径：PG 的主键 = NOT NULL + 唯一 btree 索引。直接 ADD PRIMARY KEY 由 PG
+    # 建唯一索引（与 CREATE UNIQUE INDEX 物理成本相同），另外 3 棵非主键索引跳过。
+    # 8 GiB cgroup 下 4 索引装不进 shared_buffers，只有单主键索引能跑完 1 亿行。
+    echo "ALTER TABLE $schema.fact_capture ADD CONSTRAINT ${schema}_fact_capture_pkey PRIMARY KEY (event_id);"
+    return
+  fi
   # BRIN 只替日期那一棵：另外三棵各自对应点查/轨迹/分页，BRIN 替不了。
   # pages_per_range 用默认 128（约 1 MB 堆页 / 一个 range），不为了跑分调参——
   # 调小了索引变大、调大了裁剪变粗，两个方向都能"调出"好看的数字。
@@ -274,20 +327,44 @@ CREATE INDEX        idx_${schema}_facility_time   ON $schema.fact_capture (facil
 SQL
 }
 
+# event_id 生成表达式：造数与 Q3 点查**必须共用**同一个函数。
+# 旧脚本 Q3 写死 `'HG'||lpad(...)`，在 UUID 轮上查的是 0 行（27 号用 --skip-queries
+# 绕开了），这是个现存缺陷。这里按模式统一产出，Q3 传 ROWS/2 即可命中一行。
+# 公式与 28 号 §4.2 一致：UUIDv7 第 13 位 hex='7'、第 17 位 hex='8'，严格单调。
+event_id_expr() {
+  local g="$1"
+  case "$ID_MODE" in
+    seq-text)
+      printf "'HG' || lpad((%s)::text, 22, '0')" "$g"
+      ;;
+    uuid-text)
+      printf 'md5((%s)::text)::uuid::text' "$g"
+      ;;
+    uuidv7-text|uuidv7)
+      local ms="(1793462400000 + ((${g})::bigint * ${SPAN_SEC} * 1000) / ${ROWS})"
+      local hex="lpad(to_hex(${ms}),12,'0') || '7' || lpad(to_hex((${g}) % 4096),3,'0') || '8' || substr(md5((${g})::text),1,15)"
+      local u="substr(${hex},1,8)||'-'||substr(${hex},9,4)||'-'||substr(${hex},13,4)||'-'||substr(${hex},17,4)||'-'||substr(${hex},21,12)"
+      if [[ "$ID_MODE" == "uuidv7" ]]; then
+        printf '(%s)::uuid' "$u"
+      else
+        printf '%s' "$u"
+      fi
+      ;;
+    snowflake)
+      local ms="(1793462400000 + ((${g})::bigint * ${SPAN_SEC} * 1000) / ${ROWS} - 1704067200000)"
+      printf '%s' "((((${ms}) << 22) | (1::bigint << 12) | (((${g})::bigint) % 4096))::bigint)"
+      ;;
+  esac
+}
+
 # 生成 SQL：确定性（同 --rows 同内容），不依赖 random()
 gen_sql() {
-  # event_id 形态：默认是单调顺序串（历史口径）；--uuid-event-id 换成真 UUID 形态。
-  # 25 号文档 §4 已经指出 Q3 的 2,700× 是"event_id 单调"的副产品——生产是 UUID，
-  # 所以既不能拿它证明点查能力，也不能拿它估 UNIQUE(event_id) 的写入代价：
-  # 顺序插入永远在最右页，UUID 插入在整棵 B-tree 上均匀分布（同 plate_key 的 md5）。
-  local event_id_expr="'HG' || lpad(g::text, 22, '0')"
-  if [[ "$UUID_EVENT_ID" == "1" ]]; then
-    event_id_expr="md5(g::text)::uuid::text"
-  fi
+  local id_expr
+  id_expr=$(event_id_expr "g")
   cat <<SQL
 COPY (
   SELECT
-    $event_id_expr                                               AS event_id,
+    $id_expr                                                      AS event_id,
     TIMESTAMPTZ '2026-11-01 00:00:00+08'
       + ((g::bigint * $SPAN_SEC) / $ROWS) * INTERVAL '1 second'    AS event_time,
     (DATE '2026-11-01' + ((((g::bigint * $SPAN_SEC) / $ROWS) / 86400)::int)) AS business_date,
@@ -437,7 +514,8 @@ run_one() {
   "${PSQL[@]}" -c "$(ddl "$schema" "$storage")" >>"$LOG" 2>&1
   "${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
 
-  local t0 t1 sec rps bytes bpr
+  local t0 t1 sec rps bytes bpr lsn0 wal
+  lsn0=$("${PSQL[@]}" -Atc "SELECT pg_current_wal_lsn()" 2>&1)
   t0=$(date +%s.%N)
   "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
   t1=$(date +%s.%N)
@@ -445,9 +523,11 @@ run_one() {
   rps=$(echo "scale=0; $ROWS / $sec" | bc)
   bytes=$(require_num "表体积" "$("${PSQL[@]}" -Atc "SELECT pg_total_relation_size('$schema.fact_capture')" 2>&1)")
   bpr=$(echo "scale=1; $bytes / $ROWS" | bc)
+  # WAL 量：COPY 前后的 LSN 差，是主键随机写放大的直接指标（索引页脏写会额外产生 WAL）
+  wal=$(require_num "WAL 字节" "$("${PSQL[@]}" -Atc "SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '$lsn0'::pg_lsn)::bigint" 2>&1)")
 
-  say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB  ${bpr} B/行"
-  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,0,0" >>"$CSV"
+  say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB  ${bpr} B/行  WAL $((wal / 1024 / 1024)) MiB"
+  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,0,0,$wal" >>"$CSV"
 }
 
 # 带索引的写入口径（与无索引那轮**不同**，这是刻意的）
@@ -483,11 +563,12 @@ prepare_indexed() {
 
   local it0 it1 idx_sql want got
   idx_sql=$(index_ddl "$schema")
-  # 期望索引数 = DDL 里的 CREATE 行数。**必须校验**：
+  # 期望索引数 = DDL 里的 CREATE 行数（--pk-only 时是 ALTER TABLE ... ADD PRIMARY KEY）。
+  # **必须校验**：
   # citus_columnar 对非 btree 访问方法会报 `unsupported access method`，
   # 而 psql 的退出码曾被忽略，于是"建索引失败"被记成"0.1 秒建了 0 MiB 索引"，
   # 后面照常跑完、照常出 CSV——一个完全无效的对照组看起来像成功的实验。
-  want=$(printf '%s\n' "$idx_sql" | grep -c '^CREATE')
+  want=$(printf '%s\n' "$idx_sql" | grep -cE '^(CREATE|ALTER TABLE)')
   it0=$(date +%s.%N)
   if ! "${PSQL[@]}" -c "$idx_sql" >>"$LOG" 2>&1; then
     say "FATAL: [$label] 索引创建失败（期望 $want 个），见 $LOG"
@@ -520,7 +601,8 @@ run_one_indexed() {
   "${PSQL[@]}" -c "TRUNCATE $schema.fact_capture" >>"$LOG" 2>&1
   "${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
 
-  local t0 t1 sec rps bytes bpr
+  local t0 t1 sec rps bytes bpr lsn0 wal
+  lsn0=$("${PSQL[@]}" -Atc "SELECT pg_current_wal_lsn()" 2>&1)
   t0=$(date +%s.%N)
   "${PSQL[@]}" -c "COPY $schema.fact_capture FROM '$DATA_FILE' WITH (FORMAT binary)" >>"$LOG" 2>&1
   t1=$(date +%s.%N)
@@ -529,9 +611,10 @@ run_one_indexed() {
   # 带索引时 pg_total_relation_size 含索引体积，报告里要说明这一点
   bytes=$(require_num "表体积" "$("${PSQL[@]}" -Atc "SELECT pg_total_relation_size('$schema.fact_capture')" 2>&1)")
   bpr=$(echo "scale=1; $bytes / $ROWS" | bc)
+  wal=$(require_num "WAL 字节" "$("${PSQL[@]}" -Atc "SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '$lsn0'::pg_lsn)::bigint" 2>&1)")
 
-  say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB（含索引）  ${bpr} B/行"
-  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,$IDX_SEC,$IDX_BYTES" >>"$CSV"
+  say "-- [$label r$rep] $(printf '%.3f' "$sec")s  ${rps} 行/s  $((bytes / 1024 / 1024)) MiB（含索引）  ${bpr} B/行  WAL $((wal / 1024 / 1024)) MiB"
+  echo "$ROWS,$label,$rep,$sec,$rps,$bytes,$bpr,$IDX_SEC,$IDX_BYTES,$wal" >>"$CSV"
 }
 
 # --only / --queries-only：带索引的 1 亿行跑批一轮就要 1 小时以上，中途要能
@@ -614,36 +697,50 @@ SQL
 
 echo "query,seconds" >"$QCSV"
 
+# 查询阶段前先显式 CHECKPOINT：大表 COPY（2500 万行就写 16–24 GiB WAL）结束后，
+# 后台 checkpointer 还在刷十几 GiB 脏页，立刻跑 Q1/Q2 会把"刷盘 I/O"记到查询头上。
+# 20261215 主键实验里同一句 count(DISTINCT) 两趟出现 2.2 s vs 256.7 s（100 倍抖动），
+# 四档各撞一次、只是趟次不同——就是这个问题。CHECKPOINT 是同步的，返回即刷完。
+"${PSQL[@]}" -c "CHECKPOINT" >>"$LOG" 2>&1
+
 # Q1 的查询日期必须落在**有数据的区间内**，否则测的是"扫一个空日期"。
 # 造数公式是 `(g/1000) % 2592000` 秒（30 天循环）：
 #   1 亿行 → 覆盖 30 天，2026-11-15 有数据；
 #   100 万行 → 只覆盖约 16 分钟，全落在 2026-11-01，2026-11-15 是 0 行。
 # 冒烟时实测到这一点（0.141ms、rows=0.00），原脚本写死 11-15 会让低行数
 # 档位的 Q1 变成"扫空表"，数字好看但没意义。这里按数据实际分布取中位日。
-Q1_DATE=$("${PSQL[@]}" -Atc "
-  SELECT business_date FROM bench_heap.fact_capture
-  GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1" 2>&1)
-Q1_DATE=$(require_num "Q1 日期（取不到说明表为空）" "$(echo "$Q1_DATE" | tr -d '-')")
-Q1_DATE="${Q1_DATE:0:4}-${Q1_DATE:4:2}-${Q1_DATE:6:2}"
-say "-- Q1 聚合日期取数据中行数最多的一天：$Q1_DATE"
+if [[ "$PK_ONLY" != "1" ]]; then
+  Q1_DATE=$("${PSQL[@]}" -Atc "
+    SELECT business_date FROM bench_heap.fact_capture
+    GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1" 2>&1)
+  Q1_DATE=$(require_num "Q1 日期（取不到说明表为空）" "$(echo "$Q1_DATE" | tr -d '-')")
+  Q1_DATE="${Q1_DATE:0:4}-${Q1_DATE:4:2}-${Q1_DATE:6:2}"
+  say "-- Q1 聚合日期取数据中行数最多的一天：$Q1_DATE"
+else
+  say "-- --pk-only：跳过 Q1/Q2（没有支撑索引，走全表扫描与主键无关），只跑 Q3 点查"
+fi
 # --only heap / --only columnar 时另一张表根本不存在，查询阶段必须跟着收窄。
 # 曾经无条件跑两个 schema：--only 那轮的另一半会报"relation does not exist"，
 # 而 query() 只是打个"取时间失败"就继续，日志看起来像跑完了、CSV 里少一半行。
 QUERY_SCHEMAS=(bench_heap bench_col)
 [[ "$ONLY" == "heap" ]]     && QUERY_SCHEMAS=(bench_heap)
 [[ "$ONLY" == "columnar" ]] && QUERY_SCHEMAS=(bench_col)
+# Q3 的谓词必须跟造数同一表达式（旧脚本写死顺序串，UUID 轮上查的是 0 行）
+POINT_ID=$(event_id_expr "$((ROWS/2))")
 for schema in "${QUERY_SCHEMAS[@]}"; do
   label=${schema#bench_}
-  # Q1 单日按门架聚合（Gold 5m 主题的典型形态）
-  query "$schema" "$label:agg_1d" \
-    "SELECT facility_id, count(*), sum(speed_kph) FROM $schema.fact_capture
-     WHERE business_date = DATE '$Q1_DATE' GROUP BY 1"
-  # Q2 全表去重计数（大屏"全省总流量"口径）
-  query "$schema" "$label:count_distinct" \
-    "SELECT count(DISTINCT plate_key) FROM $schema.fact_capture WHERE business_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-07'"
+  if [[ "$PK_ONLY" != "1" ]]; then
+    # Q1 单日按门架聚合（Gold 5m 主题的典型形态）
+    query "$schema" "$label:agg_1d" \
+      "SELECT facility_id, count(*), sum(speed_kph) FROM $schema.fact_capture
+       WHERE business_date = DATE '$Q1_DATE' GROUP BY 1"
+    # Q2 全表去重计数（大屏"全省总流量"口径）
+    query "$schema" "$label:count_distinct" \
+      "SELECT count(DISTINCT plate_key) FROM $schema.fact_capture WHERE business_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-07'"
+  fi
   # Q3 点查（详情页）
   query "$schema" "$label:point" \
-    "SELECT event_id, speed_kph FROM $schema.fact_capture WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0')"
+    "SELECT event_id, speed_kph FROM $schema.fact_capture WHERE event_id = $POINT_ID"
 done
 
 say ""
@@ -660,14 +757,16 @@ if [[ "$INDEXES" == "1" || "$BRIN" == "1" ]]; then
     # 无条件 EXPLAIN 会往证据文件里写两段 "relation does not exist"。
     for _s in "${QUERY_SCHEMAS[@]}"; do
       _label=${_s#bench_}
-      echo "### $_label Q1 (agg_1d, date=$Q1_DATE)"
-      "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
-        SELECT facility_id, count(*), sum(speed_kph) FROM $_s.fact_capture
-        WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
+      if [[ "$PK_ONLY" != "1" ]]; then
+        echo "### $_label Q1 (agg_1d, date=$Q1_DATE)"
+        "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+          SELECT facility_id, count(*), sum(speed_kph) FROM $_s.fact_capture
+          WHERE business_date = DATE '$Q1_DATE' GROUP BY 1;" 2>&1
+      fi
       echo "### $_label Q3 (point)"
       "${PSQL[@]}" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
         SELECT event_id, speed_kph FROM $_s.fact_capture
-        WHERE event_id = 'HG' || lpad(($ROWS/2)::text, 22, '0');" 2>&1
+        WHERE event_id = $POINT_ID;" 2>&1
     done
   } >"$OUT_DIR/explain-$ROWS$SUFFIX.txt" 2>&1
   say "执行计划已写入 $OUT_DIR/explain-$ROWS$SUFFIX.txt"
@@ -676,7 +775,7 @@ if [[ "$INDEXES" == "1" || "$BRIN" == "1" ]]; then
   # 拼 schema 前缀后 `::regclass` 会按 search_path 解析失败（冒烟实测报
   # `relation "idx_bench_heap_event_id" does not exist`）。
   "${PSQL[@]}" -Atc "
-    SELECT n.nspname || '.' || c.relname || ' unique=' || i.indisunique
+    SELECT n.nspname || '.' || c.relname || ' unique=' || i.indisunique || ' primary=' || i.indisprimary
     FROM pg_index i
     JOIN pg_class c ON c.oid = i.indexrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace

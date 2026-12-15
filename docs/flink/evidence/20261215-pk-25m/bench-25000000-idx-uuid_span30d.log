@@ -1,0 +1,41 @@
+== PG18 columnar 1e8 bench ==
+rows=25000000 reps=1 container=pg18bench out=docs/flink/evidence/20261215-pk-25m
+started_at=2026-12-15T16:41:41+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 生成数据文件（不计入写入吞吐）
+-- 生成耗时 93.576196029s，文件 6777 MiB，284 B/行（binary COPY）
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  schema "bench_heap" does not exist, skipping
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 209.226s  119488 行/s（无索引，冷盘）
+-- [heap] 索引构建 499.982s，索引体积 3736 MiB（4 个）
+-- [heap r1] 788.722s  31696 行/s  10852 MiB（含索引）  455.1 B/行  WAL 22742 MiB
+
+== 查询对比（heap vs columnar，同数据） ==
+-- Q1 聚合日期取数据中行数最多的一天：2026-11-04
+  [heap:agg_1d#1] 4.1686s
+  [heap:agg_1d#2] 0.2510s
+  [heap:count_distinct#1] 24.2097s
+  [heap:count_distinct#2] 253.8140s
+  [heap:point#1] 0.0238s
+  [heap:point#2] 0.0018s
+
+finished_at=2026-12-15T17:18:07+08:00
+
+== 执行计划（索引命中证据） ==
+执行计划已写入 docs/flink/evidence/20261215-pk-25m/explain-25000000-idx-uuid_span30d.txt
+bench_heap.idx_bench_heap_date_facility unique=false primary=false
+bench_heap.idx_bench_heap_event_id unique=true primary=false
+bench_heap.idx_bench_heap_facility_time unique=false primary=false
+bench_heap.idx_bench_heap_plate_date unique=false primary=false
+CSV: docs/flink/evidence/20261215-pk-25m/bench-25000000-idx-uuid_span30d.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）
