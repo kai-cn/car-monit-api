@@ -5,4 +5,4 @@ collected 14 items
 
 tools/unified-platform/tests/test_contract_parity.py ..............      [100%]
 
-============================== 14 passed in 2.24s ==============================
+============================== 14 passed in 2.21s ==============================

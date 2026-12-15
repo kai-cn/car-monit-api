@@ -25,17 +25,17 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.ruoyi.contract.jcs.JcsStructureTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.ruoyi.contract.jcs.JcsStructureTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.ruoyi.contract.jcs.JcsStructureTest
 [INFO] Running com.ruoyi.contract.jcs.JcsNumberTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.ruoyi.contract.jcs.JcsNumberTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.ruoyi.contract.jcs.JcsNumberTest
 [INFO] Running com.ruoyi.contract.GateCanFailTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.ruoyi.contract.GateCanFailTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.ruoyi.contract.GateCanFailTest
 [INFO] Running com.ruoyi.contract.hash.PayloadHashTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.ruoyi.contract.hash.PayloadHashTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.ruoyi.contract.hash.PayloadHashTest
 [INFO] Running com.ruoyi.contract.validate.EventValidatorTest
-[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.ruoyi.contract.validate.EventValidatorTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.ruoyi.contract.validate.EventValidatorTest
 [INFO] Running com.ruoyi.contract.ContractModuleTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.ruoyi.contract.ContractModuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.ruoyi.contract.ContractModuleTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -44,6 +44,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  0.894 s
-[INFO] Finished at: 2026-12-15T19:03:06+08:00
+[INFO] Total time:  0.878 s
+[INFO] Finished at: 2026-12-15T19:05:13+08:00
 [INFO] ------------------------------------------------------------------------

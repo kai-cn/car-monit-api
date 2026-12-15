@@ -30,4 +30,4 @@ tests/test_gold_pipeline.py::TestMissingInput::test_zero_events_is_empty_not_deg
     tx.delete(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-701 passed, 10 skipped, 119 warnings in 85.08s (0:01:25)
+701 passed, 10 skipped, 119 warnings in 84.08s (0:01:24)
