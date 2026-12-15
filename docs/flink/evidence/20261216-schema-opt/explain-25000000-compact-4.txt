@@ -1,0 +1,57 @@
+### compact Q1 (agg_1d, date=2026-11-04)
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=63.388..72.890 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=13788
+   ->  Gather Merge (actual time=63.376..72.765 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=13788
+         ->  Sort (actual time=49.190..49.204 rows=428.00 loops=5)
+               Sort Key: facility_id
+               Sort Method: quicksort  Memory: 41kB
+               Buffers: shared hit=13788
+               Worker 0:  Sort Method: quicksort  Memory: 41kB
+               Worker 1:  Sort Method: quicksort  Memory: 41kB
+               Worker 2:  Sort Method: quicksort  Memory: 41kB
+               Worker 3:  Sort Method: quicksort  Memory: 41kB
+               ->  Partial HashAggregate (actual time=49.106..49.129 rows=428.00 loops=5)
+                     Group Key: facility_id
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=13760
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     Worker 3:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Bitmap Heap Scan on fact_capture (actual time=11.125..26.255 rows=166666.80 loops=5)
+                           Recheck Cond: (business_date = '2026-11-04'::date)
+                           Heap Blocks: exact=2675
+                           Buffers: shared hit=13760
+                           Worker 0:  Heap Blocks: exact=2185
+                           Worker 1:  Heap Blocks: exact=2617
+                           Worker 2:  Heap Blocks: exact=2647
+                           Worker 3:  Heap Blocks: exact=2698
+                           ->  Bitmap Index Scan on idx_bench_compact_date_facility (actual time=23.416..23.417 rows=833334.00 loops=1)
+                                 Index Cond: (business_date = '2026-11-04'::date)
+                                 Index Searches: 1
+                                 Buffers: shared hit=858
+ Planning:
+   Buffers: shared hit=260
+ Planning Time: 1.150 ms
+ Execution Time: 87.261 ms
+(39 rows)
+
+### compact Q3 (point)
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_compact_event_id on fact_capture (actual time=0.021..0.022 rows=1.00 loops=1)
+   Index Cond: (event_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=170
+ Planning Time: 1.013 ms
+ Execution Time: 0.042 ms
+(8 rows)
+

@@ -1,0 +1,49 @@
+### legacy Q1 (agg_1d, date=2026-11-04)
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=3516.972..3582.710 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=263895 read=394037 written=749
+   ->  Gather Merge (actual time=3516.954..3582.310 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=263895 read=394037 written=749
+         ->  Sort (actual time=3502.174..3502.186 rows=428.00 loops=5)
+               Sort Key: facility_id
+               Sort Method: quicksort  Memory: 68kB
+               Buffers: shared hit=263895 read=394037 written=749
+               Worker 0:  Sort Method: quicksort  Memory: 68kB
+               Worker 1:  Sort Method: quicksort  Memory: 68kB
+               Worker 2:  Sort Method: quicksort  Memory: 68kB
+               Worker 3:  Sort Method: quicksort  Memory: 68kB
+               ->  Partial HashAggregate (actual time=3501.657..3501.796 rows=428.00 loops=5)
+                     Group Key: facility_id
+                     Batches: 1  Memory Usage: 192kB
+                     Buffers: shared hit=263863 read=394037 written=749
+                     Worker 0:  Batches: 1  Memory Usage: 192kB
+                     Worker 1:  Batches: 1  Memory Usage: 192kB
+                     Worker 2:  Batches: 1  Memory Usage: 192kB
+                     Worker 3:  Batches: 1  Memory Usage: 192kB
+                     ->  Parallel Seq Scan on fact_capture (actual time=770.835..3471.211 rows=166666.80 loops=5)
+                           Filter: (business_date = '2026-11-04'::date)
+                           Rows Removed by Filter: 4833333
+                           Buffers: shared hit=263863 read=394037 written=749
+ Planning:
+   Buffers: shared hit=275
+ Planning Time: 1.126 ms
+ Execution Time: 3597.036 ms
+(31 rows)
+
+### legacy Q3 (point)
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_legacy_event_id on fact_capture (actual time=0.024..0.025 rows=1.00 loops=1)
+   Index Cond: (event_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=165
+ Planning Time: 0.984 ms
+ Execution Time: 0.043 ms
+(8 rows)
+

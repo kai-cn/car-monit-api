@@ -1,0 +1,4 @@
+### legacy Q3 (point)
+ERROR:  relation "bench_legacy.fact_capture" does not exist
+LINE 1: ...FFERS, COSTS OFF) SELECT event_id, speed_kph FROM bench_lega...
+                                                             ^

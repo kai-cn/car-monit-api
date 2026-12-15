@@ -1,0 +1,5 @@
+schema,index_mode,index_name,bytes
+compact,4,idx_bench_compact_plate_date,1015316480
+compact,4,idx_bench_compact_facility_time,788586496
+compact,4,idx_bench_compact_event_id,561561600
+compact,4,idx_bench_compact_date_facility,176144384

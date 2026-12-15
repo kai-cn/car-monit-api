@@ -1,0 +1,7 @@
+schema,index_mode,query,pass,seconds
+compact,4,agg_1d,1,.3232
+compact,4,agg_1d,2,.0868
+compact,4,count_distinct,1,19.0402
+compact,4,count_distinct,2,1.8079
+compact,4,point,1,.0033
+compact,4,point,2,.0014

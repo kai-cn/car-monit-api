@@ -1,0 +1,2 @@
+schema,index_mode,index_name,bytes
+legacy,pk,bench_legacy_fact_capture_pkey,2246197248

@@ -1,0 +1,13 @@
+### compact Q3 (point)
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Index Scan using bench_compact_fact_capture_pkey on fact_capture (actual time=2.035..2.035 rows=1.00 loops=1)
+   Index Cond: (event_id = '380386462924804224'::bigint)
+   Index Searches: 1
+   Buffers: shared read=5
+ Planning:
+   Buffers: shared hit=74 read=25
+ Planning Time: 5.723 ms
+ Execution Time: 2.057 ms
+(8 rows)
+

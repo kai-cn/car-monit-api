@@ -1,0 +1,2 @@
+schema,index_mode,index_name,bytes
+compact,pk,bench_compact_fact_capture_pkey,2246197248
