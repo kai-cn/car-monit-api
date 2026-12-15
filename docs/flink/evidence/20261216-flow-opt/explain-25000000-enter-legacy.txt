@@ -1,0 +1,49 @@
+### legacy point
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Index Scan using pk_legacy_flow_enter on flow_enter (actual time=0.030..0.030 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 0.930 ms
+ Execution Time: 0.071 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=70.845..80.176 rows=120.00 loops=1)
+   Group Key: entollstationid
+   Buffers: shared hit=73034
+   ->  Gather Merge (actual time=70.837..80.141 rows=480.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=73034
+         ->  Sort (actual time=67.565..67.569 rows=120.00 loops=4)
+               Sort Key: entollstationid
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=73034
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               Worker 2:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate (actual time=67.457..67.465 rows=120.00 loops=4)
+                     Group Key: entollstationid
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=73010
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_legacy_flow_enter_time on flow_enter (actual time=0.035..34.114 rows=208333.50 loops=4)
+                           Index Cond: ((entime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (entime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=73010
+ Planning:
+   Buffers: shared hit=170
+ Planning Time: 1.375 ms
+ Execution Time: 80.295 ms
+(29 rows)
+
+

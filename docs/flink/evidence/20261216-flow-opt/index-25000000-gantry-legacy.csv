@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+gantry,legacy,pk_legacy_flow_gantry,1015316480
+gantry,legacy,ix_legacy_flow_gantry_plate_time,1015275520
+gantry,legacy,ix_legacy_flow_gantry_time,1859584

@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+archive,legacy,ix_legacy_raw_archive_plate_time,1696423936
+archive,legacy,pk_legacy_raw_archive,1476304896
+archive,legacy,ix_legacy_raw_archive_time,234217472

@@ -1,0 +1,9 @@
+table,mode,query,pass,seconds
+outbox,legacy,point,1,0.0036
+outbox,legacy,point,2,0.0020
+outbox,legacy,pending100,1,0.0020
+outbox,legacy,pending100,2,0.0018
+outbox,legacy,status_count,1,63.4256
+outbox,legacy,status_count,2,15.4164
+outbox,legacy,latest20,1,5.7899
+outbox,legacy,latest20,2,37.0206

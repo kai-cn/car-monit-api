@@ -1,0 +1,51 @@
+### legacy point
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Index Scan using pk_legacy_flow_cxzt on flow_cxzt (actual time=1.876..1.877 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared read=4
+ Planning:
+   Buffers: shared hit=124 read=1
+ Planning Time: 2.085 ms
+ Execution Time: 1.924 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=3183.516..3249.175 rows=8.00 loops=1)
+   Group Key: servicename
+   Buffers: shared hit=522595 read=776359
+   ->  Gather Merge (actual time=3183.502..3249.160 rows=40.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=522595 read=776359
+         ->  Sort (actual time=3169.057..3169.059 rows=8.00 loops=5)
+               Sort Key: servicename
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=522595 read=776359
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               Worker 2:  Sort Method: quicksort  Memory: 25kB
+               Worker 3:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=3169.001..3169.003 rows=8.00 loops=5)
+                     Group Key: servicename
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=522563 read=776359
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     Worker 3:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Seq Scan on flow_cxzt (actual time=2209.927..3148.533 rows=166666.80 loops=5)
+                           Filter: ((crosstime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (crosstime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Rows Removed by Filter: 4833333
+                           Buffers: shared hit=522563 read=776359
+ Planning:
+   Buffers: shared hit=155
+ Planning Time: 1.089 ms
+ Execution Time: 3269.443 ms
+(31 rows)
+
+

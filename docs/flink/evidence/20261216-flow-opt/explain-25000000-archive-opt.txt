@@ -1,0 +1,50 @@
+### opt point
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Index Only Scan using pk_opt_raw_archive on raw_archive (actual time=0.049..0.050 rows=1.00 loops=1)
+   Index Cond: (event_id = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::uuid)
+   Heap Fetches: 1
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 1.087 ms
+ Execution Time: 0.085 ms
+(9 rows)
+
+
+### opt day_agg
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=73.273..86.018 rows=1.00 loops=1)
+   Group Key: source_table
+   Buffers: shared hit=141505
+   ->  Gather Merge (actual time=73.265..86.010 rows=4.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=141505
+         ->  Sort (actual time=70.314..70.314 rows=1.00 loops=4)
+               Sort Key: source_table
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=141505
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               Worker 2:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=70.297..70.301 rows=1.00 loops=4)
+                     Group Key: source_table
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=141484
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_opt_raw_archive_time on raw_archive (actual time=0.048..48.840 rows=208333.50 loops=4)
+                           Index Cond: ((capture_time >= '2026-11-16 00:00:00'::timestamp without time zone) AND (capture_time < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=141484
+ Planning:
+   Buffers: shared hit=231
+ Planning Time: 1.153 ms
+ Execution Time: 86.126 ms
+(29 rows)
+
+

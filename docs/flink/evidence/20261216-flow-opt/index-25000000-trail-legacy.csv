@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+trail,legacy,ix_legacy_trail_fitting_time,1695318016
+trail,legacy,ix_legacy_trail_fitting_cid,1476304896
+trail,legacy,ix_legacy_trail_fitting_plate_time,1015275520

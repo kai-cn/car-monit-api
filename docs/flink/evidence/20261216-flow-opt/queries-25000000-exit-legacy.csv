@@ -1,0 +1,9 @@
+table,mode,query,pass,seconds
+exit,legacy,point,1,0.0029
+exit,legacy,point,2,0.0017
+exit,legacy,plate_range,1,28.1458
+exit,legacy,plate_range,2,0.5894
+exit,legacy,day_agg,1,4.4450
+exit,legacy,day_agg,2,0.0966
+exit,legacy,latest20,1,0.0019
+exit,legacy,latest20,2,0.0015

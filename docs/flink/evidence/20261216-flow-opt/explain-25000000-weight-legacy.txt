@@ -1,0 +1,51 @@
+### legacy point
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Index Scan using pk_legacy_flow_weight on flow_weight (actual time=3.191..3.192 rows=1.00 loops=1)
+   Index Cond: ((datauuid)::text = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::text)
+   Index Searches: 1
+   Buffers: shared read=5
+ Planning:
+   Buffers: shared hit=136 read=1
+ Planning Time: 1.880 ms
+ Execution Time: 3.230 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=6611.944..6671.255 rows=428.00 loops=1)
+   Group Key: "siteId"
+   Buffers: shared hit=522548 read=1177004
+   ->  Gather Merge (actual time=6611.930..6671.123 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=522548 read=1177004
+         ->  Sort (actual time=6597.496..6597.507 rows=428.00 loops=5)
+               Sort Key: "siteId"
+               Sort Method: quicksort  Memory: 41kB
+               Buffers: shared hit=522548 read=1177004
+               Worker 0:  Sort Method: quicksort  Memory: 41kB
+               Worker 1:  Sort Method: quicksort  Memory: 41kB
+               Worker 2:  Sort Method: quicksort  Memory: 41kB
+               Worker 3:  Sort Method: quicksort  Memory: 41kB
+               ->  Partial HashAggregate (actual time=6597.217..6597.260 rows=428.00 loops=5)
+                     Group Key: "siteId"
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=522516 read=1177004
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     Worker 3:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Seq Scan on flow_weight (actual time=3318.805..6579.370 rows=166666.80 loops=5)
+                           Filter: (("checkTime" >= '2026-11-16 00:00:00'::timestamp without time zone) AND ("checkTime" < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Rows Removed by Filter: 4833333
+                           Buffers: shared hit=522516 read=1177004
+ Planning:
+   Buffers: shared hit=132 read=1
+ Planning Time: 1.149 ms
+ Execution Time: 6692.129 ms
+(31 rows)
+
+

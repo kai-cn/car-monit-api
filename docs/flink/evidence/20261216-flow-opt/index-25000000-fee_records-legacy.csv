@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+fee_records,legacy,ix_legacy_flow_fee_time,1242816512
+fee_records,legacy,pk_legacy_flow_fee,1015316480
+fee_records,legacy,ix_legacy_flow_fee_plate_time,1015275520

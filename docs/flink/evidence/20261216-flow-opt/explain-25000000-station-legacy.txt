@@ -1,0 +1,51 @@
+### legacy point
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Index Scan using pk_legacy_flow_station on flow_station (actual time=1.698..1.699 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=131
+ Planning Time: 1.023 ms
+ Execution Time: 1.742 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=219.220..237.034 rows=120.00 loops=1)
+   Group Key: tollcode
+   Buffers: shared hit=126531
+   ->  Gather Merge (actual time=219.207..236.983 rows=600.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=126531
+         ->  Sort (actual time=204.817..204.821 rows=120.00 loops=5)
+               Sort Key: tollcode
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=126531
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               Worker 2:  Sort Method: quicksort  Memory: 28kB
+               Worker 3:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate (actual time=204.706..204.714 rows=120.00 loops=5)
+                     Group Key: tollcode
+                     Batches: 1  Memory Usage: 40kB
+                     Buffers: shared hit=126499
+                     Worker 0:  Batches: 1  Memory Usage: 40kB
+                     Worker 1:  Batches: 1  Memory Usage: 40kB
+                     Worker 2:  Batches: 1  Memory Usage: 40kB
+                     Worker 3:  Batches: 1  Memory Usage: 40kB
+                     ->  Parallel Index Scan using ix_legacy_flow_station_time on flow_station (actual time=0.043..60.827 rows=166666.80 loops=5)
+                           Index Cond: ((snapshottime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (snapshottime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=126499
+ Planning:
+   Buffers: shared hit=173
+ Planning Time: 1.038 ms
+ Execution Time: 251.052 ms
+(31 rows)
+
+

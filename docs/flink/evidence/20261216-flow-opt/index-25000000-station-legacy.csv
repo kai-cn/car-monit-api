@@ -1,0 +1,3 @@
+table,mode,index_name,bytes
+station,legacy,ix_legacy_flow_station_time,788471808
+station,legacy,pk_legacy_flow_station,561561600

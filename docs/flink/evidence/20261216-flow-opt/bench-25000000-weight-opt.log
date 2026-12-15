@@ -1,0 +1,22 @@
+== flow-opt A/B: table=weight (省界称重) mode=opt rows=25000000 span=30d ==
+started_at=2026-12-16T02:33:13
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|0|32MB|8GB
+-- 生成 binary COPY 数据文件（opt，不计入写入吞吐）
+-- 造数 184.5s，文件 5173 MiB
+-- 建表 bench_opt.flow_weight（23 列）
+-- 预热灌数 24.291s  1029188 行/s
+-- 索引构建 13.846s（1 个）
+  pk_opt_flow_weight                          752.1 MiB
+-- [weight/opt] 140.766s  177599 行/s  heap 3488 MiB  idx 1002 MiB  total 4491 MiB  188.4 B/行  WAL 8067 MiB
+-- ANALYZE 3.03s
+  [point#1] 0.0017s
+  [point#2] 0.0013s
+  [plate_range#1] 10.1677s
+  [plate_range#2] 0.8350s
+  [day_agg#1] 0.5885s
+  [day_agg#2] 0.6539s
+  [latest20#1] 1.0740s
+  [latest20#2] 1.0472s
+-- 行数校验: 25000000
+finished_at=2026-12-16T02:39:40

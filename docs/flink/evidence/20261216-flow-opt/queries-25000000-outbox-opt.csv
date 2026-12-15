@@ -1,0 +1,9 @@
+table,mode,query,pass,seconds
+outbox,opt,point,1,0.0020
+outbox,opt,point,2,0.0013
+outbox,opt,pending100,1,0.0032
+outbox,opt,pending100,2,0.0017
+outbox,opt,status_count,1,76.8380
+outbox,opt,status_count,2,6.9213
+outbox,opt,latest20,1,6.3526
+outbox,opt,latest20,2,6.3375

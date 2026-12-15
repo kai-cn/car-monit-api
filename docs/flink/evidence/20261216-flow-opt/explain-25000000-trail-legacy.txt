@@ -1,0 +1,30 @@
+### legacy point
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Index Scan using ix_legacy_trail_fitting_cid on trail_fitting (actual time=0.053..0.053 rows=1.00 loops=1)
+   Index Cond: (cid = '40c0944a17d502a01c3fe0294c31c893'::text)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=178
+ Planning Time: 1.153 ms
+ Execution Time: 0.090 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=632.856..632.857 rows=1.00 loops=1)
+   Buffers: shared hit=463394
+   ->  Index Scan using ix_legacy_trail_fitting_time on trail_fitting (actual time=0.043..420.639 rows=833334.00 loops=1)
+         Index Cond: ((extime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (extime < '2026-11-17 00:00:00'::timestamp without time zone))
+         Index Searches: 1
+         Buffers: shared hit=463394
+ Planning:
+   Buffers: shared hit=153
+ Planning Time: 1.159 ms
+ Execution Time: 648.583 ms
+(10 rows)
+
+

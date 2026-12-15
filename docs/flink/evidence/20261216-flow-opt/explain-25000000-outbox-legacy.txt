@@ -1,0 +1,14 @@
+### legacy point
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Index Scan using uq_legacy_sync_outbox_event_id on sync_outbox (actual time=0.802..0.802 rows=1.00 loops=1)
+   Index Cond: ((event_id)::text = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::text)
+   Index Searches: 1
+   Buffers: shared read=5
+ Planning:
+   Buffers: shared hit=150 read=4
+ Planning Time: 1.495 ms
+ Execution Time: 0.834 ms
+(8 rows)
+
+

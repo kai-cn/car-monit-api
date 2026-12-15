@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+archive,opt,ix_opt_raw_archive_plate_time,1243308032
+archive,opt,pk_opt_raw_archive,788586496
+archive,opt,ix_opt_raw_archive_time,234217472

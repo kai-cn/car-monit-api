@@ -1,0 +1,23 @@
+== flow-opt A/B: table=outbox (ES 同步 Outbox) mode=opt rows=25000000 span=30d ==
+started_at=2026-12-16T04:10:50
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|0|32MB|8GB
+-- 生成 binary COPY 数据文件（opt，不计入写入吞吐）
+-- 造数 155.3s，文件 11745 MiB
+-- 建表 bench_opt.sync_outbox（13 列）
+-- 预热灌数 86.198s  290031 行/s
+-- 索引构建 99.038s（2 个）
+  uq_opt_sync_outbox_event_id                 752.1 MiB
+  ix_opt_sync_outbox_status                   752.1 MiB
+-- [outbox/opt] 184.570s  135450 行/s  heap 12207 MiB  idx 1754 MiB  total 13965 MiB  585.7 B/行  WAL 19869 MiB
+-- ANALYZE 3.69s
+  [point#1] 0.0020s
+  [point#2] 0.0013s
+  [pending100#1] 0.0032s
+  [pending100#2] 0.0017s
+  [status_count#1] 76.8380s
+  [status_count#2] 6.9213s
+  [latest20#1] 6.3526s
+  [latest20#2] 6.3375s
+-- 行数校验: 25000000
+finished_at=2026-12-16T04:21:28

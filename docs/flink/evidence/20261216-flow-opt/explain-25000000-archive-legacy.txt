@@ -1,0 +1,52 @@
+### legacy point
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Index Only Scan using pk_legacy_raw_archive on raw_archive (actual time=0.075..0.076 rows=1.00 loops=1)
+   Index Cond: (event_id = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::text)
+   Heap Fetches: 1
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=163
+ Planning Time: 1.326 ms
+ Execution Time: 0.109 ms
+(9 rows)
+
+
+### legacy day_agg
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=90.488..116.690 rows=1.00 loops=1)
+   Group Key: source_table
+   Buffers: shared hit=150408
+   ->  Gather Merge (actual time=90.481..116.683 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=150408
+         ->  Sort (actual time=87.439..87.439 rows=1.00 loops=5)
+               Sort Key: source_table
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=150408
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               Worker 2:  Sort Method: quicksort  Memory: 25kB
+               Worker 3:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=87.417..87.418 rows=1.00 loops=5)
+                     Group Key: source_table
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=150376
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     Worker 3:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_legacy_raw_archive_time on raw_archive (actual time=0.062..64.029 rows=166666.80 loops=5)
+                           Index Cond: ((capture_time >= '2026-11-16 00:00:00'::timestamp without time zone) AND (capture_time < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=150376
+ Planning:
+   Buffers: shared hit=207
+ Planning Time: 1.208 ms
+ Execution Time: 116.780 ms
+(31 rows)
+
+

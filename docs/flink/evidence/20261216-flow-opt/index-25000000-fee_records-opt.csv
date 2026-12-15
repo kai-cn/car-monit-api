@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+fee_records,opt,ix_opt_flow_fee_plate_time,1015275520
+fee_records,opt,pk_opt_flow_fee,561561600
+fee_records,opt,ix_opt_flow_fee_time,234217472
