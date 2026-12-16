@@ -77,3 +77,23 @@ java -Xmx768m -jar pro-business-api\target\pro-business-api-1.0.jar --server.por
 
 - `mvn -o -pl pro-business-api -am test -Dtest='*TrafficSearch*Test,*TrafficEsIndex*Test,*Cutover*Test' -Dsurefire.failIfNoSpecifiedTests=false` → BUILD SUCCESS
 - Python 侧 `tests/test_v2_p2.py` 44 passed、`tests/business/test_integration_es.py`（ES 9.5.7）6 passed
+
+## 6. 云上 readonly-parity-cloud 回归（ES 9.5.7）
+
+- 运行：`workflow_dispatch` `ref=docs/unified-lakehouse-v1`、`target_ref=docs/unified-lakehouse-v1`、
+  `app=api`、`endpoint_set=readonly` → **run 49764607225 全 5 个 job success**
+  （baseline + candidates python/go/rust/cpp）。
+- baseline 质量门禁：`java-master endpoints=52 error=None circuit_breaker=0 status_zero=0`，
+  说明 ES 9.5.7 服务端下新分支 `pro-business-api` 启动、认证 token、契约采集全部正常。
+- 候选对拍：python/go/rust `passed=5/52`、cpp `passed=4/52`；差异集中在 `/base/**` 基准侧
+  `401 UNAUTHENTICATED` vs 候选侧 `200`（新分支鉴权已启用，语言候选尚未对齐鉴权），属既有平台差异，
+  与 ES 9.5.7 迁移无关。
+
+### 云上 CI 适配踩坑与修复
+
+1. `docker.1ms.run` 拉取 redis/postgres/ES 出现 TLS handshake timeout → workflow 新增 `pull_image`
+   依次回退 1ms → daocloud → Docker Hub 并 tag 回固化基线名。
+2. baseline `app.jar` 用 JDK8 启动报 `UnsupportedClassVersionError (class file version 61.0)` →
+   `app=api` 改用 JDK 25 启动（Boot 4 要求 Java 17+），`app=backend` 仍保留 JDK8。
+3. 此前 `_python.yml` integration 的 ES 镜像、`elasticsearch-py` 版本已同步到 9.x；
+   `image_pins.py` 全部 ES 豁免移除后门禁 PASS。
