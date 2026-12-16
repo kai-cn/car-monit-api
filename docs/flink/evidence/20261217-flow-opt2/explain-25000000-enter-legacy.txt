@@ -1,0 +1,51 @@
+### legacy point
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Index Scan using pk_legacy_flow_enter on flow_enter (actual time=0.042..0.042 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 0.840 ms
+ Execution Time: 0.091 ms
+(8 rows)
+
+
+### legacy day_agg
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=105.443..112.953 rows=120.00 loops=1)
+   Group Key: entollstationid
+   Buffers: shared hit=73046
+   ->  Gather Merge (actual time=105.428..112.833 rows=600.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=73046
+         ->  Sort (actual time=102.715..102.733 rows=120.00 loops=5)
+               Sort Key: entollstationid
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=73046
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               Worker 2:  Sort Method: quicksort  Memory: 28kB
+               Worker 3:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate (actual time=102.575..102.599 rows=120.00 loops=5)
+                     Group Key: entollstationid
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=73014
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     Worker 3:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_legacy_flow_enter_time on flow_enter (actual time=0.025..53.945 rows=166666.80 loops=5)
+                           Index Cond: ((entime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (entime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=73014
+ Planning:
+   Buffers: shared hit=170
+ Planning Time: 0.945 ms
+ Execution Time: 113.063 ms
+(31 rows)
+
+

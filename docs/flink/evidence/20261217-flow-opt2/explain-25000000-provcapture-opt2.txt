@@ -1,0 +1,49 @@
+### opt2 point
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_prov on flow_prov (actual time=0.059..0.059 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 1.122 ms
+ Execution Time: 0.122 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=126.453..134.895 rows=428.00 loops=1)
+   Group Key: gantry_id
+   Buffers: shared hit=22238
+   ->  Gather Merge (actual time=126.443..134.588 rows=1712.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=22238
+         ->  Sort (actual time=123.283..123.373 rows=428.00 loops=4)
+               Sort Key: gantry_id
+               Sort Method: quicksort  Memory: 38kB
+               Buffers: shared hit=22238
+               Worker 0:  Sort Method: quicksort  Memory: 38kB
+               Worker 1:  Sort Method: quicksort  Memory: 38kB
+               Worker 2:  Sort Method: quicksort  Memory: 38kB
+               ->  Partial HashAggregate (actual time=122.985..123.109 rows=428.00 loops=4)
+                     Group Key: gantry_id
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=22217
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Index Scan using ix_opt2_flow_prov_time on flow_prov (actual time=0.038..58.952 rows=208333.50 loops=4)
+                           Index Cond: ((headcapturetime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (headcapturetime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=22217
+ Planning:
+   Buffers: shared hit=164
+ Planning Time: 1.192 ms
+ Execution Time: 135.075 ms
+(29 rows)
+
+

@@ -1,0 +1,28 @@
+== flow-opt A/B: table=gantry (门架抓拍) mode=opt2 rows=25000000 span=30d ==
+started_at=2026-12-16T09:49:41
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|4|32MB|8GB
+-- 生成 binary COPY 数据文件（opt2，不计入写入吞吐）
+-- 造数 204.8s，文件 4982 MiB
+-- 建表 bench_opt2.flow_gantry（26 列）
+-- no-prewarm：跳过无索引预热与索引构建计时，空表建索引后直接 COPY
+-- 索引构建 0.090s（3 个）
+-- [gantry/opt2] 308.563s  81020 行/s  heap 3202 MiB  idx 1771 MiB  total 4974 MiB  208.7 B/行  WAL 7326 MiB
+  [benchidx] ix_opt2_flow_gantry_plate_time           1236.4 MiB
+  [benchidx] pk_opt2_flow_gantry                       535.5 MiB
+  [benchidx] ix_opt2_flow_gantry_time                    0.0 MiB
+-- ANALYZE 18.87s
+  [point#1] 0.0047s
+  [point#2] 0.0017s
+  [plate_range#1] 0.0239s
+  [plate_range#2] 0.0023s
+  [day_agg#1] 67.1937s
+  [day_agg#2] 7.3837s
+  [latest20#1] 8.1959s
+  [latest20#2] 1.2477s
+-- 行数校验: 25000000
+-- 重建索引 57.210s（clean build sizes）
+  [cleanidx] ix_opt2_flow_gantry_plate_time            968.2 MiB
+  [cleanidx] pk_opt2_flow_gantry                       535.5 MiB
+  [cleanidx] ix_opt2_flow_gantry_time                    0.4 MiB
+finished_at=2026-12-16T10:01:12

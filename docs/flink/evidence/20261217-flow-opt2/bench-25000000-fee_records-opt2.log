@@ -1,0 +1,28 @@
+== flow-opt A/B: table=fee_records (收费流水) mode=opt2 rows=25000000 span=30d ==
+started_at=2026-12-16T10:19:13
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|4|32MB|8GB
+-- 生成 binary COPY 数据文件（opt2，不计入写入吞吐）
+-- 造数 225.5s，文件 6270 MiB
+-- 建表 bench_opt2.flow_fee（34 列）
+-- no-prewarm：跳过无索引预热与索引构建计时，空表建索引后直接 COPY
+-- 索引构建 0.091s（3 个）
+-- [fee_records/opt2] 396.186s  63101 行/s  heap 3756 MiB  idx 1997 MiB  total 5754 MiB  241.4 B/行  WAL 10107 MiB
+  [benchidx] ix_opt2_flow_fee_plate_time              1236.4 MiB
+  [benchidx] pk_opt2_flow_fee                          535.5 MiB
+  [benchidx] ix_opt2_flow_fee_time                     225.8 MiB
+-- ANALYZE 19.04s
+  [point#1] 0.0030s
+  [point#2] 0.0015s
+  [plate_range#1] 0.0247s
+  [plate_range#2] 0.0019s
+  [day_agg#1] 3.2677s
+  [day_agg#2] 0.0492s
+  [latest20#1] 0.0014s
+  [latest20#2] 0.0015s
+-- 行数校验: 25000000
+-- 重建索引 100.621s（clean build sizes）
+  [cleanidx] ix_opt2_flow_fee_plate_time               968.2 MiB
+  [cleanidx] pk_opt2_flow_fee                          535.5 MiB
+  [cleanidx] ix_opt2_flow_fee_time                     223.4 MiB
+finished_at=2026-12-16T10:33:00

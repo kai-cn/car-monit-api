@@ -1,0 +1,3 @@
+table,mode,index_name,bytes
+station,opt2,pk_opt2_flow_station,561545216
+station,opt2,ix_opt2_flow_station_time,236773376

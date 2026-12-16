@@ -1,0 +1,36 @@
+### opt2 point
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Index Scan using ix_opt2_trail_fitting_cid on trail_fitting (actual time=0.060..0.061 rows=1.00 loops=1)
+   Index Cond: (cid = '\x40c0944a17d502a01c3fe0294c31c893'::bytea)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=174
+ Planning Time: 1.269 ms
+ Execution Time: 0.092 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                             QUERY PLAN                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=267.085..276.250 rows=1.00 loops=1)
+   Buffers: shared hit=29895
+   ->  Gather (actual time=266.498..276.234 rows=4.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=29895
+         ->  Partial Aggregate (actual time=263.578..263.581 rows=1.00 loops=4)
+               Buffers: shared hit=29895
+               ->  Parallel Index Scan using ix_opt2_trail_fitting_time on trail_fitting (actual time=0.063..147.314 rows=208333.50 loops=4)
+                     Index Cond: ((extime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (extime < '2026-11-17 00:00:00'::timestamp without time zone))
+                     Index Searches: 1
+                     Buffers: shared hit=29895
+ Planning:
+   Buffers: shared hit=155
+ Planning Time: 1.327 ms
+ Execution Time: 276.359 ms
+(16 rows)
+
+

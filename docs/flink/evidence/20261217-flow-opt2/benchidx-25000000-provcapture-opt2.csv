@@ -1,0 +1,3 @@
+table,mode,index_name,bytes
+provcapture,opt2,pk_opt2_flow_prov,561545216
+provcapture,opt2,ix_opt2_flow_prov_time,236773376

@@ -1,0 +1,60 @@
+### opt2 point
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_gantry on flow_gantry (actual time=0.084..0.084 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 1.178 ms
+ Execution Time: 0.151 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=7315.418..7408.120 rows=428.00 loops=1)
+   Group Key: gantry_id
+   Buffers: shared hit=256752 read=153189 written=77340
+   ->  Gather Merge (actual time=7315.400..7407.770 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=256752 read=153189 written=77340
+         ->  Sort (actual time=7298.204..7298.383 rows=428.00 loops=5)
+               Sort Key: gantry_id
+               Sort Method: quicksort  Memory: 38kB
+               Buffers: shared hit=256752 read=153189 written=77340
+               Worker 0:  Sort Method: quicksort  Memory: 38kB
+               Worker 1:  Sort Method: quicksort  Memory: 38kB
+               Worker 2:  Sort Method: quicksort  Memory: 38kB
+               Worker 3:  Sort Method: quicksort  Memory: 38kB
+               ->  Partial HashAggregate (actual time=7297.620..7297.898 rows=428.00 loops=5)
+                     Group Key: gantry_id
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=256724 read=153189 written=77340
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     Worker 3:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Bitmap Heap Scan on flow_gantry (actual time=6508.168..7181.959 rows=166666.80 loops=5)
+                           Recheck Cond: ((snapshottime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (snapshottime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Rows Removed by Index Recheck: 4832943
+                           Heap Blocks: lossy=78763
+                           Buffers: shared hit=256724 read=153189 written=77340
+                           Worker 0:  Heap Blocks: lossy=82215
+                           Worker 1:  Heap Blocks: lossy=75657
+                           Worker 2:  Heap Blocks: lossy=88536
+                           Worker 3:  Heap Blocks: lossy=84657
+                           ->  Bitmap Index Scan on ix_opt2_flow_gantry_time (actual time=13.026..13.027 rows=4098280.00 loops=1)
+                                 Index Cond: ((snapshottime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (snapshottime < '2026-11-17 00:00:00'::timestamp without time zone))
+                                 Index Searches: 1
+                                 Buffers: shared hit=4 read=1
+ Planning:
+   Buffers: shared hit=197
+ Planning Time: 1.183 ms
+ Execution Time: 7424.627 ms
+(40 rows)
+
+

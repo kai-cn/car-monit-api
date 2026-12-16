@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+outbox,opt2,uq_opt2_sync_outbox_event_id,1050910720
+outbox,opt2,pk_opt2_sync_outbox,561545216
+outbox,opt2,ix_opt2_sync_outbox_pending,112328704

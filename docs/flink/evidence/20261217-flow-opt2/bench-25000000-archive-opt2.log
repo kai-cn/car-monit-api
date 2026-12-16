@@ -1,0 +1,4 @@
+== flow-opt A/B: table=archive (原始事件归档) mode=opt2 rows=25000000 span=30d ==
+started_at=2026-12-16T12:09:49
+FATAL: container unavailable: Error response from daemon: No such container: pg18bench
+

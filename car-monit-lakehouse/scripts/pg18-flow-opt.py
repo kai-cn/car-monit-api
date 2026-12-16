@@ -35,6 +35,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zlib
 from datetime import datetime
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -233,6 +234,54 @@ SPECS = {
 }
 
 
+# ----------------------------------------------------------------------------
+# opt2（第十四轮）：在 opt 基础上继续做的四类改动
+#   1) 时间/车牌索引一律 ASC（追加写不再让 DESC 索引左端 50/50 分裂膨胀 ~80%）
+#   2) 可安全收窄的 4B 代理键/枚举键 → 2B；weight.axle_weights 数组 → 紧凑 bytea
+#   3) 轨迹点 codec v2（delta + varint，约 26 B/点）；轨迹三棵索引去 INCLUDE/去
+#      tiebreaker（索引体积优先，Q2 仍按 limit 50 回表 50 行）
+#   4) 两张载荷表：outbox.payload 改 v4 紧凑 ES 文档（字段/枚举/时间压缩），
+#      outbox 改 PK(id) + 仅 PENDING 的部分索引；archive.payload 改 zlib bytea，
+#      删冗余 plate_key（改按 plate_raw 建索引）；weight/cxzt 补时间/车牌索引
+# ----------------------------------------------------------------------------
+def _build_opt2_columns():
+    out = {}
+    for table, spec in SPECS.items():
+        cols = list(spec["opt_columns"])
+        if table == "gantry":
+            cols = [(n, "smallint" if n == "siteid" else t) for n, t in cols]
+        elif table == "station":
+            cols = [(n, "smallint" if n == "siteid" else t) for n, t in cols]
+        elif table == "fee_records":
+            cols = [(n, "smallint" if n == "entry_lane_id" else t) for n, t in cols]
+        elif table == "enter":
+            cols = [(n, "smallint" if n == "entry_lane_id" else t) for n, t in cols]
+        elif table == "exit":
+            cols = [(n, "smallint" if n in ("entry_lane_id", "exit_lane_id") else t) for n, t in cols]
+        elif table == "trail":
+            cols = [(n, "smallint" if n in ("en_lane_id", "ex_lane_id") else t) for n, t in cols]
+        elif table == "weight":
+            cols = [(n, "bytea" if n == "axle_weights" else t) for n, t in cols]
+            cols = [(n if n != "axle_weights" else "axle_weights_bin", t) for n, t in cols]
+        elif table == "outbox":
+            cols = list(cols)  # payload text（v4 紧凑文档）
+        elif table == "archive":
+            cols = [
+                ("capture_time", "timestamp(6)"), ("ingest_time", "timestamp(6)"),
+                ("created_at", "timestamp(6)"), ("kafka_offset", "bigint"),
+                ("location_code", "integer"),
+                ("state_type", "smallint"), ("source_table", "smallint"),
+                ("payload_codec", "smallint"), ("kafka_topic", "smallint"),
+                ("kafka_partition", "smallint"),
+                ("plate_raw", "varchar(16)"), ("payload_z", "bytea"), ("event_id", "uuid"),
+            ]
+        out[table] = cols
+    return out
+
+
+OPT2_COLUMNS = _build_opt2_columns()
+
+
 # ============================================================================
 # 2. PG 二进制 COPY 编码
 # ============================================================================
@@ -411,6 +460,8 @@ def parse_legacy_columns(table):
 def table_columns(table, mode):
     if mode == "legacy":
         return parse_legacy_columns(table)
+    if mode == "opt2":
+        return OPT2_COLUMNS[table]
     return SPECS[table]["opt_columns"]
 
 
@@ -435,6 +486,12 @@ def index_sql(table, mode):
                 "CREATE INDEX ix_%s_time ON {t} USING brin (snapshottime) WITH (pages_per_range = 32)" % p,
                 "CREATE INDEX ix_%s_plate_time ON {t} (platenumber, snapshottime DESC)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} USING brin (snapshottime) WITH (pages_per_range = 32)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate, snapshottime)" % p,
+            ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
             "CREATE INDEX ix_%s_time ON {t} USING brin (snapshottime) WITH (pages_per_range = 32)" % p,
@@ -446,6 +503,11 @@ def index_sql(table, mode):
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
                 "CREATE INDEX ix_%s_time ON {t} (headcapturetime DESC, big_id)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (headcapturetime)" % p,
+            ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
             "CREATE INDEX ix_%s_time ON {t} (headcapturetime DESC)" % p,
@@ -455,6 +517,11 @@ def index_sql(table, mode):
             return [
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
                 "CREATE INDEX ix_%s_time ON {t} (snapshottime DESC, big_id)" % p,
+            ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (snapshottime)" % p,
             ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
@@ -467,6 +534,12 @@ def index_sql(table, mode):
                 "CREATE INDEX ix_%s_time ON {t} (transtime DESC, big_id)" % p,
                 "CREATE INDEX ix_%s_plate_time ON {t} (vehicleplate, transtime DESC)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (transtime)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate, transtime)" % p,
+            ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
             "CREATE INDEX ix_%s_time ON {t} (transtime DESC)" % p,
@@ -478,6 +551,11 @@ def index_sql(table, mode):
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
                 "CREATE INDEX ix_%s_time ON {t} (entime DESC)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (entime)" % p,
+            ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
             "CREATE INDEX ix_%s_time ON {t} (entime DESC)" % p,
@@ -488,6 +566,11 @@ def index_sql(table, mode):
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
                 "CREATE INDEX ix_%s_time ON {t} (extime DESC)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (extime)" % p,
+            ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
             "CREATE INDEX ix_%s_time ON {t} (extime DESC)" % p,
@@ -495,12 +578,25 @@ def index_sql(table, mode):
     if table == "weight":
         if mode == "legacy":
             return ["ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (datauuid)" % p]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (datauuid)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate, check_time)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (check_time)" % p,
+            ]
         return ["ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (datauuid)" % p]
     if table == "cxzt":
         if mode == "legacy":
             return [
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
                 "CREATE UNIQUE INDEX uq_%s_datauuid ON {t} (datauuid)" % p,
+            ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
+                "CREATE UNIQUE INDEX uq_%s_datauuid ON {t} (datauuid)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate, crosstime)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (crosstime)" % p,
             ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (big_id)" % p,
@@ -511,6 +607,12 @@ def index_sql(table, mode):
             return [
                 "CREATE INDEX ix_%s_time ON {t} (extime DESC, cid)" % p,
                 "CREATE INDEX ix_%s_plate_time ON {t} (envehicleid, extime DESC)" % p,
+                "CREATE INDEX ix_%s_cid ON {t} (cid)" % p,
+            ]
+        if mode == "opt2":
+            return [
+                "CREATE INDEX ix_%s_time ON {t} (extime)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate, extime)" % p,
                 "CREATE INDEX ix_%s_cid ON {t} (cid)" % p,
             ]
         return [
@@ -526,6 +628,12 @@ def index_sql(table, mode):
                 "CREATE UNIQUE INDEX uq_%s_event_id ON {t} (event_id)" % p,
                 "CREATE INDEX ix_%s_status ON {t} (status, id)" % p,
             ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (id)" % p,
+                "CREATE UNIQUE INDEX uq_%s_event_id ON {t} (event_id)" % p,
+                "CREATE INDEX ix_%s_pending ON {t} (id) WHERE status = 0" % p,
+            ]
         return [
             "CREATE UNIQUE INDEX uq_%s_event_id ON {t} (event_id)" % p,
             "CREATE INDEX ix_%s_status ON {t} (status, id)" % p,
@@ -536,6 +644,12 @@ def index_sql(table, mode):
                 "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (event_id)" % p,
                 "CREATE INDEX ix_%s_time ON {t} (capture_time DESC)" % p,
                 "CREATE INDEX ix_%s_plate_time ON {t} (plate_key, capture_time DESC)" % p,
+            ]
+        if mode == "opt2":
+            return [
+                "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (event_id)" % p,
+                "CREATE INDEX ix_%s_time ON {t} (capture_time)" % p,
+                "CREATE INDEX ix_%s_plate_time ON {t} (plate_raw, capture_time)" % p,
             ]
         return [
             "ALTER TABLE {t} ADD CONSTRAINT pk_%s PRIMARY KEY (event_id)" % p,
@@ -591,6 +705,158 @@ def decode_trailpoints(blob):
     if off != len(blob):
         raise ValueError("trailing bytes")
     return out
+
+
+# ---- codec v2：delta + varint（每点约 26 B，版本号 0x02）-------------------
+def _put_uvarint(buf, v):
+    if v < 0:
+        raise ValueError("uvarint negative")
+    while True:
+        b = v & 0x7F
+        v >>= 7
+        if v:
+            buf.append(b | 0x80)
+        else:
+            buf.append(b)
+            return
+
+
+def _get_uvarint(blob, off):
+    shift = 0
+    val = 0
+    while True:
+        if off >= len(blob):
+            raise ValueError("truncated varint")
+        b = blob[off]
+        off += 1
+        val |= (b & 0x7F) << shift
+        if not (b & 0x80):
+            return val, off
+        shift += 7
+        if shift > 70:
+            raise ValueError("varint too long")
+
+
+def _zz(v):
+    return (v << 1) if v >= 0 else ((-v) << 1) - 1
+
+
+def _unzz(u):
+    return (u >> 1) if not (u & 1) else -((u + 1) >> 1)
+
+
+def encode_trailpoints_v2(points):
+    """v2 布局（大端 varint）：
+       byte0=0x02, byte1=N；
+       每点：dt_ms(zigzag varint；首点绝对，后续相对前一点)
+             point_uuid 16B
+             loc_id (uvarint)
+             lon_i / lat_i (首点绝对 zigzag varint，后续相对前一点)
+             speed 1B（0..254；255 表示 null/-1）
+             packed 1B：bit0-1 state, bit2-3 direction, bit4-5 flags
+    """
+    out = bytearray(b"\x02")
+    out.append(len(points))
+    prev_t = None
+    prev_lon = prev_lat = 0
+    for p in points:
+        t = int(p["t_ms"])
+        if prev_t is None:
+            _put_uvarint(out, _zz(t))
+        else:
+            _put_uvarint(out, _zz(t - prev_t))
+        u = p["uuid16"]
+        if len(u) != 16:
+            raise ValueError("point uuid must be 16 bytes")
+        out += u
+        _put_uvarint(out, int(p["loc_id"]))
+        lon = int(p["lon_i"])
+        lat = int(p["lat_i"])
+        if prev_t is None:
+            _put_uvarint(out, _zz(lon))
+            _put_uvarint(out, _zz(lat))
+        else:
+            _put_uvarint(out, _zz(lon - prev_lon))
+            _put_uvarint(out, _zz(lat - prev_lat))
+        spd = int(p["speed"])
+        out.append(255 if spd < 0 else min(spd, 254))
+        out.append((int(p["state"]) & 3) | ((int(p["direction"]) & 3) << 2)
+                   | ((int(p.get("flags", 0)) & 3) << 4))
+        prev_t, prev_lon, prev_lat = t, lon, lat
+    return bytes(out)
+
+
+def decode_trailpoints_v2(blob):
+    if not blob or blob[0] != 2:
+        raise ValueError("bad trailpoints v2 codec version")
+    n = blob[1]
+    off = 2
+    out = []
+    prev_t = None
+    prev_lon = prev_lat = 0
+    for _ in range(n):
+        u, off = _get_uvarint(blob, off)
+        dt = _unzz(u)
+        t = dt if prev_t is None else prev_t + dt
+        if off + 16 > len(blob):
+            raise ValueError("truncated uuid")
+        pu = blob[off:off + 16]
+        off += 16
+        loc, off = _get_uvarint(blob, off)
+        ulon, off = _get_uvarint(blob, off)
+        ulat, off = _get_uvarint(blob, off)
+        dlon, dlat = _unzz(ulon), _unzz(ulat)
+        lon = dlon if prev_t is None else prev_lon + dlon
+        lat = dlat if prev_t is None else prev_lat + dlat
+        if off + 2 > len(blob):
+            raise ValueError("truncated point tail")
+        spd = blob[off]
+        packed = blob[off + 1]
+        off += 2
+        out.append({
+            "t_ms": t, "uuid16": pu, "loc_id": loc, "lon_i": lon, "lat_i": lat,
+            "speed": -1 if spd == 255 else spd,
+            "state": packed & 3, "direction": (packed >> 2) & 3,
+            "flags": (packed >> 4) & 3,
+        })
+        prev_t, prev_lon, prev_lat = t, lon, lat
+    if off != len(blob):
+        raise ValueError("trailing bytes")
+    return out
+
+
+# ---- opt2 行变换：由 opt 行派生（同语义，只换编码/列） ----------------------
+def make_opt2(table, legacy, opt):
+    d = dict(opt)
+    if table == "weight":
+        arr = opt.get("axle_weights") or []
+        buf = bytearray([len(arr) & 0xFF])
+        for w in arr:
+            buf += struct.pack(">H", int(w))
+        d.pop("axle_weights", None)
+        d["axle_weights_bin"] = bytes(buf)
+    elif table == "trail":
+        pts = opt.get("_points")
+        if pts is None:
+            pts = decode_trailpoints(opt["trailpoints_bin"])
+        d["trailpoints_bin"] = encode_trailpoints_v2(pts)
+    elif table == "outbox":
+        old = json.loads(opt["payload"])
+        t_ms = int(opt["event_time"]) * 1000
+        nd = {
+            "et": t_ms, "pt": old["plate"], "loc": int(old["deviceId"][1:]),
+            "lon": old["lon"], "lat": old["lat"], "spd": old["speed"],
+            "lane": old["lane"], "dir": old["direction"], "q": 1,
+            "cid": old["cid"], "pc": old["points"], "tt": old["trailtype"],
+        }
+        d["payload"] = json.dumps(nd, ensure_ascii=False, separators=(",", ":"))
+    elif table == "archive":
+        raw = opt["payload"].encode("utf-8")
+        d.pop("plate_key", None)
+        d.pop("payload", None)
+        d["payload_z"] = zlib.compress(raw, 6)
+        d["payload_codec"] = 1
+    return d
 
 
 # ============================================================================
@@ -1007,6 +1273,7 @@ def build_trail(g, rows, span):
         "ex_weight": 1800 + vid % 3000, "trail_type": trail_type, "point_count": k,
         "plate": plate, "trailpoints_bin": encode_trailpoints(points_bin),
         "cid": bytes.fromhex(cid_hex),
+        "_points": points_bin,
     }
     return legacy, opt
 
@@ -1235,7 +1502,12 @@ def _write_part(args):
     with open(part_path, "wb", buffering=1024 * 1024) as f:
         for g in range(start, end):
             legacy, opt = builder(g, rows, span_sec)
-            d = legacy if mode == "legacy" else opt
+            if mode == "legacy":
+                d = legacy
+            elif mode == "opt2":
+                d = make_opt2(table, legacy, opt)
+            else:
+                d = opt
             buf += head
             for name, enc in encs:
                 v = d.get(name)
@@ -1307,17 +1579,38 @@ def fq(table, mode):
     return "bench_%s.%s" % (mode, SPECS[table]["short"])
 
 
+def queries_for_mode(table, rows, span, mode):
+    """返回 [(label, sql)]，按 mode 选 SQL；opt2 仅 archive 的 plate 条件改用 plate_raw。"""
+    qs = queries_for(table, rows, span)
+    out = []
+    mid = rows // 2
+    b = base(mid, rows, span * 86400)
+    plate = b["plate"]
+    t_lo = "2026-11-05 00:00:00"
+    t_hi = "2026-11-12 00:00:00"
+    for label, lsql, osql in qs:
+        if mode == "legacy":
+            sql = lsql
+        elif mode == "opt2" and table == "archive" and label == "plate_range":
+            sql = ("SELECT count(*) FROM {t} WHERE plate_raw = '%s' AND capture_time >= '%s' "
+                   "AND capture_time < '%s'" % (plate, t_lo, t_hi))
+        else:
+            sql = osql
+        out.append((label, sql))
+    return out
+
+
 def run_queries(table, mode, rows, span, out_dir, log, skip=False):
     fqname = fq(table, mode)
     qfile = out_dir / ("queries-%d-%s-%s.csv" % (rows, table, mode))
     if skip:
         return
-    qs = queries_for(table, rows, span)
+    qs = queries_for_mode(table, rows, span, mode)
     with open(qfile, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["table", "mode", "query", "pass", "seconds"])
-        for label, lsql, osql in qs:
-            sql = (lsql if mode == "legacy" else osql).format(t=fqname)
+        for label, sql in qs:
+            sql = sql.format(t=fqname)
             for p in (1, 2):
                 script = "\\timing on\nSET max_parallel_workers_per_gather = 4;\n%s;\n" % sql
                 r = psql_script(script)
@@ -1335,16 +1628,17 @@ def run_queries(table, mode, rows, span, out_dir, log, skip=False):
     # EXPLAIN for point + day_agg
     exfile = out_dir / ("explain-%d-%s-%s.txt" % (rows, table, mode))
     with open(exfile, "w") as f:
-        for label, lsql, osql in qs:
+        for label, sql in qs:
             if label not in ("point", "day_agg"):
                 continue
-            sql = (lsql if mode == "legacy" else osql).format(t=fqname)
+            sql = sql.format(t=fqname)
             r = psql("EXPLAIN (ANALYZE, BUFFERS, COSTS OFF) " + sql, check=False)
             f.write("### %s %s\n" % (mode, label))
             f.write(r.stdout + r.stderr + "\n")
 
 
-def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False):
+def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False, no_prewarm=False,
+            clean_index=False):
     spec = SPECS[table]
     span_sec = span * 86400
     fqname = fq(table, mode)
@@ -1387,15 +1681,19 @@ def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False):
     psql("CHECKPOINT")
     say("-- 建表 %s（%d 列）" % (fqname, len(table_columns(table, mode))))
 
-    # 3. 无索引预热
-    p0 = time.time()
-    psql("COPY %s FROM '%s' WITH (FORMAT binary)" % (fqname, data_container), timeout=3600)
-    psec = time.time() - p0
-    say("-- 预热灌数 %.3fs  %d 行/s" % (psec, int(rows / psec)))
-    with open(out_dir / ("prewarm-%d-%s-%s.csv" % (rows, table, mode)), "w", newline="") as f:
-        csv.writer(f).writerow([table, mode, "%.6f" % psec, int(rows / psec)])
+    # 3. 无索引预热（--no-prewarm 时跳过：空表建索引后直接带索引 COPY，
+    #    只省掉预热与索引构建计时，带索引写入/体积/查询口径不变）
+    if not no_prewarm:
+        p0 = time.time()
+        psql("COPY %s FROM '%s' WITH (FORMAT binary)" % (fqname, data_container), timeout=3600)
+        psec = time.time() - p0
+        say("-- 预热灌数 %.3fs  %d 行/s" % (psec, int(rows / psec)))
+        with open(out_dir / ("prewarm-%d-%s-%s.csv" % (rows, table, mode)), "w", newline="") as f:
+            csv.writer(f).writerow([table, mode, "%.6f" % psec, int(rows / psec)])
+    else:
+        say("-- no-prewarm：跳过无索引预热与索引构建计时，空表建索引后直接 COPY")
 
-    # 4. 建索引（单线程，与 25/29/30 号同口径）
+    # 4. 建索引
     idx_sqls = [s.format(t=fqname, p="%s_%s" % (mode, spec["short"])) for s in index_sql(table, mode)]
     want = len(idx_sqls)
     it0 = time.time()
@@ -1406,23 +1704,25 @@ def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False):
         say("FATAL: index count mismatch want=%d got=%d" % (want, got))
         return
     say("-- 索引构建 %.3fs（%d 个）" % (idx_sec, want))
-    ixfile = out_dir / ("index-%d-%s-%s.csv" % (rows, table, mode))
-    with open(ixfile, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["table", "mode", "index_name", "bytes"])
-        rows_txt = psql_val(
-            "SELECT c.relname||','||pg_relation_size(i.indexrelid) FROM pg_index i "
-            "JOIN pg_class c ON c.oid=i.indexrelid WHERE i.indrelid='%s'::regclass "
-            "ORDER BY pg_relation_size(i.indexrelid) DESC" % fqname)
-        for line in rows_txt.splitlines():
-            if not line.strip():
-                continue
-            nm, sz = line.rsplit(",", 1)
-            w.writerow([table, mode, nm, sz])
-            say("  %-40s %8.1f MiB" % (nm, int(sz) / 1048576.0))
+    if not no_prewarm:
+        ixfile = out_dir / ("index-%d-%s-%s.csv" % (rows, table, mode))
+        with open(ixfile, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["table", "mode", "index_name", "bytes"])
+            rows_txt = psql_val(
+                "SELECT c.relname||','||pg_relation_size(i.indexrelid) FROM pg_index i "
+                "JOIN pg_class c ON c.oid=i.indexrelid WHERE i.indrelid='%s'::regclass "
+                "ORDER BY pg_relation_size(i.indexrelid) DESC" % fqname)
+            for line in rows_txt.splitlines():
+                if not line.strip():
+                    continue
+                nm, sz = line.rsplit(",", 1)
+                w.writerow([table, mode, nm, sz])
+                say("  %-40s %8.1f MiB" % (nm, int(sz) / 1048576.0))
 
     # 5. 带索引写入
-    psql("TRUNCATE %s" % fqname)
+    if not no_prewarm:
+        psql("TRUNCATE %s" % fqname)
     psql("CHECKPOINT")
     lsn0 = psql_val("SELECT pg_current_wal_lsn()")
     t0 = time.time()
@@ -1438,6 +1738,21 @@ def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False):
         % (table, mode, sec, rps, heap // 1048576, idxb // 1048576, total // 1048576, bpr, wal // 1048576))
     with open(out_dir / ("bench-%d-%s-%s.csv" % (rows, table, mode)), "w", newline="") as f:
         csv.writer(f).writerow([rows, table, mode, 1, "%.9f" % sec, rps, heap, idxb, total, "%.1f" % bpr, wal])
+    # 写入后的逐索引体积（与 index-* 的构建态区分）
+    bi_file = out_dir / ("benchidx-%d-%s-%s.csv" % (rows, table, mode))
+    with open(bi_file, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["table", "mode", "index_name", "bytes"])
+        rows_txt = psql_val(
+            "SELECT c.relname||','||pg_relation_size(i.indexrelid) FROM pg_index i "
+            "JOIN pg_class c ON c.oid=i.indexrelid WHERE i.indrelid='%s'::regclass "
+            "ORDER BY pg_relation_size(i.indexrelid) DESC" % fqname)
+        for line in rows_txt.splitlines():
+            if not line.strip():
+                continue
+            nm, sz = line.rsplit(",", 1)
+            w.writerow([table, mode, nm, sz])
+            say("  [benchidx] %-38s %8.1f MiB" % (nm, int(sz) / 1048576.0))
 
     # 6. 查询（先 ANALYZE 固定计划）
     a0 = time.time()
@@ -1446,12 +1761,33 @@ def run_one(table, mode, rows, span, out_dir, workers, skip_queries=False):
     if not skip_queries:
         run_queries(table, mode, rows, span, out_dir, log)
     say("-- 行数校验: %s" % psql_val("SELECT count(*) FROM %s" % fqname))
+    if clean_index:
+        # --no-prewarm 模式下补测"干净构建态"逐索引体积：对已灌满数据的表 REINDEX，
+        # 结果等价于空表建索引后顺序写入前的 CREATE INDEX 体积（与 index-*.csv 同口径），
+        # 用于与写入后的 benchidx-*.csv 计算页分裂膨胀；放在查询之后，不影响任何已测指标。
+        c0 = time.time()
+        psql("SET max_parallel_maintenance_workers = 4;\nREINDEX TABLE %s;" % fqname, timeout=7200)
+        say("-- 重建索引 %.3fs（clean build sizes）" % (time.time() - c0))
+        ixfile = out_dir / ("index-%d-%s-%s.csv" % (rows, table, mode))
+        with open(ixfile, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["table", "mode", "index_name", "bytes"])
+            rows_txt = psql_val(
+                "SELECT c.relname||','||pg_relation_size(i.indexrelid) FROM pg_index i "
+                "JOIN pg_class c ON c.oid=i.indexrelid WHERE i.indrelid='%s'::regclass "
+                "ORDER BY pg_relation_size(i.indexrelid) DESC" % fqname)
+            for line in rows_txt.splitlines():
+                if not line.strip():
+                    continue
+                nm, sz = line.rsplit(",", 1)
+                w.writerow([table, mode, nm, sz])
+                say("  [cleanidx] %-38s %8.1f MiB" % (nm, int(sz) / 1048576.0))
     say("finished_at=%s" % datetime.now().isoformat(timespec="seconds"))
     log.close()
 
 
 def cleanup(table):
-    for mode in ("legacy", "opt"):
+    for mode in ("legacy", "opt", "opt2"):
         psql("DROP SCHEMA IF EXISTS bench_%s CASCADE" % mode, check=False)
         p = TMP_HOST / ("flowopt_%s_%s_%d.bin" % (table, mode, 25000000))
         if p.exists():
@@ -1460,12 +1796,12 @@ def cleanup(table):
 
 
 def selftest():
-    # 1) 二进制编码自检
+    # 1) 二进制编码自检（v1 41B/点；v2 delta+varint 逐字段回环）
     sample = []
     for i in range(6):
         sample.append({
             "t_ms": 1793491200000 + i * 300000, "uuid16": hashlib.md5(("t%d" % i).encode()).digest(),
-            "loc_id": 100 + i, "lon_i": 113123456, "lat_i": 23123456,
+            "loc_id": 100 + i, "lon_i": 113123456 + (i - 2) * 3, "lat_i": 23123456 - i,
             "speed": 60 + i, "state": i % 3, "direction": (i % 2) + 1,
         })
     blob = encode_trailpoints(sample)
@@ -1474,27 +1810,46 @@ def selftest():
     for a, b in zip(sample, dec):
         assert a["t_ms"] == b["t_ms"] and a["uuid16"] == b["uuid16"] and a["loc_id"] == b["loc_id"]
         assert a["lon_i"] == b["lon_i"] and a["lat_i"] == b["lat_i"] and a["speed"] == b["speed"]
-    # 2) 每张表 legacy/opt 行数一致 + 编码可写
+    blob2 = encode_trailpoints_v2(sample)
+    dec2 = decode_trailpoints_v2(blob2)
+    assert len(blob2) < len(blob), (len(blob2), len(blob))
+    for a, b in zip(sample, dec2):
+        assert a["t_ms"] == b["t_ms"] and a["uuid16"] == b["uuid16"] and a["loc_id"] == b["loc_id"]
+        assert a["lon_i"] == b["lon_i"] and a["lat_i"] == b["lat_i"] and a["speed"] == b["speed"]
+        assert a["state"] == b["state"] and a["direction"] == b["direction"]
+    # 2) 每张表 legacy/opt/opt2 行数一致 + 编码可写
     for table in SPECS:
         legacy, opt = BUILDERS[table](12345, 25000000, 30 * 86400)
-        for mode, d in (("legacy", legacy), ("opt", opt)):
+        opt2 = make_opt2(table, legacy, opt)
+        for mode, d in (("legacy", legacy), ("opt", opt), ("opt2", opt2)):
             cols = table_columns(table, mode)
             for name, typ in cols:
                 v = d.get(name)
                 if v is not None:
                     encoder_for(typ)(v)
-    print("selftest OK: codec 41B/point, %d tables encode clean" % len(SPECS))
+        if table == "trail":
+            assert decode_trailpoints_v2(opt2["trailpoints_bin"])[0]["t_ms"] == \
+                   decode_trailpoints(opt["trailpoints_bin"])[0]["t_ms"]
+        if table == "archive":
+            assert zlib.decompress(opt2["payload_z"]).decode("utf-8") == opt["payload"]
+        if table == "outbox":
+            assert len(opt2["payload"].encode()) < len(opt["payload"].encode())
+            json.loads(opt2["payload"])
+    print("selftest OK: codec v1 41B/point + v2 %dB/6points, %d tables encode clean"
+          % (len(blob2), len(SPECS)))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--table", choices=list(SPECS.keys()))
-    ap.add_argument("--mode", choices=["legacy", "opt"])
+    ap.add_argument("--mode", choices=["legacy", "opt", "opt2"])
     ap.add_argument("--rows", type=int, default=25000000)
     ap.add_argument("--span-days", type=int, default=30)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default=str(REPO / "docs/flink/evidence/20261216-flow-opt"))
     ap.add_argument("--skip-queries", action="store_true")
+    ap.add_argument("--no-prewarm", action="store_true")
+    ap.add_argument("--clean-index", action="store_true")
     ap.add_argument("--cleanup", action="store_true")
     ap.add_argument("--rm-data", action="store_true")
     ap.add_argument("--selftest", action="store_true")
@@ -1508,7 +1863,7 @@ def main():
     if not args.table or not args.mode:
         ap.error("--table and --mode are required")
     run_one(args.table, args.mode, args.rows, args.span_days, pathlib.Path(args.out),
-            args.workers, args.skip_queries)
+            args.workers, args.skip_queries, args.no_prewarm, args.clean_index)
     if args.rm_data:
         p = TMP_HOST / ("flowopt_%s_%s_%d.bin" % (args.table, args.mode, args.rows))
         if p.exists():

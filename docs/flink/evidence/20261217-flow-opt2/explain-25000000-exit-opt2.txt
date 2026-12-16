@@ -1,0 +1,49 @@
+### opt2 point
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_exit on flow_exit (actual time=0.059..0.060 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 1.142 ms
+ Execution Time: 0.111 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=218.679..226.600 rows=120.00 loops=1)
+   Group Key: exit_station_id
+   Buffers: shared hit=17942
+   ->  Gather Merge (actual time=218.669..226.496 rows=480.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=17942
+         ->  Sort (actual time=215.149..215.188 rows=120.00 loops=4)
+               Sort Key: exit_station_id
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=17942
+               Worker 0:  Sort Method: quicksort  Memory: 28kB
+               Worker 1:  Sort Method: quicksort  Memory: 28kB
+               Worker 2:  Sort Method: quicksort  Memory: 28kB
+               ->  Partial HashAggregate (actual time=215.016..215.065 rows=120.00 loops=4)
+                     Group Key: exit_station_id
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=17921
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_opt2_flow_exit_time on flow_exit (actual time=0.058..113.101 rows=208333.50 loops=4)
+                           Index Cond: ((extime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (extime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=17921
+ Planning:
+   Buffers: shared hit=164
+ Planning Time: 1.172 ms
+ Execution Time: 226.734 ms
+(29 rows)
+
+

@@ -1,0 +1,49 @@
+### opt2 point
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_fee on flow_fee (actual time=0.054..0.055 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=145
+ Planning Time: 0.992 ms
+ Execution Time: 0.123 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=94.513..98.426 rows=428.00 loops=1)
+   Group Key: gantry_id
+   Buffers: shared hit=17945
+   ->  Gather Merge (actual time=94.503..98.109 rows=1712.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=17945
+         ->  Sort (actual time=91.897..91.952 rows=428.00 loops=4)
+               Sort Key: gantry_id
+               Sort Method: quicksort  Memory: 41kB
+               Buffers: shared hit=17945
+               Worker 0:  Sort Method: quicksort  Memory: 41kB
+               Worker 1:  Sort Method: quicksort  Memory: 41kB
+               Worker 2:  Sort Method: quicksort  Memory: 41kB
+               ->  Partial HashAggregate (actual time=91.705..91.778 rows=428.00 loops=4)
+                     Group Key: gantry_id
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=17924
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Index Scan using ix_opt2_flow_fee_time on flow_fee (actual time=0.032..42.677 rows=208333.50 loops=4)
+                           Index Cond: ((transtime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (transtime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=17924
+ Planning:
+   Buffers: shared hit=209
+ Planning Time: 1.096 ms
+ Execution Time: 98.606 ms
+(29 rows)
+
+

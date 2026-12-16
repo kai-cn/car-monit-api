@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+gantry,opt2,ix_opt2_flow_gantry_plate_time,1296457728
+gantry,opt2,pk_opt2_flow_gantry,561545216
+gantry,opt2,ix_opt2_flow_gantry_time,24576

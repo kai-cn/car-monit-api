@@ -1,0 +1,49 @@
+### opt2 point
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_cxzt on flow_cxzt (actual time=0.046..0.047 rows=1.00 loops=1)
+   Index Cond: (big_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=162
+ Planning Time: 1.081 ms
+ Execution Time: 0.106 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=88.451..93.100 rows=8.00 loops=1)
+   Group Key: service_id
+   Buffers: shared hit=13047
+   ->  Gather Merge (actual time=88.442..93.086 rows=32.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=13047
+         ->  Sort (actual time=85.756..85.759 rows=8.00 loops=4)
+               Sort Key: service_id
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=13047
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               Worker 2:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=85.735..85.738 rows=8.00 loops=4)
+                     Group Key: service_id
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=13026
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     Worker 2:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_opt2_flow_cxzt_time on flow_cxzt (actual time=0.042..43.636 rows=208333.50 loops=4)
+                           Index Cond: ((crosstime >= '2026-11-16 00:00:00'::timestamp without time zone) AND (crosstime < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=13026
+ Planning:
+   Buffers: shared hit=230
+ Planning Time: 1.231 ms
+ Execution Time: 93.224 ms
+(29 rows)
+
+

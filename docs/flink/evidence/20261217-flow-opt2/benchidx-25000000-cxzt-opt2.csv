@@ -1,0 +1,5 @@
+table,mode,index_name,bytes
+cxzt,opt2,ix_opt2_flow_cxzt_plate_time,1296457728
+cxzt,opt2,uq_opt2_flow_cxzt_datauuid,1050910720
+cxzt,opt2,pk_opt2_flow_cxzt,561545216
+cxzt,opt2,ix_opt2_flow_cxzt_time,236773376

@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+weight,opt2,ix_opt2_flow_weight_plate_time,1296457728
+weight,opt2,pk_opt2_flow_weight,1050910720
+weight,opt2,ix_opt2_flow_weight_time,236773376

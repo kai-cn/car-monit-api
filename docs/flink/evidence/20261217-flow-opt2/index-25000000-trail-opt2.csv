@@ -1,0 +1,4 @@
+table,mode,index_name,bytes
+trail,opt2,ix_opt2_trail_fitting_cid,1015316480
+trail,opt2,ix_opt2_trail_fitting_plate_time,1015275520
+trail,opt2,ix_opt2_trail_fitting_time,234217472

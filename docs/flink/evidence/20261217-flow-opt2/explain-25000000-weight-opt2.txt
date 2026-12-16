@@ -1,0 +1,49 @@
+### opt2 point
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Index Scan using pk_opt2_flow_weight on flow_weight (actual time=0.055..0.056 rows=1.00 loops=1)
+   Index Cond: (datauuid = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::uuid)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=144
+ Planning Time: 1.044 ms
+ Execution Time: 0.110 ms
+(8 rows)
+
+
+### opt2 day_agg
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=99.680..107.130 rows=428.00 loops=1)
+   Group Key: site_id
+   Buffers: shared hit=14745
+   ->  Gather Merge (actual time=99.668..106.805 rows=1712.00 loops=1)
+         Workers Planned: 3
+         Workers Launched: 3
+         Buffers: shared hit=14745
+         ->  Sort (actual time=96.921..97.005 rows=428.00 loops=4)
+               Sort Key: site_id
+               Sort Method: quicksort  Memory: 41kB
+               Buffers: shared hit=14745
+               Worker 0:  Sort Method: quicksort  Memory: 41kB
+               Worker 1:  Sort Method: quicksort  Memory: 41kB
+               Worker 2:  Sort Method: quicksort  Memory: 41kB
+               ->  Partial HashAggregate (actual time=96.602..96.732 rows=428.00 loops=4)
+                     Group Key: site_id
+                     Batches: 1  Memory Usage: 72kB
+                     Buffers: shared hit=14724
+                     Worker 0:  Batches: 1  Memory Usage: 72kB
+                     Worker 1:  Batches: 1  Memory Usage: 72kB
+                     Worker 2:  Batches: 1  Memory Usage: 72kB
+                     ->  Parallel Index Scan using ix_opt2_flow_weight_time on flow_weight (actual time=0.045..46.556 rows=208333.50 loops=4)
+                           Index Cond: ((check_time >= '2026-11-16 00:00:00'::timestamp without time zone) AND (check_time < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=14724
+ Planning:
+   Buffers: shared hit=210
+ Planning Time: 1.184 ms
+ Execution Time: 107.302 ms
+(29 rows)
+
+

@@ -1,0 +1,9 @@
+table,mode,query,pass,seconds
+provcapture,opt2,point,1,0.0046
+provcapture,opt2,point,2,0.0015
+provcapture,opt2,plate_range,1,20.9581
+provcapture,opt2,plate_range,2,0.3871
+provcapture,opt2,day_agg,1,2.2162
+provcapture,opt2,day_agg,2,0.0576
+provcapture,opt2,latest20,1,0.0016
+provcapture,opt2,latest20,2,0.0018
