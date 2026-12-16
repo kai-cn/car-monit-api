@@ -1,0 +1,48 @@
+### opt2 point
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Index Only Scan using pk_opt2_raw_archive on raw_archive (actual time=0.077..0.078 rows=1.00 loops=1)
+   Index Cond: (event_id = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::uuid)
+   Heap Fetches: 1
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=98
+ Planning Time: 0.502 ms
+ Execution Time: 0.115 ms
+(9 rows)
+
+
+### opt2 day_agg
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=229.386..242.430 rows=1.00 loops=1)
+   Group Key: source_table
+   Buffers: shared hit=39764
+   ->  Gather Merge (actual time=229.375..242.421 rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=39764
+         ->  Sort (actual time=227.119..227.123 rows=1.00 loops=3)
+               Sort Key: source_table
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=39764
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=227.098..227.101 rows=1.00 loops=3)
+                     Group Key: source_table
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=39750
+                     Worker 0:  Batches: 1  Memory Usage: 32kB
+                     Worker 1:  Batches: 1  Memory Usage: 32kB
+                     ->  Parallel Index Scan using ix_opt2_raw_archive_time on raw_archive (actual time=0.045..129.189 rows=277778.00 loops=3)
+                           Index Cond: ((capture_time >= '2026-11-16 00:00:00'::timestamp without time zone) AND (capture_time < '2026-11-17 00:00:00'::timestamp without time zone))
+                           Index Searches: 1
+                           Buffers: shared hit=39750
+ Planning:
+   Buffers: shared hit=164
+ Planning Time: 0.634 ms
+ Execution Time: 242.559 ms
+(27 rows)
+
+

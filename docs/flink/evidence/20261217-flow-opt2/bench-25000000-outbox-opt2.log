@@ -26,3 +26,31 @@ started_at=2026-12-16T12:11:33
 PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
 GUC: 4GB|1GB|4|32MB|8GB
 -- 生成 binary COPY 数据文件（opt2，不计入写入吞吐）
+== flow-opt A/B: table=outbox (ES 同步 Outbox) mode=opt2 rows=25000000 span=30d ==
+started_at=2026-12-16T14:57:35
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|4|32MB|8GB
+-- 生成 binary COPY 数据文件（opt2，不计入写入吞吐）
+-- 造数 244.0s，文件 7158 MiB
+-- 建表 bench_opt2.sync_outbox（13 列）
+-- no-prewarm：跳过无索引预热与索引构建计时，空表建索引后直接 COPY
+-- 索引构建 0.077s（3 个）
+-- [outbox/opt2] 344.317s  72607 行/s  heap 7200 MiB  idx 1644 MiB  total 8846 MiB  371.1 B/行  WAL 10567 MiB
+  [benchidx] uq_opt2_sync_outbox_event_id             1002.2 MiB
+  [benchidx] pk_opt2_sync_outbox                       535.5 MiB
+  [benchidx] ix_opt2_sync_outbox_pending               107.1 MiB
+-- ANALYZE 18.31s
+  [point#1] 0.0029s
+  [point#2] 0.0007s
+  [pending100#1] 0.0091s
+  [pending100#2] 0.0010s
+  [status_count#1] 97.2162s
+  [status_count#2] 87.2343s
+  [latest20#1] 0.0489s
+  [latest20#2] 0.0009s
+-- 行数校验: 25000000
+-- 重建索引 110.555s（clean build sizes）
+  [cleanidx] uq_opt2_sync_outbox_event_id              752.1 MiB
+  [cleanidx] pk_opt2_sync_outbox                       535.5 MiB
+  [cleanidx] ix_opt2_sync_outbox_pending               107.1 MiB
+finished_at=2026-12-16T15:13:29

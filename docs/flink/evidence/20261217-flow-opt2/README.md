@@ -9,8 +9,8 @@
 | 表 | 11 张：门架 / 省界 / 收费站抓拍，收费 / 入口 / 出口流水，省界称重，服务区，轨迹聚合，ES Outbox，原始归档 |
 | 行数 | 每张表 25,000,000 行，铺满 30 天 |
 | 模式 | `opt2`（第十四轮）；`enter` 另有同场 `legacy` / `opt` 三模式校准 |
-| 数据库 | PostgreSQL 18.7 + Citus 14.2，`shared_buffers=4GB`、`maintenance_work_mem=1GB`、`work_mem=32MB`、`max_wal_size=8GB`、`fsync=on`、`synchronous_commit=on`、`max_parallel_maintenance_workers=4`、`autovacuum=off`（本轮关闭，避免共享盘 I/O 干扰） |
-| 运行时间 | 2026-12-16 09:49–11:xx（共享盘约 58–64 MB/s，第十三轮约 152–156 MB/s） |
+| 数据库 | PostgreSQL 18.7（`shared_buffers=4GB`、`maintenance_work_mem=1GB`、`work_mem=32MB`、`max_wal_size=8GB`、`max_parallel_maintenance_workers=4`、`autovacuum=off`）。前 10 表 + enter 三模式用 `car-monit/pg18-citus:14.2` 镜像（`fsync=on`）；outbox/archive 补跑因沙箱休眠容器丢失，改用官方 `postgres:18.7` 重建（`fsync=off`），体积类指标不受影响 |
+| 运行时间 | 2026-12-16 09:49–15:35（outbox/archive 于 14:57–15:35 补跑；共享盘约 58–64 MB/s，第十三轮约 152–156 MB/s） |
 
 文件命名：`<阶段>-25000000-<表>-<模式>.<csv|log|txt>`
 

@@ -1,0 +1,14 @@
+### opt2 point
+                                                QUERY PLAN                                                 
+-----------------------------------------------------------------------------------------------------------
+ Index Scan using uq_opt2_sync_outbox_event_id on sync_outbox (actual time=4.602..4.603 rows=1.00 loops=1)
+   Index Cond: (event_id = 'a015438a-d82b-4d3e-752e-126cc8f731bc'::uuid)
+   Index Searches: 1
+   Buffers: shared hit=1 read=4
+ Planning:
+   Buffers: shared hit=95 read=1 dirtied=1
+ Planning Time: 1.592 ms
+ Execution Time: 4.636 ms
+(8 rows)
+
+

@@ -2,3 +2,31 @@
 started_at=2026-12-16T12:09:49
 FATAL: container unavailable: Error response from daemon: No such container: pg18bench
 
+== flow-opt A/B: table=archive (原始事件归档) mode=opt2 rows=25000000 span=30d ==
+started_at=2026-12-16T15:13:30
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+GUC: 4GB|1GB|4|32MB|8GB
+-- 生成 binary COPY 数据文件（opt2，不计入写入吞吐）
+-- 造数 348.8s，文件 8971 MiB
+-- 建表 bench_opt2.raw_archive（13 列）
+-- no-prewarm：跳过无索引预热与索引构建计时，空表建索引后直接 COPY
+-- 索引构建 0.099s（3 个）
+-- [archive/opt2] 626.371s  39912 行/s  heap 8878 MiB  idx 2464 MiB  total 11344 MiB  475.8 B/行  WAL 14322 MiB
+  [benchidx] ix_opt2_raw_archive_plate_time           1236.4 MiB
+  [benchidx] pk_opt2_raw_archive                      1002.2 MiB
+  [benchidx] ix_opt2_raw_archive_time                  225.8 MiB
+-- ANALYZE 22.19s
+  [point#1] 0.0030s
+  [point#2] 0.0014s
+  [plate_range#1] 0.0253s
+  [plate_range#2] 0.0015s
+  [day_agg#1] 2.1500s
+  [day_agg#2] 0.0651s
+  [latest20#1] 0.0039s
+  [latest20#2] 0.0011s
+-- 行数校验: 25000000
+-- 重建索引 210.033s（clean build sizes）
+  [cleanidx] ix_opt2_raw_archive_plate_time            968.2 MiB
+  [cleanidx] pk_opt2_raw_archive                       752.1 MiB
+  [cleanidx] ix_opt2_raw_archive_time                  223.4 MiB
+finished_at=2026-12-16T15:35:53
