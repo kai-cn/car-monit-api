@@ -31,8 +31,8 @@ openGauss 对随机主键与多索引随机写更敏感，但字段紧凑化收�
    **膨胀 50.8%（legacy）/ 50.3%（compact）**（PG18 侧未见同口径数据）。openGauss 行存
    应"少建随机二级索引 + 主键有序 + 索引键有序"。
    另：`(business_date, facility_id)` 索引 openGauss 537.8 MiB vs PG18 compact 168.0 MiB
-   （legacy 侧 753.1 vs 168.2，同比例），推测 PG18 的 btree 去重（dedup）在 openGauss
-   未生效，低基数索引体积差约 3.2×。
+   （legacy 侧 753.1 vs 168.2，同比例）；100 万行 / 5 键探针确认是 PG18 的 btree
+   去重（dedup）在 openGauss 未生效（22.6 vs 7.0 B/行，3.23×，与 3.20× 吻合）。
 4. **列存（25M，带 cbtree 主键）**：HIGH 39.0 B/行、total 61.6 B/行（相对行存 -74.1%），
    写入 90,847 行/s（行存的 57%）；LOW 66.0 B/行、total 88.6 B/行，写入 125,381 行/s（79%）。
    列存 `PRIMARY KEY` 用 **cbtree** 唯一索引（psort 不支持 UNIQUE，cbtree 支持），
@@ -151,8 +151,9 @@ bigint 文件（同一雪花表达式）。
   （`plate_key` 随机、`business_date` 随机分布），随机插入导致页分裂、填充率下降。
 - **低基数索引体积差异**：`(business_date, facility_id)` 在 openGauss compact 是 537.8 MiB，
   PG18 compact 只有 168.0 MiB（legacy 侧 753.1 vs 168.2，同比例），差 3.2×；
-  **推测** PG18 的 btree 去重（dedup）对重复键做了后缀截断，openGauss 7.0 未见该优化
-  （本轮未做单索引对照实验验证）。
+  **已用探针确认**是 PG18 的 btree 去重（dedup）差异：同口径 100 万行 / 5 个不同键，
+  PG18 索引 7.0 B/行（posting list 复用重复键），openGauss 22.6 B/行（无 dedup），
+  比值 3.23× 与 25M 索引体积比 3.20× 吻合；见 `evidence/20261216-og-bench/dedup-probe.txt`。
 - **查询**：openGauss 无并行（PG18 用 `max_parallel_workers_per_gather=4`），
   Q1 热态 0.27 s 与 PG18 冷态 0.32 s 相当；Q2 冷态 19.5 s 与 PG18 冷态 19.04 s 几乎一致，
   热态 7.05 s 慢于 PG18 的 1.81 s；Q3 两侧都走 `Index Scan`，0.8–1.4 ms 同量级。
@@ -251,6 +252,7 @@ legacy 与 compact 17 列逐列同语义；与 PG18 30 号 1 亿主键组完全�
 | 4 索引（25M legacy / compact） | 19,201 / 34,997 行/s、索引写入后 +50.8% / +50.3% | 68,418 / 104,181 行/s | openGauss 为 PG18 的 28% / 33.6%；compact 收益更大（-45.1% vs -34.3%） |
 | 列存（25M） | HIGH 39.0 B/行、total -74.1%、写入 90,847 行/s | 1 亿无索引 25.7 B/行（9.37×）、写入 103,489 行/s（25 号） | 口径不同（列数/主键）；openGauss 列存支持 cbtree 主键 |
 | 建索引（1 亿 PK） | 848.7 s（legacy）/ 515.3 s（compact） | 165.4 s / 102.0 s | openGauss 慢 5× |
+| 低基数索引 `(date, facility_id)` | 537.8 MiB（25M）/ 22.6 B/行（探针） | 168.0 MiB（25M）/ 7.0 B/行（探针） | openGauss 无 btree dedup，体积 3.2× |
 | 点查 Q3 热态 | 0.7–0.8 ms | 1.3–1.4 ms | 同量级 |
 | 查询 Q1/Q2（25M 4 索引） | Q1 0.46 s 热 / Q2 52 s 热 | Q1 0.54 s / Q2 58.44 s | 同量级（openGauss 无并行，冷态慢） |
 
@@ -267,7 +269,7 @@ legacy 与 compact 17 列逐列同语义；与 PG18 30 号 1 亿主键组完全�
 2. **少建随机二级索引**：openGauss 行存 4 索引写入只有 19,201（legacy）/ 34,997（compact）
    行/s、索引写入后膨胀 50.8% / 50.3%；二级索引按查询必需建，且键要尽量与写入顺序一致
    （时间 ASC、避免 md5 随机键作前导列）。低基数索引（如 `(business_date, facility_id)`）
-   openGauss 未见到 PG18 的 btree dedup 收益，体积约为 PG18 的 3.2×；可通过把
+   openGauss 无 PG18 的 btree dedup（已探针确认），体积约为 PG18 的 3.2×；可通过把
    `facility_id` 收窄为 `smallint`（compact 已做，该索引 753.1 → 537.8 MiB，-28.6%）来对冲。
 3. **时间索引用 ASC**（33 号结论在 openGauss 同样适用：追加写 + ASC 避免左端分裂）。
 4. **冷热分层**：热层行存（compact 字段 + 雪花主键 + 少量 ASC 索引）；
@@ -324,6 +326,12 @@ python3 car-monit-lakehouse/scripts/og-bench.py --case schema --variant compact 
 
 # 6) 汇总
 python3 car-monit-lakehouse/scripts/og-bench-report.py $OUT
+
+# 7) btree dedup 对照探针（100 万行 / 5 个不同键，见 evidence/.../dedup-probe.txt）
+#    openGauss: gsql ... -c "CREATE TABLE t_dedup_probe(d date,f smallint);
+#      INSERT INTO t_dedup_probe SELECT DATE '2026-11-03',(g%5)::smallint FROM generate_series(1,1000000) g;
+#      CREATE INDEX ON t_dedup_probe(d,f); SELECT pg_relation_size('t_dedup_probe_d_f_idx');"
+#    PG18: docker start pg18bench && docker exec -i pg18bench psql -U postgres -d bench 执行同 SQL
 ```
 
 > 造数文件：PG18 的 `/workspace/.pgbench/tmp/bench_pg18_*` 只读挂载到容器 `/mnt/bench`；
@@ -338,13 +346,17 @@ python3 car-monit-lakehouse/scripts/og-bench-report.py $OUT
    超出本轮时间预算；PG18 的 1 亿对照取 29 号实测（13,549 s / 7,380 行/s）。
 2. **openGauss 与 PG18 的内存口径不同**：openGauss `shared_buffers=1GB`（默认，受
    `max_process_memory=3GB` 与 6g 容器限制），PG18 为 4GB；openGauss 的随机索引劣势有
-   一部分来自缓冲更小，不是纯粹引擎差异——本轮未做 openGauss `shared_buffers` 档位 A/B。
+   一部分来自缓冲更小，不是纯粹引擎差异。**该档位 A/B 在本沙箱不可行**：openGauss 需
+   `max_process_memory > shared_buffers`，把 `shared_buffers` 提到 4GB 至少要 10GB+ 内存，
+   而沙箱 cgroup 8 GiB、`cmt-og` 容器 6 GiB（实测常驻 5.2 GiB），故只在 1GB 档位做了全部
+   实测；随机主键/多索引的绝对倍数（6.3×、0.28×）在更大内存下应会收敛，方向性结论
+   （有序主键、紧凑字段、少建随机索引）不受影响。
 3. **compact 25M 4 索引首次失败后已补跑完成**：首次因造数文件列序错位失败
    （`raw_ref_id` 与 `business_date` 顺序不符，`insufficient data left in message`），
    修正脚本列序、删除错误文件后重跑完成（714.34 s / 34,997 行/s，结果见 §3）。
    未做的仅是 **1 亿行 4 索引**（按 25M 推算需约 1.5–2 小时，超出本轮预算）。
    另外 `(business_date, facility_id)` 索引体积 3.2× 差异只做了现象记录，
-   未做 openGauss vs PG18 单索引对照实验确认是否为 btree dedup 差异。
+   已用 100 万行 / 5 键探针确认是 btree dedup 差异（PG18 7.0 vs openGauss 22.6 B/行）。
 4. **未做 11 表 × 25M opt2 全量重跑**：本轮聚焦 29/30 号的两组核心对比
    （主键形态、表结构紧凑化）+ 列存；流水表/轨迹表的 opt2 逐项（ASC 索引、codec v2、
    载荷压缩）未在 openGauss 上逐表重跑。

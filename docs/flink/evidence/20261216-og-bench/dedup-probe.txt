@@ -1,0 +1,23 @@
+# btree dedup 对照探针（100 万行 / 5 个不同键）
+# 目的：解释 25M 4 索引中 (business_date, facility_id) 索引体积差异
+#   openGauss 537.8 MiB vs PG18 168.0 MiB（3.20×）
+# 口径：同一条 SQL、同一数据分布（1e6 行、date 固定、facility_id 取模 5）
+# 日期：2026-12-16
+
+## openGauss 7.0（容器 cmt-og，db=bench，user=gaussdb）
+DROP TABLE IF EXISTS t_dedup_probe;
+CREATE TABLE t_dedup_probe (d date, f smallint);
+INSERT INTO t_dedup_probe SELECT DATE '2026-11-03', (g % 5)::smallint FROM generate_series(1,1000000) g;
+CREATE INDEX idx_dedup_probe_df ON t_dedup_probe (d, f);
+SELECT pg_relation_size('idx_dedup_probe_df');
+-- 22577152 字节 = 21.5 MiB = 22.6 B/行
+DROP TABLE t_dedup_probe;
+
+## PostgreSQL 18.7（容器 pg18bench，db=bench，user=postgres）
+-- 同上 SQL
+-- 6963200 字节 = 6.6 MiB = 7.0 B/行
+-- （PG18 btree 对重复键做 dedup，posting list 复用；openGauss 7.0 无该优化）
+
+## 结论
+-- 22.6 / 7.0 = 3.23×，与 25M 实测索引体积比 537.8 / 168.0 = 3.20× 吻合。
+-- 因此 (business_date, facility_id) 的体积差来自 btree dedup，不是建表/字段定义差异。
