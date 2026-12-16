@@ -204,9 +204,16 @@ jobs:
           echo $! > out/downstream.pid
           for i in $(seq 1 180); do (echo > /dev/tcp/127.0.0.1/9902) >/dev/null 2>&1 && break; sleep 1; done
           echo "downstream 9902: $((echo > /dev/tcp/127.0.0.1/9902) >/dev/null 2>&1 && echo READY || echo FAIL)"
-          # Java 基准 app.jar 必须与本地 WSL 口径一致：Boot 2.x 用 JDK8 启动（JDK25 会因 ASM/CGLIB 不兼容启动失败，
-          # 导致 19903 起不来、契约全 status=0）；数据源按 app 分流：backend=MySQL druid，api=PG dynamic。
-          export JAVA_HOME="$JAVA_HOME_8_X64"; export PATH="$JAVA_HOME/bin:$PATH"
+          # Java 基准启动 JDK 按 app 分流：
+          # - api 侧 pro-business-api 已升级 Spring Boot 4 / JDK 21+，必须用 JDK 25 启动（JDK8 会报
+          #   UnsupportedClassVersionError: class file version 61.0）；
+          # - backend 侧 ruoyi-admin 仍为 Boot 2.x，沿用 JDK8（JDK25 会因 ASM/CGLIB 不兼容启动失败）。
+          # 数据源按 app 分流：backend=MySQL druid，api=PG dynamic。
+          if [ '${{ inputs.app }}' = api ]; then
+            export JAVA_HOME="$JAVA_HOME_25_X64"; export PATH="$JAVA_HOME/bin:$PATH"
+          else
+            export JAVA_HOME="$JAVA_HOME_8_X64"; export PATH="$JAVA_HOME/bin:$PATH"
+          fi
           if [ '${{ inputs.app }}' = api ]; then
             java -jar out/app.jar --server.port=19903 --spring.main.allow-circular-references=true --spring.main.lazy-initialization=true --spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration --spring.datasource.dynamic.datasource.master.url='jdbc:postgresql://127.0.0.1:5432/RuoYi?characterEncoding=UTF-8&useUnicode=true&useSSL=false' --spring.datasource.dynamic.datasource.master.username=postgres --spring.datasource.dynamic.datasource.master.password=postgres --spring.redis.host=127.0.0.1 --spring.redis.port=6379 --token.secret=junit-cloud-secret-deterministic-0123456789abcdef --spring.elasticsearch.uris=http://127.0.0.1:9200 --vehicle-monitor.base-url=http://127.0.0.1:9902 > out/app.log 2>&1 &
           else
