@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+25000000,pk,uuid-text,pk,1,988.854,25282,6206062592,1926905856,8134524928,325.4,9643586560

@@ -1,0 +1,7 @@
+case,variant,index_mode,query,pass,seconds
+schema,compact,4,agg_1d,1,1.4662
+schema,compact,4,agg_1d,2,0.2694
+schema,compact,4,count_distinct,1,19.5081
+schema,compact,4,count_distinct,2,7.0460
+schema,compact,4,point,1,0.0060
+schema,compact,4,point,2,0.0008

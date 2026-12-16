@@ -1,0 +1,6 @@
+### snowflake Q3 (point) point_id=(((((1793462400000 + ((12500000)::bigint * 2592000 * 1000) / 25000000 - 1704067200000)) << 22) | (1::bigint << 12) | (((12500000)::bigint) % 4096))::bigint)
+[Bypass]
+Index Scan using og_pk_snowflake_fact_capture_pkey on fact_capture  (cost=0.00..8.27 rows=1 width=22) (actual time=0.017..0.018 rows=1 loops=1)
+  Index Cond: (event_id = 380386462924807200::bigint)
+  (Buffers: shared hit=5)
+Total runtime: 0.042 ms

@@ -1,0 +1,5 @@
+index_name,bytes,unique
+idx_og_schema_compact_plate_date,1015316480,false
+idx_og_schema_compact_facility_time,788586496,false
+idx_og_schema_compact_date_facility,563904512,false
+idx_og_schema_compact_event_id,563101696,true

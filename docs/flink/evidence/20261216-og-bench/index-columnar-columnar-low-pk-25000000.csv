@@ -1,0 +1,2 @@
+case,variant,index_mode,index_count,index_seconds,index_bytes
+columnar,columnar-low,pk,1,0.000,563085312

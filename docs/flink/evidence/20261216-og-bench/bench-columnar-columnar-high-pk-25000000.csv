@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+25000000,columnar,columnar-high,pk,1,275.188,90847,975888384,563085312,1538998272,61.6,3243246504

@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+100000000,schema,legacy,pk,1,673.710,148432,21557895168,2252300288,23815520256,238.2,28467644656

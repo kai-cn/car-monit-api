@@ -1,0 +1,6 @@
+### legacy Q3 (point) point_id=(((((1793462400000 + ((50000000)::bigint * 2592000 * 1000) / 100000000 - 1704067200000)) << 22) | (1::bigint << 12) | (((50000000)::bigint) % 4096))::bigint)
+[Bypass]
+Index Scan using og_schema_legacy_fact_capture_pkey on fact_capture  (cost=0.00..8.27 rows=1 width=22) (actual time=0.016..0.017 rows=1 loops=1)
+  Index Cond: (event_id = 380386462924804224::bigint)
+  (Buffers: shared hit=6)
+Total runtime: 0.039 ms

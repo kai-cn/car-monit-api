@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+25000000,pk,seq-text,pk,1,202.891,123219,6023536640,1243398144,7268442112,290.7,8400839488

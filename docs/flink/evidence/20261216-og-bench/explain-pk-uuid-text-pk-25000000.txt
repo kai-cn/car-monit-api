@@ -1,0 +1,6 @@
+### uuid-text Q3 (point) point_id=md5((12500000)::text)::uuid::text
+[Bypass]
+Index Scan using og_pk_uuid_text_fact_capture_pkey on fact_capture  (cost=0.00..8.27 rows=1 width=46) (actual time=0.027..0.027 rows=1 loops=1)
+  Index Cond: (event_id = '00e79796-375d-9557-f21f-c48f6cc37feb'::text)
+  (Buffers: shared hit=6)
+Total runtime: 0.088 ms

@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+25000000,pk,snowflake,pk,1,157.056,159179,5389475840,563085312,5953912832,238.2,7101687952

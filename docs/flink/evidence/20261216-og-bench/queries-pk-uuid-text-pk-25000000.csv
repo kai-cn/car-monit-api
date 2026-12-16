@@ -1,0 +1,3 @@
+case,variant,index_mode,query,pass,seconds
+pk,uuid-text,pk,point,1,0.0036
+pk,uuid-text,pk,point,2,0.0005

@@ -1,0 +1,2 @@
+rows,case,variant,index_mode,rep,seconds,rows_per_sec,heap_bytes,idx_bytes,total_bytes,bpr,wal_bytes
+25000000,schema,compact,4,1,714.340,34997,3150774272,4406272000,7557849088,302.3,13789883768

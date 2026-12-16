@@ -1,0 +1,3 @@
+case,variant,index_mode,query,pass,seconds
+pk,snowflake,pk,point,1,0.0038
+pk,snowflake,pk,point,2,0.0007

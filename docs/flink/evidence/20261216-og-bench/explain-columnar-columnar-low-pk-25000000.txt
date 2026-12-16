@@ -1,0 +1,7 @@
+### columnar-low Q3 (point) point_id=(((((1793462400000 + ((12500000)::bigint * 2592000 * 1000) / 25000000 - 1704067200000)) << 22) | (1::bigint << 12) | (((12500000)::bigint) % 4096))::bigint)
+Row Adapter  (cost=10.68..10.68 rows=1 width=22) (actual time=1.563..1.744 rows=1 loops=1)
+  ->  CStore Scan on fact_capture  (cost=0.00..10.68 rows=1 width=22) (actual time=1.559..1.740 rows=1 loops=1)
+        Filter: (event_id = 380386462924807200::bigint)
+        Rows Removed by Filter: 24999999
+        (Buffers: shared hit=1441 read=1)
+Total runtime: 2.135 ms

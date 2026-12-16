@@ -1,0 +1,18 @@
+### legacy Q3 (point) point_id=(((((1793462400000 + ((12500000)::bigint * 2592000 * 1000) / 25000000 - 1704067200000)) << 22) | (1::bigint << 12) | (((12500000)::bigint) % 4096))::bigint)
+[Bypass]
+Index Scan using idx_og_schema_legacy_event_id on fact_capture  (cost=0.00..8.27 rows=1 width=22) (actual time=0.016..0.017 rows=1 loops=1)
+  Index Cond: (event_id = 380386462924807200::bigint)
+  (Buffers: shared hit=5)
+Total runtime: 0.040 ms
+### legacy Q1 (agg_1d)
+HashAggregate  (cost=194368.23..194368.25 rows=2 width=86) (actual time=1419.565..1419.626 rows=428 loops=1)
+  Group By Key: facility_id
+  (Buffers: shared hit=21026 read=6816)
+  ->  Bitmap Heap Scan on fact_capture  (cost=4054.41..193886.14 rows=64279 width=46) (actual time=1003.326..1164.361 rows=833334 loops=1)
+        Recheck Cond: (business_date = '2026-11-03'::date)
+        Heap Blocks: exact=21931
+        (Buffers: shared hit=21026 read=6816)
+        ->  Bitmap Index Scan on idx_og_schema_legacy_date_facility  (cost=0.00..4038.34 rows=64279 width=0) (actual time=999.144..999.144 rows=833334 loops=1)
+              Index Cond: (business_date = '2026-11-03'::date)
+              (Buffers: shared hit=3185 read=2726)
+Total runtime: 1420.024 ms

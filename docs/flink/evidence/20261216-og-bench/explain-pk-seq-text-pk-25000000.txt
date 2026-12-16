@@ -1,0 +1,6 @@
+### seq-text Q3 (point) point_id='HG' || lpad((12500000)::text, 22, '0')
+[Bypass]
+Index Scan using og_pk_seq_text_fact_capture_pkey on fact_capture  (cost=0.00..8.27 rows=1 width=46) (actual time=0.022..0.023 rows=1 loops=1)
+  Index Cond: (event_id = 'HG0000000000000012500000'::text)
+  (Buffers: shared hit=6)
+Total runtime: 0.073 ms

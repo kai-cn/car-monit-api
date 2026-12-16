@@ -1,0 +1,18 @@
+### compact Q3 (point) point_id=(((((1793462400000 + ((12500000)::bigint * 2592000 * 1000) / 25000000 - 1704067200000)) << 22) | (1::bigint << 12) | (((12500000)::bigint) % 4096))::bigint)
+[Bypass]
+Index Scan using idx_og_schema_compact_event_id on fact_capture  (cost=0.00..8.27 rows=1 width=10) (actual time=0.015..0.016 rows=1 loops=1)
+  Index Cond: (event_id = 380386462924807200::bigint)
+  (Buffers: shared hit=5)
+Total runtime: 0.041 ms
+### compact Q1 (agg_1d)
+HashAggregate  (cost=255668.82..255668.84 rows=2 width=22) (actual time=317.087..317.136 rows=428 loops=1)
+  Group By Key: facility_id
+  (Buffers: shared hit=16917)
+  ->  Bitmap Heap Scan on fact_capture  (cost=3376.72..254789.66 rows=117222 width=6) (actual time=66.861..172.484 rows=833334 loops=1)
+        Recheck Cond: (business_date = '2026-11-03'::date)
+        Heap Blocks: exact=12822
+        (Buffers: shared hit=16917)
+        ->  Bitmap Index Scan on idx_og_schema_compact_date_facility  (cost=0.00..3347.41 rows=117222 width=0) (actual time=64.681..64.681 rows=833334 loops=1)
+              Index Cond: (business_date = '2026-11-03'::date)
+              (Buffers: shared hit=4095)
+Total runtime: 317.490 ms

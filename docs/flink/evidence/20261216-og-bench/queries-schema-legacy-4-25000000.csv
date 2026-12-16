@@ -1,0 +1,7 @@
+case,variant,index_mode,query,pass,seconds
+schema,legacy,4,agg_1d,1,13.8115
+schema,legacy,4,agg_1d,2,0.4613
+schema,legacy,4,count_distinct,1,68.5430
+schema,legacy,4,count_distinct,2,52.1802
+schema,legacy,4,point,1,0.0063
+schema,legacy,4,point,2,0.0009
