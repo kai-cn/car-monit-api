@@ -1,5 +1,5 @@
 {
-  "index_patterns": ["trail-fitting-20*"],
+  "index_patterns": ["trail-fitting-v2-*"],
   "priority": 100,
   "version": 3,
   "_meta": {
@@ -69,7 +69,7 @@
             }
           }
         },
-        "envehicleid": { "type": "keyword", "index": false, "doc_values": false },
+        "envehicleid": { "type": "keyword" },
         "exvehicleid": { "type": "keyword", "index": false, "doc_values": false },
         "enaxlecount": { "type": "integer" },
         "envehicleclass": { "type": "integer" },

@@ -238,7 +238,14 @@ public class TrafficSearchService {
         List<Object> lastSort = new ArrayList<>();
         for (Hit<Map> hit : hits) {
             if (hit.sort() != null && !hit.sort().isEmpty()) {
-                lastSort = new ArrayList<>(hit.sort());
+                // 对外返回原始排序值（long/string/double/boolean），而不是 Java API Client 的
+                // FieldValue 对象：FieldValue 序列化后是 any/boolean/double/long/... 标志位，
+                // 客户端原样回传会无法还原成 search_after 游标（实测 ES 9.5.7 深分页）。
+                List<Object> sortValues = new ArrayList<>(hit.sort().size());
+                for (FieldValue sortValue : hit.sort()) {
+                    sortValues.add(rawSortValue(sortValue));
+                }
+                lastSort = sortValues;
             }
             Map<String, Object> source = hit.source();
             // ngram 假阳性复核（设计 §5.1.5：返回页内应用层 contains 复核）
@@ -255,6 +262,26 @@ public class TrafficSearchService {
         result.setSearchAfter(lastSort);
         result.setHasMore(hits.size() >= size);
         return result;
+    }
+
+    /** FieldValue → 原生 JSON 可序列化值，供下一页 search_after 原样回传。 */
+    private static Object rawSortValue(FieldValue value) {
+        if (value == null) {
+            return null;
+        }
+        if (value.isString()) {
+            return value.stringValue();
+        }
+        if (value.isLong()) {
+            return value.longValue();
+        }
+        if (value.isDouble()) {
+            return value.doubleValue();
+        }
+        if (value.isBoolean()) {
+            return value.booleanValue();
+        }
+        return null;
     }
 
     private void validateAndNormalize(TrafficSearchRequest req) {

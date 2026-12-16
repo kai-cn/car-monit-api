@@ -7,7 +7,7 @@
 类属性 ``_INDICES``）。本模块在设置 ``CAR_MONIT_ES_URL``
 （如 ``http://127.0.0.1:9200``）后，把 ``RestHighLevelClient`` /
 ``IndicesClient`` / ``RestClient.performRequest`` 的请求翻译成真实
-REST/DSL 发给 ES 7.15+（elasticsearch-py 7.17 客户端），响应再重建回
+REST/DSL 发给 ES 9.5.7（elasticsearch-py 9.x 客户端），响应再重建回
 替身的 ``SearchResponse`` 等对象——业务代码零改动。
 
 QueryBuilder → DSL 翻译
@@ -123,7 +123,7 @@ class _DecimalJSONSerializer(JSONSerializer):
         try:
             return json.loads(s, parse_float=Decimal)
         except (ValueError, TypeError) as error:
-            raise es_exceptions.SerializationError(s, error)
+            raise es_exceptions.SerializationError(s, (error,))
 
 
 #: 进程共享的响应反序列化器（无状态，可安全复用）
@@ -373,7 +373,7 @@ def _is_outage(error: Any) -> bool:
 
 # --------------------------------------------------------------------- 后端
 class RealEsBackend:
-    """真实 Elasticsearch 后端（elasticsearch-py 7.17，兼容 ES 7.15 服务端）。
+    """真实 Elasticsearch 后端（elasticsearch-py 9.x，匹配 ES 9.5.7 服务端）。
 
     与 Redis 适配同构：``_run`` 统一调度真实调用与降级；构造**不建连**
     （elasticsearch-py 惰性连接），首次请求才触达服务。
@@ -384,7 +384,7 @@ class RealEsBackend:
         self._url = url
         self._fallback = fallback or es_fallback_policy()
         self.client = client or es_py.Elasticsearch(
-            [url], timeout=30, max_retries=0, retry_on_timeout=False,
+            [url], request_timeout=30, max_retries=0, retry_on_timeout=False,
             serializer=_DECIMAL_SERIALIZER)
         self._breaker = CircuitBreaker(_RETRY_SECONDS)
 
@@ -398,7 +398,7 @@ class RealEsBackend:
             return memory()
         try:
             result = real()
-        except es_exceptions.TransportError as error:
+        except (es_exceptions.TransportError, es_exceptions.ApiError) as error:
             if not _is_outage(error):
                 # 集群可达的确定性错误：探测成功则闭合熔断后原样抛出
                 if probe:
@@ -648,18 +648,31 @@ class RealEsBackend:
             # 有请求体时必须显式设置，否则 ES 返回 406
             headers = {"Content-Type": "application/json"} if payload else None
             try:
-                # elasticsearch-py 的 Transport 对非 2xx 抛异常；Java 低层
-                # RestClient 返回带状态码的 Response。这里翻译回 Response 形态，
-                # 业务（ilmPolicyExists）两条路都判定"不存在"。
+                # elasticsearch-py 9.x 的 Transport.perform_request 对非 2xx 返回
+                # TransportApiResponse（meta.status + body），不再抛异常；Java 低层
+                # RestClient 同样返回带状态码的 Response。这里翻译回 Response 形态，
+                # 业务（ilmPolicyExists）按状态码判定"不存在"。
                 result = self.client.transport.perform_request(
                     method, endpoint, headers=headers, body=payload)
             except es_exceptions.NotFoundError:
                 return Response(StatusLine(404),
                                 HttpEntity('{"error":"resource_not_found_exception"}'))
+            except es_exceptions.ApiError as error:
+                if int(getattr(error, "status_code", 0) or 0) == 404:
+                    return Response(
+                        StatusLine(404),
+                        HttpEntity('{"error":"resource_not_found_exception"}'))
+                raise
+            meta = getattr(result, "meta", None)
+            status = int(getattr(meta, "status", 200) or 200)
+            body_obj = getattr(result, "body", result)
+            if status == 404:
+                return Response(StatusLine(404),
+                                HttpEntity('{"error":"resource_not_found_exception"}'))
             # M-1：低层 REST 响应同样可能含 Decimal（例如 cluster health 的
             # 浮点指标），json.dumps 会 TypeError；复用精确序列化。
-            body_text = _dump_source(result if result is not None else {})
-            return Response(StatusLine(200), HttpEntity(body_text))
+            body_text = _dump_source(body_obj if body_obj is not None else {})
+            return Response(StatusLine(status), HttpEntity(body_text))
 
         return self._run("RestClient.performRequest", real, memory)
 

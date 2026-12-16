@@ -79,23 +79,6 @@ COMPONENTS: tuple[tuple[str, str], ...] = (
 #: 显式豁免：(路径 glob, 组件, 原因)。**没有原因的一律不许加**。
 EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
     (
-        ".github/workflows/_python.yml",
-        "elasticsearch",
-        "car-monit-api-python 锁定 elasticsearch-py 7.17（requirements.txt `<8.0`），"
-        "7.x 客户端会拒绝 9.x 服务端；升级客户端属独立任务，不在镜像固化范围",
-    ),
-    (
-        ".github/workflows/*parity*.yml",
-        "elasticsearch",
-        "readonly-parity-cloud 云上回归仍固定 ES 7.17.13 服务端；pro-business-api 客户端已升 9.5.7，"
-        "该 workflow 需同步改镜像并复跑回归（独立任务，避免本轮误改 CI 语义）",
-    ),
-    (
-        ".github/workflows/*junit*.yml",
-        "elasticsearch",
-        "同上：Java 侧已升 9.5.7 客户端，junit workflow 的 ES 7.x 服务端镜像待同步",
-    ),
-    (
         "scripts/v3/ops/dbupgrade/*.sh",
         "*",
         "数据库版本升级实验脚本：old/new 两侧的版本是被测变量本身，不能统一",

@@ -12,7 +12,7 @@ dependencies = [
     "orjson>=3.10,<4.0",
     # P2：真实中间件适配（CAR_MONIT_REDIS_URL / CAR_MONIT_ES_URL / CAR_MONIT_KAFKA_URL 启用）
     "redis>=5.0,<7.0",
-    "elasticsearch>=7.17,<8.0",
+    "elasticsearch>=9.0,<10.0",
     "confluent-kafka>=2.3,<3.0",
 ]
 

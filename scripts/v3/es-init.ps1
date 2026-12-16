@@ -15,8 +15,9 @@
 #
 # 说明：
 #   - 幂等：ILM/模板覆盖写；索引已存在则跳过；别名重复添加无害。
-#   - 索引命名：snapshot-flow-YYYYMM / fee-records-YYYYMM / trail-fitting-YYYYMM
-#   - 别名：*-read 指向所有保留月；*-write 指向当月。
+#   - 索引命名：snapshot-flow-v2-YYYYMM / fee-records-v2-YYYYMM / trail-fitting-v2-YYYYMM
+#     （与 API TrafficTable / Flink outbox 写入的物理索引一致，模板 index_patterns 按 *-v2-* 匹配）
+#   - 别名：*-v2-read 指向所有保留月；*-v2-write 指向当月。
 #   - 回灌调用 V3 API（/api/v3/sync/backfill），由 API 侧从 GaussDB 读取并 bulk 写入 ES。
 # =============================================================================
 
@@ -107,7 +108,7 @@ foreach ($t in $templates) {
 # -----------------------------------------------------------------------------
 # 3. 月索引 + 读写别名
 # -----------------------------------------------------------------------------
-$bases = @("snapshot-flow", "fee-records", "trail-fitting")
+$bases = @("snapshot-flow-v2", "fee-records-v2", "trail-fitting-v2")
 $now = Get-Date
 $currentYm = $now.ToString("yyyyMM")
 

@@ -1,5 +1,5 @@
 {
-  "index_patterns": ["snapshot-flow-20*"],
+  "index_patterns": ["snapshot-flow-v2-*"],
   "priority": 100,
   "version": 3,
   "_meta": {
@@ -81,7 +81,7 @@
             }
           }
         },
-        "platenumber": { "type": "keyword", "index": false, "doc_values": false },
+        "platenumber": { "type": "keyword" },
         "plate_raw": { "type": "keyword", "index": false, "doc_values": false },
         "platecolor": { "type": "keyword" },
         "platecolorcode": { "type": "short" },
@@ -97,7 +97,7 @@
         "gradelevel": { "type": "short" },
         "reserve3": { "type": "keyword" },
         "snappicturepath": { "type": "keyword", "index": false, "doc_values": false },
-        "orgname": { "type": "keyword", "index": false, "doc_values": false },
+        "orgname": { "type": "keyword" },
         "sectionname": { "type": "keyword", "index": false, "doc_values": false },
         "roadname": { "type": "keyword", "index": false, "doc_values": false },
         "gantryname": { "type": "keyword", "index": false, "doc_values": false },

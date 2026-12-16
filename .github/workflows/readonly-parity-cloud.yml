@@ -6,7 +6,7 @@
 # @dependencies 云 runner、Docker、JDK8/25、Python3、Go、CMake/vcpkg、Rust。
 #
 # 与 crosslang-full-parity-cloud 的区别（不照抄）：
-#  1. 完整复刻 WSL：额外启动 ES 7.17.13 与 9902 api 下游（跨仓库 checkout api 源码构建 pro-business-api jar），
+#  1. 完整复刻 WSL：额外启动 ES 9.5.7 与 9902 api 下游（跨仓库 checkout api 源码构建 pro-business-api jar），
 #     并注入 ES_*/VEHICLE_MONITOR_BASE_URL env，避免 Java 基准因缺外部依赖熔断降级（UNAVAILABLE/CIRCUIT_OPEN）。
 #  2. 端点用带真实主键的只读清单（backend 190 / api 52），比较器为 compare-json-structure.py
 #     （Java code + JSON 键结构一致、键顺序无关），而非 --strict 全字段对拍。
@@ -98,8 +98,14 @@ jobs:
           docker run -d --name my -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=carmonitdb -p 3306:3306 mysql:8.0 --default-authentication-plugin=mysql_native_password
           docker run -d --name rd -p 6379:6379 docker.1ms.run/redis:8.2
           docker run -d --name pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=RuoYi -p 5432:5432 docker.1ms.run/library/postgres:18.7
-          # ES 7.17.13 single-node，堆 350m、容器内存 700m，复刻 WSL 配置
-          docker run -d --name es -e discovery.type=single-node -e 'ES_JAVA_OPTS=-Xms350m -Xmx350m' --memory=700m -p 9200:9200 -p 9300:9300 docker.elastic.co/elasticsearch/elasticsearch:7.17.13
+          # ES 9.5.7 single-node（与 deploy/images.env 固化 tag 一致），堆 350m、容器内存 1g；
+          # ES 9 默认开启安全认证，必须显式关闭以对齐 WSL 的 xpack.security.enabled=false。
+          if ! docker pull docker.1ms.run/library/elasticsearch:9.5.7; then
+            echo "::warning::镜像站拉取失败，回退 Docker Hub 同版本镜像"
+            docker pull docker.io/library/elasticsearch:9.5.7
+            docker tag docker.io/library/elasticsearch:9.5.7 docker.1ms.run/library/elasticsearch:9.5.7
+          fi
+          docker run -d --name es -e discovery.type=single-node -e xpack.security.enabled=false -e 'ES_JAVA_OPTS=-Xms350m -Xmx350m' --memory=1g -p 9200:9200 -p 9300:9300 docker.1ms.run/library/elasticsearch:9.5.7
           for i in $(seq 1 90); do docker exec my mysql -h127.0.0.1 -P3306 --protocol=TCP -uroot -proot -e 'select 1' >/dev/null 2>&1 && break; sleep 2; done
           for i in $(seq 1 30); do docker exec rd redis-cli ping >/dev/null 2>&1 && break; sleep 1; done
           for i in $(seq 1 60); do docker exec pg pg_isready -U postgres -d RuoYi >/dev/null 2>&1 && break; sleep 2; done
@@ -288,7 +294,12 @@ jobs:
           docker run -d --name my -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=carmonitdb -p 3306:3306 mysql:8.0 --default-authentication-plugin=mysql_native_password
           docker run -d --name rd -p 6379:6379 docker.1ms.run/redis:8.2
           docker run -d --name pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=RuoYi -p 5432:5432 docker.1ms.run/library/postgres:18.7
-          docker run -d --name es -e discovery.type=single-node -e 'ES_JAVA_OPTS=-Xms350m -Xmx350m' --memory=700m -p 9200:9200 -p 9300:9300 docker.elastic.co/elasticsearch/elasticsearch:7.17.13
+          if ! docker pull docker.1ms.run/library/elasticsearch:9.5.7; then
+            echo "::warning::镜像站拉取失败，回退 Docker Hub 同版本镜像"
+            docker pull docker.io/library/elasticsearch:9.5.7
+            docker tag docker.io/library/elasticsearch:9.5.7 docker.1ms.run/library/elasticsearch:9.5.7
+          fi
+          docker run -d --name es -e discovery.type=single-node -e xpack.security.enabled=false -e 'ES_JAVA_OPTS=-Xms350m -Xmx350m' --memory=1g -p 9200:9200 -p 9300:9300 docker.1ms.run/library/elasticsearch:9.5.7
           for i in $(seq 1 90); do docker exec my mysql -h127.0.0.1 -P3306 --protocol=TCP -uroot -proot -e 'select 1' >/dev/null 2>&1 && break; sleep 2; done
           for i in $(seq 1 60); do docker exec pg pg_isready -U postgres -d RuoYi >/dev/null 2>&1 && break; sleep 2; done
           for i in $(seq 1 90); do curl -s --max-time 3 http://127.0.0.1:9200 >/dev/null 2>&1 && break; sleep 2; done
@@ -486,7 +497,7 @@ jobs:
           with open('out/structure-summary.md', 'w', encoding='utf-8') as f:
               f.write('# 只读端点结构对齐：${{ inputs.app }} / ${{ matrix.lang }}\n\n')
               f.write('- 判据：Java 基准 code + JSON 键结构一致（键顺序无关），compare-json-structure.py\n')
-              f.write('- 环境：MySQL/PG/Redis/ES 7.17.13 + 9902 api 下游（完整复刻 WSL）\n')
+              f.write('- 环境：MySQL/PG/Redis/ES 9.5.7 + 9902 api 下游（完整复刻 WSL）\n')
               f.write('- 端点集合：${{ inputs.endpoint_set }}\n')
               f.write('- 总数 %d / 通过 %d / 差异 %d\n\n' % (d['total'], d['passed'], d['failed']))
               f.write('| 端点 | Java code | 候选 code | Java status | 候选 status | 结构一致 | 通过 |\n')

@@ -340,6 +340,14 @@ def test_error_fallback_records_degraded_for_readiness() -> None:
         probe()  # 主动 ping 失败 → HealthRegistry 标记 redis DOWN
 
 
+def _es_error_meta(status: int):
+    """elasticsearch-py 9.x ApiError 需要 ApiResponseMeta 对象承载状态码。"""
+    from elastic_transport import ApiResponseMeta
+
+    return ApiResponseMeta(status=status, http_version="1.1", headers={},
+                           duration=0.0, node=None)
+
+
 def test_es_http_5xx_trips_but_404_does_not() -> None:
     """复核中危：ES 5xx 属于服务不可用（应熔断）；404 是确定性错误（不熔断）。"""
     import elasticsearch.exceptions as es_exc
@@ -349,7 +357,9 @@ def test_es_http_5xx_trips_but_404_does_not() -> None:
 
     class _503:
         def search(self, **kwargs):
-            raise es_exc.TransportError(503, "service_unavailable", None)
+            raise es_exc.ApiError(
+                "service_unavailable", _es_error_meta(503),
+                {"error": {"type": "service_unavailable"}})
 
     backend = RealEsBackend("http://127.0.0.1:1", fallback="memory",
                             client=_503())
@@ -360,9 +370,10 @@ def test_es_http_5xx_trips_but_404_does_not() -> None:
     class _404:
         def search(self, **kwargs):
             raise es_exc.NotFoundError(
-                404, "index_not_found_exception",
+                "index_not_found_exception", _es_error_meta(404),
                 {"error": {"type": "index_not_found_exception",
-                           "reason": "no such index [x]"}})
+                           "reason": "no such index [x]"},
+                 "status": 404})
 
     backend404 = RealEsBackend("http://127.0.0.1:1", fallback="memory",
                                client=_404())
@@ -401,7 +412,7 @@ def test_es_breaker_refreshes_window_on_every_failure(monkeypatch) -> None:
 
         def ping(self):
             self.calls += 1
-            raise es_exc.ConnectionError("N/A", "down", None)
+            raise es_exc.ConnectionError("down")
 
     client = _Broken()
     backend = RealEsBackend("http://127.0.0.1:1", fallback="memory", client=client)
@@ -506,7 +517,9 @@ def test_es_client_uses_decimal_serializer() -> None:
     from app.middleware.real_es import _DecimalJSONSerializer, RealEsBackend
 
     backend = RealEsBackend("http://127.0.0.1:1")
-    assert isinstance(backend.client.transport.serializer, _DecimalJSONSerializer)
+    serializers = backend.client.transport.serializers
+    assert isinstance(serializers.get_serializer("application/json"),
+                      _DecimalJSONSerializer)
 
 
 def test_es_response_decimals_are_parsed_exactly() -> None:
@@ -621,8 +634,7 @@ class _BrokenEsClient:
         def _boom(*args, **kwargs):
             import elasticsearch.exceptions as es_exc
 
-            raise es_exc.ConnectionError(
-                "N/A", "connection refused (test)", None)
+            raise es_exc.ConnectionError("connection refused (test)")
 
         return _boom
 
@@ -676,10 +688,10 @@ def test_es_missing_index_raises_parity_exception_without_trip() -> None:
     class _MissingIndexClient:
         def search(self, **kwargs):
             raise es_exc.NotFoundError(
-                404, "index_not_found_exception",
+                "index_not_found_exception", _es_error_meta(404),
                 {"error": {"type": "index_not_found_exception",
                            "reason": "no such index [snapshot_flow]"},
-                 "status": 404})
+                "status": 404})
 
     backend = RealEsBackend("http://127.0.0.1:9200", fallback="memory",
                             client=_MissingIndexClient())

@@ -1,5 +1,5 @@
 {
-  "index_patterns": ["fee-records-20*"],
+  "index_patterns": ["fee-records-v2-*"],
   "priority": 100,
   "version": 3,
   "_meta": {
@@ -99,12 +99,12 @@
             }
           }
         },
-        "plate_core": { "type": "keyword", "index": false, "doc_values": false },
+        "plate_core": { "type": "keyword" },
         "plate_color_code": { "type": "keyword" },
         "plate_color_raw": { "type": "keyword", "index": false, "doc_values": false },
         "plate_parse_status": { "type": "keyword" },
         "plate_raw": { "type": "keyword", "index": false, "doc_values": false },
-        "vehicleplate": { "type": "keyword", "index": false, "doc_values": false },
+        "vehicleplate": { "type": "keyword" },
         "cpuvehicleplate": { "type": "keyword", "index": false, "doc_values": false },
         "obuvehicleplate": { "type": "keyword", "index": false, "doc_values": false },
         "obumac": { "type": "keyword", "index": false, "doc_values": false },
@@ -114,7 +114,7 @@
         "extollstationid": { "type": "keyword" },
         "entollstationname": { "type": "keyword", "index": false, "doc_values": false },
         "extollstationname": { "type": "keyword", "index": false, "doc_values": false },
-        "orgname": { "type": "keyword", "index": false, "doc_values": false },
+        "orgname": { "type": "keyword" },
         "sectionname": { "type": "keyword", "index": false, "doc_values": false },
         "roadname": { "type": "keyword", "index": false, "doc_values": false },
         "gantryname": { "type": "keyword", "index": false, "doc_values": false },

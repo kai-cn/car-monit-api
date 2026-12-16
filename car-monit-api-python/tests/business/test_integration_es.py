@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""P2-3：真实 Elasticsearch 7.15 集成测试（默认跳过）。
+"""P2-3：真实 Elasticsearch 9.5.7 集成测试（默认跳过）。
 
 开启方式（本机 ES 已起在 9200，xpack.security=false）：
     CAR_MONIT_TEST_ES=1 CAR_MONIT_ES_URL=http://127.0.0.1:9200 \
       python -m pytest tests/business/test_integration_es.py -q
 
-CI 的 integration job 由 service container（elasticsearch:7.17.13）提供
+CI 的 integration job 由 service container（elasticsearch:9.5.7）提供
 服务并注入同组环境变量。
 
 隔离设计：索引与 ILM 策略均带 ``car-monit-p2-it-`` 前缀并在夹具里清理，
@@ -130,9 +130,10 @@ def test_index_lifecycle_and_mapping(client, manage_service) -> None:
         SNAPSHOT_INDEX, "es/index/snapshot_flow.json") is False
 
     # mapping 落到真实集群：ngram 子字段（统一查询的模糊检索依赖它）
-    mapping = client._real.client.indices.get_mapping(
-        index=SNAPSHOT_INDEX, include_type_name=True)
-    props = mapping[SNAPSHOT_INDEX]["mappings"]["_doc"]["properties"]
+    # ES 9 已移除 mapping type，get_mapping 不再支持 include_type_name，
+    # 响应直接从 mappings.properties 读取（无 _doc 层）。
+    mapping = client._real.client.indices.get_mapping(index=SNAPSHOT_INDEX)
+    props = mapping[SNAPSHOT_INDEX]["mappings"]["properties"]
     assert props["platenumber"]["fields"]["ngram"]["analyzer"] == "ngram_analyzer"
     assert props["platenumber"]["fields"]["keyword"]["type"] == "keyword"
     assert props["snapshottime"]["type"] == "date"
@@ -333,8 +334,9 @@ def test_ilm_policy_via_low_level_rest(client, manage_service) -> None:
     assert manage_service.ilmPolicyExists(ILM_POLICY) is True
     assert manage_service.createIndexLifecyclePolicyIfAbsent(ILM_POLICY) is False
 
-    raw = client._real.client.transport.perform_request(
+    raw_resp = client._real.client.transport.perform_request(
         "GET", "/_ilm/policy/" + ILM_POLICY)
+    raw = raw_resp.body if hasattr(raw_resp, "body") else raw_resp
     assert ILM_POLICY in raw
     phases = raw[ILM_POLICY]["policy"]["phases"]
     assert phases["hot"]["actions"]["rollover"]["max_age"] == "30d"
