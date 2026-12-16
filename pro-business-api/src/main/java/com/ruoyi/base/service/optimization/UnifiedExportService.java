@@ -1,22 +1,12 @@
 package com.ruoyi.base.service.optimization;
 
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.ClearScrollRequest;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.action.search.SearchScrollRequest;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.index.query.RangeQueryBuilder;
-import org.elasticsearch.search.Scroll;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -69,7 +59,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class UnifiedExportService {
 
     @Autowired
-    private RestHighLevelClient esClient;
+    private EsClient esClient;
 
     @Autowired
     private EsIndexManageService indexManageService;
@@ -214,7 +204,7 @@ public class UnifiedExportService {
         log.info("[统一导出] task={} 开始执行", taskId);
 
         // 1. 构建查询
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+        EsDsl.Bool boolQuery = EsDsl.bool();
         boolQuery.filter(buildTimeRange(ds, startTime, endTime));
 
         if (fuzzyFields != null) {
@@ -236,21 +226,21 @@ public class UnifiedExportService {
             }
         }
 
-        SearchSourceBuilder sourceBuilder = new SearchSourceBuilder()
-                .query(boolQuery)
-                .size(scrollBatchSize)
-                .sort(resolveTimeField(ds), SortOrder.DESC)
-                .timeout(new TimeValue(120, TimeUnit.SECONDS));
         // 导出时不做 terminate_after 限制，按条件完整导出
-        sourceBuilder.fetchSource(COLUMNS.get(ds).toArray(new String[0]), null);
+        SearchRequest searchRequest = new SearchRequest.Builder()
+                .index(resolveIndexName(ds))
+                .query(boolQuery.build())
+                .size(scrollBatchSize)
+                .sort(EsDsl.sortField(resolveTimeField(ds), true))
+                .timeout("120s")
+                .scroll(t -> t.time(scrollKeepaliveMin + "m"))
+                .source(s -> s.filter(f -> f.includes(COLUMNS.get(ds))))
+                .build();
 
         // 2. 初始化 scroll
-        SearchRequest searchRequest = new SearchRequest(resolveIndexName(ds));
-        searchRequest.source(sourceBuilder);
-        searchRequest.scroll(new Scroll(new TimeValue(scrollKeepaliveMin, TimeUnit.MINUTES)));
-
-        SearchResponse scrollResp = esClient.search(searchRequest, RequestOptions.DEFAULT);
-        String scrollId = scrollResp.getScrollId();
+        SearchResponse<Map> scrollResp = esClient.client().search(searchRequest, Map.class);
+        String scrollId = scrollResp.scrollId();
+        List<Hit<Map>> hits = scrollResp.hits().hits();
 
         int totalCount = 0;
         int filePartIndex = 0;
@@ -258,7 +248,7 @@ public class UnifiedExportService {
 
         try {
             // 3. 循环 scroll 直到无更多数据
-            while (scrollResp.getHits().getHits().length > 0) {
+            while (!hits.isEmpty()) {
                 // 3.1 切分文件：每 exportBatchSize 条开一个新 CSV
                 if (currentWriter == null || totalCount % exportBatchSize == 0) {
                     if (currentWriter != null) {
@@ -278,8 +268,8 @@ public class UnifiedExportService {
                 }
 
                 // 3.2 写入当前批次
-                for (SearchHit hit : scrollResp.getHits().getHits()) {
-                    Map<String, Object> doc = hit.getSourceAsMap();
+                for (Hit<Map> hit : hits) {
+                    Map<String, Object> doc = hit.source();
                     StringBuilder line = new StringBuilder();
                     for (int i = 0; i < COLUMNS.get(ds).size(); i++) {
                         if (i > 0) line.append(',');
@@ -306,10 +296,12 @@ public class UnifiedExportService {
                 }
 
                 // 3.4 下一批 scroll
-                SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-                scrollRequest.scroll(new Scroll(new TimeValue(scrollKeepaliveMin, TimeUnit.MINUTES)));
-                scrollResp = esClient.scroll(scrollRequest, RequestOptions.DEFAULT);
-                scrollId = scrollResp.getScrollId();
+                final String sid = scrollId;
+                co.elastic.clients.elasticsearch.core.ScrollResponse<Map> next = esClient.client()
+                        .scroll(s -> s.scrollId(sid)
+                                .scroll(t -> t.time(scrollKeepaliveMin + "m")), Map.class);
+                scrollId = next.scrollId();
+                hits = next.hits().hits();
             }
 
             // 4. 完成
@@ -327,21 +319,22 @@ public class UnifiedExportService {
                 try { currentWriter.close(); } catch (IOException ignored) {}
             }
             try {
-                ClearScrollRequest clearReq = new ClearScrollRequest();
-                clearReq.addScrollId(scrollId);
-                esClient.clearScroll(clearReq, RequestOptions.DEFAULT);
+                if (scrollId != null) {
+                    final String sid = scrollId;
+                    esClient.client().clearScroll(c -> c.scrollId(sid));
+                }
             } catch (Exception e) {
                 log.warn("[统一导出] task={} 清空 scroll 上下文失败", taskId, e);
             }
         }
     }
 
-    private RangeQueryBuilder buildTimeRange(UnifiedQueryService.DataSource ds,
-                                              String startTime, String endTime) {
-        return Es9RangeQueryBuilder.range(resolveTimeField(ds))
+    private Query buildTimeRange(UnifiedQueryService.DataSource ds,
+                                 String startTime, String endTime) {
+        return EsDsl.range(resolveTimeField(ds))
                 .format("yyyy-MM-dd HH:mm:ss")
                 .gte(startTime)
-                .lte(endTime);
+                .lte(endTime).query();
     }
 
     /**
@@ -349,31 +342,31 @@ public class UnifiedExportService {
      * 轨迹导出走 v2 读别名，其字段契约见 deploy/es/v2-trail-fitting.json：
      * route_* 是 keyword 数组、plate_norm 是 keyword+ngram，二者都没有 .keyword 子字段。
      */
-    private QueryBuilder buildFuzzyQuery(String fieldName, String value) {
+    private Query buildFuzzyQuery(String fieldName, String value) {
         // 途经摘要数组：keyword 数组直接对元素 wildcard（逐元素匹配）
         if (fieldName.startsWith("route_")) {
-            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+            return EsDsl.wildcard(fieldName, "*" + escapeWildcard(value) + "*");
         }
         // plate_norm：v2/v3 模板里是 keyword + .ngram，没有 .keyword
         if ("plate_norm".equals(fieldName)) {
             if (value.length() >= 7) {
-                return QueryBuilders.termQuery(fieldName, value);
+                return EsDsl.term(fieldName, value);
             }
             if (value.length() >= 3) {
-                return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+                return EsDsl.match(fieldName + ".ngram", value);
             }
-            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+            return EsDsl.wildcard(fieldName, "*" + escapeWildcard(value) + "*");
         }
         // 老式字段（text + .keyword + .ngram），snapshot/fee 索引
         if (value.length() >= 7 && (fieldName.equals("platenumber")
                 || fieldName.equals("gantrycode")
                 || fieldName.equals("sectioncode"))) {
-            return QueryBuilders.termQuery(fieldName + ".keyword", value);
+            return EsDsl.term(fieldName + ".keyword", value);
         }
         if (value.length() >= 3) {
-            return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+            return EsDsl.match(fieldName + ".ngram", value);
         }
-        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
+        return EsDsl.wildcard(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
     }
 
     /** 转义 wildcard 元字符，与 UnifiedQueryService 保持一致。 */

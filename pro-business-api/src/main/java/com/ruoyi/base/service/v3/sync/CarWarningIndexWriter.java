@@ -1,15 +1,10 @@
 package com.ruoyi.base.service.v3.sync;
 
-import com.alibaba.fastjson2.JSON;
 import com.ruoyi.base.service.v3.config.TrafficV3Properties;
 import com.ruoyi.base.service.v3.es.CarWarningDocumentBuilder;
 import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
+import com.ruoyi.mq.config.EsClient;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.delete.DeleteRequest;
-import org.elasticsearch.action.index.IndexRequest;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.xcontent.XContentType;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -21,11 +16,11 @@ import java.util.Map;
 @Service
 public class CarWarningIndexWriter {
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final CarWarningDocumentBuilder documentBuilder;
     private final TrafficV3Properties properties;
 
-    public CarWarningIndexWriter(RestHighLevelClient esClient,
+    public CarWarningIndexWriter(EsClient esClient,
                                  CarWarningDocumentBuilder documentBuilder,
                                  TrafficV3Properties properties) {
         this.esClient = esClient;
@@ -43,18 +38,17 @@ public class CarWarningIndexWriter {
         for (int attempt = 1; attempt <= Math.max(3, properties.getSync().getMaxRetry()); attempt++) {
             try {
                 if ("D".equalsIgnoreCase(event.getOp())) {
-                    esClient.delete(new DeleteRequest(TrafficEsIndexService.CAR_WARNING_INDEX, id),
-                            RequestOptions.DEFAULT);
+                    esClient.client().delete(d -> d
+                            .index(TrafficEsIndexService.CAR_WARNING_INDEX).id(id));
                 } else {
                     Map<String, Object> doc = event.getPayload();
                     if (doc == null || doc.isEmpty()) {
                         log.warn("[V3预警同步] payload 为空，跳过: id={}", id);
                         return false;
                     }
-                    IndexRequest request = new IndexRequest(TrafficEsIndexService.CAR_WARNING_INDEX)
-                            .id(id)
-                            .source(JSON.toJSONString(documentBuilder.build(doc)), XContentType.JSON);
-                    esClient.index(request, RequestOptions.DEFAULT);
+                    Map<String, Object> built = documentBuilder.build(doc);
+                    esClient.client().index(i -> i
+                            .index(TrafficEsIndexService.CAR_WARNING_INDEX).id(id).document(built));
                 }
                 return true;
             } catch (Exception e) {

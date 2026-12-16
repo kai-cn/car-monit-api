@@ -3,19 +3,10 @@ package com.ruoyi.base.service.optimization;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import com.ruoyi.mq.config.EsClient;
 import org.apache.http.util.EntityUtils;
-import org.elasticsearch.action.admin.indices.alias.IndicesAliasesRequest;
-import org.elasticsearch.action.admin.indices.alias.IndicesAliasesRequest.AliasActions;
-import org.elasticsearch.action.admin.indices.delete.DeleteIndexRequest;
-import org.elasticsearch.action.support.master.AcknowledgedResponse;
 import org.elasticsearch.client.Request;
-import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.Response;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.client.indices.CreateIndexRequest;
-import org.elasticsearch.client.indices.CreateIndexResponse;
-import org.elasticsearch.client.indices.GetIndexRequest;
-import org.elasticsearch.xcontent.XContentType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -63,7 +54,7 @@ import java.util.List;
 public class EsIndexManageService {
 
     @Autowired
-    private RestHighLevelClient esClient;
+    private EsClient esClient;
 
     /** 三张表对应的索引名，通过 application.yml 可覆盖 */
     @Value("${elasticsearch.index.snapshot:snapshot_flow}")
@@ -152,34 +143,39 @@ public class EsIndexManageService {
      * @return true 表示新建；false 表示已存在跳过 / true=newly created, false=already existed
      */
     public boolean createIndexIfAbsent(String indexName, String classpathMapping) throws IOException {
-        GetIndexRequest existsReq = new GetIndexRequest(indexName);
-        if (esClient.indices().exists(existsReq, RequestOptions.DEFAULT)) {
+        if (indexExists(indexName)) {
             log.info("[ES索引管理] 索引已存在, 跳过创建: {}", indexName);
             return false;
         }
 
         String settings = buildSettingsAndMapping(classpathMapping);
-        CreateIndexRequest createReq = new CreateIndexRequest(indexName);
-        createReq.source(settings, XContentType.JSON);
-
-        // 挂载 ILM 策略：索引滚动/分层由 ILM 接管
-        if (attachIlm) {
-            createReq.settings("{\"index.lifecycle.name\":\"" + ilmPolicyName + "\"}", XContentType.JSON);
+        Request createReq = new Request("PUT", "/" + indexName);
+        createReq.setJsonEntity(settings);
+        Response response = esClient.getLowLevelClient().performRequest(createReq);
+        int status = response.getStatusLine().getStatusCode();
+        if (status != 200 && status != 201) {
+            throw new IOException("创建索引失败: " + indexName + ", status=" + status);
         }
-
-        CreateIndexResponse resp = esClient.indices().create(createReq, RequestOptions.DEFAULT);
-        log.info("[ES索引管理] 索引创建成功: {}, acknowledged={}", indexName, resp.isAcknowledged());
+        if (attachIlm) {
+            attachLifecyclePolicy(indexName, ilmPolicyName);
+        }
+        log.info("[ES索引管理] 索引创建成功: {}, status={}", indexName, status);
         return true;
+    }
+
+    private boolean indexExists(String indexName) throws IOException {
+        return esClient.client().indices().exists(e -> e.index(indexName)).value();
     }
 
     /**
      * 删除索引（运维使用，慎用）/ Drop index (operation use, with caution).
      */
     public boolean dropIndex(String indexName) throws IOException {
-        DeleteIndexRequest deleteReq = new DeleteIndexRequest(indexName);
-        AcknowledgedResponse resp = esClient.indices().delete(deleteReq, RequestOptions.DEFAULT);
-        log.warn("[ES索引管理] 索引已删除: {}, acknowledged={}", indexName, resp.isAcknowledged());
-        return resp.isAcknowledged();
+        Response response = esClient.getLowLevelClient()
+                .performRequest(new Request("DELETE", "/" + indexName));
+        boolean ok = response.getStatusLine().getStatusCode() == 200;
+        log.warn("[ES索引管理] 索引已删除: {}, acknowledged={}", indexName, ok);
+        return ok;
     }
 
     /**
@@ -189,14 +185,13 @@ public class EsIndexManageService {
      *      前端查询只使用别名，自动路由到具体索引 / Queries use alias only.
      */
     public boolean addAlias(String indexName, String aliasName) throws IOException {
-        AliasActions action = new AliasActions(AliasActions.Type.ADD)
-                .alias(aliasName).index(indexName);
-        IndicesAliasesRequest request = new IndicesAliasesRequest();
-        request.addAliasAction(action);
-        AcknowledgedResponse resp = esClient.indices().updateAliases(request, RequestOptions.DEFAULT);
-        log.info("[ES索引管理] 别名已添加: {} -> {}, acknowledged={}",
-                indexName, aliasName, resp.isAcknowledged());
-        return resp.isAcknowledged();
+        Request request = new Request("POST", "/_aliases");
+        request.setJsonEntity("{\"actions\":[{\"add\":{\"index\":\"" + indexName
+                + "\",\"alias\":\"" + aliasName + "\"}}]}");
+        Response response = esClient.getLowLevelClient().performRequest(request);
+        boolean ok = response.getStatusLine().getStatusCode() == 200;
+        log.info("[ES索引管理] 别名已添加: {} -> {}, acknowledged={}", indexName, aliasName, ok);
+        return ok;
     }
 
     /**
@@ -204,8 +199,7 @@ public class EsIndexManageService {
      */
     public boolean isIndexHealthy(String indexName) {
         try {
-            GetIndexRequest req = new GetIndexRequest(indexName);
-            return esClient.indices().exists(req, RequestOptions.DEFAULT);
+            return indexExists(indexName);
         } catch (Exception e) {
             log.error("[ES索引管理] 索引健康检查失败 index={}", indexName, e);
             return false;

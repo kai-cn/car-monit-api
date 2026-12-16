@@ -20,10 +20,13 @@ import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.apache.flink.metrics.Counter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import redis.clients.jedis.Jedis;
-import redis.clients.jedis.JedisPool;
-import redis.clients.jedis.JedisPoolConfig;
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.RedisURI;
+import io.lettuce.core.ScriptOutputType;
+import io.lettuce.core.api.StatefulRedisConnection;
+import io.lettuce.core.api.sync.RedisCommands;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,7 +55,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
                     + "return 1";
 
     private final PipelineOptions options;
-    private transient JedisPool pool;
+    private transient RedisClient redisClient;
+    private transient StatefulRedisConnection<String, String> connection;
+    private transient RedisCommands<String, String> commands;
     private transient Counter written;
     private transient Counter rejected;
 
@@ -67,12 +72,16 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
     }
 
     private void init(WriterInitContext context) {
-        JedisPoolConfig config = new JedisPoolConfig();
-        config.setMaxTotal(8);
-        config.setMaxIdle(4);
         String password = options.get("redis.password", "");
-        pool = new JedisPool(config, options.get("redis.host"), options.getInt("redis.port"),
-                2000, password.isEmpty() ? null : password);
+        RedisURI.Builder uriBuilder = RedisURI.Builder
+                .redis(options.get("redis.host"), options.getInt("redis.port"))
+                .withTimeout(Duration.ofSeconds(2));
+        if (password != null && !password.isEmpty()) {
+            uriBuilder.withPassword(password);
+        }
+        redisClient = RedisClient.create(uriBuilder.build());
+        connection = redisClient.connect();
+        commands = connection.sync();
         written = context.metricGroup().counter("redis.live.written");
         rejected = context.metricGroup().counter("redis.live.rejected");
     }
@@ -123,10 +132,11 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
         int ttl = options.getInt("redis.ttl.seconds");
 
         for (int attempt = 0; attempt < 3; attempt++) {
-            try (Jedis jedis = pool.getResource()) {
-                Object result = jedis.eval(CAS_SCRIPT, java.util.Arrays.asList(key, activeKey),
-                        java.util.Arrays.asList(Json.write(value), String.valueOf(value.get("version")),
-                                String.valueOf(ttl)));
+            try {
+                Long result = commands.eval(CAS_SCRIPT, ScriptOutputType.INTEGER,
+                        new String[]{key, activeKey},
+                        Json.write(value), String.valueOf(value.get("version")),
+                        String.valueOf(ttl));
                 if (Long.valueOf(0L).equals(result)) {
                     rejected.inc();
                 } else {
@@ -149,8 +159,15 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
 
     @Override
     public void close() {
-        if (pool != null) {
-            pool.close();
+        try {
+            if (connection != null) {
+                connection.close();
+            }
+        } catch (Exception ignored) {
+            // 关闭异常不阻断作业收尾
+        }
+        if (redisClient != null) {
+            redisClient.shutdown();
         }
     }
 

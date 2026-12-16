@@ -4,17 +4,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.ruoyi.base.service.v3.config.TrafficV3Properties;
 import com.ruoyi.base.service.v3.model.TrafficTable;
+import com.ruoyi.mq.config.EsClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.util.EntityUtils;
-import org.elasticsearch.action.admin.indices.alias.IndicesAliasesRequest;
-import org.elasticsearch.action.admin.indices.alias.IndicesAliasesRequest.AliasActions;
 import org.elasticsearch.client.Request;
-import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.Response;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.client.indices.CreateIndexRequest;
-import org.elasticsearch.client.indices.GetIndexRequest;
-import org.elasticsearch.xcontent.XContentType;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
@@ -65,10 +59,10 @@ public class TrafficEsIndexService {
         TEMPLATE_NAMES.put(TrafficTable.TRAIL, "trail-fitting-template");
     }
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final TrafficV3Properties properties;
 
-    public TrafficEsIndexService(RestHighLevelClient esClient, TrafficV3Properties properties) {
+    public TrafficEsIndexService(EsClient esClient, TrafficV3Properties properties) {
         this.esClient = esClient;
         this.properties = properties;
     }
@@ -128,10 +122,8 @@ public class TrafficEsIndexService {
         if (indexExists(CAR_WARNING_INDEX)) {
             return false;
         }
-        CreateIndexRequest request = new CreateIndexRequest(CAR_WARNING_INDEX);
         // settings/mappings 由 car-warning-template 自动应用
-        request.source("{}", XContentType.JSON);
-        esClient.indices().create(request, RequestOptions.DEFAULT);
+        esClient.client().indices().create(c -> c.index(CAR_WARNING_INDEX));
         log.info("[V3 ES] 创建实时预警索引: {}", CAR_WARNING_INDEX);
         return true;
     }
@@ -154,10 +146,9 @@ public class TrafficEsIndexService {
         String indexName = table.monthlyIndex(ym);
         boolean created = false;
         if (!indexExists(indexName)) {
-            CreateIndexRequest request = new CreateIndexRequest(indexName);
-            // 只设置别名；settings/mappings 由月索引模板自动应用
-            request.source("{\"aliases\":{\"" + table.readAlias() + "\":{}}}", XContentType.JSON);
-            esClient.indices().create(request, RequestOptions.DEFAULT);
+            // settings/mappings 由月索引模板自动应用；别名随后幂等添加
+            esClient.client().indices().create(c -> c.index(indexName));
+            addAlias(indexName, table.readAlias());
             created = true;
             log.info("[V3 ES] 创建月索引: {}", indexName);
         } else {
@@ -186,8 +177,7 @@ public class TrafficEsIndexService {
     }
 
     public boolean indexExists(String indexName) throws IOException {
-        GetIndexRequest request = new GetIndexRequest(indexName);
-        return esClient.indices().exists(request, RequestOptions.DEFAULT);
+        return esClient.client().indices().exists(e -> e.index(indexName)).value();
     }
 
     /** 读别名是否存在（启动就绪检测用） */
@@ -216,11 +206,7 @@ public class TrafficEsIndexService {
 
     /** ES 是否可用（查询前置检查，不可用时不回退 GaussDB） */
     public boolean ping() {
-        try {
-            return esClient.ping(RequestOptions.DEFAULT);
-        } catch (Exception e) {
-            return false;
-        }
+        return esClient.ping();
     }
 
     // ============================================================
@@ -281,11 +267,13 @@ public class TrafficEsIndexService {
      * 读别名：幂等添加。
      */
     public void addAlias(String indexName, String aliasName) throws IOException {
-        AliasActions action = new AliasActions(AliasActions.Type.ADD)
-                .index(indexName).alias(aliasName);
-        IndicesAliasesRequest request = new IndicesAliasesRequest();
-        request.addAliasAction(action);
-        esClient.indices().updateAliases(request, RequestOptions.DEFAULT);
+        updateAliases("[{\"add\":{\"index\":\"" + indexName + "\",\"alias\":\"" + aliasName + "\"}}]");
+    }
+
+    private void updateAliases(String actionsJson) throws IOException {
+        Request request = new Request("POST", "/_aliases");
+        request.setJsonEntity("{\"actions\":" + actionsJson + "}");
+        esClient.getLowLevelClient().performRequest(request);
     }
 
     /**
@@ -295,16 +283,16 @@ public class TrafficEsIndexService {
     public void pointWriteAliasTo(TrafficTable table, String targetIndex) throws IOException {
         String alias = table.writeAlias();
         List<String> pointing = indicesForAlias(alias);
-        IndicesAliasesRequest request = new IndicesAliasesRequest();
+        StringBuilder actions = new StringBuilder("[");
         for (String index : pointing) {
             if (!index.equals(targetIndex)) {
-                request.addAliasAction(new AliasActions(AliasActions.Type.REMOVE)
-                        .index(index).alias(alias));
+                actions.append("{\"remove\":{\"index\":\"").append(index)
+                        .append("\",\"alias\":\"").append(alias).append("\"}},");
             }
         }
-        request.addAliasAction(new AliasActions(AliasActions.Type.ADD)
-                .index(targetIndex).alias(alias));
-        esClient.indices().updateAliases(request, RequestOptions.DEFAULT);
+        actions.append("{\"add\":{\"index\":\"").append(targetIndex)
+                .append("\",\"alias\":\"").append(alias).append("\"}}]");
+        updateAliases(actions.toString());
         log.info("[V3 ES] 写别名 {} -> {}", alias, targetIndex);
     }
 

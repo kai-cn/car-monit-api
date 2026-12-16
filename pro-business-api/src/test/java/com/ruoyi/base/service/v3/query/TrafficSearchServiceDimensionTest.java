@@ -4,7 +4,7 @@ import com.ruoyi.base.service.v3.config.TrafficV3Properties;
 import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import com.ruoyi.base.service.v3.plate.PlateNumberParser;
-import org.elasticsearch.client.RestHighLevelClient;
+import com.ruoyi.mq.config.EsClient;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -22,7 +22,7 @@ class TrafficSearchServiceDimensionTest {
 
     private TrafficSearchService service(DimensionCodeResolver resolver) {
         return new TrafficSearchService(
-                mock(RestHighLevelClient.class),
+                mock(EsClient.class),
                 mock(TrafficEsIndexService.class),
                 mock(PlateNumberParser.class),
                 new TrafficV3Properties(),

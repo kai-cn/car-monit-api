@@ -1,26 +1,25 @@
 package com.ruoyi.mq.config;
 
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.json.JsonpUtils;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ES9 range DSL 兼容性单测：验证 Es9RangeQueryBuilder 输出 gte/lte（ES7/8/9 通用），
- * 而不再使用 HLRC 7.17 固化的 from/to/include_*（ES9 拒绝）。
- * 注意 SearchSourceBuilder.toString() 输出的是 pretty 格式（键值之间有空格），断言按此匹配。
+ * ES 9.x range DSL 单测：EsDsl.range 输出 gte/lte/gt/lt（ES 7/8/9 通用），
+ * 不再使用 HLRC 7.17 的 from/to/include_* 旧语法（ES 9 拒绝）。
  */
-class Es9RangeQueryBuilderTest {
+class EsDslRangeTest {
 
     @Test
     void emitsGteLteInsteadOfLegacyFromTo() {
-        String dsl = Es9RangeQueryBuilder.range("snapshottime")
+        Query q = EsDsl.range("snapshottime")
                 .format("yyyy-MM-dd HH:mm:ss")
                 .gte("2026-11-10 00:00:00")
                 .lte("2026-12-11 00:00:00")
-                .toString();
+                .query();
+        String dsl = JsonpUtils.toString(q);
         assertThat(dsl).contains("\"gte\"").contains("2026-11-10 00:00:00");
         assertThat(dsl).contains("\"lte\"").contains("2026-12-11 00:00:00");
         assertThat(dsl).contains("\"format\"");
@@ -33,7 +32,8 @@ class Es9RangeQueryBuilderTest {
 
     @Test
     void gtLtBoundaryUsesExclusiveOperators() {
-        String dsl = Es9RangeQueryBuilder.range("fee").gt(10).lt(99).toString();
+        Query q = EsDsl.range("fee").gt(10).lt(99).query();
+        String dsl = JsonpUtils.toString(q);
         assertThat(dsl).contains("\"gt\"").contains("10");
         assertThat(dsl).contains("\"lt\"").contains("99");
         assertThat(dsl).doesNotContain("\"gte\"").doesNotContain("\"lte\"");
@@ -41,11 +41,12 @@ class Es9RangeQueryBuilderTest {
 
     @Test
     void composesInsideBoolFilterLikeRealQuery() {
-        BoolQueryBuilder bool = QueryBuilders.boolQuery();
-        bool.filter(Es9RangeQueryBuilder.range("snapshottime")
-                .gte("2026-11-10 00:00:00").lte("2026-12-11 00:00:00"));
-        bool.must(QueryBuilders.wildcardQuery("platenumber.keyword", "*FV948D*"));
-        String dsl = new SearchSourceBuilder().query(bool).toString();
+        Query bool = EsDsl.bool()
+                .filter(EsDsl.range("snapshottime")
+                        .gte("2026-11-10 00:00:00").lte("2026-12-11 00:00:00").query())
+                .must(EsDsl.wildcard("platenumber.keyword", "*FV948D*"))
+                .build();
+        String dsl = JsonpUtils.toString(bool);
         assertThat(dsl).contains("\"filter\"");
         assertThat(dsl).contains("\"gte\"").contains("\"lte\"");
         assertThat(dsl).doesNotContain("\"from\"").doesNotContain("include_lower");

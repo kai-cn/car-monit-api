@@ -2,7 +2,7 @@ package com.ruoyi.base.service.v3.es.cutover;
 
 import org.elasticsearch.client.Request;
 import org.elasticsearch.client.Response;
-import org.elasticsearch.client.RestHighLevelClient;
+import com.ruoyi.mq.config.EsClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
@@ -25,9 +25,9 @@ public class EsAliasInspector implements AliasInspector {
     private static final Logger log = LoggerFactory.getLogger(EsAliasInspector.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private final RestHighLevelClient client;
+    private final EsClient client;
 
-    public EsAliasInspector(RestHighLevelClient client) {
+    public EsAliasInspector(EsClient client) {
         this.client = client;
     }
 

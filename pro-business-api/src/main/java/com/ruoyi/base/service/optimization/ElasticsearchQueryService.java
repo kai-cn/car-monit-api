@@ -1,25 +1,18 @@
 package com.ruoyi.base.service.optimization;
 
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
 import com.alibaba.fastjson2.JSON;
 import com.ruoyi.base.domain.*;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpHost;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestClient;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.*;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
-import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -62,18 +55,6 @@ import java.util.stream.Collectors;
 public class ElasticsearchQueryService {
 
     /**
-     * ES主机地址
-     */
-    @Value("${elasticsearch.host:127.0.0.1}")
-    private String esHost;
-
-    /**
-     * ES端口
-     */
-    @Value("${elasticsearch.port:9200}")
-    private int esPort;
-
-    /**
      * ES快照流量索引名
      */
     @Value("${elasticsearch.index.snapshot:snapshot-flow-v2-read}")
@@ -92,32 +73,10 @@ public class ElasticsearchQueryService {
     private String trailIndex;
 
     /**
-     * ES高级客户端
+     * ES 9.x 客户端（复用 ElasticsearchConfig 装配的 EsClient）
      */
-    private RestHighLevelClient client;
-
-    /**
-     * 初始化 ES 客户端
-     */
-    @PostConstruct
-    public void init() {
-        log.info("[ES查询服务] 初始化 Elasticsearch 客户端，host={}, port={}", esHost, esPort);
-        this.client = new RestHighLevelClient(
-                RestClient.builder(new HttpHost(esHost, esPort, "http"))
-        );
-    }
-
-    @PreDestroy
-    public void destroy() {
-        try {
-            if (client != null) {
-                client.close();
-                log.info("[ES查询服务] ES 客户端已关闭");
-            }
-        } catch (IOException e) {
-            log.error("[ES查询服务] 关闭客户端异常", e);
-        }
-    }
+    @Autowired
+    private EsClient client;
 
     /**
      * 门架抓拍流水 ES 查询（模糊查询 + 时间范围查询
@@ -154,63 +113,61 @@ public class ElasticsearchQueryService {
 
         try {
             // ============== 1. 构建查询条件 ================
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+            EsDsl.Bool boolQuery = EsDsl.bool();
 
-            // 2. 时间范围查询（必须条件，缩小搜索范围
-            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("snapshottime")
+            // 2. 时间范围查询（必须条件，缩小搜索范围）
+            boolQuery.filter(EsDsl.range("snapshottime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
-                    .lte(endTime);
-            boolQuery.filter(timeQuery);
+                    .lte(endTime).query());
 
             // 3. 车牌号查询（根据长度判断是精确/前缀/模糊）
             if (plateNumber != null && !plateNumber.isEmpty()) {
-                QueryBuilder plateQuery = buildPlateQuery(plateNumber);
-                boolQuery.filter(plateQuery);
+                boolQuery.filter(buildPlateQuery(plateNumber));
             }
 
             // 4. 门架编号（精确匹配）
             if (gantryCode != null && !gantryCode.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("gantrycode", gantryCode));
+                boolQuery.filter(EsDsl.term("gantrycode", gantryCode));
             }
 
             // 5. 路段编号（精确匹配）
             if (sectionCode != null && !sectionCode.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("sectioncode", sectionCode));
+                boolQuery.filter(EsDsl.term("sectioncode", sectionCode));
             }
 
             // 6. 管理中心编号
             if (orgCode != null && !orgCode.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("orgcode", orgCode));
+                boolQuery.filter(EsDsl.term("orgcode", orgCode));
             }
 
             // ============== 2. 构建搜索请求 ==================
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.from((pageNum - 1) * pageSize);
-            sourceBuilder.size(pageSize);
-            sourceBuilder.sort("snapshottime", SortOrder.DESC);
-            // 超时设置
-            sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
-
-            SearchRequest searchRequest = new SearchRequest(snapshotIndex);
-            searchRequest.source(sourceBuilder);
+            SearchRequest searchRequest = new SearchRequest.Builder()
+                    .index(snapshotIndex)
+                    .query(boolQuery.build())
+                    .from((pageNum - 1) * pageSize)
+                    .size(pageSize)
+                    .sort(EsDsl.sortField("snapshottime", true))
+                    .timeout("30s")
+                    .build();
 
             // ============== 3. 执行查询 ==========================
-            SearchResponse response = client.search(searchRequest, RequestOptions.DEFAULT);
+            SearchResponse<Map> response = client.client().search(searchRequest, Map.class);
 
             // ============== 4. 解析结果 =========================
             List<OdsRtSzdnSnapshotFlowAddcode> results = new ArrayList<>();
-            for (SearchHit hit : response.getHits().getHits()) {
+            for (Hit<Map> hit : response.hits().hits()) {
                 try {
-                    OdsRtSzdnSnapshotFlowAddcode record = JSON.parseObject(hit.getSourceAsString(), OdsRtSzdnSnapshotFlowAddcode.class);
+                    OdsRtSzdnSnapshotFlowAddcode record = JSON.parseObject(
+                            JSON.toJSONString(hit.source()), OdsRtSzdnSnapshotFlowAddcode.class);
                     results.add(record);
                 } catch (Exception e) {
-                    log.warn("[ES查询服务] 解析 ES 文档失败 doc={}", hit.getId(), e);
+                    log.warn("[ES查询服务] 解析 ES 文档失败 doc={}", hit.id(), e);
                 }
             }
 
-            log.info("[ES查询服务] 命中记录 total={}, 当前页大小 pageSize={}", response.getHits().getTotalHits().value, results.size());
+            long total = response.hits().total() == null ? results.size() : response.hits().total().value();
+            log.info("[ES查询服务] 命中记录 total={}, 当前页大小 pageSize={}", total, results.size());
             return results;
 
         } catch (Exception e) {
@@ -231,19 +188,19 @@ public class ElasticsearchQueryService {
      * @param plateNumber 车牌号
      * @return 查询条件构建器
      */
-    static QueryBuilder buildPlateQuery(String plateNumber) {
+    static Query buildPlateQuery(String plateNumber) {
         // v2/v3 模板里 platenumber / vehicleplate 都是 index:false（只存 _source），
         // 可检索的是 plate_norm（keyword + .ngram 子字段，值为车牌核心号）。
         // 老实现查 platenumber_keyword，在 v2 索引上恒 0 命中且不报错（P3-5）。
         if (plateNumber.length() >= 7) {
             log.debug("[ES查询] 完整车牌精确匹配 plate={}", plateNumber);
-            return QueryBuilders.termQuery("plate_norm", plateNumber);
+            return EsDsl.term("plate_norm", plateNumber);
         } else if (plateNumber.length() >= 3) {
             log.debug("[ES查询] 车牌 ngram 匹配 plate={}", plateNumber);
-            return QueryBuilders.matchQuery("plate_norm.ngram", plateNumber);
+            return EsDsl.match("plate_norm.ngram", plateNumber);
         } else {
             log.debug("[ES查询] 车牌模糊匹配 plate={}", plateNumber);
-            return QueryBuilders.wildcardQuery("plate_norm", "*" + escapeWildcard(plateNumber) + "*");
+            return EsDsl.wildcard("plate_norm", "*" + escapeWildcard(plateNumber) + "*");
         }
     }
 
@@ -257,8 +214,8 @@ public class ElasticsearchQueryService {
      * 只能查派生数组 route_tolls（Flink 从出入口站名派生，keyword 数组）。
      * wildcard 会逐元素匹配，等价于「数组里任一站名模糊命中」。
      */
-    static QueryBuilder buildStationQuery(String stationName) {
-        return QueryBuilders.wildcardQuery("route_tolls", "*" + escapeWildcard(stationName) + "*");
+    static Query buildStationQuery(String stationName) {
+        return EsDsl.wildcard("route_tolls", "*" + escapeWildcard(stationName) + "*");
     }
 
     /**
@@ -283,53 +240,52 @@ public class ElasticsearchQueryService {
                 startTime, endTime, vehiclePlate, gantryId, sectionCode, pageNum, pageSize);
 
         try {
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+            EsDsl.Bool boolQuery = EsDsl.bool();
 
             // 时间范围
-            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("transtime")
+            boolQuery.filter(EsDsl.range("transtime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
-                    .lte(endTime);
-            boolQuery.filter(timeQuery);
+                    .lte(endTime).query());
 
             // 车牌号
             if (vehiclePlate != null && !vehiclePlate.isEmpty()) {
-                QueryBuilder plateQuery = buildPlateQuery(vehiclePlate);
-                boolQuery.filter(plateQuery);
+                boolQuery.filter(buildPlateQuery(vehiclePlate));
             }
 
             // 门架编号
             if (gantryId != null && !gantryId.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("gantryid", gantryId));
+                boolQuery.filter(EsDsl.term("gantryid", gantryId));
             }
 
             // 路段编号
             if (sectionCode != null && !sectionCode.isEmpty()) {
-                boolQuery.filter(QueryBuilders.termQuery("sectioncode", sectionCode));
+                boolQuery.filter(EsDsl.term("sectioncode", sectionCode));
             }
 
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.from((pageNum - 1) * pageSize);
-            sourceBuilder.size(pageSize);
-            sourceBuilder.sort("transtime", SortOrder.DESC);
-            sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
-
-            SearchRequest searchRequest = new SearchRequest(feeIndex);
-            searchRequest.source(sourceBuilder);
-            SearchResponse response = client.search(searchRequest, RequestOptions.DEFAULT);
+            SearchRequest searchRequest = new SearchRequest.Builder()
+                    .index(feeIndex)
+                    .query(boolQuery.build())
+                    .from((pageNum - 1) * pageSize)
+                    .size(pageSize)
+                    .sort(EsDsl.sortField("transtime", true))
+                    .timeout("30s")
+                    .build();
+            SearchResponse<Map> response = client.client().search(searchRequest, Map.class);
 
             List<OdsLwzxsfsjFeeRecords01> results = new ArrayList<>();
-            for (SearchHit hit : response.getHits().getHits()) {
+            for (Hit<Map> hit : response.hits().hits()) {
                 try {
-                    OdsLwzxsfsjFeeRecords01 record = JSON.parseObject(hit.getSourceAsString(), OdsLwzxsfsjFeeRecords01.class);
+                    OdsLwzxsfsjFeeRecords01 record = JSON.parseObject(
+                            JSON.toJSONString(hit.source()), OdsLwzxsfsjFeeRecords01.class);
                     results.add(record);
                 } catch (Exception e) {
-                    log.warn("[ES查询服务] 解析 ES 文档失败 doc={}", hit.getId(), e);
+                    log.warn("[ES查询服务] 解析 ES 文档失败 doc={}", hit.id(), e);
                 }
             }
 
-            log.info("[ES查询服务] 命中记录 total={}, 当前页 size={}", response.getHits().getTotalHits().value, results.size());
+            long total = response.hits().total() == null ? results.size() : response.hits().total().value();
+            log.info("[ES查询服务] 命中记录 total={}, 当前页 size={}", total, results.size());
             return results;
 
         } catch (Exception e) {
@@ -351,14 +307,13 @@ public class ElasticsearchQueryService {
             int pageSize
     ) {
         try {
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+            EsDsl.Bool boolQuery = EsDsl.bool();
 
             // 时间范围
-            RangeQueryBuilder timeQuery = Es9RangeQueryBuilder.range("extime")
+            boolQuery.filter(EsDsl.range("extime")
                     .format("yyyy-MM-dd HH:mm:ss")
                     .gte(startTime)
-                    .lte(endTime);
-            boolQuery.filter(timeQuery);
+                    .lte(endTime).query());
 
             // 车牌号：envehicleid 在 v2 模板是 index:false，必须走 plate_norm
             if (envehicleid != null && !envehicleid.isEmpty()) {
@@ -371,20 +326,20 @@ public class ElasticsearchQueryService {
                 boolQuery.filter(buildStationQuery(stationName));
             }
 
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.from((pageNum - 1) * pageSize);
-            sourceBuilder.size(pageSize);
-            sourceBuilder.sort("extime", SortOrder.DESC);
-            sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
-
-            SearchRequest searchRequest = new SearchRequest(trailIndex);
-            searchRequest.source(sourceBuilder);
-            SearchResponse response = client.search(searchRequest, RequestOptions.DEFAULT);
+            SearchRequest searchRequest = new SearchRequest.Builder()
+                    .index(trailIndex)
+                    .query(boolQuery.build())
+                    .from((pageNum - 1) * pageSize)
+                    .size(pageSize)
+                    .sort(EsDsl.sortField("extime", true))
+                    .timeout("30s")
+                    .build();
+            SearchResponse<Map> response = client.client().search(searchRequest, Map.class);
 
             List<ZdataTrailFitting> results = new ArrayList<>();
-            for (SearchHit hit : response.getHits().getHits()) {
-                ZdataTrailFitting record = JSON.parseObject(hit.getSourceAsString(), ZdataTrailFitting.class);
+            for (Hit<Map> hit : response.hits().hits()) {
+                ZdataTrailFitting record = JSON.parseObject(
+                        JSON.toJSONString(hit.source()), ZdataTrailFitting.class);
                 results.add(record);
             }
             return results;
@@ -416,25 +371,24 @@ public class ElasticsearchQueryService {
         result.put("data", Collections.emptyList());
         try {
             IndexProfile profile = profileOf(indexName);
-            BoolQueryBuilder boolQuery = buildQuery(profile, conditions, indexName);
+            EsDsl.Bool boolQuery = buildQuery(profile, conditions, indexName);
 
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.from(Math.max(0, (pageNum - 1) * pageSize));
-            sourceBuilder.size(pageSize);
-            sourceBuilder.sort(profile.timeField, SortOrder.DESC);
-            sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
-
-            SearchRequest request = new SearchRequest(profile.index);
-            request.source(sourceBuilder);
-            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+            SearchRequest request = new SearchRequest.Builder()
+                    .index(profile.index)
+                    .query(boolQuery.build())
+                    .from(Math.max(0, (pageNum - 1) * pageSize))
+                    .size(pageSize)
+                    .sort(EsDsl.sortField(profile.timeField, true))
+                    .timeout("30s")
+                    .build();
+            SearchResponse<Map> response = client.client().search(request, Map.class);
 
             List<Map<String, Object>> data = new ArrayList<>();
-            for (SearchHit hit : response.getHits().getHits()) {
-                data.add(JSON.parseObject(hit.getSourceAsString(), Map.class));
+            for (Hit<Map> hit : response.hits().hits()) {
+                data.add(hit.source());
             }
-            result.put("total", response.getHits().getTotalHits() == null
-                    ? data.size() : response.getHits().getTotalHits().value);
+            result.put("total", response.hits().total() == null
+                    ? data.size() : response.hits().total().value());
             result.put("data", data);
             return result;
         } catch (Exception e) {
@@ -451,31 +405,34 @@ public class ElasticsearchQueryService {
     public int scrollExport(String indexName, Map<String, Object> conditions, int batchSize) {
         try {
             IndexProfile profile = profileOf(indexName);
-            SearchRequest request = new SearchRequest(profile.index);
-            request.scroll(new org.elasticsearch.core.TimeValue(60, java.util.concurrent.TimeUnit.SECONDS));
-            request.source(new SearchSourceBuilder()
+            SearchRequest request = new SearchRequest.Builder()
+                    .index(profile.index)
+                    .scroll(t -> t.time("60s"))
                     .size(Math.max(1, batchSize))
-                    .query(buildQuery(profile, conditions, indexName))
-                    .sort("_doc"));
-            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+                    .query(buildQuery(profile, conditions, indexName).build())
+                    .sort(EsDsl.sortField("_doc", false))
+                    .build();
+            SearchResponse<Map> response = client.client().search(request, Map.class);
             int total = 0;
-            String lastScrollId = null;
+            String lastScrollId = response.scrollId();
+            List<Hit<Map>> hits = response.hits().hits();
             try {
-                while (response.getHits().getHits().length > 0) {
-                    total += response.getHits().getHits().length;
-                    lastScrollId = response.getScrollId();
-                    org.elasticsearch.action.search.SearchScrollRequest next =
-                            new org.elasticsearch.action.search.SearchScrollRequest(lastScrollId);
-                    next.scroll(new org.elasticsearch.core.TimeValue(60, java.util.concurrent.TimeUnit.SECONDS));
-                    response = client.scroll(next, RequestOptions.DEFAULT);
+                while (!hits.isEmpty()) {
+                    total += hits.size();
+                    if (lastScrollId == null) {
+                        break;
+                    }
+                    final String sid = lastScrollId;
+                    co.elastic.clients.elasticsearch.core.ScrollResponse<Map> next =
+                            client.client().scroll(s -> s.scrollId(sid).scroll(t -> t.time("60s")), Map.class);
+                    lastScrollId = next.scrollId();
+                    hits = next.hits().hits();
                 }
             } finally {
                 if (lastScrollId != null) {
                     // 不清理会一直占着 scroll 上下文，直到超时（每次导出泄漏一个）
-                    org.elasticsearch.action.search.ClearScrollRequest clear =
-                            new org.elasticsearch.action.search.ClearScrollRequest();
-                    clear.addScrollId(lastScrollId);
-                    client.clearScroll(clear, RequestOptions.DEFAULT);
+                    final String sid = lastScrollId;
+                    client.client().clearScroll(c -> c.scrollId(sid));
                 }
             }
             log.info("[ES查询服务] 历史导出探测：index={} 可导出 {} 条（落盘导出请用 UnifiedExportService）",
@@ -488,9 +445,9 @@ public class ElasticsearchQueryService {
     }
 
     /** 按索引画像把逻辑条件翻译成 ES 查询；queryByConditions 与 scrollExport 共用。 */
-    private BoolQueryBuilder buildQuery(IndexProfile profile, Map<String, Object> conditions,
-                                        String indexName) {
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+    private EsDsl.Bool buildQuery(IndexProfile profile, Map<String, Object> conditions,
+                                  String indexName) {
+        EsDsl.Bool boolQuery = EsDsl.bool();
         if (conditions == null) {
             return boolQuery;
         }
@@ -507,21 +464,21 @@ public class ElasticsearchQueryService {
                             key, indexName, profile.timeField);
                     continue;
                 }
-                RangeQueryBuilder range = Es9RangeQueryBuilder.range(profile.timeField)
+                EsDsl.Range range = EsDsl.range(profile.timeField)
                         .format("yyyy-MM-dd HH:mm:ss");
                 if (key.endsWith("_gte")) {
                     range.gte(value);
                 } else {
                     range.lte(value);
                 }
-                boolQuery.filter(range);
+                boolQuery.filter(range.query());
             } else if (isPlateKey(key)) {
                 boolQuery.filter(buildPlateQuery(value));
             } else if (profile.routeField(key) != null) {
-                boolQuery.filter(QueryBuilders.wildcardQuery(profile.routeField(key),
+                boolQuery.filter(EsDsl.wildcard(profile.routeField(key),
                         "*" + escapeWildcard(value) + "*"));
             } else if (profile.searchableFields.contains(key)) {
-                boolQuery.filter(QueryBuilders.wildcardQuery(key, "*" + escapeWildcard(value) + "*"));
+                boolQuery.filter(EsDsl.wildcard(key, "*" + escapeWildcard(value) + "*"));
             } else {
                 // v2 模板里快照/收费的 gantryname/roadname/... 是 index:false：
                 // 查不到不是「没数据」，而是「不可检索」。必须喊出来，不能静默 0 命中。
@@ -590,7 +547,7 @@ public class ElasticsearchQueryService {
      */
     public boolean checkHealth() {
         try {
-            return client.ping(RequestOptions.DEFAULT);
+            return client.ping();
         } catch (Exception e) {
             log.error("[ES查询服务] ES 连接异常", e);
             return false;

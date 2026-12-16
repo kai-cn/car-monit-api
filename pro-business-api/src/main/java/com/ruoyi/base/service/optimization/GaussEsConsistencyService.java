@@ -3,15 +3,11 @@ package com.ruoyi.base.service.optimization;
 import com.ruoyi.base.mapper.OdsLwzxsfsjFeeRecords01Mapper;
 import com.ruoyi.base.mapper.OdsRtSzdnSnapshotFlowAddcodeMapper;
 import com.ruoyi.base.mapper.ZdataTrailFittingMapper;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.index.query.RangeQueryBuilder;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import com.ruoyi.base.scheduler.LeaderOnly;
 import com.ruoyi.base.scheduler.SchedulerUnit;
@@ -53,7 +50,7 @@ import com.ruoyi.base.scheduler.SchedulerUnit;
 public class GaussEsConsistencyService {
 
     @Autowired
-    private RestHighLevelClient esClient;
+    private EsClient esClient;
 
     @Autowired
     private EsIndexManageService indexManageService;
@@ -250,18 +247,17 @@ public class GaussEsConsistencyService {
         String indexName = resolveIndexName(ds);
         String timeField = resolveTimeField(ds);
 
-        // 使用 SearchRequest(size=0 + track_total_hits) 获取精确文档数，
-        // 避免依赖可能不存在的 Count API 类（ES 版本差异）。
-        // Use SearchRequest(size=0 + track_total_hits) for an accurate doc count,
-        // avoiding version-specific Count API classes.
-        RangeQueryBuilder range = Es9RangeQueryBuilder.range(timeField)
-                .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime);
-        SearchSourceBuilder ssb = new SearchSourceBuilder().query(range).size(0).trackTotalHits(true);
-        SearchRequest searchRequest = new SearchRequest(indexName);
-        searchRequest.source(ssb);
+        // 使用 SearchRequest(size=0 + track_total_hits) 获取精确文档数。
+        SearchRequest searchRequest = new SearchRequest.Builder()
+                .index(indexName)
+                .query(EsDsl.range(timeField)
+                        .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime).query())
+                .size(0)
+                .trackTotalHits(t -> t.enabled(true))
+                .build();
 
-        SearchResponse response = esClient.search(searchRequest, RequestOptions.DEFAULT);
-        return response.getHits().getTotalHits().value;
+        SearchResponse<Map> response = esClient.client().search(searchRequest, Map.class);
+        return response.hits().total() == null ? 0L : response.hits().total().value();
     }
 
     // package-private 便于单测锁定「对账必须查 v2 读别名」的口径

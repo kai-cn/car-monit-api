@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """镜像版本一致性门禁：仓库里所有运行入口必须用 `deploy/images.env` 里的 tag。
 
+固化口径：**只固化 tag，不锁 registry**。同一组件只要 tag 与基线一致，registry 前缀
+可以是任意国内镜像源（`docker.1ms.run` / `docker.m.daocloud.io` 等），便于源不可用时换源。
+
 为什么需要门禁而不是"约定"
 --------------------------
 2026-12-13 的盘点发现同一批中间件在仓库里有四套 tag：flink 部署 compose 还是
@@ -84,13 +87,13 @@ EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
     (
         ".github/workflows/*parity*.yml",
         "elasticsearch",
-        "pro-business-api 用 elasticsearch-rest-high-level-client 7.17.0，"
-        "7.x 客户端对 9.x 服务端会拒绝（product check）；升级客户端属独立任务",
+        "readonly-parity-cloud 云上回归仍固定 ES 7.17.13 服务端；pro-business-api 客户端已升 9.5.7，"
+        "该 workflow 需同步改镜像并复跑回归（独立任务，避免本轮误改 CI 语义）",
     ),
     (
         ".github/workflows/*junit*.yml",
         "elasticsearch",
-        "同上：Java 侧 HLRC 7.17 客户端锁定 ES 7.x 服务端",
+        "同上：Java 侧已升 9.5.7 客户端，junit workflow 的 ES 7.x 服务端镜像待同步",
     ),
     (
         "scripts/v3/ops/dbupgrade/*.sh",
@@ -118,6 +121,22 @@ class Pin:
     component: str
     ref: str
     tag: str
+
+
+def tag_of(ref: str) -> str:
+    """取镜像引用的 tag（去掉 digest 与 registry 前缀）；无 tag 返回空串。"""
+
+    bare = ref.split("@", 1)[0]
+    last = bare.rsplit("/", 1)[-1]
+    if ":" not in last:
+        return ""
+    return last.rsplit(":", 1)[-1]
+
+
+def matches_pin(ref: str, pin: Pin) -> bool:
+    """组件相同且 tag 相同即视为符合固化（registry 前缀允许换源）。"""
+
+    return component_of(ref) == pin.component and tag_of(ref) == pin.tag
 
 
 @dataclass(frozen=True)
@@ -249,7 +268,7 @@ def scan() -> tuple[list[Finding], list[Finding], list[Finding]]:
                 if pin is None:
                     unknown.append(Finding(rel, line, ref, component, "-", "unknown"))
                     continue
-                if ref.split("@", 1)[0] == pin.ref:
+                if matches_pin(ref, pin):
                     continue
                 reason = _exception_for(rel, component)
                 finding = Finding(rel, line, ref, component, pin.ref, "drift", reason or "")

@@ -3,22 +3,17 @@ package com.ruoyi.base.service.v3.sync;
 import com.ruoyi.base.service.v3.config.TrafficV3Properties;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
+import co.elastic.clients.elasticsearch._types.FieldValue;
+import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.CountRequest;
+import co.elastic.clients.elasticsearch.core.CountResponse;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.bulk.BulkRequest;
-import org.elasticsearch.action.bulk.BulkResponse;
-import org.elasticsearch.action.delete.DeleteRequest;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.client.core.CountRequest;
-import org.elasticsearch.client.core.CountResponse;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortBuilders;
-import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -54,13 +49,13 @@ public class TrafficReconciliationService {
     private static final long MAX_BUCKETS_PER_TABLE = 10000L;
 
     private final JdbcTemplate jdbc;
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final EsBackfillService backfillService;
     private final TrafficV3Properties properties;
     private final AtomicBoolean running = new AtomicBoolean(false);
 
     public TrafficReconciliationService(DataSource dataSource,
-                                        RestHighLevelClient esClient,
+                                        EsClient esClient,
                                         EsBackfillService backfillService,
                                         TrafficV3Properties properties) {
         this.jdbc = new JdbcTemplate(dataSource);
@@ -196,32 +191,32 @@ public class TrafficReconciliationService {
         // 必须保留命中的具体月索引：read alias 指向多个索引且无 is_write_index，
         // 对别名执行 delete 会被 ES 拒绝，孤儿文档永远删不掉。
         List<EsDocRef> esDocs = new ArrayList<>();
-        List<Object> searchAfter = new ArrayList<>();
+        List<FieldValue> searchAfter = new ArrayList<>();
         try {
             while (esDocs.size() < maxDocs) {
                 int size = Math.min(1000, maxDocs - esDocs.size());
-                SearchSourceBuilder source = new SearchSourceBuilder()
-                        .query(Es9RangeQueryBuilder.range(time)
-                                .format("epoch_millis").gte(start).lt(end))
+                SearchRequest.Builder source = new SearchRequest.Builder()
+                        .index(table.readAlias())
+                        .query(EsDsl.range(time).format("epoch_millis").gte(start).lt(end).query())
                         .size(size)
-                        .fetchSource(false)
-                        .sort(SortBuilders.fieldSort(pk).order(SortOrder.ASC).missing("_last"));
+                        .source(sc -> sc.fetch(false))
+                        .sort(EsDsl.sortField(pk, false, "_last"));
                 if (!searchAfter.isEmpty()) {
-                    source.searchAfter(searchAfter.toArray());
+                    source.searchAfter(searchAfter);
                 }
-                SearchRequest request = new SearchRequest(table.readAlias()).source(source);
-                SearchResponse response = esClient.search(request, RequestOptions.DEFAULT);
-                SearchHit[] hits = response.getHits().getHits();
-                if (hits.length == 0) {
+                SearchResponse<Map> response = esClient.client().search(source.build(), Map.class);
+                List<Hit<Map>> hits = response.hits().hits();
+                if (hits.isEmpty()) {
                     break;
                 }
-                for (SearchHit hit : hits) {
-                    esDocs.add(new EsDocRef(hit.getId(), hit.getIndex()));
+                for (Hit<Map> hit : hits) {
+                    esDocs.add(new EsDocRef(hit.id(), hit.index()));
                 }
-                if (hits.length < size || hits[hits.length - 1].getSortValues() == null) {
+                List<FieldValue> lastSort = hits.get(hits.size() - 1).sort();
+                if (hits.size() < size || lastSort == null || lastSort.isEmpty()) {
                     break;
                 }
-                searchAfter = Arrays.asList(hits[hits.length - 1].getSortValues());
+                searchAfter = new ArrayList<>(lastSort);
             }
         } catch (Exception e) {
             log.warn("[V3对账] 孤儿扫描失败 table={}: {}", table, e.getMessage());
@@ -279,22 +274,26 @@ public class TrafficReconciliationService {
     private int deleteFromEs(TrafficTable table, List<EsDocRef> orphans) {
         int deleted = 0;
         try {
-            BulkRequest bulk = new BulkRequest();
+            co.elastic.clients.elasticsearch.core.BulkRequest.Builder bulk =
+                    new co.elastic.clients.elasticsearch.core.BulkRequest.Builder();
             for (EsDocRef doc : orphans) {
                 // 按具体月索引删除；对多索引 read alias 执行 delete 会报
                 // "no write index is defined for alias"，导致孤儿永远残留。
-                bulk.add(new DeleteRequest(doc.index, doc.id));
+                bulk.operations(op -> op.delete(d -> d.index(doc.index).id(doc.id)));
             }
-            BulkResponse response = esClient.bulk(bulk, RequestOptions.DEFAULT);
-            for (org.elasticsearch.action.bulk.BulkItemResponse item : response.getItems()) {
-                if (!item.isFailed()) {
+            BulkResponse response = esClient.client().bulk(bulk.build());
+            StringBuilder failures = new StringBuilder();
+            for (BulkResponseItem item : response.items()) {
+                if (item.error() == null) {
                     deleted++;
+                } else if (failures.length() == 0) {
+                    failures.append(item.id()).append(':').append(item.error().reason());
                 }
             }
-            if (response.hasFailures()) {
+            if (response.errors()) {
                 // 不能把部分失败当成成功计数返回，否则漂移会一直被误判为已清理
                 throw new IllegalStateException("[V3对账] 孤儿删除部分失败 table=" + table
-                        + ": " + response.buildFailureMessage());
+                        + ": " + failures);
             }
             log.warn("[V3对账] 已删除孤儿文档 table={}, count={}", table, deleted);
         } catch (IllegalStateException e) {
@@ -322,13 +321,15 @@ public class TrafficReconciliationService {
         }
 
         try {
-            CountRequest request = new CountRequest(table.readAlias());
-            request.query(Es9RangeQueryBuilder.range(table.getTimeField())
-                    .format("epoch_millis")
-                    .gte(bucketStart)
-                    .lt(bucketEnd));
-            CountResponse response = esClient.count(request, RequestOptions.DEFAULT);
-            result.esCount = response.getCount();
+            CountRequest request = new CountRequest.Builder()
+                    .index(table.readAlias())
+                    .query(EsDsl.range(table.getTimeField())
+                            .format("epoch_millis")
+                            .gte(bucketStart)
+                            .lt(bucketEnd).query())
+                    .build();
+            CountResponse response = esClient.client().count(request);
+            result.esCount = response.count();
         } catch (Exception e) {
             result.error = e.getMessage();
             result.status = "ERROR";

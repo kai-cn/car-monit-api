@@ -8,15 +8,10 @@ import com.ruoyi.base.mapper.OdsLwzxsfsjFeeRecords01Mapper;
 import com.ruoyi.base.mapper.OdsRtSzdnSnapshotFlowAddcodeMapper;
 import com.ruoyi.base.mapper.ZdataTrailFittingMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpHost;
-import org.elasticsearch.action.ActionListener;
-import org.elasticsearch.action.bulk.*;
-import org.elasticsearch.action.index.IndexRequest;
-import org.elasticsearch.client.*;
-import org.elasticsearch.common.unit.ByteSizeUnit;
-import org.elasticsearch.common.unit.ByteSizeValue;
-import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.xcontent.XContentType;
+import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
+import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
+import com.ruoyi.mq.config.EsClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -25,7 +20,6 @@ import jakarta.annotation.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -47,7 +41,7 @@ import java.util.function.Function;
  *      Repair: replay a window, GaussDB is source of truth
  *
  * 性能保障 / Performance guarantees:
- *   A. BulkProcessor: 1000 条 / 10MB / 5s 先到先触发，并发 4，指数退避重试
+ *   A. 批量写入: 1000 条 / 5s 先到先触发，失败按 1s*attempt 退避重试 5 次
  *   B. 游标分页(keyset): 复杂度 O(total)，避免 limit/offset 的 O(offset) 深翻页
  *   C. 背压队列(BlockingQueue, 10000): ES 写入过载时阻塞读取端，防 OOM
  *   D. Redis 水位: 真实读写，增量不重复、不漏读（留 10s 缓冲规避写入延迟）
@@ -58,12 +52,6 @@ import java.util.function.Function;
 @Service
 public class LargeScaleDataSyncService {
 
-    @Value("${elasticsearch.host:127.0.0.1}")
-    private String esHost;
-
-    @Value("${elasticsearch.port:9200}")
-    private int esPort;
-
     @Value("${sync.shard.hours:1}")
     private int shardHours;
 
@@ -73,8 +61,16 @@ public class LargeScaleDataSyncService {
     /** 增量水位向后缓冲秒数（规避 GaussDB 写入延迟造成漏读） / watermark back-off seconds */
     private static final int WATERMARK_BACKOFF_SECONDS = 10;
 
-    private RestHighLevelClient client;
-    private BulkProcessor bulkProcessor;
+    /** 复用全局 ES 9.x 客户端（EsClient 封装 Java API Client + 低层 RestClient） */
+    private final EsClient esClient;
+
+    /** 自建批量缓冲（替代 7.x HLRC 的 BulkProcessor）：达到阈值或定时 flush */
+    private final Object bulkLock = new Object();
+    private final List<BulkOperation> pendingOps = new ArrayList<>();
+    private static final int BULK_ACTIONS = 1000;
+    private static final int BULK_FLUSH_SECONDS = 5;
+    private static final int BULK_MAX_RETRIES = 5;
+    private final AtomicLong bulkBatchSeq = new AtomicLong(0);
 
     /** 三表 Mapper / mappers for the 3 tables */
     private final OdsRtSzdnSnapshotFlowAddcodeMapper snapshotMapper;
@@ -118,89 +114,106 @@ public class LargeScaleDataSyncService {
                                      OdsLwzxsfsjFeeRecords01Mapper feeMapper,
                                      ZdataTrailFittingMapper trailMapper,
                                      RedisTemplate redisTemplate,
-                                     EsIndexManageService indexManageService) {
+                                     EsIndexManageService indexManageService,
+                                     EsClient esClient) {
         this.snapshotMapper = snapshotMapper;
         this.feeMapper = feeMapper;
         this.trailMapper = trailMapper;
         this.redisTemplate = redisTemplate;
         this.indexManageService = indexManageService;
+        this.esClient = esClient;
     }
 
     /**
-     * 在所有依赖（含 @Value）注入完成后再创建 ES 客户端与 BulkProcessor。
-     * Initialize ES client & BulkProcessor after @Value fields have been injected.
+     * 在所有依赖（含 @Value）注入完成后再启动定时 flush。
+     * ES 客户端由全局 {@link EsClient} Bean 提供，此处不再自建 RestHighLevelClient。
      */
     @PostConstruct
     public void init() {
-        this.client = new RestHighLevelClient(
-                RestClient.builder(new HttpHost(esHost, esPort, "http"))
-                        .setRequestConfigCallback(builder -> builder
-                                .setConnectTimeout(10000)
-                                .setSocketTimeout(120000)
-                                .setConnectionRequestTimeout(10000))
-        );
-        this.bulkProcessor = buildBulkProcessor();
-        log.info("[数据同步服务] 初始化完成, ES={}:{}", esHost, esPort);
+        scheduler.scheduleWithFixedDelay(this::flushBulkSafely,
+                BULK_FLUSH_SECONDS, BULK_FLUSH_SECONDS, TimeUnit.SECONDS);
+        log.info("[数据同步服务] 初始化完成, 复用全局 ES 9.x 客户端");
     }
 
     @PreDestroy
     public void destroy() {
         try {
-            if (bulkProcessor != null) { bulkProcessor.awaitClose(30, TimeUnit.SECONDS); }
-            if (client != null) { client.close(); }
+            flushBulkSafely();
+            scheduler.shutdown();
+            if (!scheduler.awaitTermination(10, TimeUnit.SECONDS)) {
+                scheduler.shutdownNow();
+            }
         } catch (Exception e) {
             log.error("[数据同步服务] 关闭异常", e);
         }
         shardReaderPool.shutdown();
-        scheduler.shutdown();
     }
 
     // ================================================================
-    // 内部方法：构建 BulkProcessor（带失败重试）
-    // Build BulkProcessor with failure retry.
+    // 内部方法：自建批量写入（替代 7.x BulkProcessor，带重试）
+    // Custom bulk buffer (replaces 7.x BulkProcessor) with retry.
     // ================================================================
 
-    private BulkProcessor buildBulkProcessor() {
-        BiConsumer<BulkRequest, ActionListener<BulkResponse>> bulkConsumer =
-                (request, bulkListener) -> client.bulkAsync(request, RequestOptions.DEFAULT, bulkListener);
+    private void flushBulkSafely() {
+        try {
+            flushBulk();
+        } catch (Exception e) {
+            log.error("[Bulk] flush 异常", e);
+        }
+    }
 
-        return BulkProcessor.builder(bulkConsumer, new BulkProcessor.Listener() {
-                    @Override
-                    public void beforeBulk(long executionId, BulkRequest request) {
-                        log.debug("[Bulk] 执行批次 {}, size={}条", executionId, request.numberOfActions());
-                    }
-
-                    @Override
-                    public void afterBulk(long executionId, BulkRequest request, BulkResponse response) {
-                        if (response.hasFailures()) {
-                            long failed = Arrays.stream(response.getItems())
-                                    .filter(BulkItemResponse::isFailed)
-                                    .peek(item -> log.warn("[Bulk] 写入失败: id={}, reason={}",
-                                            item.getId(), item.getFailureMessage()))
-                                    .count();
-                            totalWriteFailedCount.addAndGet(failed);
-                            totalWriteSuccessCount.addAndGet(request.numberOfActions() - failed);
-                        } else {
-                            totalWriteSuccessCount.addAndGet(request.numberOfActions());
+    /** 立即把缓冲中的批量操作写入 ES（ES 9 Java API Client bulk）。 */
+    public void flushBulk() {
+        List<BulkOperation> ops;
+        synchronized (bulkLock) {
+            if (pendingOps.isEmpty()) {
+                return;
+            }
+            ops = new ArrayList<>(pendingOps);
+            pendingOps.clear();
+        }
+        long batchId = bulkBatchSeq.incrementAndGet();
+        int attempt = 0;
+        while (true) {
+            attempt++;
+            try {
+                BulkResponse response = esClient.client().bulk(b -> b.operations(ops));
+                int failed = 0;
+                if (response.errors()) {
+                    for (BulkResponseItem item : response.items()) {
+                        if (item.error() != null) {
+                            failed++;
+                            log.warn("[Bulk] 写入失败: id={}, reason={}",
+                                    item.id(), item.error().reason());
                         }
-                        long total = totalWriteSuccessCount.get();
-                        if (total > 0 && total % 10000 == 0) {
-                            log.info("[Bulk] 进度: 已写入 {} 条, 失败 {} 条", total, totalWriteFailedCount.get());
-                        }
                     }
-
-                    @Override
-                    public void afterBulk(long executionId, BulkRequest request, Throwable failure) {
-                        log.error("[Bulk] 批次 {} 异常, size={}", executionId, request.numberOfActions(), failure);
-                        totalWriteFailedCount.addAndGet(request.numberOfActions());
-                    }
-                })
-                .setBulkActions(1000)
-                .setBulkSize(new ByteSizeValue(10L, ByteSizeUnit.MB))
-                .setFlushInterval(TimeValue.timeValueSeconds(5))
-                .setConcurrentRequests(4)
-                .setBackoffPolicy(BackoffPolicy.exponentialBackoff(TimeValue.timeValueMillis(1000), 5))
-                .build();
+                }
+                totalWriteSuccessCount.addAndGet(ops.size() - failed);
+                totalWriteFailedCount.addAndGet(failed);
+                long total = totalWriteSuccessCount.get();
+                if (total > 0 && total % 10000 == 0) {
+                    log.info("[Bulk] 进度: 已写入 {} 条, 失败 {} 条", total, totalWriteFailedCount.get());
+                }
+                return;
+            } catch (Exception e) {
+                if (attempt >= BULK_MAX_RETRIES) {
+                    log.error("[Bulk] 批次 {} 异常, size={}，重试 {} 次后放弃",
+                            batchId, ops.size(), attempt, e);
+                    totalWriteFailedCount.addAndGet(ops.size());
+                    return;
+                }
+                long backoffMs = 1000L * attempt;
+                log.warn("[Bulk] 批次 {} 第 {} 次失败, size={}, {}ms 后重试: {}",
+                        batchId, attempt, ops.size(), backoffMs, e.getMessage());
+                try {
+                    Thread.sleep(backoffMs);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    totalWriteFailedCount.addAndGet(ops.size());
+                    return;
+                }
+            }
+        }
     }
 
     // ================================================================
@@ -293,7 +306,7 @@ public class LargeScaleDataSyncService {
             log.info("[全量同步] 表 {} 完成, 处理 {} 条", task.ds, tableTotal);
         }
 
-        bulkProcessor.flush();
+        flushBulk();
         long cost = (System.currentTimeMillis() - startMs) / 1000;
         log.info("[全量同步] 全部完成! 总读取 {} 条, 写入成功 {}, 失败 {}, 耗时 {} 秒",
                 totalReadCount.get(), totalWriteSuccessCount.get(), totalWriteFailedCount.get(), cost);
@@ -370,7 +383,7 @@ public class LargeScaleDataSyncService {
         long s = System.currentTimeMillis();
         try {
             long total = readAndDispatch(task, new TimeShard(parseDateTime(startTime), parseDateTime(endTime)));
-            bulkProcessor.flush();
+            flushBulk();
             log.info("[补同步] 完成 ds={}, 处理 {} 条, 耗时 {} 秒", ds, total,
                     (System.currentTimeMillis() - s) / 1000);
         } catch (Exception e) {
@@ -452,10 +465,21 @@ public class LargeScaleDataSyncService {
      */
     private void dispatchToEs(String indexName, String id, Object record) {
         try {
-            IndexRequest request = new IndexRequest(indexName)
+            // 先走 fastjson2 序列化再转 Map，保持与 7.x 时代完全一致的字段裁剪/日期格式
+            @SuppressWarnings("unchecked")
+            Map<String, Object> doc = JSON.parseObject(JSON.toJSONString(record), Map.class);
+            BulkOperation op = BulkOperation.of(b -> b.index(i -> i
+                    .index(indexName)
                     .id(id)   // 业务主键 = _id，重复写入自动覆盖（幂等）
-                    .source(JSON.toJSONString(record), XContentType.JSON);
-            bulkProcessor.add(request);
+                    .document(doc)));
+            boolean needFlush;
+            synchronized (bulkLock) {
+                pendingOps.add(op);
+                needFlush = pendingOps.size() >= BULK_ACTIONS;
+            }
+            if (needFlush) {
+                flushBulk();
+            }
         } catch (Exception e) {
             log.warn("[分发ES] 单条记录分发失败 index={}, id={}", indexName, id, e);
         }

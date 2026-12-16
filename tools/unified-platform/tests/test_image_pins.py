@@ -32,6 +32,20 @@ def test_pins_cover_the_six_pinned_components() -> None:
         assert pin.ref.startswith(("docker.1ms.run/", "minio/", "tabulario/")), component
 
 
+def test_tag_of_and_registry_agnostic_matching() -> None:
+    """固化只固化 tag：换国内镜像源（registry 前缀不同）仍应 PASS，tag 不同才 FAIL。"""
+
+    pins = image_pins.load_pins()
+    redis_pin = pins["redis"]
+    assert image_pins.tag_of("docker.1ms.run/redis:8.2") == "8.2"
+    assert image_pins.tag_of("docker.m.daocloud.io/library/redis:8.2") == "8.2"
+    assert image_pins.tag_of("redis") == ""
+    assert image_pins.matches_pin("docker.m.daocloud.io/library/redis:8.2", redis_pin)
+    assert image_pins.matches_pin("docker.xuanyuan.me/redis:8.2", redis_pin)
+    assert not image_pins.matches_pin("docker.m.daocloud.io/library/redis:7.4", redis_pin)
+    assert not image_pins.matches_pin("docker.m.daocloud.io/library/postgres:8.2", redis_pin)
+
+
 def test_component_of_does_not_confuse_similar_repos() -> None:
     assert image_pins.component_of("docker.1ms.run/library/postgres:18.7") == "postgres"
     assert image_pins.component_of("postgres:15") == "postgres"

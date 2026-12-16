@@ -7,14 +7,10 @@ import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.bulk.BulkItemResponse;
-import org.elasticsearch.action.bulk.BulkRequest;
-import org.elasticsearch.action.bulk.BulkResponse;
-import org.elasticsearch.action.delete.DeleteRequest;
-import org.elasticsearch.action.index.IndexRequest;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.xcontent.XContentType;
+import co.elastic.clients.elasticsearch.core.BulkRequest;
+import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
+import com.ruoyi.mq.config.EsClient;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -36,13 +32,13 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class EsBulkIndexer {
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final TrafficEsIndexService indexService;
     private final TrafficDocumentBuilder documentBuilder;
     private final TrafficV3Properties properties;
     private final JdbcTemplate jdbc;
 
-    public EsBulkIndexer(RestHighLevelClient esClient,
+    public EsBulkIndexer(EsClient esClient,
                          TrafficEsIndexService indexService,
                          TrafficDocumentBuilder documentBuilder,
                          TrafficV3Properties properties,
@@ -76,7 +72,7 @@ public class EsBulkIndexer {
                 String index = indexService.ensureIndexForEventTime(table, routingTime);
                 if ("D".equalsIgnoreCase(event.getOp())) {
                     // P1-6：删除事件即使 payload 为空也生成 tombstone（按 _id 删除）
-                    esClient.delete(new DeleteRequest(index, id), RequestOptions.DEFAULT);
+                    esClient.client().delete(d -> d.index(index).id(id));
                 } else {
                     Map<String, Object> payload = event.getPayload();
                     if (payload == null || payload.isEmpty()) {
@@ -90,9 +86,7 @@ public class EsBulkIndexer {
                         log.warn("[V3同步] 事件 payload 无有效字段，跳过: eventId={}", event.getEventId());
                         return false;
                     }
-                    IndexRequest request = new IndexRequest(index).id(id)
-                            .source(JSON.toJSONString(doc), XContentType.JSON);
-                    esClient.index(request, RequestOptions.DEFAULT);
+                    esClient.client().index(i -> i.index(index).id(id).document(doc));
                 }
                 return true;
             } catch (Exception e) {
@@ -152,23 +146,23 @@ public class EsBulkIndexer {
 
         int success = 0;
         for (Map.Entry<String, List<IndexDoc>> entry : byIndex.entrySet()) {
-            BulkRequest bulk = new BulkRequest();
+            BulkRequest.Builder bulk = new BulkRequest.Builder();
             for (IndexDoc doc : entry.getValue()) {
-                bulk.add(new IndexRequest(entry.getKey()).id(doc.id)
-                        .source(JSON.toJSONString(doc.doc), XContentType.JSON));
+                bulk.operations(op -> op.index(idx -> idx.index(entry.getKey()).id(doc.id).document(doc.doc)));
             }
             try {
-                BulkResponse response = esClient.bulk(bulk, RequestOptions.DEFAULT);
+                BulkResponse response = esClient.client().bulk(bulk.build());
                 int ok = entry.getValue().size();
-                if (response.hasFailures()) {
+                if (response.errors()) {
                     ok = 0;
                     String firstFailure = null;
-                    for (BulkItemResponse item : response.getItems()) {
-                        if (item.isFailed()) {
+                    for (BulkResponseItem item : response.items()) {
+                        if (item.error() != null) {
+                            String reason = item.error().reason();
                             log.warn("[V3同步] bulk 单条失败 index={}, id={}: {}",
-                                    entry.getKey(), item.getId(), item.getFailureMessage());
+                                    entry.getKey(), item.id(), reason);
                             if (firstFailure == null) {
-                                firstFailure = item.getId() + ":" + item.getFailureMessage();
+                                firstFailure = item.id() + ":" + reason;
                             }
                         } else {
                             ok++;

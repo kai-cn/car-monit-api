@@ -8,7 +8,8 @@
  */
 package com.ruoyi.base.service.optimization;
 
-import org.elasticsearch.index.query.QueryBuilder;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.json.JsonpUtils;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,8 +20,8 @@ class ElasticsearchQueryServiceTest {
 
     @Test
     void fullPlateMustQueryPlateNorm() {
-        QueryBuilder q = ElasticsearchQueryService.buildPlateQuery("赣A12345");
-        String dsl = q.toString();
+        Query q = ElasticsearchQueryService.buildPlateQuery("赣A12345");
+        String dsl = JsonpUtils.toString(q);
         assertTrue(dsl.contains("\"plate_norm\""), dsl);
         assertTrue(dsl.contains("\"term\""), dsl);
         assertFalse(dsl.contains("platenumber_keyword"), "v2 模板没有该字段，查了必然 0 命中");
@@ -28,17 +29,17 @@ class ElasticsearchQueryServiceTest {
 
     @Test
     void partialPlateMustUseNgramOrWildcard() {
-        String mid = ElasticsearchQueryService.buildPlateQuery("赣A123").toString();
+        String mid = JsonpUtils.toString(ElasticsearchQueryService.buildPlateQuery("赣A123"));
         assertTrue(mid.contains("plate_norm.ngram"), mid);
 
-        String shortPlate = ElasticsearchQueryService.buildPlateQuery("赣A").toString();
+        String shortPlate = JsonpUtils.toString(ElasticsearchQueryService.buildPlateQuery("赣A"));
         assertTrue(shortPlate.contains("\"wildcard\""), shortPlate);
         assertTrue(shortPlate.contains("plate_norm"), shortPlate);
     }
 
     @Test
     void stationNameMustQueryRouteTolls() {
-        String dsl = ElasticsearchQueryService.buildStationQuery("景德镇北").toString();
+        String dsl = JsonpUtils.toString(ElasticsearchQueryService.buildStationQuery("景德镇北"));
         assertTrue(dsl.contains("\"route_tolls\""), dsl);
         assertTrue(dsl.contains("\"wildcard\""), dsl);
         assertFalse(dsl.contains("entollstationname"), "index:false 字段查了恒 0 命中");

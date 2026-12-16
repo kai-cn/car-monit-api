@@ -7,25 +7,16 @@ import com.ruoyi.base.service.v3.es.TrafficEsIndexService;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import com.ruoyi.base.service.v3.plate.PlateNumberParser;
 import com.ruoyi.base.service.v3.plate.PlateParseResult;
+import co.elastic.clients.elasticsearch._types.FieldValue;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.util.EntityUtils;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.Request;
-import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.Response;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.PointInTimeBuilder;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.FieldSortBuilder;
-import org.elasticsearch.search.sort.SortBuilders;
-import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -54,13 +45,13 @@ public class TrafficSearchService {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final TrafficEsIndexService indexService;
     private final PlateNumberParser plateParser;
     private final TrafficV3Properties properties;
     private final DimensionCodeResolver dimensionResolver;
 
-    public TrafficSearchService(RestHighLevelClient esClient,
+    public TrafficSearchService(EsClient esClient,
                                 TrafficEsIndexService indexService,
                                 PlateNumberParser plateParser,
                                 TrafficV3Properties properties,
@@ -109,11 +100,11 @@ public class TrafficSearchService {
             return emptyResult();
         }
 
-        BoolQueryBuilder bool = QueryBuilders.boolQuery();
-        bool.filter(Es9RangeQueryBuilder.range(timeField)
+        EsDsl.Bool bool = EsDsl.bool();
+        bool.filter(EsDsl.range(timeField)
                 .format("epoch_millis")
                 .gte(req.getStartMillis())
-                .lte(req.getEndMillis()));
+                .lte(req.getEndMillis()).query());
 
         // 维度编码 term 过滤（名称→编码已在入口解析，此处只做低基数精确过滤）
         if (req.getDimensionCodes() != null) {
@@ -123,7 +114,7 @@ public class TrafficSearchService {
                     continue;
                 }
                 String field = resolveDimensionField(table, e.getKey());
-                bool.filter(QueryBuilders.termsQuery(field, values));
+                bool.filter(EsDsl.terms(field, values));
             }
         }
 
@@ -141,10 +132,10 @@ public class TrafficSearchService {
                     throw TrafficQueryException.badRequest("车牌模糊查询至少需要 "
                             + properties.getQuery().getMinPlateFuzzyLength() + " 个字符");
                 }
-                bool.filter(QueryBuilders.matchPhraseQuery(
+                bool.filter(EsDsl.matchPhrase(
                         table.plateNormField() + ".ngram", plateCore));
             } else {
-                bool.filter(QueryBuilders.termQuery(table.plateNormField(), plateCore));
+                bool.filter(EsDsl.term(table.plateNormField(), plateCore));
             }
         }
 
@@ -157,7 +148,7 @@ public class TrafficSearchService {
                 }
             }
             if (color != null && !color.trim().isEmpty()) {
-                bool.filter(QueryBuilders.termQuery("plate_color_code", color.trim()));
+                bool.filter(EsDsl.term("plate_color_code", color.trim()));
             }
         }
 
@@ -175,42 +166,39 @@ public class TrafficSearchService {
                 pitId = openPit(readAlias);
             }
 
-            SearchSourceBuilder source = new SearchSourceBuilder()
-                    .query(bool)
+            SearchRequest.Builder source = new SearchRequest.Builder()
+                    .query(bool.build())
                     .size(size)
-                    .timeout(new TimeValue(30000, TimeUnit.MILLISECONDS));
+                    .timeout("30s");
             if (req.isNeedTotal()) {
-                source.trackTotalHitsUpTo(properties.getQuery().getTotalHitsCap());
+                source.trackTotalHits(t -> t.count(properties.getQuery().getTotalHitsCap()));
             } else {
-                source.trackTotalHits(false);
+                source.trackTotalHits(t -> t.enabled(false));
             }
 
-            FieldSortBuilder timeSort = SortBuilders.fieldSort(timeField)
-                    .order(SortOrder.DESC).missing("_last");
-            FieldSortBuilder pkSort = SortBuilders.fieldSort(pkField)
-                    .order(SortOrder.DESC).missing("_last");
-            source.sort(timeSort);
-            source.sort(pkSort);
+            source.sort(EsDsl.sortField(timeField, true, "_last"));
+            source.sort(EsDsl.sortField(pkField, true, "_last"));
 
             if (useSearchAfter) {
-                source.searchAfter(req.getSearchAfter().toArray());
+                List<FieldValue> after = new ArrayList<>();
+                for (Object v : req.getSearchAfter()) {
+                    after.add(v instanceof FieldValue ? (FieldValue) v : FieldValue.of(v));
+                }
+                source.searchAfter(after);
             } else {
                 int from = Math.max(0, (req.getPageNum() - 1) * size);
                 source.from(from);
             }
 
             if (pitId != null && !pitId.isEmpty()) {
-                source.pointInTimeBuilder(new PointInTimeBuilder(pitId)
-                        .setKeepAlive(new TimeValue(2, TimeUnit.MINUTES)));
+                final String pid = pitId;
+                source.pit(p -> p.id(pid).keepAlive(t -> t.time("2m")));
+            } else {
+                source.index(readAlias);
             }
 
-            SearchRequest searchRequest = pitId != null && !pitId.isEmpty()
-                    ? new SearchRequest()
-                    : new SearchRequest(readAlias);
-            searchRequest.source(source);
-
             long t0 = System.currentTimeMillis();
-            SearchResponse response = esClient.search(searchRequest, RequestOptions.DEFAULT);
+            SearchResponse<Map> response = esClient.client().search(source.build(), Map.class);
             TrafficSearchResult result = parseResponse(response, req, plateCore, size);
             result.setTookMs(System.currentTimeMillis() - t0);
             result.setPitId(req.isKeepPit() ? pitId : null);
@@ -234,25 +222,25 @@ public class TrafficSearchService {
         }
     }
 
-    private TrafficSearchResult parseResponse(SearchResponse response,
+    private TrafficSearchResult parseResponse(SearchResponse<Map> response,
                                               TrafficSearchRequest req,
                                               String plateCore,
                                               int size) {
         TrafficSearchResult result = new TrafficSearchResult();
         long total = 0;
-        if (response.getHits().getTotalHits() != null) {
-            total = response.getHits().getTotalHits().value;
+        if (response.hits().total() != null) {
+            total = response.hits().total().value();
         }
         result.setTotal(total);
 
-        SearchHit[] hits = response.getHits().getHits();
-        List<Map<String, Object>> rows = new ArrayList<>(hits.length);
+        List<Hit<Map>> hits = response.hits().hits();
+        List<Map<String, Object>> rows = new ArrayList<>(hits.size());
         List<Object> lastSort = new ArrayList<>();
-        for (SearchHit hit : hits) {
-            if (hit.getSortValues() != null && hit.getSortValues().length > 0) {
-                lastSort = Arrays.asList(hit.getSortValues());
+        for (Hit<Map> hit : hits) {
+            if (hit.sort() != null && !hit.sort().isEmpty()) {
+                lastSort = new ArrayList<>(hit.sort());
             }
-            Map<String, Object> source = hit.getSourceAsMap();
+            Map<String, Object> source = hit.source();
             // ngram 假阳性复核（设计 §5.1.5：返回页内应用层 contains 复核）
             if (plateCore != null && !plateCore.isEmpty()) {
                 Object plateNorm = source.get("plate_norm");
@@ -265,7 +253,7 @@ public class TrafficSearchService {
         }
         result.setRows(rows);
         result.setSearchAfter(lastSort);
-        result.setHasMore(hits.length >= size);
+        result.setHasMore(hits.size() >= size);
         return result;
     }
 

@@ -71,16 +71,14 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
-        <!-- Elasticsearch High Level REST Client -->
+        <!-- Elasticsearch 9.5.7 官方 Java API Client（含低层 RestClient，9.x 无 HLRC） -->
+        <dependency>
+            <groupId>co.elastic.clients</groupId>
+            <artifactId>elasticsearch-java</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.elasticsearch.client</groupId>
-            <artifactId>elasticsearch-rest-high-level-client</artifactId>
-        </dependency>
-
-        <!-- Elasticsearch Core -->
-        <dependency>
-            <groupId>org.elasticsearch</groupId>
-            <artifactId>elasticsearch</artifactId>
+            <artifactId>elasticsearch-rest-client</artifactId>
         </dependency>
 
         <!-- Jackson 2 databind（运行期兼容路径需要，版本由根 pom 管理） -->

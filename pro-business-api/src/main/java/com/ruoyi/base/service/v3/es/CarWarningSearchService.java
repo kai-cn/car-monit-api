@@ -5,16 +5,12 @@ import com.ruoyi.base.service.v3.plate.PlateNumberParser;
 import com.ruoyi.base.service.v3.plate.PlateParseResult;
 import com.ruoyi.base.service.v3.query.TrafficQueryException;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -45,12 +41,12 @@ public class CarWarningSearchService {
     private static final Set<String> DATE_FIELDS = new HashSet<>(Arrays.asList(
             "in_time", "gantry_time", "next_pass_time", "create_time", "update_time"));
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final TrafficEsIndexService indexService;
     private final PlateNumberParser plateParser;
     private final TrafficV3Properties properties;
 
-    public CarWarningSearchService(RestHighLevelClient esClient,
+    public CarWarningSearchService(EsClient esClient,
                                    TrafficEsIndexService indexService,
                                    PlateNumberParser plateParser,
                                    TrafficV3Properties properties) {
@@ -82,7 +78,7 @@ public class CarWarningSearchService {
             return Collections.emptyList();
         }
 
-        BoolQueryBuilder bool = QueryBuilders.boolQuery();
+        EsDsl.Bool bool = EsDsl.bool();
         addTerms(bool, "road_code", roadCode);
         addTerms(bool, "section_code", sectionCode);
         addTerms(bool, "toll_code", tollCode);
@@ -93,18 +89,18 @@ public class CarWarningSearchService {
         List<String> gantryValues = splitValues(gantryCode);
         if (!gantryValues.isEmpty()) {
             // 兼容 gantry_code 与 gantry_station_id 两种写入口径
-            BoolQueryBuilder gantry = QueryBuilders.boolQuery();
+            EsDsl.Bool gantry = EsDsl.bool();
             for (String value : gantryValues) {
-                gantry.should(QueryBuilders.termQuery("gantry_code", value));
-                gantry.should(QueryBuilders.termQuery("gantry_station_id", value));
+                gantry.should(EsDsl.term("gantry_code", value));
+                gantry.should(EsDsl.term("gantry_station_id", value));
             }
             gantry.minimumShouldMatch(1);
-            bool.filter(gantry);
+            bool.filter(gantry.build());
         }
 
         List<String> plates = splitValues(carNo);
         if (!plates.isEmpty()) {
-            BoolQueryBuilder plateQuery = QueryBuilders.boolQuery();
+            EsDsl.Bool plateQuery = EsDsl.bool();
             int clauses = 0;
             for (String plateValue : plates) {
                 PlateParseResult parsed = plateParser.parse(plateValue);
@@ -113,10 +109,10 @@ public class CarWarningSearchService {
                     continue;
                 }
                 if (plateParser.isFullPlate(core)) {
-                    plateQuery.should(QueryBuilders.termQuery("car_no", core));
+                    plateQuery.should(EsDsl.term("car_no", core));
                     clauses++;
                 } else if (core.length() >= properties.getQuery().getMinPlateFuzzyLength()) {
-                    plateQuery.should(QueryBuilders.matchPhraseQuery("car_no.ngram", core));
+                    plateQuery.should(EsDsl.matchPhrase("car_no.ngram", core));
                     clauses++;
                 }
             }
@@ -124,23 +120,21 @@ public class CarWarningSearchService {
                 return Collections.emptyList();
             }
             plateQuery.minimumShouldMatch(1);
-            bool.filter(plateQuery);
+            bool.filter(plateQuery.build());
         }
 
-        SearchSourceBuilder source = new SearchSourceBuilder()
-                .query(bool)
+        SearchRequest request = new SearchRequest.Builder()
+                .index(INDEX)
+                .query(bool.build())
                 .size(size)
-                .trackTotalHits(false)
-                .sort("gantry_time", SortOrder.DESC)
-                .sort("id", SortOrder.ASC);
-
-        SearchRequest request = new SearchRequest(INDEX);
-        request.source(source);
+                .sort(EsDsl.sortField("gantry_time", true))
+                .sort(EsDsl.sortField("id", false))
+                .build();
         try {
-            SearchResponse response = esClient.search(request, RequestOptions.DEFAULT);
-            List<Map<String, Object>> rows = new ArrayList<>(response.getHits().getHits().length);
-            for (SearchHit hit : response.getHits().getHits()) {
-                rows.add(toContractMap(hit.getSourceAsMap()));
+            SearchResponse<Map> response = esClient.client().search(request, Map.class);
+            List<Map<String, Object>> rows = new ArrayList<>(response.hits().hits().size());
+            for (Hit<Map> hit : response.hits().hits()) {
+                rows.add(toContractMap(hit.source()));
             }
             return rows;
         } catch (Exception e) {
@@ -184,10 +178,10 @@ public class CarWarningSearchService {
         return sb.toString();
     }
 
-    private void addTerms(BoolQueryBuilder bool, String field, String value) {
+    private void addTerms(EsDsl.Bool bool, String field, String value) {
         List<String> values = splitValues(value);
         if (!values.isEmpty()) {
-            bool.filter(QueryBuilders.termsQuery(field, values));
+            bool.filter(EsDsl.terms(field, values));
         }
     }
 

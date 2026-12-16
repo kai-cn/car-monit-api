@@ -1,14 +1,10 @@
 package com.ruoyi.base.service.v3.es;
 
-import com.alibaba.fastjson2.JSON;
+import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import com.ruoyi.base.service.v3.query.TrafficTimeUtils;
+import com.ruoyi.mq.config.EsClient;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.bulk.BulkRequest;
-import org.elasticsearch.action.bulk.BulkResponse;
-import org.elasticsearch.action.index.IndexRequest;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.xcontent.XContentType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -33,12 +29,12 @@ public class CarWarningBackfillService {
     private static final int BULK_SIZE = 500;
 
     private final JdbcTemplate jdbc;
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final TrafficEsIndexService indexService;
     private final CarWarningDocumentBuilder documentBuilder;
 
     public CarWarningBackfillService(DataSource dataSource,
-                                     RestHighLevelClient esClient,
+                                     EsClient esClient,
                                      TrafficEsIndexService indexService,
                                      CarWarningDocumentBuilder documentBuilder) {
         this.jdbc = new JdbcTemplate(dataSource);
@@ -101,15 +97,15 @@ public class CarWarningBackfillService {
         }
 
         long indexed = 0;
-        List<IndexRequest> requests = new ArrayList<>(BULK_SIZE);
+        List<BulkOperation> requests = new ArrayList<>(BULK_SIZE);
         for (Map<String, Object> row : rows) {
             String id = documentBuilder.docId(row);
             if (id == null || id.isEmpty()) {
                 continue;
             }
-            requests.add(new IndexRequest(TrafficEsIndexService.CAR_WARNING_INDEX)
-                    .id(id)
-                    .source(JSON.toJSONString(documentBuilder.build(row)), XContentType.JSON));
+            Map<String, Object> doc = documentBuilder.build(row);
+            requests.add(BulkOperation.of(op -> op.index(idx -> idx
+                    .index(TrafficEsIndexService.CAR_WARNING_INDEX).id(id).document(doc))));
             if (requests.size() >= BULK_SIZE) {
                 indexed += flush(requests);
             }
@@ -125,24 +121,22 @@ public class CarWarningBackfillService {
         return result;
     }
 
-    private int flush(List<IndexRequest> requests) {
+    private int flush(List<BulkOperation> requests) {
         if (requests.isEmpty()) {
             return 0;
         }
-        BulkRequest bulk = new BulkRequest();
-        for (IndexRequest request : requests) {
-            bulk.add(request);
-        }
         int count = requests.size();
-        requests.clear();
         try {
-            BulkResponse response = esClient.bulk(bulk, RequestOptions.DEFAULT);
-            if (response.hasFailures()) {
-                log.warn("[V3预警回灌] bulk 部分失败: {}", response.buildFailureMessage());
+            BulkResponse response = esClient.client().bulk(b -> b.operations(requests));
+            if (response.errors()) {
+                log.warn("[V3预警回灌] bulk 部分失败: {} items with errors", response.items().stream()
+                        .filter(i -> i.error() != null).count());
             }
             return count;
         } catch (Exception e) {
             throw new IllegalStateException("car-warning bulk 写入失败: " + e.getMessage(), e);
+        } finally {
+            requests.clear();
         }
     }
 

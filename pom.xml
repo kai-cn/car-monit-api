@@ -38,9 +38,10 @@
         <dynamic-datasource.version>4.6.0</dynamic-datasource.version>
         <pagehelper.boot.version>4.1.1</pagehelper.boot.version>
         <mysql-connector-java.version>8.0.27</mysql-connector-java.version>
-        <!-- Elasticsearch 客户端按服务端 7.x 对齐（Boot 4 BOM 只管理 9.x 客户端） -->
-        <elasticsearch.version>7.17.0</elasticsearch.version>
-        <!-- Jedis 4.x：JedisCluster/HostAndPort 用法与 4.x 对齐，5/6 起构造 API 变化 -->
+        <!-- Elasticsearch 9.5.7 官方 Java API Client（HLRC 7.17 已于 ES 8 废弃、9 无后续版本） -->
+        <elasticsearch.version>9.5.7</elasticsearch.version>
+        <!-- Kafka 客户端与 broker 4.4.0 对齐（覆盖 Spring Boot BOM 的 4.2.x） -->
+        <kafka.version>4.4.0</kafka.version>
         <fastjson2.version>2.0.66</fastjson2.version>
         <hutool.version>5.8.48</hutool.version>
         <forest.version>1.8.0</forest.version>
@@ -107,28 +108,22 @@
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
                 <version>${pagehelper.boot.version}</version>
             </dependency>
-            <!-- Elasticsearch：排除 org.elasticsearch:jna（同为 com.sun.jna.* 包名，会与官方 JNA 冲突） -->
+            <!-- Elasticsearch 9.x 官方 Java API Client + 低层 RestClient（同版本） -->
             <dependency>
-                <groupId>org.elasticsearch.client</groupId>
-                <artifactId>elasticsearch-rest-high-level-client</artifactId>
+                <groupId>co.elastic.clients</groupId>
+                <artifactId>elasticsearch-java</artifactId>
                 <version>${elasticsearch.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.elasticsearch</groupId>
-                        <artifactId>jna</artifactId>
-                    </exclusion>
-                </exclusions>
             </dependency>
             <dependency>
-                <groupId>org.elasticsearch</groupId>
-                <artifactId>elasticsearch</artifactId>
+                <groupId>org.elasticsearch.client</groupId>
+                <artifactId>elasticsearch-rest-client</artifactId>
                 <version>${elasticsearch.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.elasticsearch</groupId>
-                        <artifactId>jna</artifactId>
-                    </exclusion>
-                </exclusions>
+            </dependency>
+            <!-- Kafka 客户端与服务端 4.4.0 对齐 -->
+            <dependency>
+                <groupId>org.apache.kafka</groupId>
+                <artifactId>kafka-clients</artifactId>
+                <version>${kafka.version}</version>
             </dependency>
             <!-- Jackson 2 databind：ES x-content 只带 core/dataformats；域类注解与运行期
                  兼容路径引用 databind（原由已删除的 pulsar-client 传递提供，需显式声明）。
@@ -138,7 +133,6 @@
                 <artifactId>jackson-databind</artifactId>
                 <version>2.21.7</version>
             </dependency>
-            <!-- Jedis：固定在 4.x，保持 JedisCluster 构造用法不变 -->
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2</artifactId>

@@ -1,6 +1,6 @@
 package com.ruoyi.base.service.v3.es.cutover;
 
-import org.elasticsearch.client.RestHighLevelClient;
+import com.ruoyi.mq.config.EsClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +22,7 @@ public class CutoverConfig {
     }
 
     @Bean
-    public AliasInspector aliasInspector(RestHighLevelClient esClient) {
+    public AliasInspector aliasInspector(EsClient esClient) {
         return new EsAliasInspector(esClient);
     }
 
@@ -32,7 +32,7 @@ public class CutoverConfig {
     }
 
     @Bean
-    public CutoverService cutoverService(ActivationGate gate, RestHighLevelClient esClient,
+    public CutoverService cutoverService(ActivationGate gate, EsClient esClient,
                                         AliasInspector inspector, CutoverAudit audit) {
         return new CutoverService(gate, new EsAliasSwapper(esClient), inspector, audit);
     }

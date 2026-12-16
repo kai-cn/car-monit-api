@@ -4,21 +4,18 @@ import com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowAddcode;
 import com.ruoyi.base.mapper.OdsRtSzdnSnapshotFlowAddcodeMapper;
 import com.ruoyi.common.core.page.PageDomain;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ES查询服务
@@ -33,13 +30,13 @@ public class EsQueryService {
      */
     private static final String ES_INDEX = "snapshot_flow";
 
-    private final RestHighLevelClient esClient;
+    private final EsClient esClient;
     private final OdsRtSzdnSnapshotFlowAddcodeMapper mapper;
 
     /**
      * 构造函数注入依赖
      */
-    public EsQueryService(RestHighLevelClient esClient,
+    public EsQueryService(EsClient esClient,
                           OdsRtSzdnSnapshotFlowAddcodeMapper mapper) {
         this.esClient = esClient;
         this.mapper = mapper;
@@ -99,49 +96,43 @@ public class EsQueryService {
                                                             PageDomain page) throws Exception {
         log.debug("[ES查询服务] 从ES查询数据");
 
-        // 创建ES搜索请求
-        SearchRequest searchRequest = new SearchRequest(ES_INDEX);
-        SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-
-        // 构建查询条件
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+        // 构建查询条件（ES 9.x Java API Client）
+        EsDsl.Bool boolQuery = EsDsl.bool();
 
         // 车牌号模糊查询
         if (vehiclePlate != null && !vehiclePlate.isEmpty()) {
-            boolQuery.must(QueryBuilders.matchQuery("vehiclePlate", vehiclePlate).fuzziness("AUTO"));
+            boolQuery.must(EsDsl.matchFuzzy("vehiclePlate", vehiclePlate, "AUTO"));
         }
 
         // 时间范围查询（使用 < 代替 <=，符合分区裁剪原则）
         if (startTime != null) {
-            boolQuery.filter(Es9RangeQueryBuilder.range("snapshotTime").gte(formatDateTime(startTime)));
+            boolQuery.filter(EsDsl.range("snapshotTime").gte(formatDateTime(startTime)).query());
         }
         if (endTime != null) {
-            boolQuery.filter(Es9RangeQueryBuilder.range("snapshotTime").lt(formatDateTime(endTime.plusDays(1))));
+            boolQuery.filter(EsDsl.range("snapshotTime").lt(formatDateTime(endTime.plusDays(1))).query());
         }
 
         // 等值查询
         if (sectionCode != null && !sectionCode.isEmpty()) {
-            boolQuery.filter(QueryBuilders.termQuery("sectionCode", sectionCode));
+            boolQuery.filter(EsDsl.term("sectionCode", sectionCode));
         }
         if (manageCenterCode != null && !manageCenterCode.isEmpty()) {
-            boolQuery.filter(QueryBuilders.termQuery("manageCenterCode", manageCenterCode));
+            boolQuery.filter(EsDsl.term("manageCenterCode", manageCenterCode));
         }
         if (gantryCode != null && !gantryCode.isEmpty()) {
-            boolQuery.filter(QueryBuilders.termQuery("gantryCode", gantryCode));
+            boolQuery.filter(EsDsl.term("gantryCode", gantryCode));
         }
 
-        // 设置查询条件和分页
-        sourceBuilder.query(boolQuery);
-        sourceBuilder.from((page.getPageNum() - 1) * page.getPageSize());
-        sourceBuilder.size(page.getPageSize());
-
-        // 设置超时时间
-        sourceBuilder.timeout(new org.elasticsearch.core.TimeValue(30, java.util.concurrent.TimeUnit.SECONDS));
-
-        searchRequest.source(sourceBuilder);
+        SearchRequest searchRequest = new SearchRequest.Builder()
+                .index(ES_INDEX)
+                .query(boolQuery.build())
+                .from((page.getPageNum() - 1) * page.getPageSize())
+                .size(page.getPageSize())
+                .timeout("30s")
+                .build();
 
         // 执行查询
-        SearchResponse response = esClient.search(searchRequest, RequestOptions.DEFAULT);
+        SearchResponse<Map> response = esClient.client().search(searchRequest, Map.class);
 
         // 解析结果
         return parseEsResponse(response);
@@ -217,17 +208,17 @@ public class EsQueryService {
      * @param response ES搜索响应
      * @return 解析后的实体列表
      */
-    private List<OdsRtSzdnSnapshotFlowAddcode> parseEsResponse(SearchResponse response) {
+    private List<OdsRtSzdnSnapshotFlowAddcode> parseEsResponse(SearchResponse<Map> response) {
         List<OdsRtSzdnSnapshotFlowAddcode> results = new ArrayList<>();
 
-        if (response.getHits() != null && response.getHits().getHits() != null) {
-            for (SearchHit hit : response.getHits().getHits()) {
+        if (response.hits() != null && response.hits().hits() != null) {
+            for (Hit<Map> hit : response.hits().hits()) {
                 try {
                     OdsRtSzdnSnapshotFlowAddcode data = com.alibaba.fastjson2.JSON.parseObject(
-                            hit.getSourceAsString(), OdsRtSzdnSnapshotFlowAddcode.class);
+                            com.alibaba.fastjson2.JSON.toJSONString(hit.source()), OdsRtSzdnSnapshotFlowAddcode.class);
                     results.add(data);
                 } catch (Exception e) {
-                    log.error("[ES查询服务] 解析ES响应失败, id={}", hit.getId(), e);
+                    log.error("[ES查询服务] 解析ES响应失败, id={}", hit.id(), e);
                 }
             }
         }

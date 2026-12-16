@@ -1,29 +1,23 @@
 package com.ruoyi.base.service.optimization;
 
+import co.elastic.clients.elasticsearch._types.aggregations.Aggregate;
+import co.elastic.clients.elasticsearch._types.aggregations.StringTermsAggregate;
+import co.elastic.clients.elasticsearch._types.aggregations.StringTermsBucket;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
 import com.alibaba.fastjson2.JSON;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import lombok.extern.slf4j.Slf4j;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.apache.http.HttpHost;
 import org.apache.http.util.EntityUtils;
-import org.elasticsearch.action.search.*;
-import org.elasticsearch.client.*;
-import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.index.query.*;
-import org.elasticsearch.search.Scroll;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.aggregations.Aggregation;
-import org.elasticsearch.search.aggregations.AggregationBuilders;
-import org.elasticsearch.search.aggregations.bucket.terms.ParsedStringTerms;
-import org.elasticsearch.search.aggregations.bucket.terms.Terms;
-import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
-import org.elasticsearch.search.aggregations.metrics.ValueCount;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
+import org.elasticsearch.client.Request;
+import org.elasticsearch.client.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.io.*;
 import java.nio.file.*;
@@ -58,13 +52,8 @@ import java.util.stream.Collectors;
 @Service
 public class LargeScaleQueryService {
 
-    private RestHighLevelClient client;
-
-    @Value("${elasticsearch.host:127.0.0.1}")
-    private String esHost;
-
-    @Value("${elasticsearch.port:9200}")
-    private int esPort;
+    @Autowired
+    private EsClient client;
 
     /** 导出文件根目录 / export file root dir */
     @Value("${optimization.export.dir:/data/export}")
@@ -93,23 +82,8 @@ public class LargeScaleQueryService {
     @Autowired
     private EsIndexManageService indexManageService;
 
-    @PostConstruct
-    public void init() {
-        log.info("[大规模查询服务] 初始化 ES 客户端 host={}, port={}", esHost, esPort);
-        this.client = new RestHighLevelClient(
-                RestClient.builder(new HttpHost(esHost, esPort, "http"))
-                        .setRequestConfigCallback(builder -> builder
-                                .setConnectTimeout(10000)
-                                .setSocketTimeout(60000)
-                                .setConnectionRequestTimeout(10000))
-        );
-    }
-
     @PreDestroy
     public void destroy() {
-        try { if (client != null) client.close(); } catch (IOException e) {
-            log.error("[大规模查询服务] 关闭客户端异常", e);
-        }
         queryExecutor.shutdown();
     }
 
@@ -193,9 +167,9 @@ public class LargeScaleQueryService {
         Target target = resolve(type);
         long start = System.currentTimeMillis();
         try {
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-            boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
-                    .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
+            EsDsl.Bool boolQuery = EsDsl.bool();
+            boolQuery.filter(EsDsl.range(target.timeField)
+                    .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime).query());
 
             if (fuzzyFields != null && !fuzzyFields.isEmpty()) {
                 for (Map.Entry<String, String> entry : fuzzyFields.entrySet()) {
@@ -205,23 +179,22 @@ public class LargeScaleQueryService {
                 }
             }
 
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.from((pageNum - 1) * pageSize);
-            sourceBuilder.size(pageSize);
-            sourceBuilder.sort(target.timeField, SortOrder.DESC);
-            sourceBuilder.terminateAfter(1000000); // 单次最多扫描 100 万，防慢查询
-            sourceBuilder.timeout(new TimeValue(QUERY_TIMEOUT_SECONDS, TimeUnit.SECONDS));
-
-            SearchRequest searchRequest = new SearchRequest(target.indexName);
-            searchRequest.source(sourceBuilder);
-            SearchResponse response = client.search(searchRequest, RequestOptions.DEFAULT);
+            SearchRequest searchRequest = new SearchRequest.Builder()
+                    .index(target.indexName)
+                    .query(boolQuery.build())
+                    .from((pageNum - 1) * pageSize)
+                    .size(pageSize)
+                    .sort(EsDsl.sortField(target.timeField, true))
+                    .terminateAfter(1000000L) // 单次最多扫描 100 万，防慢查询
+                    .timeout(QUERY_TIMEOUT_SECONDS + "s")
+                    .build();
+            SearchResponse<Map> response = client.client().search(searchRequest, Map.class);
 
             List<Map<String, Object>> results = new ArrayList<>(pageSize);
-            for (SearchHit hit : response.getHits().getHits()) {
-                results.add(hit.getSourceAsMap());
+            for (Hit<Map> hit : response.hits().hits()) {
+                results.add(hit.source());
             }
-            long totalHits = response.getHits().getTotalHits().value;
+            long totalHits = response.hits().total() == null ? results.size() : response.hits().total().value();
             log.info("[全字段模糊查询] type={}, 命中={}, 返回={}, 耗时={}ms",
                     type, totalHits, results.size(), System.currentTimeMillis() - start);
             return results;
@@ -235,18 +208,18 @@ public class LargeScaleQueryService {
      * 根据字段内容智能构建模糊查询条件（与 UnifiedQueryService 一致）
      * Build fuzzy query by field content (consistent with UnifiedQueryService).
      */
-    private QueryBuilder buildFuzzyQuery(String fieldName, String value) {
+    private Query buildFuzzyQuery(String fieldName, String value) {
         if (value.length() >= 7 && ("platenumber".equals(fieldName)
                 || "vehicleplate".equals(fieldName)
                 || "gantrycode".equals(fieldName)
                 || "sectioncode".equals(fieldName)
                 || "envehicleid".equals(fieldName))) {
-            return QueryBuilders.termQuery(fieldName + ".keyword", value);
+            return EsDsl.term(fieldName + ".keyword", value);
         }
         if (value.length() >= 3) {
-            return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+            return EsDsl.match(fieldName + ".ngram", value);
         }
-        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + value + "*");
+        return EsDsl.wildcard(fieldName + ".keyword", "*" + value + "*");
     }
 
     // ============================================================
@@ -267,9 +240,9 @@ public class LargeScaleQueryService {
         Target target = resolve(type);
         long start = System.currentTimeMillis();
         try {
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-            boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
-                    .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
+            EsDsl.Bool boolQuery = EsDsl.bool();
+            boolQuery.filter(EsDsl.range(target.timeField)
+                    .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime).query());
             if (fuzzyFields != null) {
                 for (Map.Entry<String, String> entry : fuzzyFields.entrySet()) {
                     if (entry.getValue() != null && !entry.getValue().isEmpty()) {
@@ -278,39 +251,44 @@ public class LargeScaleQueryService {
                 }
             }
 
-            SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-            sourceBuilder.query(boolQuery);
-            sourceBuilder.size(0);
-            sourceBuilder.timeout(new TimeValue(60, TimeUnit.SECONDS));
             // 聚合字段解析：keyword 字段直接用原名（拼 .keyword 会静默空桶），
             // 仅当字段不存在时按 text 惯例退 .keyword 子字段
             String aggField = fieldExists(target.indexName, groupBy) ? groupBy : groupBy + ".keyword";
             // countField 为空（或 _id）时直接用桶 docCount：ES7 起禁止 _id fielddata，
             // value count 落到 _id 会 all shards failed
             String countFieldName = (countField == null || "_id".equals(countField)) ? null : countField;
-            TermsAggregationBuilder termsAgg = AggregationBuilders.terms("group_by_" + groupBy)
-                    .field(aggField)
-                    .size(topN);
-            if (countFieldName != null) {
-                termsAgg.subAggregation(AggregationBuilders.count("total_count").field(countFieldName));
-            }
-            sourceBuilder.aggregation(termsAgg);
-
-            SearchRequest request = new SearchRequest(target.indexName);
-            request.source(sourceBuilder);
-            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+            final String aggName = "group_by_" + groupBy;
+            final String subCountName = "total_count";
+            SearchRequest request = new SearchRequest.Builder()
+                    .index(target.indexName)
+                    .query(boolQuery.build())
+                    .size(0)
+                    .timeout("60s")
+                    .aggregations(aggName, a -> {
+                        a.terms(t -> t.field(aggField).size(topN));
+                        if (countFieldName != null) {
+                            a.aggregations(subCountName,
+                                    sub -> sub.valueCount(vc -> vc.field(countFieldName)));
+                        }
+                        return a;
+                    })
+                    .build();
+            SearchResponse<Map> response = client.client().search(request, Map.class);
 
             Map<String, Long> resultMap = new LinkedHashMap<>();
-            ParsedStringTerms terms = response.getAggregations().get("group_by_" + groupBy);
-            for (Terms.Bucket bucket : terms.getBuckets()) {
-                long cnt = bucket.getDocCount();
-                if (countFieldName != null) {
-                    Aggregation tmp = bucket.getAggregations().get("total_count");
-                    if (tmp instanceof ValueCount) {
-                        cnt = ((ValueCount) tmp).getValue();
+            Aggregate agg = response.aggregations().get(aggName);
+            if (agg != null && agg.isSterms()) {
+                StringTermsAggregate terms = agg.sterms();
+                for (StringTermsBucket bucket : terms.buckets().array()) {
+                    long cnt = bucket.docCount();
+                    if (countFieldName != null) {
+                        Aggregate tmp = bucket.aggregations().get(subCountName);
+                        if (tmp != null && tmp.isValueCount() && tmp.valueCount().value() != null) {
+                            cnt = tmp.valueCount().value().longValue();
+                        }
                     }
+                    resultMap.put(bucket.key().stringValue(), cnt);
                 }
-                resultMap.put(bucket.getKeyAsString(), cnt);
             }
             log.info("[统计查询] type={}, groupBy={}, aggField={}, 桶数={}, 耗时={}ms",
                     type, groupBy, aggField, resultMap.size(), System.currentTimeMillis() - start);
@@ -399,9 +377,9 @@ public class LargeScaleQueryService {
         status.status = "RUNNING";
         log.info("[导出任务] taskId={}, type={} 开始执行", taskId, type);
 
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
-        boolQuery.filter(Es9RangeQueryBuilder.range(target.timeField)
-                .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime));
+        EsDsl.Bool boolQuery = EsDsl.bool();
+        boolQuery.filter(EsDsl.range(target.timeField)
+                .format("yyyy-MM-dd HH:mm:ss").gte(startTime).lte(endTime).query());
         if (fuzzyFields != null) {
             for (Map.Entry<String, String> e : fuzzyFields.entrySet()) {
                 if (e.getValue() != null && !e.getValue().isEmpty()) {
@@ -410,18 +388,18 @@ public class LargeScaleQueryService {
             }
         }
 
-        SearchSourceBuilder sourceBuilder = new SearchSourceBuilder();
-        sourceBuilder.query(boolQuery);
-        sourceBuilder.size(SCROLL_BATCH_SIZE);
-        sourceBuilder.sort(target.timeField, SortOrder.DESC);
-        sourceBuilder.timeout(new TimeValue(120, TimeUnit.SECONDS));
+        SearchRequest searchRequest = new SearchRequest.Builder()
+                .index(target.indexName)
+                .query(boolQuery.build())
+                .size(SCROLL_BATCH_SIZE)
+                .sort(EsDsl.sortField(target.timeField, true))
+                .timeout("120s")
+                .scroll(t -> t.time("5m"))
+                .build();
+        SearchResponse<Map> scrollResp = client.client().search(searchRequest, Map.class);
 
-        SearchRequest searchRequest = new SearchRequest(target.indexName);
-        searchRequest.source(sourceBuilder);
-        searchRequest.scroll(new Scroll(new TimeValue(5, TimeUnit.MINUTES)));
-        SearchResponse scrollResp = client.search(searchRequest, RequestOptions.DEFAULT);
-
-        String scrollId = scrollResp.getScrollId();
+        String scrollId = scrollResp.scrollId();
+        List<Hit<Map>> hits = scrollResp.hits().hits();
         int totalCount = 0;
         int filePartIndex = 0;
         BufferedWriter currentWriter = null;
@@ -429,7 +407,7 @@ public class LargeScaleQueryService {
         if (!Files.exists(dir)) { Files.createDirectories(dir); }
 
         try {
-            while (scrollResp.getHits().getHits().length > 0) {
+            while (!hits.isEmpty()) {
                 if (currentWriter == null || totalCount % EXPORT_BATCH_SIZE == 0) {
                     if (currentWriter != null) currentWriter.close();
                     filePartIndex++;
@@ -441,8 +419,8 @@ public class LargeScaleQueryService {
                             + target.timeField + ",detail\n");
                 }
 
-                for (SearchHit hit : scrollResp.getHits().getHits()) {
-                    Map<String, Object> doc = hit.getSourceAsMap();
+                for (Hit<Map> hit : hits) {
+                    Map<String, Object> doc = hit.source();
                     String id = doc.get(target.idField) == null ? "" : doc.get(target.idField).toString();
                     String plate = doc.get(target.plateField) == null ? "" : doc.get(target.plateField).toString();
                     String time = doc.get(target.timeField) == null ? "" : doc.get(target.timeField).toString();
@@ -453,10 +431,11 @@ public class LargeScaleQueryService {
                 }
                 status.totalExported = totalCount;
 
-                SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-                scrollRequest.scroll(new Scroll(new TimeValue(5, TimeUnit.MINUTES)));
-                scrollResp = client.scroll(scrollRequest, RequestOptions.DEFAULT);
-                scrollId = scrollResp.getScrollId();
+                final String sid = scrollId;
+                co.elastic.clients.elasticsearch.core.ScrollResponse<Map> next =
+                        client.client().scroll(s -> s.scrollId(sid).scroll(t -> t.time("5m")), Map.class);
+                scrollId = next.scrollId();
+                hits = next.hits().hits();
 
                 if (totalCount % (SCROLL_BATCH_SIZE * 10) == 0) {
                     log.info("[导出任务] taskId={}, type={} 已导出{}条...", taskId, type, totalCount);
@@ -469,9 +448,14 @@ public class LargeScaleQueryService {
                     taskId, type, totalCount, filePartIndex);
         } finally {
             if (currentWriter != null) currentWriter.close();
-            ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
-            clearScrollRequest.addScrollId(scrollId);
-            client.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
+            if (scrollId != null) {
+                final String sid = scrollId;
+                try {
+                    client.client().clearScroll(c -> c.scrollId(sid));
+                } catch (Exception ignored) {
+                    // 关闭失败不掩盖主流程异常
+                }
+            }
         }
     }
 

@@ -8,19 +8,12 @@ import com.ruoyi.base.mapper.OdsLwzxsfsjFeeRecords01Mapper;
 import com.ruoyi.base.mapper.OdsRtSzdnSnapshotFlowAddcodeMapper;
 import com.ruoyi.base.mapper.ZdataTrailFittingMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import com.ruoyi.mq.config.Es9RangeQueryBuilder;
-import org.elasticsearch.index.query.RangeQueryBuilder;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+import com.ruoyi.mq.config.EsClient;
+import com.ruoyi.mq.config.EsDsl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -76,7 +69,7 @@ public class UnifiedQueryService {
     }
 
     @Autowired
-    private RestHighLevelClient esClient;
+    private EsClient esClient;
 
     @Autowired
     private EsIndexManageService indexManageService;
@@ -228,14 +221,13 @@ public class UnifiedQueryService {
         Class<?> targetClass = resolveDomainClass(ds);
 
         // 1. 构建查询
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+        EsDsl.Bool boolQuery = EsDsl.bool();
 
         // 时间范围（必填，过滤到最近一年）
-        RangeQueryBuilder timeRange = Es9RangeQueryBuilder.range(timeField)
+        boolQuery.filter(EsDsl.range(timeField)
                 .format("yyyy-MM-dd HH:mm:ss")
                 .gte(startTime)
-                .lte(endTime);
-        boolQuery.filter(timeRange);
+                .lte(endTime).query());
 
         // 通用全模糊字段（统一走 ngram 倒排索引）
         // 先翻译逻辑字段名 -> 物理字段名（如 FEE 的 platenumber -> vehicleplate），对调用方透明
@@ -265,29 +257,28 @@ public class UnifiedQueryService {
                     "浅分页超过 max_result_window=" + maxWindow + "，请使用 export 接口或 search_after");
         }
 
-        SearchSourceBuilder sourceBuilder = new SearchSourceBuilder()
-                .query(boolQuery)
+        SearchRequest request = new SearchRequest.Builder()
+                .index(indexName)
+                .query(boolQuery.build())
                 .from(from)
                 .size(size)
-                .sort(timeField, SortOrder.DESC)
-                .timeout(new TimeValue(queryTimeoutMs, TimeUnit.MILLISECONDS));
-
-        SearchRequest request = new SearchRequest(indexName);
-        request.source(sourceBuilder);
+                .sort(EsDsl.sortField(timeField, true))
+                .timeout(queryTimeoutMs + "ms")
+                .build();
 
         // 3. 执行查询
-        SearchResponse response = esClient.search(request, RequestOptions.DEFAULT);
+        SearchResponse<Map> response = esClient.client().search(request, Map.class);
 
         // 4. 解析结果 -> 反向化为 domain 对象
-        List<Object> results = new ArrayList<>(response.getHits().getHits().length);
-        for (SearchHit hit : response.getHits().getHits()) {
-            Object obj = JSON.parseObject(hit.getSourceAsString(), targetClass);
+        List<Object> results = new ArrayList<>(response.hits().hits().size());
+        for (Hit<Map> hit : response.hits().hits()) {
+            Object obj = JSON.parseObject(JSON.toJSONString(hit.source()), targetClass);
             results.add(obj);
         }
 
+        long total = response.hits().total() == null ? results.size() : response.hits().total().value();
         log.debug("[统一查询-ES] ds={}, index={}, timeField={}, totalHits={}, returned={}",
-                ds, indexName, timeField,
-                response.getHits().getTotalHits().value, results.size());
+                ds, indexName, timeField, total, results.size());
         return results;
     }
 
@@ -302,45 +293,45 @@ public class UnifiedQueryService {
      * 注意：所有模糊字段都必须在 ES Mapping 中已定义 ".ngram" 子字段，
      *      否则 match 会报错。索引管理服务已确保 mapping 完整。
      */
-    private QueryBuilder buildFuzzyQuery(String fieldName, String value) {
+    private Query buildFuzzyQuery(String fieldName, String value) {
         // 多字段或查询：轨迹的 tollname 对应入口站 + 出口站，命中任一即可
         if (fieldName.indexOf('|') >= 0) {
-            BoolQueryBuilder either = QueryBuilders.boolQuery();
+            EsDsl.Bool either = EsDsl.bool();
             for (String field : fieldName.split("\\|")) {
                 either.should(buildFuzzyQuery(field, value));
             }
-            return either.minimumShouldMatch(1);
+            return either.minimumShouldMatch(1).build();
         }
         // 途经摘要数组：keyword 数组没有 .keyword/.ngram 子字段，只能直接对数组元素做 wildcard
         // （ES 的 wildcard 会逐元素匹配，等价于「数组里任一项模糊命中」）
         // 先转义用户输入里的 wildcard 元字符，避免 '*'/'?' 变成全量扫描（正则 dos + 结果跑偏）
         if (fieldName.startsWith("route_")) {
-            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+            return EsDsl.wildcard(fieldName, "*" + escapeWildcard(value) + "*");
         }
         // plate_norm 是 v2/v3 模板里的 keyword 字段，只有 .ngram 子字段、**没有 .keyword**。
         // 老式字段（text + .keyword + .ngram）的通用分支对它不成立：1-2 字符拼 .keyword 会
         // 查不存在的子字段恒 0 命中，>=7 字符也走不到下面的 term 精确分支。独立审核 A-B2。
         if ("plate_norm".equals(fieldName)) {
             if (value.length() >= 7) {
-                return QueryBuilders.termQuery(fieldName, value);
+                return EsDsl.term(fieldName, value);
             }
             if (value.length() >= 3) {
-                return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+                return EsDsl.match(fieldName + ".ngram", value);
             }
-            return QueryBuilders.wildcardQuery(fieldName, "*" + escapeWildcard(value) + "*");
+            return EsDsl.wildcard(fieldName, "*" + escapeWildcard(value) + "*");
         }
         // 完整编号类（>= 7 字符）：精确匹配
         if (value.length() >= 7 && (fieldName.equals("platenumber")
                 || fieldName.equals("gantrycode")
                 || fieldName.equals("sectioncode"))) {
-            return QueryBuilders.termQuery(fieldName + ".keyword", value);
+            return EsDsl.term(fieldName + ".keyword", value);
         }
         // 3-6 字符：ngram match（核心路径）
         if (value.length() >= 3) {
-            return QueryBuilders.matchQuery(fieldName + ".ngram", value);
+            return EsDsl.match(fieldName + ".ngram", value);
         }
         // 1-2 字符：wildcard 兜底
-        return QueryBuilders.wildcardQuery(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
+        return EsDsl.wildcard(fieldName + ".keyword", "*" + escapeWildcard(value) + "*");
     }
 
     /** 转义 wildcard 查询中的元字符，用户输入的 * ? \ 按字面匹配。 */
