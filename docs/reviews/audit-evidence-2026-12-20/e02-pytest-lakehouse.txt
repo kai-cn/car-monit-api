@@ -1,0 +1,4 @@
+命令: PYTHONPATH=src pytest tests --ignore=tests/test_media_store_s3.py
+环境: Python 3.12.15 / pyiceberg 0.12.0 / pyarrow 26.0.1 / pyiceberg sqlite catalog
+{'tests': '701', 'failures': '0', 'errors': '0', 'skipped': '0', 'time': '50.117'}
+S3 语义测试（10 例）另跑: MEDIA_S3_ENDPOINT=http://127.0.0.1:9100 pytest tests/test_media_store_s3.py -> 10 passed（moto S3 mock）

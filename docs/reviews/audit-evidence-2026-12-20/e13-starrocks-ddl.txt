@@ -1,0 +1,27 @@
+### E-13: lakehouse starrocks --ddl 产物（列序 vs PRIMARY KEY）
+CREATE TABLE IF NOT EXISTS lh_gold.dws_gantry_traffic_5m (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  gantry_id              VARCHAR(64)    COMMENT '门架稳定 ID；全省口径行为 *',
+  travel_direction       VARCHAR(16)    COMMENT 'UP/DOWN/UNKNOWN（09 §1.5）',
+  capture_cnt            BIGINT         NULL COMMENT 'traffic.flow.series / traffic.rank.gantry：门架抓拍事件数',
+  total_flow_cnt         BIGINT         NULL COMMENT 'highway.overview.total_flow：全省去重事件数（仅 * 行）',
+  passenger_cnt          BIGINT         NULL COMMENT 'traffic.flow.passenger：客车事件数（辆，展示除 1e4）',
+  truck_cnt              BIGINT         NULL COMMENT 'traffic.flow.truck：货车事件数（只含 TRUCK）',
+  heavy_cnt              BIGINT         NULL COMMENT '02 §7.3：TRUCK+BUS，与 truck_cnt 不是一回事',
+  valid_cnt              BIGINT         NULL COMMENT '02 §7.3：quality_flags 为空的事件数（有效样本）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, gantry_id, travel_direction)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (gantry_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+...
+18:PRIMARY KEY (business_date, window_start, gantry_id, travel_direction)
+45:PRIMARY KEY (business_date, window_start, station_id, passage_direction)
+72:PRIMARY KEY (business_date, window_start, section_code, travel_direction)

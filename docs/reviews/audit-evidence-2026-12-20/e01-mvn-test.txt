@@ -1,0 +1,9 @@
+[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 177, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Reactor Summary for pro-api 1.0:
+[INFO] BUILD SUCCESS
+--- pro-base-common 默认被跳过（根 pom <skipTests>true</skipTests> 未被子模块改回） ---
+$ mvn -pl pro-base-common test          -> [INFO] Tests are skipped.  BUILD SUCCESS
+$ mvn -pl pro-base-common -DskipTests=false test
+  Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.ruoyi.common.utils.SuspiciousSyncSignatureUtilsTest
+结论：默认 mvn test = 53 + 177 = 230；显式 -DskipTests=false 时 = 53 + 4 + 177 = 234，全绿。

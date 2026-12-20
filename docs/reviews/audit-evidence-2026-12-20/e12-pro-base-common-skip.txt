@@ -1,0 +1,10 @@
+### E-2 附注：pro-base-common 的单测默认被跳过
+$ mvn -pl pro-base-common test
+  [INFO] Tests are skipped.
+  [INFO] BUILD SUCCESS
+
+$ mvn -pl pro-base-common -DskipTests=false test
+  [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+  [INFO] BUILD SUCCESS
+
+根因：根 pom <skipTests>true</skipTests>；unified-contract 与 pro-business-api 各自改回 false，pro-base-common 没有。

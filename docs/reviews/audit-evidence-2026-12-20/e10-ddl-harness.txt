@@ -1,0 +1,15 @@
+引擎：PostgreSQL 16 (要求 >= 18)  ⚠ 低于基线版本，仅语法冒烟
+DDL 语句 50 条，失败 0 条
+功能断言：
+  ✓ A1 lh_sync_watermark 可写入 (rows=0)
+  ✓ A2 lh_create_partitions(3) (rows=1)
+  ✓ A3 日分区已创建 (rows=1)
+  ✓ A4a 探针表分区就绪 (rows=0)
+  ✓ A4b 无水位时 drop 跳过 (rows=1)
+  ✓ A4c 未确认分区仍存在 (rows=1)
+  ✓ A5a 补齐两个下游水位 (rows=0)
+  ✓ A5b 水位齐备后 drop (rows=1)
+  ✓ A5c 分区已删除 (rows=0)
+  ✓ A6 lh_media_object 分区写入 (rows=0)
+  ✓ A7 lh_query_audit 月分区写入 (rows=0)
+  ✓ A8 保留期配置可读 (rows=1)

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/repro_gold_nameerror.py", line 24, in <module>
+    cli.cmd_gold(args)
+  File "/workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/cli.py", line 657, in cmd_gold
+    control_dsn = os.getenv("LAKEHOUSE_CONTROL_DSN", "").strip()
+                  ^^
+NameError: name 'os' is not defined. Did you forget to import 'os'
+REPRODUCED NameError: name 'os' is not defined
