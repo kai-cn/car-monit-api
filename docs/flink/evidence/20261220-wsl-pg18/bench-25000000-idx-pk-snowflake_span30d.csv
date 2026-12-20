@@ -1,0 +1,2 @@
+rows,storage,rep,seconds,rows_per_sec,table_bytes,bytes_per_row,index_seconds,index_bytes,wal_bytes
+25000000,heap,1,60.907030209,410461,5952413696,238.0,22.498288734,561561600,6482538792

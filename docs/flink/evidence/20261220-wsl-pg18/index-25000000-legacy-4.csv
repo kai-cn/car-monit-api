@@ -1,0 +1,5 @@
+schema,index_mode,index_name,bytes
+legacy,4,idx_bench_legacy_plate_date,1476304896
+legacy,4,idx_bench_legacy_facility_time,788586496
+legacy,4,idx_bench_legacy_event_id,561561600
+legacy,4,idx_bench_legacy_date_facility,176390144

@@ -117,7 +117,6 @@ if [[ -z "$REPO_ROOT" ]]; then
 fi
 DEFAULT_OUT="$REPO_ROOT/docs/flink/evidence/20261213-pg18-columnar-100m"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT}"
-PSQL=(docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -X -q)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -141,6 +140,8 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown arg: $1"; exit 2 ;;
   esac
 done
+# NOTE: PSQL 必须在参数解析之后组装，否则 --container / --db 被静默忽略（误连 pg18bench/bench）。
+PSQL=(docker exec -i "$CONTAINER" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -X -q)
 
 # event_id 形态：`--uuid-event-id` 是 `--id-mode uuid-text` 的别名。
 # 默认 seq-text 保留旧证据的路径与数据文件命名（27 号及之前的命令可原样复现）。

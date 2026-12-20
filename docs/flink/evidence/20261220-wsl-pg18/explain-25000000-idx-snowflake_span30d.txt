@@ -1,0 +1,29 @@
+### heap Q1 (agg_1d, date=2026-11-04)
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=2.475..469.431 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=834192
+   ->  Index Scan using idx_bench_heap_date_facility on fact_capture (actual time=0.025..362.346 rows=833334.00 loops=1)
+         Index Cond: (business_date = '2026-11-04'::date)
+         Index Searches: 1
+         Buffers: shared hit=834192
+ Planning:
+   Buffers: shared hit=234
+ Planning Time: 1.755 ms
+ Execution Time: 469.549 ms
+(11 rows)
+
+### heap Q3 (point)
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_heap_event_id on fact_capture (actual time=0.022..0.022 rows=1.00 loops=1)
+   Index Cond: (event_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=159
+ Planning Time: 1.467 ms
+ Execution Time: 0.035 ms
+(8 rows)
+

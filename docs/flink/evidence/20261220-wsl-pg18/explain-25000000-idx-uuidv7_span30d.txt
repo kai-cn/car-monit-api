@@ -1,0 +1,49 @@
+### heap Q1 (agg_1d, date=2026-11-04)
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=4255.705..4377.502 rows=428.00 loops=1)
+   Group Key: facility_id
+   Buffers: shared hit=283597 read=392131
+   ->  Gather Merge (actual time=4255.661..4376.850 rows=2140.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=283597 read=392131
+         ->  Sort (actual time=4229.005..4229.044 rows=428.00 loops=5)
+               Sort Key: facility_id
+               Sort Method: quicksort  Memory: 68kB
+               Buffers: shared hit=283597 read=392131
+               Worker 0:  Sort Method: quicksort  Memory: 68kB
+               Worker 1:  Sort Method: quicksort  Memory: 68kB
+               Worker 2:  Sort Method: quicksort  Memory: 68kB
+               Worker 3:  Sort Method: quicksort  Memory: 68kB
+               ->  Partial HashAggregate (actual time=4226.891..4227.075 rows=428.00 loops=5)
+                     Group Key: facility_id
+                     Batches: 1  Memory Usage: 192kB
+                     Buffers: shared hit=283565 read=392131
+                     Worker 0:  Batches: 1  Memory Usage: 192kB
+                     Worker 1:  Batches: 1  Memory Usage: 192kB
+                     Worker 2:  Batches: 1  Memory Usage: 192kB
+                     Worker 3:  Batches: 1  Memory Usage: 192kB
+                     ->  Parallel Seq Scan on fact_capture (actual time=782.011..4186.361 rows=166666.80 loops=5)
+                           Filter: (business_date = '2026-11-04'::date)
+                           Rows Removed by Filter: 4833333
+                           Buffers: shared hit=283565 read=392131
+ Planning:
+   Buffers: shared hit=270
+ Planning Time: 1.763 ms
+ Execution Time: 4395.791 ms
+(31 rows)
+
+### heap Q3 (point)
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Index Scan using idx_bench_heap_event_id on fact_capture (actual time=0.029..0.029 rows=1.00 loops=1)
+   Index Cond: (event_id = '01a1dfef-d800-7c20-800e-79796375d955'::uuid)
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=179
+ Planning Time: 10.792 ms
+ Execution Time: 0.057 ms
+(8 rows)
+

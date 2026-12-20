@@ -1,0 +1,33 @@
+== PG18 columnar 1e8 bench ==
+rows=25000000 reps=1 container=cmt-pg18 out=/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261220-wsl-pg18
+started_at=2026-12-20T21:25:05+08:00
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extversion 
+------------
+ 14.2-1
+(1 row)
+
+-- 复用已有数据文件：6109 MiB
+-- 数据时间跨度约 2592000s（≈ 30.00 天）；单日过滤的选择性 ≈ 1 天 / 该跨度
+NOTICE:  schema "bench_heap" does not exist, skipping
+-- [heap] 预热灌数（供建索引，不计入写入口径）
+-- [heap] 预热灌数 46.065s  542714 行/s（无索引，冷盘）
+-- [heap] 索引构建 22.498s，索引体积 535 MiB（1 个）
+-- [heap r1] 60.907s  410461 行/s  5676 MiB（含索引）  238.0 B/行  WAL 6182 MiB
+
+== 查询对比（heap vs columnar，同数据） ==
+-- --pk-only：跳过 Q1/Q2（没有支撑索引，走全表扫描与主键无关），只跑 Q3 点查
+  [heap:point#1] 0.0041s
+  [heap:point#2] 0.0019s
+
+finished_at=2026-12-20T21:27:21+08:00
+
+== 执行计划（索引命中证据） ==
+执行计划已写入 /mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261220-wsl-pg18/explain-25000000-idx-pk-snowflake_span30d.txt
+bench_heap.bench_heap_fact_capture_pkey unique=true primary=true
+CSV: /mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261220-wsl-pg18/bench-25000000-idx-pk-snowflake_span30d.csv
+（保留两份表以便复核；清理：DROP SCHEMA bench_heap, bench_col CASCADE）

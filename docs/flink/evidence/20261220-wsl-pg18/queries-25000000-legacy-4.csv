@@ -1,0 +1,7 @@
+schema,index_mode,query,pass,seconds
+legacy,4,agg_1d,1,.5861
+legacy,4,agg_1d,2,.2724
+legacy,4,count_distinct,1,47.6579
+legacy,4,count_distinct,2,2.3718
+legacy,4,point,1,.0060
+legacy,4,point,2,.0025

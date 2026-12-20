@@ -1,0 +1,13 @@
+### heap Q3 (point)
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Index Scan using bench_heap_fact_capture_pkey on fact_capture (actual time=0.032..0.032 rows=1.00 loops=1)
+   Index Cond: (event_id = '380386462924807200'::bigint)
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=99
+ Planning Time: 1.344 ms
+ Execution Time: 0.050 ms
+(8 rows)
+

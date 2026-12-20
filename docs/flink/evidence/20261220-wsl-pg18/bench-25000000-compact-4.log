@@ -1,0 +1,26 @@
+== 表结构字段设计 A/B：schema=compact indexes=4 rows=25000000 ==
+started_at=2026-12-20T19:49:57+08:00
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+4GB|1GB|0|32MB|8GB
+-- 生成数据文件（不计入写入吞吐）
+-- 造数 70.6s，文件 3767 MiB
+-- 建表 bench_compact
+NOTICE:  schema "bench_compact" does not exist, skipping
+-- 预热灌数（无索引，供建索引；不计入写入口径）
+-- 预热灌数 23.263s  1074655 行/s
+-- 索引构建 58.115s（4 个）
+  idx_bench_compact_plate_date          968.3 MiB
+  idx_bench_compact_facility_time       752.1 MiB
+  idx_bench_compact_event_id            535.5 MiB
+  idx_bench_compact_date_facility       168.0 MiB
+-- [compact/4 r1] 224.992s  111115 行/s  heap 3005 MiB  idx 3045 MiB  total 6051 MiB  253.8 B/行  WAL 11218 MiB
+-- Q1 日期=2026-11-04
+  [agg_1d#1] 0.3667s
+  [agg_1d#2] 0.1121s
+  [count_distinct#1] 14.8335s
+  [count_distinct#2] 2.1039s
+  [point#1] 0.0046s
+  [point#2] 0.0026s
+-- 行数校验: 25000000
+执行计划: /mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261220-wsl-pg18/explain-25000000-compact-4.txt
+finished_at=2026-12-20T19:57:13+08:00
