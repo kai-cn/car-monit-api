@@ -3,7 +3,7 @@
 > **审查对象**：`kai-cn/car-monit-api` 分支 `docs/unified-lakehouse-v1`（远端没有 `unified-lakehouse-v1` 这个分支，只有 `docs/unified-lakehouse-v1`）
 > **HEAD**：`8d1eebc9`（2026-12-16 22:23），本地 `/workspace/car-monit-api`
 > **规模（实测）**：Java 380 文件 / 49,619 行；Python 17,766 行（测试另 8,919 行）；Flink 8 模块 / main 29,843 行；DDL 5,417 行；文档 71 MB
-> **方法**：文档谱系通读 + 逐模块静态审查 + 定向实跑验证（DDL/门禁/数据样本）。**结论强度是"代码级可复核"，不是"运行时已验证"**（本环境无法联网拉 Maven 依赖，`mvn` 构建失败；Python 侧缺 pyiceberg/pyarrow/fastapi，pytest 无法 collect）。每条结论都给了 `文件:行`，可逐条复核。
+> **方法**：文档谱系通读 + 逐模块静态审查 + **实机验证**（Maven 构建与 234 个单测、湖仓 711 个单测、工具链 123 个单测、PostgreSQL 16.16 上的 DDL 复现、JDBC 时区探针、MockMvc 鉴权探针、Flink 归档模块打包检查）。每条结论都给了 `文件:行` 与证据编号（E-1…E-14，见 §0.2 与 `/workspace/audit-evidence/`）。未能实机验证的项在 §6 明确标注。
 > **日期**：2026-12-20
 
 ---
@@ -22,16 +22,38 @@
 
 | # | 级别 | 问题 | 证据 | 影响 |
 |---|---|---|---|---|
-| 1 | **P0** | `/api/v1/large/**` 鉴权真空：JWT 只保护 `/base/**`、`/api/v1/portal/**`；内部令牌只拦 `/api/v3/**`、`/api/v1/large/export/**` | [SecurityConfig.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/auth/SecurityConfig.java#L54-L61)、[application.yml](file:///workspace/car-monit-api/pro-business-api/src/main/resources/application.yml#L244-L246)、[InternalEndpointGuardConfig.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/config/InternalEndpointGuardConfig.java#L59)、[LargeScaleQueryController.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/controller/LargeScaleQueryController.java#L70-L115) | 匿名拉全省抓拍/收费/轨迹（含明文车牌），并可触发 `/sync/full` 一年期全量重灌 |
-| 2 | **P0** | 导出审批的机构范围无人消费：`ATTR_APPROVAL_ORGS` 只写不读，`ExportTaskService.submit()` 没有 scope 参数 | [ExportApprovalFilter.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/v3/export/approval/ExportApprovalFilter.java#L121-L123)、[ExportTaskService.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/service/v3/export/ExportTaskService.java#L117-L205) | 审批单写"仅 2 个机构"，实际导出全省；T-03 的 MVE-3 只测了"有无令牌" |
-| 3 | **P0** | 审批闸门可绕过：`protected-paths` 缺 `/api/v1/large/export/submit` | [application.yml](file:///workspace/car-monit-api/pro-business-api/src/main/resources/application.yml#L257-L260) | 只凭内部令牌即可建 full 导出任务 |
-| 4 | **P0** | Flink 写入时区不一致：JM/TM 无 `TZ`（官方镜像默认 UTC），Sink 用 `Asia/Shanghai` 算日界，`Timestamp.from(instant)` 按 JVM 默认时区渲染进 `timestamp without time zone` | [docker-compose.full.yml](file:///workspace/car-monit-api/car-monit-flink/deploy/docker-compose.full.yml#L101-L140)、[TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L411-L422) | 每天 08:00 前的数据落前一天分区、`entime/extime` 整体偏 8h，且写后不可回滚 |
-| 5 | **P0** | `opt2` 表结构与现有读写代码不兼容（列名/列数/类型三处同时变），且无迁移脚本 | [01-flow-tables.sql](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/01-flow-tables.sql#L15-L42)、[02-trail-tables.sql](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql#L16-L38)、[TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L118-L123)、[ZdataTrailFittingMapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml#L6-L46) | 直接执行优化 DDL = 写入报"列不存在" + 查询 resultMap 全 null |
-| 6 | **P0** | 生产库零分区：dump 中没有任何 `PARTITION BY`（3 处命中全在函数注释里），`v3_*` 分区函数存在但未执行 | [jl_data01-26-11-30.sql](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L25151-L25174) | 3 天保留、`DROP PARTITION`、冷热分层全部未生效；8 亿行大表仍在靠 DELETE 治理 |
+| 1 | **P0** | `/api/v1/large/**` 鉴权真空：JWT 只保护 `/base/**`、`/api/v1/portal/**`；内部令牌只拦 `/api/v3/**`、`/api/v1/large/export/**` | [SecurityConfig.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/auth/SecurityConfig.java#L54-L61)、[application.yml](file:///workspace/car-monit-api/pro-business-api/src/main/resources/application.yml#L244-L246)、[InternalEndpointGuardConfig.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/config/InternalEndpointGuardConfig.java#L59)、[LargeScaleQueryController.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/controller/LargeScaleQueryController.java#L70-L115) | 匿名拉全省抓拍/收费/轨迹（含明文车牌），并可触发 `/sync/full` 一年期全量重灌（**E-5**：无令牌 `/api/v1/large/snapshot` 返回 400，已进入控制器） |
+| 2 | **P0** | 导出审批的机构范围无人消费：`ATTR_APPROVAL_ORGS` 只写不读，`ExportTaskService.submit()` 没有 scope 参数 | [ExportApprovalFilter.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/v3/export/approval/ExportApprovalFilter.java#L121-L123)、[ExportTaskService.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/service/v3/export/ExportTaskService.java#L117-L205) | 审批单写"仅 2 个机构"，实际导出全省；T-03 的 MVE-3 只测了"有无令牌"（静态证明：`ATTR_APPROVAL_ORGS` 全仓无读取点） |
+| 3 | **P0** | 审批闸门可绕过：`protected-paths` 缺 `/api/v1/large/export/submit` | [application.yml](file:///workspace/car-monit-api/pro-business-api/src/main/resources/application.yml#L257-L260) | 只凭内部令牌即可建 full 导出任务（**E-5**：submit 返回 400 而非 403） |
+| 4 | **P0** | Flink 写入时区不一致：JM/TM 无 `TZ`（官方镜像默认 UTC），Sink 用 `Asia/Shanghai` 算日界，`Timestamp.from(instant)` 按 JVM 默认时区渲染进 `timestamp without time zone` | [docker-compose.full.yml](file:///workspace/car-monit-api/car-monit-flink/deploy/docker-compose.full.yml#L101-L140)、[TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L411-L422) | 每天 08:00 前的数据落前一天分区、`entime/extime` 整体偏 8h，且写后不可回滚（**E-6**：同一 Instant 在 UTC/上海两种 JVM 时区下落库值差 8h） |
+| 5 | **P0** | `opt2` 表结构与现有读写代码不兼容（列名/列数/类型三处同时变），且无迁移脚本 | [01-flow-tables.sql](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/01-flow-tables.sql#L15-L42)、[02-trail-tables.sql](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql#L16-L38)、[TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L118-L123)、[ZdataTrailFittingMapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml#L6-L46) | 直接执行优化 DDL = 写入报"列不存在" + 查询 resultMap 全 null（**E-7** 已复现两条报错） |
+| 6 | **P0** | 生产库零分区：dump 中没有任何 `PARTITION BY`（3 处命中全在函数注释里），`v3_*` 分区函数存在但未执行 | [jl_data01-26-11-30.sql](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L25151-L25174) | 3 天保留、`DROP PARTITION`、冷热分层全部未生效；8 亿行大表仍在靠 DELETE 治理（分区相关行为另见 **E-8/E-10**） |
 | 7 | **P1** | Gold/StarRocks 建表语句 key 顺序不合法（`window_end` 夹在 key 之间），`--ddl` 产物建不起来 | [starrocks.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/gold/starrocks.py#L339-L366) | T-13 的"StarRocks materializer"只有半条链路 |
 | 8 | **P1** | `assertWritable()`（fencing 回查）零调用方，切面只查本地内存租约 | [LeaderElection.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/scheduler/LeaderElection.java#L107-L131)、[LeaderOnlyAspect.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/scheduler/LeaderOnlyAspect.java#L38) | GC 停顿/网络分区期间旧 leader 仍可写，T-04 的"旧 leader 0 写"只在 kill -9 下成立 |
 | 9 | **P1** | Bronze `ingest_id` 用 ULID，不是文档 D-17 定的 `topic:partition:offset`；Flink 侧去重表是 transient LRU，不进 checkpoint | [BronzeRowFactory.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/BronzeRowFactory.java#L174)、[ArchiveJob.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveJob.java#L195-L222)、[03-数据库设计.md](file:///workspace/car-monit-api/docs/unified-platform/v1.0/03-数据库设计.md#L402-L418) | 重启后重放的行 `is_duplicate=false`，Bronze 行数与对账永久对不上 |
 | 10 | **P1** | 归档作业契约/DQ 拒绝只进 side output，**没有任何 sink 消费** | [ArchiveJob.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveJob.java#L118-L119)、[ArchiveJob.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveJob.java#L240-L247) | 坏数据静默消失，与"fail-closed 进 DLQ"的文档相反 |
+
+### 0.2 实机证据索引
+
+> 原始输出在 `/workspace/audit-evidence/`（e01–e14）。数据库为 **PostgreSQL 16.16**：`PGDG` 的 18.7 包在本沙箱下载停滞，未能安装；分区/唯一约束语义自 PG11 起未变，故 DDL 结论按 16.16 复现，标注为"PG16.16"。openGauss 7 / StarRocks 无可用实例，相关项已标注"未实机"。
+
+| 编号 | 结论 | 复现方式 | 实测结果 |
+|---|---|---|---|
+| **E-1** | 项目可从公共依赖构建 | `mvn -B -DskipTests package`（经沙箱代理，Maven Central） | **BUILD SUCCESS**，3 模块，1m39s |
+| **E-2** | Java 单测全绿（但默认漏跑 4 例） | `mvn -B test`；再 `mvn -pl pro-base-common -DskipTests=false test` | **默认 230 passed / 0 failed**（unified-contract 53 + pro-business-api 177）；`pro-base-common` 的 4 例被根 pom `<skipTests>true</skipTests>` **静默跳过**（日志只打印 `Tests are skipped.`），显式关掉后 **234 passed** |
+| **E-3** | 湖仓单测全绿 | `PYTHONPATH=src pytest tests`（Py3.12.15 / pyiceberg 0.12.0 / pyarrow 26.0.1） | **701 passed / 0 failed**（排除 S3 文件）；S3 语义 10 例对 moto 全过 → 合计 **711** |
+| **E-4** | 工具链单测全绿 | `pytest tools/unified-platform/tests` | **123 passed / 25s**（依赖可解析时；不配代理会因 `mvn compile` 无超时挂起） |
+| **E-5** | `/api/v1/large/**` 鉴权真空 + `/export/submit` 绕过审批 | 临时 MockMvc 探针（外部 IP `203.0.113.9`，跑完即删） | `/api/v1/portal/**` → **401**（对照）｜`/api/v1/large/snapshot` → **400**（进入控制器）｜`/api/v3/export/full` + 内部令牌 → **403**（对照）｜`/api/v1/large/export/submit` + 内部令牌 → **400**（未被审批拦截） |
+| **E-6** | 时区错位 | JDBC 探针：同一 `Instant(2026-12-19T17:00:00Z)` 写 `timestamp(6)` | JVM=UTC → 存 `2026-12-19 17:00:00`；JVM=Asia/Shanghai → 存 `2026-12-20 01:00:00`（差 8h，跨日） |
+| **E-7** | opt2 与现有读写代码不兼容 | PG16.16 建 opt2 表，执行 Sink 的真实 INSERT 与 MyBatis 的真实 SELECT | `ERROR: column "enaxlecount" ... does not exist`；`ERROR: column t.gantryname does not exist` |
+| **E-8** | opt2 主键与按时间分区互斥 | PG16.16 | `ERROR: unique constraint on partitioned table must include all partitioning columns`；改为只给子分区加 PK 后，父表 `ON CONFLICT` → `ERROR: there is no unique or exclusion constraint matching` |
+| **E-9** | 去掉 `UNIQUE(cid, extime)` 后允许重复 | PG16.16 | 同 `cid`+`extime` 插入 **2 行成功** |
+| **E-10** | 媒体保留期被全局 3 天规则误删 | PG16.16 调 `jl_data01.lh_drop_partitions()` | 6 天前的 `lh_media_object` 分区：无水位时跳过（残留），补 ICEBERG/STARROCKS 水位后 **被删除**；而 `media_online=90`、`opengauss_online=3` |
+| **E-11** | Gold 生产入口必抛 `NameError` | monkeypatch `_cfg/build_catalog` 后调 `cmd_gold`（不改仓库代码） | `NameError: name 'os' is not defined`，栈顶 `cli.py:657` |
+| **E-12** | 轨迹排序 naive/aware 混比 | 直接执行 `router.py:508` 的排序 lambda | `TypeError: can't compare offset-naive and offset-aware datetimes` |
+| **E-13** | StarRocks 建表 SQL key 顺序非法 | `lakehouse starrocks --ddl` 生成真实 SQL | 列序 `window_start, window_end, business_date, …`，但 `PRIMARY KEY (business_date, window_start, …)`（非前缀）；StarRocks 规则要求 key 为列序前缀 |
+| **E-14** | 归档作业 jar 是瘦包，不能独立提交 | `mvn -pl flink-trail-archive -am -DskipTests package` 后 `unzip -l` | **BUILD SUCCESS**，产物 51 KB / 31 文件，**`org/apache/iceberg` 0 个类、`org/apache/flink` 0 个类**；`iceberg-flink-runtime` 为 `provided` 且模块无 shade |
+
 
 ---
 
@@ -43,7 +65,7 @@
 |---|---|---|
 | 生产 API | `pro-business-api/` + `pro-base-common/` | Spring Boot 4.1.2 / JDK 21；306 + 55 Java 文件；38 个测试类 / 238 个 `@Test` |
 | 契约运行时 | `unified-contract/` | JCS + envelope 校验，19 文件 / 6 测试类 |
-| 湖仓基座 | `car-monit-lakehouse/` | 17,766 行；24 模块 + silver/gold/media/query/trino；测试 35 文件 / 约 660 个测试函数 |
+| 湖仓基座 | `car-monit-lakehouse/` | 17,766 行；24 模块 + silver/gold/media/query/trino；测试 35 文件 / **701 例实跑通过**（S3 另 10 例） |
 | 流处理 | `car-monit-flink/` | 8 模块；main 29,843 行；DDL 3,355 行 |
 | 统一 DDL | `docs/unified-platform/v1.0/sql/` + `deploy/sql/unified-platform/` | openGauss 704 行、StarRocks 761 行、Iceberg 449 行；ctl 153 行 |
 | 多语言 parity | `car-monit-api-{go,python,cpp,rust,csharp,kotlin}` | 行为兼容验证，非生产 |
@@ -130,14 +152,14 @@
 
 | ID | 级别 | 位置 | 问题 | 影响 |
 |---|---|---|---|---|
-| **S-01** | P0 | [opt2/02](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql#L16-L38) vs [TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L118-L123) vs [Mapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml#L6-L46) | opt2 轨迹表 18 列（`plate/en_station_id/trail_type/trailpoints_bin`），写入与读取都是 19 列老名 | 执行 opt2 后写入报列不存在、查询全 null；**无任何迁移/双写代码** |
-| **S-02** | P0 | [opt2/03](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql#L9-L11) + [06-cold-hot](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/06-cold-hot-partitions.sql#L58-L67) | `PRIMARY KEY(big_id)` 与"按时间日分区"互斥：分区表唯一约束必须含分区键；06 只在子分区上加 PK，父表无唯一索引 | 要么不能分区（3 天保留无解），要么去掉 PK（幂等无解）；`ON CONFLICT` 在父表直接报错 |
+| **S-01** | P0 | [opt2/02](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql#L16-L38) vs [TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L118-L123) vs [Mapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml#L6-L46) | opt2 轨迹表 18 列（`plate/en_station_id/trail_type/trailpoints_bin`），写入与读取都是 19 列老名 | 执行 opt2 后写入报列不存在、查询全 null；**无任何迁移/双写代码**（**E-7 已复现**：`column "enaxlecount" does not exist`） |
+| **S-02** | P0 | [opt2/03](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql#L9-L11) + [06-cold-hot](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/06-cold-hot-partitions.sql#L58-L67) | `PRIMARY KEY(big_id)` 与"按时间日分区"互斥：分区表唯一约束必须含分区键；06 只在子分区上加 PK，父表无唯一索引 | 要么不能分区（3 天保留无解），要么去掉 PK（幂等无解）；`ON CONFLICT` 在父表直接报错（**E-8 已复现**） |
 | **S-03** | P0 | [opt2/02](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql#L41-L55)、[05](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/05-outbox-v2.sql#L49-L70)、[OutboxRelayService.java](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/service/v3/sync/OutboxRelayService.java#L60-L64) | outbox 三份定义、两个 relay、表名/状态类型不一致 | ES 同步链路有一半读的是空表；opt2 的 `WHERE status=0` 部分索引施加不到 v2 |
-| **S-04** | P1 | [opt2/03](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql#L52-L56) vs [生产 UNIQUE](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L25636) | 轨迹表把 `UNIQUE(cid, extime)` 降级为非唯一 `(cid)` | 失去数据库层最后一道防重；冷区列存又不能删，历史补点/回放会产生同 cid 多行 |
-| **S-05** | P0 | [opt2/01](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/01-flow-tables.sql#L15-L42) vs [生产 43 列](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L6617-L6670) vs [Mapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml#L76-L124) | opt2 删掉 `gantryname/roadname/sectionname/tollname/orgname/orgcode/hexcode/pileno` 等 10+ 列，API 仍在 `WHERE t.gantryname LIKE '%..%'` 并直接回显这些列 | 上线即 10+ 查询 400/空结果；名称必须改为 join `zdata_location_dict`（1644 行，可支撑，但无改写） |
-| **S-06** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L431-L442) | `lh_export_file` 主键 `(file_id)` 但 `DISTRIBUTE BY HASH(task_id)`，分布键不在主键内 | 分布式 openGauss（目标形态）建表直接失败；单机 harness 会剥离 `DISTRIBUTE BY`，CI 永远发现不了（[ddl_harness.py](file:///workspace/car-monit-api/tools/unified-platform/ddl_harness.py#L88-L91)） |
+| **S-04** | P1 | [opt2/03](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql#L52-L56) vs [生产 UNIQUE](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L25636) | 轨迹表把 `UNIQUE(cid, extime)` 降级为非唯一 `(cid)` | 失去数据库层最后一道防重；冷区列存又不能删，历史补点/回放会产生同 cid 多行（**E-9 已复现**：同 cid+extime 插 2 行成功） |
+| **S-05** | P0 | [opt2/01](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/01-flow-tables.sql#L15-L42) vs [生产 43 列](file:///workspace/car-monit-api/docs/jl_data01-26-11-30.sql#L6617-L6670) vs [Mapper.xml](file:///workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml#L76-L124) | opt2 删掉 `gantryname/roadname/sectionname/tollname/orgname/orgcode/hexcode/pileno` 等 10+ 列，API 仍在 `WHERE t.gantryname LIKE '%..%'` 并直接回显这些列 | 上线即 10+ 查询 400/空结果（**E-7 已复现**：`column t.gantryname does not exist`）；名称必须改为 join `zdata_location_dict`（1644 行，可支撑，但无改写） |
+| **S-06** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L431-L442) | `lh_export_file` 主键 `(file_id)` 但 `DISTRIBUTE BY HASH(task_id)`，分布键不在主键内 | 分布式 openGauss（目标形态）建表直接失败；单机 harness 会剥离 `DISTRIBUTE BY`，CI 永远发现不了（[ddl_harness.py](file:///workspace/car-monit-api/tools/unified-platform/ddl_harness.py#L88-L91)）。**未实机**：本沙箱无 openGauss 分布式实例，结论依据 openGauss 分布键约束 + harness 剥离行为 |
 | **S-07** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L664-L676) | `lh_source_registry` 种子只有 8 行，且 `source_system` 用 `SERVICE_AREA/WEIGH/TOLL`，契约与代码统一用 `HUAWEI_IOTDA`；缺 GPS/INCIDENT/DEVICE/ETC 4 类 | `event_id={source}:{type}:{key}` 的口径分裂 → 同一事件在 Java/Python 侧得到不同幂等键 |
-| **S-08** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L242-L329) | `lh_drop_partitions` 对 schema 内**所有**日分区套用 `opengauss_online=3 天`；`lh_media_object`（应 90 天）因没有 ICEBERG/STARROCKS 水位永远不删 | 媒体元数据无限增长（设计量级 64 亿行）；保留期"单一事实源"只在两个层生效 |
+| **S-08** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L242-L329) | `lh_drop_partitions` 对 schema 内**所有**日分区套用 `opengauss_online=3 天`；`lh_media_object`（应 90 天）因没有 ICEBERG/STARROCKS 水位永远不删 | 媒体元数据无限增长（设计量级 64 亿行）；保留期"单一事实源"只在两个层生效（**E-10 已复现**：6 天前的 media 分区在补水位后被删，`media_online=90`） |
 | **S-09** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L450-L483) | `lh_query_audit`/`lh_audit_chain_head` 的哈希链协议只写在注释里，全仓无写入方 | "防篡改审计"是纸面能力；`REVOKE UPDATE/DELETE` 保护的是一张空表 |
 | **S-10** | P1 | [V2__silver.sql](file:///workspace/car-monit-api/deploy/sql/unified-platform/lake/V2__silver.sql#L6) / [gen_lake_migrations.py](file:///workspace/car-monit-api/car-monit-lakehouse/scripts/gen_lake_migrations.py#L95-L111) | Iceberg DDL 用 `lake.silver`，服务用 `lh_silver` | 按 DDL 初始化后服务找不到表 |
 | **S-11** | P1 | [01_opengauss_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/01_opengauss_ddl.sql#L360-L391)、[opt2/01](file:///workspace/car-monit-api/car-monit-flink/deploy/sql/opt2/01-flow-tables.sql#L40-L42) | opt2 删掉 `snappicturepath`，但"可还原"规则没有落到任何视图/函数；`lh_media_object.capture_event_id` 与 ODS 的 `big_id`/`datauuid` 映射未定义 | 历史图片 URL 不可重建；媒体与事件的关联键无契约 |
@@ -171,7 +193,9 @@
 6. CSV 公式注入防护与下载路径穿越防护都有实现。
 7. 23 个 `@Scheduled` 全部带 `@LeaderOnly`（实测），选主语义有 kill -9 接管测试。
 
-**P0/P1 缺陷（已逐条验证）**
+**P0/P1 缺陷**
+
+> 其中 J-01/J-03 已用 MockMvc 探针实机验证（E-5），J-02 为静态证明（`ATTR_APPROVAL_ORGS` 全仓无读取点）。
 
 | # | 级别 | 位置 | 失败模式 |
 |---|---|---|---|
@@ -200,6 +224,8 @@
 
 ### 3.2 湖仓 Python（`car-monit-lakehouse`）
 
+**实机基线**：`mvn -B test` → unified-contract 53 + pro-business-api 177，**230 passed / 0 failed**；`pro-base-common` 4 例默认被跳过，显式开启后 **234 全绿**（E-2）；湖仓 `pytest` **711 passed**（E-3）；工具链 **123 passed**（E-4）。下面列的是"测试全绿、但用例没覆盖到"的问题。
+
 **做得好的**
 
 1. 先写湖后提交位点（写失败不 commit），有 `CommitFailedException` 测试。
@@ -213,13 +239,13 @@
 
 | # | 级别 | 位置 | 失败模式 |
 |---|---|---|---|
-| P-01 | **P0** | [cli.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/cli.py#L657) | `cmd_gold` 用 `os.getenv` 但模块未 `import os`（唯一 `import os` 在 L401 的另一个函数内）→ 生产 `lakehouse gold` 必 `NameError`，**唯一带 epoch fencing 的 Gold 入口不可用** |
+| P-01 | **P0** | [cli.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/cli.py#L657) | `cmd_gold` 用 `os.getenv` 但模块未 `import os`（唯一 `import os` 在 L401 的另一个函数内）→ 生产 `lakehouse gold` 必 `NameError`，**唯一带 epoch fencing 的 Gold 入口不可用**。**E-11 已复现**：`NameError: name 'os' is not defined` |
 | P-02 | P1 | [crypto.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/crypto.py#L165-L176) | `PlateTokenizer` 不校验密钥材料可解析，非法密钥 → 每条消息 `CryptoError` → 全量进 DLQ，Bronze 零行而进程健康 |
 | P-03 | P1 | [standardize.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/silver/standardize.py#L701) | 优先用 Bronze 的 `plate_token`（对未规范化的 `plateGroupKey` 做 HMAC），仅缺失时才规范化后 HMAC → 同一辆车两个 `plate_key` |
-| P-04 | P1 | [router.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/query/router.py#L508) | naive 与 aware datetime 混比 → 含空点位的轨迹查询 500 |
+| P-04 | P1 | [router.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/query/router.py#L508) | naive 与 aware datetime 混比 → 含空点位的轨迹查询 500。**E-12 已复现**：`TypeError: can't compare offset-naive and offset-aware datetimes` |
 | P-05 | P1 | [router.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/query/router.py#L904-L913) | `1d` 粒度按 UTC 截断，Gold 的 `window_start` 是上海零点 → 日粒度时间点整体前移 16h |
 | P-06 | P1 | [dims.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/silver/dims.py#L458-L511) + [cli.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/cli.py#L554) | SCD2 `valid_from` 取墙钟且不传 `now` → 同日重跑维度版本变化 → 指纹不同 → 整分区重写，"重跑幂等"不成立；首轮必然 `DIM_MISS` |
-| P-07 | P1 | [starrocks.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/gold/starrocks.py#L339-L366) | `PRIMARY KEY(business_date, window_start, ...)` 与列顺序不符（`window_end` 夹在中间）→ StarRocks 建表报错 |
+| P-07 | P1 | [starrocks.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/gold/starrocks.py#L339-L366) | `PRIMARY KEY(business_date, window_start, ...)` 与列顺序不符（`window_end` 夹在中间）→ StarRocks 建表报错。**E-13 已生成真实 SQL**（`e13-starrocks-ddl.txt`，全量见 `e09`）；未在 StarRocks 实例上验证（本环境无实例） |
 | P-08 | P1 | [pipeline.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/gold/pipeline.py#L266) | 366 天 lookback 全量 `to_pylist()`，6 张表同时驻留 → 生产必 OOM |
 | P-09 | P1 | [reconcile.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/silver/reconcile.py#L216-L231) | 声称用 Arrow `count_distinct` 避免 OOM，实际逐 batch `take` 累积；`_silver_counts` 还把全量 event_id 拉成 set |
 | P-10 | P1 | [cli.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/cli.py#L611) | `reconcile_silver` 不传 `rejected` → 只要有一天 DQ 拒收，T-15 验收永远红 |
@@ -259,7 +285,7 @@
 | # | 级别 | 位置 | 失败模式 |
 |---|---|---|---|
 | F-01 | **P0** | [docker-compose.full.yml](file:///workspace/car-monit-api/car-monit-flink/deploy/docker-compose.full.yml#L101-L140) + [TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L411-L422) | 时区不一致（详见 0.1-4） |
-| F-02 | **P0** | [ArchiveConfig.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveConfig.java#L112) + [pom.xml](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/pom.xml#L60-L66) | 归档作业三处部署硬伤：注册表用相对路径（TM 上必 FileNotFound）、`iceberg-flink-runtime` 标 `provided` 且模块无 shade（`NoClassDefFoundError`）、提交脚本写死 `/workspace/repo/...` |
+| F-02 | **P0** | [ArchiveConfig.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveConfig.java#L112) + [pom.xml](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/pom.xml#L60-L66) | 归档作业三处部署硬伤：① `registry.path` 默认相对路径 `docs/unified-platform/appendix/D-来源注册表.json`，`SourceRegistryLoader` 用 `Files.readAllBytes`（TM 上必 FileNotFound）；② **E-14 实测**：产物 51 KB，Iceberg/Flink 类各 0 个，集群未预置 `iceberg-flink-runtime` 时 `flink run` 必 `NoClassDefFoundError`；③ 提交脚本写死 `/workspace/repo/...` |
 | F-03 | P1 | [TrailAggregateFunction.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/function/TrailAggregateFunction.java#L137-L142) | 去重键是裸 `pointUuid`，未按来源命名空间化；8 张表主键各自从 1 起 → 跨来源撞车时静默丢点 |
 | F-04 | P1 | [ArchiveJob.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveJob.java#L118-L119) | DLQ side output 无 sink 消费 |
 | F-05 | P1 | [BronzeRowFactory.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/BronzeRowFactory.java#L174) | `ingest_id` 是 ULID，不是 `topic:partition:offset` |
@@ -290,13 +316,15 @@
 
 | 门禁 | 声称 | 实测/读码结论 |
 |---|---|---|
+| `mvn -B test`（Java 侧） | 未在文档的门禁清单里 | **默认 230 passed / 0 failed**（unified-contract 53 + pro-business-api 177，`e01`）；**`pro-base-common` 的 4 例被根 pom `<skipTests>true</skipTests>` 静默跳过**（日志只有 `Tests are skipped.`），`-DskipTests=false` 后 234 全绿。新增模块若忘改此属性，会永远"0 测试通过" |
+| 湖仓 `pytest tests` | 未在文档的门禁清单里 | **实测 701 passed / 50s**（Py3.12 + pyiceberg 0.12.0 + pyarrow 26；`e02`），S3 语义 10 例对 moto 全过 |
 | `spec_lint.py` | PASS，errors=0 | **实测 PASS / errors=0 / warnings=2**；统计 `endpoints=452`、`ddl_tables=11`、`sources=12`、`metric_rules=35`。但 `ddl_tables` 只数 `appendix/E-核心DDL.sql`（[spec_lint.py L641](file:///workspace/car-monit-api/tools/unified-platform/spec_lint.py#L641-L671)），**`v1.0/sql/01_opengauss_ddl.sql` 的 14 张表不在任何 spec 检查里**，只被 `ddl_harness` 语法执行一遍 |
 | `gen_contracts.py --check` | 29 产物无漂移 | **实测 `OK 29 个产物与注册表一致`** |
 | `gen_migrations.py --check` | E→ctl/lake 单向生成 | **实测 `OK 4 个迁移文件与附录 E 一致`**；但它**只生成 `ctl/*` 与 `lake/V1__bronze.sql`**；V2/V3 由 `gen_lake_migrations.py` 生成，而后者硬编码 `lake.silver/lake.gold`，与服务运行时命名空间不一致（S-10） |
 | `model_check.py --check` | 容量/成本/保留期与模型一致 | **能过不能红**：`kafka_ok=False` 只打印"不足"，不进 `errs`；实测输出"Kafka 设计上限 7 天需 50.7 TiB / 裸盘 46.1 TiB → 不足"，紧接着打印"门禁通过"（[model_check.py](file:///workspace/car-monit-api/tools/unified-platform/model_check.py#L288-L318)） |
-| `ddl_harness.py` | openGauss 7 + PG18 实跑 | 实跑但**单机**：`DISTRIBUTE BY` 被正则剥掉（[L88-L91](file:///workspace/car-monit-api/tools/unified-platform/ddl_harness.py#L88-L91)），分布式约束（S-06）永远测不到；CI 确实起了 openGauss 7 容器（[unified-platform-spec.yml](file:///workspace/car-monit-api/.github/workflows/unified-platform-spec.yml#L328-L342)），但同样是单机 |
+| `ddl_harness.py` | openGauss 7 + PG18 实跑 | **实测 PG16.16：50 条 DDL、失败 0、12/12 断言通过**（`e10-ddl-harness.txt`；PG16 仅语法冒烟，harness 自己标"低于基线"）。结构性盲区不变：`DISTRIBUTE BY` 被正则剥掉（[L88-L91](file:///workspace/car-monit-api/tools/unified-platform/ddl_harness.py#L88-L91)），分布式约束（S-06）永远测不到；CI 起的 openGauss 7 同样是单机（[unified-platform-spec.yml](file:///workspace/car-monit-api/.github/workflows/unified-platform-spec.yml#L328-L342)） |
 | `adr_index.py` / `doc_consistency` | 引用必有定义、索引不过期 | 未单独复核（`spec_lint` 的 C0x 检查已覆盖链接/ADR 计数） |
-| `pytest tools/unified-platform/tests` | 58 passed（文档声称；实测用例已涨到 109） | **109 例通过，但有 1 个文件不是离线安全的**：`test_contract_parity.py` 直接 `subprocess.run(["mvn", ... "compile"])` 且不设超时（[L64-L67](file:///workspace/car-monit-api/tools/unified-platform/tests/test_contract_parity.py#L64-L67)），本环境单独运行 120s 无任何输出（挂死）。`shutil.which("mvn")` 只能挡"没装 mvn"，挡不住"装了但拉不到依赖" |
+| `pytest tools/unified-platform/tests` | 58 passed（文档声称） | **实测 123 passed / 25s**（`e03`）。唯一健壮性问题：`test_contract_parity.py` 直接 `subprocess.run(["mvn", ... "compile"])` 且**不设超时**（[L64-L67](file:///workspace/car-monit-api/tools/unified-platform/tests/test_contract_parity.py#L64-L67)）——本环境第一次无代理时该文件 120s 无输出，整轮 18 分钟且 8 例失败；配好代理后 25 秒全过。`shutil.which("mvn")` 只能挡"没装 mvn" |
 | `secret-scan.yml` | 假 token 必红 | 未在本环境验证 |
 | `unified-platform-spec.yml` | 分支保护只指向一个 gate | 设计合理（避免路径未命中变 skipped） |
 
@@ -312,7 +340,7 @@
 
 | 层 | 口径 | 证据 |
 |---|---|---|
-| Flink 写入 | `Asia/Shanghai` 算日界 + JVM 默认时区写 `timestamp` | [TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L411-L422) + compose 无 `TZ` |
+| Flink 写入 | `Asia/Shanghai` 算日界 + JVM 默认时区写 `timestamp` | [TrailFittingJdbcSink.java](file:///workspace/car-monit-api/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java#L411-L422) + compose 无 `TZ`；**E-6 实测差 8h** |
 | Python 湖仓 | 归一到 **naive UTC**，`business_date` 再按来源时区算 | [envelope.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/envelope.py#L52-L53)、[normalize.py](file:///workspace/car-monit-api/car-monit-lakehouse/src/lakehouse/normalize.py#L108) |
 | 索引文档/StarRocks | `event_time DATETIME(3) '业务时间 UTC'` + `business_date` 上海日期 | [03_starrocks_ddl.sql](file:///workspace/car-monit-api/docs/unified-platform/v1.0/sql/03_starrocks_ddl.sql#L51-L53) |
 
@@ -372,64 +400,109 @@
 
 - 删掉/标注 13 张无代码引用的 `lh_*` 表；要么实现审计链，要么把 `REVOKE` 文案改成"预留"。
 - `model_check` 把 `kafka_ok=False` 变成硬失败（或明确写"这是已知缺口，需签字"）。
+- 根 pom `<skipTests>true</skipTests>` 改为 false，或让每个模块显式声明；再加一条门禁统计 surefire 报告的用例数（否则新增模块"0 测试通过"永远看不出来，`pro-base-common` 的 4 例就是这么漏掉的）。
+- `test_contract_parity.py` 的 `subprocess.run(["mvn", ...])` 加 `timeout=`，依赖不可达时 `pytest.skip` 而不是挂死。
 - 文档去重：`03` §3.3 索引表按 opt2 重写；`lh_plate_access_log` DDL 补内联分区；`18` 号把"生产 event_id"改成"目标 event_id"。
 - 清理死配置（`job.watermark.*`、`trail.dedup.max-per-key`、`dedupe.ttl-seconds`）或接线。
-- `car-monit-lakehouse/HANDOFF.md` 仍写"156 passed"，而 `tests/` 下已有 662 个 `def test_`（35 个文件）；交接文档已明显滞后，需按当前状态重写。
+- `car-monit-lakehouse/HANDOFF.md` 仍写"156 passed"，实机跑是 **701 passed**（另 S3 10 例）；交接文档已明显滞后，需按当前状态重写。
 
 ---
 
 ## 6. 审查局限
 
-1. **构建/测试未运行**：`mvn clean package` 因无法访问 Maven 镜像失败（`Could not transfer spring-boot-starter-parent:4.1.2`）；Python `pytest` 因缺 `pyiceberg/pyarrow/fastapi/boto3` 无法 collect；工具链 `pytest` 的 109 例通过，但 `test_contract_parity.py` 因调 `mvn compile` 挂死（无超时），未取得结果。所有 Java/Python 结论都是代码级判断。
-2. **未连真实集群**：openGauss 分布式、StarRocks、ES 9、Kafka、OBS 均未联调；涉及"建表是否报错""事务是否挂起"的结论按官方语义推断，已在正文标注。
-3. **生产 dump 的时效**：`jl_data01-26-11-30.sql` 是 11 月 30 日快照。若 12 月已在生产执行过 `v3_create_shadow_partitioned`，§2.1 的"零分区"结论需要以现场 `\d+` 复核为准；但仓库内没有任何执行记录或新 dump 能证明已执行。
-4. **未覆盖**：`SysUtilServiceImpl`（2686 行）、`HighPerformanceSyncService`（789 行）只做了定向 grep；`gold/dualrun.py` 后 200 行未逐行审。
-5. **"能红"测试的覆盖度**：多数门禁有反证用例，但 T-03/T-04 的验收语句缺"范围收窄"和"fencing 拒绝"两类用例，这正是缺陷漏网的原因。
+1. **构建与测试已实机跑通**（E-1～E-4），但有两个环境前提：① 本沙箱默认 `~/.m2/settings.xml` 指向 `maven.aliyun.com`（连接超时），需用 `-s` 覆盖为 Maven Central + 代理；② Python 需 3.12 且 `pip` 需显式 `-i https://pypi.org/simple`（默认镜像缺 pyiceberg 0.12）。这属于环境问题，不是仓库缺陷，但会影响"新环境能否一键复现"。
+2. **数据库只有 PostgreSQL 16.16**：PGDG 的 18.7 包在本沙箱下载停滞，未能安装；openGauss 7、StarRocks 无可用实例。因此 S-06（分布键）、S-17（StarRocks 空分区）、P-07（StarRocks key 顺序）仍是**规则级**判断，未在目标引擎上跑过；E-7/E-8/E-9/E-10 的结论基于 PG16.16，分区与唯一约束语义与 18 一致。
+3. **S3 用 moto 代替 MinIO**：10 例语义测试全过，但 `IfNoneMatch`、预签名细节与 MinIO 实现可能有差异。
+4. **生产 dump 的时效**：`jl_data01-26-11-30.sql` 是 11 月 30 日快照。若 12 月已在生产执行过 `v3_create_shadow_partitioned`，§2.1 的"零分区"结论需以现场 `\d+` 复核；仓库内没有任何执行记录或新 dump 能证明已执行。
+5. **未覆盖**：`SysUtilServiceImpl`（2686 行）、`HighPerformanceSyncService`（789 行）只做了定向 grep；`gold/dualrun.py` 后 200 行未逐行审；线程泄漏/OOM 类结论仍是代码级推断（未做长时间运行观测）。
+6. **"能红"测试的覆盖度**：230 + 711 + 123 个用例全绿，但 T-03/T-04 缺"范围收窄""fencing 拒绝"用例，T-05 缺"重启后重放"用例——这正是缺陷漏网的原因（E-5 的 400 就是"测试全绿但鉴权没测"的直接证据）。
+7. **探针未留在仓库**：E-5 的 MockMvc 探针与 E-6 的 JDBC 探针都放在 `/tmp`，跑完已删；仓库 `git status` 为空。复现脚本见附录。
 
 ---
 
-## 附录 A：本次审查的复现命令
+## 附录 A：实机复现命令与证据文件
+
+> 全部原始输出：`/workspace/audit-evidence/`（e01–e14）。
 
 ```bash
-# 1) 拉分支（远端没有 unified-lakehouse-v1，只有 docs/ 前缀）
-git clone https://github.com/kai-cn/car-monit-api.git && cd car-monit-api
-git checkout docs/unified-lakehouse-v1 && git log -1 --oneline   # 8d1eebc9
+# ---------- 0) 环境 ----------
+# Maven：默认 settings 指向 aliyun（超时），用 Central + 代理覆盖
+cat > /tmp/mvn-settings.xml <<'EOF'
+<settings><proxies>
+ <proxy><id>p1</id><active>true</active><protocol>http</protocol><host>127.0.0.1</host><port>18080</port><nonProxyHosts>localhost|127.0.0.1</nonProxyHosts></proxy>
+ <proxy><id>p2</id><active>true</active><protocol>https</protocol><host>127.0.0.1</host><port>18080</port><nonProxyHosts>localhost|127.0.0.1</nonProxyHosts></proxy>
+</proxies><mirrors><mirror><id>c</id><mirrorOf>*</mirrorOf><url>https://repo.maven.apache.org/maven2</url></mirror></mirrors></settings>
+EOF
 
-# 2) 生产表结构（判断分区/索引/列数）
-grep -c 'PARTITION BY' docs/jl_data01-26-11-30.sql                # 3，全部在函数注释里
-grep -nE 'CREATE INDEX|ADD CONSTRAINT' docs/jl_data01-26-11-30.sql | grep -E 'trail|flow|outbox'
+# ---------- 1) 构建与单测（E-1/E-2） ----------
+mvn -s /tmp/mvn-settings.xml -B -DskipTests package      # BUILD SUCCESS
+mvn -s /tmp/mvn-settings.xml -B test                    # 230 passed
 
-# 3) 表结构谱系对比
-grep -n 'CREATE TABLE' car-monit-flink/deploy/sql/opt2/*.sql
-grep -n 'CREATE TABLE' deploy/sql/unified-platform/lake/V2__silver.sql
-grep -n 'lake.silver' car-monit-lakehouse/scripts/gen_lake_migrations.py
-grep -rnE 'SILVER_NAMESPACE|GOLD_NAMESPACE' car-monit-lakehouse/src/lakehouse
+# ---------- 2) 湖仓单测（E-3） ----------
+python3.12 -m venv /tmp/venv312
+/tmp/venv312/bin/pip install -i https://pypi.org/simple   'pyiceberg[pyiceberg-core]>=0.12,<0.13' pyarrow sqlalchemy jsonschema fastjsonschema   fastapi uvicorn prometheus-client orjson cryptography pytest httpx boto3 PyYAML
+cd car-monit-lakehouse && PYTHONPATH=src /tmp/venv312/bin/python -m pytest tests -q
+# 701 passed（排除 S3）；S3 10 例用 moto：
+#   moto_server -p 9100 &
+#   MEDIA_S3_ENDPOINT=http://127.0.0.1:9100 pytest tests/test_media_store_s3.py -q  -> 10 passed
 
-# 4) 安全面
-grep -nE 'permitAll|protected' pro-business-api/src/main/java/com/ruoyi/base/auth/SecurityConfig.java
-grep -n 'addPathPatterns' pro-business-api/src/main/java/com/ruoyi/base/config/InternalEndpointGuardConfig.java
-grep -rn 'ATTR_APPROVAL_ORGS' pro-business-api/src/main/java          # 只有写，没有读
+# ---------- 3) 工具链门禁（E-4/E-10/E-11） ----------
+python3 -m pytest tools/unified-platform/tests -q          # 123 passed
+python3 tools/unified-platform/spec_lint.py                # PASS errors=0 warnings=2
+python3 tools/unified-platform/gen_contracts.py --check    # OK 29
+python3 tools/unified-platform/gen_migrations.py --check   # OK 4
+python3 tools/unified-platform/model_check.py --check      # "不足" + "门禁通过"
+python3 tools/unified-platform/ddl_harness.py   --dsn "postgresql://lh_test:lhtest123@127.0.0.1:5432/lh_test" --allow-old-engine
+# 50 条 DDL / 失败 0 / 12 断言通过
 
-# 5) 时区
-grep -n 'TZ' car-monit-flink/deploy/docker-compose.full.yml          # JM/TM 没有
-grep -nE 'Asia/Shanghai|Timestamp.from' car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java
+# ---------- 4) 鉴权探针（E-5） ----------
+# 临时加 spring-boot-webmvc-test 依赖 + MockMvc 探针，跑完删除并 git checkout pom
+mvn -B -pl pro-business-api -am -Dtest=AuditAuthProbeTest test
+# [PROBE] GET  /api/v1/portal/**                      -> 401
+# [PROBE] GET  /api/v1/large/snapshot                 -> 400
+# [PROBE] POST /api/v1/large/export/submit            -> 400（带内部令牌、无审批）
+# [PROBE] POST /api/v3/export/full                    -> 403（带内部令牌、无审批）
 
-# 6) 门禁（本环境实测输出）
-python3 tools/unified-platform/model_check.py --check
-#   日均事件 17.40M ... Kafka 设计上限 7 天需 50.7 TiB / 裸盘 46.1 TiB → 不足
-#   门禁通过：容量/成本/保留期与模型一致，约束满足。      ← 不足仍通过
-python3 tools/unified-platform/spec_lint.py
-#   结果: PASS  errors=0 warnings=2
-#   统计: endpoints=452 ... ddl_tables=11 ... metric_rules=35
-python3 tools/unified-platform/gen_contracts.py --check     # OK 29 个产物与注册表一致
-python3 tools/unified-platform/gen_migrations.py --check    # OK 4 个迁移文件与附录 E 一致
+# ---------- 5) 时区探针（E-6） ----------
+javac -cp postgresql-42.7.14.jar -d /tmp/tzcls TzProbe.java
+java -Duser.timezone=UTC          -cp /tmp/tzcls:postgresql-42.7.14.jar TzProbe
+java -Duser.timezone=Asia/Shanghai -cp /tmp/tzcls:postgresql-42.7.14.jar TzProbe
+# UTC -> 2026-12-19 17:00:00 ; Asia/Shanghai -> 2026-12-20 01:00:00
 
-# 7) 未能在本环境完成的验证
-mvn -B -DskipTests clean package
-#   [FATAL] Non-resolvable parent POM ... spring-boot-starter-parent:4.1.2（无外网）
-python3 -m pytest tools/unified-platform/tests -q            # 超时（>5min），未取得结果
-PYTHONPATH=car-monit-lakehouse/src python3 -m pytest car-monit-lakehouse/tests -q
-#   缺 pyiceberg/pyarrow/fastapi，conftest 即 ImportError，无法 collect
+# ---------- 6) 表结构复现（E-7/E-8/E-9） ----------
+psql -h 127.0.0.1 -U lh_test -d lh_test -f /tmp/repro_schema.sql
+# column "enaxlecount" does not exist
+# column t.gantryname does not exist
+# unique constraint on partitioned table must include all partitioning columns
+# there is no unique or exclusion constraint matching the ON CONFLICT specification
+# 同 cid+extime 插 2 行成功（rows=2）
+
+# ---------- 7) 媒体保留期（E-10） ----------
+psql -h 127.0.0.1 -U lh_test -d lh_test   # 见 audit-evidence/e07-media-drop.txt
+# before=1 -> 无水位 drop 后=1（跳过）-> 补水位 drop 后=0（被删）
+# media_online=90 / opengauss_online=3
+
+# ---------- 8) StarRocks DDL（E-13） ----------
+cd car-monit-lakehouse && PYTHONPATH=src python -m lakehouse.cli starrocks --ddl
+# 列序 window_start, window_end, business_date...
+# PRIMARY KEY (business_date, window_start, gantry_id, travel_direction)
 ```
 
-> 上述"未完成"项是本次审查的最大局限：所有关于"运行时行为"的判断（线程泄漏、OOM、checkpoint 超时、StarRocks 建表报错）都是**代码级推断**，需要在有依赖的环境里复跑确认。
+**证据文件清单**
+
+| 文件 | 内容 |
+|---|---|
+| `e01-mvn-test.txt` | Java 230 个单测的模块汇总 + BUILD SUCCESS |
+| `e02-pytest-lakehouse.txt` | 湖仓 701 例的 tests/failures/errors 计数与运行环境 |
+| `e03-pytest-tools.txt` | 工具链 123 passed |
+| `e04-auth-probe.txt` | 4 条 HTTP 探针结果（401 / 400 / 400 / 403） |
+| `e05-tz-probe.txt` | 同一 Instant 在 UTC / Asia/Shanghai 下的落库值 |
+| `e06-schema-repro.sql` / `.txt` | opt2 兼容性、PK+分区、去唯一后的重复插入 |
+| `e07-media-drop.txt` | media 分区被 3 天保留期误删的完整 SQL 与会话输出 |
+| `e08-gold-nameerror.txt` | `cmd_gold` 的 NameError 栈 |
+| `e09-starrocks-ddl.txt` | `lakehouse starrocks --ddl` 的真实产物 |
+| `e10-ddl-harness.txt` | 50 条 DDL / 0 失败 / 12 断言 |
+| `e11-model-check.txt` | "Kafka 容量不足"与"门禁通过"同屏 |
+| `e12-pro-base-common-skip.txt` | `Tests are skipped.` 与 `-DskipTests=false` 后的 4 passed |
+| `e13-starrocks-ddl.txt` | StarRocks DDL 的列序与 PRIMARY KEY 对比（节选） |
+| `e14-archive-jar.txt` | 归档 jar 的 51 KB / 0 个 Iceberg 类 |

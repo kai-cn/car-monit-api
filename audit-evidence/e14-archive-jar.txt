@@ -1,0 +1,12 @@
+### F-02: 归档作业 jar 是瘦包，Iceberg runtime 为 provided 且无 shade
+$ mvn -pl flink-trail-archive -am -DskipTests package  ->  BUILD SUCCESS
+-rw-r--r-- 1 root root 51088 Dec 20 17:29 /workspace/car-monit-api/car-monit-flink/flink-trail-archive/target/flink-trail-archive-1.0.0.jar
+
+$ unzip -l flink-trail-archive-1.0.0.jar | tail -2
+---------                     -------
+    99714                     31 files
+
+jar 内 org/apache/iceberg 类数: 0
+jar 内 org/apache/flink 类数:   0
+
+pom: iceberg-flink-runtime-2.2 <scope>provided</scope>，模块 pom 无 <build>（父 pom 的 build 只有 pluginManagement）

@@ -1,0 +1,49 @@
+### S-08: lh_drop_partitions 用 3 天保留期删 media(90天) 分区
+### 环境: PostgreSQL 16.16, schema=jl_data01（由 ddl_harness 建）
+
+SET
+CREATE TABLE
+ before_drop 
+-------------
+           1
+(1 row)
+
+NOTICE:  skip lh_drop_probe_p20261211 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261212 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261213 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261214 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261215 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261216 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_media_object_p20261214 : 2 downstream target(s) not confirmed
+ drop_without_watermark 
+------------------------
+ 
+(1 row)
+
+ after_drop_without_watermark 
+------------------------------
+                            1
+(1 row)
+
+INSERT 0 2
+NOTICE:  skip lh_drop_probe_p20261211 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261212 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261213 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261214 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261215 : 2 downstream target(s) not confirmed
+NOTICE:  skip lh_drop_probe_p20261216 : 2 downstream target(s) not confirmed
+ drop_with_watermark 
+---------------------
+ 
+(1 row)
+
+ after_drop_with_watermark 
+---------------------------
+                         0
+(1 row)
+
+ media_days | global_keep_days 
+------------+------------------
+         90 |                3
+(1 row)
+

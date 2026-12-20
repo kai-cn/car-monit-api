@@ -1,0 +1,6 @@
+[PROBE] GET /api/v1/portal/** -> 401
+[PROBE] GET /api/v1/large/snapshot -> 400
+[PROBE] POST /api/v1/large/export/submit (internal token, no approval) -> 400
+[PROBE] POST /api/v3/export/full (internal token, no approval) -> 403
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.840 s -- in com.ruoyi.AuditAuthProbeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0

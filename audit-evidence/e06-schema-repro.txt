@@ -1,0 +1,43 @@
+psql:/tmp/repro_schema.sql:4: NOTICE:  drop cascades to 6 other objects
+DETAIL:  drop cascades to table repro.zdata_trail_fitting_opt2
+drop cascades to table repro.ods_gantry_opt2
+drop cascades to table repro.ods_gantry_part
+drop cascades to table repro.t_hot
+drop cascades to table repro.t_uniq_opt2
+drop cascades to table repro.tz_probe
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE TABLE
+R1 opt2 trail table created OK
+--- R2: Flink sink INSERT against opt2 table (expect ERROR) ---
+psql:/tmp/repro_schema.sql:39: ERROR:  column "enaxlecount" of relation "zdata_trail_fitting_opt2" does not exist
+LINE 2:   (cid, enaxlecount, entime, entolllaneid, entollstationid, ...
+                ^
+CREATE TABLE
+R3 opt2 gantry table created OK
+--- R3b: existing MyBatis SELECT/WHERE against opt2 table (expect ERROR) ---
+psql:/tmp/repro_schema.sql:76: ERROR:  column t.gantryname does not exist
+LINE 1: SELECT t.big_id, t.gantryname, t.roadname, t.tollname, t.org...
+                         ^
+--- R4: PK(big_id) on table partitioned by snapshottime (expect ERROR) ---
+CREATE TABLE
+psql:/tmp/repro_schema.sql:82: ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "ods_gantry_part" lacks column "snapshottime" which is part of the partition key.
+--- R5: PK on child partition only, then ON CONFLICT on parent (expect ERROR) ---
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+R5a: child-level PK accepted (local uniqueness only)
+psql:/tmp/repro_schema.sql:96: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+--- R6: opt2 loses UNIQUE(cid, extime) (expect duplicate rows allowed) ---
+CREATE TABLE
+CREATE INDEX
+INSERT 0 2
+ rows_after_dup_insert 
+-----------------------
+                     2
+(1 row)
+

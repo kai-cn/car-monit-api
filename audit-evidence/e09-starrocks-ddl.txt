@@ -1,0 +1,261 @@
+CREATE TABLE IF NOT EXISTS lh_gold.dws_gantry_traffic_5m (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  gantry_id              VARCHAR(64)    COMMENT '门架稳定 ID；全省口径行为 *',
+  travel_direction       VARCHAR(16)    COMMENT 'UP/DOWN/UNKNOWN（09 §1.5）',
+  capture_cnt            BIGINT         NULL COMMENT 'traffic.flow.series / traffic.rank.gantry：门架抓拍事件数',
+  total_flow_cnt         BIGINT         NULL COMMENT 'highway.overview.total_flow：全省去重事件数（仅 * 行）',
+  passenger_cnt          BIGINT         NULL COMMENT 'traffic.flow.passenger：客车事件数（辆，展示除 1e4）',
+  truck_cnt              BIGINT         NULL COMMENT 'traffic.flow.truck：货车事件数（只含 TRUCK）',
+  heavy_cnt              BIGINT         NULL COMMENT '02 §7.3：TRUCK+BUS，与 truck_cnt 不是一回事',
+  valid_cnt              BIGINT         NULL COMMENT '02 §7.3：quality_flags 为空的事件数（有效样本）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, gantry_id, travel_direction)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (gantry_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_station_traffic_5m (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  station_id             VARCHAR(64)    COMMENT '收费站稳定 ID',
+  passage_direction      VARCHAR(16)    COMMENT 'ENTRY/EXIT/NONE/UNKNOWN（09 §1.5）',
+  capture_cnt            BIGINT         NULL COMMENT 'traffic.rank.toll：站内抓拍事件数',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, station_id, passage_direction)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (station_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_section_traffic_1h (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  section_code           VARCHAR(64)    COMMENT '管理段编码；03 §4.4 写作 section_id，但 Silver 与 09 §7 的列名是 section_code',
+  travel_direction       VARCHAR(16)    COMMENT 'UP/DOWN/UNKNOWN',
+  capture_cnt            BIGINT         NULL COMMENT 'traffic.rank.section：路段断面流量（取路段内门架）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, section_code, travel_direction)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (section_code) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_boundary_traffic_1d (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  boundary_id            VARCHAR(64)    COMMENT '省界稳定 ID；全省口径行为 *',
+  capture_cnt            BIGINT         NULL COMMENT 'traffic.rank.boundary：省界抓拍事件数',
+  distinct_vehicle_cnt   BIGINT         NULL COMMENT 'boundary.cross_province_flow：去重车辆数（近似）',
+  weight_kg_total        BIGINT         NULL COMMENT 'boundary.weight_total：称重合计 kg（仅 * 行）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, boundary_id)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (boundary_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_service_area_traffic_1h (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  service_area_id        VARCHAR(64)    COMMENT '服务区稳定 ID',
+  revenue_fen            BIGINT         NULL COMMENT 'service_area.yesterday_revenue：现金营收（分，展示除 1e6 得万元）',
+  on_site_cnt            BIGINT         NULL COMMENT 'service_area.on_site_estimate：4 小时窗口在场估计（近似）',
+  avg_stay_minutes       DOUBLE         NULL COMMENT 'service_area.avg_stay_minutes：平均停留分钟',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, service_area_id)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (service_area_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_toll_fee_1d (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  station_id             VARCHAR(64)    COMMENT '收费站稳定 ID；来源列是 exit_station_id（跨省交易按出口站归属，09 §3）',
+  org_code               VARCHAR(64)    COMMENT '管理机构编码',
+  fee_fen                BIGINT         NULL COMMENT 'toll.summary.received_fee：实收（分，不含冲正）',
+  transaction_cnt        BIGINT         NULL COMMENT 'toll.summary.transaction_count：NORMAL 交易笔数',
+  yoy_pct                DOUBLE         NULL COMMENT 'toll.summary.yoy：同比（%），基期无数据为 NULL',
+  mom_pct                DOUBLE         NULL COMMENT 'toll.summary.mom：环比（%），基期无数据为 NULL',
+  province_fee_fen       BIGINT         NULL COMMENT 'highway.overview.received_fee：全省实收（分，仅 * 行）',
+  month_income_fen       BIGINT         NULL COMMENT 'toll.fee_profile.cur_month_income：本月累计（分，仅 * 行）',
+  month_ratio_pct        DOUBLE         NULL COMMENT 'toll.fee_profile.cur_month_ratio：本月占年比（%，仅 * 行）',
+  car_truck_ratio        DOUBLE         NULL COMMENT 'toll.car_truck_flow：客车流量/货车流量（仅 * 行）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, station_id, org_code)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (station_id) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_equipment_availability_1d (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  device_type            VARCHAR(16)    COMMENT '设备类型',
+  org_code               VARCHAR(64)    COMMENT '管理机构编码；全省口径行为 *',
+  online_rate            DOUBLE         NULL COMMENT 'equipment.online_rate：在线分钟/应在线分钟',
+  completeness_rate      DOUBLE         NULL COMMENT 'equipment.collection_completeness：实际采样/应采样',
+  province_online_rate   DOUBLE         NULL COMMENT 'highway.overview.equipment_online_rate：全省在线率（仅 * 行）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, device_type, org_code)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (device_type) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_incident_1d (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  section_code           VARCHAR(64)    COMMENT '管理段编码',
+  incident_type          VARCHAR(16)    COMMENT '事件类型',
+  incident_cnt           BIGINT         NULL COMMENT 'incident.count：事件数（按 incident_id 去重）',
+  avg_handle_minutes     DOUBLE         NULL COMMENT 'incident.avg_handle_minutes：平均处置分钟',
+  province_incident_cnt  BIGINT         NULL COMMENT 'highway.overview.incident_count：全省事件数（仅 * 行）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, section_code, incident_type)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (section_code) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
+
+CREATE TABLE IF NOT EXISTS lh_gold.dws_trajectory_1d (
+  window_start           DATETIME(3)    COMMENT '窗口起点（UTC，含）',
+  window_end             DATETIME(3)    COMMENT '窗口终点（UTC，不含）',
+  business_date          DATE           COMMENT 'Asia/Shanghai 业务日',
+  org_code               VARCHAR(64)    COMMENT '管理机构编码',
+  vehicle_type_code      VARCHAR(64)    COMMENT 'CAR/BUS/TRUCK/OTHER（09 §1.6）',
+  complete_rate          DOUBLE         NULL COMMENT 'trajectory.complete_rate：闭环轨迹占比',
+  distinct_vehicle_cnt   BIGINT         NULL COMMENT 'vehicle.distinct_daily：日 distinct 车辆（90 天内精确）',
+  computed_at            DATETIME(3)    COMMENT '本次计算时间（UTC）',
+  algorithm_version      VARCHAR(32)    COMMENT '口径算法版本；口径变更必须换版本号（09 §9.2）',
+  is_streaming           BOOLEAN        COMMENT 'true=流式结果（未闭合窗口），false=批式重算结果（以此为准）',
+  quality_flag           VARCHAR(32)    COMMENT 'OK/APPROX/LOW_CONFIDENCE/BASELINE_MISSING'
+)
+PRIMARY KEY (business_date, window_start, org_code, vehicle_type_code)
+PARTITION BY RANGE (business_date) ()
+DISTRIBUTED BY HASH (org_code) BUCKETS 8
+PROPERTIES (
+  "replication_num" = "3",
+  "compression" = "ZSTD",
+  "enable_persistent_index" = "true",
+  "dynamic_partition.enable" = "true",
+  "dynamic_partition.time_unit" = "DAY",
+  "dynamic_partition.start" = "-400",
+  "dynamic_partition.end" = "3",
+  "dynamic_partition.prefix" = "p",
+  "dynamic_partition.buckets" = "8"
+);
