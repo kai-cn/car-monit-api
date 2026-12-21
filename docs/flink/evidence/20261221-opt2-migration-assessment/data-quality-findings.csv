@@ -1,0 +1,48 @@
+﻿table,column,issue,bad,total,sample,extra
+ods_rt_szdn_snapshot_flow_addcode,big_id,non-numeric big_id,36,936,"['fed618f6b3494b5cb93e776ef9ebe7c8', 'f85768e37190448f9f0e49ad380b8a97', '7d3d44b1da2441c9a8891409e1397394', 'd53e91ed3c5a4eeb80097615024cc5b6']",
+ods_lwzxsfsj_fee_records_01,big_id,non-numeric big_id,0,1016,,
+ods_lwzxsfsj_fee_station_exit_01,big_id,non-numeric big_id,0,270,,
+ods_rt_szdn_snapshot_flow_provcapture_addcode,guid,non-UUID guid,356,356,"['20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6', '20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB', '20250909101007_0824A1096A2C2CDE4D51A5ABD3757DB7', '20250909102254_8F32D6DD525367F1FA30B52012D2D1D5']",
+ods_rt_szdn_snapshot_flow_provcapture_addcode,datauuid,non-UUID datauuid,0,356,,
+ods_cxzt_fwqclls,datauuid,non-UUID datauuid,3,3,"['uuid-fwq-20251023001', 'uuid-fwq-20251023002', 'uuid-fwq-20251023003']",
+zdata_trail_fitting,cid,non-UUID cid,641,682,"['0cd1353dc8894cad89e7b7df599ce7aa', 'ea025d4d8ab546b2bcc39f080699322b', '493b62b82eec461ca761bdabd66100d5', '0b296ebe634b475b9682b48fc96077df']",
+zdata_trail_fitting,cid,non-hex32 cid (complement of UUID check),41,682,"['ddbcad9d-b253-4ff3-aa37-d1cdff3932d1', 'daaaf144-39b3-4f30-bd2d-8def41e612a1', 'a850f4d2-809f-404d-951c-ab8338e93fcd', 'e0fa0a2e-1a11-4e73-8bf5-f850a49032ef']",
+search_sync_outbox,event_id,non-hex32 event_id,0,2159,,
+ods_rt_szdn_snapshot_flow_addcode,datauuid,non-UUID datauuid,0,900,,
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,datauuid,non-UUID datauuid,0,851,,
+ods_rt_szdn_snapshot_flow_provcapture_addcode,guid,_ 后 32hex 可转 UUID,0,356,"['20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6', '20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB']",
+search_sync_outbox,event_id,distinct event_id（与行数比较）,2159,2159,"['88c2df5a9e994398917dfa432a4254a8', 'e17fe73a2d484be0abab7a317e428a6e']",
+ods_lwzxsfsj_fee_records_01,vehicleplate,含 _颜色 后缀需拆分,1016,1016,"['赣B21E85_0', '皖C81830_1', '赣AZ01V8_0']",
+ods_lwzxsfsj_fee_station_exit_01,exvehicleid,含 _颜色 后缀需拆分,270,270,"['默A00000_9', '默A00000_9', '默A00000_9']",
+ods_lwzxsfsj_fee_station_enter_01,vehicleid,含 _颜色 后缀需拆分,316,316,"['赣GF66749_4', '闽C91B0J_0', '赣AL4577_0']",
+ods_lwzxsfsj_fee_station_enter_01,terminalno,non-numeric hex/terminal code (opt2 integer 不可直接转),174,317,"['21360005E3F8', '21360002BE41', '21360002BF52', '21360005E358']",
+ods_lwzxsfsj_fee_station_enter_01,terminaltransno,non-numeric hex/terminal code (opt2 integer 不可直接转),156,317,"['0005651A', '000F97CF', '002ABADF', '001917BF']",
+ods_lwzxsfsj_fee_station_exit_01,terminalno,non-numeric hex/terminal code (opt2 integer 不可直接转),40,270,"['21360005E397', '21360005E398', '21360002B80E', '21360002BEA3']",
+ods_lwzxsfsj_fee_station_exit_01,terminaltransno,non-numeric hex/terminal code (opt2 integer 不可直接转),31,270,"['0002AC40', '0007FD6E', '000143BE', '0004CD53']",
+ods_lwzxsfsj_fee_records_01,rateversion,non-numeric rateversion (opt2 smallint 不可转),1016,1016,"['3620240718008|3620241204001', '3620240718008|3620241204001', '3620240718008|3620241204001', '3620240718008|3620241204001']",
+ods_lwzxsfsj_fee_records_01,rateversion,distinct 值,4,1016,"['3620240718008|3620241204001', '3620241216004|3620251012001', '3620241129001|3620241129001', '3620241216004|3620250928001']",
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleColorCode,non-numeric code (opt2 smallint 需枚举映射),300,300,"['Z', 'Z', 'Z', 'Z']",
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleTypeCode,non-numeric code (opt2 smallint 需枚举映射),300,300,"['X99', 'X99', 'X99', 'X99']",
+ods_szdn_province_border_vehicle_weight_newstructure,dataType,non-numeric code (opt2 smallint 需枚举映射),300,300,"['weigh', 'weigh', 'weigh', 'weigh']",
+ods_szdn_province_border_vehicle_weight_newstructure,dataSource,non-numeric code (opt2 smallint 需枚举映射),300,300,"['ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing']",
+ods_szdn_province_border_vehicle_weight_newstructure,plateColorCode,non-numeric code,0,300,,
+ods_szdn_province_border_vehicle_weight_newstructure,plateTypeCode,non-numeric code,0,300,,
+ods_szdn_province_border_vehicle_weight_newstructure,siteId,non-numeric code,0,300,,
+ods_szdn_province_border_vehicle_weight_newstructure,loadRate,range min..max,0,300,"[0.0, 0.474193543195724]",x10000 max=4742
+ods_szdn_province_border_vehicle_weight_newstructure,axleArray,JSON parse bad,0,300,,max_axles=6 max_axleInfo=18207
+ods_szdn_province_border_vehicle_weight_newstructure,plateNo,脏值（车牌/未匹配）,200,300,"['车牌图片未匹配', '车牌']",
+ods_lwzxsfsj_fee_records_01,fee,bad money format,0,1016,,max=52786.0 x100=5278600
+ods_lwzxsfsj_fee_records_01,payfee,bad money format,0,1016,,max=55559.0 x100=5555900
+ods_lwzxsfsj_fee_records_01,discountfee,bad money format,0,1016,,max=2773.0 x100=277300
+ods_lwzxsfsj_fee_records_01,feemileage,bad money format,0,1016,,max=268269.0 x100=26826900
+ods_lwzxsfsj_fee_records_01,totalweight,bad money format,0,1016,,max=51400.0 x100=5140000
+ods_lwzxsfsj_fee_station_exit_01,feerate,range/x10000,0,270,"[0.0, 1.13]",x10000 max=11300
+ods_lwzxsfsj_fee_station_exit_01,fee,旧 int4 最大值（单位需确认）,0,270,,max=33300
+search_sync_outbox,status,enum distribution,2159,2159,,"{""SENT"": 2159}"
+search_sync_outbox,op,enum distribution,2159,2159,,"{""I"": 2157, ""D"": 2}"
+search_sync_outbox,table_name,enum distribution,2159,2159,,"{""carmonitdb.car_warning_info"": 2159}"
+ods_lwzxsfsj_fee_records_01,obusn,distinct,382,1016,"['1101190170001984', '3401190412268F78']",
+ods_lwzxsfsj_fee_records_01,obumac,distinct,382,1016,"['142C8E7C', '67AA0E5B']",
+ods_cxzt_fwqclls,*,non-null columns in baseline,2,18,"['big_id', 'datauuid']","rows=3 datauuid=['uuid-fwq-20251023001', 'uuid-fwq-20251023002', 'uuid-fwq-20251023003']"
+zdata_trail_fitting,trailpoints,points per row,11139,682,,avg=16.33 max=160 min=0 total_points=11139
+zdata_trail_fitting,trailpoints.locationId,unmatched locationId refs,9,11129,"['G006036032003710010', 'G007236030002210010', '赣州管理中心隘岭省界', '景德镇管理中心桃墅省界', '南昌北管理中心上菁省界', '南康西服务区']",distinct_locationIds=953 matched=11120

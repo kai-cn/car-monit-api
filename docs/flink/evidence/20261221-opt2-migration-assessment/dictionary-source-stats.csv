@@ -1,0 +1,9 @@
+﻿source_table,rows,gantry_code,hex_code,ip,org_code,pile_no,raw_code,road_code,section_code,service_code,service_name,standard_code,state_code,toll_code,type
+ods_szdn_gantry,1526,1526,1484,,,1206,,39,,,,,,,
+ods_szdn_gantry_ip,1033,,,1033,,,,,,,,,,,
+ods_szdn_section,85,,,,,,,,85,,,,,,
+ods_szdn_toll,321,,16,,,,,,,,,,321,321,
+ods_szdn_toll_station_ip,302,,,302,,,,,,,,,,,
+ods_szdn_service,218,,,,,,,,,109,109,,,,
+ods_yhgl_v_base_org,481,,,,481,,,,,,,,,,
+zdata_location_dict,1644,,,,,,1644,,,,,1305,,,3

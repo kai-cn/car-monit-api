@@ -1,0 +1,12 @@
+﻿table,present_in_baseline,rows,data_mb,legacy_cols,opt2_cols,nonnull_cols,allnull_cols,constraints,indexes
+ods_rt_szdn_snapshot_flow_addcode,True,936,0.6697,43,26,41,2,1,0
+ods_rt_szdn_snapshot_flow_provcapture_addcode,True,356,0.3355,82,38,64,18,1,0
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,True,851,0.4816,34,22,32,2,1,0
+ods_lwzxsfsj_fee_records_01,True,1016,1.55,136,34,132,4,1,0
+ods_lwzxsfsj_fee_station_enter_01,True,317,0.1606,35,20,35,0,0,0
+ods_lwzxsfsj_fee_station_exit_01,True,270,0.1969,67,32,66,1,1,0
+ods_szdn_province_border_vehicle_weight_newstructure,True,300,0.2745,32,23,29,3,0,0
+ods_cxzt_fwqclls,True,3,0.0005,18,16,2,16,0,0
+zdata_trail_fitting,True,682,3.9623,20,18,20,0,1,0
+search_sync_outbox,True,2159,2.9223,13,13,12,1,1,2
+ods_raw_event_archive,False,0,0.0,0,13,0,0,0,0

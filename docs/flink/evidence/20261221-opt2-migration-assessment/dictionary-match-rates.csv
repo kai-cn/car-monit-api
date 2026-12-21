@@ -1,0 +1,40 @@
+﻿check,matched,total,ratio_percent
+addcode.gantrycode -> gantry.gantry_code,900,900,100.0
+addcode.hexcode -> gantry.hex_code,900,900,100.0
+addcode.pileno -> gantry.pile_no,900,900,100.0
+addcode.roadcode -> gantry.road_code,900,900,100.0
+addcode.sectioncode -> section.section_code,900,900,100.0
+addcode.tollcode -> toll.toll_code,900,900,100.0
+addcode.orgcode -> org.org_code,900,900,100.0
+addcode.deviceip -> gantry_ip.ip,900,900,100.0
+station.tollcode -> toll.toll_code,792,792,100.0
+station.orgcode -> org.org_code,0,792,0.0
+station.deviceip -> toll_station_ip.ip,792,851,93.07
+station.tollcode -> zdata_location_dict,792,792,100.0
+fee.gantryid -> gantry.gantry_code,1007,1016,99.11
+fee.gantryid -> loc_std,1010,1016,99.41
+fee.entollstationhex -> toll.hex_code,0,1016,0.0
+fee.entollstationhex -> loc_all,0,1016,0.0
+enter.entollstationid -> gantry_code,0,317,0.0
+enter.entollstationid -> toll_code,25,317,7.89
+enter.entollstationid -> loc_all,24,317,7.57
+enter.entollstationid prefix14,57,317,17.98
+exit.entollstationid -> gantry_code,0,270,0.0
+exit.entollstationid -> loc_all,5,270,1.85
+exit.entollstationid prefix14,10,270,3.7
+exit.extollstationid -> gantry_code,0,270,0.0
+exit.extollstationid -> loc_all,4,270,1.48
+exit.extollstationid prefix14,10,270,3.7
+trail.entollstationid -> gantry_code,21,682,3.08
+trail.entollstationid -> loc_std,338,682,49.56
+trail.entollstationid -> loc_all,338,682,49.56
+trail.entollstationid prefix14,366,682,53.67
+trail.extollstationid -> gantry_code,41,682,6.01
+trail.extollstationid -> loc_all,89,682,13.05
+trail.extollstationid prefix14,153,682,22.43
+trail.entolllaneid -> loc_raw,0,682,0.0
+trail.entolllaneid prefix14,345,682,50.59
+trail.extolllaneid prefix14,112,682,16.42
+prov.gantryid -> gantry_code,3,356,0.84
+prov.gantryid -> loc_all,3,356,0.84
+weight.siteId -> loc_all,0,300,0.0

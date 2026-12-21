@@ -1,0 +1,179 @@
+# jl_data01 基线解析报告（36 号评估证据）
+SQL: D:\work\IdeaProjects\car-monit-api\docs\jl_data01-26-11-30.sql (28955757 bytes)
+tables=56 columns=1165 insert_statements=20344 parsed_rows=20344
+sequences=18 functions=8 views=0 create_index=7 alter_table_constraints=29
+partitioned_create_tables=0 partition_by_mentions=3 (均为 v3_* 函数文本，无实际分区表)
+target_present=10/10 missing=ods_raw_event_archive
+
+## 目标表统计（基准 10 表 + 缺失 archive）
+table,rows,data_mb,legacy_cols,opt2_cols,nonnull_cols,allnull_cols,constraints,indexes
+ods_rt_szdn_snapshot_flow_addcode,936,0.6697,43,26,41,2,1,0
+ods_rt_szdn_snapshot_flow_provcapture_addcode,356,0.3355,82,38,64,18,1,0
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,851,0.4816,34,22,32,2,1,0
+ods_lwzxsfsj_fee_records_01,1016,1.5500,136,34,132,4,1,0
+ods_lwzxsfsj_fee_station_enter_01,317,0.1606,35,20,35,0,0,0
+ods_lwzxsfsj_fee_station_exit_01,270,0.1969,67,32,66,1,1,0
+ods_szdn_province_border_vehicle_weight_newstructure,300,0.2745,32,23,29,3,0,0
+ods_cxzt_fwqclls,3,0.0005,18,16,2,16,0,0
+zdata_trail_fitting,682,3.9623,20,18,20,0,1,0
+search_sync_outbox,2159,2.9223,13,13,12,1,1,2
+ods_raw_event_archive,0,0.0000,-,13,-,-,0,0
+  all-null[ods_rt_szdn_snapshot_flow_addcode] (2): cardirection, reserve3
+  all-null[ods_rt_szdn_snapshot_flow_provcapture_addcode] (18): smallsideimagewidth, smallsideimageheight, laneposition, tailplateimageheight, specialclass, tailplatenumber, tailimage, carclass, smallsideimage, tailplateimage, tailplateposition, carweight, taillanecode, plateposition, tailplateimagewidth, reserve1, reserve2, reserve3
+  all-null[ods_rt_szdn_snapshot_flow_stationcapture_addcode] (2): cardirection, reserve3
+  all-null[ods_lwzxsfsj_fee_records_01] (4): pcrsuversion, readcipherverify, tradewritecipher, tradereadcipher
+  all-null[ods_lwzxsfsj_fee_station_enter_01] (0): 
+  all-null[ods_lwzxsfsj_fee_station_exit_01] (1): entryoperatorid
+  all-null[ods_szdn_province_border_vehicle_weight_newstructure] (3): reserve1, reserve2, reserve3
+  all-null[ods_cxzt_fwqclls] (16): targetpicurl, vehiclebrand, platepicurl, rollvehiclestype, plateno, directionname, platetype, dangmark, crosstime, axles, devicename, ipaddress, servicename, vehicletype, load_time, grade_level
+  all-null[zdata_trail_fitting] (0): 
+  all-null[search_sync_outbox] (1): last_error
+  constraints:
+    ods_rt_szdn_snapshot_flow_addcode :: ADD CONSTRAINT "ry.ods_rt_szdn_snapshot_flow_addcode" PRIMARY KEY ("big_id")
+    ods_rt_szdn_snapshot_flow_provcapture_addcode :: ADD CONSTRAINT "uq_prov_key" UNIQUE ("platenumber", "big_id", "loadtime", "headcapturetime")
+    ods_rt_szdn_snapshot_flow_stationcapture_addcode :: ADD CONSTRAINT "uq_station_addcode_key" UNIQUE ("platenumber", "big_id", "loadtime", "snapshottime")
+    ods_lwzxsfsj_fee_records_01 :: ADD CONSTRAINT "ry.ods_lwzxsfsj_fee_records_01" PRIMARY KEY ("big_id")
+    ods_lwzxsfsj_fee_station_enter_01 :: (none)
+    ods_lwzxsfsj_fee_station_exit_01 :: ADD CONSTRAINT "ry.ods_lwzxsfsj_fee_station_exit_01" PRIMARY KEY ("big_id")
+    ods_szdn_province_border_vehicle_weight_newstructure :: (none)
+    ods_cxzt_fwqclls :: (none)
+    zdata_trail_fitting :: ADD CONSTRAINT "uq_zdata_trail_fitting_cid_extime" UNIQUE ("cid", "extime")
+    search_sync_outbox :: ADD CONSTRAINT "search_sync_outbox_pkey" PRIMARY KEY ("id")
+    ods_raw_event_archive :: (none)
+  indexes:
+    dws_escape_daily :: idx_dws_escape_org_type_date (USING btree ()
+    dws_income_daily :: idx_dws_income_org_type_date (USING btree ()
+    dws_warning_section_daily :: idx_dws_warning_section_date (USING btree ()
+    search_sync_dlq :: idx_search_sync_dlq_unresolved (USING btree ()
+    search_sync_outbox :: idx_search_sync_outbox_status_id (USING btree ()
+    search_sync_outbox :: idx_search_sync_outbox_table_time (USING btree ()
+    search_sync_reconcile :: idx_search_sync_reconcile_status_time (USING btree ()
+
+  SEQ CREATE SEQUENCE "jl_data01"."gen_table_column_column_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."gen_table_table_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."ods_cxzt_fwqclls_big_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."ods_lwzxsfsj_fee_station_enter_01_big_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."ods_rt_szdn_snapshot_flow_provcapture_addcode_big_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."ods_rt_szdn_snapshot_flow_stationcapture_addcode_big_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."search_sync_dlq_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."search_sync_outbox_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."search_sync_reconcile_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_config_config_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_dept_dept_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_dict_data_dict_code_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_dict_type_dict_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_job_job_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_job_log_job_log_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_logininfor_info_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."sys_menu_menu_id_seq" 
+  SEQ CREATE SEQUENCE "jl_data01"."zdata_location_dict_id_seq" 
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_add_column_if_absent"("p_table" text, "p_column" text, "p_type" text, "p_default" text=NULL::text)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_copy_month"("p_month" date, "p_table" text=NULL::text)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_create_future_partitions"("p_months" int4=3)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_create_index_any"("p_table" text, "p_index" text, "p_columns" text)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_create_index_if_absent"("p_table" text, "p_index" text, "p_columns" text, "p_where" text=NULL::text)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_create_shadow_partitioned"("p_src_table" text, "p_dst_table" text, "p_time_col" text, "p_pk_col" text, "p_fillfactor" int4, "p_precreate_
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_detach_old_partitions"("p_keep_months" int4=13, "p_confirm" text='NO'::text)
+  FUNC CREATE OR REPLACE FUNCTION "jl_data01"."v3_is_partitioned"("p_table" text)
+
+## 字典来源统计
+source_table,rows,distinct_gantry_code,distinct_hex_code,distinct_pile_no,distinct_road_code,distinct_ip,distinct_section_code,distinct_toll_code,distinct_state_code,distinct_service_name,distinct_service_code,distinct_org_code,distinct_type,distinct_standard_code,distinct_raw_code
+ods_szdn_gantry,1526,1526,1484,1206,39,,,,,,,,,,
+ods_szdn_gantry_ip,1033,,,,,1033,,,,,,,,,
+ods_szdn_section,85,,,,,,85,,,,,,,,
+ods_szdn_toll,321,,16,,,,,321,321,,,,,,
+ods_szdn_toll_station_ip,302,,,,,302,,,,,,,,,
+ods_szdn_service,218,,,,,,,,,109,109,,,,
+ods_yhgl_v_base_org,481,,,,,,,,,,,481,,,
+zdata_location_dict,1644,,,,,,,,,,,,3,1305,1644
+zdata_location_dict type distribution: {"service": 255, "gantry": 1053, "toll": 336}
+
+## 字典匹配率（空值不计入分母，精确字符串比较）
+MATCH addcode.gantrycode -> gantry.gantry_code: 900/900 (100%)
+MATCH addcode.hexcode -> gantry.hex_code: 900/900 (100%)
+MATCH addcode.pileno -> gantry.pile_no: 900/900 (100%)
+MATCH addcode.roadcode -> gantry.road_code: 900/900 (100%)
+MATCH addcode.sectioncode -> section.section_code: 900/900 (100%)
+MATCH addcode.tollcode -> toll.toll_code: 900/900 (100%)
+MATCH addcode.orgcode -> org.org_code: 900/900 (100%)
+MATCH addcode.deviceip -> gantry_ip.ip: 900/900 (100%)
+MATCH station.tollcode -> toll.toll_code: 792/792 (100%)
+MATCH station.orgcode -> org.org_code: 0/792 (0%)
+MATCH station.deviceip -> toll_station_ip.ip: 792/851 (93%)
+MATCH station.tollcode -> zdata_location_dict: 792/792 (100%)
+MATCH fee.gantryid -> gantry.gantry_code: 1007/1016 (99%)
+MATCH fee.gantryid -> loc_std: 1010/1016 (99%)
+MATCH fee.entollstationhex -> toll.hex_code: 0/1016 (0%)
+MATCH fee.entollstationhex -> loc_all: 0/1016 (0%)
+MATCH enter.entollstationid -> gantry_code: 0/317 (0%)
+MATCH enter.entollstationid -> toll_code: 25/317 (8%)
+MATCH enter.entollstationid -> loc_all: 24/317 (8%)
+MATCH enter.entollstationid prefix14: 57/317 (18%)
+MATCH exit.entollstationid -> gantry_code: 0/270 (0%)
+MATCH exit.entollstationid -> loc_all: 5/270 (2%)
+MATCH exit.entollstationid prefix14: 10/270 (4%)
+MATCH exit.extollstationid -> gantry_code: 0/270 (0%)
+MATCH exit.extollstationid -> loc_all: 4/270 (1%)
+MATCH exit.extollstationid prefix14: 10/270 (4%)
+MATCH trail.entollstationid -> gantry_code: 21/682 (3%)
+MATCH trail.entollstationid -> loc_std: 338/682 (50%)
+MATCH trail.entollstationid -> loc_all: 338/682 (50%)
+MATCH trail.entollstationid prefix14: 366/682 (54%)
+MATCH trail.extollstationid -> gantry_code: 41/682 (6%)
+MATCH trail.extollstationid -> loc_all: 89/682 (13%)
+MATCH trail.extollstationid prefix14: 153/682 (22%)
+MATCH trail.entolllaneid -> loc_raw: 0/682 (0%)
+MATCH trail.entolllaneid prefix14: 345/682 (51%)
+MATCH trail.extolllaneid prefix14: 112/682 (16%)
+MATCH prov.gantryid -> gantry_code: 3/356 (1%)
+MATCH prov.gantryid -> loc_all: 3/356 (1%)
+MATCH weight.siteId -> loc_all: 0/300 (0%)
+
+FINDING ods_rt_szdn_snapshot_flow_addcode.big_id :: non-numeric big_id :: 36/936 :: sample=['fed618f6b3494b5cb93e776ef9ebe7c8', 'f85768e37190448f9f0e49ad380b8a97', '7d3d44b1da2441c9a8891409e1397394', 'd53e91ed3c5a4eeb80097615024cc5b6']
+FINDING ods_lwzxsfsj_fee_records_01.big_id :: non-numeric big_id :: 0/1016 :: sample=[]
+FINDING ods_lwzxsfsj_fee_station_exit_01.big_id :: non-numeric big_id :: 0/270 :: sample=[]
+FINDING ods_rt_szdn_snapshot_flow_provcapture_addcode.guid :: non-UUID guid :: 356/356 :: sample=['20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6', '20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB', '20250909101007_0824A1096A2C2CDE4D51A5ABD3757DB7', '20250
+FINDING ods_rt_szdn_snapshot_flow_provcapture_addcode.datauuid :: non-UUID datauuid :: 0/356 :: sample=[]
+FINDING ods_cxzt_fwqclls.datauuid :: non-UUID datauuid :: 3/3 :: sample=['uuid-fwq-20251023001', 'uuid-fwq-20251023002', 'uuid-fwq-20251023003']
+FINDING zdata_trail_fitting.cid :: non-UUID cid :: 641/682 :: sample=['0cd1353dc8894cad89e7b7df599ce7aa', 'ea025d4d8ab546b2bcc39f080699322b', '493b62b82eec461ca761bdabd66100d5', '0b296ebe634b475b9682b48fc96077df']
+FINDING zdata_trail_fitting.cid :: non-hex32 cid (complement of UUID check) :: 41/682 :: sample=['ddbcad9d-b253-4ff3-aa37-d1cdff3932d1', 'daaaf144-39b3-4f30-bd2d-8def41e612a1', 'a850f4d2-809f-404d-951c-ab8338e93fcd', 'e0fa0a2e-1a11-4e73-8bf5-f850a49032ef']
+FINDING search_sync_outbox.event_id :: non-hex32 event_id :: 0/2159 :: sample=[]
+FINDING ods_rt_szdn_snapshot_flow_addcode.datauuid :: non-UUID datauuid :: 0/900 :: sample=[]
+FINDING ods_rt_szdn_snapshot_flow_stationcapture_addcode.datauuid :: non-UUID datauuid :: 0/851 :: sample=[]
+FINDING ods_rt_szdn_snapshot_flow_provcapture_addcode.guid :: _ 后 32hex 可转 UUID :: 0/356 :: sample=['20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6', '20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB']
+FINDING search_sync_outbox.event_id :: distinct event_id（与行数比较） :: 2159/2159 :: sample=['88c2df5a9e994398917dfa432a4254a8', 'e17fe73a2d484be0abab7a317e428a6e']
+FINDING ods_lwzxsfsj_fee_records_01.vehicleplate :: 含 _颜色 后缀需拆分 :: 1016/1016 :: sample=['赣B21E85_0', '皖C81830_1', '赣AZ01V8_0']
+FINDING ods_lwzxsfsj_fee_station_exit_01.exvehicleid :: 含 _颜色 后缀需拆分 :: 270/270 :: sample=['默A00000_9', '默A00000_9', '默A00000_9']
+FINDING ods_lwzxsfsj_fee_station_enter_01.vehicleid :: 含 _颜色 后缀需拆分 :: 316/316 :: sample=['赣GF66749_4', '闽C91B0J_0', '赣AL4577_0']
+FINDING ods_lwzxsfsj_fee_station_enter_01.terminalno :: non-numeric hex/terminal code (opt2 integer 不可直接转) :: 174/317 :: sample=['21360005E3F8', '21360002BE41', '21360002BF52', '21360005E358']
+FINDING ods_lwzxsfsj_fee_station_enter_01.terminaltransno :: non-numeric hex/terminal code (opt2 integer 不可直接转) :: 156/317 :: sample=['0005651A', '000F97CF', '002ABADF', '001917BF']
+FINDING ods_lwzxsfsj_fee_station_exit_01.terminalno :: non-numeric hex/terminal code (opt2 integer 不可直接转) :: 40/270 :: sample=['21360005E397', '21360005E398', '21360002B80E', '21360002BEA3']
+FINDING ods_lwzxsfsj_fee_station_exit_01.terminaltransno :: non-numeric hex/terminal code (opt2 integer 不可直接转) :: 31/270 :: sample=['0002AC40', '0007FD6E', '000143BE', '0004CD53']
+FINDING ods_lwzxsfsj_fee_records_01.rateversion :: non-numeric rateversion (opt2 smallint 不可转) :: 1016/1016 :: sample=['3620240718008|3620241204001', '3620240718008|3620241204001', '3620240718008|3620241204001', '3620240718008|3620241204001']
+FINDING ods_lwzxsfsj_fee_records_01.rateversion :: distinct 值 :: 4/1016 :: sample=['3620240718008|3620241204001', '3620241216004|3620251012001', '3620241129001|3620241129001', '3620241216004|3620250928001']
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.vehicleColorCode :: non-numeric code (opt2 smallint 需枚举映射) :: 300/300 :: sample=['Z', 'Z', 'Z', 'Z']
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.vehicleTypeCode :: non-numeric code (opt2 smallint 需枚举映射) :: 300/300 :: sample=['X99', 'X99', 'X99', 'X99']
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.dataType :: non-numeric code (opt2 smallint 需枚举映射) :: 300/300 :: sample=['weigh', 'weigh', 'weigh', 'weigh']
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.dataSource :: non-numeric code (opt2 smallint 需枚举映射) :: 300/300 :: sample=['ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing', 'ZdTrails:BorderWeighing']
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.plateColorCode :: non-numeric code :: 0/300 :: sample=[]
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.plateTypeCode :: non-numeric code :: 0/300 :: sample=[]
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.siteId :: non-numeric code :: 0/300 :: sample=[]
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.loadRate :: range min..max :: 0/300 :: sample=[0.0, 0.474193543195724] :: x10000 max=4742
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.axleArray :: JSON parse bad :: 0/300 :: sample=[] :: max_axles=6 max_axleInfo=18207
+FINDING ods_szdn_province_border_vehicle_weight_newstructure.plateNo :: 脏值（车牌/未匹配） :: 200/300 :: sample=['车牌图片未匹配', '车牌']
+FINDING ods_lwzxsfsj_fee_records_01.fee :: bad money format :: 0/1016 :: sample=[] :: max=52786.0 x100=5278600
+FINDING ods_lwzxsfsj_fee_records_01.payfee :: bad money format :: 0/1016 :: sample=[] :: max=55559.0 x100=5555900
+FINDING ods_lwzxsfsj_fee_records_01.discountfee :: bad money format :: 0/1016 :: sample=[] :: max=2773.0 x100=277300
+FINDING ods_lwzxsfsj_fee_records_01.feemileage :: bad money format :: 0/1016 :: sample=[] :: max=268269.0 x100=26826900
+FINDING ods_lwzxsfsj_fee_records_01.totalweight :: bad money format :: 0/1016 :: sample=[] :: max=51400.0 x100=5140000
+FINDING ods_lwzxsfsj_fee_station_exit_01.feerate :: range/x10000 :: 0/270 :: sample=[0.0, 1.13] :: x10000 max=11300
+FINDING ods_lwzxsfsj_fee_station_exit_01.fee :: 旧 int4 最大值（单位需确认） :: 0/270 :: sample=[] :: max=33300
+FINDING search_sync_outbox.status :: enum distribution :: 2159/2159 :: sample=[] :: {"SENT": 2159}
+FINDING search_sync_outbox.op :: enum distribution :: 2159/2159 :: sample=[] :: {"I": 2157, "D": 2}
+FINDING search_sync_outbox.table_name :: enum distribution :: 2159/2159 :: sample=[] :: {"carmonitdb.car_warning_info": 2159}
+FINDING ods_lwzxsfsj_fee_records_01.obusn :: distinct :: 382/1016 :: sample=['1101190170001984', '3401190412268F78']
+FINDING ods_lwzxsfsj_fee_records_01.obumac :: distinct :: 382/1016 :: sample=['142C8E7C', '67AA0E5B']
+FINDING ods_cxzt_fwqclls.* :: non-null columns in baseline :: 2/18 :: sample=['big_id', 'datauuid'] :: rows=3 datauuid=['uuid-fwq-20251023001', 'uuid-fwq-20251023002', 'uuid-fwq-20251023003']
+FINDING zdata_trail_fitting.trailpoints :: points per row :: 11139/682 :: sample=[] :: avg=16.33 max=160 min=0 total_points=11139
+FINDING zdata_trail_fitting.trailpoints.locationId :: unmatched locationId refs :: 9/11129 :: sample=['G006036032003710010', 'G007236030002210010', '赣州管理中心隘岭省界', '景德镇管理中心桃墅省界', '南昌北管理中心上菁省界', '南康西服务区'] :: distinct_locationIds=953 matched=11120
+

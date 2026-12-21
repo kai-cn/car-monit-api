@@ -1,0 +1,1184 @@
+{
+  "source_sql": "D:\\work\\IdeaProjects\\car-monit-api\\docs\\jl_data01-26-11-30.sql",
+  "source_bytes": 28955757,
+  "generated_at": "2026-12-21 16:48:01",
+  "overview": {
+    "tables": 56,
+    "columns": 1165,
+    "insert_statements": 20344,
+    "parsed_rows": 20344,
+    "sequences": 18,
+    "functions": 8,
+    "views": 0,
+    "create_index": 7,
+    "alter_table_constraints": 29,
+    "partitioned_create_tables": 0,
+    "partition_by_mentions": 3,
+    "target_present": 10,
+    "archive_present": false
+  },
+  "target_tables": [
+    {
+      "table": "ods_rt_szdn_snapshot_flow_addcode",
+      "present_in_baseline": true,
+      "rows": 936,
+      "data_mb": 0.6697,
+      "legacy_cols": 43,
+      "opt2_cols": 26,
+      "nonnull_cols": 41,
+      "allnull_cols": 2,
+      "allnull_col_names": [
+        "cardirection",
+        "reserve3"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"ry.ods_rt_szdn_snapshot_flow_addcode\" PRIMARY KEY (\"big_id\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "present_in_baseline": true,
+      "rows": 356,
+      "data_mb": 0.3355,
+      "legacy_cols": 82,
+      "opt2_cols": 38,
+      "nonnull_cols": 64,
+      "allnull_cols": 18,
+      "allnull_col_names": [
+        "smallsideimagewidth",
+        "smallsideimageheight",
+        "laneposition",
+        "tailplateimageheight",
+        "specialclass",
+        "tailplatenumber",
+        "tailimage",
+        "carclass",
+        "smallsideimage",
+        "tailplateimage",
+        "tailplateposition",
+        "carweight",
+        "taillanecode",
+        "plateposition",
+        "tailplateimagewidth",
+        "reserve1",
+        "reserve2",
+        "reserve3"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"uq_prov_key\" UNIQUE (\"platenumber\", \"big_id\", \"loadtime\", \"headcapturetime\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+      "present_in_baseline": true,
+      "rows": 851,
+      "data_mb": 0.4816,
+      "legacy_cols": 34,
+      "opt2_cols": 22,
+      "nonnull_cols": 32,
+      "allnull_cols": 2,
+      "allnull_col_names": [
+        "cardirection",
+        "reserve3"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"uq_station_addcode_key\" UNIQUE (\"platenumber\", \"big_id\", \"loadtime\", \"snapshottime\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "present_in_baseline": true,
+      "rows": 1016,
+      "data_mb": 1.55,
+      "legacy_cols": 136,
+      "opt2_cols": 34,
+      "nonnull_cols": 132,
+      "allnull_cols": 4,
+      "allnull_col_names": [
+        "pcrsuversion",
+        "readcipherverify",
+        "tradewritecipher",
+        "tradereadcipher"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"ry.ods_lwzxsfsj_fee_records_01\" PRIMARY KEY (\"big_id\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "present_in_baseline": true,
+      "rows": 317,
+      "data_mb": 0.1606,
+      "legacy_cols": 35,
+      "opt2_cols": 20,
+      "nonnull_cols": 35,
+      "allnull_cols": 0,
+      "allnull_col_names": [],
+      "constraints": [],
+      "indexes": []
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "present_in_baseline": true,
+      "rows": 270,
+      "data_mb": 0.1969,
+      "legacy_cols": 67,
+      "opt2_cols": 32,
+      "nonnull_cols": 66,
+      "allnull_cols": 1,
+      "allnull_col_names": [
+        "entryoperatorid"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"ry.ods_lwzxsfsj_fee_station_exit_01\" PRIMARY KEY (\"big_id\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "present_in_baseline": true,
+      "rows": 300,
+      "data_mb": 0.2745,
+      "legacy_cols": 32,
+      "opt2_cols": 23,
+      "nonnull_cols": 29,
+      "allnull_cols": 3,
+      "allnull_col_names": [
+        "reserve1",
+        "reserve2",
+        "reserve3"
+      ],
+      "constraints": [],
+      "indexes": []
+    },
+    {
+      "table": "ods_cxzt_fwqclls",
+      "present_in_baseline": true,
+      "rows": 3,
+      "data_mb": 0.0005,
+      "legacy_cols": 18,
+      "opt2_cols": 16,
+      "nonnull_cols": 2,
+      "allnull_cols": 16,
+      "allnull_col_names": [
+        "targetpicurl",
+        "vehiclebrand",
+        "platepicurl",
+        "rollvehiclestype",
+        "plateno",
+        "directionname",
+        "platetype",
+        "dangmark",
+        "crosstime",
+        "axles",
+        "devicename",
+        "ipaddress",
+        "servicename",
+        "vehicletype",
+        "load_time",
+        "grade_level"
+      ],
+      "constraints": [],
+      "indexes": []
+    },
+    {
+      "table": "zdata_trail_fitting",
+      "present_in_baseline": true,
+      "rows": 682,
+      "data_mb": 3.9623,
+      "legacy_cols": 20,
+      "opt2_cols": 18,
+      "nonnull_cols": 20,
+      "allnull_cols": 0,
+      "allnull_col_names": [],
+      "constraints": [
+        "ADD CONSTRAINT \"uq_zdata_trail_fitting_cid_extime\" UNIQUE (\"cid\", \"extime\")"
+      ],
+      "indexes": []
+    },
+    {
+      "table": "search_sync_outbox",
+      "present_in_baseline": true,
+      "rows": 2159,
+      "data_mb": 2.9223,
+      "legacy_cols": 13,
+      "opt2_cols": 13,
+      "nonnull_cols": 12,
+      "allnull_cols": 1,
+      "allnull_col_names": [
+        "last_error"
+      ],
+      "constraints": [
+        "ADD CONSTRAINT \"search_sync_outbox_pkey\" PRIMARY KEY (\"id\")"
+      ],
+      "indexes": [
+        {
+          "unique": false,
+          "name": "idx_search_sync_outbox_status_id",
+          "definition": "USING btree ("
+        },
+        {
+          "unique": false,
+          "name": "idx_search_sync_outbox_table_time",
+          "definition": "USING btree ("
+        }
+      ]
+    },
+    {
+      "table": "ods_raw_event_archive",
+      "present_in_baseline": false,
+      "rows": 0,
+      "data_mb": 0.0,
+      "legacy_cols": 0,
+      "opt2_cols": 13,
+      "nonnull_cols": 0,
+      "allnull_cols": 0,
+      "allnull_col_names": [],
+      "constraints": [],
+      "indexes": []
+    }
+  ],
+  "dict_sources": [
+    {
+      "table": "ods_szdn_gantry",
+      "rows": 1526,
+      "distinct": {
+        "gantry_code": 1526,
+        "hex_code": 1484,
+        "pile_no": 1206,
+        "road_code": 39
+      },
+      "columns": {
+        "gantry_code": 22,
+        "hex_code": 22,
+        "pile_no": 22,
+        "road_code": 22
+      }
+    },
+    {
+      "table": "ods_szdn_gantry_ip",
+      "rows": 1033,
+      "distinct": {
+        "ip": 1033
+      },
+      "columns": {
+        "ip": 7
+      }
+    },
+    {
+      "table": "ods_szdn_section",
+      "rows": 85,
+      "distinct": {
+        "section_code": 85
+      },
+      "columns": {
+        "section_code": 13
+      }
+    },
+    {
+      "table": "ods_szdn_toll",
+      "rows": 321,
+      "distinct": {
+        "toll_code": 321,
+        "hex_code": 16,
+        "state_code": 321
+      },
+      "columns": {
+        "toll_code": 24,
+        "hex_code": 24,
+        "state_code": 24
+      }
+    },
+    {
+      "table": "ods_szdn_toll_station_ip",
+      "rows": 302,
+      "distinct": {
+        "ip": 302
+      },
+      "columns": {
+        "ip": 6
+      }
+    },
+    {
+      "table": "ods_szdn_service",
+      "rows": 218,
+      "distinct": {
+        "service_name": 109,
+        "service_code": 109
+      },
+      "columns": {
+        "service_name": 35,
+        "service_code": 35
+      }
+    },
+    {
+      "table": "ods_yhgl_v_base_org",
+      "rows": 481,
+      "distinct": {
+        "org_code": 481
+      },
+      "columns": {
+        "org_code": 17
+      }
+    },
+    {
+      "table": "zdata_location_dict",
+      "rows": 1644,
+      "distinct": {
+        "type": 3,
+        "standard_code": 1305,
+        "raw_code": 1644
+      },
+      "columns": {
+        "type": 21,
+        "standard_code": 21,
+        "raw_code": 21
+      }
+    }
+  ],
+  "location_dict_types": {
+    "service": 255,
+    "gantry": 1053,
+    "toll": 336
+  },
+  "dictionary_match_rates": [
+    {
+      "check": "addcode.gantrycode -> gantry.gantry_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.hexcode -> gantry.hex_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.pileno -> gantry.pile_no",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.roadcode -> gantry.road_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.sectioncode -> section.section_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.tollcode -> toll.toll_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.orgcode -> org.org_code",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "addcode.deviceip -> gantry_ip.ip",
+      "matched": 900,
+      "total": 900,
+      "ratio": 100.0
+    },
+    {
+      "check": "station.tollcode -> toll.toll_code",
+      "matched": 792,
+      "total": 792,
+      "ratio": 100.0
+    },
+    {
+      "check": "station.orgcode -> org.org_code",
+      "matched": 0,
+      "total": 792,
+      "ratio": 0.0
+    },
+    {
+      "check": "station.deviceip -> toll_station_ip.ip",
+      "matched": 792,
+      "total": 851,
+      "ratio": 93.07
+    },
+    {
+      "check": "station.tollcode -> zdata_location_dict",
+      "matched": 792,
+      "total": 792,
+      "ratio": 100.0
+    },
+    {
+      "check": "fee.gantryid -> gantry.gantry_code",
+      "matched": 1007,
+      "total": 1016,
+      "ratio": 99.11
+    },
+    {
+      "check": "fee.gantryid -> loc_std",
+      "matched": 1010,
+      "total": 1016,
+      "ratio": 99.41
+    },
+    {
+      "check": "fee.entollstationhex -> toll.hex_code",
+      "matched": 0,
+      "total": 1016,
+      "ratio": 0.0
+    },
+    {
+      "check": "fee.entollstationhex -> loc_all",
+      "matched": 0,
+      "total": 1016,
+      "ratio": 0.0
+    },
+    {
+      "check": "enter.entollstationid -> gantry_code",
+      "matched": 0,
+      "total": 317,
+      "ratio": 0.0
+    },
+    {
+      "check": "enter.entollstationid -> toll_code",
+      "matched": 25,
+      "total": 317,
+      "ratio": 7.89
+    },
+    {
+      "check": "enter.entollstationid -> loc_all",
+      "matched": 24,
+      "total": 317,
+      "ratio": 7.57
+    },
+    {
+      "check": "enter.entollstationid prefix14",
+      "matched": 57,
+      "total": 317,
+      "ratio": 17.98
+    },
+    {
+      "check": "exit.entollstationid -> gantry_code",
+      "matched": 0,
+      "total": 270,
+      "ratio": 0.0
+    },
+    {
+      "check": "exit.entollstationid -> loc_all",
+      "matched": 5,
+      "total": 270,
+      "ratio": 1.85
+    },
+    {
+      "check": "exit.entollstationid prefix14",
+      "matched": 10,
+      "total": 270,
+      "ratio": 3.7
+    },
+    {
+      "check": "exit.extollstationid -> gantry_code",
+      "matched": 0,
+      "total": 270,
+      "ratio": 0.0
+    },
+    {
+      "check": "exit.extollstationid -> loc_all",
+      "matched": 4,
+      "total": 270,
+      "ratio": 1.48
+    },
+    {
+      "check": "exit.extollstationid prefix14",
+      "matched": 10,
+      "total": 270,
+      "ratio": 3.7
+    },
+    {
+      "check": "trail.entollstationid -> gantry_code",
+      "matched": 21,
+      "total": 682,
+      "ratio": 3.08
+    },
+    {
+      "check": "trail.entollstationid -> loc_std",
+      "matched": 338,
+      "total": 682,
+      "ratio": 49.56
+    },
+    {
+      "check": "trail.entollstationid -> loc_all",
+      "matched": 338,
+      "total": 682,
+      "ratio": 49.56
+    },
+    {
+      "check": "trail.entollstationid prefix14",
+      "matched": 366,
+      "total": 682,
+      "ratio": 53.67
+    },
+    {
+      "check": "trail.extollstationid -> gantry_code",
+      "matched": 41,
+      "total": 682,
+      "ratio": 6.01
+    },
+    {
+      "check": "trail.extollstationid -> loc_all",
+      "matched": 89,
+      "total": 682,
+      "ratio": 13.05
+    },
+    {
+      "check": "trail.extollstationid prefix14",
+      "matched": 153,
+      "total": 682,
+      "ratio": 22.43
+    },
+    {
+      "check": "trail.entolllaneid -> loc_raw",
+      "matched": 0,
+      "total": 682,
+      "ratio": 0.0
+    },
+    {
+      "check": "trail.entolllaneid prefix14",
+      "matched": 345,
+      "total": 682,
+      "ratio": 50.59
+    },
+    {
+      "check": "trail.extolllaneid prefix14",
+      "matched": 112,
+      "total": 682,
+      "ratio": 16.42
+    },
+    {
+      "check": "prov.gantryid -> gantry_code",
+      "matched": 3,
+      "total": 356,
+      "ratio": 0.84
+    },
+    {
+      "check": "prov.gantryid -> loc_all",
+      "matched": 3,
+      "total": 356,
+      "ratio": 0.84
+    },
+    {
+      "check": "weight.siteId -> loc_all",
+      "matched": 0,
+      "total": 300,
+      "ratio": 0.0
+    }
+  ],
+  "data_quality_findings": [
+    {
+      "table": "ods_rt_szdn_snapshot_flow_addcode",
+      "column": "big_id",
+      "issue": "non-numeric big_id",
+      "bad": 36,
+      "total": 936,
+      "sample": [
+        "fed618f6b3494b5cb93e776ef9ebe7c8",
+        "f85768e37190448f9f0e49ad380b8a97",
+        "7d3d44b1da2441c9a8891409e1397394",
+        "d53e91ed3c5a4eeb80097615024cc5b6"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "big_id",
+      "issue": "non-numeric big_id",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "big_id",
+      "issue": "non-numeric big_id",
+      "bad": 0,
+      "total": 270,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "guid",
+      "issue": "non-UUID guid",
+      "bad": 356,
+      "total": 356,
+      "sample": [
+        "20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6",
+        "20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB",
+        "20250909101007_0824A1096A2C2CDE4D51A5ABD3757DB7",
+        "20250909102254_8F32D6DD525367F1FA30B52012D2D1D5"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "datauuid",
+      "issue": "non-UUID datauuid",
+      "bad": 0,
+      "total": 356,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_cxzt_fwqclls",
+      "column": "datauuid",
+      "issue": "non-UUID datauuid",
+      "bad": 3,
+      "total": 3,
+      "sample": [
+        "uuid-fwq-20251023001",
+        "uuid-fwq-20251023002",
+        "uuid-fwq-20251023003"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "zdata_trail_fitting",
+      "column": "cid",
+      "issue": "non-UUID cid",
+      "bad": 641,
+      "total": 682,
+      "sample": [
+        "0cd1353dc8894cad89e7b7df599ce7aa",
+        "ea025d4d8ab546b2bcc39f080699322b",
+        "493b62b82eec461ca761bdabd66100d5",
+        "0b296ebe634b475b9682b48fc96077df"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "zdata_trail_fitting",
+      "column": "cid",
+      "issue": "non-hex32 cid (complement of UUID check)",
+      "bad": 41,
+      "total": 682,
+      "sample": [
+        "ddbcad9d-b253-4ff3-aa37-d1cdff3932d1",
+        "daaaf144-39b3-4f30-bd2d-8def41e612a1",
+        "a850f4d2-809f-404d-951c-ab8338e93fcd",
+        "e0fa0a2e-1a11-4e73-8bf5-f850a49032ef"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "search_sync_outbox",
+      "column": "event_id",
+      "issue": "non-hex32 event_id",
+      "bad": 0,
+      "total": 2159,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_addcode",
+      "column": "datauuid",
+      "issue": "non-UUID datauuid",
+      "bad": 0,
+      "total": 900,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+      "column": "datauuid",
+      "issue": "non-UUID datauuid",
+      "bad": 0,
+      "total": 851,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "guid",
+      "issue": "_ 后 32hex 可转 UUID",
+      "bad": 0,
+      "total": 356,
+      "sample": [
+        "20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6",
+        "20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "search_sync_outbox",
+      "column": "event_id",
+      "issue": "distinct event_id（与行数比较）",
+      "bad": 2159,
+      "total": 2159,
+      "sample": [
+        "88c2df5a9e994398917dfa432a4254a8",
+        "e17fe73a2d484be0abab7a317e428a6e"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "vehicleplate",
+      "issue": "含 _颜色 后缀需拆分",
+      "bad": 1016,
+      "total": 1016,
+      "sample": [
+        "赣B21E85_0",
+        "皖C81830_1",
+        "赣AZ01V8_0"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "exvehicleid",
+      "issue": "含 _颜色 后缀需拆分",
+      "bad": 270,
+      "total": 270,
+      "sample": [
+        "默A00000_9",
+        "默A00000_9",
+        "默A00000_9"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "vehicleid",
+      "issue": "含 _颜色 后缀需拆分",
+      "bad": 316,
+      "total": 316,
+      "sample": [
+        "赣GF66749_4",
+        "闽C91B0J_0",
+        "赣AL4577_0"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "terminalno",
+      "issue": "non-numeric hex/terminal code (opt2 integer 不可直接转)",
+      "bad": 174,
+      "total": 317,
+      "sample": [
+        "21360005E3F8",
+        "21360002BE41",
+        "21360002BF52",
+        "21360005E358"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "terminaltransno",
+      "issue": "non-numeric hex/terminal code (opt2 integer 不可直接转)",
+      "bad": 156,
+      "total": 317,
+      "sample": [
+        "0005651A",
+        "000F97CF",
+        "002ABADF",
+        "001917BF"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "terminalno",
+      "issue": "non-numeric hex/terminal code (opt2 integer 不可直接转)",
+      "bad": 40,
+      "total": 270,
+      "sample": [
+        "21360005E397",
+        "21360005E398",
+        "21360002B80E",
+        "21360002BEA3"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "terminaltransno",
+      "issue": "non-numeric hex/terminal code (opt2 integer 不可直接转)",
+      "bad": 31,
+      "total": 270,
+      "sample": [
+        "0002AC40",
+        "0007FD6E",
+        "000143BE",
+        "0004CD53"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "rateversion",
+      "issue": "non-numeric rateversion (opt2 smallint 不可转)",
+      "bad": 1016,
+      "total": 1016,
+      "sample": [
+        "3620240718008|3620241204001",
+        "3620240718008|3620241204001",
+        "3620240718008|3620241204001",
+        "3620240718008|3620241204001"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "rateversion",
+      "issue": "distinct 值",
+      "bad": 4,
+      "total": 1016,
+      "sample": [
+        "3620240718008|3620241204001",
+        "3620241216004|3620251012001",
+        "3620241129001|3620241129001",
+        "3620241216004|3620250928001"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicleColorCode",
+      "issue": "non-numeric code (opt2 smallint 需枚举映射)",
+      "bad": 300,
+      "total": 300,
+      "sample": [
+        "Z",
+        "Z",
+        "Z",
+        "Z"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicleTypeCode",
+      "issue": "non-numeric code (opt2 smallint 需枚举映射)",
+      "bad": 300,
+      "total": 300,
+      "sample": [
+        "X99",
+        "X99",
+        "X99",
+        "X99"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "dataType",
+      "issue": "non-numeric code (opt2 smallint 需枚举映射)",
+      "bad": 300,
+      "total": 300,
+      "sample": [
+        "weigh",
+        "weigh",
+        "weigh",
+        "weigh"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "dataSource",
+      "issue": "non-numeric code (opt2 smallint 需枚举映射)",
+      "bad": 300,
+      "total": 300,
+      "sample": [
+        "ZdTrails:BorderWeighing",
+        "ZdTrails:BorderWeighing",
+        "ZdTrails:BorderWeighing",
+        "ZdTrails:BorderWeighing"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "plateColorCode",
+      "issue": "non-numeric code",
+      "bad": 0,
+      "total": 300,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "plateTypeCode",
+      "issue": "non-numeric code",
+      "bad": 0,
+      "total": 300,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "siteId",
+      "issue": "non-numeric code",
+      "bad": 0,
+      "total": 300,
+      "sample": "",
+      "extra": ""
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "loadRate",
+      "issue": "range min..max",
+      "bad": 0,
+      "total": 300,
+      "sample": [
+        0.0,
+        0.474193543195724
+      ],
+      "extra": "x10000 max=4742"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "axleArray",
+      "issue": "JSON parse bad",
+      "bad": 0,
+      "total": 300,
+      "sample": "",
+      "extra": "max_axles=6 max_axleInfo=18207"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "plateNo",
+      "issue": "脏值（车牌/未匹配）",
+      "bad": 200,
+      "total": 300,
+      "sample": [
+        "车牌图片未匹配",
+        "车牌"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "fee",
+      "issue": "bad money format",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": "max=52786.0 x100=5278600"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "payfee",
+      "issue": "bad money format",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": "max=55559.0 x100=5555900"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "discountfee",
+      "issue": "bad money format",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": "max=2773.0 x100=277300"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "feemileage",
+      "issue": "bad money format",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": "max=268269.0 x100=26826900"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "totalweight",
+      "issue": "bad money format",
+      "bad": 0,
+      "total": 1016,
+      "sample": "",
+      "extra": "max=51400.0 x100=5140000"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "feerate",
+      "issue": "range/x10000",
+      "bad": 0,
+      "total": 270,
+      "sample": [
+        0.0,
+        1.13
+      ],
+      "extra": "x10000 max=11300"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "fee",
+      "issue": "旧 int4 最大值（单位需确认）",
+      "bad": 0,
+      "total": 270,
+      "sample": "",
+      "extra": "max=33300"
+    },
+    {
+      "table": "search_sync_outbox",
+      "column": "status",
+      "issue": "enum distribution",
+      "bad": 2159,
+      "total": 2159,
+      "sample": "",
+      "extra": "{\"SENT\": 2159}"
+    },
+    {
+      "table": "search_sync_outbox",
+      "column": "op",
+      "issue": "enum distribution",
+      "bad": 2159,
+      "total": 2159,
+      "sample": "",
+      "extra": "{\"I\": 2157, \"D\": 2}"
+    },
+    {
+      "table": "search_sync_outbox",
+      "column": "table_name",
+      "issue": "enum distribution",
+      "bad": 2159,
+      "total": 2159,
+      "sample": "",
+      "extra": "{\"carmonitdb.car_warning_info\": 2159}"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "obusn",
+      "issue": "distinct",
+      "bad": 382,
+      "total": 1016,
+      "sample": [
+        "1101190170001984",
+        "3401190412268F78"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "obumac",
+      "issue": "distinct",
+      "bad": 382,
+      "total": 1016,
+      "sample": [
+        "142C8E7C",
+        "67AA0E5B"
+      ],
+      "extra": ""
+    },
+    {
+      "table": "ods_cxzt_fwqclls",
+      "column": "*",
+      "issue": "non-null columns in baseline",
+      "bad": 2,
+      "total": 18,
+      "sample": [
+        "big_id",
+        "datauuid"
+      ],
+      "extra": "rows=3 datauuid=['uuid-fwq-20251023001', 'uuid-fwq-20251023002', 'uuid-fwq-20251023003']"
+    },
+    {
+      "table": "zdata_trail_fitting",
+      "column": "trailpoints",
+      "issue": "points per row",
+      "bad": 11139,
+      "total": 682,
+      "sample": "",
+      "extra": "avg=16.33 max=160 min=0 total_points=11139"
+    },
+    {
+      "table": "zdata_trail_fitting",
+      "column": "trailpoints.locationId",
+      "issue": "unmatched locationId refs",
+      "bad": 9,
+      "total": 11129,
+      "sample": [
+        "G006036032003710010",
+        "G007236030002210010",
+        "赣州管理中心隘岭省界",
+        "景德镇管理中心桃墅省界",
+        "南昌北管理中心上菁省界",
+        "南康西服务区"
+      ],
+      "extra": "distinct_locationIds=953 matched=11120"
+    }
+  ],
+  "table_names": [
+    "car_info",
+    "dwd_lczt_fwqjcxx",
+    "dwd_lczt_sfsjcxx",
+    "dwd_lczt_sfzjcxx",
+    "dws_escape_daily",
+    "dws_income_daily",
+    "dws_warning_section_daily",
+    "gen_table",
+    "gen_table_column",
+    "kafka_message_record",
+    "ods_cxzt_fwqclls",
+    "ods_lwzxsfsj_fee_gantry_fusion_01",
+    "ods_lwzxsfsj_fee_records_01",
+    "ods_lwzxsfsj_fee_station_enter_01",
+    "ods_lwzxsfsj_fee_station_exit_01",
+    "ods_rt_szdn_snapshot_flow_addcode",
+    "ods_rt_szdn_snapshot_flow_addcode_null_time_backup",
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+    "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+    "ods_szdn_gantry",
+    "ods_szdn_gantry_ip",
+    "ods_szdn_province_border_vehicle_weight_newstructure",
+    "ods_szdn_section",
+    "ods_szdn_service",
+    "ods_szdn_toll",
+    "ods_szdn_toll_station_ip",
+    "ods_yhgl_v_base_org",
+    "qrtz_blob_triggers",
+    "qrtz_calendars",
+    "qrtz_cron_triggers",
+    "qrtz_fired_triggers",
+    "qrtz_job_details",
+    "qrtz_locks",
+    "qrtz_paused_trigger_grps",
+    "qrtz_scheduler_state",
+    "qrtz_simple_triggers",
+    "qrtz_simprop_triggers",
+    "qrtz_triggers",
+    "search_sync_checkpoint",
+    "search_sync_dlq",
+    "search_sync_outbox",
+    "search_sync_reconcile",
+    "sys_config",
+    "sys_dept",
+    "sys_dict_data",
+    "sys_dict_type",
+    "sys_job",
+    "sys_job_log",
+    "sys_logininfor",
+    "sys_menu",
+    "v3_migration_excluded_rows",
+    "v3_migration_progress",
+    "zdata_location_dict",
+    "zdata_trail_fitting",
+    "zdata_trail_tracks",
+    "zdata_trail_unfitting"
+  ]
+}
