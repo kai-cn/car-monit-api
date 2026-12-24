@@ -484,7 +484,7 @@ orjson.dumps(content, option=orjson.OPT_NON_STR_KEYS)
 | [B] | `org.apache.ibatis.session.Configuration` + `XMLMapperBuilder` | `app/db/xml_mapper.py`（703 行）、`app/db/expr.py`（OGNL `test` 表达式，349 行）、`app/db/registry.py`（291 行） |
 | [C] | Druid + `dynamic-datasource` 单 `master` | `app/db/engine.py`（231 行） |
 | 分页 | PageHelper 1.4.7 + `PageInfo` | `app/db/pagination.py`（160 行） |
-| 主键 | MyBatis-Plus `ASSIGN_ID` / `ASSIGN_UUID` | `app/db/snowflake.py`（109 行） |
+| 主键 | MyBatis-Plus `ASSIGN_ID` / `ASSIGN_UUID` | `app/db/snowflake.py`（Leaf-snowflake 生产化：2024 epoch + 10 位 worker + 12 位序列、worker 租约、回拨保护；`ASSIGN_UUID` 保持 32 位无横线 UUID） |
 
 ### 4.2 表映射（22 张表 / 30 个 domain 类）
 

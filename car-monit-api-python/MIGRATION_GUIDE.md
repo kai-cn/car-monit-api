@@ -60,7 +60,7 @@
 | 检索引擎 | Elasticsearch 7.17（`rest-high-level-client`） | `org/elasticsearch/**` 进程内 shim | `QueryBuilder` / `SearchRequest` / `SearchResponse` 全部按同名 API 复刻 | 无真实 ES 连接；查询构造逻辑（ngram、字段翻译、`max_result_window`）完整保留 |
 | 流处理 | Flink 1.13.2（`VehicleTrackFlinkJob`） | 纯 Python 类，**不引入** `pyflink`/`pyspark` | Flink 拓扑无法在单进程 Python 中运行 | `SparkHiveConfig.py` 是**纯占位文件**，末尾 `SparkHiveConfig = None` |
 | 定时任务 | `@EnableScheduling` + `@Scheduled(cron=...)` | `org/springframework/scheduling/**`（`CronExpression` + `ThreadPoolTaskScheduler`）+ `app/scheduler/` | Spring cron 是 **6 段（秒开头）**，与 Quartz/APScheduler 的 5 段不同，必须自研解析器 | 不用 APScheduler（已从依赖中移除） |
-| ID 生成 | MyBatis-Plus `IdType.ASSIGN_ID`（雪花） | `app/db/snowflake.py` | 逐位对齐 64 位布局（时间戳/机器/序列） | — |
+| ID 生成 | MyBatis-Plus `IdType.ASSIGN_ID`（雪花） | `app/db/snowflake.py` | 按 18 号文档 §4.1 口径（2024 epoch + 41 位毫秒 + 10 位 worker + 12 位序列）实现 Leaf-snowflake 生产化：worker_id 租约（文件锁/Redis/显式配置）、时钟回拨保护与启动期持久化比对、指标与健康探针。**有意偏离 Java 侧 MyBatis-Plus 默认布局**（要求见用户指令与 18 号文档） | 详见 `README_PY.md` §4.3 雪花环境变量 |
 | HTTP 客户端 | Forest（`@ForestClient`）/ `RestTemplate` | `httpx`（仅 shim 内使用） | 与 Java 的同步阻塞语义一致 | — |
 | 工具库 | Guava / Commons-Lang3 | 标准库（`datetime`、`re`、`hashlib`、`secrets`…） | 不引入替代库 | `MD5Example` / `RepeatUtil` / `CryptoJSTools` 的 `main()` 保留为 `if __name__ == "__main__":` |
 | API 文档 | **无**（未使用 springdoc/swagger） | FastAPI 自带 `/docs`、`/openapi.json` | **迁移辅助物**，Java 侧没有 | 已在 `app/main.py` 顶部声明为"deliberate difference" |

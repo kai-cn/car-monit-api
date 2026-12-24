@@ -59,6 +59,15 @@ def _register_health_probes() -> None:
     except Exception as error:  # noqa: BLE001
         log.debug("database probe not registered: %s", error)
 
+    # 雪花 ID 租约探针：租约失效（Redis 续约丢失等）时 readiness 变 DOWN
+    try:
+        from app.db.snowflake import snowflake_probe
+        from app.health import health_registry
+
+        health_registry.register("snowflake", snowflake_probe)
+    except Exception as error:  # noqa: BLE001
+        log.debug("snowflake probe not registered: %s", error)
+
     # M6：三个真实适配器的 degraded 状态进入 readiness（熔断中 = 组件 DOWN）
     try:
         from app.health import degraded_probe, health_registry
@@ -129,6 +138,19 @@ async def lifespan(_: FastAPI):
     except Exception as error:  # noqa: BLE001 - 观测/线程池调参失败不阻断启动
         log.warning("worker thread limiter not applied: %s", error)
     mapper_note = _install_persistence()
+
+    # 雪花 ID 生产化（Leaf-snowflake）：启动期获取 worker 租约并做时钟回拨检测。
+    # 生产模式下缺少 worker 配置/租约或时钟大幅回拨 → 与 Spring 一致 fail-fast。
+    try:
+        from app.db.snowflake import init_snowflake
+
+        snowflake_note = "worker_id=%s" % init_snowflake().worker_id
+    except Exception as error:  # noqa: BLE001
+        if startup_fail_fast():
+            raise
+        snowflake_note = "failed: %s" % error
+        log.error("snowflake init failed (fail-fast disabled): %s", error)
+
     _register_health_probes()
 
     scheduler_note = "disabled"
@@ -155,6 +177,7 @@ async def lifespan(_: FastAPI):
     log.info("Tomcat started on port(s): %s (http) with context path '%s'",
              os.environ.get("CAR_MONIT_PORT", settings.server_port), settings.context_path)
     log.info("MyBatis: %s", mapper_note)
+    log.info("Snowflake: %s", snowflake_note)
     log.info("Scheduler: %s", scheduler_note)
     log.info("Beans: %s", beans_note)
     log.info("Started %s in %.2f seconds", APP_NAME, elapsed)
@@ -170,6 +193,13 @@ async def lifespan(_: FastAPI):
         from app.scheduler import shutdown_scheduler
 
         shutdown_scheduler()
+    except Exception:  # noqa: BLE001 - best effort, like a Spring destroy callback
+        pass
+    # 雪花 ID 租约优雅释放（Redis 心跳停止 / 文件锁释放 / last_timestamp 落盘）
+    try:
+        from app.db.snowflake import shutdown_snowflake
+
+        shutdown_snowflake()
     except Exception:  # noqa: BLE001 - best effort, like a Spring destroy callback
         pass
     # H6：Kafka/ES/Redis/DB 的连接池与缓冲区优雅释放（等价 @PreDestroy）

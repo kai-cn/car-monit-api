@@ -154,6 +154,11 @@ car-monit-api-python/
 | `CAR_MONIT_REDIS_FALLBACK` / `..._ES_FALLBACK` / `..._KAFKA_FALLBACK` | prod=`error`，shim=`memory` | `error`=失败抛错（Java 宕机语义）；`memory`=熔断回落替身（60s 半开、单探测） |
 | `CAR_MONIT_METRICS_ENABLED` | prod 关 / shim 开 | `/metrics` 开关（关闭时 404） |
 | `APP_SCHEDULER_ENABLED` | `true` | `false` → 不启动 10 个定时任务（自检时会用） |
+| `CAR_MONIT_SNOWFLAKE_WORKER_ID` | *(空)* | 雪花 `worker_id`（0..1023，如 StatefulSet 序号）；显式指定后不再自动抢租约 |
+| `CAR_MONIT_SNOWFLAKE_LEASE_BACKEND` | `auto` | `auto`（有 `CAR_MONIT_REDIS_URL` 走 Redis，否则本机文件锁）/ `redis` / `file`；**prod 禁止 file** |
+| `CAR_MONIT_SNOWFLAKE_LEASE_DIR` | 系统临时目录下 `car-monit-snowflake-leases` | 文件租约锁与 `last_timestamp` 状态持久化目录 |
+| `CAR_MONIT_SNOWFLAKE_LEASE_TTL_MS` | `30000` | Redis 租约 TTL（毫秒），心跳按 TTL/3 续约 |
+| `CAR_MONIT_SNOWFLAKE_MAX_BACKWARDS_MS` | `5` | 时钟回拨容忍阈值（毫秒）：≤ 阈值沿用逻辑时间单调发号，> 阈值拒绝发号/启动 |
 
 > **密钥（P0-6）**：随包 `application.yml` 只含 `${ENV:}` 占位符；真实口令写
 > `pro-business-api/src/main/resources/application-local.yml`（已 gitignore，

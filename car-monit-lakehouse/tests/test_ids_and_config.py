@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from lakehouse import ids
@@ -63,11 +65,30 @@ class TestSnowflakeIdFactory:
         assert seq_last == 0
         assert values[-1] > values[-2]
 
-    def test_clock_backwards_does_not_go_back(self) -> None:
-        factory = ids.SnowflakeIdFactory(worker_id=1)
+    def test_clock_backwards_within_tolerance_does_not_go_back(self) -> None:
+        """回拨 ≤ 容忍阈值（默认 5ms）：沿用逻辑时间并自增序列（不倒退）。"""
+        factory = ids.SnowflakeIdFactory(worker_id=1, max_backwards_ms=5)
         later = factory.new(2_000_000_000_000)
-        earlier = factory.new(1_900_000_000_000)  # 时钟回拨
+        earlier = factory.new(1_999_999_999_998)  # 回拨 2ms
         assert earlier > later
+        assert factory.clock_backwards_total == 1
+        assert factory.clock_backwards_rejected_total == 0
+
+    def test_clock_backwards_beyond_tolerance_raises(self) -> None:
+        """回拨 > 容忍阈值：Leaf fail-closed，拒绝发号并计数。"""
+        factory = ids.SnowflakeIdFactory(worker_id=1, max_backwards_ms=5)
+        factory.new(2_000_000_000_000)
+        with pytest.raises(ids.ClockBackwardsError):
+            factory.new(1_900_000_000_000)  # 回拨 100s
+        assert factory.clock_backwards_rejected_total == 1
+
+    def test_restart_last_timestamp_never_reuses_same_millisecond(self) -> None:
+        factory = ids.SnowflakeIdFactory(
+            worker_id=2, clock=lambda: 1_800_000_000_000,
+            last_timestamp_ms=1_800_000_000_000,
+        )
+        ts, worker, seq = factory.decode(factory.new())
+        assert (ts, worker, seq) == (1_800_000_000_001, 2, 0)
 
     def test_workers_do_not_collide(self) -> None:
         a = ids.SnowflakeIdFactory(worker_id=1).new(1_800_000_000_000)
@@ -103,6 +124,135 @@ class TestSnowflakeIdFactory:
         for t in threads:
             t.join()
         assert len(out) == len(set(out)) == 8000
+
+
+class _FakeRedis:
+    """只实现 Redis 租约用到的最小命令集（SET NX PX / GET / SET / Lua）。"""
+
+    def __init__(self) -> None:
+        self.data: dict[str, str] = {}
+
+    def set(self, key: str, value, nx: bool = False, px=None):
+        if nx and key in self.data:
+            return None
+        self.data[key] = str(value)
+        return True
+
+    def get(self, key: str):
+        return self.data.get(key)
+
+    def eval(self, script: str, numkeys: int, key: str, *args):
+        if "pexpire" in script:
+            return 1 if self.data.get(key) == args[0] else 0
+        if "del" in script:
+            if self.data.get(key) == args[0]:
+                del self.data[key]
+                return 1
+            return 0
+        raise AssertionError(script)
+
+
+class TestSnowflakeWorkerLease:
+    T0 = 1_800_000_000_000
+
+    def test_explicit_worker_id_and_persistence(self, tmp_path) -> None:
+        env = {ids.WORKER_ID_ENV: "42", ids.LEASE_DIR_ENV: str(tmp_path)}
+        lease = ids.acquire_worker_lease(env, sync_interval_ms=0)
+        try:
+            assert lease.worker_id == 42
+            assert lease.backend == "static"
+            lease.save_last_timestamp(self.T0)
+        finally:
+            lease.release()
+        again = ids.acquire_worker_lease(env, sync_interval_ms=0)
+        try:
+            assert again.last_timestamp_ms == self.T0
+        finally:
+            again.release()
+
+    def test_file_lease_allocates_and_recycles(self, tmp_path) -> None:
+        first = ids.FileWorkerLease.acquire(str(tmp_path), sync_interval_ms=0)
+        second = ids.FileWorkerLease.acquire(str(tmp_path), sync_interval_ms=0)
+        assert (first.worker_id, second.worker_id) == (0, 1)
+        first.release()
+        third = ids.FileWorkerLease.acquire(str(tmp_path), sync_interval_ms=0)
+        try:
+            assert third.worker_id == 0
+        finally:
+            second.release()
+            third.release()
+
+    def test_prod_rejects_file_lease_but_allows_explicit(self, tmp_path) -> None:
+        env = {ids.RUNTIME_ENV: "prod", ids.LEASE_DIR_ENV: str(tmp_path)}
+        with pytest.raises(ids.WorkerIdError, match="生产环境禁止本机文件租约"):
+            ids.acquire_worker_lease(env)
+        lease = ids.acquire_worker_lease(dict(env, **{ids.WORKER_ID_ENV: "9"}))
+        try:
+            assert (lease.backend, lease.worker_id) == ("static", 9)
+        finally:
+            lease.release()
+
+    def test_redis_lease_allocates_renews_releases(self) -> None:
+        fake = _FakeRedis()
+        prefix = ids.DEFAULT_REDIS_KEY_PREFIX
+        fake.data["%s:worker:0:last_ts" % prefix] = str(self.T0)
+        first = ids.RedisWorkerLease.acquire(fake, ttl_ms=3000, sync_interval_ms=0)
+        second = ids.RedisWorkerLease.acquire(fake, ttl_ms=3000, sync_interval_ms=0)
+        try:
+            assert (first.worker_id, second.worker_id) == (0, 1)
+            assert first.last_timestamp_ms == self.T0
+            assert first.renew() is True
+        finally:
+            second.release()
+            first.release()
+        assert "%s:worker:0" % prefix not in fake.data
+
+    def test_redis_lease_renew_detects_stolen_key(self) -> None:
+        fake = _FakeRedis()
+        lease = ids.RedisWorkerLease.acquire(fake, ttl_ms=3000, sync_interval_ms=0)
+        try:
+            key = "%s:worker:%d" % (ids.DEFAULT_REDIS_KEY_PREFIX, lease.worker_id)
+            fake.data[key] = "other-process"
+            assert lease.renew() is False
+            assert lease.alive is False
+        finally:
+            lease.release()
+
+    def test_from_env_startup_clock_backwards_guard(self, tmp_path) -> None:
+        now = self.T0
+        (tmp_path / "worker-0003.json").write_text(
+            json.dumps({"worker_id": 3, "last_timestamp_ms": now + 1000}),
+            encoding="utf-8",
+        )
+        env = {
+            ids.WORKER_ID_ENV: "3",
+            ids.LEASE_DIR_ENV: str(tmp_path),
+            ids.MAX_BACKWARDS_MS_ENV: "5",
+        }
+        with pytest.raises(ids.ClockBackwardsError, match="启动时检测到时钟回拨"):
+            ids.SnowflakeIdFactory.from_env(env, clock=lambda: now)
+
+    def test_singleton_init_next_status_shutdown(self, tmp_path) -> None:
+        env = {
+            ids.WORKER_ID_ENV: "5",
+            ids.LEASE_DIR_ENV: str(tmp_path),
+            ids.RUNTIME_ENV: "dev",
+        }
+        ids.shutdown_snowflake()
+        try:
+            factory = ids.init_snowflake(env)
+            assert factory.worker_id == 5
+            value = ids.next_snowflake_id()
+            assert value > 0
+            ts, worker, _ = factory.decode(value)
+            assert ts > 0 and worker == 5
+            status = ids.snowflake_status()
+            assert status["initialized"] is True
+            assert status["worker_id"] == 5
+            assert status["generated_total"] == 1
+            assert status["leaseBackend"] == "static"
+        finally:
+            ids.shutdown_snowflake()
 
 
 class TestUuid7Factory:

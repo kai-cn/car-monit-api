@@ -72,6 +72,12 @@ def metrics_text() -> str:
         for status in sorted(_status_counts):
             lines.append("app_responses_total{status=\"%d\"} %d"
                          % (status, _status_counts[status]))
+        try:
+            from app.db.snowflake import snowflake_metrics
+
+            lines.extend(snowflake_metrics())
+        except Exception:  # noqa: BLE001 - 指标失败不能影响 /metrics 端点
+            pass
         return "\n".join(lines) + "\n"
 
 

@@ -89,6 +89,19 @@ mybatis-plus:
     # 返回类型为Map,显示null对应的字段
     call-setters-on-nulls: true
     map-underscore-to-camel-case: true
+
+# 统一 ID 规范（docs/unified-platform/v1.0/18-主键与分布式ID设计.md §4.1）：
+# 64 位雪花 = 1 位符号 | 41 位毫秒（2024-01-01T00:00:00Z）| 10 位 worker_id | 12 位序列。
+# IdType.ASSIGN_ID 由 SnowflakeIdConfig 注册的 IdentifierGenerator Bean 接管。
+app:
+  snowflake:
+    # 显式 worker_id（0..1023，如 StatefulSet 序号）；设置后不再自动抢租约
+    worker-id: ${CAR_MONIT_SNOWFLAKE_WORKER_ID:}
+    # auto（显式配置 Redis 时走 Redis，否则本机文件锁）/ file / redis；生产模式禁止 file
+    lease-backend: ${CAR_MONIT_SNOWFLAKE_LEASE_BACKEND:auto}
+    lease-dir: ${CAR_MONIT_SNOWFLAKE_LEASE_DIR:}
+    lease-ttl-ms: ${CAR_MONIT_SNOWFLAKE_LEASE_TTL_MS:30000}
+    max-backwards-ms: ${CAR_MONIT_SNOWFLAKE_MAX_BACKWARDS_MS:5}
 # 日志级别：容器化部署仅 ERROR（覆盖 logback-spring.xml；可由 LOG_ROOT_LEVEL 注入）
 logging:
   level:

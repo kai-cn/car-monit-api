@@ -8,6 +8,7 @@
 package com.ruoyi.flink.simulator.gen;
 
 import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.id.SnowflakeIdGenerator;
 import com.ruoyi.flink.common.jdbc.Payload;
 import com.ruoyi.flink.common.network.RoadNetwork;
 import com.ruoyi.flink.common.time.FastTime;
@@ -37,11 +38,11 @@ public class EventFactory {
     private static final double CAR_WEIGH_RATE = 0.15D;
 
     /**
-     * 全局序列：多个造数线程各自持有 EventFactory 实例，若序列是实例字段，
-     * 同一毫秒启动的线程会生成相同的 big_id，COPY 时触发唯一约束冲突。
-     * 放在静态字段上保证 JVM 内唯一；跨 JVM 并行造数请改用数据库序列。
+     * 统一 ID 规范（18 号文档 §4.1）的 64 位雪花 big_id：2024 epoch + 10 位 worker_id +
+     * 12 位序列，线程安全、同毫秒单调。多个造数线程共用同一静态生成器，保证 JVM 内唯一；
+     * 跨 JVM 并行造数时请为每个进程设置不同的 CAR_MONIT_SNOWFLAKE_WORKER_ID（0..1023）。
      */
-    private static final AtomicLong SEQUENCE = new AtomicLong(System.currentTimeMillis() * 1000L);
+    private static final SnowflakeIdGenerator ID_GENERATOR = SnowflakeIdGenerator.fromConfig();
 
     /**
      * 流式模式：批量造数时每条流水被立即写进 COPY 缓冲，因此可以复用 payload 与事件壳，
@@ -710,7 +711,7 @@ public class EventFactory {
     }
 
     private long nextId() {
-        return SEQUENCE.incrementAndGet();
+        return ID_GENERATOR.nextId();
     }
 
     /** 同一批造数内 now 恒定，loadtime 只格式化一次。 */
