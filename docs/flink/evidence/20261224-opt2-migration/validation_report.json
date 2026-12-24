@@ -1,0 +1,1004 @@
+{
+ "checks": [
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "936",
+   "actual": "936",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "26",
+   "actual": "26",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "356",
+   "actual": "356",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "38",
+   "actual": "38",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "851",
+   "actual": "851",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "22",
+   "actual": "22",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "1016",
+   "actual": "1016",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "34",
+   "actual": "34",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "317",
+   "actual": "317",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "20",
+   "actual": "20",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "270",
+   "actual": "270",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "32",
+   "actual": "32",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "300",
+   "actual": "300",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "24",
+   "actual": "24",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_cxzt_fwqclls_opt2",
+   "expected": "3",
+   "actual": "3",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_cxzt_fwqclls_opt2",
+   "expected": "16",
+   "actual": "16",
+   "passed": true
+  },
+  {
+   "check": "row_count:zdata_trail_fitting_opt2",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "column_count:zdata_trail_fitting_opt2",
+   "expected": "19",
+   "actual": "19",
+   "passed": true
+  },
+  {
+   "check": "row_count:search_sync_outbox_opt2",
+   "expected": "2159",
+   "actual": "2159",
+   "passed": true
+  },
+  {
+   "check": "column_count:search_sync_outbox_opt2",
+   "expected": "13",
+   "actual": "13",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_raw_event_archive_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_cxzt_fwqclls_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:zdata_trail_fitting_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:search_sync_outbox_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_records_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_station_enter_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_station_exit_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_szdn_province_border_vehicle_weight_newstructure",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_cxzt_fwqclls",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:zdata_trail_fitting",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:search_sync_outbox",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:addcode.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:prov.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:station.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:weight.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:cxzt.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:trail.cid_extime",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:outbox.event_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.fee",
+   "expected": "100452200",
+   "actual": "100452200",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.payfee",
+   "expected": "104359500",
+   "actual": "104359500",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.discountfee",
+   "expected": "3907300",
+   "actual": "3907300",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.feemileage",
+   "expected": "987260100",
+   "actual": "987260100",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.totalweight",
+   "expected": "1161321400",
+   "actual": "1161321400",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.fee",
+   "expected": "303236",
+   "actual": "303236",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.payfee",
+   "expected": "313069",
+   "actual": "313069",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.transfee",
+   "expected": "176736",
+   "actual": "176736",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.discountfee",
+   "expected": "9833",
+   "actual": "9833",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.feemileage",
+   "expected": "5472261",
+   "actual": "5472261",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.feerate_x10000",
+   "expected": "604800",
+   "actual": "604800",
+   "passed": true
+  },
+  {
+   "check": "sum:enter.enweight",
+   "expected": "2146670",
+   "actual": "2146670",
+   "passed": true
+  },
+  {
+   "check": "sum:enter.transfee_x100",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.vehicle_weight",
+   "expected": "5663550",
+   "actual": "5663550",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.over_weight",
+   "expected": "269400",
+   "actual": "269400",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.limit_weight",
+   "expected": "7093500",
+   "actual": "7093500",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.load_rate",
+   "expected": "61946",
+   "actual": "61946",
+   "passed": true
+  },
+  {
+   "check": "sum:addcode.lon",
+   "expected": "104284915881",
+   "actual": "104284915881",
+   "passed": true
+  },
+  {
+   "check": "sum:addcode.lat",
+   "expected": "24941913622",
+   "actual": "24941913622",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.road_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.section_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.toll_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.org_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:prov.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:station.toll_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:station.org_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.obu_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:enter.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:exit.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:exit.exit_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:weight.location_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:trail.en_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:trail.ex_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_addcode",
+   "expected": "936",
+   "actual": "936",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "expected": "356",
+   "actual": "356",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "expected": "851",
+   "actual": "851",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_records_01",
+   "expected": "1016",
+   "actual": "1016",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_station_enter_01",
+   "expected": "317",
+   "actual": "317",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_station_exit_01",
+   "expected": "270",
+   "actual": "270",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_szdn_province_border_vehicle_weight_newstructure",
+   "expected": "300",
+   "actual": "300",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_cxzt_fwqclls",
+   "expected": "3",
+   "actual": "3",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_cxzt_fwqclls_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:zdata_trail_fitting",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:zdata_trail_fitting_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:search_sync_outbox",
+   "expected": "2159",
+   "actual": "2159",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:search_sync_outbox_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:datasource_missing",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:car_brand_missing",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:fee_rate_version_distinct",
+   "expected": "4",
+   "actual": "4",
+   "passed": true
+  },
+  {
+   "check": "code_map:rate_version_null",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_road",
+   "expected": "<=32767 (max=43)",
+   "actual": "max=43",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_road",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_section",
+   "expected": "<=32767 (max=87)",
+   "actual": "max=87",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_section",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_org",
+   "expected": "<=32767 (max=481)",
+   "actual": "max=481",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_org",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_toll",
+   "expected": "<=32767 (max=912)",
+   "actual": "max=912",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_toll",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_gantry",
+   "expected": "<=32767 (max=1551)",
+   "actual": "max=1551",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_gantry",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_service_area",
+   "expected": "<=32767 (max=109)",
+   "actual": "max=109",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_service_area",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "plate_split:fee_distinct",
+   "expected": "355",
+   "actual": "355",
+   "passed": true
+  },
+  {
+   "check": "trail_rows_decoded",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "trail_bad_rows",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "trail_bad_points",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "trail_total_points",
+   "expected": "11139",
+   "actual": "11139",
+   "passed": true
+  },
+  {
+   "check": "trail_point_count_sum",
+   "expected": "11139",
+   "actual": "11139",
+   "passed": true
+  },
+  {
+   "check": "weight_axle_bin_roundtrip",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  }
+ ],
+ "trail": {
+  "rows": 682,
+  "total_points": 11139,
+  "bad_rows": 0,
+  "bad_points": 0,
+  "state_type_index_hist": {
+   "0": 5769,
+   "1": 4618,
+   "2": 739,
+   "4": 5,
+   "5": 2,
+   "3": 6
+  },
+  "coord_missing_points": 17,
+  "legacy_json_bytes": 3487456,
+  "codec_v2_bytes": 302176,
+  "bytes_per_point_legacy": 313.09,
+  "bytes_per_point_v2": 27.13,
+  "size_ratio": 0.0866
+ },
+ "unmapped": [
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "entollstationid",
+   "raw": "-1",
+   "rows": 200,
+   "resolution": "dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "entollstationid",
+   "raw": "0",
+   "rows": 1,
+   "resolution": "dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "gantryid",
+   "raw": "G0002",
+   "rows": 182,
+   "resolution": "gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "gantryid",
+   "raw": "G0001",
+   "rows": 171,
+   "resolution": "gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "column": "plateNo",
+   "raw": "车牌",
+   "rows": 189,
+   "resolution": "非法车牌→plate 置 NULL（保留行与 axle_weights_bin）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "column": "plateNo",
+   "raw": "车牌图片未匹配",
+   "rows": 11,
+   "resolution": "非法车牌→plate 置 NULL（保留行与 axle_weights_bin）"
+  }
+ ],
+ "sizes": [
+  {
+   "table": "search_sync_outbox_opt2",
+   "total": "3096 kB",
+   "heap": "2880 kB",
+   "indexes": "176 kB"
+  },
+  {
+   "table": "opt2_id_map",
+   "total": "2048 kB",
+   "heap": "736 kB",
+   "indexes": "1272 kB"
+  },
+  {
+   "table": "opt2_id_alloc",
+   "total": "1912 kB",
+   "heap": "600 kB",
+   "indexes": "1272 kB"
+  },
+  {
+   "table": "dim_location",
+   "total": "672 kB",
+   "heap": "272 kB",
+   "indexes": "368 kB"
+  },
+  {
+   "table": "dim_gantry",
+   "total": "368 kB",
+   "heap": "200 kB",
+   "indexes": "136 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "total": "360 kB",
+   "heap": "120 kB",
+   "indexes": "216 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01_opt2",
+   "total": "344 kB",
+   "heap": "160 kB",
+   "indexes": "152 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "total": "272 kB",
+   "heap": "112 kB",
+   "indexes": "136 kB"
+  },
+  {
+   "table": "dim_toll",
+   "total": "184 kB",
+   "heap": "72 kB",
+   "indexes": "88 kB"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "total": "176 kB",
+   "heap": "40 kB",
+   "indexes": "104 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "total": "160 kB",
+   "heap": "64 kB",
+   "indexes": "72 kB"
+  },
+  {
+   "table": "dim_org",
+   "total": "120 kB",
+   "heap": "32 kB",
+   "indexes": "64 kB"
+  },
+  {
+   "table": "dim_obu",
+   "total": "112 kB",
+   "heap": "32 kB",
+   "indexes": "48 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "total": "104 kB",
+   "heap": "48 kB",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "total": "104 kB",
+   "heap": "48 kB",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "ods_cxzt_fwqclls_opt2",
+   "total": "72 kB",
+   "heap": "8192 bytes",
+   "indexes": "64 kB"
+  },
+  {
+   "table": "opt2_validation_results",
+   "total": "64 kB",
+   "heap": "16 kB",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "opt2_code_map",
+   "total": "48 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_section",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_road",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_service_area",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "ods_raw_event_archive_opt2",
+   "total": "40 kB",
+   "heap": "0 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "opt2_migration_progress",
+   "total": "32 kB",
+   "heap": "8192 bytes",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "opt2_unmapped",
+   "total": "16 kB",
+   "heap": "8192 bytes",
+   "indexes": "0 bytes"
+  }
+ ],
+ "dictionaries": {
+  "dim_road": 43,
+  "dim_section": 87,
+  "dim_org": 481,
+  "dim_toll": 912,
+  "dim_gantry": 1551,
+  "dim_service_area": 109,
+  "dim_obu": 382,
+  "dim_location": 2298
+ },
+ "code_map": {
+  "cameratype": 4,
+  "car_brand": 98,
+  "cover": 1,
+  "datasource": 4,
+  "data_type": 1,
+  "env_state": 1,
+  "fee_rate_version": 4,
+  "outbox_op": 3,
+  "outbox_status": 3,
+  "outbox_table": 1,
+  "result_type": 1,
+  "vehicle_color": 1,
+  "vehicle_type": 1
+ },
+ "passed": 127,
+ "failed": 0,
+ "failed_checks": []
+}

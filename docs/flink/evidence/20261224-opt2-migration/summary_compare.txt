@@ -1,0 +1,32 @@
+Pager usage is off.
+SET
+              k              |    v    
+-----------------------------+---------
+ id_map_rows                 |    6890
+ legacy_total_bytes          | 8142848
+ opt2_base_total_bytes       | 4841472
+ opt2_trail_partitions_bytes | 5496832
+(4 rows)
+
+                         table_name                          | legacy_cols 
+-------------------------------------------------------------+-------------
+ ods_cxzt_fwqclls_legacy                                     |          18
+ ods_lwzxsfsj_fee_records_01_legacy                          |         136
+ ods_lwzxsfsj_fee_station_enter_01_legacy                    |          35
+ ods_lwzxsfsj_fee_station_exit_01_legacy                     |          67
+ ods_rt_szdn_snapshot_flow_addcode_legacy                    |          43
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy        |          82
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy     |          34
+ ods_szdn_province_border_vehicle_weight_newstructure_legacy |          32
+ search_sync_outbox_legacy                                   |          13
+ zdata_trail_fitting_legacy                                  |          20
+(10 rows)
+
+              relname              | n_indexes 
+-----------------------------------+-----------
+ ods_lwzxsfsj_fee_records_01       |         3
+ ods_rt_szdn_snapshot_flow_addcode |         4
+ search_sync_outbox                |         3
+ zdata_trail_fitting               |         5
+(4 rows)
+

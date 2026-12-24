@@ -1,0 +1,31 @@
+-- ============================================================================
+-- opt2 迁移落地 004：切名（legacy → *_legacy，*_opt2 → 原表名）
+-- 说明：测试环境离线切名；生产切换需按 36 号文档 §8 步骤 4 走双写/分批回填/停写窗口。
+-- ============================================================================
+SET search_path TO jl_data01;
+BEGIN;
+
+ALTER TABLE ods_rt_szdn_snapshot_flow_addcode RENAME TO ods_rt_szdn_snapshot_flow_addcode_legacy;
+ALTER TABLE ods_rt_szdn_snapshot_flow_provcapture_addcode RENAME TO ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy;
+ALTER TABLE ods_rt_szdn_snapshot_flow_stationcapture_addcode RENAME TO ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy;
+ALTER TABLE ods_lwzxsfsj_fee_records_01 RENAME TO ods_lwzxsfsj_fee_records_01_legacy;
+ALTER TABLE ods_lwzxsfsj_fee_station_enter_01 RENAME TO ods_lwzxsfsj_fee_station_enter_01_legacy;
+ALTER TABLE ods_lwzxsfsj_fee_station_exit_01 RENAME TO ods_lwzxsfsj_fee_station_exit_01_legacy;
+ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure RENAME TO ods_szdn_province_border_vehicle_weight_newstructure_legacy;
+ALTER TABLE ods_cxzt_fwqclls RENAME TO ods_cxzt_fwqclls_legacy;
+ALTER TABLE zdata_trail_fitting RENAME TO zdata_trail_fitting_legacy;
+ALTER TABLE search_sync_outbox RENAME TO search_sync_outbox_legacy;
+
+ALTER TABLE ods_rt_szdn_snapshot_flow_addcode_opt2 RENAME TO ods_rt_szdn_snapshot_flow_addcode;
+ALTER TABLE ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2 RENAME TO ods_rt_szdn_snapshot_flow_provcapture_addcode;
+ALTER TABLE ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 RENAME TO ods_rt_szdn_snapshot_flow_stationcapture_addcode;
+ALTER TABLE ods_lwzxsfsj_fee_records_01_opt2 RENAME TO ods_lwzxsfsj_fee_records_01;
+ALTER TABLE ods_lwzxsfsj_fee_station_enter_01_opt2 RENAME TO ods_lwzxsfsj_fee_station_enter_01;
+ALTER TABLE ods_lwzxsfsj_fee_station_exit_01_opt2 RENAME TO ods_lwzxsfsj_fee_station_exit_01;
+ALTER TABLE ods_szdn_province_border_vehicle_weight_newstructure_opt2 RENAME TO ods_szdn_province_border_vehicle_weight_newstructure;
+ALTER TABLE ods_cxzt_fwqclls_opt2 RENAME TO ods_cxzt_fwqclls;
+ALTER TABLE zdata_trail_fitting_opt2 RENAME TO zdata_trail_fitting;
+ALTER TABLE search_sync_outbox_opt2 RENAME TO search_sync_outbox;
+ALTER TABLE ods_raw_event_archive_opt2 RENAME TO ods_raw_event_archive;
+
+COMMIT;

@@ -1,0 +1,69 @@
+NOTICE:  drop cascades to 63 other objects
+DETAIL:  drop cascades to sequence jl_data01.zdata_location_dict_id_seq
+drop cascades to table jl_data01.car_info
+drop cascades to table jl_data01.dwd_lczt_fwqjcxx
+drop cascades to table jl_data01.dwd_lczt_sfsjcxx
+drop cascades to table jl_data01.dwd_lczt_sfzjcxx
+drop cascades to table jl_data01.dws_escape_daily
+drop cascades to table jl_data01.dws_income_daily
+drop cascades to table jl_data01.dws_warning_section_daily
+drop cascades to table jl_data01.gen_table
+drop cascades to table jl_data01.gen_table_column
+drop cascades to table jl_data01.ods_cxzt_fwqclls
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_gantry_fusion_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_records_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_01
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode_null_time_backup
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode
+drop cascades to table jl_data01.ods_szdn_gantry
+drop cascades to table jl_data01.ods_szdn_gantry_ip
+drop cascades to table jl_data01.ods_szdn_province_border_vehicle_weight_newstructure
+drop cascades to table jl_data01.ods_szdn_section
+drop cascades to table jl_data01.ods_szdn_service
+drop cascades to table jl_data01.ods_szdn_toll
+drop cascades to table jl_data01.ods_szdn_toll_station_ip
+drop cascades to table jl_data01.ods_yhgl_v_base_org
+drop cascades to table jl_data01.qrtz_blob_triggers
+drop cascades to table jl_data01.qrtz_calendars
+drop cascades to table jl_data01.qrtz_cron_triggers
+drop cascades to table jl_data01.qrtz_fired_triggers
+drop cascades to table jl_data01.qrtz_job_details
+drop cascades to table jl_data01.qrtz_locks
+drop cascades to table jl_data01.qrtz_paused_trigger_grps
+drop cascades to table jl_data01.qrtz_scheduler_state
+drop cascades to table jl_data01.qrtz_simple_triggers
+drop cascades to table jl_data01.qrtz_simprop_triggers
+drop cascades to table jl_data01.qrtz_triggers
+drop cascades to table jl_data01.search_sync_checkpoint
+drop cascades to table jl_data01.search_sync_dlq
+drop cascades to table jl_data01.search_sync_outbox
+drop cascades to table jl_data01.search_sync_reconcile
+drop cascades to table jl_data01.sys_config
+drop cascades to table jl_data01.sys_dept
+drop cascades to table jl_data01.sys_dict_data
+drop cascades to table jl_data01.sys_dict_type
+drop cascades to table jl_data01.sys_job
+drop cascades to table jl_data01.sys_job_log
+drop cascades to table jl_data01.sys_logininfor
+drop cascades to table jl_data01.sys_menu
+drop cascades to table jl_data01.v3_migration_excluded_rows
+drop cascades to table jl_data01.v3_migration_progress
+drop cascades to table jl_data01.zdata_trail_fitting
+drop cascades to table jl_data01.zdata_trail_tracks
+drop cascades to table jl_data01.zdata_trail_unfitting
+drop cascades to function jl_data01.v3_add_column_if_absent(text,text,text,text)
+drop cascades to function jl_data01.v3_copy_month(date,text)
+drop cascades to function jl_data01.v3_create_future_partitions(integer)
+drop cascades to function jl_data01.v3_create_index_any(text,text,text)
+drop cascades to function jl_data01.v3_create_index_if_absent(text,text,text,text)
+drop cascades to function jl_data01.v3_create_shadow_partitioned(text,text,text,text,integer,integer)
+drop cascades to function jl_data01.v3_detach_old_partitions(integer,text)
+drop cascades to function jl_data01.v3_is_partitioned(text)
+DROP SCHEMA
+CREATE SCHEMA
+DROP DOMAIN
+CREATE DOMAIN
+CREATE FUNCTION

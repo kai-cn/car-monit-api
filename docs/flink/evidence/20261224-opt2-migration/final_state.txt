@@ -1,0 +1,166 @@
+Pager usage is off.
+SET
+== 1. final table inventory (base opt2 + dim + metadata) ==
+                       relname                        |    kind     | cols | total_size 
+------------------------------------------------------+-------------+------+------------
+ dim_gantry                                           | table       |   12 | 368 kB
+ dim_location                                         | table       |   12 | 672 kB
+ dim_obu                                              | table       |    4 | 112 kB
+ dim_org                                              | table       |    3 | 120 kB
+ dim_road                                             | table       |    3 | 40 kB
+ dim_section                                          | table       |    3 | 40 kB
+ dim_service_area                                     | table       |    4 | 40 kB
+ dim_toll                                             | table       |    6 | 184 kB
+ ods_cxzt_fwqclls                                     | table       |   16 | 72 kB
+ ods_lwzxsfsj_fee_records_01                          | table       |   34 | 344 kB
+ ods_lwzxsfsj_fee_station_enter_01                    | table       |   20 | 104 kB
+ ods_lwzxsfsj_fee_station_exit_01                     | table       |   32 | 104 kB
+ ods_raw_event_archive                                | table       |   14 | 40 kB
+ ods_rt_szdn_snapshot_flow_addcode                    | table       |   26 | 360 kB
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        | table       |   38 | 160 kB
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     | table       |   22 | 272 kB
+ ods_szdn_province_border_vehicle_weight_newstructure | table       |   24 | 176 kB
+ opt2_code_map                                        | table       |    4 | 48 kB
+ opt2_id_alloc                                        | table       |    4 | 1912 kB
+ opt2_id_map                                          | table       |    4 | 2048 kB
+ opt2_migration_progress                              | table       |    6 | 32 kB
+ opt2_unmapped                                        | table       |    5 | 16 kB
+ opt2_validation_results                              | table       |    6 | 64 kB
+ search_sync_outbox                                   | table       |   13 | 3096 kB
+ zdata_trail_fitting                                  | partitioned |   19 | 0 bytes
+(25 rows)
+
+== 2. row counts of base tables ==
+                         tbl                          | count 
+------------------------------------------------------+-------
+ ods_cxzt_fwqclls                                     |     3
+ ods_lwzxsfsj_fee_records_01                          |  1016
+ ods_lwzxsfsj_fee_station_enter_01                    |   317
+ ods_lwzxsfsj_fee_station_exit_01                     |   270
+ ods_raw_event_archive                                |     0
+ ods_rt_szdn_snapshot_flow_addcode                    |   936
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |   356
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |   851
+ ods_szdn_province_border_vehicle_weight_newstructure |   300
+ search_sync_outbox                                   |  2159
+ zdata_trail_fitting                                  |   682
+(11 rows)
+
+== 3. trail partitions ==
+ trail_partitions | trail_partitions_total_size 
+------------------+-----------------------------
+               60 | 5368 kB
+(1 row)
+
+         min         |         max         
+---------------------+---------------------
+ 2025-10-01 00:08:16 | 2025-11-28 09:54:26
+(1 row)
+
+== 4. trail constraints / indexes ==
+                 conname                  | contype |     pg_get_constraintdef     
+------------------------------------------+---------+------------------------------
+ pk_opt2_trail_fitting                    | p       | PRIMARY KEY (big_id, extime)
+ uq_opt2_trail_fitting_cid_extime         | u       | UNIQUE (cid, extime)
+ zdata_trail_fitting_opt2_big_id_not_null | n       | NOT NULL big_id
+ zdata_trail_fitting_opt2_extime_not_null | n       | NOT NULL extime
+(4 rows)
+
+            indexname             |                                                       indexdef                                                       
+----------------------------------+----------------------------------------------------------------------------------------------------------------------
+ ix_opt2_trail_fitting_cid        | CREATE INDEX ix_opt2_trail_fitting_cid ON ONLY jl_data01.zdata_trail_fitting USING btree (cid)
+ ix_opt2_trail_fitting_plate_time | CREATE INDEX ix_opt2_trail_fitting_plate_time ON ONLY jl_data01.zdata_trail_fitting USING btree (plate, extime)
+ ix_opt2_trail_fitting_time       | CREATE INDEX ix_opt2_trail_fitting_time ON ONLY jl_data01.zdata_trail_fitting USING btree (extime)
+ pk_opt2_trail_fitting            | CREATE UNIQUE INDEX pk_opt2_trail_fitting ON ONLY jl_data01.zdata_trail_fitting USING btree (big_id, extime)
+ uq_opt2_trail_fitting_cid_extime | CREATE UNIQUE INDEX uq_opt2_trail_fitting_cid_extime ON ONLY jl_data01.zdata_trail_fitting USING btree (cid, extime)
+(5 rows)
+
+== 5. snowflake decode range per table ==
+   tbl   | rows |         min_ts         |         max_ts         | min_worker | max_seq 
+---------+------+------------------------+------------------------+------------+---------
+ addcode |  936 | 2025-09-08 02:51:00+00 | 2025-11-16 07:14:17+00 |          0 |      36
+ outbox  | 2159 | 2026-11-08 16:04:59+00 | 2026-11-08 16:05:49+00 |          0 |    2155
+ trail   |  682 | 2025-09-30 16:08:16+00 | 2025-11-28 01:54:26+00 |          0 |       2
+(3 rows)
+
+== 6. validation summary ==
+ passed | count 
+--------+-------
+ t      |   127
+(1 row)
+
+ check_name | expected | actual 
+------------+----------+--------
+(0 rows)
+
+== 7. unmapped / dirty data ==
+                      table_name                      |   column_name   |   raw_value    | row_count |                       resolution                       
+------------------------------------------------------+-----------------+----------------+-----------+--------------------------------------------------------
+ ods_lwzxsfsj_fee_station_exit_01                     | entollstationid | -1             |       200 | dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL
+ ods_lwzxsfsj_fee_station_exit_01                     | entollstationid | 0              |         1 | dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        | gantryid        | G0002          |       182 | gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        | gantryid        | G0001          |       171 | gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL
+ ods_szdn_province_border_vehicle_weight_newstructure | plateNo         | 车牌           |       189 | 非法车牌→plate 置 NULL（保留行与 axle_weights_bin）
+ ods_szdn_province_border_vehicle_weight_newstructure | plateNo         | 车牌图片未匹配 |        11 | 非法车牌→plate 置 NULL（保留行与 axle_weights_bin）
+(6 rows)
+
+== 8. migration progress ==
+                        table_name                         | legacy_rows | opt2_rows |             checksum             | status |         finished_at          
+-----------------------------------------------------------+-------------+-----------+----------------------------------+--------+------------------------------
+ ods_cxzt_fwqclls_opt2                                     |           3 |         3 | 92359bd06bcce7316af72241ebb471b3 | OK     | 2026-12-24 05:26:07.37954+00
+ ods_lwzxsfsj_fee_records_01_opt2                          |        1016 |      1016 | ca313b9e9dd3bd9cd0fbed833aa6cc5c | OK     | 2026-12-24 05:26:07.37954+00
+ ods_lwzxsfsj_fee_station_enter_01_opt2                    |         317 |       317 | f69af68f0b7b01b289f8139a59e2ec2f | OK     | 2026-12-24 05:26:07.37954+00
+ ods_lwzxsfsj_fee_station_exit_01_opt2                     |         270 |       270 | 51c0a4f1abb313b229c56ac5eb2a71d4 | OK     | 2026-12-24 05:26:07.37954+00
+ ods_rt_szdn_snapshot_flow_addcode_opt2                    |         936 |       936 | 368acc93078e8ea31a3ff68d9ee26131 | OK     | 2026-12-24 05:26:07.37954+00
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2        |         356 |       356 | 99991d6fde7ac7d09d5ee49d47988c48 | OK     | 2026-12-24 05:26:07.37954+00
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2     |         851 |       851 | ef43ef8f40e25103ec38b559d149ece6 | OK     | 2026-12-24 05:26:07.37954+00
+ ods_szdn_province_border_vehicle_weight_newstructure_opt2 |         300 |       300 | bf112d760e3737d22a4787a9298c71d5 | OK     | 2026-12-24 05:26:07.37954+00
+ search_sync_outbox_opt2                                   |        2159 |      2159 | f5e8e36bfc10714cb4a9a5b35bbb66d4 | OK     | 2026-12-24 05:26:07.37954+00
+ zdata_trail_fitting_opt2                                  |         682 |       682 | 7f2c2265af22e3f8cfe56e8dad6c42cf | OK     | 2026-12-24 05:26:07.37954+00
+(10 rows)
+
+== 9. dict / code_map counts ==
+        t         | count 
+------------------+-------
+ dim_gantry       |  1551
+ dim_location     |  2298
+ dim_obu          |   382
+ dim_org          |   481
+ dim_road         |    43
+ dim_section      |    87
+ dim_service_area |   109
+ dim_toll         |   912
+(8 rows)
+
+      domain      | count 
+------------------+-------
+ cameratype       |     4
+ car_brand        |    98
+ cover            |     1
+ datasource       |     4
+ data_type        |     1
+ env_state        |     1
+ fee_rate_version |     4
+ outbox_op        |     3
+ outbox_status    |     3
+ outbox_table     |     1
+ result_type      |     1
+ vehicle_color    |     1
+ vehicle_type     |     1
+(13 rows)
+
+== 10. legacy retained tables ==
+                           relname                           |  size   
+-------------------------------------------------------------+---------
+ ods_cxzt_fwqclls_legacy                                     | 16 kB
+ ods_lwzxsfsj_fee_records_01_legacy                          | 1224 kB
+ ods_lwzxsfsj_fee_station_enter_01_legacy                    | 160 kB
+ ods_lwzxsfsj_fee_station_exit_01_legacy                     | 216 kB
+ ods_rt_szdn_snapshot_flow_addcode_legacy                    | 640 kB
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy        | 296 kB
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy     | 480 kB
+ ods_szdn_province_border_vehicle_weight_newstructure_legacy | 288 kB
+ search_sync_outbox_legacy                                   | 3104 kB
+ zdata_trail_fitting_legacy                                  | 1528 kB
+(10 rows)
+

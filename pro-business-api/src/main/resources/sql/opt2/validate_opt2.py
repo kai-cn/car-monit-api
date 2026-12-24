@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""opt2 迁移校验：行数/金额守恒/唯一性/字典孤儿/雪花布局/轨迹 codec v2 回环/码表覆盖。
+
+输出：
+  - 写入 jl_data01.opt2_validation_results
+  - JSON 报告到 stdout（可重定向到证据文件）
+"""
+import json
+import os
+import re
+import struct
+import sys
+from collections import Counter
+
+import psycopg
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from migrate_opt2 import CONN, decode_trailpoints_v2, STATE_TYPE_INDEX  # noqa: E402
+
+TABLES = [
+    ("ods_rt_szdn_snapshot_flow_addcode", "ods_rt_szdn_snapshot_flow_addcode_opt2", "big_id", 26),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2", "big_id", 38),
+    ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2", "big_id", 22),
+    ("ods_lwzxsfsj_fee_records_01", "ods_lwzxsfsj_fee_records_01_opt2", "big_id", 34),
+    ("ods_lwzxsfsj_fee_station_enter_01", "ods_lwzxsfsj_fee_station_enter_01_opt2", "big_id", 20),
+    ("ods_lwzxsfsj_fee_station_exit_01", "ods_lwzxsfsj_fee_station_exit_01_opt2", "big_id", 32),
+    ("ods_szdn_province_border_vehicle_weight_newstructure", "ods_szdn_province_border_vehicle_weight_newstructure_opt2", "big_id", 24),
+    ("ods_cxzt_fwqclls", "ods_cxzt_fwqclls_opt2", "big_id", 16),
+    ("zdata_trail_fitting", "zdata_trail_fitting_opt2", "big_id", 19),
+    ("search_sync_outbox", "search_sync_outbox_opt2", "id", 13),
+]
+
+results = []
+
+
+def check(cur, name, expected, actual, passed=None):
+    if passed is None:
+        passed = str(expected) == str(actual)
+    results.append({"check": name, "expected": str(expected), "actual": str(actual), "passed": bool(passed)})
+    cur.execute(
+        "INSERT INTO opt2_validation_results (check_name, expected, actual, passed) VALUES (%s,%s,%s,%s)",
+        (name, str(expected), str(actual), bool(passed)),
+    )
+    return passed
+
+
+def scalar(cur, sql, params=None):
+    cur.execute(sql, params or ())
+    return cur.fetchone()[0]
+
+
+def main() -> None:
+    out = {"checks": results}
+    with psycopg.connect(**CONN) as conn, conn.cursor() as cur:
+        cur.execute("TRUNCATE opt2_validation_results")
+
+        # 1. 行数 + 列数
+        for legacy, opt2, pk, ncols in TABLES:
+            lc = scalar(cur, f"SELECT count(*) FROM jl_data01.{legacy}")
+            oc = scalar(cur, f"SELECT count(*) FROM jl_data01.{opt2}")
+            check(cur, f"row_count:{opt2}", lc, oc)
+            cols = scalar(cur, "SELECT count(*) FROM information_schema.columns WHERE table_schema='jl_data01' AND table_name=%s", (opt2,))
+            check(cur, f"column_count:{opt2}", ncols, cols)
+        check(cur, "row_count:ods_raw_event_archive_opt2", 0, scalar(cur, "SELECT count(*) FROM jl_data01.ods_raw_event_archive_opt2"))
+
+        # 2. 雪花 big_id 布局：worker=0, seq<4096, 时间范围合理
+        for legacy, opt2, pk, _ in TABLES:
+            bad = scalar(cur, f"""
+                SELECT count(*) FROM jl_data01.{opt2} t, opt2_snowflake_decode(t.{pk}) d
+                WHERE d.worker_id <> 0 OR d.seq >= 4096
+                   OR d.ts < timestamptz '2024-01-01 00:00:00+00' OR d.ts > now() + interval '1 day'""")
+            check(cur, f"snowflake_layout:{opt2}", 0, bad)
+
+        # 3. 雪花时间与事件时间一致（允许 NULL 事件时间走 fallback；阈值 1s）
+        ts_pairs = [
+            ("ods_rt_szdn_snapshot_flow_addcode", "ods_rt_szdn_snapshot_flow_addcode_opt2", "big_id", "coalesce(l.snapshottime, l.loadtime)"),
+            ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2", "big_id::text", "l.headcapturetime"),
+            ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2", "big_id::text", "l.snapshottime"),
+            ("ods_lwzxsfsj_fee_records_01", "ods_lwzxsfsj_fee_records_01_opt2", "big_id", "l.transtime"),
+            ("ods_lwzxsfsj_fee_station_enter_01", "ods_lwzxsfsj_fee_station_enter_01_opt2", "big_id::text", "l.entime"),
+            ("ods_lwzxsfsj_fee_station_exit_01", "ods_lwzxsfsj_fee_station_exit_01_opt2", "big_id", "l.extime"),
+            ("ods_szdn_province_border_vehicle_weight_newstructure", "ods_szdn_province_border_vehicle_weight_newstructure_opt2", "datauuid", 'l."checkTime"'),
+            ("ods_cxzt_fwqclls", "ods_cxzt_fwqclls_opt2", "big_id::text", "l.crosstime"),
+            ("zdata_trail_fitting", "zdata_trail_fitting_opt2", "cid", "l.extime"),
+            ("search_sync_outbox", "search_sync_outbox_opt2", "id::text", "l.event_time"),
+        ]
+        for legacy, opt2, key_expr, ts_expr in ts_pairs:
+            pk = "id" if opt2 == "search_sync_outbox_opt2" else "big_id"
+            bad = scalar(cur, f"""
+                SELECT count(*) FROM jl_data01.{legacy} l
+                JOIN opt2_id_map m ON m.table_name=%s AND m.old_key = l.{key_expr}
+                JOIN jl_data01.{opt2} o ON o.{pk} = m.new_big_id, opt2_snowflake_decode(o.{pk}) d
+                WHERE {ts_expr} IS NOT NULL
+                  AND abs(extract(epoch FROM (d.ts - ({ts_expr} AT TIME ZONE 'Asia/Shanghai')))) > 1""",
+                        (legacy,))
+            check(cur, f"snowflake_event_time_match:{legacy}", 0, bad)
+
+        # 4. 业务唯一性
+        uniq = [
+            ("addcode.datauuid", "SELECT count(*) - count(DISTINCT datauuid) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 WHERE datauuid IS NOT NULL"),
+            ("prov.datauuid", "SELECT count(*) - count(DISTINCT datauuid) FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2 WHERE datauuid IS NOT NULL"),
+            ("station.datauuid", "SELECT count(*) - count(DISTINCT datauuid) FROM jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 WHERE datauuid IS NOT NULL"),
+            ("weight.datauuid", "SELECT count(*) - count(DISTINCT datauuid) FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2 WHERE datauuid IS NOT NULL"),
+            ("cxzt.datauuid", "SELECT count(*) - count(DISTINCT datauuid) FROM jl_data01.ods_cxzt_fwqclls_opt2 WHERE datauuid IS NOT NULL"),
+            ("trail.cid_extime", "SELECT count(*) - count(DISTINCT (cid, extime)) FROM jl_data01.zdata_trail_fitting_opt2"),
+            ("outbox.event_id", "SELECT count(*) - count(DISTINCT event_id) FROM jl_data01.search_sync_outbox_opt2 WHERE event_id IS NOT NULL"),
+        ]
+        for name, sql in uniq:
+            check(cur, f"unique:{name}", 0, scalar(cur, sql))
+
+        # 5. 金额/重量/里程/坐标守恒
+        sums = [
+            ("fee.fee", "SELECT round(sum(fee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.payfee", "SELECT round(sum(payfee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(pay_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.discountfee", "SELECT round(sum(discountfee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(discount_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.feemileage", "SELECT round(sum(feemileage)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee_mileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.totalweight", "SELECT round(sum(totalweight)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(total_weight)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("exit.fee", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("exit.payfee", "SELECT sum(payfee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(pay_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("exit.transfee", "SELECT sum(transfee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("exit.discountfee", "SELECT sum(discountfee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(discount_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("exit.feemileage", "SELECT sum(feemileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee_mileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("exit.feerate_x10000", "SELECT sum(round(feerate*10000))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee_rate)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
+            ("enter.enweight", "SELECT sum(round(enweight))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01", "SELECT sum(en_weight)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2"),
+            ("enter.transfee_x100", "SELECT sum(round(transfee*100))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01", "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2"),
+            ("weight.vehicle_weight", "SELECT sum(\"vehicleWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(vehicle_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
+            ("weight.over_weight", "SELECT sum(\"overWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(over_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
+            ("weight.limit_weight", "SELECT sum(\"limitWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(limit_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
+            ("weight.load_rate", "SELECT sum(round(\"loadRate\"*10000))::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(load_rate)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
+            ("addcode.lon", "SELECT sum(round(lon*1000000))::bigint FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode", "SELECT sum(lon)::bigint FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2"),
+            ("addcode.lat", "SELECT sum(round(lat*1000000))::bigint FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode", "SELECT sum(lat)::bigint FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2"),
+        ]
+        for name, a_sql, b_sql in sums:
+            check(cur, f"sum:{name}", scalar(cur, a_sql), scalar(cur, b_sql))
+
+        # 6. 字典孤儿
+        orphans = [
+            ("addcode.gantry_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t LEFT JOIN jl_data01.dim_gantry d ON d.gantry_id=t.gantry_id WHERE t.gantry_id IS NOT NULL AND d.gantry_id IS NULL"),
+            ("addcode.road_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t LEFT JOIN jl_data01.dim_road d ON d.road_id=t.road_id WHERE t.road_id IS NOT NULL AND d.road_id IS NULL"),
+            ("addcode.section_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t LEFT JOIN jl_data01.dim_section d ON d.section_id=t.section_id WHERE t.section_id IS NOT NULL AND d.section_id IS NULL"),
+            ("addcode.toll_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.toll_id WHERE t.toll_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("addcode.org_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t LEFT JOIN jl_data01.dim_org d ON d.org_id=t.org_id WHERE t.org_id IS NOT NULL AND d.org_id IS NULL"),
+            ("prov.gantry_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2 t LEFT JOIN jl_data01.dim_gantry d ON d.gantry_id=t.gantry_id WHERE t.gantry_id IS NOT NULL AND d.gantry_id IS NULL"),
+            ("station.toll_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.toll_id WHERE t.toll_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("station.org_id", "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 t LEFT JOIN jl_data01.dim_org d ON d.org_id=t.org_id WHERE t.org_id IS NOT NULL AND d.org_id IS NULL"),
+            ("fee.gantry_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2 t LEFT JOIN jl_data01.dim_gantry d ON d.gantry_id=t.gantry_id WHERE t.gantry_id IS NOT NULL AND d.gantry_id IS NULL"),
+            ("fee.entry_station_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.entry_station_id WHERE t.entry_station_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("fee.obu_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2 t LEFT JOIN jl_data01.dim_obu d ON d.obu_id=t.obu_id WHERE t.obu_id IS NOT NULL AND d.obu_id IS NULL"),
+            ("enter.entry_station_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.entry_station_id WHERE t.entry_station_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("exit.entry_station_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.entry_station_id WHERE t.entry_station_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("exit.exit_station_id", "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.exit_station_id WHERE t.exit_station_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("weight.location_id", "SELECT count(*) FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2 t LEFT JOIN jl_data01.dim_location d ON d.location_id=t.location_id WHERE t.location_id IS NOT NULL AND d.location_id IS NULL"),
+            ("trail.en_station_id", "SELECT count(*) FROM jl_data01.zdata_trail_fitting_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.en_station_id WHERE t.en_station_id IS NOT NULL AND d.toll_id IS NULL"),
+            ("trail.ex_station_id", "SELECT count(*) FROM jl_data01.zdata_trail_fitting_opt2 t LEFT JOIN jl_data01.dim_toll d ON d.toll_id=t.ex_station_id WHERE t.ex_station_id IS NOT NULL AND d.toll_id IS NULL"),
+        ]
+        for name, sql in orphans:
+            check(cur, f"orphan:{name}", 0, scalar(cur, sql))
+
+        # 7. id_map 完整性
+        for legacy, opt2, pk, _ in TABLES:
+            n = scalar(cur, f"SELECT count(*) FROM opt2_id_map WHERE table_name=%s", (legacy,))
+            lc = scalar(cur, f"SELECT count(*) FROM jl_data01.{legacy}")
+            check(cur, f"id_map_rows:{legacy}", lc, n)
+            missing = scalar(cur, f"SELECT count(*) FROM jl_data01.{opt2} o LEFT JOIN opt2_id_map m ON m.table_name=%s AND m.new_big_id=o.{pk} WHERE m.new_big_id IS NULL", (legacy,))
+            check(cur, f"id_map_join:{opt2}", 0, missing)
+
+        # 8. 码表覆盖
+        check(cur, "code_map:datasource_missing", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t
+            LEFT JOIN opt2_code_map m ON m.domain='datasource' AND m.code=t.datasource
+            WHERE t.datasource IS NOT NULL AND m.code IS NULL"""))
+        check(cur, "code_map:car_brand_missing", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 t
+            LEFT JOIN opt2_code_map m ON m.domain='car_brand' AND m.code=t.car_brand
+            WHERE t.car_brand IS NOT NULL AND m.code IS NULL"""))
+        check(cur, "code_map:fee_rate_version_distinct", 4, scalar(cur, "SELECT count(*) FROM opt2_code_map WHERE domain='fee_rate_version'"))
+        check(cur, "code_map:rate_version_null", 0, scalar(cur, "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2 WHERE rate_version IS NULL"))
+
+        # 9. 字典主键上限（smallint 溢出保护）
+        for tbl, col in [("dim_road", "road_id"), ("dim_section", "section_id"), ("dim_org", "org_id"),
+                         ("dim_toll", "toll_id"), ("dim_gantry", "gantry_id"), ("dim_service_area", "service_id")]:
+            mx = scalar(cur, f"SELECT max({col}) FROM jl_data01.{tbl}")
+            check(cur, f"dict_smallint_max:{tbl}", f"<=32767 (max={mx})", f"max={mx}", mx <= 32767)
+            out_of_range = scalar(cur, f"SELECT count(*) FROM jl_data01.{tbl} WHERE {col} > 32767 OR {col} < -32768")
+            check(cur, f"dict_smallint_overflow:{tbl}", 0, out_of_range)
+
+        # 10. 车牌拆分一致性（fee）
+        legacy_plates = scalar(cur, "SELECT count(DISTINCT vehicleplate) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+        opt2_plates = scalar(cur, "SELECT count(DISTINCT (plate, plate_color)) FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2")
+        check(cur, "plate_split:fee_distinct", legacy_plates, opt2_plates)
+
+        # 11. 轨迹 codec v2 回环校验（Python 逐行解码比对）
+        cur.execute("""SELECT o.cid, o.extime, o.point_count, o.trailpoints_bin, o.trail_type,
+                              l.cid, l.trailpoints
+                       FROM jl_data01.zdata_trail_fitting_opt2 o
+                       JOIN opt2_id_map m ON m.table_name='zdata_trail_fitting' AND m.new_big_id = o.big_id
+                       JOIN jl_data01.zdata_trail_fitting l ON l.cid = m.old_key""")
+        rows = cur.fetchall()
+        cur.execute("SELECT location_id, location_code, name, lon, lat FROM jl_data01.dim_location")
+        loc = {}
+        for lid, code, name, lon, lat in cur.fetchall():
+            loc[lid] = (code, name, lon, lat)
+        total_pts = 0
+        bad_rows = 0
+        bad_pts = 0
+        state_counter = Counter()
+        coord_missing_pts = 0
+        legacy_bytes = 0
+        bin_bytes = 0
+        for (cid_b, extime, point_count, blob, ttype, cid_text, legacy_arr) in rows:
+            total_pts += point_count
+            bin_bytes += len(blob)
+            legacy_bytes += sum(len(x.encode("utf-8")) for x in (legacy_arr or []))
+            try:
+                pts = decode_trailpoints_v2(blob)
+            except Exception:
+                bad_rows += 1
+                continue
+            if len(pts) != point_count:
+                bad_rows += 1
+            lpts = [json.loads(x) for x in (legacy_arr or [])]
+            if len(lpts) != len(pts):
+                bad_rows += 1
+                continue
+            for p, lp in zip(pts, lpts):
+                idx = p["state"] | ((p["flags"] & 1) << 2)
+                state_counter[idx] += 1
+                if p["flags"] & 2:
+                    coord_missing_pts += 1
+                if p["loc_id"] not in loc:
+                    bad_pts += 1
+                want_idx = STATE_TYPE_INDEX.get(lp.get("stateType"))
+                pu = bytes.fromhex(str(lp["pointUuid"]).replace("-", ""))
+                if idx != want_idx or p["uuid16"] != pu:
+                    bad_pts += 1
+                from datetime import datetime
+                ct = str(lp["captureTime"]).replace("Z", "+00:00")
+                dtv = datetime.fromisoformat(ct)
+                if int(round(dtv.timestamp() * 1000)) != p["t_ms"]:
+                    bad_pts += 1
+        check(cur, "trail_rows_decoded", len(rows), 682)
+        check(cur, "trail_bad_rows", 0, bad_rows)
+        check(cur, "trail_bad_points", 0, bad_pts)
+        check(cur, "trail_total_points", 11139, total_pts)
+        check(cur, "trail_point_count_sum", 11139, scalar(cur, "SELECT sum(point_count) FROM jl_data01.zdata_trail_fitting_opt2"))
+        out["trail"] = {
+            "rows": len(rows), "total_points": total_pts, "bad_rows": bad_rows, "bad_points": bad_pts,
+            "state_type_index_hist": dict(state_counter), "coord_missing_points": coord_missing_pts,
+            "legacy_json_bytes": legacy_bytes, "codec_v2_bytes": bin_bytes,
+            "bytes_per_point_legacy": round(legacy_bytes / total_pts, 2),
+            "bytes_per_point_v2": round(bin_bytes / total_pts, 2),
+            "size_ratio": round(bin_bytes / legacy_bytes, 4),
+        }
+
+        # 12. 称重 axle_weights_bin 逐行比对
+        cur.execute("""SELECT o.axle_weights_bin, l."axleArray", o.axle_num
+                       FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2 o
+                       JOIN opt2_id_map m ON m.table_name='ods_szdn_province_border_vehicle_weight_newstructure' AND m.new_big_id=o.big_id
+                       JOIN jl_data01.ods_szdn_province_border_vehicle_weight_newstructure l ON l.datauuid=m.old_key""")
+        wbad = 0
+        for blob, arr_s, axle_num in cur.fetchall():
+            arr = json.loads(arr_s) if arr_s else []
+            exp = bytearray([len(arr) & 0xFF])
+            for a in arr:
+                exp += struct.pack(">H", int(a["axleInfo"]))
+            if bytes(exp) != bytes(blob) or len(arr) != axle_num:
+                wbad += 1
+        check(cur, "weight_axle_bin_roundtrip", 0, wbad)
+
+        # 13. 未映射/脏数据摘要
+        cur.execute("SELECT table_name, column_name, raw_value, row_count, resolution FROM opt2_unmapped ORDER BY 1,2,4 DESC")
+        unmapped = [
+            {"table": t, "column": c, "raw": r, "rows": n, "resolution": res}
+            for t, c, r, n, res in cur.fetchall()
+        ]
+        out["unmapped"] = unmapped
+
+        # 14. 表/索引体积摘要
+        cur.execute("""SELECT c.relname, pg_size_pretty(pg_total_relation_size(c.oid)),
+                              pg_size_pretty(pg_relation_size(c.oid)),
+                              pg_size_pretty(pg_indexes_size(c.oid))
+                       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                       WHERE n.nspname='jl_data01' AND c.relkind='r'
+                         AND (c.relname LIKE '%_opt2' OR c.relname LIKE 'dim_%' OR c.relname LIKE 'opt2_%')
+                       ORDER BY pg_total_relation_size(c.oid) DESC""")
+        out["sizes"] = [
+            {"table": r, "total": t, "heap": h, "indexes": i} for r, t, h, i in cur.fetchall()
+        ]
+
+        # 15. 字典行数摘要
+        dict_counts = {}
+        for t in ["dim_road", "dim_section", "dim_org", "dim_toll", "dim_gantry", "dim_service_area", "dim_obu", "dim_location"]:
+            dict_counts[t] = scalar(cur, f"SELECT count(*) FROM jl_data01.{t}")
+        out["dictionaries"] = dict_counts
+        out["code_map"] = {
+            d: n for d, n in cur.execute("SELECT domain, count(*) FROM opt2_code_map GROUP BY 1 ORDER BY 1").fetchall()
+        }
+        out["passed"] = sum(1 for r in results if r["passed"])
+        out["failed"] = sum(1 for r in results if not r["passed"])
+        out["failed_checks"] = [r for r in results if not r["passed"]]
+        conn.commit()
+    json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()

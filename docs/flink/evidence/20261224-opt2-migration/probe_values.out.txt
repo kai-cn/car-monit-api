@@ -1,0 +1,56 @@
+== lane suffix patterns ==
+ods_lwzxsfsj_fee_station_enter_01 entolllaneid distinct 199 top tails [('30', 106), ('20', 97), ('10', 76), ('40', 19), ('50', 9), ('70', 6), ('90', 2), ('80', 1)]
+ods_lwzxsfsj_fee_station_exit_01 entolllaneid distinct 44 top tails [('-1', 200), ('10', 24), ('20', 22), ('30', 18), ('40', 2), ('04', 1), ('90', 1), ('50', 1)]
+ods_lwzxsfsj_fee_station_exit_01 extolllaneid distinct 49 top tails [('20', 123), ('30', 114), ('10', 17), ('40', 10), ('50', 3), ('60', 2), ('90', 1)]
+zdata_trail_fitting entolllaneid distinct 276 top tails [('30', 284), ('10', 168), ('20', 84), ('40', 46), ('50', 29), ('70', 16), ('2', 14), ('00', 11)]
+zdata_trail_fitting extolllaneid distinct 350 top tails [('40', 170), ('30', 102), ('20', 98), ('10', 97), ('50', 82), ('2', 30), ('60', 25), ('00', 21)]
+== station code formats ==
+ods_lwzxsfsj_fee_station_enter_01 entollstationid distinct 141 lens [(14, 317)] sample ['G0070360010060', 'S0019360170030', 'G060N360210010']
+ods_lwzxsfsj_fee_station_exit_01 entollstationid distinct 32 lens [(2, 200), (14, 69), (1, 1)] sample ['-1', '-1', '-1']
+ods_lwzxsfsj_fee_station_exit_01 extollstationid distinct 28 lens [(14, 270)] sample ['G0070360040080', 'G0070360040080', 'G0070360040080']
+zdata_trail_fitting entollstationid distinct 223 lens [(14, 661), (19, 21)] sample ['G1517360580030', 'G1517360580030', 'G1517360580030']
+zdata_trail_fitting extollstationid distinct 201 lens [(14, 641), (19, 41)] sample ['G0045360150030', 'G1517360580030', 'S0046360380010']
+ods_szdn_toll toll_code distinct 321 lens [(14, 249), (16, 49), (19, 10), (20, 4), (15, 4)] sample ['S43361002F0020', 'G76360703F0020', 'G56361130F0050']
+== toll hex match ==
+[(0, 1016)]
+[('S43361002F0020', '抚州东收费站', None, 'S0043360010020'), ('G76360703F0020', '唐江收费站', None, 'G0076360270010'), ('G56361130F0050', '赋春收费站', None, 'G0056360230020')]
+== uuid/guid formats ==
+prov.guid [('20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6',), ('20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB',), ('20250909101007_0824A1096A2C2CDE4D51A5ABD3757DB7',)]
+prov guid after_ pattern [(356, 356, 354)]
+prov datauuid [('6cf53643-0190-4d06-8db3-6e8d60e23742',), ('8a0ba0dc-0ea8-4ca3-9742-3b390561df57',)]
+addcode datauuid bad [(0,)]
+weight datauuid sample [('18f8e2af-6ebe-4b33-8f37-a688f441de37',), ('7379e7aa-e325-449b-9728-b8f6940c77f1',)]
+weight datauuid bad [(0,)]
+outbox event_id bad [(0,)]
+outbox id range [(1, 2191)]
+outbox event_time distinct [(datetime.datetime(2026, 11, 9, 0, 5, 49), 2156), (datetime.datetime(2026, 11, 9, 0, 5, 29), 2), (datetime.datetime(2026, 11, 9, 0, 4, 59), 1)]
+fee vehicleplate suffix bad [(0,)]
+exit exvehicleid suffix bad [(0,)]
+enter identifyvehicleid suffix bad [(0,)]
+trail plates suffix [(0, 0)]
+trail extime range [(datetime.datetime(2025, 10, 1, 0, 8, 16), datetime.datetime(2025, 11, 28, 9, 54, 26))]
+addcode 36 rows sample [('fed618f6b3494b5cb93e776ef9ebe7c8', None, None, None, None), ('f85768e37190448f9f0e49ad380b8a97', None, None, None, None), ('7d3d44b1da2441c9a8891409e1397394', None, None, None, None)]
+fee entollstationhex sample [('36013BC7', 198), ('00451605', 76), ('00300281', 38), ('360102C4', 38), ('21010518', 30)]
+terminalno bad hex [(0,)] [(0,)] [(12, 8)]
+weight plateNo samples [('车牌', 189), ('车牌图片未匹配', 11), ('沪EL0378', 1), ('粤S99G3P', 1), ('赣A12589', 1)]
+weight axleArray sample [('[{"axleNo":1,"axleInfo":7140,"axleDistance":0.0,"axleSpeed":67},{"axleNo":2,"axleInfo":7657,"axleDistance":11.0,"axleSpeed":67},{"axleNo":3,"axleInfo":8801,"axleDistance":4.0,"axleSpeed":67},{"axleNo":4,"axleInfo":11624,"axleDistance":31.0,"axleSpeed":67},{"axleNo":5,"axleInfo":8944,"axleDistance":4.0,"axleSpeed":67},{"axleNo":6,"axleInfo":8481,"axleDistance":4.0,"axleSpeed":67}]',)]
+weight vehicleSpeed max [(41, 149)]
+weight datauuid match loc? [(0,)]
+fee obusn/obumac sample [('1101190170001984', '142C8E7C'), ('3401190412268F78', '67AA0E5B'), ('1101615080095582', '3D70783C')]
+fee entollstationhex vs toll_code prefix [(0,)]
+fee entolllaneid formats [('03', 274), ('01', 235), ('02', 156), ('72', 74), ('05', 42), (None, 39)]
+station orgcode/org_code [(792,)]
+addcode org match lpad? [(900,)]
+station tollcode match [(792,)]
+ods_szdn_service sample [(1, 'G0321', '45L4479928780847000', 'G0321361123W0010', '三清山西服务区', '1204.55005', '1', '景德镇管理中心', '030000009', '117.99355545361145', '28.78460594859297', datetime.datetime(2012, 12, 1, 0, 0), 118, '200R503210756000', '德上', '361123', '江西省上饶市玉山县', '1', '1', '8ab6fb55dfd3466886ad48945a2f0efb', '0e2b4a72c3494fcc985faa0ccc04f369', '865539c6db3a41369d973895e8578239,0278bf9ff04b48bba187dcf40abcb567,e5847ca86f8244b2b2e44093adc7525d,facd8c91f266455493316d3264eba154', None, 2, '1', '0', '0', '1', '1', '1', '邱小东 15779917296', '景德镇分公司', '顾慧琴 18046610118', '畅行公司', '三清山西服务区'), (15, 'G35', '45L4468628380847000', 'G35360603W0010', '余江服务区', '1121.31006', '1', '南昌东管理中心', '020110017', '116.86413842588726', '28.379410640007798', datetime.datetime(2007, 11, 1, 0, 0), 125, '200R500350695001', '景鹰', '360603', '江西省鹰潭市余江区', '1', '1', '9b4227e319964437810802f8db70dc5d', 'c1e4f5dc413d42bab430a1dccb3ed3b0', 'ad15755ae9ba4f3483b98200c19ab9bf,87b76ed318f8417fac3cfdcff5b8666d,016d77084b43425387a7c8c95f3bc85b,1650a8afb27440f99486a09dcaf90a4c', None, 4, '1', '0', '1', '1', '1', '1', '罗国勇 13970943339', '上饶分公司', '徐鹏 18507016660', '畅行公司', '余江服务区')]
+Traceback (most recent call last):
+  File "/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261224-opt2-migration/scripts/probe_values.py", line 81, in <module>
+    print("ods_szdn_gantry cols sample", q("select gantry_code, gantry_name, road_code, section_code, toll_code, org_code, hex_code, pile_no, longitude, latitude from jl_data01.ods_szdn_gantry limit 1"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261224-opt2-migration/scripts/probe_values.py", line 13, in q
+    cur.execute(sql)
+  File "/home/dev/.local/lib/python3.11/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedColumn: column "longitude" does not exist
+LINE 1: ...ion_code, toll_code, org_code, hex_code, pile_no, longitude,...
+                                                             ^

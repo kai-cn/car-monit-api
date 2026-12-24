@@ -1,0 +1,12862 @@
+{
+ "ods_rt_szdn_snapshot_flow_addcode": {
+  "rows": 936,
+  "columns": {
+   "big_id": {
+    "type": "character varying",
+    "non_null": 936,
+    "distinct": 936
+   },
+   "datasource": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 1,
+    "values": [
+     [
+      "ZdTrails:GantryCapture",
+      900
+     ],
+     [
+      null,
+      36
+     ]
+    ]
+   },
+   "cameratype": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 3,
+    "values": [
+     [
+      "GantryHuawei",
+      701
+     ],
+     [
+      "GantryXinluwei",
+      196
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "GantryHaikang",
+      3
+     ]
+    ]
+   },
+   "deviceid": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 265
+   },
+   "gantrycode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 249
+   },
+   "gantryname": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 249
+   },
+   "roadcode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 26,
+    "values": [
+     [
+      "G35",
+      330
+     ],
+     [
+      "G45",
+      169
+     ],
+     [
+      "G1517",
+      107
+     ],
+     [
+      "G76",
+      67
+     ],
+     [
+      "G70",
+      58
+     ],
+     [
+      "G6011",
+      47
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "S81",
+      28
+     ],
+     [
+      "G56",
+      26
+     ],
+     [
+      "S46",
+      13
+     ],
+     [
+      "S22",
+      12
+     ],
+     [
+      "G72",
+      7
+     ],
+     [
+      "G60",
+      5
+     ],
+     [
+      "S41",
+      5
+     ],
+     [
+      "G6021",
+      4
+     ],
+     [
+      "S30",
+      3
+     ],
+     [
+      "S69",
+      3
+     ],
+     [
+      "G6001",
+      2
+     ],
+     [
+      "S36",
+      2
+     ],
+     [
+      "S37",
+      2
+     ],
+     [
+      "S43",
+      2
+     ],
+     [
+      "S61",
+      2
+     ],
+     [
+      "S89",
+      2
+     ],
+     [
+      "G0321",
+      1
+     ],
+     [
+      "S32",
+      1
+     ],
+     [
+      "S38",
+      1
+     ],
+     [
+      "S42",
+      1
+     ]
+    ]
+   },
+   "roadname": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 26,
+    "values": [
+     [
+      "济广高速公路",
+      330
+     ],
+     [
+      "大广高速公路",
+      169
+     ],
+     [
+      "莆炎高速公路",
+      107
+     ],
+     [
+      "厦蓉高速公路",
+      67
+     ],
+     [
+      "福银高速公路",
+      58
+     ],
+     [
+      "南韶高速公路",
+      47
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "修大高速公路",
+      28
+     ],
+     [
+      "杭瑞高速公路",
+      26
+     ],
+     [
+      "抚吉高速公路",
+      13
+     ],
+     [
+      "都九高速公路",
+      12
+     ],
+     [
+      "泉南高速公路",
+      7
+     ],
+     [
+      "宁定高速公路",
+      5
+     ],
+     [
+      "沪昆高速公路",
+      5
+     ],
+     [
+      "杭长高速公路",
+      4
+     ],
+     [
+      "樟吉高速公路",
+      3
+     ],
+     [
+      "永武高速公路",
+      3
+     ],
+     [
+      "上莲高速公路",
+      2
+     ],
+     [
+      "九江绕城高速公路",
+      2
+     ],
+     [
+      "南昌绕城高速公路",
+      2
+     ],
+     [
+      "吉安绕城高速公路",
+      2
+     ],
+     [
+      "宜丰联络线公路",
+      2
+     ],
+     [
+      "抚州东外环高速公路",
+      2
+     ],
+     [
+      "东昌高速公路",
+      1
+     ],
+     [
+      "修平高速公路",
+      1
+     ],
+     [
+      "德上高速公路",
+      1
+     ],
+     [
+      "昌栗高速公路",
+      1
+     ]
+    ]
+   },
+   "sectioncode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 48,
+    "values": [
+     [
+      "200R500350695000",
+      212
+     ],
+     [
+      "200R500450649000",
+      143
+     ],
+     [
+      "200R500350729000",
+      113
+     ],
+     [
+      "200R515170829000",
+      92
+     ],
+     [
+      "200R500700553000",
+      47
+     ],
+     [
+      "200R500760756000",
+      39
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "200R50081360780003",
+      27
+     ],
+     [
+      "200R500760712000",
+      26
+     ],
+     [
+      "200R560110793000",
+      25
+     ],
+     [
+      "200R500450642000",
+      24
+     ],
+     [
+      "200R560110793001",
+      19
+     ],
+     [
+      "200R00223600000611000",
+      12
+     ],
+     [
+      "200R50046360756000",
+      12
+     ],
+     [
+      "200R515170663000",
+      10
+     ],
+     [
+      "200R500560611000",
+      8
+     ],
+     [
+      "200R00560000000553000",
+      7
+     ],
+     [
+      "200R50022360804000",
+      7
+     ],
+     [
+      "200R500700853000",
+      7
+     ],
+     [
+      "200R500350729001",
+      5
+     ],
+     [
+      "200R50041360804000",
+      5
+     ],
+     [
+      "200R515170757000",
+      5
+     ],
+     [
+      "200R500560683000",
+      4
+     ],
+     [
+      "200R500700657000",
+      4
+     ],
+     [
+      "200R500720756000",
+      4
+     ],
+     [
+      "200R50030360741000",
+      3
+     ],
+     [
+      "200R50047360804000",
+      3
+     ],
+     [
+      "200R50069360642000",
+      3
+     ],
+     [
+      "200R500720729000",
+      3
+     ],
+     [
+      "200R560010590000",
+      3
+     ],
+     [
+      "200R00363600000852000",
+      2
+     ],
+     [
+      "200R50037360780000",
+      2
+     ],
+     [
+      "200R50043360840000",
+      2
+     ],
+     [
+      "200R500450697001",
+      2
+     ],
+     [
+      "200R500600657000",
+      2
+     ],
+     [
+      "200R50061360829000",
+      2
+     ],
+     [
+      "200R500760733000",
+      2
+     ],
+     [
+      "200R560010576000",
+      2
+     ],
+     [
+      "200R560210741000",
+      2
+     ],
+     [
+      "200R50032360804000",
+      1
+     ],
+     [
+      "200R50038360793000",
+      1
+     ],
+     [
+      "200R50042360804000",
+      1
+     ],
+     [
+      "200R50046360791000",
+      1
+     ],
+     [
+      "200R50081360804000",
+      1
+     ],
+     [
+      "200R500890767100",
+      1
+     ],
+     [
+      "200R50089360780000",
+      1
+     ],
+     [
+      "200R503210756000",
+      1
+     ],
+     [
+      "200R560210744000",
+      1
+     ],
+     [
+      "200R560210745000",
+      1
+     ]
+    ]
+   },
+   "sectionname": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 44,
+    "values": [
+     [
+      "景鹰",
+      212
+     ],
+     [
+      "泰赣",
+      143
+     ],
+     [
+      "鹰瑞北",
+      113
+     ],
+     [
+      "广吉",
+      92
+     ],
+     [
+      "昌九",
+      54
+     ],
+     [
+      "昌宁",
+      44
+     ],
+     [
+      "赣崇",
+      39
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "宜遂",
+      27
+     ],
+     [
+      "昌泰",
+      27
+     ],
+     [
+      "瑞赣",
+      26
+     ],
+     [
+      "九景",
+      20
+     ],
+     [
+      "抚吉",
+      12
+     ],
+     [
+      "泰井",
+      10
+     ],
+     [
+      "乐温",
+      7
+     ],
+     [
+      "都九",
+      7
+     ],
+     [
+      "井睦",
+      5
+     ],
+     [
+      "宁安",
+      5
+     ],
+     [
+      "鹰瑞南",
+      5
+     ],
+     [
+      "吉莲",
+      4
+     ],
+     [
+      "景婺黄",
+      4
+     ],
+     [
+      "温沙",
+      4
+     ],
+     [
+      "昌宁联络线",
+      3
+     ],
+     [
+      "永武",
+      3
+     ],
+     [
+      "温厚",
+      3
+     ],
+     [
+      "石吉",
+      3
+     ],
+     [
+      "九绕",
+      2
+     ],
+     [
+      "吉安绕城",
+      2
+     ],
+     [
+      "宜丰联络线",
+      2
+     ],
+     [
+      "德昌",
+      2
+     ],
+     [
+      "抚州东外环",
+      2
+     ],
+     [
+      "昌金",
+      2
+     ],
+     [
+      "武吉南",
+      2
+     ],
+     [
+      "生厚",
+      2
+     ],
+     [
+      "隘瑞",
+      2
+     ],
+     [
+      "东昌",
+      1
+     ],
+     [
+      "修平",
+      1
+     ],
+     [
+      "奉铜",
+      1
+     ],
+     [
+      "德上",
+      1
+     ],
+     [
+      "昌奉",
+      1
+     ],
+     [
+      "昌栗",
+      1
+     ],
+     [
+      "萍乡莲花",
+      1
+     ],
+     [
+      "萍洪",
+      1
+     ],
+     [
+      "金抚",
+      1
+     ],
+     [
+      "铜万",
+      1
+     ]
+    ]
+   },
+   "tollcode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 129
+   },
+   "tollname": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 129
+   },
+   "orgcode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 11,
+    "values": [
+     [
+      "030000011",
+      251
+     ],
+     [
+      "030000006",
+      132
+     ],
+     [
+      "030000009",
+      119
+     ],
+     [
+      "020110017",
+      107
+     ],
+     [
+      "030000007",
+      85
+     ],
+     [
+      "020000253",
+      73
+     ],
+     [
+      "030000255",
+      60
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "020110016",
+      29
+     ],
+     [
+      "030000254",
+      27
+     ],
+     [
+      "030000008",
+      10
+     ],
+     [
+      "030000010",
+      7
+     ]
+    ]
+   },
+   "orgname": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 11,
+    "values": [
+     [
+      "吉安东管理中心",
+      251
+     ],
+     [
+      "抚州管理中心",
+      132
+     ],
+     [
+      "景德镇管理中心",
+      119
+     ],
+     [
+      "南昌东管理中心",
+      107
+     ],
+     [
+      "赣州管理中心",
+      85
+     ],
+     [
+      "吉安西管理中心",
+      73
+     ],
+     [
+      "南昌北管理中心",
+      60
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "南昌南管理中心",
+      29
+     ],
+     [
+      "九江管理中心",
+      27
+     ],
+     [
+      "宜春管理中心",
+      10
+     ],
+     [
+      "南昌西管理中心",
+      7
+     ]
+    ]
+   },
+   "hexcode": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 246
+   },
+   "direction": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      536
+     ],
+     [
+      "1",
+      364
+     ],
+     [
+      null,
+      36
+     ]
+    ]
+   },
+   "pileno": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 248
+   },
+   "lon": {
+    "type": "numeric",
+    "non_null": 900,
+    "distinct": 248
+   },
+   "lat": {
+    "type": "numeric",
+    "non_null": 900,
+    "distinct": 249
+   },
+   "deviceip": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 265
+   },
+   "siteid": {
+    "type": "integer",
+    "non_null": 900,
+    "distinct": 11,
+    "values": [
+     [
+      "11",
+      267
+     ],
+     [
+      "9",
+      214
+     ],
+     [
+      "5",
+      164
+     ],
+     [
+      "3",
+      85
+     ],
+     [
+      "7",
+      67
+     ],
+     [
+      "12",
+      57
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "1",
+      20
+     ],
+     [
+      "4",
+      10
+     ],
+     [
+      "8",
+      7
+     ],
+     [
+      "6",
+      5
+     ],
+     [
+      "10",
+      4
+     ]
+    ]
+   },
+   "laneid": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 4,
+    "values": [
+     [
+      "2",
+      490
+     ],
+     [
+      "3",
+      236
+     ],
+     [
+      "1",
+      152
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "0",
+      22
+     ]
+    ]
+   },
+   "snapshottimeunix": {
+    "type": "bigint",
+    "non_null": 900,
+    "distinct": 897
+   },
+   "snapshottime": {
+    "type": "timestamp without time zone",
+    "non_null": 900,
+    "distinct": 897
+   },
+   "receivedtimeunix": {
+    "type": "bigint",
+    "non_null": 900,
+    "distinct": 899
+   },
+   "receivedtime": {
+    "type": "timestamp without time zone",
+    "non_null": 900,
+    "distinct": 899
+   },
+   "platenumber": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 479
+   },
+   "platecolor": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 6,
+    "values": [
+     [
+      "蓝色",
+      474
+     ],
+     [
+      "黄色",
+      339
+     ],
+     [
+      "渐变绿底黑字",
+      72
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "绿色",
+      9
+     ],
+     [
+      "未知",
+      4
+     ],
+     [
+      "白色",
+      2
+     ]
+    ]
+   },
+   "platecolorcode": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 6,
+    "values": [
+     [
+      "1",
+      474
+     ],
+     [
+      "2",
+      339
+     ],
+     [
+      "94",
+      72
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "5",
+      9
+     ],
+     [
+      "0",
+      4
+     ],
+     [
+      "4",
+      2
+     ]
+    ]
+   },
+   "platetype": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 7,
+    "values": [
+     [
+      "普通蓝牌",
+      419
+     ],
+     [
+      "普通单层黄牌",
+      204
+     ],
+     [
+      "未知",
+      196
+     ],
+     [
+      "新能源牌",
+      72
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "未知类型",
+      4
+     ],
+     [
+      "标准民用车与军车",
+      3
+     ],
+     [
+      "白色警牌",
+      2
+     ]
+    ]
+   },
+   "platetypecode": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 6,
+    "values": [
+     [
+      "4",
+      419
+     ],
+     [
+      "1",
+      204
+     ],
+     [
+      "0",
+      200
+     ],
+     [
+      "5",
+      72
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "22",
+      3
+     ],
+     [
+      "10",
+      2
+     ]
+    ]
+   },
+   "plateconfidence": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 64
+   },
+   "carbrand": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 96
+   },
+   "carcolor": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 17,
+    "values": [
+     [
+      "白色",
+      303
+     ],
+     [
+      "未知",
+      195
+     ],
+     [
+      "红色",
+      121
+     ],
+     [
+      "黑色",
+      115
+     ],
+     [
+      "蓝色",
+      50
+     ],
+     [
+      "灰色(银色)",
+      49
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "黄色",
+      22
+     ],
+     [
+      "绿色",
+      15
+     ],
+     [
+      "棕色",
+      13
+     ],
+     [
+      "银色",
+      5
+     ],
+     [
+      "金色",
+      4
+     ],
+     [
+      "紫色",
+      2
+     ],
+     [
+      "车身颜色:灰",
+      2
+     ],
+     [
+      "桔色",
+      1
+     ],
+     [
+      "车身颜色:红",
+      1
+     ],
+     [
+      "车身颜色:黄",
+      1
+     ],
+     [
+      "青色",
+      1
+     ]
+    ]
+   },
+   "carcolorcode": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 14,
+    "values": [
+     [
+      "16",
+      303
+     ],
+     [
+      "0",
+      195
+     ],
+     [
+      "4",
+      122
+     ],
+     [
+      "12",
+      115
+     ],
+     [
+      "14",
+      51
+     ],
+     [
+      "5",
+      50
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "3",
+      23
+     ],
+     [
+      "8",
+      15
+     ],
+     [
+      "10",
+      13
+     ],
+     [
+      "7",
+      5
+     ],
+     [
+      "2",
+      4
+     ],
+     [
+      "9",
+      2
+     ],
+     [
+      "1",
+      1
+     ],
+     [
+      "11",
+      1
+     ]
+    ]
+   },
+   "cartype": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 12,
+    "values": [
+     [
+      "轿车",
+      234
+     ],
+     [
+      "一型客车",
+      187
+     ],
+     [
+      "货车",
+      167
+     ],
+     [
+      "SUV",
+      157
+     ],
+     [
+      "小货车",
+      80
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "客车",
+      33
+     ],
+     [
+      "高危车",
+      10
+     ],
+     [
+      "四型货车",
+      9
+     ],
+     [
+      "MPV",
+      7
+     ],
+     [
+      "面包车",
+      7
+     ],
+     [
+      "未知",
+      5
+     ],
+     [
+      "中型客车",
+      4
+     ]
+    ]
+   },
+   "cartypecode": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 12,
+    "values": [
+     [
+      "9",
+      234
+     ],
+     [
+      "11",
+      187
+     ],
+     [
+      "16",
+      167
+     ],
+     [
+      "10",
+      157
+     ],
+     [
+      "22",
+      80
+     ],
+     [
+      null,
+      36
+     ],
+     [
+      "8",
+      33
+     ],
+     [
+      "3",
+      10
+     ],
+     [
+      "25",
+      9
+     ],
+     [
+      "27",
+      7
+     ],
+     [
+      "5",
+      7
+     ],
+     [
+      "0",
+      5
+     ],
+     [
+      "24",
+      4
+     ]
+    ]
+   },
+   "cardirection": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "snappicturepath": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 899
+   },
+   "loadtime": {
+    "type": "timestamp without time zone",
+    "non_null": 900,
+    "distinct": 756
+   },
+   "gradelevel": {
+    "type": "smallint",
+    "non_null": 900,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      900
+     ],
+     [
+      null,
+      36
+     ]
+    ]
+   },
+   "datauuid": {
+    "type": "character varying",
+    "non_null": 900,
+    "distinct": 900
+   },
+   "reserve3": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   }
+  }
+ },
+ "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+  "rows": 356,
+  "columns": {
+   "big_id": {
+    "type": "bigint",
+    "non_null": 356,
+    "distinct": 356
+   },
+   "deviceip": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 5,
+    "values": [
+     [
+      "36.101.189.5",
+      172
+     ],
+     [
+      "36.101.188.5",
+      101
+     ],
+     [
+      "36.121.40.5",
+      47
+     ],
+     [
+      "36.121.39.5",
+      33
+     ],
+     [
+      "36.106.100.26",
+      3
+     ]
+    ]
+   },
+   "tailcapturetimeunix": {
+    "type": "bigint",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "-28800",
+      356
+     ]
+    ]
+   },
+   "tailcapturetime": {
+    "type": "timestamp without time zone",
+    "non_null": 356,
+    "distinct": 1
+   },
+   "extendattribute": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "{\"coldchainVehicle\":0,\"containerVehicle\":0,\"containerCount\":0,\"tractorVehicle\":0,\"carColor\":null,\"carBrand\":null,\"carBrandKind\":null}",
+      3
+     ]
+    ]
+   },
+   "smallsideimagewidth": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "axletype": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "1+1",
+      1
+     ],
+     [
+      "1+1+2",
+      1
+     ],
+     [
+      "1+22+222",
+      1
+     ]
+    ]
+   },
+   "smallsideimageheight": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "platecolorcode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 5,
+    "values": [
+     [
+      "1",
+      290
+     ],
+     [
+      "5",
+      37
+     ],
+     [
+      "2",
+      26
+     ],
+     [
+      "6",
+      2
+     ],
+     [
+      "4",
+      1
+     ]
+    ]
+   },
+   "platecolor": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 5,
+    "values": [
+     [
+      "蓝色",
+      290
+     ],
+     [
+      "渐变绿色",
+      37
+     ],
+     [
+      "黄色",
+      26
+     ],
+     [
+      "黄绿双拼色",
+      2
+     ],
+     [
+      "白色",
+      1
+     ]
+    ]
+   },
+   "cover": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "正常",
+      356
+     ]
+    ]
+   },
+   "averageauthoritative": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 3,
+    "values": [
+     [
+      "99",
+      353
+     ],
+     [
+      "90",
+      2
+     ],
+     [
+      "87",
+      1
+     ]
+    ]
+   },
+   "headlanecode": {
+    "type": "smallint",
+    "non_null": 3,
+    "distinct": 2,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "1",
+      2
+     ],
+     [
+      "2",
+      1
+     ]
+    ]
+   },
+   "specialvehicle": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      353
+     ],
+     [
+      "0",
+      3
+     ]
+    ]
+   },
+   "carlength": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1737",
+      1
+     ],
+     [
+      "2290",
+      1
+     ],
+     [
+      "536",
+      1
+     ]
+    ]
+   },
+   "resulttype": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "视频流",
+      3
+     ]
+    ]
+   },
+   "carhight": {
+    "type": "smallint",
+    "non_null": 353,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      null,
+      3
+     ]
+    ]
+   },
+   "carmodelscode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1",
+      1
+     ],
+     [
+      "10",
+      1
+     ],
+     [
+      "7",
+      1
+     ]
+    ]
+   },
+   "carmodels": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "未知",
+      353
+     ],
+     [
+      "一型客车",
+      1
+     ],
+     [
+      "三型货车",
+      1
+     ],
+     [
+      "六型货车",
+      1
+     ]
+    ]
+   },
+   "laneposition": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "firstauthoritative": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "99",
+      353
+     ],
+     [
+      "0",
+      3
+     ]
+    ]
+   },
+   "tailplateimageheight": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "axlecount": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "3",
+      1
+     ],
+     [
+      "6",
+      1
+     ]
+    ]
+   },
+   "plateimagewidth": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "171",
+      1
+     ],
+     [
+      "172",
+      1
+     ],
+     [
+      "185",
+      1
+     ]
+    ]
+   },
+   "specialclass": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tailplatenumber": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tailimage": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "sidecapturetimeunix": {
+    "type": "bigint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "-28800",
+      353
+     ],
+     [
+      "1757381660",
+      1
+     ],
+     [
+      "1757381706",
+      1
+     ],
+     [
+      "1757381801",
+      1
+     ]
+    ]
+   },
+   "sidecapturetime": {
+    "type": "timestamp without time zone",
+    "non_null": 356,
+    "distinct": 4
+   },
+   "sidelanecode": {
+    "type": "smallint",
+    "non_null": 3,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "1",
+      3
+     ]
+    ]
+   },
+   "wheelbase": {
+    "type": "smallint",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "1013",
+      1
+     ],
+     [
+      "1699",
+      1
+     ],
+     [
+      "306",
+      1
+     ]
+    ]
+   },
+   "attached": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "{\"pic_Width\":1836,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":1535,\"car_top_pos\":1073,\"car_bottom_pos\":1548,\"car_height_pixel\":475,\"car_length_pixel\":1235,\"car_axlbase_pixel\":95,\"car_length\":536,\"car_hight\":0,\"wheelbase\":306,\"nWheelCnt\":4,\"CarType\":1,\"AxleType\":0,\"WXPCharIndex\":-1,\"specialVehicle\":0,\"wheel_describe\":[{\"m_nLeft\":1202,\"m_nTop\":1449,\"m_nRight\":1386,\"m_nBottom\":1535,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":501,\"m_nTop\":1451,\"m_nRight\":676,\"m_nBottom\":1539,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0}]}",
+      1
+     ],
+     [
+      "{\"pic_Width\":3964,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":3660,\"car_top_pos\":586,\"car_bottom_pos\":1634,\"car_height_pixel\":1048,\"car_length_pixel\":3360,\"car_axlbase_pixel\":15945928,\"car_length\":1737,\"car_hight\":0,\"wheelbase\":1013,\"nWheelCnt\":8,\"CarType\":13,\"AxleType\":4,\"WXPCharIndex\":-1,\"specialVehicle\":0,\"wheel_describe\":[{\"m_nLeft\":3073,\"m_nTop\":1513,\"m_nRight\":3389,\"m_nBottom\":1622,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":2581,\"m_nTop\":1533,\"m_nRight\":2874,\"m_nBottom\":1613,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":1135,\"m_nTop\":1535,\"m_nRight\":1407,\"m_nBottom\":1630,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0}]}",
+      1
+     ],
+     [
+      "{\"pic_Width\":6020,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":5718,\"car_top_pos\":314,\"car_bottom_pos\":1572,\"car_height_pixel\":1258,\"car_length_pixel\":5418,\"car_axlbase_pixel\":-737186384,\"car_length\":2290,\"car_hight\":0,\"wheelbase\":1699,\"nWheelCnt\":22,\"CarType\":16,\"AxleType\":10,\"WXPCharIndex\":-1,\"specialVehicle\":0,\"wheel_describe\":[{\"m_nLeft\":5104,\"m_nTop\":1379,\"m_nRight\":5391,\"m_nBottom\":1549,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":4173,\"m_nTop\":1406,\"m_nRight\":4501,\"m_nBottom\":1559,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":3768,\"m_nTop\":1401,\"m_nRight\":4093,\"m_nBottom\":1562,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":1838,\"m_nTop\":1459,\"m_nRight\":2159,\"m_nBottom\":1586,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":1448,\"m_nTop\":1464,\"m_nRight\":1768,\"m_nBottom\":1591,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":1071,\"m_nTop\":1464,\"m_nRight\":1383,\"m_nBottom\":1588,\"iIsDouble\":1,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0},{\"m_nLeft\":0,\"m_nTop\":0,\"m_nRight\":0,\"m_nBottom\":0,\"iIsDouble\":0,\"byAvgGray\":0}]}",
+      1
+     ]
+    ]
+   },
+   "wheelcount": {
+    "type": "smallint",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "22",
+      1
+     ],
+     [
+      "4",
+      1
+     ],
+     [
+      "8",
+      1
+     ]
+    ]
+   },
+   "guid": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 356
+   },
+   "sideimagewidth": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1836",
+      1
+     ],
+     [
+      "3964",
+      1
+     ],
+     [
+      "6020",
+      1
+     ]
+    ]
+   },
+   "plateimageheight": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "55",
+      1
+     ],
+     [
+      "61",
+      1
+     ],
+     [
+      "62",
+      1
+     ]
+    ]
+   },
+   "datasource": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "ZdTrails:ProvCapture",
+      356
+     ]
+    ]
+   },
+   "carclass": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "gantryid": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "G0002",
+      182
+     ],
+     [
+      "G0001",
+      171
+     ],
+     [
+      "S008936041000120010",
+      2
+     ],
+     [
+      "S008936041000110010",
+      1
+     ]
+    ]
+   },
+   "smallsideimage": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "headimageheight": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "2208",
+      3
+     ]
+    ]
+   },
+   "sidescenetypecode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "6",
+      3
+     ]
+    ]
+   },
+   "sidescenetype": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "其他",
+      353
+     ],
+     [
+      "单目-三目",
+      3
+     ]
+    ]
+   },
+   "tailimagewidth": {
+    "type": "smallint",
+    "non_null": 353,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      null,
+      3
+     ]
+    ]
+   },
+   "envstate": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "其他",
+      356
+     ]
+    ]
+   },
+   "headscenetypecode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1",
+      3
+     ]
+    ]
+   },
+   "headscenetype": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "其他",
+      353
+     ],
+     [
+      "固定卡口",
+      3
+     ]
+    ]
+   },
+   "sidedrivingdirectioncode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "3",
+      3
+     ]
+    ]
+   },
+   "sidedrivingdirection": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "其他",
+      353
+     ],
+     [
+      "左至右",
+      3
+     ]
+    ]
+   },
+   "sideimageheight": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1920",
+      3
+     ]
+    ]
+   },
+   "speed": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "102",
+      1
+     ],
+     [
+      "121",
+      1
+     ],
+     [
+      "85",
+      1
+     ]
+    ]
+   },
+   "tailplateimage": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "headdrivingdirectioncode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1",
+      3
+     ]
+    ]
+   },
+   "headdrivingdirection": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 2,
+    "values": [
+     [
+      "其他",
+      353
+     ],
+     [
+      "上至下",
+      3
+     ]
+    ]
+   },
+   "cartype": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "未知",
+      356
+     ]
+    ]
+   },
+   "plateimage": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 348
+   },
+   "changelane": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "正常",
+      356
+     ]
+    ]
+   },
+   "sideimage": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      null,
+      353
+     ],
+     [
+      "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_2_20250909093527.jpg",
+      1
+     ],
+     [
+      "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_2_20250909093627.jpg",
+      1
+     ],
+     [
+      "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26_2_20250909093657.jpg",
+      1
+     ]
+    ]
+   },
+   "tailplateposition": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "headimagewidth": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      "1836",
+      1
+     ],
+     [
+      "3964",
+      1
+     ],
+     [
+      "6020",
+      1
+     ]
+    ]
+   },
+   "headimage": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 349
+   },
+   "carweight": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tailimageheight": {
+    "type": "smallint",
+    "non_null": 353,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      353
+     ],
+     [
+      null,
+      3
+     ]
+    ]
+   },
+   "devicecode": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 11,
+    "values": [
+     [
+      "TPR300K-003",
+      80
+     ],
+     [
+      "TPR300K-001",
+      53
+     ],
+     [
+      "TPR300K-104",
+      50
+     ],
+     [
+      "TPR300K-105",
+      40
+     ],
+     [
+      "TPR300K-002",
+      38
+     ],
+     [
+      "TPR300K-103",
+      38
+     ],
+     [
+      "TPR300K-102",
+      29
+     ],
+     [
+      "TPR300K-101",
+      25
+     ],
+     [
+      "NECAM-20B-LS20020035",
+      1
+     ],
+     [
+      "NECAM-20B-LS20020221",
+      1
+     ],
+     [
+      "NECAM-20B-LS20020259",
+      1
+     ]
+    ]
+   },
+   "platenumber": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 292
+   },
+   "tailplatecolorcode": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      356
+     ]
+    ]
+   },
+   "tailplatecolor": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "未确定",
+      356
+     ]
+    ]
+   },
+   "uploadtimeunix": {
+    "type": "bigint",
+    "non_null": 356,
+    "distinct": 349
+   },
+   "uploadtime": {
+    "type": "timestamp without time zone",
+    "non_null": 356,
+    "distinct": 349
+   },
+   "impostoraxlecount": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      356
+     ]
+    ]
+   },
+   "taillanecode": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "siteid": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 3,
+    "values": [
+     [
+      "3",
+      273
+     ],
+     [
+      "12",
+      80
+     ],
+     [
+      "4",
+      3
+     ]
+    ]
+   },
+   "headcapturetimeunix": {
+    "type": "bigint",
+    "non_null": 356,
+    "distinct": 356
+   },
+   "headcapturetime": {
+    "type": "timestamp without time zone",
+    "non_null": 356,
+    "distinct": 356
+   },
+   "plateposition": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tailplateimagewidth": {
+    "type": "smallint",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "loadtime": {
+    "type": "timestamp without time zone",
+    "non_null": 356,
+    "distinct": 173
+   },
+   "gradelevel": {
+    "type": "smallint",
+    "non_null": 356,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      356
+     ]
+    ]
+   },
+   "datauuid": {
+    "type": "character varying",
+    "non_null": 356,
+    "distinct": 356
+   },
+   "reserve1": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "reserve2": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "reserve3": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   }
+  }
+ },
+ "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+  "rows": 851,
+  "columns": {
+   "big_id": {
+    "type": "bigint",
+    "non_null": 851,
+    "distinct": 851
+   },
+   "datasource": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 1,
+    "values": [
+     [
+      "ZdTrails:StationCapture",
+      851
+     ]
+    ]
+   },
+   "cameratype": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 1,
+    "values": [
+     [
+      "StationCapture",
+      851
+     ]
+    ]
+   },
+   "deviceid": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 1,
+    "values": [
+     [
+      "00000000",
+      851
+     ]
+    ]
+   },
+   "deviceip": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 128
+   },
+   "tollcode": {
+    "type": "character varying",
+    "non_null": 792,
+    "distinct": 110
+   },
+   "tollname": {
+    "type": "character varying",
+    "non_null": 792,
+    "distinct": 110
+   },
+   "orgcode": {
+    "type": "bigint",
+    "non_null": 792,
+    "distinct": 10,
+    "values": [
+     [
+      "30000011",
+      321
+     ],
+     [
+      "20110016",
+      282
+     ],
+     [
+      "30000007",
+      71
+     ],
+     [
+      null,
+      59
+     ],
+     [
+      "30000255",
+      35
+     ],
+     [
+      "30000006",
+      29
+     ],
+     [
+      "30000254",
+      28
+     ],
+     [
+      "30000008",
+      10
+     ],
+     [
+      "30000009",
+      7
+     ],
+     [
+      "20110017",
+      6
+     ],
+     [
+      "30000010",
+      3
+     ]
+    ]
+   },
+   "siteid": {
+    "type": "integer",
+    "non_null": 851,
+    "distinct": 13,
+    "values": [
+     [
+      "15",
+      345
+     ],
+     [
+      "10",
+      277
+     ],
+     [
+      "3",
+      59
+     ],
+     [
+      "7",
+      32
+     ],
+     [
+      "12",
+      28
+     ],
+     [
+      "1",
+      27
+     ],
+     [
+      "4",
+      22
+     ],
+     [
+      "14",
+      17
+     ],
+     [
+      "13",
+      12
+     ],
+     [
+      "5",
+      12
+     ],
+     [
+      "11",
+      7
+     ],
+     [
+      "6",
+      7
+     ],
+     [
+      "9",
+      6
+     ]
+    ]
+   },
+   "laneid": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 10,
+    "values": [
+     [
+      "1",
+      209
+     ],
+     [
+      "2",
+      204
+     ],
+     [
+      "3",
+      173
+     ],
+     [
+      "4",
+      159
+     ],
+     [
+      "5",
+      71
+     ],
+     [
+      "6",
+      25
+     ],
+     [
+      "8",
+      4
+     ],
+     [
+      "7",
+      3
+     ],
+     [
+      "9",
+      2
+     ],
+     [
+      "10",
+      1
+     ]
+    ]
+   },
+   "snapshottimeunix": {
+    "type": "bigint",
+    "non_null": 851,
+    "distinct": 838
+   },
+   "snapshottime": {
+    "type": "timestamp without time zone",
+    "non_null": 851,
+    "distinct": 838
+   },
+   "receivedtimeunix": {
+    "type": "bigint",
+    "non_null": 851,
+    "distinct": 813
+   },
+   "receivedtime": {
+    "type": "timestamp without time zone",
+    "non_null": 851,
+    "distinct": 813
+   },
+   "platenumber": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 597
+   },
+   "platecolorcode": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 4,
+    "values": [
+     [
+      "3",
+      670
+     ],
+     [
+      "5",
+      107
+     ],
+     [
+      "2",
+      71
+     ],
+     [
+      "1",
+      3
+     ]
+    ]
+   },
+   "platecolor": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 4,
+    "values": [
+     [
+      "蓝色",
+      670
+     ],
+     [
+      "绿色",
+      107
+     ],
+     [
+      "黄色",
+      71
+     ],
+     [
+      "白色",
+      3
+     ]
+    ]
+   },
+   "platetypecode": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 5,
+    "values": [
+     [
+      "17",
+      478
+     ],
+     [
+      "21",
+      256
+     ],
+     [
+      "16",
+      101
+     ],
+     [
+      "0",
+      14
+     ],
+     [
+      "5",
+      2
+     ]
+    ]
+   },
+   "platetype": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 5,
+    "values": [
+     [
+      "02式民用车牌",
+      478
+     ],
+     [
+      "标准民用车与军车",
+      256
+     ],
+     [
+      "新能源车牌",
+      101
+     ],
+     [
+      "未知（未识别）",
+      14
+     ],
+     [
+      "警车",
+      2
+     ]
+    ]
+   },
+   "plateconfidence": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 18,
+    "values": [
+     [
+      "0",
+      578
+     ],
+     [
+      "98",
+      79
+     ],
+     [
+      "96",
+      47
+     ],
+     [
+      "97",
+      46
+     ],
+     [
+      "95",
+      36
+     ],
+     [
+      "99",
+      22
+     ],
+     [
+      "91",
+      7
+     ],
+     [
+      "90",
+      6
+     ],
+     [
+      "93",
+      6
+     ],
+     [
+      "94",
+      5
+     ],
+     [
+      "87",
+      4
+     ],
+     [
+      "88",
+      4
+     ],
+     [
+      "92",
+      4
+     ],
+     [
+      "89",
+      3
+     ],
+     [
+      "72",
+      1
+     ],
+     [
+      "74",
+      1
+     ],
+     [
+      "85",
+      1
+     ],
+     [
+      "86",
+      1
+     ]
+    ]
+   },
+   "carbrand": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 11,
+    "values": [
+     [
+      "其他",
+      841
+     ],
+     [
+      "一汽",
+      1
+     ],
+     [
+      "东风",
+      1
+     ],
+     [
+      "中国重汽",
+      1
+     ],
+     [
+      "丰田",
+      1
+     ],
+     [
+      "奔驰",
+      1
+     ],
+     [
+      "日产",
+      1
+     ],
+     [
+      "金杯",
+      1
+     ],
+     [
+      "铃木",
+      1
+     ],
+     [
+      "长安",
+      1
+     ],
+     [
+      "长安商用",
+      1
+     ]
+    ]
+   },
+   "carcolorcode": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 5,
+    "values": [
+     [
+      "0",
+      829
+     ],
+     [
+      "5",
+      16
+     ],
+     [
+      "1",
+      3
+     ],
+     [
+      "10",
+      2
+     ],
+     [
+      "6",
+      1
+     ]
+    ]
+   },
+   "carcolor": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 5,
+    "values": [
+     [
+      "未知",
+      829
+     ],
+     [
+      "黑色",
+      16
+     ],
+     [
+      "白色",
+      3
+     ],
+     [
+      "绿色",
+      2
+     ],
+     [
+      "红色",
+      1
+     ]
+    ]
+   },
+   "cartypecode": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 6,
+    "values": [
+     [
+      "0",
+      693
+     ],
+     [
+      "7",
+      104
+     ],
+     [
+      "8",
+      22
+     ],
+     [
+      "6",
+      16
+     ],
+     [
+      "9",
+      10
+     ],
+     [
+      "1",
+      6
+     ]
+    ]
+   },
+   "cartype": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 6,
+    "values": [
+     [
+      "未知",
+      693
+     ],
+     [
+      "货车",
+      104
+     ],
+     [
+      "SUV",
+      22
+     ],
+     [
+      "客车",
+      16
+     ],
+     [
+      "摩托车",
+      10
+     ],
+     [
+      "轿车",
+      6
+     ]
+    ]
+   },
+   "cardirectioncode": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      851
+     ]
+    ]
+   },
+   "cardirection": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "snappicturepath": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 821
+   },
+   "loadtime": {
+    "type": "timestamp without time zone",
+    "non_null": 851,
+    "distinct": 609
+   },
+   "gradelevel": {
+    "type": "smallint",
+    "non_null": 851,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      851
+     ]
+    ]
+   },
+   "datauuid": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 851
+   },
+   "maindirection": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 2,
+    "values": [
+     [
+      "2",
+      470
+     ],
+     [
+      "1",
+      381
+     ]
+    ]
+   },
+   "maindirectionname": {
+    "type": "character varying",
+    "non_null": 851,
+    "distinct": 4,
+    "values": [
+     [
+      "出⼝(正向)",
+      375
+     ],
+     [
+      "⼊⼝(反向)",
+      305
+     ],
+     [
+      "出?(正向)",
+      95
+     ],
+     [
+      "??(反向)",
+      76
+     ]
+    ]
+   },
+   "reserve3": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   }
+  }
+ },
+ "ods_lwzxsfsj_fee_records_01": {
+  "rows": 1016,
+  "columns": {
+   "big_id": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1016
+   },
+   "algorithmidentifier": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      705
+     ],
+     [
+      "2",
+      311
+     ]
+    ]
+   },
+   "antennaid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 8,
+    "values": [
+     [
+      "1",
+      238
+     ],
+     [
+      "2",
+      209
+     ],
+     [
+      "4",
+      196
+     ],
+     [
+      "3",
+      187
+     ],
+     [
+      "6",
+      74
+     ],
+     [
+      "5",
+      56
+     ],
+     [
+      "7",
+      34
+     ],
+     [
+      "8",
+      22
+     ]
+    ]
+   },
+   "axlecount": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 7,
+    "values": [
+     [
+      "2",
+      663
+     ],
+     [
+      "6",
+      185
+     ],
+     [
+      "255",
+      99
+     ],
+     [
+      "4",
+      37
+     ],
+     [
+      "5",
+      21
+     ],
+     [
+      "3",
+      10
+     ],
+     [
+      "7",
+      1
+     ]
+    ]
+   },
+   "balanceafter": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 220
+   },
+   "balancebefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 229
+   },
+   "cardfeesumafter": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 392
+   },
+   "cardfeesumbefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 370
+   },
+   "computerorder": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      793
+     ],
+     [
+      "2",
+      223
+     ]
+    ]
+   },
+   "consumetime": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 270
+   },
+   "cpucardid": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 233
+   },
+   "cpucardtype": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 3,
+    "values": [
+     [
+      "2",
+      611
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "0",
+      91
+     ],
+     [
+      "1",
+      29
+     ]
+    ]
+   },
+   "cpuenddate": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 209
+   },
+   "cpuissueid": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 25,
+    "values": [
+     [
+      null,
+      285
+     ],
+     [
+      "B0B2BBD534010001",
+      118
+     ],
+     [
+      "BDADCEF736010001",
+      118
+     ],
+     [
+      "0000000000000000",
+      99
+     ],
+     [
+      "C1C9C4FE21010001",
+      92
+     ],
+     [
+      "BDADCEF724010001",
+      71
+     ],
+     [
+      "B9E3B6AB44010001",
+      59
+     ],
+     [
+      "C9BDB6AB37010001",
+      46
+     ],
+     [
+      "B1B1BEA911010001",
+      24
+     ],
+     [
+      "D5E3BDAD33010001",
+      19
+     ],
+     [
+      "B8A3BDA835010001",
+      13
+     ],
+     [
+      "BAD3B1B113020001",
+      12
+     ],
+     [
+      "C2B7CDF899010001",
+      11
+     ],
+     [
+      "B9E3CEF745010001",
+      10
+     ],
+     [
+      "BAD3C4CF41010001",
+      10
+     ],
+     [
+      "BAFEB1B142020001",
+      6
+     ],
+     [
+      "BDADCBD532010001",
+      6
+     ],
+     [
+      "B9F3D6DD52010001",
+      3
+     ],
+     [
+      "B9F3D6DDB8DFCBD9",
+      3
+     ],
+     [
+      "BAFEC4CF43010001",
+      3
+     ],
+     [
+      "C4DAC3C915010001",
+      2
+     ],
+     [
+      "CEF7B2D854010001",
+      2
+     ],
+     [
+      "C1FABDAD23010001",
+      1
+     ],
+     [
+      "C9BDCEF714010001",
+      1
+     ],
+     [
+      "D4C6C4CF53010001",
+      1
+     ],
+     [
+      "江西",
+      1
+     ]
+    ]
+   },
+   "cpunetid": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 22,
+    "values": [
+     [
+      null,
+      285
+     ],
+     [
+      "3601",
+      193
+     ],
+     [
+      "3401",
+      119
+     ],
+     [
+      "2101",
+      94
+     ],
+     [
+      "0000",
+      91
+     ],
+     [
+      "4401",
+      59
+     ],
+     [
+      "3701",
+      47
+     ],
+     [
+      "1101",
+      24
+     ],
+     [
+      "3301",
+      19
+     ],
+     [
+      "3501",
+      14
+     ],
+     [
+      "1302",
+      12
+     ],
+     [
+      "9901",
+      11
+     ],
+     [
+      "4101",
+      10
+     ],
+     [
+      "4501",
+      10
+     ],
+     [
+      "3201",
+      6
+     ],
+     [
+      "4202",
+      6
+     ],
+     [
+      "5201",
+      6
+     ],
+     [
+      "4301",
+      3
+     ],
+     [
+      "1501",
+      2
+     ],
+     [
+      "5401",
+      2
+     ],
+     [
+      "1401",
+      1
+     ],
+     [
+      "2301",
+      1
+     ],
+     [
+      "5301",
+      1
+     ]
+    ]
+   },
+   "cpustartdate": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 214
+   },
+   "cpuvehicleplate": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 225
+   },
+   "cpuvehicletype": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 6,
+    "values": [
+     [
+      "0",
+      598
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "13",
+      126
+     ],
+     [
+      "1",
+      3
+     ],
+     [
+      "255",
+      2
+     ],
+     [
+      "12",
+      1
+     ],
+     [
+      "52",
+      1
+     ]
+    ]
+   },
+   "cpuversion": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 14,
+    "values": [
+     [
+      "64",
+      348
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "0",
+      99
+     ],
+     [
+      "16",
+      86
+     ],
+     [
+      "4",
+      57
+     ],
+     [
+      "72",
+      57
+     ],
+     [
+      "65",
+      29
+     ],
+     [
+      "82",
+      27
+     ],
+     [
+      "5",
+      10
+     ],
+     [
+      "73",
+      10
+     ],
+     [
+      "66",
+      3
+     ],
+     [
+      "24",
+      2
+     ],
+     [
+      "41",
+      1
+     ],
+     [
+      "48",
+      1
+     ],
+     [
+      "69",
+      1
+     ]
+    ]
+   },
+   "dealstatus": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      1015
+     ],
+     [
+      "0",
+      1
+     ]
+    ]
+   },
+   "discountfee": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 166
+   },
+   "discountfeegroup": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 266
+   },
+   "enlanetype": {
+    "type": "character varying",
+    "non_null": 966,
+    "distinct": 8,
+    "values": [
+     [
+      "01",
+      569
+     ],
+     [
+      "03",
+      257
+     ],
+     [
+      "02",
+      91
+     ],
+     [
+      null,
+      50
+     ],
+     [
+      "04",
+      41
+     ],
+     [
+      "10",
+      3
+     ],
+     [
+      "0F",
+      2
+     ],
+     [
+      "FF",
+      2
+     ],
+     [
+      "3",
+      1
+     ]
+    ]
+   },
+   "entime": {
+    "type": "timestamp without time zone",
+    "non_null": 995,
+    "distinct": 372
+   },
+   "entolllaneid": {
+    "type": "character varying",
+    "non_null": 977,
+    "distinct": 47,
+    "values": [
+     [
+      "03",
+      274
+     ],
+     [
+      "01",
+      235
+     ],
+     [
+      "02",
+      156
+     ],
+     [
+      "72",
+      74
+     ],
+     [
+      "05",
+      42
+     ],
+     [
+      null,
+      39
+     ],
+     [
+      "25",
+      38
+     ],
+     [
+      "44",
+      22
+     ],
+     [
+      "04",
+      19
+     ],
+     [
+      "09",
+      19
+     ],
+     [
+      "07",
+      14
+     ],
+     [
+      "08",
+      9
+     ],
+     [
+      "68",
+      9
+     ],
+     [
+      "5C",
+      8
+     ],
+     [
+      "0d",
+      6
+     ],
+     [
+      "06",
+      5
+     ],
+     [
+      "85",
+      5
+     ],
+     [
+      "49",
+      4
+     ],
+     [
+      "78",
+      4
+     ],
+     [
+      "1f",
+      2
+     ],
+     [
+      "29",
+      2
+     ],
+     [
+      "47",
+      2
+     ],
+     [
+      "67",
+      2
+     ],
+     [
+      "dd",
+      2
+     ],
+     [
+      "0b",
+      1
+     ],
+     [
+      "0C",
+      1
+     ],
+     [
+      "10",
+      1
+     ],
+     [
+      "11",
+      1
+     ],
+     [
+      "1a",
+      1
+     ],
+     [
+      "21",
+      1
+     ],
+     [
+      "30",
+      1
+     ],
+     [
+      "34",
+      1
+     ],
+     [
+      "35",
+      1
+     ],
+     [
+      "4b",
+      1
+     ],
+     [
+      "51",
+      1
+     ],
+     [
+      "52",
+      1
+     ],
+     [
+      "53",
+      1
+     ],
+     [
+      "5c",
+      1
+     ],
+     [
+      "5f",
+      1
+     ],
+     [
+      "66",
+      1
+     ],
+     [
+      "6a",
+      1
+     ],
+     [
+      "6c",
+      1
+     ],
+     [
+      "6f",
+      1
+     ],
+     [
+      "74",
+      1
+     ],
+     [
+      "be",
+      1
+     ],
+     [
+      "c1",
+      1
+     ],
+     [
+      "c9",
+      1
+     ],
+     [
+      "G00563602201103010010",
+      1
+     ]
+    ]
+   },
+   "entollstationhex": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 234
+   },
+   "fee": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 428
+   },
+   "feecalcresult": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      743
+     ],
+     [
+      "1",
+      273
+     ]
+    ]
+   },
+   "feecalcspecial": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 5,
+    "values": [
+     [
+      "0",
+      1000
+     ],
+     [
+      "2",
+      11
+     ],
+     [
+      "3",
+      3
+     ],
+     [
+      "-1",
+      1
+     ],
+     [
+      "5",
+      1
+     ]
+    ]
+   },
+   "feecalcspecials": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      728
+     ],
+     [
+      null,
+      273
+     ],
+     [
+      "2",
+      11
+     ],
+     [
+      "3",
+      3
+     ],
+     [
+      "5",
+      1
+     ]
+    ]
+   },
+   "feegroup": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 485
+   },
+   "feeinfo1": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 743
+   },
+   "feeinfo2": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 19,
+    "values": [
+     [
+      "0",
+      487
+     ],
+     [
+      null,
+      273
+     ],
+     [
+      "0|0",
+      196
+     ],
+     [
+      "0|0|0",
+      34
+     ],
+     [
+      "1024|0",
+      6
+     ],
+     [
+      "1024|1024|0",
+      3
+     ],
+     [
+      "1024|1024|0|0",
+      2
+     ],
+     [
+      "1024|1024|1024|0",
+      2
+     ],
+     [
+      "32|0|0",
+      2
+     ],
+     [
+      "0|2",
+      1
+     ],
+     [
+      "1024|0|0",
+      1
+     ],
+     [
+      "1024|1024|1024|0|0",
+      1
+     ],
+     [
+      "1024|1024|1024|1024|1024|0",
+      1
+     ],
+     [
+      "1024|1024|1024|1024|1024|0|0",
+      1
+     ],
+     [
+      "1024|1024|1024|1024|1024|1024|1024|0",
+      1
+     ],
+     [
+      "1024|1024|1024|1024|1024|1024|1024|1024|0",
+      1
+     ],
+     [
+      "1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|1024|0|0",
+      1
+     ],
+     [
+      "1056|1024|1024|0",
+      1
+     ],
+     [
+      "32|0",
+      1
+     ],
+     [
+      "32|0|199680|199680",
+      1
+     ]
+    ]
+   },
+   "feeinfo3": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 340
+   },
+   "feemileage": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 234
+   },
+   "feeprovbeginhex": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 58,
+    "values": [
+     [
+      "000000",
+      489
+     ],
+     [
+      "3A1501",
+      113
+     ],
+     [
+      "3A1C01",
+      99
+     ],
+     [
+      "3B190E",
+      58
+     ],
+     [
+      "3B790E",
+      51
+     ],
+     [
+      "38990B",
+      49
+     ],
+     [
+      "3B740E",
+      12
+     ],
+     [
+      "38760F",
+      11
+     ],
+     [
+      "388007",
+      9
+     ],
+     [
+      "3A6E01",
+      8
+     ],
+     [
+      "387603",
+      7
+     ],
+     [
+      "387F03",
+      7
+     ],
+     [
+      "389907",
+      7
+     ],
+     [
+      "3A0B01",
+      7
+     ],
+     [
+      "3B6A28",
+      7
+     ],
+     [
+      "38751D",
+      5
+     ],
+     [
+      "388003",
+      5
+     ],
+     [
+      "389915",
+      5
+     ],
+     [
+      "38760B",
+      4
+     ],
+     [
+      "389A07",
+      4
+     ],
+     [
+      "3B7830",
+      4
+     ],
+     [
+      "FFFFFF",
+      4
+     ],
+     [
+      "387F07",
+      3
+     ],
+     [
+      "389921",
+      3
+     ],
+     [
+      "3A7C01",
+      3
+     ],
+     [
+      "3A9101",
+      3
+     ],
+     [
+      "3B142A",
+      3
+     ],
+     [
+      "3BA80A",
+      3
+     ],
+     [
+      "39790A",
+      2
+     ],
+     [
+      "3A7501",
+      2
+     ],
+     [
+      "3A8101",
+      2
+     ],
+     [
+      "38052D",
+      1
+     ],
+     [
+      "380605",
+      1
+     ],
+     [
+      "380609",
+      1
+     ],
+     [
+      "38060D",
+      1
+     ],
+     [
+      "380611",
+      1
+     ],
+     [
+      "380615",
+      1
+     ],
+     [
+      "38061F",
+      1
+     ],
+     [
+      "380627",
+      1
+     ],
+     [
+      "38090D",
+      1
+     ],
+     [
+      "386E21",
+      1
+     ],
+     [
+      "386F1B",
+      1
+     ],
+     [
+      "38750F",
+      1
+     ],
+     [
+      "387607",
+      1
+     ],
+     [
+      "387613",
+      1
+     ],
+     [
+      "387F0B",
+      1
+     ],
+     [
+      "389905",
+      1
+     ],
+     [
+      "38A609",
+      1
+     ],
+     [
+      "3A0E01",
+      1
+     ],
+     [
+      "3A6A01",
+      1
+     ],
+     [
+      "3A9501",
+      1
+     ],
+     [
+      "3B072E",
+      1
+     ],
+     [
+      "3B0D14",
+      1
+     ],
+     [
+      "3B6D0E",
+      1
+     ],
+     [
+      "3B701A",
+      1
+     ],
+     [
+      "3B7F16",
+      1
+     ],
+     [
+      "3B9012",
+      1
+     ],
+     [
+      "466301",
+      1
+     ]
+    ]
+   },
+   "feespare1": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 520
+   },
+   "feespare2": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 217
+   },
+   "feevehicletype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 12,
+    "values": [
+     [
+      "1",
+      332
+     ],
+     [
+      "0",
+      273
+     ],
+     [
+      "16",
+      117
+     ],
+     [
+      "11",
+      87
+     ],
+     [
+      "12",
+      83
+     ],
+     [
+      "4",
+      45
+     ],
+     [
+      "14",
+      34
+     ],
+     [
+      "15",
+      19
+     ],
+     [
+      "3",
+      13
+     ],
+     [
+      "21",
+      7
+     ],
+     [
+      "13",
+      3
+     ],
+     [
+      "2",
+      3
+     ]
+    ]
+   },
+   "gantryhex": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 390
+   },
+   "gantryhexopposite": {
+    "type": "character varying",
+    "non_null": 1015,
+    "distinct": 390
+   },
+   "gantryid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 393
+   },
+   "gantryordernum": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 4,
+    "values": [
+     [
+      "101",
+      555
+     ],
+     [
+      "201",
+      451
+     ],
+     [
+      "102",
+      7
+     ],
+     [
+      "202",
+      3
+     ]
+    ]
+   },
+   "gantrytype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 3,
+    "values": [
+     [
+      "1",
+      1002
+     ],
+     [
+      "3",
+      8
+     ],
+     [
+      "2",
+      6
+     ]
+    ]
+   },
+   "holidaystate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      1016
+     ]
+    ]
+   },
+   "hourbatchno": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 60,
+    "values": [
+     [
+      "2025093014",
+      244
+     ],
+     [
+      "2024122223",
+      200
+     ],
+     [
+      "2025111419",
+      37
+     ],
+     [
+      "2025111420",
+      36
+     ],
+     [
+      "2025111418",
+      31
+     ],
+     [
+      "2025100108",
+      25
+     ],
+     [
+      "2025100114",
+      23
+     ],
+     [
+      "2025111417",
+      23
+     ],
+     [
+      "2025100109",
+      19
+     ],
+     [
+      "2025100111",
+      19
+     ],
+     [
+      "2025111421",
+      16
+     ],
+     [
+      "2025100107",
+      15
+     ],
+     [
+      "2025111410",
+      15
+     ],
+     [
+      "2025111402",
+      14
+     ],
+     [
+      "2025100102",
+      13
+     ],
+     [
+      "2025111406",
+      13
+     ],
+     [
+      "2025111422",
+      13
+     ],
+     [
+      "2025100113",
+      12
+     ],
+     [
+      "2025111423",
+      12
+     ],
+     [
+      "2025100105",
+      11
+     ],
+     [
+      "2025100110",
+      11
+     ],
+     [
+      "2025111415",
+      11
+     ],
+     [
+      "2025111620",
+      11
+     ],
+     [
+      "2025100100",
+      10
+     ],
+     [
+      "2025100101",
+      10
+     ],
+     [
+      "2025100106",
+      10
+     ],
+     [
+      "2025111416",
+      10
+     ],
+     [
+      "2025111500",
+      10
+     ],
+     [
+      "2025100112",
+      8
+     ],
+     [
+      "2025111501",
+      7
+     ],
+     [
+      "2025111607",
+      7
+     ],
+     [
+      "2025111613",
+      7
+     ],
+     [
+      "2025100104",
+      6
+     ],
+     [
+      "2025111400",
+      6
+     ],
+     [
+      "2025111409",
+      6
+     ],
+     [
+      "2025111606",
+      6
+     ],
+     [
+      "2025111609",
+      6
+     ],
+     [
+      "2025111614",
+      6
+     ],
+     [
+      "2025111615",
+      6
+     ],
+     [
+      "2025100103",
+      5
+     ],
+     [
+      "2025111412",
+      5
+     ],
+     [
+      "2025111414",
+      5
+     ],
+     [
+      "2025111617",
+      5
+     ],
+     [
+      "2025111401",
+      4
+     ],
+     [
+      "2025111403",
+      4
+     ],
+     [
+      "2025111408",
+      4
+     ],
+     [
+      "2025111608",
+      4
+     ],
+     [
+      "2025111612",
+      4
+     ],
+     [
+      "2025111616",
+      4
+     ],
+     [
+      "2025111619",
+      4
+     ],
+     [
+      "2025100115",
+      3
+     ],
+     [
+      "2025111405",
+      3
+     ],
+     [
+      "2025111407",
+      3
+     ],
+     [
+      "2025111411",
+      3
+     ],
+     [
+      "2025111610",
+      3
+     ],
+     [
+      "2025093013",
+      2
+     ],
+     [
+      "2025111413",
+      2
+     ],
+     [
+      "2025111611",
+      2
+     ],
+     [
+      "2025093015",
+      1
+     ],
+     [
+      "2025111618",
+      1
+     ]
+    ]
+   },
+   "keyversion": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 4,
+    "values": [
+     [
+      "00",
+      555
+     ],
+     [
+      "01",
+      434
+     ],
+     [
+      "41",
+      26
+     ],
+     [
+      "0",
+      1
+     ]
+    ]
+   },
+   "lastgantryhex": {
+    "type": "character varying",
+    "non_null": 495,
+    "distinct": 285
+   },
+   "lastgantrytime": {
+    "type": "timestamp without time zone",
+    "non_null": 802,
+    "distinct": 718
+   },
+   "matchstatus": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      1015
+     ],
+     [
+      "1",
+      1
+     ]
+    ]
+   },
+   "mediatype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      731
+     ],
+     [
+      "2",
+      285
+     ]
+    ]
+   },
+   "nocardtimesafter": {
+    "type": "integer",
+    "non_null": 731,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      729
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "1",
+      2
+     ]
+    ]
+   },
+   "nocardtimesbefore": {
+    "type": "integer",
+    "non_null": 731,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      730
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "1",
+      1
+     ]
+    ]
+   },
+   "obuelectrical": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "-1",
+      1015
+     ],
+     [
+      "100",
+      1
+     ]
+    ]
+   },
+   "obuenddate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 311
+   },
+   "obufeesumafter": {
+    "type": "numeric",
+    "non_null": 443,
+    "distinct": 319
+   },
+   "obufeesumbefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 369
+   },
+   "obuinfotyperead": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 5,
+    "values": [
+     [
+      "0",
+      483
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "2",
+      141
+     ],
+     [
+      "1",
+      92
+     ],
+     [
+      "3",
+      10
+     ],
+     [
+      "-1",
+      5
+     ]
+    ]
+   },
+   "obuinfotypewrite": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 4,
+    "values": [
+     [
+      "0",
+      483
+     ],
+     [
+      "-1",
+      290
+     ],
+     [
+      "2",
+      151
+     ],
+     [
+      "1",
+      92
+     ]
+    ]
+   },
+   "obuissueid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 39,
+    "values": [
+     [
+      "BDADCEF736010001",
+      206
+     ],
+     [
+      "B0B2BBD534010001",
+      135
+     ],
+     [
+      "B9E3B6AB44010001",
+      131
+     ],
+     [
+      "C1C9C4FE21010001",
+      101
+     ],
+     [
+      "C9BDB6AB37010001",
+      91
+     ],
+     [
+      "B1B1BEA911010001",
+      47
+     ],
+     [
+      "D5E3BDAD33010001",
+      32
+     ],
+     [
+      "C1FABDAD23010001",
+      24
+     ],
+     [
+      "C4FECFC464010001",
+      24
+     ],
+     [
+      "B8A3BDA835010001",
+      19
+     ],
+     [
+      "BAD3C4CF41010001",
+      19
+     ],
+     [
+      "BDADCBD532010001",
+      18
+     ],
+     [
+      "B9E3CEF745010001",
+      17
+     ],
+     [
+      "C9CFBAA331010001",
+      16
+     ],
+     [
+      "CBC4B4A851010001",
+      13
+     ],
+     [
+      "BAD3B1B113020001",
+      12
+     ],
+     [
+      "B9F3D6DD52010001",
+      11
+     ],
+     [
+      "C2B7CDF899010001",
+      11
+     ],
+     [
+      "BAFEC4CF43010001",
+      10
+     ],
+     [
+      "CEF7B2D854010001",
+      9
+     ],
+     [
+      "C9BDB6AB37020001",
+      8
+     ],
+     [
+      "C9BDB6AB37030001",
+      8
+     ],
+     [
+      "D4C6C4CF53010001",
+      8
+     ],
+     [
+      "BAFEB1B142020001",
+      6
+     ],
+     [
+      "C9C2CEF761010001",
+      6
+     ],
+     [
+      "B9F3D6DD00010001",
+      4
+     ],
+     [
+      "BAD3B1B113010001",
+      4
+     ],
+     [
+      "BAFEC4CF00010001",
+      4
+     ],
+     [
+      "C9C2CEF761020001",
+      4
+     ],
+     [
+      "C7E0BAA363010001",
+      3
+     ],
+     [
+      "C9BDCEF714010001",
+      3
+     ],
+     [
+      "B8CACBE062010001",
+      2
+     ],
+     [
+      "BAFEB1B142010001",
+      2
+     ],
+     [
+      "BDADCEF733363031",
+      2
+     ],
+     [
+      "C4DAC3C915010001",
+      2
+     ],
+     [
+      "BCAAC1D622010001",
+      1
+     ],
+     [
+      "D0C2BDAE65010001",
+      1
+     ],
+     [
+      "D6D8C7EC50010001",
+      1
+     ],
+     [
+      "江西",
+      1
+     ]
+    ]
+   },
+   "obulastgantryhex": {
+    "type": "character varying",
+    "non_null": 714,
+    "distinct": 342
+   },
+   "obulastgantrytime": {
+    "type": "timestamp without time zone",
+    "non_null": 699,
+    "distinct": 679
+   },
+   "obumac": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 382
+   },
+   "obumileageafter": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 531
+   },
+   "obumileagebefore": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 499
+   },
+   "obupassstate": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      558
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "2",
+      173
+     ]
+    ]
+   },
+   "obupayfeesumafter": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 393
+   },
+   "obupayfeesumbefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 369
+   },
+   "obuprovfeesumafter": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 386
+   },
+   "obuprovfeesumbefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 365
+   },
+   "obuprovpayfeesumafter": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 387
+   },
+   "obuprovpayfeesumbefore": {
+    "type": "numeric",
+    "non_null": 731,
+    "distinct": 364
+   },
+   "obuprovtradesuccnumafter": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 57,
+    "values": [
+     [
+      "0",
+      273
+     ],
+     [
+      "2",
+      149
+     ],
+     [
+      "3",
+      95
+     ],
+     [
+      "4",
+      63
+     ],
+     [
+      "5",
+      30
+     ],
+     [
+      "6",
+      26
+     ],
+     [
+      "7",
+      22
+     ],
+     [
+      "8",
+      21
+     ],
+     [
+      "9",
+      19
+     ],
+     [
+      "14",
+      18
+     ],
+     [
+      "11",
+      17
+     ],
+     [
+      "10",
+      15
+     ],
+     [
+      "13",
+      15
+     ],
+     [
+      "25",
+      15
+     ],
+     [
+      "26",
+      15
+     ],
+     [
+      "17",
+      13
+     ],
+     [
+      "24",
+      13
+     ],
+     [
+      "12",
+      12
+     ],
+     [
+      "15",
+      11
+     ],
+     [
+      "22",
+      11
+     ],
+     [
+      "23",
+      11
+     ],
+     [
+      "16",
+      10
+     ],
+     [
+      "21",
+      10
+     ],
+     [
+      "27",
+      10
+     ],
+     [
+      "29",
+      9
+     ],
+     [
+      "1",
+      8
+     ],
+     [
+      "18",
+      8
+     ],
+     [
+      "28",
+      8
+     ],
+     [
+      "30",
+      8
+     ],
+     [
+      "31",
+      7
+     ],
+     [
+      "34",
+      7
+     ],
+     [
+      "19",
+      6
+     ],
+     [
+      "20",
+      6
+     ],
+     [
+      "33",
+      5
+     ],
+     [
+      "39",
+      4
+     ],
+     [
+      "43",
+      4
+     ],
+     [
+      "46",
+      4
+     ],
+     [
+      "32",
+      3
+     ],
+     [
+      "41",
+      3
+     ],
+     [
+      "42",
+      3
+     ],
+     [
+      "44",
+      3
+     ],
+     [
+      "48",
+      3
+     ],
+     [
+      "35",
+      2
+     ],
+     [
+      "36",
+      2
+     ],
+     [
+      "38",
+      2
+     ],
+     [
+      "40",
+      2
+     ],
+     [
+      "45",
+      2
+     ],
+     [
+      "47",
+      2
+     ],
+     [
+      "49",
+      2
+     ],
+     [
+      "50",
+      2
+     ],
+     [
+      "37",
+      1
+     ],
+     [
+      "51",
+      1
+     ],
+     [
+      "52",
+      1
+     ],
+     [
+      "53",
+      1
+     ],
+     [
+      "54",
+      1
+     ],
+     [
+      "55",
+      1
+     ],
+     [
+      "56",
+      1
+     ]
+    ]
+   },
+   "obuprovtradesuccnumbefore": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 56,
+    "values": [
+     [
+      "0",
+      274
+     ],
+     [
+      "1",
+      156
+     ],
+     [
+      "2",
+      95
+     ],
+     [
+      "3",
+      63
+     ],
+     [
+      "4",
+      30
+     ],
+     [
+      "5",
+      26
+     ],
+     [
+      "6",
+      22
+     ],
+     [
+      "7",
+      21
+     ],
+     [
+      "8",
+      19
+     ],
+     [
+      "13",
+      18
+     ],
+     [
+      "10",
+      17
+     ],
+     [
+      "12",
+      15
+     ],
+     [
+      "24",
+      15
+     ],
+     [
+      "25",
+      15
+     ],
+     [
+      "9",
+      15
+     ],
+     [
+      "16",
+      13
+     ],
+     [
+      "23",
+      13
+     ],
+     [
+      "11",
+      12
+     ],
+     [
+      "14",
+      11
+     ],
+     [
+      "21",
+      11
+     ],
+     [
+      "22",
+      11
+     ],
+     [
+      "15",
+      10
+     ],
+     [
+      "20",
+      10
+     ],
+     [
+      "26",
+      10
+     ],
+     [
+      "28",
+      9
+     ],
+     [
+      "17",
+      8
+     ],
+     [
+      "27",
+      8
+     ],
+     [
+      "29",
+      8
+     ],
+     [
+      "19",
+      7
+     ],
+     [
+      "30",
+      7
+     ],
+     [
+      "33",
+      7
+     ],
+     [
+      "18",
+      5
+     ],
+     [
+      "32",
+      5
+     ],
+     [
+      "38",
+      4
+     ],
+     [
+      "42",
+      4
+     ],
+     [
+      "45",
+      4
+     ],
+     [
+      "31",
+      3
+     ],
+     [
+      "40",
+      3
+     ],
+     [
+      "41",
+      3
+     ],
+     [
+      "43",
+      3
+     ],
+     [
+      "47",
+      3
+     ],
+     [
+      "34",
+      2
+     ],
+     [
+      "35",
+      2
+     ],
+     [
+      "37",
+      2
+     ],
+     [
+      "39",
+      2
+     ],
+     [
+      "44",
+      2
+     ],
+     [
+      "46",
+      2
+     ],
+     [
+      "48",
+      2
+     ],
+     [
+      "49",
+      2
+     ],
+     [
+      "36",
+      1
+     ],
+     [
+      "50",
+      1
+     ],
+     [
+      "51",
+      1
+     ],
+     [
+      "52",
+      1
+     ],
+     [
+      "53",
+      1
+     ],
+     [
+      "54",
+      1
+     ],
+     [
+      "55",
+      1
+     ]
+    ]
+   },
+   "obusign": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 1,
+    "values": [
+     [
+      "2",
+      731
+     ],
+     [
+      null,
+      285
+     ]
+    ]
+   },
+   "obusn": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 382
+   },
+   "obustartdate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 308
+   },
+   "obustate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 11,
+    "values": [
+     [
+      "2001",
+      524
+     ],
+     [
+      "0000",
+      285
+     ],
+     [
+      "0001",
+      92
+     ],
+     [
+      "8801",
+      51
+     ],
+     [
+      "8001",
+      37
+     ],
+     [
+      "8200",
+      12
+     ],
+     [
+      "A001",
+      6
+     ],
+     [
+      "2200",
+      4
+     ],
+     [
+      "0200",
+      3
+     ],
+     [
+      "8193",
+      1
+     ],
+     [
+      "A801",
+      1
+     ]
+    ]
+   },
+   "obutotaltradesuccnumafter": {
+    "type": "integer",
+    "non_null": 731,
+    "distinct": 95
+   },
+   "obutotaltradesuccnumbefore": {
+    "type": "integer",
+    "non_null": 731,
+    "distinct": 94
+   },
+   "obutraderesult": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 3,
+    "values": [
+     [
+      "0",
+      461
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "2",
+      232
+     ],
+     [
+      "1",
+      38
+     ]
+    ]
+   },
+   "obuvehicleplate": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 260
+   },
+   "obuvehicletype": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 11,
+    "values": [
+     [
+      "13",
+      324
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "1",
+      237
+     ],
+     [
+      "12",
+      63
+     ],
+     [
+      "4",
+      45
+     ],
+     [
+      "11",
+      30
+     ],
+     [
+      "3",
+      14
+     ],
+     [
+      "14",
+      5
+     ],
+     [
+      "21",
+      5
+     ],
+     [
+      "255",
+      4
+     ],
+     [
+      "2",
+      3
+     ],
+     [
+      "16",
+      1
+     ]
+    ]
+   },
+   "obuversion": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 13,
+    "values": [
+     [
+      "64",
+      432
+     ],
+     [
+      "1",
+      291
+     ],
+     [
+      "16",
+      79
+     ],
+     [
+      "2",
+      68
+     ],
+     [
+      "72",
+      59
+     ],
+     [
+      "65",
+      32
+     ],
+     [
+      "82",
+      27
+     ],
+     [
+      "5",
+      10
+     ],
+     [
+      "73",
+      10
+     ],
+     [
+      "0",
+      4
+     ],
+     [
+      "48",
+      2
+     ],
+     [
+      "32",
+      1
+     ],
+     [
+      "69",
+      1
+     ]
+    ]
+   },
+   "params": {
+    "type": "text",
+    "non_null": 816,
+    "distinct": 1,
+    "values": [
+     [
+      "{}",
+      816
+     ],
+     [
+      null,
+      200
+     ]
+    ]
+   },
+   "passid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 391
+   },
+   "passstate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      760
+     ],
+     [
+      "2",
+      256
+     ]
+    ]
+   },
+   "pathfitflag": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      1016
+     ]
+    ]
+   },
+   "payfee": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 378
+   },
+   "payfeegroup": {
+    "type": "character varying",
+    "non_null": 743,
+    "distinct": 426
+   },
+   "pcrsuversion": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "provminfee": {
+    "type": "numeric",
+    "non_null": 5,
+    "distinct": 5,
+    "values": [
+     [
+      null,
+      1011
+     ],
+     [
+      "0.00",
+      1
+     ],
+     [
+      "100582.00",
+      1
+     ],
+     [
+      "11908.00",
+      1
+     ],
+     [
+      "22340.00",
+      1
+     ],
+     [
+      "844.00",
+      1
+     ]
+    ]
+   },
+   "provincenumafter": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 9,
+    "values": [
+     [
+      "1",
+      558
+     ],
+     [
+      "0",
+      273
+     ],
+     [
+      "2",
+      105
+     ],
+     [
+      "4",
+      43
+     ],
+     [
+      "3",
+      13
+     ],
+     [
+      "9",
+      8
+     ],
+     [
+      "11",
+      7
+     ],
+     [
+      "5",
+      7
+     ],
+     [
+      "7",
+      2
+     ]
+    ]
+   },
+   "provincenumbefore": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 9,
+    "values": [
+     [
+      "1",
+      558
+     ],
+     [
+      "0",
+      273
+     ],
+     [
+      "2",
+      105
+     ],
+     [
+      "4",
+      43
+     ],
+     [
+      "3",
+      13
+     ],
+     [
+      "9",
+      8
+     ],
+     [
+      "10",
+      7
+     ],
+     [
+      "5",
+      7
+     ],
+     [
+      "7",
+      2
+     ]
+    ]
+   },
+   "ratecompute": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      995
+     ],
+     [
+      "2",
+      21
+     ]
+    ]
+   },
+   "ratefitcount": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 8,
+    "values": [
+     [
+      "0",
+      995
+     ],
+     [
+      "1",
+      7
+     ],
+     [
+      "2",
+      5
+     ],
+     [
+      "3",
+      4
+     ],
+     [
+      "5",
+      2
+     ],
+     [
+      "30",
+      1
+     ],
+     [
+      "7",
+      1
+     ],
+     [
+      "8",
+      1
+     ]
+    ]
+   },
+   "rateversion": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 4,
+    "values": [
+     [
+      "3620241216004|3620250928001",
+      447
+     ],
+     [
+      "3620241216004|3620251012001",
+      369
+     ],
+     [
+      "3620240718008|3620241204001",
+      199
+     ],
+     [
+      "3620241129001|3620241129001",
+      1
+     ]
+    ]
+   },
+   "readciphertextverify": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      612
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "-1",
+      119
+     ]
+    ]
+   },
+   "receivetime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 813
+   },
+   "servicetype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      1016
+     ]
+    ]
+   },
+   "stationdbtime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 870
+   },
+   "stationdealtime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 870
+   },
+   "stationmatchtime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 870
+   },
+   "stationvalidtime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 870
+   },
+   "tac": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 461
+   },
+   "terminalno": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 629
+   },
+   "terminaltransno": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 447
+   },
+   "tollintervalid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 437
+   },
+   "tollintervalsign": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 17,
+    "values": [
+     [
+      "1",
+      760
+     ],
+     [
+      "1|1",
+      197
+     ],
+     [
+      "1|1|1",
+      34
+     ],
+     [
+      "4|1",
+      6
+     ],
+     [
+      "4|4|1",
+      3
+     ],
+     [
+      "4|4|4|1",
+      3
+     ],
+     [
+      "2|1|1",
+      2
+     ],
+     [
+      "4|4|1|1",
+      2
+     ],
+     [
+      "2|1",
+      1
+     ],
+     [
+      "2|1|9|9",
+      1
+     ],
+     [
+      "4|1|1",
+      1
+     ],
+     [
+      "4|4|4|1|1",
+      1
+     ],
+     [
+      "4|4|4|4|4|1",
+      1
+     ],
+     [
+      "4|4|4|4|4|1|1",
+      1
+     ],
+     [
+      "4|4|4|4|4|4|4|1",
+      1
+     ],
+     [
+      "4|4|4|4|4|4|4|4|1",
+      1
+     ],
+     [
+      "5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|5|1|1",
+      1
+     ]
+    ]
+   },
+   "totalweight": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 131
+   },
+   "tradeid": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1016
+   },
+   "tradereadciphertext": {
+    "type": "character varying",
+    "non_null": 730,
+    "distinct": 606
+   },
+   "traderesult": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      731
+     ],
+     [
+      "1",
+      285
+     ]
+    ]
+   },
+   "tradetype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 3,
+    "values": [
+     [
+      "0",
+      461
+     ],
+     [
+      "-1",
+      323
+     ],
+     [
+      "1",
+      232
+     ]
+    ]
+   },
+   "tradewriteciphertext": {
+    "type": "character varying",
+    "non_null": 730,
+    "distinct": 693
+   },
+   "transfee": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 145
+   },
+   "transno": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 488
+   },
+   "transtime": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 872
+   },
+   "transtype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "09",
+      1016
+     ]
+    ]
+   },
+   "validstatus": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      1016
+     ]
+    ]
+   },
+   "vehicleclass": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 10,
+    "values": [
+     [
+      "0",
+      611
+     ],
+     [
+      "27",
+      332
+     ],
+     [
+      "1",
+      37
+     ],
+     [
+      "28",
+      16
+     ],
+     [
+      "6",
+      6
+     ],
+     [
+      "2",
+      3
+     ],
+     [
+      "255",
+      3
+     ],
+     [
+      "4",
+      3
+     ],
+     [
+      "8",
+      3
+     ],
+     [
+      "24",
+      2
+     ]
+    ]
+   },
+   "vehiclehight": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 59,
+    "values": [
+     [
+      "0.00",
+      335
+     ],
+     [
+      "232.00",
+      137
+     ],
+     [
+      "160.00",
+      113
+     ],
+     [
+      "15.00",
+      58
+     ],
+     [
+      "17.00",
+      46
+     ],
+     [
+      "16.00",
+      36
+     ],
+     [
+      "39.00",
+      36
+     ],
+     [
+      "50.00",
+      29
+     ],
+     [
+      "14.00",
+      27
+     ],
+     [
+      "216.00",
+      17
+     ],
+     [
+      "155.00",
+      14
+     ],
+     [
+      "34.00",
+      13
+     ],
+     [
+      "110.00",
+      12
+     ],
+     [
+      "140.00",
+      12
+     ],
+     [
+      "18.00",
+      10
+     ],
+     [
+      "40.00",
+      9
+     ],
+     [
+      "10.00",
+      8
+     ],
+     [
+      "120.00",
+      7
+     ],
+     [
+      "164.00",
+      7
+     ],
+     [
+      "19.00",
+      6
+     ],
+     [
+      "20.00",
+      6
+     ],
+     [
+      "109.00",
+      5
+     ],
+     [
+      "158.00",
+      5
+     ],
+     [
+      "22.00",
+      5
+     ],
+     [
+      "60.00",
+      5
+     ],
+     [
+      "38.00",
+      4
+     ],
+     [
+      "2.00",
+      3
+     ],
+     [
+      "242.00",
+      3
+     ],
+     [
+      "255.00",
+      3
+     ],
+     [
+      "70.00",
+      3
+     ],
+     [
+      "106.00",
+      2
+     ],
+     [
+      "128.00",
+      2
+     ],
+     [
+      "130.00",
+      2
+     ],
+     [
+      "148.00",
+      2
+     ],
+     [
+      "150.00",
+      2
+     ],
+     [
+      "172.00",
+      2
+     ],
+     [
+      "230.00",
+      2
+     ],
+     [
+      "24.00",
+      2
+     ],
+     [
+      "30.00",
+      2
+     ],
+     [
+      "42.00",
+      2
+     ],
+     [
+      "43.00",
+      2
+     ],
+     [
+      "72.00",
+      2
+     ],
+     [
+      "84.00",
+      2
+     ],
+     [
+      "123.00",
+      1
+     ],
+     [
+      "133.00",
+      1
+     ],
+     [
+      "138.00",
+      1
+     ],
+     [
+      "159.00",
+      1
+     ],
+     [
+      "162.00",
+      1
+     ],
+     [
+      "190.00",
+      1
+     ],
+     [
+      "200.00",
+      1
+     ],
+     [
+      "201.00",
+      1
+     ],
+     [
+      "208.00",
+      1
+     ],
+     [
+      "228.00",
+      1
+     ],
+     [
+      "236.00",
+      1
+     ],
+     [
+      "25.00",
+      1
+     ],
+     [
+      "28.00",
+      1
+     ],
+     [
+      "64.00",
+      1
+     ],
+     [
+      "88.00",
+      1
+     ],
+     [
+      "90.00",
+      1
+     ]
+    ]
+   },
+   "vehiclelength": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 84
+   },
+   "vehicleplate": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 355
+   },
+   "vehicleseat": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 75
+   },
+   "vehiclesign": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 3,
+    "values": [
+     [
+      "0xff",
+      981
+     ],
+     [
+      "0x00",
+      29
+     ],
+     [
+      "0x04",
+      6
+     ]
+    ]
+   },
+   "vehicletype": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 14,
+    "values": [
+     [
+      "1",
+      348
+     ],
+     [
+      "13",
+      209
+     ],
+     [
+      "12",
+      122
+     ],
+     [
+      "11",
+      95
+     ],
+     [
+      "22",
+      74
+     ],
+     [
+      "0",
+      51
+     ],
+     [
+      "4",
+      45
+     ],
+     [
+      "16",
+      30
+     ],
+     [
+      "3",
+      13
+     ],
+     [
+      "14",
+      7
+     ],
+     [
+      "15",
+      7
+     ],
+     [
+      "21",
+      7
+     ],
+     [
+      "2",
+      6
+     ],
+     [
+      "255",
+      2
+     ]
+    ]
+   },
+   "vehicleusertype": {
+    "type": "character varying",
+    "non_null": 731,
+    "distinct": 8,
+    "values": [
+     [
+      "0",
+      402
+     ],
+     [
+      null,
+      285
+     ],
+     [
+      "27",
+      278
+     ],
+     [
+      "1",
+      35
+     ],
+     [
+      "28",
+      8
+     ],
+     [
+      "8",
+      3
+     ],
+     [
+      "24",
+      2
+     ],
+     [
+      "255",
+      2
+     ],
+     [
+      "6",
+      1
+     ]
+    ]
+   },
+   "vehiclewidth": {
+    "type": "numeric",
+    "non_null": 1016,
+    "distinct": 43,
+    "values": [
+     [
+      "0.00",
+      335
+     ],
+     [
+      "246.00",
+      288
+     ],
+     [
+      "19.00",
+      81
+     ],
+     [
+      "18.00",
+      78
+     ],
+     [
+      "25.00",
+      53
+     ],
+     [
+      "196.00",
+      36
+     ],
+     [
+      "186.00",
+      32
+     ],
+     [
+      "20.00",
+      21
+     ],
+     [
+      "17.00",
+      12
+     ],
+     [
+      "221.00",
+      9
+     ],
+     [
+      "192.00",
+      8
+     ],
+     [
+      "12.00",
+      7
+     ],
+     [
+      "113.00",
+      5
+     ],
+     [
+      "152.00",
+      3
+     ],
+     [
+      "154.00",
+      3
+     ],
+     [
+      "16.00",
+      3
+     ],
+     [
+      "191.00",
+      3
+     ],
+     [
+      "255.00",
+      3
+     ],
+     [
+      "36.00",
+      3
+     ],
+     [
+      "40.00",
+      3
+     ],
+     [
+      "47.00",
+      3
+     ],
+     [
+      "120.00",
+      2
+     ],
+     [
+      "179.00",
+      2
+     ],
+     [
+      "216.00",
+      2
+     ],
+     [
+      "26.00",
+      2
+     ],
+     [
+      "56.00",
+      2
+     ],
+     [
+      "123.00",
+      1
+     ],
+     [
+      "13.00",
+      1
+     ],
+     [
+      "156.00",
+      1
+     ],
+     [
+      "181.00",
+      1
+     ],
+     [
+      "193.00",
+      1
+     ],
+     [
+      "208.00",
+      1
+     ],
+     [
+      "226.00",
+      1
+     ],
+     [
+      "236.00",
+      1
+     ],
+     [
+      "24.00",
+      1
+     ],
+     [
+      "241.00",
+      1
+     ],
+     [
+      "43.00",
+      1
+     ],
+     [
+      "44.00",
+      1
+     ],
+     [
+      "50.00",
+      1
+     ],
+     [
+      "8.00",
+      1
+     ],
+     [
+      "88.00",
+      1
+     ],
+     [
+      "91.00",
+      1
+     ],
+     [
+      "96.00",
+      1
+     ]
+    ]
+   },
+   "verifycode": {
+    "type": "character varying",
+    "non_null": 1016,
+    "distinct": 5,
+    "values": [
+     [
+      "1.2.2|1.2.202:35:51",
+      656
+     ],
+     [
+      "1.2.2|1.2.006:06:01",
+      356
+     ],
+     [
+      "1.2.2|1.2.101:49:39",
+      2
+     ],
+     [
+      "0",
+      1
+     ],
+     [
+      "1.2.2|1.1.022:10:02",
+      1
+     ]
+    ]
+   },
+   "load_time": {
+    "type": "timestamp without time zone",
+    "non_null": 1016,
+    "distinct": 284
+   },
+   "grade_level": {
+    "type": "integer",
+    "non_null": 1016,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      1016
+     ]
+    ]
+   },
+   "readcipherverify": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tradewritecipher": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "tradereadcipher": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "cid": {
+    "type": "character varying",
+    "non_null": 816,
+    "distinct": 816
+   }
+  }
+ },
+ "ods_lwzxsfsj_fee_station_enter_01": {
+  "rows": 317,
+  "columns": {
+   "big_id": {
+    "type": "bigint",
+    "non_null": 317,
+    "distinct": 317
+   },
+   "cardid": {
+    "type": "character varying",
+    "non_null": 313,
+    "distinct": 312
+   },
+   "electricalpercentage": {
+    "type": "integer",
+    "non_null": 316,
+    "distinct": 12,
+    "values": [
+     [
+      "100",
+      203
+     ],
+     [
+      "0",
+      73
+     ],
+     [
+      "80",
+      20
+     ],
+     [
+      "60",
+      7
+     ],
+     [
+      "20",
+      3
+     ],
+     [
+      "40",
+      3
+     ],
+     [
+      "-1",
+      2
+     ],
+     [
+      "44",
+      1
+     ],
+     [
+      "82",
+      1
+     ],
+     [
+      "83",
+      1
+     ],
+     [
+      "94",
+      1
+     ],
+     [
+      "96",
+      1
+     ],
+     [
+      null,
+      1
+     ]
+    ]
+   },
+   "enaxlecount": {
+    "type": "integer",
+    "non_null": 317,
+    "distinct": 5,
+    "values": [
+     [
+      "2",
+      275
+     ],
+     [
+      "6",
+      32
+     ],
+     [
+      "3",
+      7
+     ],
+     [
+      "5",
+      2
+     ],
+     [
+      "4",
+      1
+     ]
+    ]
+   },
+   "entime": {
+    "type": "timestamp without time zone",
+    "non_null": 317,
+    "distinct": 251
+   },
+   "entolllanehex": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 199
+   },
+   "entolllaneid": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 199
+   },
+   "entollstationid": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 141
+   },
+   "enweight": {
+    "type": "numeric",
+    "non_null": 317,
+    "distinct": 79
+   },
+   "id": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 317
+   },
+   "identifyvehicleid": {
+    "type": "character varying",
+    "non_null": 308,
+    "distinct": 308
+   },
+   "lanetype": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 3,
+    "values": [
+     [
+      "3",
+      218
+     ],
+     [
+      "1",
+      92
+     ],
+     [
+      "7",
+      7
+     ]
+    ]
+   },
+   "mediatype": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 3,
+    "values": [
+     [
+      "1",
+      175
+     ],
+     [
+      "2",
+      135
+     ],
+     [
+      "9",
+      7
+     ]
+    ]
+   },
+   "operid": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 139
+   },
+   "operationmedia": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      317
+     ]
+    ]
+   },
+   "params": {
+    "type": "text",
+    "non_null": 317,
+    "distinct": 1,
+    "values": [
+     [
+      "{}",
+      317
+     ]
+    ]
+   },
+   "passid": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 317
+   },
+   "receivetime": {
+    "type": "timestamp without time zone",
+    "non_null": 317,
+    "distinct": 246
+   },
+   "shift": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 3,
+    "values": [
+     [
+      "2",
+      292
+     ],
+     [
+      "1",
+      24
+     ],
+     [
+      "0",
+      1
+     ]
+    ]
+   },
+   "signstatus": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      317
+     ]
+    ]
+   },
+   "specialtype": {
+    "type": "character varying",
+    "non_null": 1,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      316
+     ],
+     [
+      "117",
+      1
+     ]
+    ]
+   },
+   "tac": {
+    "type": "character varying",
+    "non_null": 315,
+    "distinct": 176
+   },
+   "terminalno": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 125
+   },
+   "terminaltransno": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 175
+   },
+   "transfee": {
+    "type": "numeric",
+    "non_null": 317,
+    "distinct": 1,
+    "values": [
+     [
+      "0.00",
+      317
+     ]
+    ]
+   },
+   "transtype": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 2,
+    "values": [
+     [
+      "09",
+      176
+     ],
+     [
+      "06",
+      141
+     ]
+    ]
+   },
+   "vcount": {
+    "type": "integer",
+    "non_null": 317,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      312
+     ],
+     [
+      "0",
+      5
+     ]
+    ]
+   },
+   "vehicleclass": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 5,
+    "values": [
+     [
+      "0",
+      284
+     ],
+     [
+      "27",
+      30
+     ],
+     [
+      "14",
+      1
+     ],
+     [
+      "24",
+      1
+     ],
+     [
+      "28",
+      1
+     ]
+    ]
+   },
+   "vehicleid": {
+    "type": "character varying",
+    "non_null": 316,
+    "distinct": 312
+   },
+   "vehiclesign": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 2,
+    "values": [
+     [
+      "0xff",
+      315
+     ],
+     [
+      "0x04",
+      2
+     ]
+    ]
+   },
+   "vehiclesignid": {
+    "type": "character varying",
+    "non_null": 308,
+    "distinct": 308
+   },
+   "vehicletype": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 8,
+    "values": [
+     [
+      "1",
+      226
+     ],
+     [
+      "11",
+      38
+     ],
+     [
+      "13",
+      36
+     ],
+     [
+      "12",
+      8
+     ],
+     [
+      "16",
+      3
+     ],
+     [
+      "4",
+      3
+     ],
+     [
+      "21",
+      2
+     ],
+     [
+      "2",
+      1
+     ]
+    ]
+   },
+   "load_time": {
+    "type": "timestamp without time zone",
+    "non_null": 317,
+    "distinct": 7
+   },
+   "grade_level": {
+    "type": "character varying",
+    "non_null": 317,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      317
+     ]
+    ]
+   },
+   "cid": {
+    "type": "character varying",
+    "non_null": 117,
+    "distinct": 117
+   }
+  }
+ },
+ "ods_lwzxsfsj_fee_station_exit_01": {
+  "rows": 270,
+  "columns": {
+   "big_id": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 270
+   },
+   "actualfeeclass": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 5,
+    "values": [
+     [
+      "0",
+      200
+     ],
+     [
+      "1",
+      40
+     ],
+     [
+      "3",
+      25
+     ],
+     [
+      "4",
+      4
+     ],
+     [
+      "2",
+      1
+     ]
+    ]
+   },
+   "axlecount": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "2",
+      270
+     ]
+    ]
+   },
+   "discountfee": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 21,
+    "values": [
+     [
+      "0",
+      229
+     ],
+     [
+      "106",
+      6
+     ],
+     [
+      "94",
+      6
+     ],
+     [
+      "34",
+      5
+     ],
+     [
+      "86",
+      3
+     ],
+     [
+      "33",
+      2
+     ],
+     [
+      "58",
+      2
+     ],
+     [
+      "59",
+      2
+     ],
+     [
+      "63",
+      2
+     ],
+     [
+      "83",
+      2
+     ],
+     [
+      "109",
+      1
+     ],
+     [
+      "119",
+      1
+     ],
+     [
+      "1497",
+      1
+     ],
+     [
+      "1527",
+      1
+     ],
+     [
+      "1633",
+      1
+     ],
+     [
+      "1766",
+      1
+     ],
+     [
+      "205",
+      1
+     ],
+     [
+      "48",
+      1
+     ],
+     [
+      "555",
+      1
+     ],
+     [
+      "56",
+      1
+     ],
+     [
+      "98",
+      1
+     ]
+    ]
+   },
+   "electricalpercentage": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 6,
+    "values": [
+     [
+      "0",
+      211
+     ],
+     [
+      "100",
+      53
+     ],
+     [
+      "80",
+      3
+     ],
+     [
+      "60",
+      1
+     ],
+     [
+      "81",
+      1
+     ],
+     [
+      "84",
+      1
+     ]
+    ]
+   },
+   "enaxlecount": {
+    "type": "smallint",
+    "non_null": 70,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      200
+     ],
+     [
+      "2",
+      70
+     ]
+    ]
+   },
+   "entime": {
+    "type": "timestamp without time zone",
+    "non_null": 270,
+    "distinct": 71
+   },
+   "entolllanehex": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 44,
+    "values": [
+     [
+      "0",
+      200
+     ],
+     [
+      "36012DBC02",
+      6
+     ],
+     [
+      "36012DBD01",
+      4
+     ],
+     [
+      "36012E1C03",
+      4
+     ],
+     [
+      "360135EB01",
+      4
+     ],
+     [
+      "36012DBD02",
+      3
+     ],
+     [
+      "36012E1C02",
+      3
+     ],
+     [
+      "36013BC502",
+      3
+     ],
+     [
+      "36013BC603",
+      3
+     ],
+     [
+      "36012DBC03",
+      2
+     ],
+     [
+      "3601319D03",
+      2
+     ],
+     [
+      "3601319E03",
+      2
+     ],
+     [
+      "3601320101",
+      2
+     ],
+     [
+      "36013BCD01",
+      2
+     ],
+     [
+      "00",
+      1
+     ],
+     [
+      "3501330407",
+      1
+     ],
+     [
+      "3501440301",
+      1
+     ],
+     [
+      "360105E101",
+      1
+     ],
+     [
+      "360105E501",
+      1
+     ],
+     [
+      "36012DB601",
+      1
+     ],
+     [
+      "36012DB701",
+      1
+     ],
+     [
+      "36012DBD03",
+      1
+     ],
+     [
+      "36012E1903",
+      1
+     ],
+     [
+      "36012E1A02",
+      1
+     ],
+     [
+      "3601319F01",
+      1
+     ],
+     [
+      "360131A001",
+      1
+     ],
+     [
+      "3601320102",
+      1
+     ],
+     [
+      "3601320103",
+      1
+     ],
+     [
+      "3601320202",
+      1
+     ],
+     [
+      "3601320203",
+      1
+     ],
+     [
+      "360135E903",
+      1
+     ],
+     [
+      "360135EC01",
+      1
+     ],
+     [
+      "360135EC02",
+      1
+     ],
+     [
+      "360138A602",
+      1
+     ],
+     [
+      "36013BC501",
+      1
+     ],
+     [
+      "36013BC503",
+      1
+     ],
+     [
+      "36013BC902",
+      1
+     ],
+     [
+      "36013BC903",
+      1
+     ],
+     [
+      "36013BCD02",
+      1
+     ],
+     [
+      "420007D809",
+      1
+     ],
+     [
+      "440101131A",
+      1
+     ],
+     [
+      "4401280B05",
+      1
+     ],
+     [
+      "4401690C0D",
+      1
+     ],
+     [
+      "4401A71204",
+      1
+     ]
+    ]
+   },
+   "entolllaneid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 44,
+    "values": [
+     [
+      "-1",
+      200
+     ],
+     [
+      "G00723603000801010020",
+      6
+     ],
+     [
+      "G00723603000901010010",
+      4
+     ],
+     [
+      "G15173603100401010030",
+      4
+     ],
+     [
+      "G60113605000301010010",
+      4
+     ],
+     [
+      "G00723603000901010020",
+      3
+     ],
+     [
+      "G15173603100401010020",
+      3
+     ],
+     [
+      "G15173605800101010020",
+      3
+     ],
+     [
+      "G15173605800201010030",
+      3
+     ],
+     [
+      "G00723603000801010010",
+      2
+     ],
+     [
+      "G00723603900101010030",
+      2
+     ],
+     [
+      "G00723603900201010030",
+      2
+     ],
+     [
+      "G15173604000101010010",
+      2
+     ],
+     [
+      "G15173605800901010010",
+      2
+     ],
+     [
+      "0",
+      1
+     ],
+     [
+      "G00044400301904200190",
+      1
+     ],
+     [
+      "G00153500600401010040",
+      1
+     ],
+     [
+      "G00454200100904010140",
+      1
+     ],
+     [
+      "G004E4400101204010030",
+      1
+     ],
+     [
+      "G00723603000201010010",
+      1
+     ],
+     [
+      "G00723603000301010010",
+      1
+     ],
+     [
+      "G00723603000901010030",
+      1
+     ],
+     [
+      "G00723603900301010010",
+      1
+     ],
+     [
+      "G00723603900401010010",
+      1
+     ],
+     [
+      "G15173500100401010010",
+      1
+     ],
+     [
+      "G15173603100101010010",
+      1
+     ],
+     [
+      "G15173603100201010020",
+      1
+     ],
+     [
+      "G15173604000101010020",
+      1
+     ],
+     [
+      "G15173604000101010030",
+      1
+     ],
+     [
+      "G15173604000201010020",
+      1
+     ],
+     [
+      "G15173604000201010030",
+      1
+     ],
+     [
+      "G15173605700201010020",
+      1
+     ],
+     [
+      "G15173605800101010010",
+      1
+     ],
+     [
+      "G15173605800101010030",
+      1
+     ],
+     [
+      "G15173605800501010020",
+      1
+     ],
+     [
+      "G15173605800501010030",
+      1
+     ],
+     [
+      "G15173605800901010020",
+      1
+     ],
+     [
+      "G60113605000101010030",
+      1
+     ],
+     [
+      "G60113605000401010010",
+      1
+     ],
+     [
+      "G60113605000401010020",
+      1
+     ],
+     [
+      "S00363601100501010010",
+      1
+     ],
+     [
+      "S00363601100901010010",
+      1
+     ],
+     [
+      "S00734400101104010050",
+      1
+     ],
+     [
+      "S00864400101801410004",
+      1
+     ]
+    ]
+   },
+   "entollstationid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 32,
+    "values": [
+     [
+      "-1",
+      200
+     ],
+     [
+      "G0072360300080",
+      8
+     ],
+     [
+      "G0072360300090",
+      8
+     ],
+     [
+      "G1517360310040",
+      7
+     ],
+     [
+      "G1517360580010",
+      5
+     ],
+     [
+      "G1517360400010",
+      4
+     ],
+     [
+      "G6011360500030",
+      4
+     ],
+     [
+      "G1517360580020",
+      3
+     ],
+     [
+      "G1517360580090",
+      3
+     ],
+     [
+      "G0072360390010",
+      2
+     ],
+     [
+      "G0072360390020",
+      2
+     ],
+     [
+      "G1517360400020",
+      2
+     ],
+     [
+      "G1517360580050",
+      2
+     ],
+     [
+      "G6011360500040",
+      2
+     ],
+     [
+      "0",
+      1
+     ],
+     [
+      "G0004440030190",
+      1
+     ],
+     [
+      "G0015350060040",
+      1
+     ],
+     [
+      "G0045420010090",
+      1
+     ],
+     [
+      "G004E440010120",
+      1
+     ],
+     [
+      "G0072360300020",
+      1
+     ],
+     [
+      "G0072360300030",
+      1
+     ],
+     [
+      "G0072360390030",
+      1
+     ],
+     [
+      "G0072360390040",
+      1
+     ],
+     [
+      "G1517350010040",
+      1
+     ],
+     [
+      "G1517360310010",
+      1
+     ],
+     [
+      "G1517360310020",
+      1
+     ],
+     [
+      "G1517360570020",
+      1
+     ],
+     [
+      "G6011360500010",
+      1
+     ],
+     [
+      "S0036360110050",
+      1
+     ],
+     [
+      "S0036360110090",
+      1
+     ],
+     [
+      "S0073440010110",
+      1
+     ],
+     [
+      "S0086440010180",
+      1
+     ]
+    ]
+   },
+   "entollstationname": {
+    "type": "character varying",
+    "non_null": 269,
+    "distinct": 31,
+    "values": [
+     [
+      "-1",
+      200
+     ],
+     [
+      "江西泰和东站",
+      8
+     ],
+     [
+      "江西泰和北站",
+      8
+     ],
+     [
+      "江西拿山站",
+      7
+     ],
+     [
+      "江西广昌南站",
+      5
+     ],
+     [
+      "江西鹅岭站",
+      4
+     ],
+     [
+      "江西黄陂站",
+      4
+     ],
+     [
+      "江西万合站",
+      3
+     ],
+     [
+      "江西头陂站",
+      3
+     ],
+     [
+      "江西上固站",
+      2
+     ],
+     [
+      "江西宁都西站",
+      2
+     ],
+     [
+      "江西敖城站",
+      2
+     ],
+     [
+      "江西永阳站",
+      2
+     ],
+     [
+      "江西龙市站",
+      2
+     ],
+     [
+      "广东太平站广深",
+      1
+     ],
+     [
+      "广东官井头站",
+      1
+     ],
+     [
+      "广东新围站",
+      1
+     ],
+     [
+      "广东苏十顷站",
+      1
+     ],
+     [
+      "江西井冈山机场站",
+      1
+     ],
+     [
+      "江西吉安南站",
+      1
+     ],
+     [
+      "江西宁都站",
+      1
+     ],
+     [
+      "江西永新站",
+      1
+     ],
+     [
+      "江西永新西站",
+      1
+     ],
+     [
+      "江西泰和西站",
+      1
+     ],
+     [
+      "江西流坑南站",
+      1
+     ],
+     [
+      "江西石城南站",
+      1
+     ],
+     [
+      "江西禾市站",
+      1
+     ],
+     [
+      "江西长桥站",
+      1
+     ],
+     [
+      "湖北兰溪站",
+      1
+     ],
+     [
+      "福建池店站",
+      1
+     ],
+     [
+      "福建涵江江口站",
+      1
+     ],
+     [
+      null,
+      1
+     ]
+    ]
+   },
+   "envehicleclass": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      270
+     ]
+    ]
+   },
+   "envehicleid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 68
+   },
+   "envehicletype": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 6,
+    "values": [
+     [
+      "0",
+      200
+     ],
+     [
+      "1",
+      59
+     ],
+     [
+      "11",
+      7
+     ],
+     [
+      "21",
+      2
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "4",
+      1
+     ]
+    ]
+   },
+   "enweight": {
+    "type": "integer",
+    "non_null": 70,
+    "distinct": 14,
+    "values": [
+     [
+      null,
+      200
+     ],
+     [
+      "1500",
+      43
+     ],
+     [
+      "0",
+      14
+     ],
+     [
+      "2200",
+      2
+     ],
+     [
+      "1400",
+      1
+     ],
+     [
+      "1700",
+      1
+     ],
+     [
+      "1720",
+      1
+     ],
+     [
+      "1800",
+      1
+     ],
+     [
+      "1900",
+      1
+     ],
+     [
+      "2300",
+      1
+     ],
+     [
+      "5",
+      1
+     ],
+     [
+      "5600",
+      1
+     ],
+     [
+      "5700",
+      1
+     ],
+     [
+      "8000",
+      1
+     ],
+     [
+      "9",
+      1
+     ]
+    ]
+   },
+   "entryoperatorid": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "extime": {
+    "type": "timestamp without time zone",
+    "non_null": 270,
+    "distinct": 268
+   },
+   "extolllaneid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 49,
+    "values": [
+     [
+      "G00703600400802010030",
+      101
+     ],
+     [
+      "G00703600400802010020",
+      99
+     ],
+     [
+      "G00723603000902010020",
+      5
+     ],
+     [
+      "G60113605000402010010",
+      4
+     ],
+     [
+      "G00723603000902010010",
+      3
+     ],
+     [
+      "G00723603000902010030",
+      3
+     ],
+     [
+      "G15173603100302010020",
+      3
+     ],
+     [
+      "G15173604000202010020",
+      3
+     ],
+     [
+      "G00723603000802010010",
+      2
+     ],
+     [
+      "G00723603000902010160",
+      2
+     ],
+     [
+      "G15173603100402010020",
+      2
+     ],
+     [
+      "G15173603100402010030",
+      2
+     ],
+     [
+      "G15173604000102010020",
+      2
+     ],
+     [
+      "G15173604000202010040",
+      2
+     ],
+     [
+      "G15173605700202010040",
+      2
+     ],
+     [
+      "G15173605800202010020",
+      2
+     ],
+     [
+      "G00353600800802010010",
+      1
+     ],
+     [
+      "G00353601200102010020",
+      1
+     ],
+     [
+      "G00353601200202010040",
+      1
+     ],
+     [
+      "G00723603000802010020",
+      1
+     ],
+     [
+      "G00723603900102010010",
+      1
+     ],
+     [
+      "G00723603900102010030",
+      1
+     ],
+     [
+      "G00723603900102010040",
+      1
+     ],
+     [
+      "G00723603900102010050",
+      1
+     ],
+     [
+      "G00723603900202010030",
+      1
+     ],
+     [
+      "G00723603900302010020",
+      1
+     ],
+     [
+      "G00723603900302010040",
+      1
+     ],
+     [
+      "G15173603100402010040",
+      1
+     ],
+     [
+      "G15173604000102010010",
+      1
+     ],
+     [
+      "G15173604000202010030",
+      1
+     ],
+     [
+      "G15173604000202010050",
+      1
+     ],
+     [
+      "G15173605700202010030",
+      1
+     ],
+     [
+      "G15173605800102010040",
+      1
+     ],
+     [
+      "G15173605800102010050",
+      1
+     ],
+     [
+      "G15173605800202010010",
+      1
+     ],
+     [
+      "G15173605800402010020",
+      1
+     ],
+     [
+      "G15173605800402010030",
+      1
+     ],
+     [
+      "G15173605800802010030",
+      1
+     ],
+     [
+      "G15173605800902010010",
+      1
+     ],
+     [
+      "G60113605000302010010",
+      1
+     ],
+     [
+      "G60113605000302010030",
+      1
+     ],
+     [
+      "S00363601100502010010",
+      1
+     ],
+     [
+      "S00363601100502010040",
+      1
+     ],
+     [
+      "S00413605200102010020",
+      1
+     ],
+     [
+      "S00463603800502010190",
+      1
+     ],
+     [
+      "S00813600200302010020",
+      1
+     ],
+     [
+      "S00813600200402010010",
+      1
+     ],
+     [
+      "S00813600200502010030",
+      1
+     ],
+     [
+      "S00893600200402010020",
+      1
+     ]
+    ]
+   },
+   "extollstationid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 28,
+    "values": [
+     [
+      "G0070360040080",
+      200
+     ],
+     [
+      "G0072360300090",
+      13
+     ],
+     [
+      "G1517360400020",
+      7
+     ],
+     [
+      "G1517360310040",
+      5
+     ],
+     [
+      "G0072360390010",
+      4
+     ],
+     [
+      "G6011360500040",
+      4
+     ],
+     [
+      "G0072360300080",
+      3
+     ],
+     [
+      "G1517360310030",
+      3
+     ],
+     [
+      "G1517360400010",
+      3
+     ],
+     [
+      "G1517360570020",
+      3
+     ],
+     [
+      "G1517360580020",
+      3
+     ],
+     [
+      "G0072360390030",
+      2
+     ],
+     [
+      "G1517360580010",
+      2
+     ],
+     [
+      "G1517360580040",
+      2
+     ],
+     [
+      "G6011360500030",
+      2
+     ],
+     [
+      "S0036360110050",
+      2
+     ],
+     [
+      "G0035360080080",
+      1
+     ],
+     [
+      "G0035360120010",
+      1
+     ],
+     [
+      "G0035360120020",
+      1
+     ],
+     [
+      "G0072360390020",
+      1
+     ],
+     [
+      "G1517360580080",
+      1
+     ],
+     [
+      "G1517360580090",
+      1
+     ],
+     [
+      "S0041360520010",
+      1
+     ],
+     [
+      "S0046360380050",
+      1
+     ],
+     [
+      "S0081360020030",
+      1
+     ],
+     [
+      "S0081360020040",
+      1
+     ],
+     [
+      "S0081360020050",
+      1
+     ],
+     [
+      "S0089360020040",
+      1
+     ]
+    ]
+   },
+   "extollstationname": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 28,
+    "values": [
+     [
+      "江西瑶北站",
+      200
+     ],
+     [
+      "江西泰和北站",
+      13
+     ],
+     [
+      "江西龙市站",
+      7
+     ],
+     [
+      "江西拿山站",
+      5
+     ],
+     [
+      "江西宁都西站",
+      4
+     ],
+     [
+      "江西永阳站",
+      4
+     ],
+     [
+      "江西头陂站",
+      3
+     ],
+     [
+      "江西泰和东站",
+      3
+     ],
+     [
+      "江西碧溪站",
+      3
+     ],
+     [
+      "江西长桥站",
+      3
+     ],
+     [
+      "江西鹅岭站",
+      3
+     ],
+     [
+      "江西吉安南站",
+      2
+     ],
+     [
+      "江西小布站",
+      2
+     ],
+     [
+      "江西广昌南站",
+      2
+     ],
+     [
+      "江西永新站",
+      2
+     ],
+     [
+      "江西黄陂站",
+      2
+     ],
+     [
+      "江西万合站",
+      1
+     ],
+     [
+      "江西乐安站",
+      1
+     ],
+     [
+      "江西井冈山东站",
+      1
+     ],
+     [
+      "江西固村站",
+      1
+     ],
+     [
+      "江西宁都南站",
+      1
+     ],
+     [
+      "江西敖城站",
+      1
+     ],
+     [
+      "江西永新曲白站",
+      1
+     ],
+     [
+      "江西石城北站",
+      1
+     ],
+     [
+      "江西莲花西站",
+      1
+     ],
+     [
+      "江西赤水站",
+      1
+     ],
+     [
+      "江西遂川五斗江站",
+      1
+     ],
+     [
+      "江西青原南站",
+      1
+     ]
+    ]
+   },
+   "exvehicleclass": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 2,
+    "values": [
+     [
+      "14",
+      200
+     ],
+     [
+      "0",
+      70
+     ]
+    ]
+   },
+   "exvehicleid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 67
+   },
+   "exvehicletype": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 5,
+    "values": [
+     [
+      "1",
+      259
+     ],
+     [
+      "11",
+      7
+     ],
+     [
+      "21",
+      2
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "4",
+      1
+     ]
+    ]
+   },
+   "exweight": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 32,
+    "values": [
+     [
+      "0",
+      203
+     ],
+     [
+      "1500",
+      32
+     ],
+     [
+      "1584",
+      2
+     ],
+     [
+      "1600",
+      2
+     ],
+     [
+      "1620",
+      2
+     ],
+     [
+      "1782",
+      2
+     ],
+     [
+      "1840",
+      2
+     ],
+     [
+      "1200",
+      1
+     ],
+     [
+      "1300",
+      1
+     ],
+     [
+      "1400",
+      1
+     ],
+     [
+      "1504",
+      1
+     ],
+     [
+      "1700",
+      1
+     ],
+     [
+      "1732",
+      1
+     ],
+     [
+      "1761",
+      1
+     ],
+     [
+      "1800",
+      1
+     ],
+     [
+      "1920",
+      1
+     ],
+     [
+      "1940",
+      1
+     ],
+     [
+      "2058",
+      1
+     ],
+     [
+      "2100",
+      1
+     ],
+     [
+      "2178",
+      1
+     ],
+     [
+      "2200",
+      1
+     ],
+     [
+      "2256",
+      1
+     ],
+     [
+      "2260",
+      1
+     ],
+     [
+      "2276",
+      1
+     ],
+     [
+      "2474",
+      1
+     ],
+     [
+      "2711",
+      1
+     ],
+     [
+      "3650",
+      1
+     ],
+     [
+      "5",
+      1
+     ],
+     [
+      "5791",
+      1
+     ],
+     [
+      "5860",
+      1
+     ],
+     [
+      "7960",
+      1
+     ],
+     [
+      "9",
+      1
+     ]
+    ]
+   },
+   "fee": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 34,
+    "values": [
+     [
+      "0",
+      201
+     ],
+     [
+      "1200",
+      7
+     ],
+     [
+      "1710",
+      6
+     ],
+     [
+      "1140",
+      5
+     ],
+     [
+      "1425",
+      4
+     ],
+     [
+      "2200",
+      4
+     ],
+     [
+      "635",
+      4
+     ],
+     [
+      "665",
+      4
+     ],
+     [
+      "1300",
+      3
+     ],
+     [
+      "1100",
+      2
+     ],
+     [
+      "1204",
+      2
+     ],
+     [
+      "1500",
+      2
+     ],
+     [
+      "1568",
+      2
+     ],
+     [
+      "622",
+      2
+     ],
+     [
+      "700",
+      2
+     ],
+     [
+      "900",
+      2
+     ],
+     [
+      "1039",
+      1
+     ],
+     [
+      "10540",
+      1
+     ],
+     [
+      "1235",
+      1
+     ],
+     [
+      "1330",
+      1
+     ],
+     [
+      "1700",
+      1
+     ],
+     [
+      "1900",
+      1
+     ],
+     [
+      "2064",
+      1
+     ],
+     [
+      "27600",
+      1
+     ],
+     [
+      "28444",
+      1
+     ],
+     [
+      "28600",
+      1
+     ],
+     [
+      "28992",
+      1
+     ],
+     [
+      "31004",
+      1
+     ],
+     [
+      "33155",
+      1
+     ],
+     [
+      "33300",
+      1
+     ],
+     [
+      "3893",
+      1
+     ],
+     [
+      "3900",
+      1
+     ],
+     [
+      "632",
+      1
+     ],
+     [
+      "760",
+      1
+     ]
+    ]
+   },
+   "feeboardplay": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 2,
+    "values": [
+     [
+      "1",
+      238
+     ],
+     [
+      "2",
+      32
+     ]
+    ]
+   },
+   "feemileage": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 35,
+    "values": [
+     [
+      "0",
+      202
+     ],
+     [
+      "27698",
+      11
+     ],
+     [
+      "43698",
+      6
+     ],
+     [
+      "40278",
+      5
+     ],
+     [
+      "14051",
+      4
+     ],
+     [
+      "25553",
+      4
+     ],
+     [
+      "16101",
+      3
+     ],
+     [
+      "12498",
+      2
+     ],
+     [
+      "16077",
+      2
+     ],
+     [
+      "21537",
+      2
+     ],
+     [
+      "25110",
+      2
+     ],
+     [
+      "27447",
+      2
+     ],
+     [
+      "28157",
+      2
+     ],
+     [
+      "36705",
+      2
+     ],
+     [
+      "14810",
+      1
+     ],
+     [
+      "18283",
+      1
+     ],
+     [
+      "24322",
+      1
+     ],
+     [
+      "25204",
+      1
+     ],
+     [
+      "27424",
+      1
+     ],
+     [
+      "28187",
+      1
+     ],
+     [
+      "29577",
+      1
+     ],
+     [
+      "29661",
+      1
+     ],
+     [
+      "33492",
+      1
+     ],
+     [
+      "39617",
+      1
+     ],
+     [
+      "39753",
+      1
+     ],
+     [
+      "46418",
+      1
+     ],
+     [
+      "472223",
+      1
+     ],
+     [
+      "506581",
+      1
+     ],
+     [
+      "513085",
+      1
+     ],
+     [
+      "517234",
+      1
+     ],
+     [
+      "538902",
+      1
+     ],
+     [
+      "541307",
+      1
+     ],
+     [
+      "554587",
+      1
+     ],
+     [
+      "70499",
+      1
+     ],
+     [
+      "91058",
+      1
+     ]
+    ]
+   },
+   "feerate": {
+    "type": "numeric",
+    "non_null": 270,
+    "distinct": 6,
+    "values": [
+     [
+      "0.0000",
+      210
+     ],
+     [
+      "1.0000",
+      55
+     ],
+     [
+      "1.0600",
+      2
+     ],
+     [
+      "1.1100",
+      1
+     ],
+     [
+      "1.1200",
+      1
+     ],
+     [
+      "1.1300",
+      1
+     ]
+    ]
+   },
+   "id": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 270
+   },
+   "identification": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 2,
+    "values": [
+     [
+      "2",
+      242
+     ],
+     [
+      "1",
+      28
+     ]
+    ]
+   },
+   "identifyvehicleid": {
+    "type": "character varying",
+    "non_null": 268,
+    "distinct": 189
+   },
+   "lanetype": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 3,
+    "values": [
+     [
+      "1",
+      229
+     ],
+     [
+      "3",
+      38
+     ],
+     [
+      "7",
+      3
+     ]
+    ]
+   },
+   "mediano": {
+    "type": "character varying",
+    "non_null": 269,
+    "distinct": 67
+   },
+   "mediatype": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 3,
+    "values": [
+     [
+      "9",
+      201
+     ],
+     [
+      "1",
+      41
+     ],
+     [
+      "2",
+      28
+     ]
+    ]
+   },
+   "nocardcount": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 2,
+    "values": [
+     [
+      "-1",
+      200
+     ],
+     [
+      "0",
+      70
+     ]
+    ]
+   },
+   "obuid": {
+    "type": "character varying",
+    "non_null": 40,
+    "distinct": 38,
+    "values": [
+     [
+      null,
+      230
+     ],
+     [
+      "3601230811034628",
+      2
+     ],
+     [
+      "3601241045071620",
+      2
+     ],
+     [
+      "00960012AE35FD29",
+      1
+     ],
+     [
+      "1101609050315632",
+      1
+     ],
+     [
+      "3201152480658822",
+      1
+     ],
+     [
+      "3301031707102892",
+      1
+     ],
+     [
+      "3501200301093362",
+      1
+     ],
+     [
+      "3601081401405143",
+      1
+     ],
+     [
+      "3601190608294959",
+      1
+     ],
+     [
+      "3601191279042772",
+      1
+     ],
+     [
+      "3601200913005909",
+      1
+     ],
+     [
+      "3601200913033824",
+      1
+     ],
+     [
+      "3601210703009953",
+      1
+     ],
+     [
+      "3601211103005109",
+      1
+     ],
+     [
+      "3601211103054177",
+      1
+     ],
+     [
+      "3601211103057579",
+      1
+     ],
+     [
+      "3601211103067252",
+      1
+     ],
+     [
+      "3601211111030527",
+      1
+     ],
+     [
+      "3601221106097037",
+      1
+     ],
+     [
+      "3601230811070399",
+      1
+     ],
+     [
+      "3601230827034177",
+      1
+     ],
+     [
+      "3601230827036164",
+      1
+     ],
+     [
+      "3601230827037639",
+      1
+     ],
+     [
+      "3601230827074811",
+      1
+     ],
+     [
+      "3601240706001633",
+      1
+     ],
+     [
+      "3601240706002765",
+      1
+     ],
+     [
+      "3601240706003866",
+      1
+     ],
+     [
+      "3601240706008535",
+      1
+     ],
+     [
+      "3601241039001708",
+      1
+     ],
+     [
+      "3601241045099164",
+      1
+     ],
+     [
+      "3701184050298482",
+      1
+     ],
+     [
+      "4301213909251073",
+      1
+     ],
+     [
+      "5401237202045413",
+      1
+     ],
+     [
+      "86B80001310080E8",
+      1
+     ],
+     [
+      "86B80001372918E3",
+      1
+     ],
+     [
+      "86B800083828CB37",
+      1
+     ],
+     [
+      "86B8000838556455",
+      1
+     ],
+     [
+      "9901000301485955",
+      1
+     ]
+    ]
+   },
+   "obusign": {
+    "type": "character varying",
+    "non_null": 42,
+    "distinct": 1,
+    "values": [
+     [
+      null,
+      228
+     ],
+     [
+      "2",
+      42
+     ]
+    ]
+   },
+   "obutotalamount": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 23,
+    "values": [
+     [
+      "0",
+      230
+     ],
+     [
+      "1804",
+      6
+     ],
+     [
+      "1246",
+      5
+     ],
+     [
+      "669",
+      4
+     ],
+     [
+      "1511",
+      3
+     ],
+     [
+      "1267",
+      2
+     ],
+     [
+      "1651",
+      2
+     ],
+     [
+      "655",
+      2
+     ],
+     [
+      "724",
+      2
+     ],
+     [
+      "1095",
+      1
+     ],
+     [
+      "11095",
+      1
+     ],
+     [
+      "1341",
+      1
+     ],
+     [
+      "1449",
+      1
+     ],
+     [
+      "1523",
+      1
+     ],
+     [
+      "2173",
+      1
+     ],
+     [
+      "29941",
+      1
+     ],
+     [
+      "30519",
+      1
+     ],
+     [
+      "32637",
+      1
+     ],
+     [
+      "34921",
+      1
+     ],
+     [
+      "4098",
+      1
+     ],
+     [
+      "666",
+      1
+     ],
+     [
+      "723",
+      1
+     ],
+     [
+      "808",
+      1
+     ]
+    ]
+   },
+   "obutotaldiscountamount": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 21,
+    "values": [
+     [
+      "0",
+      230
+     ],
+     [
+      "1710",
+      6
+     ],
+     [
+      "1140",
+      5
+     ],
+     [
+      "1425",
+      4
+     ],
+     [
+      "635",
+      4
+     ],
+     [
+      "665",
+      3
+     ],
+     [
+      "1204",
+      2
+     ],
+     [
+      "1568",
+      2
+     ],
+     [
+      "622",
+      2
+     ],
+     [
+      "1039",
+      1
+     ],
+     [
+      "10540",
+      1
+     ],
+     [
+      "1235",
+      1
+     ],
+     [
+      "1330",
+      1
+     ],
+     [
+      "2064",
+      1
+     ],
+     [
+      "28444",
+      1
+     ],
+     [
+      "28992",
+      1
+     ],
+     [
+      "31004",
+      1
+     ],
+     [
+      "33155",
+      1
+     ],
+     [
+      "3893",
+      1
+     ],
+     [
+      "632",
+      1
+     ],
+     [
+      "760",
+      1
+     ]
+    ]
+   },
+   "operid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 21,
+    "values": [
+     [
+      "1300099",
+      200
+     ],
+     [
+      "1000004",
+      29
+     ],
+     [
+      "3623788",
+      8
+     ],
+     [
+      "3638759",
+      4
+     ],
+     [
+      "3677713",
+      4
+     ],
+     [
+      "3611894",
+      3
+     ],
+     [
+      "3618364",
+      3
+     ],
+     [
+      "3670254",
+      3
+     ],
+     [
+      "3615541",
+      2
+     ],
+     [
+      "3618656",
+      2
+     ],
+     [
+      "3666527",
+      2
+     ],
+     [
+      "3610196",
+      1
+     ],
+     [
+      "3618833",
+      1
+     ],
+     [
+      "3619564",
+      1
+     ],
+     [
+      "3646297",
+      1
+     ],
+     [
+      "3651024",
+      1
+     ],
+     [
+      "3652520",
+      1
+     ],
+     [
+      "3658220",
+      1
+     ],
+     [
+      "3675902",
+      1
+     ],
+     [
+      "3682301",
+      1
+     ],
+     [
+      "3698581",
+      1
+     ]
+    ]
+   },
+   "params": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "{}",
+      270
+     ]
+    ]
+   },
+   "passid": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 71
+   },
+   "paycardid": {
+    "type": "character varying",
+    "non_null": 41,
+    "distinct": 39,
+    "values": [
+     [
+      null,
+      229
+     ],
+     [
+      "2146220200015758",
+      2
+     ],
+     [
+      "2442230600871620",
+      2
+     ],
+     [
+      "1011232100867329",
+      1
+     ],
+     [
+      "1707230200106885",
+      1
+     ],
+     [
+      "1712230103102366",
+      1
+     ],
+     [
+      "1801230008907849",
+      1
+     ],
+     [
+      "1833229200007118",
+      1
+     ],
+     [
+      "1833229200007944",
+      1
+     ],
+     [
+      "1901230226849630",
+      1
+     ],
+     [
+      "1924232000655988",
+      1
+     ],
+     [
+      "1926232354127667",
+      1
+     ],
+     [
+      "1929239101120338",
+      1
+     ],
+     [
+      "1929239120143867",
+      1
+     ],
+     [
+      "1940232058101149",
+      1
+     ],
+     [
+      "1940232059993002",
+      1
+     ],
+     [
+      "1950239303158168",
+      1
+     ],
+     [
+      "1951239302135517",
+      1
+     ],
+     [
+      "2003239535108089",
+      1
+     ],
+     [
+      "2045230501550239",
+      1
+     ],
+     [
+      "2049239120127449",
+      1
+     ],
+     [
+      "2121229300002141",
+      1
+     ],
+     [
+      "2146220200016219",
+      1
+     ],
+     [
+      "2146230200124150",
+      1
+     ],
+     [
+      "2146230200127579",
+      1
+     ],
+     [
+      "2146230200137580",
+      1
+     ],
+     [
+      "2146230200174527",
+      1
+     ],
+     [
+      "2246230100102737",
+      1
+     ],
+     [
+      "2246230100148177",
+      1
+     ],
+     [
+      "2246230100150164",
+      1
+     ],
+     [
+      "2246230100151389",
+      1
+     ],
+     [
+      "2308237227045413",
+      1
+     ],
+     [
+      "2322233202351906",
+      1
+     ],
+     [
+      "2333230100118640",
+      1
+     ],
+     [
+      "2333230100120866",
+      1
+     ],
+     [
+      "2333230100127569",
+      1
+     ],
+     [
+      "2333230100135900",
+      1
+     ],
+     [
+      "2339230200150024",
+      1
+     ],
+     [
+      "2408233315658822",
+      1
+     ],
+     [
+      "2443230600809164",
+      1
+     ]
+    ]
+   },
+   "payfee": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 36,
+    "values": [
+     [
+      "0",
+      201
+     ],
+     [
+      "1200",
+      7
+     ],
+     [
+      "1804",
+      6
+     ],
+     [
+      "1246",
+      5
+     ],
+     [
+      "2200",
+      4
+     ],
+     [
+      "669",
+      4
+     ],
+     [
+      "1300",
+      3
+     ],
+     [
+      "1511",
+      3
+     ],
+     [
+      "1100",
+      2
+     ],
+     [
+      "1267",
+      2
+     ],
+     [
+      "1500",
+      2
+     ],
+     [
+      "1651",
+      2
+     ],
+     [
+      "655",
+      2
+     ],
+     [
+      "700",
+      2
+     ],
+     [
+      "723",
+      2
+     ],
+     [
+      "724",
+      2
+     ],
+     [
+      "900",
+      2
+     ],
+     [
+      "1095",
+      1
+     ],
+     [
+      "11095",
+      1
+     ],
+     [
+      "1341",
+      1
+     ],
+     [
+      "1449",
+      1
+     ],
+     [
+      "1523",
+      1
+     ],
+     [
+      "1700",
+      1
+     ],
+     [
+      "1900",
+      1
+     ],
+     [
+      "2173",
+      1
+     ],
+     [
+      "27600",
+      1
+     ],
+     [
+      "28600",
+      1
+     ],
+     [
+      "29941",
+      1
+     ],
+     [
+      "30519",
+      1
+     ],
+     [
+      "32637",
+      1
+     ],
+     [
+      "33300",
+      1
+     ],
+     [
+      "34921",
+      1
+     ],
+     [
+      "3900",
+      1
+     ],
+     [
+      "4098",
+      1
+     ],
+     [
+      "666",
+      1
+     ],
+     [
+      "808",
+      1
+     ]
+    ]
+   },
+   "paytype": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 5,
+    "values": [
+     [
+      "1",
+      201
+     ],
+     [
+      "4",
+      41
+     ],
+     [
+      "7",
+      25
+     ],
+     [
+      "6",
+      2
+     ],
+     [
+      "0",
+      1
+     ]
+    ]
+   },
+   "provfee": {
+    "type": "integer",
+    "non_null": 70,
+    "distinct": 38,
+    "values": [
+     [
+      null,
+      200
+     ],
+     [
+      "0",
+      11
+     ],
+     [
+      "1710",
+      5
+     ],
+     [
+      "1425",
+      4
+     ],
+     [
+      "2200",
+      4
+     ],
+     [
+      "1140",
+      3
+     ],
+     [
+      "1300",
+      3
+     ],
+     [
+      "635",
+      3
+     ],
+     [
+      "1100",
+      2
+     ],
+     [
+      "1246",
+      2
+     ],
+     [
+      "1500",
+      2
+     ],
+     [
+      "1568",
+      2
+     ],
+     [
+      "655",
+      2
+     ],
+     [
+      "665",
+      2
+     ],
+     [
+      "10260",
+      1
+     ],
+     [
+      "10341",
+      1
+     ],
+     [
+      "10540",
+      1
+     ],
+     [
+      "1095",
+      1
+     ],
+     [
+      "1200",
+      1
+     ],
+     [
+      "1204",
+      1
+     ],
+     [
+      "1235",
+      1
+     ],
+     [
+      "1267",
+      1
+     ],
+     [
+      "12900",
+      1
+     ],
+     [
+      "1330",
+      1
+     ],
+     [
+      "1804",
+      1
+     ],
+     [
+      "1900",
+      1
+     ],
+     [
+      "19200",
+      1
+     ],
+     [
+      "2064",
+      1
+     ],
+     [
+      "3893",
+      1
+     ],
+     [
+      "3900",
+      1
+     ],
+     [
+      "632",
+      1
+     ],
+     [
+      "669",
+      1
+     ],
+     [
+      "700",
+      1
+     ],
+     [
+      "723",
+      1
+     ],
+     [
+      "760",
+      1
+     ],
+     [
+      "8613",
+      1
+     ],
+     [
+      "900",
+      1
+     ],
+     [
+      "9765",
+      1
+     ],
+     [
+      "9900",
+      1
+     ]
+    ]
+   },
+   "provtranscount": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 9,
+    "values": [
+     [
+      "0",
+      230
+     ],
+     [
+      "3",
+      18
+     ],
+     [
+      "4",
+      11
+     ],
+     [
+      "5",
+      5
+     ],
+     [
+      "15",
+      2
+     ],
+     [
+      "10",
+      1
+     ],
+     [
+      "12",
+      1
+     ],
+     [
+      "18",
+      1
+     ],
+     [
+      "8",
+      1
+     ]
+    ]
+   },
+   "provincecount": {
+    "type": "smallint",
+    "non_null": 270,
+    "distinct": 3,
+    "values": [
+     [
+      "0",
+      201
+     ],
+     [
+      "1",
+      62
+     ],
+     [
+      "2",
+      7
+     ]
+    ]
+   },
+   "receivetime": {
+    "type": "timestamp without time zone",
+    "non_null": 270,
+    "distinct": 266
+   },
+   "shift": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 3,
+    "values": [
+     [
+      "2",
+      173
+     ],
+     [
+      "3",
+      87
+     ],
+     [
+      "1",
+      10
+     ]
+    ]
+   },
+   "shortfee": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 33,
+    "values": [
+     [
+      "0",
+      201
+     ],
+     [
+      "1200",
+      9
+     ],
+     [
+      "700",
+      7
+     ],
+     [
+      "1710",
+      5
+     ],
+     [
+      "1300",
+      4
+     ],
+     [
+      "1425",
+      4
+     ],
+     [
+      "2200",
+      4
+     ],
+     [
+      "1100",
+      3
+     ],
+     [
+      "1140",
+      3
+     ],
+     [
+      "635",
+      3
+     ],
+     [
+      "1500",
+      2
+     ],
+     [
+      "1568",
+      2
+     ],
+     [
+      "665",
+      2
+     ],
+     [
+      "900",
+      2
+     ],
+     [
+      "10540",
+      1
+     ],
+     [
+      "1204",
+      1
+     ],
+     [
+      "1235",
+      1
+     ],
+     [
+      "1330",
+      1
+     ],
+     [
+      "1700",
+      1
+     ],
+     [
+      "1800",
+      1
+     ],
+     [
+      "1900",
+      1
+     ],
+     [
+      "2064",
+      1
+     ],
+     [
+      "25432",
+      1
+     ],
+     [
+      "26000",
+      1
+     ],
+     [
+      "27416",
+      1
+     ],
+     [
+      "28500",
+      1
+     ],
+     [
+      "28992",
+      1
+     ],
+     [
+      "29600",
+      1
+     ],
+     [
+      "31255",
+      1
+     ],
+     [
+      "3893",
+      1
+     ],
+     [
+      "3900",
+      1
+     ],
+     [
+      "632",
+      1
+     ],
+     [
+      "760",
+      1
+     ]
+    ]
+   },
+   "shortfeemileage": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 35,
+    "values": [
+     [
+      "0",
+      201
+     ],
+     [
+      "27698",
+      11
+     ],
+     [
+      "43698",
+      6
+     ],
+     [
+      "40278",
+      5
+     ],
+     [
+      "14051",
+      4
+     ],
+     [
+      "25553",
+      4
+     ],
+     [
+      "16077",
+      3
+     ],
+     [
+      "16101",
+      3
+     ],
+     [
+      "12498",
+      2
+     ],
+     [
+      "21537",
+      2
+     ],
+     [
+      "25110",
+      2
+     ],
+     [
+      "27447",
+      2
+     ],
+     [
+      "28157",
+      2
+     ],
+     [
+      "36705",
+      2
+     ],
+     [
+      "14810",
+      1
+     ],
+     [
+      "18283",
+      1
+     ],
+     [
+      "24322",
+      1
+     ],
+     [
+      "25204",
+      1
+     ],
+     [
+      "27424",
+      1
+     ],
+     [
+      "28187",
+      1
+     ],
+     [
+      "29577",
+      1
+     ],
+     [
+      "29661",
+      1
+     ],
+     [
+      "33492",
+      1
+     ],
+     [
+      "39617",
+      1
+     ],
+     [
+      "39753",
+      1
+     ],
+     [
+      "46418",
+      1
+     ],
+     [
+      "494458",
+      1
+     ],
+     [
+      "540047",
+      1
+     ],
+     [
+      "554587",
+      1
+     ],
+     [
+      "581352",
+      1
+     ],
+     [
+      "603724",
+      1
+     ],
+     [
+      "617552",
+      1
+     ],
+     [
+      "636260",
+      1
+     ],
+     [
+      "70499",
+      1
+     ],
+     [
+      "91058",
+      1
+     ]
+    ]
+   },
+   "signstatus": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      270
+     ]
+    ]
+   },
+   "spcrateversion": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 3,
+    "values": [
+     [
+      "-1",
+      200
+     ],
+     [
+      "20250928002",
+      51
+     ],
+     [
+      "250928002",
+      19
+     ]
+    ]
+   },
+   "specialtype": {
+    "type": "character varying",
+    "non_null": 2,
+    "distinct": 2,
+    "values": [
+     [
+      null,
+      268
+     ],
+     [
+      "125",
+      1
+     ],
+     [
+      "53",
+      1
+     ]
+    ]
+   },
+   "splitprovince": {
+    "type": "text",
+    "non_null": 269,
+    "distinct": 70
+   },
+   "tac": {
+    "type": "character varying",
+    "non_null": 269,
+    "distinct": 42,
+    "values": [
+     [
+      "00000000",
+      228
+     ],
+     [
+      "070689D5",
+      1
+     ],
+     [
+      "0A1AFD10",
+      1
+     ],
+     [
+      "0B5729EC",
+      1
+     ],
+     [
+      "120B7AF2",
+      1
+     ],
+     [
+      "1234DD90",
+      1
+     ],
+     [
+      "1B4BBFC1",
+      1
+     ],
+     [
+      "27F10609",
+      1
+     ],
+     [
+      "28AF4DD7",
+      1
+     ],
+     [
+      "2F2755F7",
+      1
+     ],
+     [
+      "34B175F5",
+      1
+     ],
+     [
+      "55675C00",
+      1
+     ],
+     [
+      "556A4E62",
+      1
+     ],
+     [
+      "58514A86",
+      1
+     ],
+     [
+      "59AC45B7",
+      1
+     ],
+     [
+      "62FD2D61",
+      1
+     ],
+     [
+      "66010DA7",
+      1
+     ],
+     [
+      "6A14182D",
+      1
+     ],
+     [
+      "701A326A",
+      1
+     ],
+     [
+      "78A527F4",
+      1
+     ],
+     [
+      "812DFC7D",
+      1
+     ],
+     [
+      "8172D106",
+      1
+     ],
+     [
+      "82B265AB",
+      1
+     ],
+     [
+      "888DADF0",
+      1
+     ],
+     [
+      "89EF5A28",
+      1
+     ],
+     [
+      "8E852192",
+      1
+     ],
+     [
+      "92BB2EB0",
+      1
+     ],
+     [
+      "95CD1F8A",
+      1
+     ],
+     [
+      "9A26F206",
+      1
+     ],
+     [
+      "9F416ADE",
+      1
+     ],
+     [
+      "A627F98A",
+      1
+     ],
+     [
+      "BA3B6144",
+      1
+     ],
+     [
+      "BC5711BC",
+      1
+     ],
+     [
+      "C34FE535",
+      1
+     ],
+     [
+      "CE8FA771",
+      1
+     ],
+     [
+      "CEDE6BA5",
+      1
+     ],
+     [
+      "D06935A1",
+      1
+     ],
+     [
+      "DAFF626C",
+      1
+     ],
+     [
+      "EB21F51B",
+      1
+     ],
+     [
+      "F808795F",
+      1
+     ],
+     [
+      "FB916347",
+      1
+     ],
+     [
+      "FF409AB5",
+      1
+     ],
+     [
+      null,
+      1
+     ]
+    ]
+   },
+   "terminalno": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 31,
+    "values": [
+     [
+      "0",
+      209
+     ],
+     [
+      "000000000000",
+      20
+     ],
+     [
+      "21360002B9F4",
+      4
+     ],
+     [
+      "21360005E393",
+      4
+     ],
+     [
+      "21360002BB42",
+      3
+     ],
+     [
+      "21360005E399",
+      3
+     ],
+     [
+      "21360002BB47",
+      2
+     ],
+     [
+      "21360005E398",
+      2
+     ],
+     [
+      "213600009EB2",
+      1
+     ],
+     [
+      "21360002B67F",
+      1
+     ],
+     [
+      "21360002B69A",
+      1
+     ],
+     [
+      "21360002B6E2",
+      1
+     ],
+     [
+      "21360002B6FD",
+      1
+     ],
+     [
+      "21360002B77B",
+      1
+     ],
+     [
+      "21360002B80E",
+      1
+     ],
+     [
+      "21360002B818",
+      1
+     ],
+     [
+      "21360002BB44",
+      1
+     ],
+     [
+      "21360002BB4E",
+      1
+     ],
+     [
+      "21360002BB69",
+      1
+     ],
+     [
+      "21360002BEA3",
+      1
+     ],
+     [
+      "21360002BEB7",
+      1
+     ],
+     [
+      "21360005E2E4",
+      1
+     ],
+     [
+      "21360005E359",
+      1
+     ],
+     [
+      "21360005E371",
+      1
+     ],
+     [
+      "21360005E385",
+      1
+     ],
+     [
+      "21360005E38C",
+      1
+     ],
+     [
+      "21360005E397",
+      1
+     ],
+     [
+      "21360005E538",
+      1
+     ],
+     [
+      "21360005E77D",
+      1
+     ],
+     [
+      "213600077859",
+      1
+     ],
+     [
+      "21360007786D",
+      1
+     ]
+    ]
+   },
+   "terminaltransno": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 43,
+    "values": [
+     [
+      "0",
+      200
+     ],
+     [
+      "00000000",
+      29
+     ],
+     [
+      "00000c48",
+      1
+     ],
+     [
+      "0000884d",
+      1
+     ],
+     [
+      "0000E691",
+      1
+     ],
+     [
+      "0000EDE1",
+      1
+     ],
+     [
+      "0000F118",
+      1
+     ],
+     [
+      "000100b4",
+      1
+     ],
+     [
+      "00010926",
+      1
+     ],
+     [
+      "00013364",
+      1
+     ],
+     [
+      "000143BE",
+      1
+     ],
+     [
+      "00014D07",
+      1
+     ],
+     [
+      "00016a15",
+      1
+     ],
+     [
+      "0001c287",
+      1
+     ],
+     [
+      "0001FEA6",
+      1
+     ],
+     [
+      "00029941",
+      1
+     ],
+     [
+      "0002AC40",
+      1
+     ],
+     [
+      "00036314",
+      1
+     ],
+     [
+      "00039587",
+      1
+     ],
+     [
+      "0003EB0E",
+      1
+     ],
+     [
+      "0004CD53",
+      1
+     ],
+     [
+      "0005252F",
+      1
+     ],
+     [
+      "00070817",
+      1
+     ],
+     [
+      "00070818",
+      1
+     ],
+     [
+      "0007081b",
+      1
+     ],
+     [
+      "0007081c",
+      1
+     ],
+     [
+      "0007667E",
+      1
+     ],
+     [
+      "0007667F",
+      1
+     ],
+     [
+      "00076680",
+      1
+     ],
+     [
+      "00076686",
+      1
+     ],
+     [
+      "0007B586",
+      1
+     ],
+     [
+      "0007FD6E",
+      1
+     ],
+     [
+      "0007FD6F",
+      1
+     ],
+     [
+      "00081A2E",
+      1
+     ],
+     [
+      "00081A39",
+      1
+     ],
+     [
+      "0008A9F4",
+      1
+     ],
+     [
+      "0008A9F7",
+      1
+     ],
+     [
+      "0008A9F8",
+      1
+     ],
+     [
+      "00124336",
+      1
+     ],
+     [
+      "0012433B",
+      1
+     ],
+     [
+      "0012433E",
+      1
+     ],
+     [
+      "00137b8c",
+      1
+     ],
+     [
+      "001B8A73",
+      1
+     ]
+    ]
+   },
+   "transfee": {
+    "type": "integer",
+    "non_null": 270,
+    "distinct": 21,
+    "values": [
+     [
+      "0",
+      229
+     ],
+     [
+      "1710",
+      6
+     ],
+     [
+      "1140",
+      5
+     ],
+     [
+      "1425",
+      4
+     ],
+     [
+      "635",
+      4
+     ],
+     [
+      "665",
+      4
+     ],
+     [
+      "1204",
+      2
+     ],
+     [
+      "1568",
+      2
+     ],
+     [
+      "622",
+      2
+     ],
+     [
+      "1039",
+      1
+     ],
+     [
+      "10540",
+      1
+     ],
+     [
+      "1235",
+      1
+     ],
+     [
+      "1330",
+      1
+     ],
+     [
+      "2064",
+      1
+     ],
+     [
+      "28444",
+      1
+     ],
+     [
+      "28992",
+      1
+     ],
+     [
+      "31004",
+      1
+     ],
+     [
+      "33155",
+      1
+     ],
+     [
+      "3893",
+      1
+     ],
+     [
+      "632",
+      1
+     ],
+     [
+      "760",
+      1
+     ]
+    ]
+   },
+   "transpaytype": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 6,
+    "values": [
+     [
+      "11",
+      201
+     ],
+     [
+      "1",
+      40
+     ],
+     [
+      "17",
+      25
+     ],
+     [
+      "16",
+      2
+     ],
+     [
+      "0",
+      1
+     ],
+     [
+      "2",
+      1
+     ]
+    ]
+   },
+   "transtype": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 2,
+    "values": [
+     [
+      "06",
+      229
+     ],
+     [
+      "09",
+      41
+     ]
+    ]
+   },
+   "vehiclesign": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "0xff",
+      270
+     ]
+    ]
+   },
+   "vehiclesignid": {
+    "type": "character varying",
+    "non_null": 267,
+    "distinct": 253
+   },
+   "load_time": {
+    "type": "timestamp without time zone",
+    "non_null": 270,
+    "distinct": 151
+   },
+   "grade_level": {
+    "type": "character varying",
+    "non_null": 270,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      270
+     ]
+    ]
+   },
+   "cid": {
+    "type": "character varying",
+    "non_null": 70,
+    "distinct": 70
+   }
+  }
+ },
+ "ods_szdn_province_border_vehicle_weight_newstructure": {
+  "rows": 300,
+  "columns": {
+   "dataSource": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "ZdTrails:BorderWeighing",
+      300
+     ]
+    ]
+   },
+   "dataType": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "weigh",
+      300
+     ]
+    ]
+   },
+   "plateNo": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 102
+   },
+   "siteId": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "4",
+      300
+     ]
+    ]
+   },
+   "location": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "宜春管理中心金山省界",
+      300
+     ]
+    ]
+   },
+   "driveNo": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 2,
+    "values": [
+     [
+      "2",
+      210
+     ],
+     [
+      "1",
+      90
+     ]
+    ]
+   },
+   "plateColor": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 4,
+    "values": [
+     [
+      "其他",
+      200
+     ],
+     [
+      "蓝色",
+      67
+     ],
+     [
+      "黄色",
+      24
+     ],
+     [
+      "未知",
+      9
+     ]
+    ]
+   },
+   "plateColorCode": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 3,
+    "values": [
+     [
+      "9",
+      209
+     ],
+     [
+      "1",
+      67
+     ],
+     [
+      "2",
+      24
+     ]
+    ]
+   },
+   "plateType": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "其他",
+      300
+     ]
+    ]
+   },
+   "plateTypeCode": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "99",
+      300
+     ]
+    ]
+   },
+   "vehicleColor": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "未知",
+      300
+     ]
+    ]
+   },
+   "vehicleColorCode": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "Z",
+      300
+     ]
+    ]
+   },
+   "vehicleType": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "其他",
+      300
+     ]
+    ]
+   },
+   "vehicleTypeCode": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "X99",
+      300
+     ]
+    ]
+   },
+   "vehicleSpeed": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 87
+   },
+   "isOverweight": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      249
+     ],
+     [
+      "1",
+      51
+     ]
+    ]
+   },
+   "axleNum": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 6,
+    "values": [
+     [
+      "2",
+      150
+     ],
+     [
+      "6",
+      85
+     ],
+     [
+      "4",
+      20
+     ],
+     [
+      "1",
+      18
+     ],
+     [
+      "5",
+      18
+     ],
+     [
+      "3",
+      9
+     ]
+    ]
+   },
+   "overWeight": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 47,
+    "values": [
+     [
+      "0",
+      249
+     ],
+     [
+      "1900",
+      2
+     ],
+     [
+      "2200",
+      2
+     ],
+     [
+      "250",
+      2
+     ],
+     [
+      "3700",
+      2
+     ],
+     [
+      "850",
+      2
+     ],
+     [
+      "1000",
+      1
+     ],
+     [
+      "11800",
+      1
+     ],
+     [
+      "12050",
+      1
+     ],
+     [
+      "1300",
+      1
+     ],
+     [
+      "1400",
+      1
+     ],
+     [
+      "14700",
+      1
+     ],
+     [
+      "15100",
+      1
+     ],
+     [
+      "1550",
+      1
+     ],
+     [
+      "16750",
+      1
+     ],
+     [
+      "20050",
+      1
+     ],
+     [
+      "2050",
+      1
+     ],
+     [
+      "2150",
+      1
+     ],
+     [
+      "22650",
+      1
+     ],
+     [
+      "2300",
+      1
+     ],
+     [
+      "2350",
+      1
+     ],
+     [
+      "2450",
+      1
+     ],
+     [
+      "2650",
+      1
+     ],
+     [
+      "2750",
+      1
+     ],
+     [
+      "2900",
+      1
+     ],
+     [
+      "3300",
+      1
+     ],
+     [
+      "3450",
+      1
+     ],
+     [
+      "3650",
+      1
+     ],
+     [
+      "3800",
+      1
+     ],
+     [
+      "4050",
+      1
+     ],
+     [
+      "4200",
+      1
+     ],
+     [
+      "4450",
+      1
+     ],
+     [
+      "4600",
+      1
+     ],
+     [
+      "5000",
+      1
+     ],
+     [
+      "5100",
+      1
+     ],
+     [
+      "5150",
+      1
+     ],
+     [
+      "6000",
+      1
+     ],
+     [
+      "6100",
+      1
+     ],
+     [
+      "6200",
+      1
+     ],
+     [
+      "6900",
+      1
+     ],
+     [
+      "7450",
+      1
+     ],
+     [
+      "750",
+      1
+     ],
+     [
+      "7600",
+      1
+     ],
+     [
+      "8000",
+      1
+     ],
+     [
+      "8150",
+      1
+     ],
+     [
+      "8800",
+      1
+     ],
+     [
+      "950",
+      1
+     ]
+    ]
+   },
+   "vehicleWeight": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 179
+   },
+   "limitWeight": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 6,
+    "values": [
+     [
+      "4500",
+      127
+     ],
+     [
+      "49000",
+      85
+     ],
+     [
+      "18000",
+      41
+     ],
+     [
+      "31000",
+      20
+     ],
+     [
+      "43000",
+      18
+     ],
+     [
+      "25000",
+      9
+     ]
+    ]
+   },
+   "checkTimeUnix": {
+    "type": "bigint",
+    "non_null": 300,
+    "distinct": 299
+   },
+   "checkTime": {
+    "type": "timestamp without time zone",
+    "non_null": 300,
+    "distinct": 299
+   },
+   "axleModel": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 9,
+    "values": [
+     [
+      "11",
+      127
+     ],
+     [
+      "157",
+      85
+     ],
+     [
+      "12",
+      41
+     ],
+     [
+      "125",
+      12
+     ],
+     [
+      "127",
+      9
+     ],
+     [
+      "155",
+      9
+     ],
+     [
+      "115",
+      8
+     ],
+     [
+      "112",
+      7
+     ],
+     [
+      "15",
+      2
+     ]
+    ]
+   },
+   "loadRate": {
+    "type": "double precision",
+    "non_null": 300,
+    "distinct": 50,
+    "values": [
+     [
+      "0",
+      249
+     ],
+     [
+      "0.0387755110859871",
+      2
+     ],
+     [
+      "0.0755102038383484",
+      2
+     ],
+     [
+      "0.00510204071179032",
+      1
+     ],
+     [
+      "0.00581395346671343",
+      1
+     ],
+     [
+      "0.0173469390720129",
+      1
+     ],
+     [
+      "0.0174418613314629",
+      1
+     ],
+     [
+      "0.0193877555429935",
+      1
+     ],
+     [
+      "0.0204081628471613",
+      1
+     ],
+     [
+      "0.0285714287310839",
+      1
+     ],
+     [
+      "0.0316326543688774",
+      1
+     ],
+     [
+      "0.0448979586362839",
+      1
+     ],
+     [
+      "0.0469387769699097",
+      1
+     ],
+     [
+      "0.0472222231328487",
+      1
+     ],
+     [
+      "0.0476744174957275",
+      1
+     ],
+     [
+      "0.0479591824114323",
+      1
+     ],
+     [
+      "0.0540816336870193",
+      1
+     ],
+     [
+      "0.0561224482953548",
+      1
+     ],
+     [
+      "0.056976743042469",
+      1
+     ],
+     [
+      "0.0591836720705032",
+      1
+     ],
+     [
+      "0.0673469379544258",
+      1
+     ],
+     [
+      "0.0693548396229744",
+      1
+     ],
+     [
+      "0.0704081654548645",
+      1
+     ],
+     [
+      "0.0709677413105965",
+      1
+     ],
+     [
+      "0.0722222253680229",
+      1
+     ],
+     [
+      "0.0744897946715355",
+      1
+     ],
+     [
+      "0.0775510221719742",
+      1
+     ],
+     [
+      "0.0826530605554581",
+      1
+     ],
+     [
+      "0.0857142880558968",
+      1
+     ],
+     [
+      "0.0908163264393806",
+      1
+     ],
+     [
+      "0.0938775539398193",
+      1
+     ],
+     [
+      "0.102040819823742",
+      1
+     ],
+     [
+      "0.104081630706787",
+      1
+     ],
+     [
+      "0.122448980808258",
+      1
+     ],
+     [
+      "0.124489799141884",
+      1
+     ],
+     [
+      "0.12653061747551",
+      1
+     ],
+     [
+      "0.140816330909729",
+      1
+     ],
+     [
+      "0.152040809392929",
+      1
+     ],
+     [
+      "0.155102044343948",
+      1
+     ],
+     [
+      "0.16326530277729",
+      1
+     ],
+     [
+      "0.16632653772831",
+      1
+     ],
+     [
+      "0.179591834545135",
+      1
+     ],
+     [
+      "0.206000000238419",
+      1
+     ],
+     [
+      "0.245918363332748",
+      1
+     ],
+     [
+      "0.30816325545311",
+      1
+     ],
+     [
+      "0.389534890651703",
+      1
+     ],
+     [
+      "0.4091836810112",
+      1
+     ],
+     [
+      "0.462244898080826",
+      1
+     ],
+     [
+      "0.472000002861023",
+      1
+     ],
+     [
+      "0.474193543195724",
+      1
+     ]
+    ]
+   },
+   "axleArray": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 300
+   },
+   "weighingImagesArry": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 290
+   },
+   "load_time": {
+    "type": "timestamp without time zone",
+    "non_null": 300,
+    "distinct": 187
+   },
+   "grade_level": {
+    "type": "integer",
+    "non_null": 300,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      300
+     ]
+    ]
+   },
+   "datauuid": {
+    "type": "character varying",
+    "non_null": 300,
+    "distinct": 300
+   },
+   "reserve1": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "reserve2": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "reserve3": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   }
+  }
+ },
+ "ods_cxzt_fwqclls": {
+  "rows": 3,
+  "columns": {
+   "big_id": {
+    "type": "bigint",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      "1",
+      1
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "3",
+      1
+     ]
+    ]
+   },
+   "datauuid": {
+    "type": "character varying",
+    "non_null": 3,
+    "distinct": 3,
+    "values": [
+     [
+      "uuid-fwq-20251023001",
+      1
+     ],
+     [
+      "uuid-fwq-20251023002",
+      1
+     ],
+     [
+      "uuid-fwq-20251023003",
+      1
+     ]
+    ]
+   },
+   "targetpicurl": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "vehiclebrand": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "platepicurl": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "rollvehiclestype": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "plateno": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "directionname": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "platetype": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "dangmark": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "crosstime": {
+    "type": "timestamp without time zone",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "axles": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "devicename": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "ipaddress": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "servicename": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "vehicletype": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "load_time": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "grade_level": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   }
+  }
+ },
+ "zdata_trail_fitting": {
+  "rows": 682,
+  "columns": {
+   "cid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 682
+   },
+   "enaxlecount": {
+    "type": "smallint",
+    "non_null": 682,
+    "distinct": 6,
+    "values": [
+     [
+      "2",
+      487
+     ],
+     [
+      "6",
+      120
+     ],
+     [
+      "0",
+      41
+     ],
+     [
+      "4",
+      18
+     ],
+     [
+      "3",
+      11
+     ],
+     [
+      "5",
+      5
+     ]
+    ]
+   },
+   "entime": {
+    "type": "timestamp without time zone",
+    "non_null": 682,
+    "distinct": 678
+   },
+   "entolllaneid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 276
+   },
+   "entollstationid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 223
+   },
+   "entollstationname": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 231
+   },
+   "envehicleclass": {
+    "type": "smallint",
+    "non_null": 682,
+    "distinct": 7,
+    "values": [
+     [
+      "0",
+      650
+     ],
+     [
+      "16",
+      11
+     ],
+     [
+      "27",
+      10
+     ],
+     [
+      "9",
+      4
+     ],
+     [
+      "10",
+      3
+     ],
+     [
+      "22",
+      3
+     ],
+     [
+      "28",
+      1
+     ]
+    ]
+   },
+   "envehicleid": {
+    "type": "text",
+    "non_null": 669,
+    "distinct": 578
+   },
+   "envehicletype": {
+    "type": "smallint",
+    "non_null": 682,
+    "distinct": 14,
+    "values": [
+     [
+      "1",
+      282
+     ],
+     [
+      "11",
+      118
+     ],
+     [
+      "13",
+      116
+     ],
+     [
+      "12",
+      63
+     ],
+     [
+      "16",
+      42
+     ],
+     [
+      "4",
+      20
+     ],
+     [
+      "14",
+      11
+     ],
+     [
+      "22",
+      11
+     ],
+     [
+      "3",
+      8
+     ],
+     [
+      "9",
+      4
+     ],
+     [
+      "10",
+      3
+     ],
+     [
+      "21",
+      2
+     ],
+     [
+      "23",
+      1
+     ],
+     [
+      "24",
+      1
+     ]
+    ]
+   },
+   "enweight": {
+    "type": "integer",
+    "non_null": 682,
+    "distinct": 227
+   },
+   "extime": {
+    "type": "timestamp without time zone",
+    "non_null": 682,
+    "distinct": 653
+   },
+   "extolllaneid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 350
+   },
+   "extollstationid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 201
+   },
+   "extollstationname": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 201
+   },
+   "exvehicleclass": {
+    "type": "smallint",
+    "non_null": 682,
+    "distinct": 8,
+    "values": [
+     [
+      "0",
+      516
+     ],
+     [
+      "27",
+      107
+     ],
+     [
+      "16",
+      18
+     ],
+     [
+      "21",
+      16
+     ],
+     [
+      "10",
+      11
+     ],
+     [
+      "9",
+      8
+     ],
+     [
+      "22",
+      3
+     ],
+     [
+      "28",
+      3
+     ]
+    ]
+   },
+   "exvehicleid": {
+    "type": "text",
+    "non_null": 682,
+    "distinct": 591
+   },
+   "exvehicletype": {
+    "type": "smallint",
+    "non_null": 682,
+    "distinct": 15,
+    "values": [
+     [
+      "1",
+      274
+     ],
+     [
+      "11",
+      119
+     ],
+     [
+      "13",
+      113
+     ],
+     [
+      "12",
+      60
+     ],
+     [
+      "16",
+      43
+     ],
+     [
+      "4",
+      20
+     ],
+     [
+      "22",
+      11
+     ],
+     [
+      "10",
+      10
+     ],
+     [
+      "14",
+      10
+     ],
+     [
+      "3",
+      8
+     ],
+     [
+      "9",
+      8
+     ],
+     [
+      "0",
+      2
+     ],
+     [
+      "21",
+      2
+     ],
+     [
+      "23",
+      1
+     ],
+     [
+      "24",
+      1
+     ]
+    ]
+   },
+   "exweight": {
+    "type": "integer",
+    "non_null": 682,
+    "distinct": 336
+   },
+   "trailpoints": {
+    "type": "ARRAY",
+    "non_null": 682,
+    "distinct": 668
+   },
+   "trailtype": {
+    "type": "integer",
+    "non_null": 682,
+    "distinct": 2,
+    "values": [
+     [
+      "0",
+      373
+     ],
+     [
+      "1",
+      309
+     ]
+    ]
+   }
+  }
+ },
+ "search_sync_outbox": {
+  "rows": 2159,
+  "columns": {
+   "id": {
+    "type": "bigint",
+    "non_null": 2159,
+    "distinct": 2159
+   },
+   "event_id": {
+    "type": "character varying",
+    "non_null": 2159,
+    "distinct": 2159
+   },
+   "table_name": {
+    "type": "character varying",
+    "non_null": 2159,
+    "distinct": 1,
+    "values": [
+     [
+      "carmonitdb.car_warning_info",
+      2159
+     ]
+    ]
+   },
+   "pk": {
+    "type": "character varying",
+    "non_null": 2159,
+    "distinct": 1,
+    "values": [
+     [
+      "8aa890fe4a10eafedd52a892d920aea8",
+      2159
+     ]
+    ]
+   },
+   "op": {
+    "type": "character varying",
+    "non_null": 2159,
+    "distinct": 2,
+    "values": [
+     [
+      "I",
+      2157
+     ],
+     [
+      "D",
+      2
+     ]
+    ]
+   },
+   "event_time": {
+    "type": "timestamp without time zone",
+    "non_null": 2159,
+    "distinct": 3
+   },
+   "payload": {
+    "type": "text",
+    "non_null": 2159,
+    "distinct": 3,
+    "values": [
+     [
+      "{\"id\":\"8aa890fe4a10eafedd52a892d920aea8\",\"car_id\":\"101389248384467091\",\"car_no\":\"桂AX8375\",\"car_type\":\"1\",\"car_vehicle\":\"2\",\"car_num\":12,\"in_station_id\":\"\",\"in_station\":\"\",\"gantry_station_id\":\"S003636011000520010\",\"gantryt_station\":\"峡江互通-南安互通门架1\",\"gantry_time\":\"2025-10-01 17:14:21\",\"file_ids\":\"\",\"road_code\":\"S69\",\"section_code\":\"200R50069360642000\",\"track_id\":\"桂AX8375@@20260204\",\"track_josn\":\"{\\\"captureTime\\\":\\\"2025-10-01 17:14:21\\\",\\\"devCode\\\":\\\"S003636011000520010\\\",\\\"devName\\\":\\\"峡江互通-南安互通门架1\\\",\\\"direction\\\":\\\"1\\\",\\\"lat\\\":27.593697915538748,\\\"locationCode\\\":\\\"gantry:S003636011000520010\\\",\\\"lon\\\":115.11880438484695,\\\"pileno\\\":\\\"ZK44+630\\\",\\\"pointUuid\\\":\\\"db700180def942ee8cb48b569a7afbc7\\\",\\\"roadCode\\\":\\\"S69\\\",\\\"sectionCode\\\":\\\"200R50069360642000\\\",\\\"stateType\\\":\\\"FeeRecord\\\"}\",\"track_names\":\"FeeRecord:S003636011000520010,roadCode:S69,sectionCode:200R50069360642000\",\"back_col1\":\"20260204\",\"back_col2\":\"\",\"status\":\"0\",\"del_flag\":\"0\",\"create_by\":1,\"create_time\":\"2026-02-04 16:40:23.2\",\"update_by\":1,\"update_time\":1794153949000,\"plate_color\":\"3\",\"escaped_type\":\"40,50\",\"escaped_amount\":45.00}",
+      2156
+     ],
+     [
+      "{\"id\":\"8aa890fe4a10eafedd52a892d920aea8\",\"car_id\":\"101389248384467091\",\"car_no\":\"桂AX8375\",\"car_type\":\"1\",\"car_vehicle\":\"2\",\"car_num\":12,\"in_station_id\":\"\",\"in_station\":\"\",\"gantry_station_id\":\"S003636011000520010\",\"gantryt_station\":\"峡江互通-南安互通门架1\",\"gantry_time\":\"2025-10-01 17:14:21\",\"file_ids\":\"\",\"road_code\":\"S69\",\"section_code\":\"200R50069360642000\",\"track_id\":\"桂AX8375@@20260204\",\"track_josn\":\"{\\\"captureTime\\\":\\\"2025-10-01 17:14:21\\\",\\\"devCode\\\":\\\"S003636011000520010\\\",\\\"devName\\\":\\\"峡江互通-南安互通门架1\\\",\\\"direction\\\":\\\"1\\\",\\\"lat\\\":27.593697915538748,\\\"locationCode\\\":\\\"gantry:S003636011000520010\\\",\\\"lon\\\":115.11880438484695,\\\"pileno\\\":\\\"ZK44+630\\\",\\\"pointUuid\\\":\\\"db700180def942ee8cb48b569a7afbc7\\\",\\\"roadCode\\\":\\\"S69\\\",\\\"sectionCode\\\":\\\"200R50069360642000\\\",\\\"stateType\\\":\\\"FeeRecord\\\"}\",\"track_names\":\"FeeRecord:S003636011000520010,roadCode:S69,sectionCode:200R50069360642000\",\"back_col1\":\"20260204\",\"back_col2\":\"cdc-test-20261109\",\"status\":\"0\",\"del_flag\":\"1\",\"create_by\":1,\"create_time\":\"2026-02-04 16:40:23.2\",\"update_by\":1,\"update_time\":1794153929000,\"plate_color\":\"3\",\"escaped_type\":\"40,50\",\"escaped_amount\":45.00}",
+      2
+     ],
+     [
+      "{\"id\":\"8aa890fe4a10eafedd52a892d920aea8\",\"car_id\":\"101389248384467091\",\"car_no\":\"桂AX8375\",\"car_type\":\"1\",\"car_vehicle\":\"2\",\"car_num\":12,\"in_station_id\":\"\",\"in_station\":\"\",\"gantry_station_id\":\"S003636011000520010\",\"gantryt_station\":\"峡江互通-南安互通门架1\",\"gantry_time\":\"2025-10-01 17:14:21\",\"file_ids\":\"\",\"road_code\":\"S69\",\"section_code\":\"200R50069360642000\",\"track_id\":\"桂AX8375@@20260204\",\"track_josn\":\"{\\\"captureTime\\\":\\\"2025-10-01 17:14:21\\\",\\\"devCode\\\":\\\"S003636011000520010\\\",\\\"devName\\\":\\\"峡江互通-南安互通门架1\\\",\\\"direction\\\":\\\"1\\\",\\\"lat\\\":27.593697915538748,\\\"locationCode\\\":\\\"gantry:S003636011000520010\\\",\\\"lon\\\":115.11880438484695,\\\"pileno\\\":\\\"ZK44+630\\\",\\\"pointUuid\\\":\\\"db700180def942ee8cb48b569a7afbc7\\\",\\\"roadCode\\\":\\\"S69\\\",\\\"sectionCode\\\":\\\"200R50069360642000\\\",\\\"stateType\\\":\\\"FeeRecord\\\"}\",\"track_names\":\"FeeRecord:S003636011000520010,roadCode:S69,sectionCode:200R50069360642000\",\"back_col1\":\"20260204\",\"back_col2\":\"cdc-test-20261109\",\"status\":\"0\",\"del_flag\":\"0\",\"create_by\":1,\"create_time\":\"2026-02-04 16:40:23.2\",\"update_by\":1,\"update_time\":1794153899000,\"plate_color\":\"3\",\"escaped_type\":\"40,50\",\"escaped_amount\":45.00}",
+      1
+     ]
+    ]
+   },
+   "schema_version": {
+    "type": "integer",
+    "non_null": 2159,
+    "distinct": 1,
+    "values": [
+     [
+      "1",
+      2159
+     ]
+    ]
+   },
+   "status": {
+    "type": "character varying",
+    "non_null": 2159,
+    "distinct": 1,
+    "values": [
+     [
+      "SENT",
+      2159
+     ]
+    ]
+   },
+   "retry_count": {
+    "type": "integer",
+    "non_null": 2159,
+    "distinct": 1,
+    "values": [
+     [
+      "0",
+      2159
+     ]
+    ]
+   },
+   "last_error": {
+    "type": "character varying",
+    "non_null": 0,
+    "distinct": 0
+   },
+   "created_at": {
+    "type": "timestamp without time zone",
+    "non_null": 2159,
+    "distinct": 2159
+   },
+   "sent_at": {
+    "type": "timestamp without time zone",
+    "non_null": 2159,
+    "distinct": 2159
+   }
+  }
+ }
+}
