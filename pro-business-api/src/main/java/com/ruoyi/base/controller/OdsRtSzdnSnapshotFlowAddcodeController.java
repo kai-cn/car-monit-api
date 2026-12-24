@@ -95,15 +95,7 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
     }
 
     private void applyDataScope(OdsRtSzdnSnapshotFlowAddcode query) {
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query"));
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-        if (!queryQx.equals("queryall")
-                && CommonUtil.isBlank(query.getPlatenumber())) {
-            query.setFlag("JiAnDong");
-        }
+        // 不再按吉安东机构过滤数据，全量查询
     }
 
     private List<OdsRtSzdnSnapshotFlowAddcode> toDomains(TrafficSearchResult result) {
@@ -154,19 +146,6 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
     private TableDataInfo listLegacy(OdsRtSzdnSnapshotFlowAddcode odsRtSzdnSnapshotFlowAddcode) {
         startPage();
 
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query")); // 查询范围
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-
-        if (!queryQx.equals("queryall")) {
-            String platenumber = odsRtSzdnSnapshotFlowAddcode.getPlatenumber();
-            if (CommonUtil.isBlank(platenumber)) {
-                odsRtSzdnSnapshotFlowAddcode.setFlag("JiAnDong");
-            }
-        }
-
         // 路段
         String sectionCodeStr = odsRtSzdnSnapshotFlowAddcode.getSectionCodeStr();
         if (CommonUtil.isNotBlank(sectionCodeStr)) {
@@ -193,19 +172,6 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
     @GetMapping("/listToExport")
     public List<OdsRtSzdnSnapshotFlowAddcode> listToExport(OdsRtSzdnSnapshotFlowAddcode odsRtSzdnSnapshotFlowAddcode) {
         startPage();
-
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query")); // 查询范围
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-
-        if (!queryQx.equals("queryall")) {
-            String platenumber = odsRtSzdnSnapshotFlowAddcode.getPlatenumber();
-            if (CommonUtil.isBlank(platenumber)) {
-                odsRtSzdnSnapshotFlowAddcode.setFlag("JiAnDong");
-            }
-        }
 
         // 路段
         String sectionCodeStr = odsRtSzdnSnapshotFlowAddcode.getSectionCodeStr();

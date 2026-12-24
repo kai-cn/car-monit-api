@@ -1327,26 +1327,21 @@ public class SysUtilServiceImpl implements ISysUtilService {
         // 查询路段list
         List<OdsSzdnSection> sectionlist = sectionService.getSectionList();
 
-        // 筛选的路段信息-------------
-       //  String indexRoadCode = "G45"; // 大广高速
-        String indexSectionCode = "200R500450649000"; // 泰赣路段编码
-        String indexSectionName = "泰赣路段"; //  泰赣路段
+        // 关注路段信息：不再写死泰赣路段，覆盖全部有效路段
+        String indexSectionName = "关注路段"; // 屏蔽备注前缀
         Map<String,String> indexRoadCodeMap = new HashMap<>();
         List<String> sectionsQueryList = new ArrayList<>();
         for (OdsSzdnSection odsSzdnSection : sectionlist) {
             String roadCode = CommonUtil.isNull(odsSzdnSection.getRoadCode()); // 路线
             String sectionCode =  CommonUtil.isNull(odsSzdnSection.getSectionCode()); // 路段编码
             if (CommonUtil.isNotBlank(roadCode) && CommonUtil.isNotBlank(sectionCode)){
-                // 大广高速
-                if (sectionCode.equals(indexSectionCode)){
-                    sectionsQueryList.add(sectionCode);
-                    indexRoadCodeMap.put(sectionCode,roadCode);
-                }
+                sectionsQueryList.add(sectionCode);
+                indexRoadCodeMap.put(sectionCode,roadCode);
             }
         }
 
+        // 不限定单一路段：门架抓拍流水/门架交易流水按时间与车牌色查询全部路段
         List<String> sectionCodeList = new ArrayList<>();
-        sectionCodeList.add(indexSectionCode);
 
 
         // -------可疑车辆存储时间

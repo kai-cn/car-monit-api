@@ -1323,23 +1323,19 @@ class SysUtilServiceImpl:
         # 查询路段list
         sectionlist = self.sectionService.getSectionList()
 
-        # 筛选的路段信息-------------
-        # indexRoadCode = "G45"  # 大广高速（原Java注释）
-        indexSectionCode = "200R500450649000"  # 泰赣路段编码
-        indexSectionName = "泰赣路段"  # 泰赣路段
+        # 关注路段信息：不再写死泰赣路段，覆盖全部有效路段
+        indexSectionName = "关注路段"  # 屏蔽备注前缀
         indexRoadCodeMap = {}
         sectionsQueryList = []
         for odsSzdnSection in sectionlist:
             roadCode = CommonUtil.isNull(odsSzdnSection.roadCode)  # 路线
             sectionCode = CommonUtil.isNull(odsSzdnSection.sectionCode)  # 路段编码
             if CommonUtil.isNotBlank(roadCode) and CommonUtil.isNotBlank(sectionCode):
-                # 大广高速
-                if sectionCode == indexSectionCode:
-                    sectionsQueryList.append(sectionCode)
-                    indexRoadCodeMap[sectionCode] = roadCode
+                sectionsQueryList.append(sectionCode)
+                indexRoadCodeMap[sectionCode] = roadCode
 
+        # 不限定单一路段：门架抓拍流水/门架交易流水按时间与车牌色查询全部路段
         sectionCodeList = []
-        sectionCodeList.append(indexSectionCode)
 
         # -------可疑车辆存储时间
         now = datetime.now()  # new Date()（重点差异：datetime为不可变对象，无Date可变语义）

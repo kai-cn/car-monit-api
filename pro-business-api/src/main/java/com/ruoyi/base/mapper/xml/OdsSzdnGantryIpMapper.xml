@@ -46,9 +46,9 @@
     </select>
 
     <select id="selectIPSet" resultType="java.lang.String">
-         select gip.ip from  jl_data01.ods_szdn_gantry_ip gip where gip.org_code = '030000011'
+         select gip.ip from  jl_data01.ods_szdn_gantry_ip gip
          UNION ALL
-         select sip.ip from  jl_data01.ods_szdn_toll_station_ip sip where sip.org_code = '030000011'
+         select sip.ip from  jl_data01.ods_szdn_toll_station_ip sip
     </select>
 
 

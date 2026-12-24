@@ -303,11 +303,6 @@
         <if test="cid != null and cid != ''">
             and t.cid = #{cid}
         </if>
-        <if test="flag != null and flag == 'JiAnDong'">
-            and exists  (
-            select 1 from jl_data01.ods_szdn_gantry g where g.gantry_code = t.gantryid  and g.org_code = '030000011'
-            )
-        </if>
         <if test="codeList != null and codeList.size() > 0">
             and
             <foreach collection="codeList" open="(" separator="or" close=")" item="item">

@@ -20,8 +20,6 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class TrafficListFacade {
 
-    public static final String JIANDONG_ORG_CODE = "030000011";
-
     private final TrafficSearchService searchService;
     private final DimensionCodeResolver dimensionResolver;
     private final PlateColorDictionary colorDictionary;
@@ -85,9 +83,6 @@ public class TrafficListFacade {
         if (orgCodes.isEmpty() && notBlank(q.getOrgname())) {
             orgCodes = dimensionResolver.resolveOrgCodes(q.getOrgname());
             noMatch = noMatch || orgCodes.isEmpty();
-        }
-        if (orgCodes.isEmpty() && isJiandong(q.getFlag())) {
-            orgCodes = Collections.singletonList(JIANDONG_ORG_CODE);
         }
         req.addCodes("orgcode", orgCodes);
 
@@ -153,9 +148,6 @@ public class TrafficListFacade {
         if (orgCodes.isEmpty() && notBlank(q.getOrgname())) {
             orgCodes = dimensionResolver.resolveOrgCodes(q.getOrgname());
             noMatch = noMatch || orgCodes.isEmpty();
-        }
-        if (orgCodes.isEmpty() && isJiandong(q.getFlag())) {
-            orgCodes = Collections.singletonList(JIANDONG_ORG_CODE);
         }
         req.addCodes("orgcode", orgCodes);
 
@@ -230,9 +222,5 @@ public class TrafficListFacade {
 
     private boolean notBlank(String value) {
         return value != null && !value.trim().isEmpty();
-    }
-
-    private boolean isJiandong(String flag) {
-        return flag != null && "jiandong".equalsIgnoreCase(flag.trim());
     }
 }

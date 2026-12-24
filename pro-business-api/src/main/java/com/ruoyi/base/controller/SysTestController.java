@@ -332,21 +332,14 @@ public class SysTestController extends BaseController {
         LocalDateTime daysBefore = now.minusDays(7);//时间段为7天
         for (OdsSzdnGantry rtnOdsSzdnGantry : gantryList) {
             String gantryCode = CommonUtil.isNull(rtnOdsSzdnGantry.getGantryCode());
-            String sectionCode = CommonUtil.isNull(rtnOdsSzdnGantry.getSectionCode());
-            if (sectionCode.equals("200R500450649000")){
-                if (CommonUtil.isNotBlank(gantryCode)) {
-                   /* Object objNum = redisCache.getCacheObject(Constants.gantry_list_data + CommonUtil.isNull(gantryCode));
-                    if (null != objNum){
-                    }else{
-
-                    }*/
-                    OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01 = new OdsLwzxsfsjFeeRecords01();
-                    odsLwzxsfsjFeeRecords01.setInApplyTime1("2025-11-01 00-00-00");
-                    odsLwzxsfsjFeeRecords01.setInApplyTime2("2025-11-12 00-00-00");
-                    odsLwzxsfsjFeeRecords01.setGantryid(gantryCode);
-                    int count = feeRecords01Service.selectGantryNum(odsLwzxsfsjFeeRecords01);
-                    redisCache.setCacheObject(Constants.gantry_list_data + gantryCode, count);
-                }
+            // 不再限定泰赣路段，覆盖全部门架；时间窗口不设限
+            if (CommonUtil.isNotBlank(gantryCode)) {
+                OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01 = new OdsLwzxsfsjFeeRecords01();
+                odsLwzxsfsjFeeRecords01.setInApplyTime1("2000-01-01 00-00-00");
+                odsLwzxsfsjFeeRecords01.setInApplyTime2("2099-12-31 23-59-59");
+                odsLwzxsfsjFeeRecords01.setGantryid(gantryCode);
+                int count = feeRecords01Service.selectGantryNum(odsLwzxsfsjFeeRecords01);
+                redisCache.setCacheObject(Constants.gantry_list_data + gantryCode, count);
             }
 
         }

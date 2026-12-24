@@ -98,14 +98,7 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
     }
 
     private void applyDataScope(OdsLwzxsfsjFeeRecords01 query) {
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query"));
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-        if (!queryQx.equals("queryall") && CommonUtil.isBlank(query.getVehicleplate())) {
-            query.setFlag("JiAnDong");
-        }
+        // 不再按吉安东机构过滤数据，全量查询
     }
 
     private List<OdsLwzxsfsjFeeRecords01> toDomains(TrafficSearchResult result) {
@@ -164,19 +157,6 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
     private TableDataInfo listLegacy(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
         startPage();
 
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query"));
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-
-        if (!queryQx.equals("queryall")) {
-            String vehicleplateQuery = odsLwzxsfsjFeeRecords01.getVehicleplate();
-            if (CommonUtil.isBlank(vehicleplateQuery)) {
-                odsLwzxsfsjFeeRecords01.setFlag("JiAnDong");
-            }
-        }
-
         // 路段
         String sectionCodeStr = odsLwzxsfsjFeeRecords01.getSectionCodeStr();
         if (CommonUtil.isNotBlank(sectionCodeStr)) {
@@ -233,19 +213,6 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
     @GetMapping("/listToExport")
     public List<OdsLwzxsfsjFeeRecords01> listToExport(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
         startPage();
-
-        String queryQx = "noall";
-        String dataQuery = CommonUtil.isNull(redisCache.getCacheObject("sys_config:data_query"));
-        if (CommonUtil.isNotBlank(dataQuery)) {
-            queryQx = dataQuery;
-        }
-
-        if (!queryQx.equals("queryall")) {
-            String vehicleplateQuery = odsLwzxsfsjFeeRecords01.getVehicleplate();
-            if (CommonUtil.isBlank(vehicleplateQuery)) {
-                odsLwzxsfsjFeeRecords01.setFlag("JiAnDong");
-            }
-        }
 
         String sectionCodeStr = odsLwzxsfsjFeeRecords01.getSectionCodeStr();
         if (CommonUtil.isNotBlank(sectionCodeStr)) {
