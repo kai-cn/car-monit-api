@@ -95,6 +95,11 @@ public class OdsLwzxsfsjFeeRecords01ServiceImpl extends ServiceImpl<OdsLwzxsfsjF
     }
 
     @Override
+    public List<Map<String, Object>> selectGantryFeeCount() {
+        return odsLwzxsfsjFeeRecords01Mapper.selectGantryFeeCount();
+    }
+
+    @Override
     public List<OdsLwzxsfsjFeeRecords01> selectOdsLwzxsfsjFeeRecords01ListNew(OdsLwzxsfsjFeeRecords01 bo) {
         return odsLwzxsfsjFeeRecords01Mapper.selectOdsLwzxsfsjFeeRecords01ListNew(bo);
     }

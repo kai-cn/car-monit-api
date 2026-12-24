@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 基础-收费流水Mapper接口
@@ -37,6 +38,9 @@ public interface OdsLwzxsfsjFeeRecords01Mapper extends BaseMapper<OdsLwzxsfsjFee
      * @return
      */
     public int selectGantryNum(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01);
+
+    /** 一次扫描统计所有门架的交易流水条数（替代逐门架 N+1 查询） */
+    List<Map<String, Object>> selectGantryFeeCount();
 
     List<OdsLwzxsfsjFeeRecords01> selectOdsLwzxsfsjFeeRecords01ListNew(OdsLwzxsfsjFeeRecords01 bo);
 

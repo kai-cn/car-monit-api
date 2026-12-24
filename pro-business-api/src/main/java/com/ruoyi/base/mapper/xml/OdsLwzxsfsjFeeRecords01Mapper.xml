@@ -337,6 +337,14 @@
         <if test="inApplyTime2 != null  and inApplyTime2 != ''">and t.transtime <![CDATA[<=]]> to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
     </select>
 
+    <!-- 一次扫描统计所有门架的交易流水条数，替代逐门架 N+1 的 selectGantryNum -->
+    <select id="selectGantryFeeCount" resultType="java.util.HashMap">
+        SELECT gantryid, count(1) AS cnt
+        FROM jl_data01.ods_lwzxsfsj_fee_records_01
+        WHERE gantryid IS NOT NULL AND gantryid <![CDATA[<>]]> ''
+        GROUP BY gantryid
+    </select>
+
     <select id="selectOdsLwzxsfsjFeeRecords01ListNew" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
         SELECT  g.section_code sectioncode,t.vehicleplate,t.transtime,t.fee,t.cid
         FROM jl_data01.ods_lwzxsfsj_fee_records_01 t

@@ -41,6 +41,9 @@ public interface IOdsLwzxsfsjFeeRecords01Service extends IService<OdsLwzxsfsjFee
      */
     int selectGantryNum(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01);
 
+    /** 一次扫描统计所有门架的交易流水条数（替代逐门架 N+1 查询） */
+    List<Map<String, Object>> selectGantryFeeCount();
+
     List<OdsLwzxsfsjFeeRecords01> selectOdsLwzxsfsjFeeRecords01ListNew(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01);
 
 }

@@ -327,23 +327,23 @@ public class SysTestController extends BaseController {
     @GetMapping(value = "/syncOdsSzdnGantry")
     public void syncOdsSzdnGantry() {
         log.info("每天同步门架信息开始 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
-        List<OdsSzdnGantry> gantryList = odsSzdnGantryService.getGantryRedis();
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime daysBefore = now.minusDays(7);//时间段为7天
-        for (OdsSzdnGantry rtnOdsSzdnGantry : gantryList) {
-            String gantryCode = CommonUtil.isNull(rtnOdsSzdnGantry.getGantryCode());
-            // 不再限定泰赣路段，覆盖全部门架；时间窗口不设限
-            if (CommonUtil.isNotBlank(gantryCode)) {
-                OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01 = new OdsLwzxsfsjFeeRecords01();
-                odsLwzxsfsjFeeRecords01.setInApplyTime1("2000-01-01 00-00-00");
-                odsLwzxsfsjFeeRecords01.setInApplyTime2("2099-12-31 23-59-59");
-                odsLwzxsfsjFeeRecords01.setGantryid(gantryCode);
-                int count = feeRecords01Service.selectGantryNum(odsLwzxsfsjFeeRecords01);
+        // 一次扫描统计所有门架的交易流水条数，替代逐门架 N+1 全表扫描
+        List<Map<String, Object>> rows = feeRecords01Service.selectGantryFeeCount();
+        // 清理旧键，避免门架流水变化后残留过期的 gantry_list_data:* 缓存
+        Collection<String> oldKeys = redisCache.keys(Constants.gantry_list_data + "*");
+        if (oldKeys != null && !oldKeys.isEmpty()) {
+            redisCache.deleteObject(oldKeys);
+        }
+        for (Map<String, Object> row : rows) {
+            String gantryCode = CommonUtil.isNull(row.get("gantryid"));
+            Object cntObj = row.get("cnt");
+            if (CommonUtil.isNotBlank(gantryCode) && cntObj != null) {
+                int count = cntObj instanceof Number ? ((Number) cntObj).intValue() : Integer.parseInt(cntObj.toString());
                 redisCache.setCacheObject(Constants.gantry_list_data + gantryCode, count);
             }
-
         }
-        log.info("每天凌晨同步门架信息结束 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        log.info("每天凌晨同步门架信息结束 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date())
+                + "，有交易流水的门架数=" + rows.size());
     }
 
     /**
