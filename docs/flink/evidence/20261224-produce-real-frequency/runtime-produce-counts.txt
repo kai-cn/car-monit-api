@@ -1,0 +1,2 @@
+before: gantry_ods=3948 trails=359
+after: gantry_ods=6310 (+2362) trails=628 (+269)

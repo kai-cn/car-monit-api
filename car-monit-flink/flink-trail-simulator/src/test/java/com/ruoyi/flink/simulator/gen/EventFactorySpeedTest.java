@@ -97,18 +97,23 @@ class EventFactorySpeedTest {
         Map<String, double[]> map = new HashMap<String, double[]>();
         for (RoadNetwork.Gantry g : network.getGantries()) {
             map.put("gantry:" + g.getCode(), new double[]{g.getLon(), g.getLat()});
+            map.put("gantryid:" + g.getCode(), new double[]{g.getLon(), g.getLat()});
+            map.put("bwlocation:" + g.getCode(), new double[]{g.getLon(), g.getLat()});
             if (g.getIp() != null) {
                 map.put("gantryip:" + g.getIp(), new double[]{g.getLon(), g.getLat()});
             }
         }
         for (RoadNetwork.TollStation t : network.getTolls()) {
-            map.put("toll:" + t.getCode(), new double[]{t.getLon(), t.getLat()});
+            map.put("station:" + t.getCode(), new double[]{t.getLon(), t.getLat()});
             if (t.getIp() != null) {
-                map.put("tollip:" + t.getIp(), new double[]{t.getLon(), t.getLat()});
+                map.put("stationip:" + t.getIp(), new double[]{t.getLon(), t.getLat()});
             }
         }
         for (RoadNetwork.ServiceArea s : network.getServices()) {
             map.put("service:" + s.getCode(), new double[]{s.getLon(), s.getLat()});
+            if (s.getIp() != null) {
+                map.put("serviceip:" + s.getIp(), new double[]{s.getLon(), s.getLat()});
+            }
         }
         return map;
     }

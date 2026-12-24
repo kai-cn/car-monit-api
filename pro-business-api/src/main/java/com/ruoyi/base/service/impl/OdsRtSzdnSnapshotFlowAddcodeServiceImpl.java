@@ -137,4 +137,13 @@ public class OdsRtSzdnSnapshotFlowAddcodeServiceImpl extends ServiceImpl<OdsRtSz
             return null;
         }
     }
+
+    @Override
+    public java.util.Date getMinSnapshotTime() {
+        try {
+            return odsRtSzdnSnapshotFlowAddcodeMapper.getMinSnapshotTime();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

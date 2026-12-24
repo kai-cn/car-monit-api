@@ -1,0 +1,8 @@
+2026-12-24 22:58:23.634942+08
+gantry_ods_rows|6314
+fee_ods_rows|5330
+enter_ods_rows|703
+exit_ods_rows|166
+trail_rows|703
+trail_envehicleid_blank|0
+trail_with_exit_station|166

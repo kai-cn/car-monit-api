@@ -1,0 +1,35 @@
+{
+  "changeTrailInfo": {
+    "code": 200,
+    "raodLen": 1,
+    "pathsPoints": [
+      191
+    ],
+    "trailListCount": 22,
+    "stationRawLabelsRemaining": [],
+    "trailDevNames": [
+      "赣州收费站",
+      "赣州互通-信丰枢纽门架K453",
+      "赣州互通-信丰枢纽门架K462",
+      "赣州互通-信丰枢纽门架K472",
+      "信丰互通-龙南枢纽门架K484",
+      "信丰互通-龙南枢纽门架K493",
+      "信丰互通-龙南枢纽门架K503",
+      "信丰互通-龙南枢纽门架K513",
+      "信丰互通-龙南枢纽门架K524",
+      "龙南互通-龙南枢纽门架K533",
+      "龙南互通-龙南枢纽门架K544",
+      "龙南互通-龙南枢纽门架K555"
+    ]
+  },
+  "routeinfoItems": 1,
+  "routeinfoCanvasCount": 1,
+  "snapshotflowList": {
+    "total": 6310,
+    "rows": 10,
+    "withBigId": 10,
+    "withLonLat": 10,
+    "withGantryCode": 10
+  },
+  "snapshotflowTableSample": "序号\t路线名称\t路段名称\t车牌颜色\t车牌号\t车辆类型\t门架\t方向\t抓拍时间\t图片路径\n\t\n1\n\t\n沪昆高速公路\n\t\n进贤-南昌\n\t\n蓝色\n\t\n鄂E2SDRR\n\t\n轿车\n\t\n高安互通-宜春枢纽门架K395\n\t\n上行\n\t\n2026-12-24 13:41:45\n\t\n查看附件\n\n\n\t\n2\n\t\n沪昆高速公路\n\t\n高安-宜春\n\t\n蓝色\n\t\n鄂CG86P0\n\t\n轿车\n\t\n宜春互通-萍乡枢纽门架K478\n\t\n上行\n\t\n2026-12-24 13:41:42\n\t\n查看附件\n\n\n\t\n3\n\t\n大广高速公路\n\t\n赣州-信丰\n\t\n蓝色\n\t\n苏J31JT6\n\t\n越野车\n\t\n信丰互通-赣州枢纽门架K462\n\t\n下行\n\t\n2026-12-24 13:41:41\n\t\n查看附件\n\n\n\t\n4\n\t\n沪昆高速公路\n\t\n东乡-抚州\n\t\n蓝色\n\t\n闽JAKBZ3\n\t\n轿车\n\t\n进贤互通-南昌枢纽门架K245\n\t\n上行\n\t\n2026-12-24 13:41:39\n\t\n查看附件\n\n\n\t\n5\n\t\n福银高速公路\n\t\n永修-南昌\n\t\n蓝色\n\t\n皖D4WTYP\n\t\n轿车\n\t\n抚州互通-南昌枢纽门架K112\n\t\n下行\n\t\n2026-12-24"
+}

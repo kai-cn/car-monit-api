@@ -1,0 +1,7 @@
+gantry_ods|3948
+fee_ods|3308
+enter_ods|359
+exit_ods|123
+trail_rows|359
+trail_envehicleid_empty|0
+trail_closed|123

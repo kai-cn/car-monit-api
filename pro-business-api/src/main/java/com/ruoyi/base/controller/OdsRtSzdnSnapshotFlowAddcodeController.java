@@ -169,6 +169,15 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
         return getDataTable(list);
     }
 
+    /**
+     * 查询库内最早的抓拍时间（返回 epoch 毫秒，便于跨服务 Jackson/Forest 反序列化为 Date）。
+     */
+    @GetMapping(value = "/earliest-time")
+    public Long getEarliestSnapshottime() {
+        java.util.Date date = odsRtSzdnSnapshotFlowAddcodeService.getMinSnapshotTime();
+        return date == null ? null : date.getTime();
+    }
+
     @GetMapping("/listToExport")
     public List<OdsRtSzdnSnapshotFlowAddcode> listToExport(OdsRtSzdnSnapshotFlowAddcode odsRtSzdnSnapshotFlowAddcode) {
         startPage();

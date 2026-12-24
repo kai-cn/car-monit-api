@@ -33,6 +33,9 @@ public final class PartitionMaintenance {
     public static int ensureDailyPartitions(Connection conn, LocalDate start, LocalDate end) throws Exception {
         int days = 0;
         try (Statement st = conn.createStatement()) {
+            // ensure_trail_partition() 函数体里对 zdata_trail_fitting 的引用是无限定名，
+            // 依赖会话 search_path；不设置时 CREATE TABLE ... PARTITION OF 会报 relation does not exist。
+            st.execute("SET search_path TO jl_data01, public");
             LocalDate cursor = start;
             while (!cursor.isAfter(end)) {
                 st.execute("SELECT jl_data01.ensure_trail_partition('" + cursor + "'::date)");

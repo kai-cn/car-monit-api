@@ -1,0 +1,8 @@
+2026-12-24 22:59:43.608 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-24T12:59:42.026Z, 新增trips=10, 累计trips=10, 累计逻辑事件=20, sentAck=18, dup=0, 在途行程=10, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=20
+2026-12-24 22:59:48.616 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-24T12:59:47.035Z, 新增trips=10, 累计trips=20, 累计逻辑事件=40, sentAck=38, dup=0, 在途行程=20, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=20
+2026-12-24 22:59:53.624 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-24T12:59:52.043Z, 新增trips=10, 累计trips=30, 累计逻辑事件=60, sentAck=58, dup=0, 在途行程=30, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=20
+2026-12-24 22:59:58.639 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-24T12:59:57.058Z, 新增trips=10, 累计trips=40, 累计逻辑事件=82, sentAck=82, dup=0, 在途行程=40, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=22
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+sim final test rc=0

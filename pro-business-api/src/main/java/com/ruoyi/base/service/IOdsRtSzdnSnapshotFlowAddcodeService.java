@@ -42,5 +42,8 @@ public interface IOdsRtSzdnSnapshotFlowAddcodeService extends IService<OdsRtSzdn
 
     String getMaxSnapshotTime();
 
+    /** 表中最早的抓拍时间（供全量同步定位起始时间）。 */
+    java.util.Date getMinSnapshotTime();
+
     List<OdsRtSzdnSnapshotFlowAddcode> queryByCursor(String cursor, String maxSnapshotTime, int pageSize);
 }

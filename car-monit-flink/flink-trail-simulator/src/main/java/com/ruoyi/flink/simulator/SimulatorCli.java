@@ -4,7 +4,8 @@
  *              2) iotda：把流水经 MQTT 上报到真实 IoTDA，走「设备→规则引擎→AMQP」云端链路；
  *              3) dump-network：导出路网 JSON，供 Flink 字典与前端地图预览复用；
  *              4) seed-dictionary：把路网写入 GaussDB 基础表，供 API 查询与字典加载；
- *              5) mutate / bulk：变更模拟与批量造数。
+ *              5) mutate / bulk：变更模拟与批量造数；
+ *              6) demo（兼容别名 live）：演示模式，按 --rate 直写 ODS 与轨迹表（不经过 Kafka/Flink 真实链路）。
  * @author deepseek-v4.1-flash
  * @date 2026-12-02
  * @usage java -jar flink-trail-simulator.jar --bootstrap=127.0.0.1:9092 --rate=5 --duration=300
@@ -17,10 +18,13 @@ import com.ruoyi.flink.common.util.Json;
 import com.ruoyi.flink.simulator.bulk.BulkDataGenerator;
 import com.ruoyi.flink.simulator.bulk.DictionarySeeder;
 import com.ruoyi.flink.simulator.gen.EventFactory;
+import com.ruoyi.flink.simulator.gen.PacedTripScheduler;
+import com.ruoyi.flink.simulator.gen.VehicleProfile;
 import com.ruoyi.flink.simulator.gen.SimEvent;
 import com.ruoyi.flink.simulator.gen.TripPlan;
 import com.ruoyi.flink.simulator.gen.TripPlanner;
 import com.ruoyi.flink.simulator.mutate.MutationSimulator;
+import com.ruoyi.flink.simulator.network.DbRoadNetworkLoader;
 import com.ruoyi.flink.simulator.network.RoadNetworkFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,7 +50,7 @@ public final class SimulatorCli {
 
     /** 支持的模式白名单。 */
     private static final java.util.Set<String> MODES = new java.util.LinkedHashSet<String>(java.util.Arrays.asList(
-            "produce", "iotda", "mqtt", "dump-network", "seed-dictionary", "mutate", "bulk"));
+            "produce", "iotda", "mqtt", "dump-network", "seed-dictionary", "mutate", "bulk", "demo", "live"));
 
     private SimulatorCli() {
     }
@@ -61,7 +65,7 @@ public final class SimulatorCli {
             System.exit(2);
         }
 
-        RoadNetwork network = loadNetwork(options);
+        RoadNetwork network = loadNetwork(options, mode);
 
         if ("dump-network".equals(mode)) {
             String path = options.getOrDefault("dump-network", "road-network.json");
@@ -155,6 +159,28 @@ public final class SimulatorCli {
             } else {
                 generator.generate(rows, network);
             }
+            return;
+        }
+
+        if ("live".equals(mode) || "demo".equals(mode)) {
+            if ("live".equals(mode)) {
+                LOG.warn("--mode=live 已更名为 --mode=demo（演示模式，直写数据库，非真实数据链路），后续版本将移除 live 别名");
+            }
+            String jdbcUrl = options.get("jdbc-url");
+            if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {
+                throw new IllegalArgumentException("live 模式需要 --jdbc-url（直写 ODS/轨迹表）");
+            }
+            com.ruoyi.flink.simulator.bulk.DemoDataGenerator generator =
+                    new com.ruoyi.flink.simulator.bulk.DemoDataGenerator(
+                            jdbcUrl, options.get("jdbc-user"), options.getOrDefault("jdbc-password", ""),
+                            options.getOrDefault("schema", "jl_data01"), network,
+                            Long.parseLong(options.getOrDefault("seed", "20261202")),
+                            Double.parseDouble(options.getOrDefault("rate", "1")),
+                            Long.parseLong(options.getOrDefault("emit-window-ms", "3000")),
+                            Long.parseLong(options.getOrDefault("duration", "600")),
+                            Integer.parseInt(options.getOrDefault("vehicle-pool", "5000")),
+                            Long.parseLong(options.getOrDefault("trail-interval-ms", "2000")));
+            generator.run();
             return;
         }
 
@@ -379,6 +405,11 @@ public final class SimulatorCli {
         return v.trim();
     }
 
+    /**
+     * produce：真实链路造数（模拟器 → Kafka → Flink → ODS/轨迹表）。
+     * 按业务时间节拍逐门架发车：行程按 --rate 行程/秒持续创建，每趟行程的点在其业务时刻按
+     * 模拟时钟推进依次发送到 Kafka，不再整趟瞬间回放。
+     */
     private static void produce(RoadNetwork network, Map<String, String> options) throws Exception {
         String bootstrap = options.getOrDefault("bootstrap", "127.0.0.1:9092");
         String topic = options.getOrDefault("topic", "device-raw-data");
@@ -390,150 +421,208 @@ public final class SimulatorCli {
         double dupRate = Double.parseDouble(options.getOrDefault("dup-rate", "0.02"));
         double lateRate = Double.parseDouble(options.getOrDefault("late-rate", "0.05"));
         long lateSeconds = Long.parseLong(options.getOrDefault("late-seconds", "90"));
+        int vehiclePoolSize = Integer.parseInt(options.getOrDefault("vehicle-pool", "5000"));
+        int maxActiveTrips = Integer.parseInt(options.getOrDefault("max-active-trips", "50000"));
+        long tickMs = Math.max(10L, Long.parseLong(options.getOrDefault("tick-ms", "50")));
+        long drainSeconds = Long.parseLong(options.getOrDefault("drain-seconds", "0"));
         String startText = options.get("start");
+        String metricsCsvPath = options.get("metrics-csv");
 
-        Instant simulatedNow = startText == null ? Instant.now() : TimeSupport.parse(startText);
-        if (simulatedNow == null) {
+        Instant simStart = startText == null ? Instant.now() : TimeSupport.parse(startText);
+        if (simStart == null) {
             throw new IllegalArgumentException("--start 时间格式非法: " + startText);
         }
 
         Random random = new Random(seed);
         TripPlanner planner = new TripPlanner(network);
         EventFactory factory = new EventFactory();
+        VehicleProfile[] pool = new VehicleProfile[Math.max(0, vehiclePoolSize)];
+        for (int i = 0; i < pool.length; i++) {
+            pool[i] = VehicleProfile.random(random);
+        }
 
         UnifiedProducer producer = new UnifiedProducer(bootstrap, topic, "car-monit-simulator-" + seed);
         Runtime.getRuntime().addShutdownHook(new Thread(producer::close));
 
-        long startedAt = System.currentTimeMillis();
-        long trips = 0;
-        long events = 0;
-        long lastLogEvents = 0;
-        List<Pending> delayed = new ArrayList<Pending>();
-        // 同一车牌的时间线必须串行：真实车辆不可能同时跑两趟。
-        // 不维护这张表时，小车辆池 + 高速率会让同车牌拿到多条重叠行程，
-        // 聚合出的轨迹会出现「10 秒瞬移 3.6 km」，校验直接判「速度物理不可达」。
-        Map<String, Instant> vehicleBusyUntil = new java.util.HashMap<String, Instant>();
-        double carry = 0D;
+        long realStart = System.currentTimeMillis();
+        final PacedTripScheduler scheduler = new PacedTripScheduler(
+                planner, factory, random, tripsPerSecond, timeScale, dupRate, lateRate, lateSeconds,
+                maxActiveTrips, pool, simStart.toEpochMilli(), realStart);
 
-        LOG.info("开始产生模拟流水: bootstrap={}, topic={}, rate={} trips/s, duration={}s, timeScale={}",
-                bootstrap, topic, tripsPerSecond, durationSeconds, timeScale);
+        final PacedTripScheduler.EventSink sink = new PacedTripScheduler.EventSink() {
+            @Override
+            public void emit(SimEvent event, boolean duplicate) {
+                producer.send(event, duplicate);
+            }
+        };
+
+        List<String[]> metricRows = new ArrayList<String[]>();
+        File metricsFile = metricsCsvPath == null || metricsCsvPath.trim().isEmpty()
+                ? null : new File(metricsCsvPath);
+        long lastSampleSecond = -1L;
+        long lastSampleTrips = 0L;
+        long lastSampleEvents = 0L;
+        long lastSampleDup = 0L;
+        long lastLogMs = realStart;
+        long lastLogEvents = 0L;
+        long lastLogTrips = 0L;
+        long lastPersistMs = realStart;
+
+        LOG.info("开始按业务节拍产生模拟流水: bootstrap={}, topic={}, rate={} trips/s, duration={}s, "
+                        + "timeScale={}, dupRate={}, lateRate={}, vehiclePool={}, drainSeconds={}",
+                bootstrap, topic, tripsPerSecond, durationSeconds, timeScale, dupRate, lateRate,
+                vehiclePoolSize, drainSeconds);
 
         try {
+            boolean stopCreating = false;
+            long drainDeadline = 0L;
             while (true) {
-                long elapsedMs = System.currentTimeMillis() - startedAt;
-                if (durationSeconds > 0 && elapsedMs >= durationSeconds * 1000L) {
-                    break;
-                }
-                if (maxTrips > 0 && trips >= maxTrips) {
-                    break;
-                }
-
-                simulatedNow = simulatedNow.plusMillis((long) (timeScale * 1000D / Math.max(1D, tripsPerSecond)));
-
-                carry += tripsPerSecond / 20D;
-                int batch = (int) carry;
-                carry -= batch;
-                if (batch <= 0) {
-                    // 速率低于 20 trips/s 时不是每个 50ms 周期都需要发车，避免实际速率被放大
-                    flushDelayed(producer, delayed, random, dupRate);
-                    Thread.sleep(50L);
-                    continue;
+                long nowMs = System.currentTimeMillis();
+                long elapsedMs = nowMs - realStart;
+                if (!stopCreating) {
+                    boolean durationReached = durationSeconds > 0 && elapsedMs >= durationSeconds * 1000L;
+                    boolean tripsReached = maxTrips > 0 && scheduler.getTripsCreated() >= maxTrips;
+                    if (durationReached || tripsReached) {
+                        stopCreating = true;
+                        drainDeadline = nowMs + drainSeconds * 1000L;
+                    }
+                } else {
+                    boolean drained = scheduler.activeTripCount() == 0
+                            && scheduler.pendingDelayedCount() == 0;
+                    if ((drainSeconds <= 0 || nowMs >= drainDeadline) || drained) {
+                        // drainSeconds=0 表示到点即停（未到期行程不强行瞬时回放）
+                        break;
+                    }
                 }
 
-                for (int i = 0; i < batch; i++) {
-                    Instant entryTime = simulatedNow.minusSeconds(random.nextInt(600));
-                    TripPlan plan = planner.plan(random, entryTime);
-                    // 先重试换一辆车（代价低、不打乱时间分布），仍冲突再整体平移
-                    for (int attempt = 0; attempt < 3 && plan != null && overlaps(plan, vehicleBusyUntil); attempt++) {
-                        plan = planner.plan(random, entryTime);
+                scheduler.advanceTo(nowMs, !stopCreating, sink);
+
+                long sec = nowMs / 1000L;
+                if (sec != lastSampleSecond) {
+                    if (lastSampleSecond >= 0) {
+                        addMetricRow(metricRows, lastSampleSecond, lastSampleTrips, lastSampleEvents,
+                                lastSampleDup, scheduler);
                     }
-                    if (plan == null) {
-                        continue;
-                    }
-                    Instant busyUntil = vehicleBusyUntil.get(plan.getVehicle().getPlateCore());
-                    if (busyUntil != null && plan.getEntryTime().isBefore(busyUntil)) {
-                        plan.shiftSeconds(java.time.Duration.between(plan.getEntryTime(), busyUntil).getSeconds() + 60L);
-                    }
-                    // 整趟行程是「瞬间回放」：出口/门架时间一旦超过模拟时钟就整体前移，
-                    // 保证 eventTime <= ingestTime（否则契约 T004 / DQ-004 判未来时间）。
-                    // 以「最后一个轨迹点」为准而非 exitTime：开放行程没有出口时间，
-                    // 门架点仍可能跑到未来。
-                    Instant latest = plan.getEntryTime();
-                    for (com.ruoyi.flink.simulator.gen.TripPoint point : plan.getPoints()) {
-                        if (point.getTime() != null && point.getTime().isAfter(latest)) {
-                            latest = point.getTime();
-                        }
-                    }
-                    long aheadSeconds = java.time.Duration.between(simulatedNow, latest).getSeconds();
-                    if (aheadSeconds > 0) {
-                        plan.shiftSeconds(-aheadSeconds - 5L);
-                        latest = latest.minusSeconds(aheadSeconds + 5L);
-                    }
-                    Instant exit = plan.getExitTime() == null ? latest : plan.getExitTime();
-                    vehicleBusyUntil.put(plan.getVehicle().getPlateCore(), exit);
-                    List<SimEvent> tripEvents = factory.build(plan, random, simulatedNow);
-                    for (SimEvent event : tripEvents) {
-                        // 兜底：任何事件的 eventTime 都不得晚于 ingestTime（契约 T004）。
-                        if (event.getIngestTime() == null
-                                || event.getIngestTime().isBefore(event.getCaptureTime())) {
-                            event.setIngestTime(event.getCaptureTime().plusSeconds(1));
-                        }
-                        boolean duplicate = random.nextDouble() < dupRate;
-                        if (random.nextDouble() < lateRate) {
-                            // 迟到投递：先缓存，稍后发送，制造跨车牌/跨断面的乱序
-                            delayed.add(new Pending(event, System.currentTimeMillis()
-                                    + (long) (lateSeconds * 1000L * (0.3D + random.nextDouble()))));
-                        } else {
-                            producer.send(event, duplicate);
-                        }
-                        events++;
-                    }
-                    trips++;
+                    lastSampleTrips = scheduler.getTripsCreated();
+                    lastSampleEvents = scheduler.getEventsDispatched();
+                    lastSampleDup = scheduler.getDuplicatesRequested();
+                    lastSampleSecond = sec;
                 }
 
-                flushDelayed(producer, delayed, random, dupRate);
+                if (nowMs - lastLogMs >= 5000L) {
+                    long tripsNow = scheduler.getTripsCreated();
+                    LOG.info("模拟中: simNow={}, 新增trips={}, 累计trips={}, 累计逻辑事件={}, sentAck={}, dup={}, "
+                                    + "在途行程={}, 迟到待投={}, 丢弃(冲突/容量)={}/{}, 最近5s事件={}",
+                            scheduler.simNow(nowMs), tripsNow - lastLogTrips,
+                            tripsNow, scheduler.getEventsDispatched(),
+                            producer.sentCount(), scheduler.getDuplicatesRequested(),
+                            scheduler.activeTripCount(), scheduler.pendingDelayedCount(),
+                            scheduler.getSkippedBusy(), scheduler.getSkippedCapacity(),
+                            scheduler.getEventsDispatched() - lastLogEvents);
+                    lastLogEvents = scheduler.getEventsDispatched();
+                    lastLogTrips = tripsNow;
+                    lastLogMs = nowMs;
+                }
 
-                Thread.sleep(50L);
-                if (events - lastLogEvents >= 5000) {
-                    lastLogEvents = events;
-                    LOG.info("已产生 trips={}, events={}, sent={}, duplicated={}, delayedPending={}",
-                            trips, events, producer.sentCount(), producer.duplicatedCount(), delayed.size());
+                if (metricsFile != null && nowMs - lastPersistMs >= 30000L) {
+                    writeMetricsCsv(metricsFile, metricRows);
+                    lastPersistMs = nowMs;
+                }
+                Thread.sleep(tickMs);
+            }
+            if (lastSampleSecond >= 0) {
+                long nowMs = System.currentTimeMillis();
+                if (nowMs / 1000L != lastSampleSecond) {
+                    addMetricRow(metricRows, lastSampleSecond, lastSampleTrips, lastSampleEvents,
+                            lastSampleDup, scheduler);
                 }
             }
-            // 收尾：把仍在延迟队列中的事件全部发送，保证一次运行的数据完整
-            for (Pending pending : delayed) {
-                producer.send(pending.event, false);
-            }
-            delayed.clear();
             producer.flush();
+            if (metricsFile != null) {
+                writeMetricsCsv(metricsFile, metricRows);
+            }
         } finally {
             producer.close();
         }
-        LOG.info("模拟结束: trips={}, events={}, sent={}, duplicated={}, failed={}",
-                trips, events, producer.sentCount(), producer.duplicatedCount(), producer.failedCount());
+        LOG.info("模拟结束: trips={}, 逻辑事件={}, sentAck={}, duplicatedAck={}, failed={}, 未投出(迟到队列)={}, "
+                        + "剩余在途行程={}, 冲突跳过={}, 容量跳过={}",
+                scheduler.getTripsCreated(), scheduler.getEventsDispatched(), producer.sentCount(),
+                producer.duplicatedCount(), producer.failedCount(), scheduler.pendingDelayedCount(),
+                scheduler.activeTripCount(), scheduler.getSkippedBusy(), scheduler.getSkippedCapacity());
     }
 
-    private static void flushDelayed(UnifiedProducer producer, List<Pending> delayed, Random random, double dupRate) {
-        long now = System.currentTimeMillis();
-        List<Pending> remaining = new ArrayList<Pending>(delayed.size());
-        for (Pending pending : delayed) {
-            if (pending.dueAt <= now) {
-                producer.send(pending.event, random.nextDouble() < dupRate);
-            } else {
-                remaining.add(pending);
+    private static void addMetricRow(List<String[]> rows, long sec, long lastTrips, long lastEvents,
+                                     long lastDup, PacedTripScheduler scheduler) {
+        long trips = scheduler.getTripsCreated();
+        long events = scheduler.getEventsDispatched();
+        long dup = scheduler.getDuplicatesRequested();
+        rows.add(new String[]{
+                String.valueOf(sec),
+                TimeSupport.formatPointTime(Instant.ofEpochSecond(sec)),
+                String.valueOf(trips - lastTrips),
+                String.valueOf(events - lastEvents),
+                String.valueOf(dup - lastDup),
+                String.valueOf(trips),
+                String.valueOf(events),
+                String.valueOf(scheduler.activeTripCount()),
+                String.valueOf(scheduler.pendingDelayedCount())
+        });
+    }
+
+    private static void writeMetricsCsv(File file, List<String[]> rows) throws Exception {
+        List<String[]> copy = new ArrayList<String[]>(rows);
+        File parent = file.getParentFile();
+        if (parent != null) {
+            parent.mkdirs();
+        }
+        try (Writer writer = new OutputStreamWriter(new java.io.FileOutputStream(file, false),
+                StandardCharsets.UTF_8)) {
+            writer.write("epoch_second,iso_second,trips_created_delta,events_dispatched_delta,duplicates_delta,"
+                    + "trips_created_total,events_dispatched_total,active_trips,pending_delayed\n");
+            for (String[] r : copy) {
+                writer.write(String.join(",", r));
+                writer.write("\n");
             }
         }
-        delayed.clear();
-        delayed.addAll(remaining);
     }
 
     private static RoadNetwork loadNetwork(Map<String, String> options) {
+        return loadNetwork(options, "produce");
+    }
+
+    /**
+     * 加载路网。
+     *
+     * <p>优先级：{@code --network=<json>} &gt; {@code --network-source=db|synthetic|auto}。
+     * {@code auto} 在提供 {@code --jdbc-url} 且不是 seed-dictionary/dump-network 时优先从真实字典表加载，
+     * 这样生成的流水/轨迹使用库里真实的门架/收费站/路段编码与经纬度，前端门架牌识流水与历史轨迹才能画出轨迹线；
+     * 加载失败或字典为空时自动回退到合成路网。</p>
+     */
+    private static RoadNetwork loadNetwork(Map<String, String> options, String mode) {
         String path = options.get("network");
-        if (path != null) {
+        if (path != null && !path.trim().isEmpty()) {
             try {
-                return RoadNetwork.fromJson(new java.io.FileInputStream(path));
+                return RoadNetwork.fromJson(new java.io.FileInputStream(path.trim()));
             } catch (Exception e) {
                 throw new IllegalArgumentException("路网文件加载失败: " + path, e);
+            }
+        }
+        String source = options.getOrDefault("network-source", "auto").trim().toLowerCase(java.util.Locale.ROOT);
+        boolean seedOrDump = "seed-dictionary".equals(mode) || "dump-network".equals(mode);
+        boolean wantDb = "db".equals(source) || ("auto".equals(source) && !seedOrDump
+                && options.get("jdbc-url") != null && !options.get("jdbc-url").trim().isEmpty());
+        if (wantDb) {
+            try {
+                RoadNetwork fromDb = DbRoadNetworkLoader.load(options.get("jdbc-url"), options.get("jdbc-user"),
+                        options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"));
+                if (fromDb != null) {
+                    return fromDb;
+                }
+            } catch (Exception e) {
+                if ("db".equals(source)) {
+                    throw new IllegalArgumentException("从数据库加载路网失败: " + e.getMessage(), e);
+                }
+                LOG.warn("从数据库加载路网失败，回退合成路网: {}", e.getMessage());
             }
         }
         return RoadNetworkFactory.build(Long.parseLong(options.getOrDefault("seed", "20261202")));
@@ -576,16 +665,6 @@ public final class SimulatorCli {
             }
         }
         return map;
-    }
-
-    private static final class Pending {
-        private final SimEvent event;
-        private final long dueAt;
-
-        private Pending(SimEvent event, long dueAt) {
-            this.event = event;
-            this.dueAt = dueAt;
-        }
     }
 
     /** 该行程是否与车辆已有时间线重叠（entry 早于该车上一趟结束即视为重叠）。 */

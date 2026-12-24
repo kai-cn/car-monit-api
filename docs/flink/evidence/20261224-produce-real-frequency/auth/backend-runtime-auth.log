@@ -1,0 +1,318 @@
+23:26:49,713 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+23:26:49,713 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml]
+23:26:49,728 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@e45f292 - URL [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml] is not of type file
+23:26:49,843 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - debug attribute not set
+23:26:49,855 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+23:26:49,859 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [console]
+23:26:49,866 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+23:26:49,920 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+23:26:49,924 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_info]
+23:26:49,942 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1596000437 - No compression will be used
+23:26:49,944 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1596000437 - Will use the pattern /home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log for the active file
+23:26:49,945 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@31a5c39e - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log'.
+23:26:49,945 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@31a5c39e - Roll-over at midnight.
+23:26:49,952 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@31a5c39e - Setting initial period to Thu Dec 24 23:26:45 CST 2026
+23:26:49,952 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@31a5c39e - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+23:26:49,952 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@31a5c39e - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:26:49,964 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+23:26:49,967 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Active log file name: /home/ruoyi/logs/sys-info.log
+23:26:49,967 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - File property is set to [/home/ruoyi/logs/sys-info.log]
+23:26:49,968 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+23:26:49,968 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_error]
+23:26:49,968 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1061804750 - No compression will be used
+23:26:49,969 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1061804750 - Will use the pattern /home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log for the active file
+23:26:49,969 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1e397ed7 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log'.
+23:26:49,969 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1e397ed7 - Roll-over at midnight.
+23:26:49,969 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1e397ed7 - Setting initial period to Thu Dec 24 22:39:43 CST 2026
+23:26:49,969 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1e397ed7 - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+23:26:49,969 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1e397ed7 - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:26:49,970 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+23:26:49,970 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Active log file name: /home/ruoyi/logs/sys-error.log
+23:26:49,970 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - File property is set to [/home/ruoyi/logs/sys-error.log]
+23:26:49,971 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+23:26:49,971 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_slow]
+23:26:49,971 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1225439493 - No compression will be used
+23:26:49,971 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1225439493 - Will use the pattern /home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log for the active file
+23:26:49,972 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log'.
+23:26:49,972 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+23:26:49,972 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Thu Dec 24 22:39:33 CST 2026
+23:26:49,972 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+23:26:49,973 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - Active log file name: /home/ruoyi/logs/sys-slow.log
+23:26:49,973 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - File property is set to [/home/ruoyi/logs/sys-slow.log]
+23:26:49,973 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+23:26:49,973 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [sys-user]
+23:26:49,973 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1454127753 - No compression will be used
+23:26:49,973 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1454127753 - Will use the pattern /home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log for the active file
+23:26:49,974 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log'.
+23:26:49,974 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+23:26:49,974 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Thu Dec 24 23:22:44 CST 2026
+23:26:49,974 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+23:26:49,974 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - Active log file name: /home/ruoyi/logs/sys-user.log
+23:26:49,974 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - File property is set to [/home/ruoyi/logs/sys-user.log]
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi] to INFO
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi] to false
+23:26:49,975 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[com.ruoyi]
+23:26:49,975 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[com.ruoyi]
+23:26:49,975 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[com.ruoyi]
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to INFO
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to false
+23:26:49,975 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.TraceIdFilter]
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to INFO
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to false
+23:26:49,975 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.SqlLogInterceptor]
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.springframework] to WARN
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.mybatis] to INFO
+23:26:49,975 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.alibaba.druid] to WARN
+23:26:49,976 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+23:26:49,976 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[ROOT]
+23:26:49,976 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+23:26:49,976 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[ROOT]
+23:26:49,976 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[ROOT]
+23:26:49,976 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [sys-user] to INFO
+23:26:49,976 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [sys-user] to Logger[sys-user]
+23:26:49,976 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - End of configuration.
+23:26:49,976 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@27c20538 - Registering current configuration as safe fallback point
+
+Application Version: 3.8.7
+Spring Boot Version: 2.7.18
+23:26:50.445 [main] INFO  [] c.r.RuoYiApplication - Starting RuoYiApplication using Java 21.0.13.1 on cubebox- with PID 18871 (/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar started by root in /workspace/car-monit-backend)
+23:26:50.447 [main] DEBUG [] c.r.RuoYiApplication - Running with Spring Boot v2.7.18, Spring v5.3.31
+23:26:50.447 [main] INFO  [] c.r.RuoYiApplication - The following 1 profile is active: "druid"
+23:26:50.450 [background-preinit] INFO  [] o.h.v.i.util.Version - HV000001: Hibernate Validator 6.2.5.Final
+23:26:53.108 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpBaseInfoApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpBaseInfoApiService' client interface
+23:26:53.108 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeGantryFusion01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeGantryFusion01Service' client interface
+23:26:53.108 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeRecords01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeRecords01Service' client interface
+23:26:53.108 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeStationExit01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeStationExit01Service' client interface
+23:26:53.108 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsRtSzdnSnapshotFlowAddcodeService' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsRtSzdnSnapshotFlowAddcodeService' client interface
+23:26:53.109 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpSysUtilApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpSysUtilApiService' client interface
+23:26:53.109 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'IHenDaApi' and Proxy of 'com.ruoyi.base.service.forest.IHenDaApi' client interface
+23:26:53.109 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'roadPathApi' and Proxy of 'com.ruoyi.base.service.forest.RoadPathApi' client interface
+23:26:53.109 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'fileApi' and Proxy of 'com.ruoyi.system.service.forest.FileApi' client interface
+23:26:53.518 [main] INFO  [] o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-9989"]
+23:26:53.520 [main] INFO  [] o.a.c.c.StandardService - Starting service [Tomcat]
+23:26:53.521 [main] INFO  [] o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/9.0.83]
+23:26:53.623 [main] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring embedded WebApplicationContext
+23:26:53.694 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - 
+╔══════════════════════════════════════════════════════════
+║ 【监控组件】监控系统已启动
+║  慢SQL阈值: 1000 ms
+║  慢方法阈值: 500 ms
+║  TraceId请求头: X-Trace-Id
+╚══════════════════════════════════════════════════════════
+23:26:53.702 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件]TraceIdFilter已注册，优先级=1，拦截路径=/*
+23:26:54.432 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 初始化完成
+23:26:54.433 [main] DEBUG [] c.r.f.s.f.JwtAuthenticationTokenFilter - Filter 'jwtAuthenticationTokenFilter' configured for use
+23:26:54.433 [main] DEBUG [] c.r.f.f.BigScreenResponseFilter - Filter 'bigScreenResponseFilter' configured for use
+23:26:55.386 [main] WARN  [] c.b.m.c.m.TableInfoHelper - Can not find table primary key in Class: "com.ruoyi.base.domain.OdsCxztFwqclls".
+23:26:55.386 [main] WARN  [] c.b.m.c.i.DefaultSqlInjector - class com.ruoyi.base.domain.OdsCxztFwqclls ,Not found @TableId annotation, Cannot use Mybatis-Plus 'xxById' Method.
+23:26:55.678 [main] WARN  [] c.b.m.c.m.TableInfoHelper - Can not find table primary key in Class: "com.ruoyi.base.domain.ZdataTrailFitting".
+23:26:55.678 [main] WARN  [] c.b.m.c.i.DefaultSqlInjector - class com.ruoyi.base.domain.ZdataTrailFitting ,Not found @TableId annotation, Cannot use Mybatis-Plus 'xxById' Method.
+23:26:59.506 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==>  Preparing: select config_id, config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark from sys_config
+23:26:59.617 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==> Parameters: 
+23:26:59.634 [main] DEBUG [] c.r.s.m.S.selectConfigList - <==      Total: 13
+23:27:00.201 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==>  Preparing: select dict_id, dict_name, dict_type, status, create_by, create_time, remark from sys_dict_type order by create_time desc
+23:27:00.204 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==> Parameters: 
+23:27:00.213 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - <==      Total: 53
+23:27:00.214 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.220 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_change(String)
+23:27:00.226 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+23:27:00.230 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.231 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: status(String)
+23:27:00.231 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+23:27:00.232 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.232 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: menu_point(String)
+23:27:00.233 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+23:27:00.234 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.234 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: model_type(String)
+23:27:00.236 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.262 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.263 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: passstate(String)
+23:27:00.266 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.267 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.268 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_tfcj(String)
+23:27:00.270 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+23:27:00.271 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.271 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_change(String)
+23:27:00.274 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 27
+23:27:00.275 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.276 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle(String)
+23:27:00.277 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+23:27:00.277 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.278 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type(String)
+23:27:00.280 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 17
+23:27:00.281 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.281 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: comfirm_free_status(String)
+23:27:00.282 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.283 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.283 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: check_status(String)
+23:27:00.284 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.284 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.284 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: warning_rante(String)
+23:27:00.285 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+23:27:00.286 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.286 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_run_status(String)
+23:27:00.287 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.288 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.288 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: supplementary_status(String)
+23:27:00.289 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.289 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.289 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_access(String)
+23:27:00.290 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.291 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.291 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_type(String)
+23:27:00.292 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.292 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.292 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: boundary_gantry_type(String)
+23:27:00.293 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.294 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.294 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_virtual(String)
+23:27:00.295 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.296 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.296 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_direction(String)
+23:27:00.297 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+23:27:00.297 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.298 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_yhAutarky(String)
+23:27:00.298 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.299 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.299 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_authorized(String)
+23:27:00.299 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.301 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.301 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_category(String)
+23:27:00.302 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 12
+23:27:00.303 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.303 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_manager(String)
+23:27:00.303 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.304 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.304 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_maintenance(String)
+23:27:00.305 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.305 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.305 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_virtual(String)
+23:27:00.306 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.307 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.307 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: direction(String)
+23:27:00.307 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.308 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.308 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_color(String)
+23:27:00.309 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 8
+23:27:00.310 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.310 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: luduan_type(String)
+23:27:00.310 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+23:27:00.311 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.311 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_except(String)
+23:27:00.312 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.312 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.313 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_type(String)
+23:27:00.313 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+23:27:00.314 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.314 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle_old(String)
+23:27:00.315 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 6
+23:27:00.316 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.316 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: notice_type(String)
+23:27:00.320 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 1
+23:27:00.321 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.321 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: charge_type(String)
+23:27:00.323 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.326 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.326 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: run_type(String)
+23:27:00.328 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 5
+23:27:00.329 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.329 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: cardirection(String)
+23:27:00.330 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+23:27:00.331 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.332 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: pass_type(String)
+23:27:00.332 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+23:27:00.333 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.333 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: data_source(String)
+23:27:00.334 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+23:27:00.335 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.335 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_old(String)
+23:27:00.337 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 17
+23:27:00.338 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.338 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_color(String)
+23:27:00.339 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.340 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.340 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_type(String)
+23:27:00.341 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 5
+23:27:00.341 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.341 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_type(String)
+23:27:00.342 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.343 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.343 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_sf(String)
+23:27:00.343 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.344 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.344 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_status(String)
+23:27:00.345 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+23:27:00.346 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.346 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_show_hide(String)
+23:27:00.347 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.347 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.348 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_common_status(String)
+23:27:00.348 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.349 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.349 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_oper_type(String)
+23:27:00.350 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 9
+23:27:00.351 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.351 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_status(String)
+23:27:00.351 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.352 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.352 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_type(String)
+23:27:00.353 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.354 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.354 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_yes_no(String)
+23:27:00.354 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.355 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.355 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_group(String)
+23:27:00.356 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.357 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.357 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_status(String)
+23:27:00.357 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.358 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.358 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_normal_disable(String)
+23:27:00.359 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+23:27:00.359 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+23:27:00.360 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_user_sex(String)
+23:27:00.360 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+23:27:01.100 [main] INFO  [] o.q.i.StdSchedulerFactory - Using default implementation for ThreadExecutor
+23:27:01.116 [main] INFO  [] o.q.c.SchedulerSignalerImpl - Initialized Scheduler Signaller of type: class org.quartz.core.SchedulerSignalerImpl
+23:27:01.117 [main] INFO  [] o.q.c.QuartzScheduler - Quartz Scheduler v.2.3.2 created.
+23:27:01.117 [main] INFO  [] o.q.s.RAMJobStore - RAMJobStore initialized.
+23:27:01.118 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler meta-data: Quartz Scheduler (v2.3.2) 'quartzScheduler' with instanceId 'NON_CLUSTERED'
+  Scheduler class: 'org.quartz.core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'org.quartz.simpl.SimpleThreadPool' - with 10 threads.
+  Using job-store 'org.quartz.simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+23:27:01.118 [main] INFO  [] o.q.i.StdSchedulerFactory - Quartz scheduler 'quartzScheduler' initialized from an externally provided properties instance.
+23:27:01.118 [main] INFO  [] o.q.i.StdSchedulerFactory - Quartz scheduler version: 2.3.2
+23:27:01.118 [main] INFO  [] o.q.c.QuartzScheduler - JobFactory set to: org.springframework.scheduling.quartz.SpringBeanJobFactory@18e8eb59
+23:27:01.151 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==>  Preparing: select job_id, job_name, job_group, invoke_target, cron_expression, misfire_policy, concurrent, status, create_by, create_time, remark from sys_job
+23:27:01.152 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==> Parameters: 
+23:27:01.157 [main] DEBUG [] c.r.q.m.S.selectJobAll - <==      Total: 0
+23:27:01.207 [main] INFO  [] c.r.q.t.SnapshotFlowSyncTask - 【分表同步任务】线程池初始化完成
+23:27:01.947 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件配置]
+  - 监控开关: enabled = true
+  - 慢SQL阈值: slow-sql-threshold = 1000ms
+  - 慢方法阈值: slow-method-threshold = 500ms
+  - TraceId请求头: trace-id-header = X-Trace-Id
+23:27:03.353 [main] INFO  [] o.a.c.h.Http11NioProtocol - Starting ProtocolHandler ["http-nio-9989"]
+23:27:03.375 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler quartzScheduler_$_NON_CLUSTERED started.
+23:27:03.384 [main] INFO  [] c.r.RuoYiApplication - Started RuoYiApplication in 13.352 seconds (JVM running for 13.957)
+(♥◠‿◠)ﾉﾞ  吉安东管理中心重点车辆监测平台启动成功   ლ(´ڡ`ლ)ﾞ  
+
+23:27:12.672 [http-nio-9989-exec-1] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+23:27:12.702 [http-nio-9989-exec-1] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/login, IP=127.0.0.1, ContentType=application/json, TraceId=cff6accfa14246e8b5c0af9699eef67f
+23:27:12.817 [http-nio-9989-exec-1] DEBUG [] c.r.s.m.S.selectUserByUserName - ==>  Preparing: select u.user_id, u.user_no, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, u.user_type, u.cert_entity_id, u.cert_id, coalesce(u.buss_id, u.user_name) buss_id, u.buss_name, u.eps_name, coalesce(d.tenant_id, -1) tenant_id, d.sub_code, d.dept_id, d.parent_id, d.dept_name, d.order_num, d.leader, d.status as dept_status, r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status from sys_user u left join sys_dept d on u.dept_id = d.dept_id left join sys_user_role ur on u.user_id = ur.user_id left join sys_role r on r.role_id = ur.role_id where u.user_name = ?
+23:27:12.821 [http-nio-9989-exec-1] DEBUG [] c.r.s.m.S.selectUserByUserName - ==> Parameters: admin(String)
+23:27:12.831 [http-nio-9989-exec-1] DEBUG [] c.r.s.m.S.selectUserByUserName - <==      Total: 1
+23:27:12.936 [schedule-pool-1] INFO  [] sys-user - [127.0.0.1]内网IP[admin][Success][登录成功]
+23:27:12.940 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==>  Preparing: insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time) values (?, ?, ?, ?, ?, ?, ?, now())
+23:27:12.944 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==> Parameters: admin(String), 0(String), 127.0.0.1(String), 内网IP(String), Unknown(String), Unknown(String), 登录成功(String)
+23:27:12.952 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - <==    Updates: 1
+23:27:13.112 [http-nio-9989-exec-1] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/login, Status=200, 耗时=410ms, TraceId=cff6accfa14246e8b5c0af9699eef67f
+23:27:13.240 [http-nio-9989-exec-2] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/394498436695015424, IP=127.0.0.1, ContentType=null, TraceId=d7379da280774a339701360bd6161cc5
+23:27:13.286 [http-nio-9989-exec-2] INFO  [] c.d.f.c.ForestConfiguration - [Forest] Http Backend: httpclient
+23:27:13.394 [http-nio-9989-exec-2] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/394498436695015424, Status=200, 耗时=154ms, TraceId=d7379da280774a339701360bd6161cc5
+23:27:13.398 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/earliest-time, IP=127.0.0.1, ContentType=null, TraceId=1e3c24dc501d4ffd9daead1ed10b3927
+23:27:13.414 [http-nio-9989-exec-4] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/earliest-time, Status=200, 耗时=16ms, TraceId=1e3c24dc501d4ffd9daead1ed10b3927

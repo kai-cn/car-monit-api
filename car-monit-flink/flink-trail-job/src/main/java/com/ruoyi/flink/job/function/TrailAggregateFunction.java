@@ -329,7 +329,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             candidate.setStationName(str(p, "entollstationname"));
             candidate.setLaneId(str(p, "entolllaneid"));
             candidate.setVehicleClass(intVal(p, "envehicleclass"));
-            candidate.setVehicleId(str(p, "envehicleid"));
+            candidate.setVehicleId(plateFromPayload(p, event.getPlateKey(), "envehicleid", "vehicleid", "identifyvehicleid"));
             candidate.setVehicleType(intVal(p, "envehicletype"));
             candidate.setWeight(intVal(p, "enweight"));
             candidate.setAxleCount(intVal(p, "enaxlecount"));
@@ -346,7 +346,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             exit.setStationName(str(p, "extollstationname"));
             exit.setLaneId(str(p, "extolllaneid"));
             exit.setVehicleClass(intVal(p, "exvehicleclass"));
-            exit.setVehicleId(str(p, "exvehicleid"));
+            exit.setVehicleId(plateFromPayload(p, event.getPlateKey(), "exvehicleid", "envehicleid", "identifyvehicleid"));
             exit.setVehicleType(intVal(p, "exvehicletype"));
             exit.setWeight(intVal(p, "exweight"));
             exit.setAxleCount(intVal(p, "enaxlecount"));
@@ -360,7 +360,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             entry.setStationName(str(p, "entollstationname"));
             entry.setLaneId(str(p, "entolllaneid"));
             entry.setVehicleClass(intVal(p, "envehicleclass"));
-            entry.setVehicleId(str(p, "envehicleid"));
+            entry.setVehicleId(plateFromPayload(p, event.getPlateKey(), "envehicleid", "vehicleid", "identifyvehicleid"));
             entry.setVehicleType(intVal(p, "envehicletype"));
             entry.setWeight(intVal(p, "enweight"));
             entry.setAxleCount(intVal(p, "enaxlecount"));
@@ -393,7 +393,10 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             row.setEntollstationname(entry.getStationName());
             row.setEntolllaneid(entry.getLaneId());
             row.setEnvehicleclass(entry.getVehicleClass());
-            row.setEnvehicleid(entry.getVehicleId());
+            // 入口候选可能来自卡口流水（payload 无 envehicleid 字段），缺车牌时必须回退到 plateKey，
+            // 否则 zdata_trail_fitting.envehicleid 为空，API 按车牌 WHERE envehicleid=? 永远查不到。
+            row.setEnvehicleid(entry.getVehicleId() != null && !entry.getVehicleId().isEmpty()
+                    ? entry.getVehicleId() : meta.getPlateKey());
             row.setEnvehicletype(entry.getVehicleType());
             row.setEnweight(entry.getWeight());
             row.setEnaxlecount(entry.getAxleCount());
@@ -411,7 +414,8 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             row.setExtollstationname(exit.getStationName());
             row.setExtolllaneid(exit.getLaneId());
             row.setExvehicleclass(exit.getVehicleClass());
-            row.setExvehicleid(exit.getVehicleId());
+            row.setExvehicleid(exit.getVehicleId() != null && !exit.getVehicleId().isEmpty()
+                    ? exit.getVehicleId() : meta.getPlateKey());
             row.setExvehicletype(exit.getVehicleType());
             row.setExweight(exit.getWeight());
         }
@@ -456,6 +460,34 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         dlq.setFailedAt(System.currentTimeMillis());
         dlq.setJobVersion("trail-job-1.0.0");
         ctx.output(LATE_TAG, dlq);
+    }
+
+    /** 按候选键顺序取非空车牌；全空时回退到 Kafka 分组键 plateKey（规范化车牌）。 */
+    static String plateFromPayload(Map<String, Object> payload, String plateKey, String... keys) {
+        for (String key : keys) {
+            String v = strValue(payload, key);
+            if (v != null && !v.isEmpty()) {
+                return v;
+            }
+        }
+        return plateKey;
+    }
+
+    private static String strValue(Map<String, Object> payload, String key) {
+        Object value = payload.get(key);
+        if (value == null) {
+            for (Map.Entry<String, Object> entry : payload.entrySet()) {
+                if (entry.getKey().equalsIgnoreCase(key)) {
+                    value = entry.getValue();
+                    break;
+                }
+            }
+        }
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        return text.isEmpty() || "null".equalsIgnoreCase(text) ? null : text;
     }
 
     private String str(Map<String, Object> payload, String key) {

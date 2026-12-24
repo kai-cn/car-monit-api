@@ -1,0 +1,37 @@
+{
+  "window": "50s steady-ish measurement on isolated Kafka topics (no Flink consumer on these topics)",
+  "commonParams": {
+    "rate": 3,
+    "duration": 50,
+    "timeScale": 60,
+    "dupRate": 0.02,
+    "lateRate": 0,
+    "seed": 20261202
+  },
+  "baselineHead": {
+    "totalReceived": 5567,
+    "perSecondMean": 107.68,
+    "perSecondCv": 0.4852,
+    "per100msCv": 2.0721,
+    "per100msMaxOverMean": 9.83
+  },
+  "pacedProduce": {
+    "totalReceived": 1352,
+    "perSecondMean": 29.92,
+    "perSecondCv": 0.3934,
+    "per100msCv": 0.8421,
+    "per100msMaxOverMean": 4.95,
+    "note": "paced mode ramps active trips over fill window; first entry points emit near trip creation"
+  },
+  "mainPipelineRun2": {
+    "rate": 3,
+    "durationSec": 120,
+    "drainSec": 30,
+    "timeScale": 60,
+    "tripsCreated": 359,
+    "logicalEventsSentToKafka": 8700,
+    "kafkaProbeTotalReceivedInclDup": 8578,
+    "steadyPerSecondMean": 63.68,
+    "steadyPerSecondCv": 0.3376
+  }
+}

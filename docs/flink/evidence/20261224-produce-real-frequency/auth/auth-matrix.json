@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "api_base_no_auth": 401,
+    "api_base_internal_token_only": 401,
+    "api_internal_no_token": 403,
+    "api_internal_wrong_token": 403,
+    "api_internal_valid_token_status": 200,
+    "api_internal_valid_token_rows": 2,
+    "api_internal_row_fields": {
+      "bigId": true,
+      "gantrycode": true,
+      "lon": true,
+      "lat": true,
+      "platenumber": true
+    },
+    "api_internal_earliest_status": 200,
+    "api_internal_earliest_value": 1798079847000,
+    "api_internal_write_saveRedis_not_exposed": 404,
+    "api_bigscreen_no_token": 403,
+    "api_bigscreen_wrong_token": 403,
+    "backend_login_status": 200,
+    "backend_snapshot_list_status": 200,
+    "backend_snapshot_list_code": 200,
+    "backend_snapshot_list_total": 10420,
+    "backend_snapshot_rows_with_lonlat": 5,
+    "backend_listByCarId_status": 200,
+    "backend_listByCarId_code": 200,
+    "backend_listByCarId_total": 1,
+    "backend_listByCarId_raodLen": 1,
+    "backend_listByCarByTime_status": 200,
+    "backend_listByCarByTime_total": 1,
+    "backend_changeTrailInfo_status": 200,
+    "backend_changeTrailInfo_code": 200,
+    "backend_changeTrailInfo_raodLen": 1,
+    "backend_changeTrailInfo_trailPoints": 22,
+    "backend_forest_snapshot_detail_status": 200,
+    "backend_forest_snapshot_detail_code": 200,
+    "backend_forest_snapshot_detail_has_data": true,
+    "backend_forest_earliest_status": 200,
+    "backend_forest_earliest_resp": {
+      "msg": "操作成功",
+      "code": 200,
+      "data": "2026-12-24T10:37:27.000+08:00"
+    },
+    "trailpoints_sample_prefix": "{\"{\\\"captureTime\\\":\\\"2026-12-24T11:28:58.000+08:00\\\",\\\"stateType\\\":\\\"ZdTrails:FeeStationEnter\\\",\\\"platenumber\\\":\\\"赣BT653",
+    "sample_point_state": "FeeStationEnter",
+    "sample_point_uuid": "E394498655071453184",
+    "backend_forest_getByTrailBo_status": 200,
+    "backend_forest_getByTrailBo_code": 200,
+    "backend_forest_getByTrailBo_data": true
+  }
+}

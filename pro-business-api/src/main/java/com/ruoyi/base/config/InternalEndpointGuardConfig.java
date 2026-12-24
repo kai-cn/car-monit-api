@@ -11,7 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 内部端点防护：V3 运维端点（/api/v3/**）与导出任务端点（/api/v1/large/export/**）
+ * 内部端点防护：V3 运维端点（/api/v3/**）、导出任务端点（/api/v1/large/export/**）、
+ * 大屏内部接口（/api/v1/bigscreen/**）与机器查询门面（/api/v1/internal/**）
  * 可切换查询引擎、覆盖 ES 模板、删除孤儿文档、触发全量回灌，并可直接下载全字段导出文件。
  * 本工程 SecurityInterceptor/WebConfig 长期被注释，等于无鉴权，因此这里按端点做最小闭环：
  *
@@ -56,7 +57,8 @@ public class InternalEndpointGuardConfig implements WebMvcConfigurer {
                 }
                 return deny(response, "内部端点仅允许本机调用，请配置 traffic.security.internal-token");
             }
-        }).addPathPatterns("/api/v3/**", "/api/v1/large/export/**");
+        }).addPathPatterns("/api/v3/**", "/api/v1/large/export/**",
+                        "/api/v1/bigscreen/**", "/api/v1/internal/**");
     }
 
     private static boolean deny(HttpServletResponse response, String message) throws Exception {

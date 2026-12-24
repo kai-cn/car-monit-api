@@ -1,0 +1,52 @@
+# 2026-12-24 沙箱实机服务运行快照（本机回环 127.0.0.1）
+
+## 基础设施
+- PostgreSQL 16: 127.0.0.1:5432, DB=traffic（schema: jl_data01 + carmonit）
+  - DDL: car-monit-flink/deploy/sql/{01-base-tables,02-trail-tables,03-indexes,05-outbox-v2}.sql
+         car-monit-backend/runtime-logs/pg-migration/out/01-ddl.sql + seed_carmonitdb.sql(转 PG)
+  - 字典: SimulatorCli --mode=seed-dictionary --network-source=synthetic（402 门架/29 站/40 服务区/20 路段/471 位置字典）
+  - carmonit.geometry: 按路线写入 geometryService.getRedisList 可用路径（lxfx='1'，兜底）
+- Kafka 4.4.0 (KRaft): 127.0.0.1:9092, topic device-raw-data (4 partitions)
+- Redis 7: 127.0.0.1:6379（业务缓存/Flink 实时轨迹副本）, 127.0.0.1:7000（单节点 Cluster，slots 0-16383）
+- 本地路网 API 桩: scripts/mock_road_path.py → http://127.0.0.1:18080/api/routes/query（响应契约与 RoadPathApi 一致）
+
+## Flink 作业（flink-trail-tools JobCli 本地 MiniCluster）
+java -Xms256m -Xmx1536m -jar flink-trail-tools/target/flink-trail-tools-1.0.0.jar job \
+  --kafka-bootstrap=127.0.0.1:9092 --kafka-topic=device-raw-data --group-id=flink-trail-e2e-evidence-2 --startup-mode=latest \
+  --jdbc-url='jdbc:postgresql://127.0.0.1:5432/traffic?currentSchema=jl_data01' \
+  --jdbc-user=postgres --jdbc-password=postgres --schema=jl_data01 --parallelism=2 \
+  --trail.publish.interval.ms=2000 --trail.publish.idle.ms=5000 \
+  --job.checkpoint.interval.ms=5000 --job.checkpoint.min-pause.ms=1000 \
+  --job.watermark.seconds=120 --job.watermark.idleness.seconds=15 \
+  --trail.split.idle-close.ms=60000 --trail.split.close-on-exit=true --redis.enabled=true
+
+## pro-business-api（JDK 21，端口 9902）
+环境变量:
+  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL=jdbc:postgresql://127.0.0.1:5432/traffic?...&currentSchema=jl_data01,public
+  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=postgres / _PASSWORD=postgres
+  TRAFFIC_AUTH_ENABLED=true（保持默认开启 Portal JWT 校验；不再关闭）
+  TRAFFIC_INTERNAL_TOKEN=<shared-machine-secret>（backend 机器查询走 /api/v1/internal/**）
+  TRAFFIC_QUERY_ENGINE=legacy, SYSBASE_URL=http://127.0.0.1:9989
+命令行:
+  java -jar pro-business-api/target/pro-business-api-1.0.jar --server.port=9902 \
+    --spring.kafka.bootstrap-servers=127.0.0.1:9092 --sysbaseUrl=http://127.0.0.1:9989 --rediscluster.clusterNodes=127.0.0.1:7000
+  注：打包不可使用 -Dmaven.resources.skip=true（会导致 application.yml/Mapper.xml 缺失、占位符无法解析）。
+
+## car-monit-backend（ruoyi-admin，JDK 21 运行，端口 9989）
+环境变量:
+  SPRING_DATASOURCE_DRUID_MASTER_URL=jdbc:postgresql://127.0.0.1:5432/traffic?currentSchema=carmonit&stringtype=unspecified
+  SPRING_DATASOURCE_DRUID_MASTER_USERNAME=postgres / _PASSWORD=postgres
+  REDIS_HOST=127.0.0.1 REDIS_PORT=6379 VEHICLE_MONITOR_BASE_URL=http://127.0.0.1:9902 ROAD_PATH_URL=http://127.0.0.1:18080
+  TRAFFIC_INTERNAL_TOKEN=<shared-machine-secret>（与 API 一致；只配这一个环境变量即可，TRAFFIC_API_INTERNAL_TOKEN 可省略）
+  JWT_SECRET=<local-test-jwt-secret> EXPORT_DOWNLOAD_SECRET=<local-test-export-secret>
+  测试登录: admin / Admin@123（本地测试库重置的密码）
+
+## car-monit-front-new（vue-cli-service 4.4.6 dev server，端口 8080）
+  NODE_OPTIONS='--openssl-legacy-provider --max-old-space-size=3072' VUE_APP_PROXY_TARGET=http://127.0.0.1:9989 \
+    ./node_modules/.bin/vue-cli-service serve --host 127.0.0.1 --port 8080
+  npm 安装: npm install --registry=https://registry.npmmirror.com --legacy-peer-deps --ignore-scripts --package-lock=false
+
+## 常驻实时 produce（当前仍在运行）
+  java -jar flink-trail-simulator-1.0.0.jar --mode=produce --bootstrap=127.0.0.1:9092 --topic=device-raw-data \
+    --network-source=db --jdbc-url='jdbc:postgresql://127.0.0.1:5432/traffic' --jdbc-user=postgres --jdbc-password=postgres --schema=jl_data01 \
+    --rate=2 --duration=0 --time-scale=1 --start=<UTC now-2h> --seed=20261226 --dup-rate=0.01 --late-rate=0 --vehicle-pool=50000

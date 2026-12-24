@@ -1,0 +1,17 @@
+{
+  "/manager/bigScreen/carStatistics": {
+    "httpStatus": 200,
+    "code": 200,
+    "msg": "操作成功"
+  },
+  "/manager/bigScreen/incomeStatistic": {
+    "httpStatus": 200,
+    "code": 200,
+    "msg": "操作成功"
+  },
+  "/manager/bigScreen/carAudit": {
+    "httpStatus": 200,
+    "code": 200,
+    "msg": "操作成功"
+  }
+}

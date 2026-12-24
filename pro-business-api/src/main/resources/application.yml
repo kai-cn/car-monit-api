@@ -230,10 +230,10 @@ consistency:
 # 设计文档：car-monit-backend-new/docs/architecture-traffic-query-design.md v1.3
 # 默认只读：auto-bootstrap / sync / reconcile 默认关闭，需要运维显式开启。
 traffic:
-  # 内部端点（/api/v3/**、/api/v1/large/export/**）服务间令牌。
+  # 内部端点（/api/v3/**、/api/v1/large/export/**、/api/v1/bigscreen/**、/api/v1/internal/**）服务间令牌。
   # 为空时仅允许回环调用；多机部署必须配置为同一令牌，并由 backend/运维脚本注入 X-Internal-Token。
   security:
-    internal-token: ${TRAFFIC_INTERNAL_TOKEN:}
+    internal-token: ${TRAFFIC_INTERNAL_TOKEN:${TRAFFIC_API_INTERNAL_TOKEN:}}
   # 身份桥（T-02）：BFF 签 RS256 JWT，本服务用 JWKS 验签 + org scope 求交。
   # 三条铁律的实现位置：fail-closed 在 HttpUumClient/UumHealthProbe，
   # 空范围与越界 403 在 OrgScopeGuard，共享令牌不当身份在 JwtAuthenticationFilter。
@@ -253,7 +253,7 @@ traffic:
     uum-timeout: 2s
     uum-cache-ttl: 60s
     uum-probe-interval: 10s
-    # 需要用户身份的路径；其余路径保持内部令牌语义，避免打断 backend 直连
+    # 需要用户身份的路径；backend 机器调用统一走 /api/v1/internal/**（X-Internal-Token），不改写 /base/** 语义
     protected-paths:
       - /base/**
       - /api/v1/portal/**

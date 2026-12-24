@@ -60,12 +60,138 @@ public class DictionarySeeder {
                 st.execute("SET search_path TO " + schema);
             }
             conn.setAutoCommit(false);
+            count += seedSections(conn, network);
             count += seedGantries(conn, network);
             count += seedGantryIps(conn, network);
             count += seedTolls(conn, network);
             count += seedTollIps(conn, network);
             count += seedServices(conn, network);
+            count += seedLocationDict(conn, network);
             conn.commit();
+        }
+        return count;
+    }
+
+    /** 播种路段字典：轨迹点 sectionCode → roadCode 依赖 ods_szdn_section。 */
+    private int seedSections(Connection conn, RoadNetwork network) throws SQLException {
+        exec(conn, "DELETE FROM ods_szdn_section WHERE id LIKE 'SIM-%'");
+        String sql = "INSERT INTO ods_szdn_section (id, road_code, road_name, section_code, section_name,"
+                + " org_code, org_name) VALUES (?,?,?,?,?,?,?)";
+        int count = 0;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (RoadNetwork.Road road : network.getRoads()) {
+                for (RoadNetwork.Section sec : road.getSections()) {
+                    ps.setString(1, "SIM-" + sec.getCode());
+                    ps.setString(2, road.getCode());
+                    ps.setString(3, road.getName());
+                    ps.setString(4, sec.getCode());
+                    ps.setString(5, sec.getName());
+                    ps.setString(6, sec.getOrgCode());
+                    ps.setString(7, sec.getOrgName());
+                    ps.addBatch();
+                    count++;
+                }
+            }
+            ps.executeBatch();
+        }
+        LOG.info("路段字典写入 {} 条", count);
+        return count;
+    }
+
+    /**
+     * 播种位置字典：API 的 changeData 用 raw_code（gantryip:/stationip:/serviceip:）翻译成
+     * 标准编码、站名、路段、桩号与经纬度；缺这张表时轨迹点只有裸 IP，前端无法显示设备名称/路线。
+     */
+    private int seedLocationDict(Connection conn, RoadNetwork network) {
+        int count = 0;
+        java.sql.Savepoint savepoint = null;
+        try {
+            savepoint = conn.setSavepoint("seed_location_dict");
+            exec(conn, "DELETE FROM zdata_location_dict WHERE id >= 900000");
+            String sql = "INSERT INTO zdata_location_dict (id, type, name, raw_code, standard_code, roadcode,"
+                    + " roadname, sectioncode, sectionname, tollcode, tollname, orgcode, orgname,"
+                    + " latitude, longitude, pile_no) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                long id = 900000L;
+                for (RoadNetwork.Gantry g : network.getGantries()) {
+                    String raw = g.getIp() != null && !g.getIp().trim().isEmpty()
+                            ? "gantryip:" + g.getIp().trim() : "gantry:" + g.getCode();
+                    ps.setLong(1, id++);
+                    ps.setString(2, "gantry");
+                    ps.setString(3, g.getName());
+                    ps.setString(4, raw);
+                    ps.setString(5, g.getCode());
+                    ps.setString(6, g.getRoadCode());
+                    ps.setString(7, g.getRoadName());
+                    ps.setString(8, g.getSectionCode());
+                    ps.setString(9, g.getSectionName());
+                    ps.setString(10, g.getTollCode());
+                    ps.setString(11, g.getTollName());
+                    ps.setString(12, g.getOrgCode());
+                    ps.setString(13, g.getOrgName());
+                    ps.setDouble(14, g.getLat());
+                    ps.setDouble(15, g.getLon());
+                    ps.setString(16, g.getPileNo());
+                    ps.addBatch();
+                    count++;
+                }
+                for (RoadNetwork.TollStation t : network.getTolls()) {
+                    String raw = t.getIp() != null && !t.getIp().trim().isEmpty()
+                            ? "stationip:" + t.getIp().trim() : "station:" + t.getCode();
+                    ps.setLong(1, id++);
+                    ps.setString(2, "toll");
+                    ps.setString(3, t.getName());
+                    ps.setString(4, raw);
+                    ps.setString(5, t.getCode());
+                    ps.setString(6, t.getRoadCode());
+                    ps.setString(7, t.getRoadName());
+                    ps.setString(8, t.getSectionCode());
+                    ps.setString(9, t.getSectionName());
+                    ps.setString(10, t.getCode());
+                    ps.setString(11, t.getName());
+                    ps.setString(12, t.getOrgCode());
+                    ps.setString(13, t.getOrgName());
+                    ps.setDouble(14, t.getLat());
+                    ps.setDouble(15, t.getLon());
+                    ps.setString(16, t.getPileNo());
+                    ps.addBatch();
+                    count++;
+                }
+                for (RoadNetwork.ServiceArea s : network.getServices()) {
+                    String raw = s.getIp() != null && !s.getIp().trim().isEmpty()
+                            ? "serviceip:" + s.getIp().trim() : "service:" + s.getCode();
+                    ps.setLong(1, id++);
+                    ps.setString(2, "service");
+                    ps.setString(3, s.getName());
+                    ps.setString(4, raw);
+                    ps.setString(5, s.getCode());
+                    ps.setString(6, s.getRoadCode());
+                    ps.setString(7, s.getRoadName());
+                    ps.setString(8, null);
+                    ps.setString(9, null);
+                    ps.setString(10, null);
+                    ps.setString(11, null);
+                    ps.setString(12, s.getOrgCode());
+                    ps.setString(13, s.getOrgName());
+                    ps.setDouble(14, s.getLat());
+                    ps.setDouble(15, s.getLon());
+                    ps.setString(16, s.getPileNo());
+                    ps.addBatch();
+                    count++;
+                }
+                ps.executeBatch();
+            }
+            LOG.info("位置字典写入 {} 条", count);
+        } catch (SQLException e) {
+            LOG.warn("位置字典播种失败（表不存在或列不兼容，已跳过）: {}", e.getMessage());
+            try {
+                if (savepoint != null) {
+                    conn.rollback(savepoint);
+                }
+            } catch (SQLException ignored) {
+                // ignore
+            }
+            return 0;
         }
         return count;
     }

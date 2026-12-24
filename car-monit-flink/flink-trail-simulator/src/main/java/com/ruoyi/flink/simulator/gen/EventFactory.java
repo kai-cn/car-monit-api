@@ -165,55 +165,72 @@ public class EventFactory {
     private void buildInto(List<SimEvent> events, TripPlan plan, Random random, Instant now,
                            java.util.Set<StateType> needed) {
         for (TripPoint point : plan.getPoints()) {
-            switch (point.getKind()) {
-                case TOLL_ENTRY:
-                    if (need(needed, StateType.FEE_STATION_ENTER)) {
-                        addStationEnter(events, plan, point, random, now);
-                    }
-                    if (need(needed, StateType.STATION_CAPTURE)) {
-                        addStationCapture(events, plan, point, random, now, true);
-                    }
-                    break;
-                case TOLL_EXIT:
-                    if (need(needed, StateType.FEE_STATION_EXIT)) {
-                        addStationExit(events, plan, point, random, now);
-                    }
-                    if (need(needed, StateType.STATION_CAPTURE)) {
-                        addStationCapture(events, plan, point, random, now, false);
-                    }
-                    break;
-                case SERVICE:
-                    if (point.isCaptured() && need(needed, StateType.SERVICE_AREA_CAPTURE)) {
-                        addServiceArea(events, plan, point, random, now);
-                    }
-                    break;
-                case BORDER:
-                    if (need(needed, StateType.GANTRY_CAPTURE)) {
-                        addGantryCapture(events, plan, point, random, now);
-                    }
-                    if (need(needed, StateType.FEE_RECORD)) {
-                        addFeeRecord(events, plan, point, random, now);
-                    }
-                    if (need(needed, StateType.PROV_CAPTURE) && random.nextDouble() < PROV_CAPTURE_RATE) {
-                        addProvCapture(events, plan, point, random, now);
-                    }
-                    double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
-                            || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
-                            ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
-                    if (need(needed, StateType.BORDER_WEIGHING) && random.nextDouble() < weighRate) {
-                        addBorderWeighing(events, plan, point, random, now);
-                    }
-                    break;
-                case GANTRY:
-                default:
-                    if (point.isCaptured() && need(needed, StateType.GANTRY_CAPTURE)) {
-                        addGantryCapture(events, plan, point, random, now);
-                    }
-                    if (need(needed, StateType.FEE_RECORD) && random.nextDouble() < FEE_RECORD_RATE) {
-                        addFeeRecord(events, plan, point, random, now);
-                    }
-                    break;
-            }
+            buildPointInternal(events, plan, point, random, now, needed);
+        }
+    }
+
+    /**
+     * 只展开一个行程点产生的全部流水（供实时节拍器按门架到达时刻逐点生成，避免一次性构造整趟行程的 payload 常驻内存）。
+     */
+    public List<SimEvent> buildPoint(TripPlan plan, TripPoint point, Random random, Instant now) {
+        List<SimEvent> events = new ArrayList<SimEvent>();
+        buildPointInternal(events, plan, point, random, now, null);
+        return events;
+    }
+
+    private void buildPointInternal(List<SimEvent> events, TripPlan plan, TripPoint point,
+                                    Random random, Instant now, java.util.Set<StateType> needed) {
+        if (point == null || point.getTime() == null) {
+            return;
+        }
+        switch (point.getKind()) {
+            case TOLL_ENTRY:
+                if (need(needed, StateType.FEE_STATION_ENTER)) {
+                    addStationEnter(events, plan, point, random, now);
+                }
+                if (need(needed, StateType.STATION_CAPTURE)) {
+                    addStationCapture(events, plan, point, random, now, true);
+                }
+                break;
+            case TOLL_EXIT:
+                if (need(needed, StateType.FEE_STATION_EXIT)) {
+                    addStationExit(events, plan, point, random, now);
+                }
+                if (need(needed, StateType.STATION_CAPTURE)) {
+                    addStationCapture(events, plan, point, random, now, false);
+                }
+                break;
+            case SERVICE:
+                if (point.isCaptured() && need(needed, StateType.SERVICE_AREA_CAPTURE)) {
+                    addServiceArea(events, plan, point, random, now);
+                }
+                break;
+            case BORDER:
+                if (need(needed, StateType.GANTRY_CAPTURE)) {
+                    addGantryCapture(events, plan, point, random, now);
+                }
+                if (need(needed, StateType.FEE_RECORD)) {
+                    addFeeRecord(events, plan, point, random, now);
+                }
+                if (need(needed, StateType.PROV_CAPTURE) && random.nextDouble() < PROV_CAPTURE_RATE) {
+                    addProvCapture(events, plan, point, random, now);
+                }
+                double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
+                        || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
+                        ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
+                if (need(needed, StateType.BORDER_WEIGHING) && random.nextDouble() < weighRate) {
+                    addBorderWeighing(events, plan, point, random, now);
+                }
+                break;
+            case GANTRY:
+            default:
+                if (point.isCaptured() && need(needed, StateType.GANTRY_CAPTURE)) {
+                    addGantryCapture(events, plan, point, random, now);
+                }
+                if (need(needed, StateType.FEE_RECORD) && random.nextDouble() < FEE_RECORD_RATE) {
+                    addFeeRecord(events, plan, point, random, now);
+                }
+                break;
         }
     }
 
@@ -275,7 +292,7 @@ public class EventFactory {
         event.setPointUuid(String.valueOf(p.get("datauuid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("gantryip:" + gantry.getIp());
+        event.setLocationCode(gantryLocationCode(gantry));
         events.add(event);
     }
 
@@ -409,7 +426,7 @@ public class EventFactory {
         event.setPointUuid(String.valueOf(p.get("guid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("gantryip:" + gantry.getIp());
+        event.setLocationCode("gantryid:" + gantry.getCode());
         events.add(event);
     }
 
@@ -458,7 +475,7 @@ public class EventFactory {
         event.setPointUuid(String.valueOf(p.get("datauuid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("gantryip:" + gantry.getIp());
+        event.setLocationCode("bwlocation:" + gantry.getCode());
         events.add(event);
     }
 
@@ -509,7 +526,7 @@ public class EventFactory {
         event.setPointUuid(String.valueOf(p.get("datauuid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("tollip:" + toll.getIp());
+        event.setLocationCode(stationLocationCode(toll));
         event.setDirection(entry);
         events.add(event);
     }
@@ -558,7 +575,7 @@ public class EventFactory {
         event.setPointUuid(id);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("toll:" + toll.getCode());
+        event.setLocationCode("station:" + toll.getCode());
         event.setDirection(Boolean.TRUE);
         events.add(event);
     }
@@ -622,7 +639,7 @@ public class EventFactory {
         event.setPointUuid(id);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("toll:" + toll.getCode());
+        event.setLocationCode("station:" + toll.getCode());
         event.setDirection(Boolean.FALSE);
         events.add(event);
     }
@@ -659,8 +676,29 @@ public class EventFactory {
         event.setPointUuid(String.valueOf(p.get("datauuid")));
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
-        event.setLocationCode("service:" + service.getCode());
+        event.setLocationCode(serviceLocationCode(service));
         events.add(event);
+    }
+
+    /** 门架抓拍优先用真实 gantryip:IP；缺 IP 时退化为 gantry:门架编码（API 门架字典同样可解析）。 */
+    private static String gantryLocationCode(RoadNetwork.Gantry gantry) {
+        String ip = gantry.getIp();
+        return ip != null && !ip.trim().isEmpty()
+                ? "gantryip:" + ip.trim() : "gantry:" + gantry.getCode();
+    }
+
+    /** 收费站抓拍用真实 stationip:IP；缺 IP 时退化为 station:站编码。 */
+    private static String stationLocationCode(RoadNetwork.TollStation toll) {
+        String ip = toll.getIp();
+        return ip != null && !ip.trim().isEmpty()
+                ? "stationip:" + ip.trim() : "station:" + toll.getCode();
+    }
+
+    /** 服务区抓拍用真实 serviceip:IP；缺 IP 时退化为 service:服务区编码。 */
+    private static String serviceLocationCode(RoadNetwork.ServiceArea service) {
+        String ip = service.getIp();
+        return ip != null && !ip.trim().isEmpty()
+                ? "serviceip:" + ip.trim() : "service:" + service.getCode();
     }
 
     private SimEvent base(StateType type, String sourceKey, Payload payload, Instant time, Instant now) {

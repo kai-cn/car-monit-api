@@ -55,7 +55,7 @@ public class BulkDataGenerator {
     /** 路网是江西（36），与作业默认 --trail.type.home-province 保持一致。 */
     private static final String HOME_PROVINCE = "36";
 
-    private static final Map<StateType, String> PRIMARY_KEYS = new EnumMap<StateType, String>(StateType.class);
+    static final Map<StateType, String> PRIMARY_KEYS = new EnumMap<StateType, String>(StateType.class);
 
     static {
         PRIMARY_KEYS.put(StateType.GANTRY_CAPTURE, "big_id");
@@ -366,7 +366,7 @@ public class BulkDataGenerator {
      * <p>同一块车牌在数据集中会重复出现多次行程，这才是「一辆车跑很多趟」的真实形态；
      * 也保证了跨表关联（门架/收费/入口/出口/轨迹）落在同一辆车上。
      */
-    private static VehicleProfile[] buildVehiclePool(Random random, int size) {
+    static VehicleProfile[] buildVehiclePool(Random random, int size) {
         VehicleProfile[] pool = new VehicleProfile[size];
         java.util.Set<String> plates = new java.util.HashSet<String>(size * 2);
         int i = 0;
@@ -1368,11 +1368,20 @@ public class BulkDataGenerator {
         switch (point.getKind()) {
             case TOLL_ENTRY:
             case TOLL_EXIT:
-                return "toll:" + point.getToll().getCode();
-            case SERVICE:
-                return "service:" + point.getService().getCode();
-            default:
-                return "gantryip:" + point.getGantry().getIp();
+                // 与 API 收费站字典一致：station:<tollCode> 可直接命中 szdnTollMap
+                return "station:" + point.getToll().getCode();
+            case SERVICE: {
+                String ip = point.getService().getIp();
+                return ip != null && !ip.trim().isEmpty()
+                        ? "serviceip:" + ip.trim() : "service:" + point.getService().getCode();
+            }
+            case BORDER:
+                return "gantryid:" + point.getGantry().getCode();
+            default: {
+                String ip = point.getGantry().getIp();
+                return ip != null && !ip.trim().isEmpty()
+                        ? "gantryip:" + ip.trim() : "gantry:" + point.getGantry().getCode();
+            }
         }
     }
 

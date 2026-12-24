@@ -20,9 +20,10 @@ import java.util.List;
  * <p>边界划法：<b>只有"给用户看"的路径要用户身份</b>。
  * <ul>
  *   <li>{@code /base/**}、{@code /api/v1/portal/**} → 必须 Bearer JWT；</li>
- *   <li>{@code /api/v3/**}、{@code /api/v1/large/export/**}、{@code /api/v1/bigscreen/**}
- *       → 仍是内部端点，由 {@code InternalEndpointGuardConfig} 的 {@code X-Internal-Token}
- *       把关。<b>本类不动它的语义</b>——那是 backend 直连的生命线，
+ *   <li>{@code /api/v3/**}、{@code /api/v1/large/export/**}、{@code /api/v1/bigscreen/**}、
+ *       {@code /api/v1/internal/**} → 仍是内部端点，由 {@code InternalEndpointGuardConfig}
+ *       的 {@code X-Internal-Token} 把关。backend 机器查询统一走 {@code /api/v1/internal/**}
+ *       门面，不借用用户 JWT，也不放宽 {@code /base/**}。<b>本类不动它的语义</b>——那是 backend 直连的生命线，
  *       顺手改成 JWT 会让 backend 全线 401。</li>
  * </ul>
  *

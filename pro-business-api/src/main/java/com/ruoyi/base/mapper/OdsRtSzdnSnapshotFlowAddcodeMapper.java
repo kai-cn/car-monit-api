@@ -70,4 +70,8 @@ public interface OdsRtSzdnSnapshotFlowAddcodeMapper extends BaseMapper<OdsRtSzdn
      */
     @Select("SELECT COALESCE(MAX(snapshottime), NOW()) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
     java.util.Date getMaxSnapshotTime();
+
+    /** 全量同步起始水位：表中最早快照时间；空表返回 null，不伪造 NOW()。 */
+    @Select("SELECT MIN(snapshottime) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
+    java.util.Date getMinSnapshotTime();
 }

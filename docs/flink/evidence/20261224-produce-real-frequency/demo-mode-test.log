@@ -1,0 +1,19 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-24 22:57:08.030 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 29 条，跳过无效 0 条
+2026-12-24 22:57:08.038 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 402 条，跳过无效 0 条
+2026-12-24 22:57:08.040 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 40 条，跳过无效 0 条
+2026-12-24 22:57:08.041 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：5 条路线 / 402 门架 / 29 收费站 / 40 服务区 / 20 路段
+2026-12-24 22:57:08.100 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 32 列，冲突键=datauuid，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.128 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 43 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.148 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 82 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.164 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 18 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.181 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.199 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 136 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.214 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 35 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.229 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 67 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.244 INFO  [main] TableSchema - 表结构加载 jl_data01.zdata_trail_fitting: 20 列，冲突键=cid，分区键=extime，ON CONFLICT=false，热区下界=null
+2026-12-24 22:57:08.262 INFO  [main] PartitionMaintenance - 轨迹日分区已就绪: 2026-12-20 ~ 2026-12-28，共 9 个
+2026-12-24 22:57:08.278 INFO  [main] BulkDataGenerator - 车辆池就绪：200 辆（车牌唯一）
+2026-12-24 22:57:08.289 INFO  [main] DemoDataGenerator - demo 演示造数启动: rate=2.0 trips/s, emitWindow=500ms, duration=4s, pool=200, schema=jl_data01
+2026-12-24 22:57:12.364 INFO  [main] DemoDataGenerator - demo 演示造数结束: 行程 7，写入行数 {ods_cxzt_fwqclls=2, ods_szdn_province_border_vehicle_weight_newstructure=3, ods_lwzxsfsj_fee_station_exit_01=7, ods_lwzxsfsj_fee_records_01=193, ods_lwzxsfsj_fee_station_enter_01=7, ods_rt_szdn_snapshot_flow_stationcapture_addcode=14, ods_rt_szdn_snapshot_flow_addcode=214, zdata_trail_fitting=21, ods_rt_szdn_snapshot_flow_provcapture_addcode=6}
+7|t

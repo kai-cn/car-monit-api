@@ -482,7 +482,7 @@ public class SysUtilServiceImpl implements ISysUtilService {
             String sectionCode = CommonUtil.isNull(trailBo.getSectionCode());
             String pileno = CommonUtil.isNull(trailBo.getPileno());
             BigDecimal lon = trailBo.getLon();
-            BigDecimal lat = trailBo.getLon();
+            BigDecimal lat = trailBo.getLat();
             String roadCode = "";
 
             // 这个要查询数据库拿---

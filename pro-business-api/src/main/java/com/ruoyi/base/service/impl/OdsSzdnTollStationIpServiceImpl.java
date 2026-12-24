@@ -74,6 +74,12 @@ public class OdsSzdnTollStationIpServiceImpl extends ServiceImpl<OdsSzdnTollStat
             map.put("station:"+CommonUtil.isNull(rtn.getIp()), rtn);
             map.put("station:"+CommonUtil.isNull(rtn.getTollCode()), rtn);
 
+            // Flink EnvelopeParser 对收费站流水统一改写 locationCode 为 toll:/tollip: 前缀，必须兼容
+            map.put("tollip:"+CommonUtil.isNull(rtn.getIp()), rtn);
+            map.put("toll:"+CommonUtil.isNull(rtn.getIp()), rtn);
+            map.put("tollip:"+CommonUtil.isNull(rtn.getTollCode()), rtn);
+            map.put("toll:"+CommonUtil.isNull(rtn.getTollCode()), rtn);
+
             // 根据code查询
             map.put(CommonUtil.isNull(rtn.getIp()), rtn);
             map.put(CommonUtil.isNull(rtn.getTollCode()), rtn);

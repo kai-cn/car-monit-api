@@ -1,0 +1,154 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] pro-api                                                            [pom]
+[INFO] pro-base-common                                                    [jar]
+[INFO] pro-business-api                                                   [jar]
+[INFO] 
+[INFO] -------------------------< com.ruoyi:pro-api >--------------------------
+[INFO] Building pro-api 1.0                                               [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------< com.ruoyi:pro-base-common >----------------------
+[INFO] Building pro-base-common 1.0                                       [2/3]
+[INFO]   from pro-base-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ pro-base-common ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/pro-base-common/src/main/resources
+[INFO] Copying 0 resource from src/main/java to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ pro-base-common ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 61 source files with javac [debug parameters release 21] to target/classes
+[WARNING] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/config/RedisConfiguration.java:[62,101] org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer in org.springframework.data.redis.serializer has been deprecated and marked for removal
+[WARNING] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/config/writer/RetRedisCacheWriter.java:[151,17] clean(java.lang.String,byte[]) in org.springframework.data.redis.cache.RedisCacheWriter has been deprecated and marked for removal
+[WARNING] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/config/writer/RetRedisCacheWriter.java:[126,17] remove(java.lang.String,byte[]) in org.springframework.data.redis.cache.RedisCacheWriter has been deprecated and marked for removal
+[INFO] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/annotation/Excel.java: Some input files use or override a deprecated API.
+[INFO] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/annotation/Excel.java: Recompile with -Xlint:deprecation for details.
+[INFO] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/config/writer/RetRedisCacheWriter.java: Some input files use unchecked or unsafe operations.
+[INFO] /workspace/car-monit-api/pro-base-common/src/main/java/com/ruoyi/common/config/writer/RetRedisCacheWriter.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ pro-base-common ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/pro-base-common/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ pro-base-common ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ pro-base-common ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] ---------------------< com.ruoyi:pro-business-api >---------------------
+[INFO] Building pro-business-api 1.0                                      [3/3]
+[INFO]   from pro-business-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ pro-business-api ---
+[INFO] Copying 38 resources from src/main/resources to target/classes
+[INFO] Copying 21 resources from src/main/java to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ pro-business-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 278 source files with javac [debug parameters release 21] to target/classes
+[WARNING] /workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/config/KafkaProducerConfig.java:[52,71] org.springframework.kafka.support.serializer.JsonSerializer in org.springframework.kafka.support.serializer has been deprecated and marked for removal
+[INFO] /workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/auth/HttpJwksProvider.java: Some input files use or override a deprecated API.
+[INFO] /workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/auth/HttpJwksProvider.java: Recompile with -Xlint:deprecation for details.
+[INFO] /workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/controller/SysUtilController.java: Some input files use unchecked or unsafe operations.
+[INFO] /workspace/car-monit-api/pro-business-api/src/main/java/com/ruoyi/base/controller/SysUtilController.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ pro-business-api ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/pro-business-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ pro-business-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 34 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /workspace/car-monit-api/pro-business-api/src/test/java/com/ruoyi/base/service/v3/es/cutover/ActivationGateTest.java: /workspace/car-monit-api/pro-business-api/src/test/java/com/ruoyi/base/service/v3/es/cutover/ActivationGateTest.java uses or overrides a deprecated API.
+[INFO] /workspace/car-monit-api/pro-business-api/src/test/java/com/ruoyi/base/service/v3/es/cutover/ActivationGateTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ pro-business-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.base.auth.InternalTrafficAuthzTest
+23:23:55.693 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+23:23:56.361 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:56.362 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:56.363 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+23:23:56.453 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:56.453 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:56.453 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:56.475 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:56.475 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:56.476 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+23:23:56.753 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:56.753 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:56.754 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+23:23:56.762 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:56.762 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:56.763 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.165 s -- in com.ruoyi.base.auth.InternalTrafficAuthzTest
+[INFO] Running com.ruoyi.base.auth.OrgScopeGuardTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.ruoyi.base.auth.OrgScopeGuardTest
+[INFO] Running com.ruoyi.base.auth.PortalAuthzTest
+23:23:57.167 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.167 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.168 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.229 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.230 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.230 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.235 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.235 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.235 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.243 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.244 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.244 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.248 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.248 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.248 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.256 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.256 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.257 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+23:23:57.261 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.261 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.261 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+23:23:57.267 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.267 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.268 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+23:23:57.273 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+23:23:57.273 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+23:23:57.273 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.444 s -- in com.ruoyi.base.auth.PortalAuthzTest
+[INFO] Running com.ruoyi.base.auth.Rs256JwtVerifierTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.326 s -- in com.ruoyi.base.auth.Rs256JwtVerifierTest
+[INFO] Running com.ruoyi.base.auth.UumClientTest
+23:23:58.847 [main] ERROR com.ruoyi.base.auth.HttpUumClient -- [鉴权] UUM 不可用，鉴权转入 503：探活失败: null
+23:23:58.873 [main] ERROR com.ruoyi.base.auth.HttpUumClient -- [鉴权] UUM 不可用，鉴权转入 503：调用 UUM 失败: null
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in com.ruoyi.base.auth.UumClientTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for pro-api 1.0:
+[INFO] 
+[INFO] pro-api ............................................ SUCCESS [  0.002 s]
+[INFO] pro-base-common .................................... SUCCESS [  2.814 s]
+[INFO] pro-business-api ................................... SUCCESS [  9.789 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.857 s
+[INFO] Finished at: 2026-12-24T23:23:59+08:00
+[INFO] ------------------------------------------------------------------------

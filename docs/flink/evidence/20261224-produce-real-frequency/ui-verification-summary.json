@@ -1,0 +1,17 @@
+{
+  "listByCarByTime": {
+    "total": 1,
+    "rows": 1,
+    "raodLen": 1
+  },
+  "routeinfoVisibleItems": 1,
+  "changeTrailInfo": {
+    "code": 200,
+    "raodLen": 1,
+    "pathsPoints": [
+      191
+    ]
+  },
+  "routeinfoCanvasCount": 1,
+  "snapshotPageHasPlate": false
+}
