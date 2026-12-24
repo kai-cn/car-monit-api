@@ -1,0 +1,481 @@
+﻿table,legacy_column,legacy_type,non_null_rows,disposition,category,opt2_target,reason
+ods_rt_szdn_snapshot_flow_addcode,big_id,character varying,936,kept,kept,big_id,重新分配为 64 位雪花主键（旧值见 opt2_id_map）
+ods_rt_szdn_snapshot_flow_addcode,datasource,character varying,900,kept,kept,datasource,文本→smallint 码（opt2_code_map.datasource）
+ods_rt_szdn_snapshot_flow_addcode,cameratype,character varying,900,kept,kept,cameratype,文本→smallint 码（opt2_code_map.cameratype）
+ods_rt_szdn_snapshot_flow_addcode,deviceid,character varying,900,dropped,derived,,设备编号，与 device_ip 近似一一对应（265 个编号 / 266 个组合），可由 device_ip→dim_gantry 还原；opt2 未保留
+ods_rt_szdn_snapshot_flow_addcode,gantrycode,character varying,900,dim,dim,dim_gantry.gantry_code（经 gantry_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,gantryname,character varying,900,dim,dim,dim_gantry.gantry_name（经 gantry_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,roadcode,character varying,900,dim,dim,dim_road.road_code（经 road_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,roadname,character varying,900,dim,dim,dim_road.road_name（经 road_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,sectioncode,character varying,900,dim,dim,dim_section.section_code（经 section_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,sectionname,character varying,900,dim,dim,dim_section.section_name（经 section_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,tollcode,character varying,900,dim,dim,dim_toll.toll_code（经 toll_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,tollname,character varying,900,dim,dim,dim_toll.toll_name（经 toll_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,orgcode,character varying,900,dim,dim,dim_org.org_code（经 org_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,orgname,character varying,900,dim,dim,dim_org.org_name（经 org_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,hexcode,character varying,900,dim,dim,dim_gantry.hex_code（经 gantry_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,direction,smallint,900,kept,kept,direction,保留
+ods_rt_szdn_snapshot_flow_addcode,pileno,character varying,900,dim,dim,dim_gantry.pile_no（经 gantry_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_addcode,lon,numeric,900,kept,kept,lon,"numeric(9,6)→integer，单位 1e-6 度"
+ods_rt_szdn_snapshot_flow_addcode,lat,numeric,900,kept,kept,lat,"numeric(9,6)→integer，单位 1e-6 度"
+ods_rt_szdn_snapshot_flow_addcode,deviceip,character varying,900,kept,kept,device_ip,文本 IPv4→有符号 int4（补码）
+ods_rt_szdn_snapshot_flow_addcode,siteid,integer,900,kept,kept,siteid,int4→smallint
+ods_rt_szdn_snapshot_flow_addcode,laneid,smallint,900,kept,kept,laneid,保留
+ods_rt_szdn_snapshot_flow_addcode,snapshottimeunix,bigint,900,dropped,duplicate,,与 snapshottime 重复的 Unix 时间戳，可由 extract(epoch) 还原
+ods_rt_szdn_snapshot_flow_addcode,snapshottime,timestamp without time zone,900,kept,kept,snapshottime,保留
+ods_rt_szdn_snapshot_flow_addcode,receivedtimeunix,bigint,900,dropped,duplicate,,与 receivedtime 重复的 Unix 时间戳，可由 extract(epoch) 还原
+ods_rt_szdn_snapshot_flow_addcode,receivedtime,timestamp without time zone,900,kept,kept,receivedtime,保留
+ods_rt_szdn_snapshot_flow_addcode,platenumber,character varying,900,kept,kept,plate,改名 plate，varchar(16)
+ods_rt_szdn_snapshot_flow_addcode,platecolor,character varying,900,dropped,duplicate,,车牌颜色中文文本，与 platecolorcode→plate_color 码重复
+ods_rt_szdn_snapshot_flow_addcode,platecolorcode,smallint,900,kept,kept,plate_color,改名 plate_color，沿用原 smallint 码
+ods_rt_szdn_snapshot_flow_addcode,platetype,character varying,900,dropped,duplicate,,车牌类型文本，与 platetypecode→plate_type 码重复
+ods_rt_szdn_snapshot_flow_addcode,platetypecode,smallint,900,kept,kept,plate_type,改名 plate_type，沿用原 smallint 码
+ods_rt_szdn_snapshot_flow_addcode,plateconfidence,smallint,900,kept,kept,plate_confidence,改名 plate_confidence
+ods_rt_szdn_snapshot_flow_addcode,carbrand,character varying,900,kept,kept,car_brand,文本品牌→smallint 码（opt2_code_map.car_brand）
+ods_rt_szdn_snapshot_flow_addcode,carcolor,character varying,900,dropped,duplicate,,车辆颜色文本，与 carcolorcode→car_color 码重复
+ods_rt_szdn_snapshot_flow_addcode,carcolorcode,smallint,900,kept,kept,car_color,改名 car_color，沿用原 smallint 码
+ods_rt_szdn_snapshot_flow_addcode,cartype,character varying,900,dropped,duplicate,,车辆类型文本，与 cartypecode→car_type 码重复
+ods_rt_szdn_snapshot_flow_addcode,cartypecode,smallint,900,kept,kept,car_type,改名 car_type，沿用原 smallint 码
+ods_rt_szdn_snapshot_flow_addcode,cardirection,character varying,0,dropped,empty,,基准全空（0/936），opt2 不再保留
+ods_rt_szdn_snapshot_flow_addcode,snappicturepath,character varying,900,dropped,omitted,,图片路径（900/936 非空）；opt2 精简未保留，可按 datauuid/抓拍规则还原或存对象存储
+ods_rt_szdn_snapshot_flow_addcode,loadtime,timestamp without time zone,900,kept,kept,loadtime,保留
+ods_rt_szdn_snapshot_flow_addcode,gradelevel,smallint,900,kept,kept,gradelevel,保留
+ods_rt_szdn_snapshot_flow_addcode,datauuid,character varying,900,kept,kept,datauuid,varchar→uuid
+ods_rt_szdn_snapshot_flow_addcode,reserve3,character varying,0,dropped,empty,,备用字段，基准全空（0/936）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,big_id,bigint,356,kept,kept,big_id,重新分配为雪花主键
+ods_rt_szdn_snapshot_flow_provcapture_addcode,deviceip,character varying,356,kept,kept,device_ip,文本 IPv4→有符号 int4
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailcapturetimeunix,bigint,356,dropped,duplicate,,与 tailcapturetime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailcapturetime,timestamp without time zone,356,kept,kept,tailcapturetime,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,extendattribute,character varying,3,dropped,omitted,,扩展属性 JSON（仅 3/356 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,smallsideimagewidth,smallint,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,axletype,character varying,3,dropped,derived,,轴型文本（仅 3/356 非空，如 1+1+2），可由 axlecount 派生/低价值；opt2 未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,smallsideimageheight,smallint,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,platecolorcode,smallint,356,kept,kept,plate_color,改名 plate_color
+ods_rt_szdn_snapshot_flow_provcapture_addcode,platecolor,character varying,356,dropped,duplicate,,车牌颜色文本，与 platecolorcode→plate_color 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,cover,character varying,356,kept,kept,cover,文本→smallint 码（opt2_code_map.cover）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,averageauthoritative,smallint,356,kept,kept,avg_authority,改名 avg_authority
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headlanecode,smallint,3,kept,kept,head_lane,改名 head_lane（3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,specialvehicle,smallint,356,dropped,unmapped,,特殊车辆标识：基准 356 行全有值（1×353 / 0×3）；31 号文档保留与删除清单均未列明，opt2 未映射——疑似遗漏，建议确认是否补列
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carlength,smallint,356,kept,kept,car_length,改名 car_length
+ods_rt_szdn_snapshot_flow_provcapture_addcode,resulttype,character varying,3,kept,kept,result_type,文本→smallint 码（opt2_code_map.result_type，3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carhight,smallint,353,kept,kept,car_height,改名 car_height
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carmodelscode,smallint,356,kept,kept,car_model_code,改名 car_model_code
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carmodels,character varying,356,dropped,duplicate,,车型名称文本（恒 '未知'），与 carmodelscode→car_model_code 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,laneposition,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,firstauthoritative,smallint,356,kept,kept,first_authority,改名 first_authority
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplateimageheight,smallint,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,axlecount,smallint,356,kept,kept,axle_count,改名 axle_count
+ods_rt_szdn_snapshot_flow_provcapture_addcode,plateimagewidth,smallint,356,dropped,omitted,,车牌图宽度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,specialclass,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplatenumber,character varying,0,kept,kept,tail_plate,改名 tail_plate（基准全空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailimage,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidecapturetimeunix,bigint,356,dropped,duplicate,,与 sidecapturetime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidecapturetime,timestamp without time zone,356,kept,kept,sidecapturetime,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidelanecode,smallint,3,kept,kept,side_lane,改名 side_lane（3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,wheelbase,smallint,3,kept,kept,wheel_base,改名 wheel_base（3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,attached,character varying,3,dropped,omitted,,附加检测 JSON（仅 3/356 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,wheelcount,smallint,3,kept,kept,wheel_count,改名 wheel_count（3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,guid,character varying,356,kept,kept,guid,时间戳_32hex→UUID（实测 356 行仅 354 个 distinct，未建唯一约束）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sideimagewidth,smallint,356,dropped,omitted,,车身图宽度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,plateimageheight,smallint,356,dropped,omitted,,车牌图高度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,datasource,character varying,356,kept,kept,datasource,文本→smallint 码（opt2_code_map.datasource）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carclass,character varying,0,kept,kept,car_class,改名 car_class（基准全空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,gantryid,character varying,356,dim,dim,dim_gantry.gantry_code（经 gantry_id；G0001/G0002 占位未匹配为 NULL）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,smallsideimage,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headimageheight,smallint,356,dropped,omitted,,车头图高度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidescenetypecode,smallint,356,dropped,unmapped,,车侧拍摄场景编码：基准 356 行全有值（0×353 / 6×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidescenetype,character varying,356,dropped,unmapped,,车侧拍摄场景文本（'其他'×353 / '单目-三目'×3），与 sidescenetypecode 成对且编码未保留——疑似遗漏，建议确认
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailimagewidth,smallint,353,dropped,empty,,基准 353 行非空但恒为 0（常量）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,envstate,character varying,356,kept,kept,env_state,文本→smallint 码（opt2_code_map.env_state）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headscenetypecode,smallint,356,dropped,unmapped,,车头拍摄场景编码：基准 356 行全有值（0×353 / 1×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headscenetype,character varying,356,dropped,unmapped,,车头拍摄场景文本（'其他'×353 / '固定卡口'×3），与 headscenetypecode 成对且编码未保留——疑似遗漏，建议确认
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidedrivingdirectioncode,smallint,356,kept,kept,side_direction,改名 side_direction
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sidedrivingdirection,character varying,356,dropped,duplicate,,车侧行驶方向文本，与 sidedrivingdirectioncode→side_direction 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sideimageheight,smallint,356,dropped,omitted,,车身图高度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,speed,character varying,3,kept,kept,speed,文本→smallint（3/356 非空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplateimage,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headdrivingdirectioncode,smallint,356,kept,kept,head_direction,改名 head_direction
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headdrivingdirection,character varying,356,dropped,duplicate,,车头行驶方向文本，与 headdrivingdirectioncode→head_direction 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,cartype,character varying,356,dropped,duplicate,,车辆类型文本（恒 '未知'），与 car_model_code 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,plateimage,character varying,356,dropped,omitted,,车牌图路径（356 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,changelane,character varying,356,dropped,empty,,变道信息，基准 356 行恒为 '正常'（常量）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,sideimage,character varying,3,dropped,omitted,,车身图路径（3/356 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplateposition,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headimagewidth,smallint,356,dropped,omitted,,车头图宽度（356 非空，图片元数据），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headimage,character varying,356,dropped,omitted,,车头图路径（356 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,carweight,smallint,0,kept,kept,car_weight,改名 car_weight（基准全空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailimageheight,smallint,353,dropped,empty,,基准 353 行非空但恒为 0（常量）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,devicecode,character varying,356,dropped,derived,,设备编号（11 个 distinct），可由 device_ip/gantry 还原，opt2 未保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,platenumber,character varying,356,kept,kept,plate,改名 plate
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplatecolorcode,smallint,356,kept,kept,tail_plate_color,改名 tail_plate_color
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplatecolor,character varying,356,dropped,duplicate,,车尾车牌颜色文本，与 tailplatecolorcode→tail_plate_color 重复
+ods_rt_szdn_snapshot_flow_provcapture_addcode,uploadtimeunix,bigint,356,dropped,duplicate,,与 uploadtime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_provcapture_addcode,uploadtime,timestamp without time zone,356,kept,kept,uploadtime,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,impostoraxlecount,smallint,356,dropped,empty,,假轴数，基准 356 行恒为 0（常量）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,taillanecode,smallint,0,kept,kept,tail_lane,改名 tail_lane（基准全空）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,siteid,smallint,356,kept,kept,siteid,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headcapturetimeunix,bigint,356,dropped,duplicate,,与 headcapturetime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_provcapture_addcode,headcapturetime,timestamp without time zone,356,kept,kept,headcapturetime,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,plateposition,character varying,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,tailplateimagewidth,smallint,0,dropped,empty,,基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,loadtime,timestamp without time zone,356,kept,kept,loadtime,保留
+ods_rt_szdn_snapshot_flow_provcapture_addcode,gradelevel,smallint,356,kept,kept,grade_level,改名 grade_level
+ods_rt_szdn_snapshot_flow_provcapture_addcode,datauuid,character varying,356,kept,kept,datauuid,varchar→uuid
+ods_rt_szdn_snapshot_flow_provcapture_addcode,reserve1,character varying,0,dropped,empty,,备用字段，基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,reserve2,character varying,0,dropped,empty,,备用字段，基准全空（0/356）
+ods_rt_szdn_snapshot_flow_provcapture_addcode,reserve3,character varying,0,dropped,empty,,备用字段，基准全空（0/356）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,big_id,bigint,851,kept,kept,big_id,重新分配为雪花主键
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,datasource,character varying,851,kept,kept,datasource,文本→smallint 码
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,cameratype,character varying,851,kept,kept,cameratype,文本→smallint 码
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,deviceid,character varying,851,dropped,empty,,设备编号，基准 851 行恒为 '00000000'（常量）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,deviceip,character varying,851,kept,kept,device_ip,文本 IPv4→有符号 int4
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,tollcode,character varying,792,dim,dim,dim_toll.toll_code（经 toll_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,tollname,character varying,792,dim,dim,dim_toll.toll_name（经 toll_id）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,orgcode,bigint,792,dim,dim,dim_org.org_code（经 org_id；左补 0 至 9 位匹配）,外置维度表（事实表只存代理键）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,siteid,integer,851,kept,kept,siteid,int4→smallint
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,laneid,smallint,851,kept,kept,laneid,保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,snapshottimeunix,bigint,851,dropped,duplicate,,与 snapshottime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,snapshottime,timestamp without time zone,851,kept,kept,snapshottime,保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,receivedtimeunix,bigint,851,dropped,duplicate,,与 receivedtime 重复的 Unix 时间戳
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,receivedtime,timestamp without time zone,851,kept,kept,receivedtime,保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,platenumber,character varying,851,kept,kept,plate,改名 plate
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,platecolorcode,smallint,851,kept,kept,plate_color,改名 plate_color
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,platecolor,character varying,851,dropped,duplicate,,车牌颜色文本，与 platecolorcode→plate_color 重复
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,platetypecode,smallint,851,kept,kept,plate_type,改名 plate_type
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,platetype,character varying,851,dropped,duplicate,,车牌类型文本，与 platetypecode→plate_type 重复
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,plateconfidence,smallint,851,kept,kept,plate_confidence,改名 plate_confidence
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,carbrand,character varying,851,kept,kept,car_brand,文本→smallint 码（opt2_code_map.car_brand）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,carcolorcode,smallint,851,kept,kept,car_color,改名 car_color
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,carcolor,character varying,851,dropped,duplicate,,车辆颜色文本，与 carcolorcode→car_color 重复
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,cartypecode,smallint,851,kept,kept,car_type,改名 car_type
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,cartype,character varying,851,dropped,duplicate,,车辆类型文本，与 cartypecode→car_type 重复
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,cardirectioncode,smallint,851,kept,kept,cardirection,改名 cardirection
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,cardirection,character varying,0,dropped,empty,,行驶方向文本，基准全空（0/851）
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,snappicturepath,character varying,851,dropped,omitted,,图片路径（851 非空），opt2 精简未保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,loadtime,timestamp without time zone,851,kept,kept,loadtime,保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,gradelevel,smallint,851,kept,kept,gradelevel,保留
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,datauuid,character varying,851,kept,kept,datauuid,varchar→uuid
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,maindirection,character varying,851,kept,kept,maindirection,文本 '1'/'2'→smallint
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,maindirectionname,character varying,851,dropped,duplicate,,出入口方向名称文本（含编码乱码），与 maindirection 码重复
+ods_rt_szdn_snapshot_flow_stationcapture_addcode,reserve3,character varying,0,dropped,empty,,备用字段，基准全空（0/851）
+ods_lwzxsfsj_fee_records_01,big_id,character varying,1016,kept,kept,big_id,重新分配为雪花主键
+ods_lwzxsfsj_fee_records_01,algorithmidentifier,character varying,1016,dropped,omitted,,算法标识（1016 非空，2 值），ETC 协议审计属性，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,antennaid,character varying,1016,dropped,omitted,,天线 ID（1016 非空，8 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,axlecount,integer,1016,kept,kept,axle_count,改名 axle_count
+ods_lwzxsfsj_fee_records_01,balanceafter,numeric,731,dropped,omitted,,交易后余额（731 非空），卡片交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,balancebefore,numeric,731,dropped,omitted,,交易前余额（731 非空），卡片交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cardfeesumafter,numeric,731,dropped,omitted,,交易后卡片累计金额（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cardfeesumbefore,numeric,731,dropped,omitted,,交易前卡片累计金额（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,computerorder,character varying,1016,dropped,omitted,,控制器序号（1016 非空，2 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,consumetime,integer,1016,dropped,omitted,,交易耗时 ms（1016 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpucardid,character varying,731,dropped,omitted,,CPU 卡编号（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpucardtype,character varying,731,dropped,omitted,,CPU 卡类型（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpuenddate,character varying,731,dropped,omitted,,CPU 截止日期（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpuissueid,character varying,731,dropped,omitted,,CPU 发行方标识（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpunetid,character varying,731,dropped,omitted,,CPU 网络编号（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpustartdate,character varying,731,dropped,omitted,,CPU 起始日期（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,cpuvehicleplate,character varying,731,dropped,duplicate,,CPU 内车牌，与 vehicleplate→plate 重复
+ods_lwzxsfsj_fee_records_01,cpuvehicletype,character varying,731,dropped,duplicate,,CPU 内车型，与车辆类型字段重复
+ods_lwzxsfsj_fee_records_01,cpuversion,character varying,731,dropped,omitted,,CPU 用户卡版本号（731 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,dealstatus,character varying,1016,kept,kept,deal_status,文本→smallint
+ods_lwzxsfsj_fee_records_01,discountfee,numeric,1016,kept,kept,discount_fee,numeric→integer（分，×100）
+ods_lwzxsfsj_fee_records_01,discountfeegroup,character varying,743,dropped,omitted,,优惠金额组合（743 非空），计费协议明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,enlanetype,character varying,966,dropped,unmapped,,入口车道类型：基准 966 行非空（8 个码）；opt2 收费流水未保留——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_records_01,entime,timestamp without time zone,995,kept,kept,entime,保留
+ods_lwzxsfsj_fee_records_01,entolllaneid,character varying,977,kept,kept,entry_lane_id,文本车道号（01..72）→smallint
+ods_lwzxsfsj_fee_records_01,entollstationhex,character varying,1016,dim,dim,dim_toll.toll_code（补码后经 entry_station_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_records_01,fee,numeric,1016,kept,kept,fee,numeric→integer（分，×100）
+ods_lwzxsfsj_fee_records_01,feecalcresult,character varying,1016,dropped,omitted,,计费模块响应计费结果（1016 非空，2 值），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feecalcspecial,character varying,1016,dropped,omitted,,计费接口特情值（1016 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feecalcspecials,character varying,743,dropped,omitted,,计费特情值组合（743 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feegroup,character varying,743,dropped,omitted,,交易金额组合（743 非空），计费协议明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feeinfo1,character varying,743,dropped,omitted,,计费信息1（743 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feeinfo2,character varying,743,dropped,omitted,,计费信息2（743 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feeinfo3,character varying,743,dropped,omitted,,计费信息3（743 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feemileage,numeric,1016,kept,kept,fee_mileage,numeric→integer（0.01，×100）
+ods_lwzxsfsj_fee_records_01,feeprovbeginhex,character varying,1016,dropped,omitted,,本省计费起点 hex（1016 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feespare1,character varying,1016,dropped,omitted,,计费协议保留字段1（1016 非空），opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feespare2,character varying,1016,dropped,omitted,,计费协议保留字段2（1016 非空），opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,feevehicletype,character varying,1016,dropped,duplicate,,计费车型，与车辆类型字段重复
+ods_lwzxsfsj_fee_records_01,gantryhex,character varying,1016,dim,dim,dim_gantry.hex_code（经 gantry_id，编码重复）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_records_01,gantryhexopposite,character varying,1015,dropped,omitted,,对向门架 Hex 值（1015 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,gantryid,character varying,1016,dim,dim,dim_gantry.gantry_code（经 gantry_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_records_01,gantryordernum,integer,1016,kept,kept,gantry_order_num,改名 gantry_order_num
+ods_lwzxsfsj_fee_records_01,gantrytype,character varying,1016,kept,kept,gantry_type,文本→smallint
+ods_lwzxsfsj_fee_records_01,holidaystate,character varying,1016,dropped,empty,,节假日状态，基准 1016 行恒为 '0'（常量）
+ods_lwzxsfsj_fee_records_01,hourbatchno,character varying,1016,dropped,derived,,小时批次号，可由 transtime 派生
+ods_lwzxsfsj_fee_records_01,keyversion,character varying,1016,dropped,omitted,,消费密钥版本号（1016 非空），加密/协议明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,lastgantryhex,character varying,495,dropped,omitted,,上一个门架 hex（495 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,lastgantrytime,timestamp without time zone,802,kept,kept,lastgantrytime,保留
+ods_lwzxsfsj_fee_records_01,matchstatus,character varying,1016,kept,kept,match_status,文本→smallint
+ods_lwzxsfsj_fee_records_01,mediatype,character varying,1016,kept,kept,media_type,文本→smallint
+ods_lwzxsfsj_fee_records_01,nocardtimesafter,integer,731,dropped,omitted,,交易后累计无卡次数（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,nocardtimesbefore,integer,731,dropped,omitted,,交易前累计无卡次数（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuelectrical,integer,1016,dropped,omitted,,OBU/CPC 电量百分比（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuenddate,character varying,1016,dropped,omitted,,OBU/CPC 截止日期（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obufeesumafter,numeric,443,dropped,omitted,,交易后标签累计实收金额（443 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obufeesumbefore,numeric,731,dropped,omitted,,交易前标签累计实收金额（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuinfotyperead,character varying,731,dropped,omitted,,读取标签入口信息类型（731 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuinfotypewrite,character varying,1016,dropped,omitted,,写入标签入口信息类型（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuissueid,character varying,1016,dropped,omitted,,OBU/CPC 发行方标识（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obulastgantryhex,character varying,714,dropped,omitted,,OBU 中上一个门架 HEX（714 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obulastgantrytime,timestamp without time zone,699,dropped,duplicate,,OBU 内记录的上一个门架时间，与 lastgantrytime 同秒重复（31 号文档删除的 5 个同秒处理时刻之一）
+ods_lwzxsfsj_fee_records_01,obumac,character varying,1016,dim,dim,dim_obu.obu_mac（经 obu_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_records_01,obumileageafter,numeric,1016,dropped,omitted,,交易后标签累计里程（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obumileagebefore,numeric,1016,dropped,omitted,,交易前标签累计里程（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obupassstate,character varying,731,kept,kept,obu_pass_state,文本→smallint
+ods_lwzxsfsj_fee_records_01,obupayfeesumafter,numeric,731,dropped,omitted,,交易后标签累计应收金额（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obupayfeesumbefore,numeric,731,dropped,omitted,,交易前标签累计应收金额（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovfeesumafter,numeric,731,dropped,omitted,,交易后标签累计金额（省内，731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovfeesumbefore,numeric,731,dropped,omitted,,交易前标签累计金额（省内，731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovpayfeesumafter,numeric,731,dropped,omitted,,交易后标签累计应收金额（省内，731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovpayfeesumbefore,numeric,731,dropped,omitted,,交易前标签累计应收金额（省内，731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovtradesuccnumafter,integer,1016,dropped,omitted,,省内交易后标签累计写入成功数量（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obuprovtradesuccnumbefore,integer,1016,dropped,omitted,,省内交易前标签累计写入成功数量（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obusign,character varying,731,dropped,omitted,,OBU 单/双片标识（731 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obusn,character varying,1016,dim,dim,dim_obu.obu_sn（经 obu_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_records_01,obustartdate,character varying,1016,dropped,omitted,,OBU/CPC 起始日期（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obustate,character varying,1016,dropped,omitted,,OBU/CPC 状态（1016 非空，11 值），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obutotaltradesuccnumafter,integer,731,dropped,omitted,,交易后标签累计写入成功总量（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obutotaltradesuccnumbefore,integer,731,dropped,omitted,,交易前标签累计写入成功总量（731 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,obutraderesult,character varying,731,kept,kept,obu_trade_result,文本→smallint
+ods_lwzxsfsj_fee_records_01,obuvehicleplate,character varying,731,dropped,duplicate,,OBU 车牌，与 vehicleplate→plate 重复
+ods_lwzxsfsj_fee_records_01,obuvehicletype,character varying,731,dropped,duplicate,,OBU 车牌类型，与车辆类型字段重复
+ods_lwzxsfsj_fee_records_01,obuversion,character varying,1016,dropped,omitted,,OBU/CPC 版本号（1016 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,params,text,816,dropped,empty,,参数，基准 816 行非空但恒为 '{}'（常量）
+ods_lwzxsfsj_fee_records_01,passid,character varying,1016,dropped,derived,,通行 id，可由业务键派生
+ods_lwzxsfsj_fee_records_01,passstate,character varying,1016,kept,kept,pass_state,文本→smallint
+ods_lwzxsfsj_fee_records_01,pathfitflag,character varying,1016,kept,kept,path_fit_flag,文本→smallint
+ods_lwzxsfsj_fee_records_01,payfee,numeric,1016,kept,kept,pay_fee,numeric→integer（分，×100）
+ods_lwzxsfsj_fee_records_01,payfeegroup,character varying,743,dropped,omitted,,应收金额组合（743 非空），计费协议明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,pcrsuversion,character varying,0,dropped,empty,,PC-RSU 接口协议版本号，基准全空（0/1016）
+ods_lwzxsfsj_fee_records_01,provminfee,numeric,5,dropped,omitted,,本省累计通行金额参考（仅 5/1016 非空），低非空率明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,provincenumafter,integer,1016,dropped,omitted,,交易后累计省份数量（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,provincenumbefore,integer,1016,dropped,omitted,,交易前累计省份数量（1016 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,ratecompute,character varying,1016,dropped,omitted,,计费模块计费模式（1016 非空，2 值），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,ratefitcount,integer,1016,kept,kept,rate_fit_count,改名 rate_fit_count
+ods_lwzxsfsj_fee_records_01,rateversion,character varying,1016,kept,kept,rate_version,含竖线文本→smallint 码（opt2_code_map.fee_rate_version）
+ods_lwzxsfsj_fee_records_01,readciphertextverify,character varying,731,dropped,omitted,,EF04 加密摘要验证结果（731 非空，0/-1），加密校验明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,receivetime,timestamp without time zone,1016,kept,kept,receivetime,保留
+ods_lwzxsfsj_fee_records_01,servicetype,character varying,1016,kept,kept,service_type,文本→smallint
+ods_lwzxsfsj_fee_records_01,stationdbtime,timestamp without time zone,1016,dropped,duplicate,,门架后台入库时间，与 transtime 同秒处理时刻（31 号文档删除的 5 个同秒处理时刻之一）
+ods_lwzxsfsj_fee_records_01,stationdealtime,timestamp without time zone,1016,dropped,duplicate,,门架后台处理时间，与 transtime 同秒处理时刻
+ods_lwzxsfsj_fee_records_01,stationmatchtime,timestamp without time zone,1016,dropped,duplicate,,门架后台匹配时间，与 transtime 同秒处理时刻
+ods_lwzxsfsj_fee_records_01,stationvalidtime,timestamp without time zone,1016,dropped,duplicate,,门架后台去重时间，与 transtime 同秒处理时刻
+ods_lwzxsfsj_fee_records_01,tac,character varying,731,dropped,omitted,,TAC 码（731 非空），加密校验码，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,terminalno,character varying,1016,dropped,unmapped,,终端机编号：基准 1016 行全有值（629 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_records_01,terminaltransno,character varying,731,dropped,unmapped,,PSAM 卡脱机交易序列号：基准 731 行非空（447 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_records_01,tollintervalid,character varying,1016,dropped,omitted,,收费单元编号组合（1016 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,tollintervalsign,character varying,1016,dropped,omitted,,收费单元处理标识（1016 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,totalweight,numeric,1016,kept,kept,total_weight,numeric→integer（0.01kg，×100）
+ods_lwzxsfsj_fee_records_01,tradeid,character varying,1016,dropped,derived,,计费交易编号，可由 big_id/交易键派生
+ods_lwzxsfsj_fee_records_01,tradereadciphertext,character varying,730,dropped,omitted,,EF04 加密摘要（730 非空），加密明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,traderesult,character varying,1016,kept,kept,trade_result,文本→smallint
+ods_lwzxsfsj_fee_records_01,tradetype,character varying,1016,kept,kept,trade_type,文本→smallint
+ods_lwzxsfsj_fee_records_01,tradewriteciphertext,character varying,730,dropped,omitted,,EF04 加密摘要（730 非空），加密明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,transfee,numeric,1016,dropped,unmapped,,卡面扣费金额：基准 1016 行全有值（145 个 distinct）；opt2 收费流水未保留 trans_fee（入口/出口表均保留）——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_records_01,transno,character varying,731,dropped,omitted,,IC 卡交易序号（731 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,transtime,timestamp without time zone,1016,kept,kept,transtime,保留
+ods_lwzxsfsj_fee_records_01,transtype,character varying,1016,kept,kept,trans_type,文本→smallint
+ods_lwzxsfsj_fee_records_01,validstatus,character varying,1016,dropped,empty,,去重状态，基准 1016 行恒为 '0'（常量）
+ods_lwzxsfsj_fee_records_01,vehicleclass,character varying,1016,dropped,unmapped,,车种：基准 1016 行全有值（10 个码）；opt2 收费流水未保留 vehicle_class（入口/出口/轨迹表均保留）——疑似遗漏，建议确认补列
+ods_lwzxsfsj_fee_records_01,vehiclehight,numeric,1016,dropped,omitted,,车高（1016 非空），车辆描述明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,vehiclelength,numeric,1016,dropped,omitted,,车长（1016 非空），车辆描述明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,vehicleplate,character varying,1016,split,split,plate+plate_color,拆为车牌核心 plate + _颜色 后缀 plate_color
+ods_lwzxsfsj_fee_records_01,vehicleseat,character varying,731,dropped,omitted,,车辆座位数/载重（731 非空），车辆描述明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,vehiclesign,character varying,1016,dropped,omitted,,车辆状态标识（1016 非空，3 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,vehicletype,character varying,1016,dropped,unmapped,,车辆类型：基准 1016 行全有值（14 个码）；opt2 收费流水 34 列未保留 vehicle_type（31 号文档把 obuvehicletype 等归为'与车辆字段重复'，但车辆类型列本身未落表）——疑似遗漏，建议确认补列
+ods_lwzxsfsj_fee_records_01,vehicleusertype,character varying,731,dropped,omitted,,车辆用户类型（731 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,vehiclewidth,numeric,1016,dropped,omitted,,车宽（1016 非空），车辆描述明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,verifycode,character varying,1016,dropped,omitted,,校验码（1016 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_records_01,load_time,timestamp without time zone,1016,kept,kept,load_time,保留
+ods_lwzxsfsj_fee_records_01,grade_level,integer,1016,kept,kept,grade_level,保留
+ods_lwzxsfsj_fee_records_01,readcipherverify,character varying,0,dropped,empty,,EF04 加密摘要验证结果，基准全空（0/1016）
+ods_lwzxsfsj_fee_records_01,tradewritecipher,character varying,0,dropped,empty,,EF04 加密摘要，基准全空（0/1016）
+ods_lwzxsfsj_fee_records_01,tradereadcipher,character varying,0,dropped,empty,,EF04 加密摘要，基准全空（0/1016）
+ods_lwzxsfsj_fee_records_01,cid,character varying,816,dropped,unmapped,,cid：基准 816/1016 非空且每行唯一（816 distinct）；31 号文档称其'空'与基准不符，opt2 未保留——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_station_enter_01,big_id,bigint,317,kept,kept,big_id,重新分配为雪花主键
+ods_lwzxsfsj_fee_station_enter_01,cardid,character varying,313,dropped,omitted,,CPC/ETC 卡编号（313 非空），卡片明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,electricalpercentage,integer,316,dropped,omitted,,OBU/CPC 电量百分比（316 非空），设备明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,enaxlecount,integer,317,kept,kept,axle_count,改名 axle_count
+ods_lwzxsfsj_fee_station_enter_01,entime,timestamp without time zone,317,kept,kept,entime,保留
+ods_lwzxsfsj_fee_station_enter_01,entolllanehex,character varying,317,dropped,duplicate,,入口车道 hex，与 entolllaneid→entry_lane_id 重复
+ods_lwzxsfsj_fee_station_enter_01,entolllaneid,character varying,317,kept,kept,entry_lane_id,站码+车道长串取末两位→smallint
+ods_lwzxsfsj_fee_station_enter_01,entollstationid,character varying,317,dim,dim,dim_toll.toll_code（经 entry_station_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_station_enter_01,enweight,numeric,317,kept,kept,en_weight,numeric→integer（kg）
+ods_lwzxsfsj_fee_station_enter_01,id,character varying,317,dropped,derived,,id（'E'||big_id 派生），可由 big_id 派生
+ods_lwzxsfsj_fee_station_enter_01,identifyvehicleid,character varying,308,kept,kept,plate,去 _颜色 后缀→plate
+ods_lwzxsfsj_fee_station_enter_01,lanetype,character varying,317,kept,kept,lane_type,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,mediatype,character varying,317,kept,kept,media_type,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,operid,character varying,317,kept,kept,oper_id,文本→integer
+ods_lwzxsfsj_fee_station_enter_01,operationmedia,character varying,317,dropped,empty,,作业媒介，基准 317 行恒为 '1'（常量）
+ods_lwzxsfsj_fee_station_enter_01,params,text,317,dropped,empty,,参数，基准 317 行恒为 '{}'（常量）
+ods_lwzxsfsj_fee_station_enter_01,passid,character varying,317,dropped,derived,,通行 id，可由业务键派生
+ods_lwzxsfsj_fee_station_enter_01,receivetime,timestamp without time zone,317,kept,kept,receivetime,保留
+ods_lwzxsfsj_fee_station_enter_01,shift,character varying,317,kept,kept,shift,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,signstatus,character varying,317,dropped,empty,,标记状态，基准 317 行恒为 '1'（常量）
+ods_lwzxsfsj_fee_station_enter_01,specialtype,character varying,1,dropped,omitted,,特殊类型（仅 1/317 非空），低非空率明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,tac,character varying,315,dropped,omitted,,TAC 码（315 非空），加密校验码，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,terminalno,character varying,317,kept,kept,terminal_no,hex 串→bigint（bit(48)）
+ods_lwzxsfsj_fee_station_enter_01,terminaltransno,character varying,317,kept,kept,terminal_trans_no,hex 串→bigint（bit(48)）
+ods_lwzxsfsj_fee_station_enter_01,transfee,numeric,317,kept,kept,trans_fee,numeric→integer（分，×100）
+ods_lwzxsfsj_fee_station_enter_01,transtype,character varying,317,kept,kept,trans_type,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,vcount,integer,317,dropped,omitted,,总数（317 非空，1/0），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,vehicleclass,character varying,317,kept,kept,vehicle_class,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,vehicleid,character varying,316,dropped,duplicate,,车牌号+类型，与 identifyvehicleid→plate 重复（31 号文档：重复车牌留一份）
+ods_lwzxsfsj_fee_station_enter_01,vehiclesign,character varying,317,dropped,omitted,,车辆识别标识（317 非空），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,vehiclesignid,character varying,308,dropped,omitted,,车牌识别流水号（308 非空），识别明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_enter_01,vehicletype,character varying,317,kept,kept,vehicle_type,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,load_time,timestamp without time zone,317,kept,kept,load_time,保留
+ods_lwzxsfsj_fee_station_enter_01,grade_level,character varying,317,kept,kept,grade_level,文本→smallint
+ods_lwzxsfsj_fee_station_enter_01,cid,character varying,117,dropped,derived,,cid（117/317 非空），轨迹关联键可由 id/big_id 派生，opt2 未保留
+ods_lwzxsfsj_fee_station_exit_01,big_id,character varying,270,kept,kept,big_id,重新分配为雪花主键
+ods_lwzxsfsj_fee_station_exit_01,actualfeeclass,character varying,270,dropped,omitted,,实际计费方式（270 非空，5 值），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,axlecount,smallint,270,kept,kept,axle_count,改名 axle_count
+ods_lwzxsfsj_fee_station_exit_01,discountfee,integer,270,kept,kept,discount_fee,改名 discount_fee（原 int4 原样）
+ods_lwzxsfsj_fee_station_exit_01,electricalpercentage,smallint,270,dropped,omitted,,OBU/CPC 电量百分比（270 非空），设备明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,enaxlecount,smallint,70,dropped,unmapped,,入口车轴数：基准 70/270 非空（恒 2）；opt2 出口表仅保留 axle_count（出口车轴数），未保留入口轴数——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_station_exit_01,entime,timestamp without time zone,270,kept,kept,entime,保留
+ods_lwzxsfsj_fee_station_exit_01,entolllanehex,character varying,270,dropped,duplicate,,入口车道 hex，与 entolllaneid→entry_lane_id 重复
+ods_lwzxsfsj_fee_station_exit_01,entolllaneid,character varying,270,kept,kept,entry_lane_id,站码+车道长串取末两位→smallint
+ods_lwzxsfsj_fee_station_exit_01,entollstationid,character varying,270,dim,dim,dim_toll.toll_code（经 entry_station_id；-1/0 占位为 NULL）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_station_exit_01,entollstationname,character varying,269,dim,dim,dim_toll.toll_name（经 entry_station_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_station_exit_01,envehicleclass,smallint,270,dropped,omitted,,入口车种（270 非空），opt2 出口表仅保留出口车种 vehicle_class，未保留入口车种
+ods_lwzxsfsj_fee_station_exit_01,envehicleid,character varying,270,dropped,duplicate,,入口车牌，与 exvehicleid→plate 同车重复（三份车牌留一份）
+ods_lwzxsfsj_fee_station_exit_01,envehicletype,smallint,270,dropped,duplicate,,入口车型，与 exvehicletype→vehicle_type 重复（保留出口车型）
+ods_lwzxsfsj_fee_station_exit_01,enweight,integer,70,kept,kept,en_weight,保留（kg）
+ods_lwzxsfsj_fee_station_exit_01,entryoperatorid,character varying,0,dropped,empty,,入口操作人员 id，基准全空（0/270）
+ods_lwzxsfsj_fee_station_exit_01,extime,timestamp without time zone,270,kept,kept,extime,保留
+ods_lwzxsfsj_fee_station_exit_01,extolllaneid,character varying,270,kept,kept,exit_lane_id,站码+车道长串取末两位→smallint
+ods_lwzxsfsj_fee_station_exit_01,extollstationid,character varying,270,dim,dim,dim_toll.toll_code（经 exit_station_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_station_exit_01,extollstationname,character varying,270,dim,dim,dim_toll.toll_name（经 exit_station_id）,外置维度表（事实表只存代理键）
+ods_lwzxsfsj_fee_station_exit_01,exvehicleclass,smallint,270,kept,kept,vehicle_class,出口车种→smallint
+ods_lwzxsfsj_fee_station_exit_01,exvehicleid,character varying,270,kept,kept,plate,去 _颜色 后缀→plate
+ods_lwzxsfsj_fee_station_exit_01,exvehicletype,smallint,270,kept,kept,vehicle_type,出口车型→smallint
+ods_lwzxsfsj_fee_station_exit_01,exweight,integer,270,kept,kept,ex_weight,保留（kg）
+ods_lwzxsfsj_fee_station_exit_01,fee,integer,270,kept,kept,fee,保留（原 int4，单位待确认）
+ods_lwzxsfsj_fee_station_exit_01,feeboardplay,character varying,270,dropped,omitted,,费显显示信息（270 非空，2 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,feemileage,integer,270,kept,kept,fee_mileage,改名 fee_mileage（原 int4 原样）
+ods_lwzxsfsj_fee_station_exit_01,feerate,numeric,270,kept,kept,fee_rate,numeric→integer（×10000）
+ods_lwzxsfsj_fee_station_exit_01,id,character varying,270,dropped,derived,,id（派生），可由 big_id 派生
+ods_lwzxsfsj_fee_station_exit_01,identification,character varying,270,dropped,omitted,,开票标识（270 非空，2 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,identifyvehicleid,character varying,268,dropped,duplicate,,识别车牌，与 exvehicleid→plate 同车重复（三份车牌留一份）
+ods_lwzxsfsj_fee_station_exit_01,lanetype,character varying,270,kept,kept,lane_type,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,mediano,character varying,269,dropped,omitted,,介质编码（269 非空，67 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,mediatype,character varying,270,kept,kept,media_type,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,nocardcount,smallint,270,dropped,omitted,,标签无卡累计次数（270 非空，-1/0），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,obuid,character varying,40,dropped,unmapped,,OBU 序号编码：基准 40/270 非空，其中 35 个可匹配 dim_obu.obu_sn；opt2 出口表未保留 obu_id 列（仅收费流水表有）——疑似遗漏，建议确认
+ods_lwzxsfsj_fee_station_exit_01,obusign,character varying,42,dropped,omitted,,OBU 单/双片标识（42 非空），OBU 明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,obutotalamount,integer,270,dropped,omitted,,OBU 总累计交易金额（270 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,obutotaldiscountamount,integer,270,dropped,omitted,,OBU 累计优惠后通行费金额（270 非空），累计值明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,operid,character varying,270,kept,kept,oper_id,文本→integer
+ods_lwzxsfsj_fee_station_exit_01,params,character varying,270,dropped,empty,,参数，基准 270 行恒为 '{}'（常量）
+ods_lwzxsfsj_fee_station_exit_01,passid,character varying,270,dropped,derived,,通行 id，可由业务键派生
+ods_lwzxsfsj_fee_station_exit_01,paycardid,character varying,41,dropped,omitted,,支付 id（41 非空），支付明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,payfee,integer,270,kept,kept,pay_fee,改名 pay_fee（原 int4 原样）
+ods_lwzxsfsj_fee_station_exit_01,paytype,character varying,270,dropped,omitted,,支付类型（270 非空，5 值），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,provfee,integer,70,dropped,omitted,,本省费用（70 非空），费用明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,provtranscount,smallint,270,kept,kept,prov_trans_count,改名 prov_trans_count
+ods_lwzxsfsj_fee_station_exit_01,provincecount,smallint,270,kept,kept,province_count,改名 province_count
+ods_lwzxsfsj_fee_station_exit_01,receivetime,timestamp without time zone,270,kept,kept,receivetime,保留
+ods_lwzxsfsj_fee_station_exit_01,shift,character varying,270,kept,kept,shift,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,shortfee,integer,270,dropped,omitted,,最短收费金额（270 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,shortfeemileage,integer,270,dropped,omitted,,最短路径里程数（270 非空），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,signstatus,character varying,270,dropped,empty,,标记状态，基准 270 行恒为 '1'（常量）
+ods_lwzxsfsj_fee_station_exit_01,spcrateversion,character varying,270,dropped,omitted,,全网最小费额费率版本号（270 非空，3 值），计费明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,specialtype,character varying,2,dropped,omitted,,特殊类型（仅 2/270 非空），低非空率明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,splitprovince,text,269,dropped,omitted,,多条省内交易信息（269/270 非空，70 个 distinct，含非空 JSON；31 号文档称常量 [] 与基准不完全一致），opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,tac,character varying,269,dropped,omitted,,TAC 码（269 非空），加密校验码，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,terminalno,character varying,270,kept,kept,terminal_no,hex 串→bigint（bit(48)）
+ods_lwzxsfsj_fee_station_exit_01,terminaltransno,character varying,270,kept,kept,terminal_trans_no,hex 串→bigint（bit(48)）
+ods_lwzxsfsj_fee_station_exit_01,transfee,integer,270,kept,kept,trans_fee,改名 trans_fee（原 int4 原样）
+ods_lwzxsfsj_fee_station_exit_01,transpaytype,character varying,270,kept,kept,trans_pay_type,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,transtype,character varying,270,kept,kept,trans_type,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,vehiclesign,character varying,270,dropped,omitted,,车辆状态标识（270 恒 0xff），交易明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,vehiclesignid,character varying,267,dropped,omitted,,车牌识别流水号（267 非空），识别明细，opt2 精简未保留
+ods_lwzxsfsj_fee_station_exit_01,load_time,timestamp without time zone,270,kept,kept,load_time,保留
+ods_lwzxsfsj_fee_station_exit_01,grade_level,character varying,270,kept,kept,grade_level,文本→smallint
+ods_lwzxsfsj_fee_station_exit_01,cid,character varying,70,dropped,derived,,cid（70/270 非空），轨迹关联键可由 id/big_id 派生，opt2 未保留
+ods_szdn_province_border_vehicle_weight_newstructure,dataSource,character varying,300,kept,kept,data_source,文本→smallint 码（opt2_code_map.datasource）
+ods_szdn_province_border_vehicle_weight_newstructure,dataType,character varying,300,kept,kept,data_type,文本→smallint 码（opt2_code_map.data_type）
+ods_szdn_province_border_vehicle_weight_newstructure,plateNo,character varying,300,kept,kept,plate,脏值（车牌/车牌图片未匹配）置 NULL，见 opt2_unmapped
+ods_szdn_province_border_vehicle_weight_newstructure,siteId,character varying,300,kept,kept,site_id,文本→smallint
+ods_szdn_province_border_vehicle_weight_newstructure,location,character varying,300,dim,dim,dim_location.location_code/name（经 location_id；bwlocation:文本）,外置维度表（事实表只存代理键）
+ods_szdn_province_border_vehicle_weight_newstructure,driveNo,integer,300,kept,kept,lane_no,改名 lane_no
+ods_szdn_province_border_vehicle_weight_newstructure,plateColor,character varying,300,dropped,duplicate,,车牌颜色文本，与 plateColorCode→plate_color 重复
+ods_szdn_province_border_vehicle_weight_newstructure,plateColorCode,character varying,300,kept,kept,plate_color,文本→smallint
+ods_szdn_province_border_vehicle_weight_newstructure,plateType,character varying,300,dropped,duplicate,,车牌类型文本，与 plateTypeCode→plate_type 重复
+ods_szdn_province_border_vehicle_weight_newstructure,plateTypeCode,character varying,300,kept,kept,plate_type,文本→smallint
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleColor,character varying,300,dropped,duplicate,,车辆颜色文本，与 vehicleColorCode→vehicle_color 重复
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleColorCode,character varying,300,kept,kept,vehicle_color,文本→smallint 码（opt2_code_map.vehicle_color，Z→0）
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleType,character varying,300,dropped,duplicate,,车辆类型文本，与 vehicleTypeCode→vehicle_type 重复
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleTypeCode,character varying,300,kept,kept,vehicle_type,文本→smallint 码（opt2_code_map.vehicle_type，X99→0）
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleSpeed,integer,300,kept,kept,vehicle_speed,改名 vehicle_speed
+ods_szdn_province_border_vehicle_weight_newstructure,isOverweight,integer,300,kept,kept,is_overweight,int→boolean
+ods_szdn_province_border_vehicle_weight_newstructure,axleNum,integer,300,kept,kept,axle_num,改名 axle_num
+ods_szdn_province_border_vehicle_weight_newstructure,overWeight,integer,300,kept,kept,over_weight,改名 over_weight
+ods_szdn_province_border_vehicle_weight_newstructure,vehicleWeight,integer,300,kept,kept,vehicle_weight,改名 vehicle_weight
+ods_szdn_province_border_vehicle_weight_newstructure,limitWeight,integer,300,kept,kept,limit_weight,改名 limit_weight
+ods_szdn_province_border_vehicle_weight_newstructure,checkTimeUnix,bigint,300,dropped,duplicate,,与 checkTime 重复的 Unix 时间戳
+ods_szdn_province_border_vehicle_weight_newstructure,checkTime,timestamp without time zone,300,kept,kept,check_time,改名 check_time
+ods_szdn_province_border_vehicle_weight_newstructure,axleModel,integer,300,kept,kept,axle_model,改名 axle_model
+ods_szdn_province_border_vehicle_weight_newstructure,loadRate,double precision,300,kept,kept,load_rate,double→smallint（×10000）
+ods_szdn_province_border_vehicle_weight_newstructure,axleArray,character varying,300,split,split,axle_weights_bin,轴型 JSON 数组→bytea：1B 轴数 + n×2B 大端 uint16（kg）
+ods_szdn_province_border_vehicle_weight_newstructure,weighingImagesArry,character varying,300,dropped,omitted,,称重图片 URL 数组（290 个 distinct），可还原/非核心，opt2 精简未保留
+ods_szdn_province_border_vehicle_weight_newstructure,load_time,timestamp without time zone,300,kept,kept,load_time,保留
+ods_szdn_province_border_vehicle_weight_newstructure,grade_level,integer,300,kept,kept,grade_level,保留
+ods_szdn_province_border_vehicle_weight_newstructure,datauuid,character varying,300,kept,kept,datauuid,varchar→uuid
+ods_szdn_province_border_vehicle_weight_newstructure,reserve1,character varying,0,dropped,empty,,备用字段，基准全空（0/300）
+ods_szdn_province_border_vehicle_weight_newstructure,reserve2,character varying,0,dropped,empty,,备用字段，基准全空（0/300）
+ods_szdn_province_border_vehicle_weight_newstructure,reserve3,character varying,0,dropped,empty,,备用字段，基准全空（0/300）
+ods_cxzt_fwqclls,big_id,bigint,3,kept,kept,big_id,重新分配为雪花主键
+ods_cxzt_fwqclls,datauuid,character varying,3,kept,kept,datauuid,非 UUID→md5('cxzt:'||原值) 确定性 UUID
+ods_cxzt_fwqclls,targetpicurl,character varying,0,dropped,empty,,抓拍照片 url，基准全空（0/3）
+ods_cxzt_fwqclls,vehiclebrand,character varying,0,kept,kept,vehicle_brand,改名 vehicle_brand（基准全空）
+ods_cxzt_fwqclls,platepicurl,character varying,0,dropped,empty,,车牌照片 url，基准全空（0/3）
+ods_cxzt_fwqclls,rollvehiclestype,character varying,0,kept,kept,roll_vehicle_type,改名 roll_vehicle_type（基准全空）
+ods_cxzt_fwqclls,plateno,character varying,0,kept,kept,plate,改名 plate（基准全空）
+ods_cxzt_fwqclls,directionname,character varying,0,kept,kept,direction,方向文本→smallint（基准全空）
+ods_cxzt_fwqclls,platetype,character varying,0,kept,kept,plate_type,改名 plate_type（基准全空）
+ods_cxzt_fwqclls,dangmark,character varying,0,kept,kept,danger_mark,改名 danger_mark（基准全空）
+ods_cxzt_fwqclls,crosstime,timestamp without time zone,0,kept,kept,crosstime,保留
+ods_cxzt_fwqclls,axles,character varying,0,kept,kept,axle_count,轴数字段（legacy 注释误写'坐标'；基准全空），改名 axle_count
+ods_cxzt_fwqclls,devicename,character varying,0,kept,kept,device_id,设备名称→设备 ID smallint（基准全空）
+ods_cxzt_fwqclls,ipaddress,character varying,0,kept,kept,ip_address,改名 ip_address（基准全空）
+ods_cxzt_fwqclls,servicename,character varying,0,dim,dim,dim_service_area.service_name（经 service_id；基准全空）,外置维度表（事实表只存代理键）
+ods_cxzt_fwqclls,vehicletype,character varying,0,kept,kept,vehicle_type,改名 vehicle_type（基准全空）
+ods_cxzt_fwqclls,load_time,character varying,0,kept,kept,load_time,字符串→timestamp（基准全空）
+ods_cxzt_fwqclls,grade_level,character varying,0,kept,kept,grade_level,字符串→smallint（基准全空）
+zdata_trail_fitting,cid,text,682,kept,kept,cid,hex/带连字符 UUID→bytea(16)
+zdata_trail_fitting,enaxlecount,smallint,682,kept,kept,en_axle_count,改名 en_axle_count
+zdata_trail_fitting,entime,timestamp without time zone,682,kept,kept,entime,保留
+zdata_trail_fitting,entolllaneid,text,682,kept,kept,en_lane_id,站码+车道长串取末两位→smallint
+zdata_trail_fitting,entollstationid,text,682,dim,dim,dim_toll.toll_code（经 en_station_id）,外置维度表（事实表只存代理键）
+zdata_trail_fitting,entollstationname,text,682,dim,dim,dim_toll.toll_name（经 en_station_id）,外置维度表（事实表只存代理键）
+zdata_trail_fitting,envehicleclass,smallint,682,kept,kept,en_vehicle_class,改名 en_vehicle_class
+zdata_trail_fitting,envehicleid,text,669,kept,kept,plate,车牌（去 _颜色 后缀）→plate
+zdata_trail_fitting,envehicletype,smallint,682,kept,kept,en_vehicle_type,改名 en_vehicle_type
+zdata_trail_fitting,enweight,integer,682,kept,kept,en_weight,保留（kg）
+zdata_trail_fitting,extime,timestamp without time zone,682,kept,kept,extime,保留（分区键）
+zdata_trail_fitting,extolllaneid,text,682,kept,kept,ex_lane_id,站码+车道长串取末两位→smallint
+zdata_trail_fitting,extollstationid,text,682,dim,dim,dim_toll.toll_code（经 ex_station_id）,外置维度表（事实表只存代理键）
+zdata_trail_fitting,extollstationname,text,682,dim,dim,dim_toll.toll_name（经 ex_station_id）,外置维度表（事实表只存代理键）
+zdata_trail_fitting,exvehicleclass,smallint,682,kept,kept,ex_vehicle_class,改名 ex_vehicle_class
+zdata_trail_fitting,exvehicleid,text,682,dropped,duplicate,,出口车牌，与 envehicleid 同车重复（31 号文档明确删除 exvehicleid，保留一份车牌）
+zdata_trail_fitting,exvehicletype,smallint,682,kept,kept,ex_vehicle_type,改名 ex_vehicle_type
+zdata_trail_fitting,exweight,integer,682,kept,kept,ex_weight,保留（kg）
+zdata_trail_fitting,trailpoints,ARRAY,682,split,split,trailpoints_bin+point_count,text[] JSON 点集→codec v2 bytea + point_count
+zdata_trail_fitting,trailtype,integer,682,kept,kept,trail_type,int4→smallint
+search_sync_outbox,id,bigint,2159,kept,kept,id,重新分配为 64 位雪花主键（映射见 opt2_id_map）
+search_sync_outbox,event_id,character varying,2159,kept,kept,event_id,32 位 hex→uuid
+search_sync_outbox,table_name,character varying,2159,kept,kept,table_name,文本→smallint 码（opt2_code_map.outbox_table）
+search_sync_outbox,pk,character varying,2159,kept,kept,pk,varchar(40)
+search_sync_outbox,op,character varying,2159,kept,kept,op,文本→smallint 码（opt2_code_map.outbox_op）
+search_sync_outbox,event_time,timestamp without time zone,2159,kept,kept,event_time,保留
+search_sync_outbox,payload,text,2159,kept,kept,payload,text 原样保留（v4 短字段改名延期）
+search_sync_outbox,schema_version,integer,2159,kept,kept,schema_version,int4→smallint
+search_sync_outbox,status,character varying,2159,kept,kept,status,文本→smallint 码（opt2_code_map.outbox_status，SENT→1）
+search_sync_outbox,retry_count,integer,2159,kept,kept,retry_count,int4→smallint
+search_sync_outbox,last_error,character varying,0,kept,kept,last_error,varchar(200)
+search_sync_outbox,created_at,timestamp without time zone,2159,kept,kept,created_at,保留
+search_sync_outbox,sent_at,timestamp without time zone,2159,kept,kept,sent_at,保留

@@ -19,10 +19,16 @@
 | `cutover_smoke_report.json` | 切名 → 冒烟（列数/分区/约束/EXPLAIN）→ 回滚 → 再切名 全流程结果 |
 | `final_state.txt` | 最终态快照：表清单/行数/60 日分区/约束索引/雪花解码范围/校验汇总/未映射/进度/字典/legacy 保留表 |
 | `column_comments_verify.txt` | 全量字段注释校验：25 张表（11 opt2 + 8 dim + 6 opt2_* 元数据）逐表列注释覆盖 100%、表注释 25/25、分区列注释同步抽查 |
+| `column_set_diff.json` | 原始列集合差异（legacy vs opt2，名称级 397 dropped / 161 added） |
+| `field_diff_matrix.csv` | **480 列逐列归属矩阵**（表/列/类型/非空行数/归属/类别/目标列/理由，UTF-8 BOM） |
+| `field_diff_report.json` | 字段归属汇总、逐表统计、14 个疑似遗漏字段与全量明细 |
+| `field_diff_summary.txt` | 字段归属人读摘要（保留 217 / dim 32 / 拆分 3 / 去除 228 = 480） |
+| `probe_missing_fields.txt` | 缺失字段关键事实探针（fee.cid/vehicletype/transfee 非空数、exit.splitprovince distinct、obuid 匹配数等） |
 | `summary_compare.txt` | 体积与列数对比（legacy vs opt2） |
 | `scripts/00_pg18_compat_shim.sql` | PG18 恢复 dump 的兼容 shim（`int1` domain、`pg_systimestamp()`） |
 | `scripts/profile_baseline.py` / `profile_trailpoints.py` / `probe_values.py` / `inspect_schema.py` | 基线画像与取值探针脚本 |
 | `scripts/psql_run.sh` / `final_state.sql` / `summary_compare.sql` / `verify_column_comments.sql` | psql 执行封装、最终态快照 SQL、字段注释覆盖率校验 SQL |
+| `scripts/compare_columns.py` / `analyze_field_diff.py` / `probe_missing_fields.sql` | 列集合差异、480 列归属分类、缺失字段事实探针 |
 
 迁移脚本本体在 `pro-business-api/src/main/resources/sql/opt2/`（001~005、`migrate_opt2.py`、`validate_opt2.py`、`cutover_smoke.py`）。
 

@@ -1,0 +1,4977 @@
+{
+ "problems": [],
+ "total_legacy_columns": 480,
+ "totals": {
+  "kept": 217,
+  "derived": 12,
+  "dim": 32,
+  "duplicate": 45,
+  "empty": 41,
+  "omitted": 116,
+  "unmapped": 14,
+  "split": 3
+ },
+ "per_table": {
+  "ods_rt_szdn_snapshot_flow_addcode": {
+   "kept": 21,
+   "derived": 1,
+   "dim": 12,
+   "duplicate": 6,
+   "empty": 2,
+   "omitted": 1
+  },
+  "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+   "kept": 35,
+   "duplicate": 10,
+   "omitted": 11,
+   "empty": 18,
+   "derived": 2,
+   "unmapped": 5,
+   "dim": 1
+  },
+  "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+   "kept": 20,
+   "empty": 3,
+   "dim": 3,
+   "duplicate": 7,
+   "omitted": 1
+  },
+  "ods_lwzxsfsj_fee_records_01": {
+   "kept": 29,
+   "omitted": 74,
+   "duplicate": 10,
+   "unmapped": 7,
+   "dim": 5,
+   "empty": 7,
+   "derived": 3,
+   "split": 1
+  },
+  "ods_lwzxsfsj_fee_station_enter_01": {
+   "kept": 19,
+   "omitted": 7,
+   "duplicate": 2,
+   "dim": 1,
+   "derived": 3,
+   "empty": 3
+  },
+  "ods_lwzxsfsj_fee_station_exit_01": {
+   "kept": 30,
+   "omitted": 21,
+   "unmapped": 2,
+   "duplicate": 4,
+   "dim": 4,
+   "empty": 3,
+   "derived": 3
+  },
+  "ods_szdn_province_border_vehicle_weight_newstructure": {
+   "kept": 21,
+   "dim": 1,
+   "duplicate": 5,
+   "split": 1,
+   "omitted": 1,
+   "empty": 3
+  },
+  "ods_cxzt_fwqclls": {
+   "kept": 15,
+   "empty": 2,
+   "dim": 1
+  },
+  "zdata_trail_fitting": {
+   "kept": 14,
+   "dim": 4,
+   "duplicate": 1,
+   "split": 1
+  },
+  "search_sync_outbox": {
+   "kept": 13
+  }
+ },
+ "unmapped_fields": [
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "specialvehicle",
+   "non_null": 356,
+   "reason": "特殊车辆标识：基准 356 行全有值（1×353 / 0×3）；31 号文档保留与删除清单均未列明，opt2 未映射——疑似遗漏，建议确认是否补列"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "sidescenetypecode",
+   "non_null": 356,
+   "reason": "车侧拍摄场景编码：基准 356 行全有值（0×353 / 6×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "sidescenetype",
+   "non_null": 356,
+   "reason": "车侧拍摄场景文本（'其他'×353 / '单目-三目'×3），与 sidescenetypecode 成对且编码未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "headscenetypecode",
+   "non_null": 356,
+   "reason": "车头拍摄场景编码：基准 356 行全有值（0×353 / 1×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "headscenetype",
+   "non_null": 356,
+   "reason": "车头拍摄场景文本（'其他'×353 / '固定卡口'×3），与 headscenetypecode 成对且编码未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "enlanetype",
+   "non_null": 966,
+   "reason": "入口车道类型：基准 966 行非空（8 个码）；opt2 收费流水未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "terminalno",
+   "non_null": 1016,
+   "reason": "终端机编号：基准 1016 行全有值（629 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "terminaltransno",
+   "non_null": 731,
+   "reason": "PSAM 卡脱机交易序列号：基准 731 行非空（447 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "transfee",
+   "non_null": 1016,
+   "reason": "卡面扣费金额：基准 1016 行全有值（145 个 distinct）；opt2 收费流水未保留 trans_fee（入口/出口表均保留）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "vehicleclass",
+   "non_null": 1016,
+   "reason": "车种：基准 1016 行全有值（10 个码）；opt2 收费流水未保留 vehicle_class（入口/出口/轨迹表均保留）——疑似遗漏，建议确认补列"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "vehicletype",
+   "non_null": 1016,
+   "reason": "车辆类型：基准 1016 行全有值（14 个码）；opt2 收费流水 34 列未保留 vehicle_type（31 号文档把 obuvehicletype 等归为'与车辆字段重复'，但车辆类型列本身未落表）——疑似遗漏，建议确认补列"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "column": "cid",
+   "non_null": 816,
+   "reason": "cid：基准 816/1016 非空且每行唯一（816 distinct）；31 号文档称其'空'与基准不符，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "enaxlecount",
+   "non_null": 70,
+   "reason": "入口车轴数：基准 70/270 非空（恒 2）；opt2 出口表仅保留 axle_count（出口车轴数），未保留入口轴数——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "obuid",
+   "non_null": 40,
+   "reason": "OBU 序号编码：基准 40/270 非空，其中 35 个可匹配 dim_obu.obu_sn；opt2 出口表未保留 obu_id 列（仅收费流水表有）——疑似遗漏，建议确认"
+  }
+ ],
+ "rows": [
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "big_id",
+   "legacy_type": "character varying",
+   "non_null_rows": 936,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为 64 位雪花主键（旧值见 opt2_id_map）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "datasource",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datasource",
+   "reason": "文本→smallint 码（opt2_code_map.datasource）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "cameratype",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "cameratype",
+   "reason": "文本→smallint 码（opt2_code_map.cameratype）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "deviceid",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "设备编号，与 device_ip 近似一一对应（265 个编号 / 266 个组合），可由 device_ip→dim_gantry 还原；opt2 未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "gantrycode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.gantry_code（经 gantry_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "gantryname",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.gantry_name（经 gantry_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "roadcode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_road.road_code（经 road_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "roadname",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_road.road_name（经 road_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "sectioncode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_section.section_code（经 section_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "sectionname",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_section.section_name（经 section_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "tollcode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 toll_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "tollname",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 toll_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "orgcode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_org.org_code（经 org_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "orgname",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_org.org_name（经 org_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "hexcode",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.hex_code（经 gantry_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "direction",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "direction",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "pileno",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.pile_no（经 gantry_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "lon",
+   "legacy_type": "numeric",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lon",
+   "reason": "numeric(9,6)→integer，单位 1e-6 度"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "lat",
+   "legacy_type": "numeric",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lat",
+   "reason": "numeric(9,6)→integer，单位 1e-6 度"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "deviceip",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "device_ip",
+   "reason": "文本 IPv4→有符号 int4（补码）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "siteid",
+   "legacy_type": "integer",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "siteid",
+   "reason": "int4→smallint"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "laneid",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "laneid",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "snapshottimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 snapshottime 重复的 Unix 时间戳，可由 extract(epoch) 还原"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "snapshottime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "snapshottime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "receivedtimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 receivedtime 重复的 Unix 时间戳，可由 extract(epoch) 还原"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "receivedtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "receivedtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "platenumber",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "改名 plate，varchar(16)"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "platecolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌颜色中文文本，与 platecolorcode→plate_color 码重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "platecolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_color",
+   "reason": "改名 plate_color，沿用原 smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "platetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌类型文本，与 platetypecode→plate_type 码重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "platetypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_type",
+   "reason": "改名 plate_type，沿用原 smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "plateconfidence",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_confidence",
+   "reason": "改名 plate_confidence"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "carbrand",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_brand",
+   "reason": "文本品牌→smallint 码（opt2_code_map.car_brand）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "carcolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆颜色文本，与 carcolorcode→car_color 码重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "carcolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_color",
+   "reason": "改名 car_color，沿用原 smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "cartype",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆类型文本，与 cartypecode→car_type 码重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "cartypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_type",
+   "reason": "改名 car_type，沿用原 smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "cardirection",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/936），opt2 不再保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "snappicturepath",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "图片路径（900/936 非空）；opt2 精简未保留，可按 datauuid/抓拍规则还原或存对象存储"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "loadtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "loadtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "gradelevel",
+   "legacy_type": "smallint",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "gradelevel",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "datauuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 900,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datauuid",
+   "reason": "varchar→uuid"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode",
+   "legacy_column": "reserve3",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/936）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "big_id",
+   "legacy_type": "bigint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "deviceip",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "device_ip",
+   "reason": "文本 IPv4→有符号 int4"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailcapturetimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 tailcapturetime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailcapturetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "tailcapturetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "extendattribute",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "扩展属性 JSON（仅 3/356 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "smallsideimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "axletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "轴型文本（仅 3/356 非空，如 1+1+2），可由 axlecount 派生/低价值；opt2 未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "smallsideimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "platecolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_color",
+   "reason": "改名 plate_color"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "platecolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌颜色文本，与 platecolorcode→plate_color 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "cover",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "cover",
+   "reason": "文本→smallint 码（opt2_code_map.cover）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "averageauthoritative",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "avg_authority",
+   "reason": "改名 avg_authority"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headlanecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "head_lane",
+   "reason": "改名 head_lane（3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "specialvehicle",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "特殊车辆标识：基准 356 行全有值（1×353 / 0×3）；31 号文档保留与删除清单均未列明，opt2 未映射——疑似遗漏，建议确认是否补列"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carlength",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_length",
+   "reason": "改名 car_length"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "resulttype",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "result_type",
+   "reason": "文本→smallint 码（opt2_code_map.result_type，3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carhight",
+   "legacy_type": "smallint",
+   "non_null_rows": 353,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_height",
+   "reason": "改名 car_height"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carmodelscode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_model_code",
+   "reason": "改名 car_model_code"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carmodels",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车型名称文本（恒 '未知'），与 carmodelscode→car_model_code 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "laneposition",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "firstauthoritative",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "first_authority",
+   "reason": "改名 first_authority"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplateimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "axlecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_count",
+   "reason": "改名 axle_count"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "plateimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车牌图宽度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "specialclass",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplatenumber",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "tail_plate",
+   "reason": "改名 tail_plate（基准全空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidecapturetimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 sidecapturetime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidecapturetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "sidecapturetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidelanecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "side_lane",
+   "reason": "改名 side_lane（3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "wheelbase",
+   "legacy_type": "smallint",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "wheel_base",
+   "reason": "改名 wheel_base（3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "attached",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "附加检测 JSON（仅 3/356 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "wheelcount",
+   "legacy_type": "smallint",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "wheel_count",
+   "reason": "改名 wheel_count（3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "guid",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "guid",
+   "reason": "时间戳_32hex→UUID（实测 356 行仅 354 个 distinct，未建唯一约束）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sideimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车身图宽度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "plateimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车牌图高度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "datasource",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datasource",
+   "reason": "文本→smallint 码（opt2_code_map.datasource）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carclass",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_class",
+   "reason": "改名 car_class（基准全空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "gantryid",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.gantry_code（经 gantry_id；G0001/G0002 占位未匹配为 NULL）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "smallsideimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车头图高度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidescenetypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车侧拍摄场景编码：基准 356 行全有值（0×353 / 6×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidescenetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车侧拍摄场景文本（'其他'×353 / '单目-三目'×3），与 sidescenetypecode 成对且编码未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 353,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准 353 行非空但恒为 0（常量）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "envstate",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "env_state",
+   "reason": "文本→smallint 码（opt2_code_map.env_state）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headscenetypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车头拍摄场景编码：基准 356 行全有值（0×353 / 1×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headscenetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车头拍摄场景文本（'其他'×353 / '固定卡口'×3），与 headscenetypecode 成对且编码未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidedrivingdirectioncode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "side_direction",
+   "reason": "改名 side_direction"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sidedrivingdirection",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车侧行驶方向文本，与 sidedrivingdirectioncode→side_direction 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sideimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车身图高度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "speed",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "speed",
+   "reason": "文本→smallint（3/356 非空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplateimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headdrivingdirectioncode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "head_direction",
+   "reason": "改名 head_direction"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headdrivingdirection",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车头行驶方向文本，与 headdrivingdirectioncode→head_direction 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "cartype",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆类型文本（恒 '未知'），与 car_model_code 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "plateimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车牌图路径（356 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "changelane",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "变道信息，基准 356 行恒为 '正常'（常量）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "sideimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车身图路径（3/356 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplateposition",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车头图宽度（356 非空，图片元数据），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headimage",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车头图路径（356 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "carweight",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_weight",
+   "reason": "改名 car_weight（基准全空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailimageheight",
+   "legacy_type": "smallint",
+   "non_null_rows": 353,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准 353 行非空但恒为 0（常量）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "devicecode",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "设备编号（11 个 distinct），可由 device_ip/gantry 还原，opt2 未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "platenumber",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "改名 plate"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplatecolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "tail_plate_color",
+   "reason": "改名 tail_plate_color"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplatecolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车尾车牌颜色文本，与 tailplatecolorcode→tail_plate_color 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "uploadtimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 uploadtime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "uploadtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "uploadtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "impostoraxlecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "假轴数，基准 356 行恒为 0（常量）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "taillanecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "tail_lane",
+   "reason": "改名 tail_lane（基准全空）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "siteid",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "siteid",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headcapturetimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 356,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 headcapturetime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "headcapturetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "headcapturetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "plateposition",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "tailplateimagewidth",
+   "legacy_type": "smallint",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "loadtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "loadtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "gradelevel",
+   "legacy_type": "smallint",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "改名 grade_level"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "datauuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 356,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datauuid",
+   "reason": "varchar→uuid"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "reserve1",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "reserve2",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "legacy_column": "reserve3",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/356）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "big_id",
+   "legacy_type": "bigint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "datasource",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datasource",
+   "reason": "文本→smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "cameratype",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "cameratype",
+   "reason": "文本→smallint 码"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "deviceid",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "设备编号，基准 851 行恒为 '00000000'（常量）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "deviceip",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "device_ip",
+   "reason": "文本 IPv4→有符号 int4"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "tollcode",
+   "legacy_type": "character varying",
+   "non_null_rows": 792,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 toll_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "tollname",
+   "legacy_type": "character varying",
+   "non_null_rows": 792,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 toll_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "orgcode",
+   "legacy_type": "bigint",
+   "non_null_rows": 792,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_org.org_code（经 org_id；左补 0 至 9 位匹配）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "siteid",
+   "legacy_type": "integer",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "siteid",
+   "reason": "int4→smallint"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "laneid",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "laneid",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "snapshottimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 snapshottime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "snapshottime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "snapshottime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "receivedtimeunix",
+   "legacy_type": "bigint",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 receivedtime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "receivedtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "receivedtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "platenumber",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "改名 plate"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "platecolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_color",
+   "reason": "改名 plate_color"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "platecolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌颜色文本，与 platecolorcode→plate_color 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "platetypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_type",
+   "reason": "改名 plate_type"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "platetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌类型文本，与 platetypecode→plate_type 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "plateconfidence",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_confidence",
+   "reason": "改名 plate_confidence"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "carbrand",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_brand",
+   "reason": "文本→smallint 码（opt2_code_map.car_brand）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "carcolorcode",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_color",
+   "reason": "改名 car_color"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "carcolor",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆颜色文本，与 carcolorcode→car_color 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "cartypecode",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "car_type",
+   "reason": "改名 car_type"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "cartype",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆类型文本，与 cartypecode→car_type 重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "cardirectioncode",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "cardirection",
+   "reason": "改名 cardirection"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "cardirection",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "行驶方向文本，基准全空（0/851）"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "snappicturepath",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "图片路径（851 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "loadtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "loadtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "gradelevel",
+   "legacy_type": "smallint",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "gradelevel",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "datauuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datauuid",
+   "reason": "varchar→uuid"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "maindirection",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "maindirection",
+   "reason": "文本 '1'/'2'→smallint"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "maindirectionname",
+   "legacy_type": "character varying",
+   "non_null_rows": 851,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "出入口方向名称文本（含编码乱码），与 maindirection 码重复"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "legacy_column": "reserve3",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/851）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "big_id",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "algorithmidentifier",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "算法标识（1016 非空，2 值），ETC 协议审计属性，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "antennaid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "天线 ID（1016 非空，8 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "axlecount",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_count",
+   "reason": "改名 axle_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "balanceafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后余额（731 非空），卡片交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "balancebefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前余额（731 非空），卡片交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cardfeesumafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后卡片累计金额（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cardfeesumbefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前卡片累计金额（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "computerorder",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "控制器序号（1016 非空，2 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "consumetime",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易耗时 ms（1016 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpucardid",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 卡编号（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpucardtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 卡类型（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpuenddate",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 截止日期（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpuissueid",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 发行方标识（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpunetid",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 网络编号（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpustartdate",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 起始日期（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpuvehicleplate",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "CPU 内车牌，与 vehicleplate→plate 重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpuvehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "CPU 内车型，与车辆类型字段重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cpuversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPU 用户卡版本号（731 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "dealstatus",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "deal_status",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "discountfee",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "discount_fee",
+   "reason": "numeric→integer（分，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "discountfeegroup",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "优惠金额组合（743 非空），计费协议明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "enlanetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 966,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "入口车道类型：基准 966 行非空（8 个码）；opt2 收费流水未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "entime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 995,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "entolllaneid",
+   "legacy_type": "character varying",
+   "non_null_rows": 977,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entry_lane_id",
+   "reason": "文本车道号（01..72）→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "entollstationhex",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（补码后经 entry_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "fee",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "fee",
+   "reason": "numeric→integer（分，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feecalcresult",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费模块响应计费结果（1016 非空，2 值），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feecalcspecial",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费接口特情值（1016 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feecalcspecials",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费特情值组合（743 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feegroup",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易金额组合（743 非空），计费协议明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feeinfo1",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费信息1（743 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feeinfo2",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费信息2（743 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feeinfo3",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费信息3（743 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feemileage",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "fee_mileage",
+   "reason": "numeric→integer（0.01，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feeprovbeginhex",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "本省计费起点 hex（1016 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feespare1",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费协议保留字段1（1016 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feespare2",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费协议保留字段2（1016 非空），opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "feevehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "计费车型，与车辆类型字段重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "gantryhex",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.hex_code（经 gantry_id，编码重复）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "gantryhexopposite",
+   "legacy_type": "character varying",
+   "non_null_rows": 1015,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "对向门架 Hex 值（1015 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "gantryid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_gantry.gantry_code（经 gantry_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "gantryordernum",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "gantry_order_num",
+   "reason": "改名 gantry_order_num"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "gantrytype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "gantry_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "holidaystate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "节假日状态，基准 1016 行恒为 '0'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "hourbatchno",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "小时批次号，可由 transtime 派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "keyversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "消费密钥版本号（1016 非空），加密/协议明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "lastgantryhex",
+   "legacy_type": "character varying",
+   "non_null_rows": 495,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "上一个门架 hex（495 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "lastgantrytime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 802,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lastgantrytime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "matchstatus",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "match_status",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "mediatype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "media_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "nocardtimesafter",
+   "legacy_type": "integer",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后累计无卡次数（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "nocardtimesbefore",
+   "legacy_type": "integer",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前累计无卡次数（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuelectrical",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 电量百分比（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuenddate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 截止日期（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obufeesumafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 443,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计实收金额（443 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obufeesumbefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计实收金额（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuinfotyperead",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "读取标签入口信息类型（731 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuinfotypewrite",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "写入标签入口信息类型（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuissueid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 发行方标识（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obulastgantryhex",
+   "legacy_type": "character varying",
+   "non_null_rows": 714,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU 中上一个门架 HEX（714 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obulastgantrytime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 699,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "OBU 内记录的上一个门架时间，与 lastgantrytime 同秒重复（31 号文档删除的 5 个同秒处理时刻之一）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obumac",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_obu.obu_mac（经 obu_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obumileageafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计里程（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obumileagebefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计里程（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obupassstate",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "obu_pass_state",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obupayfeesumafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计应收金额（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obupayfeesumbefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计应收金额（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovfeesumafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计金额（省内，731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovfeesumbefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计金额（省内，731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovpayfeesumafter",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计应收金额（省内，731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovpayfeesumbefore",
+   "legacy_type": "numeric",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计应收金额（省内，731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovtradesuccnumafter",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "省内交易后标签累计写入成功数量（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuprovtradesuccnumbefore",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "省内交易前标签累计写入成功数量（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obusign",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU 单/双片标识（731 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obusn",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_obu.obu_sn（经 obu_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obustartdate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 起始日期（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obustate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 状态（1016 非空，11 值），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obutotaltradesuccnumafter",
+   "legacy_type": "integer",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后标签累计写入成功总量（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obutotaltradesuccnumbefore",
+   "legacy_type": "integer",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前标签累计写入成功总量（731 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obutraderesult",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "obu_trade_result",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuvehicleplate",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "OBU 车牌，与 vehicleplate→plate 重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuvehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "OBU 车牌类型，与车辆类型字段重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "obuversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 版本号（1016 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "params",
+   "legacy_type": "text",
+   "non_null_rows": 816,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "参数，基准 816 行非空但恒为 '{}'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "passid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "通行 id，可由业务键派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "passstate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "pass_state",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "pathfitflag",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "path_fit_flag",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "payfee",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "pay_fee",
+   "reason": "numeric→integer（分，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "payfeegroup",
+   "legacy_type": "character varying",
+   "non_null_rows": 743,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "应收金额组合（743 非空），计费协议明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "pcrsuversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "PC-RSU 接口协议版本号，基准全空（0/1016）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "provminfee",
+   "legacy_type": "numeric",
+   "non_null_rows": 5,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "本省累计通行金额参考（仅 5/1016 非空），低非空率明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "provincenumafter",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易后累计省份数量（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "provincenumbefore",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "交易前累计省份数量（1016 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "ratecompute",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "计费模块计费模式（1016 非空，2 值），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "ratefitcount",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "rate_fit_count",
+   "reason": "改名 rate_fit_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "rateversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "rate_version",
+   "reason": "含竖线文本→smallint 码（opt2_code_map.fee_rate_version）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "readciphertextverify",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要验证结果（731 非空，0/-1），加密校验明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "receivetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "receivetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "servicetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "service_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "stationdbtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "门架后台入库时间，与 transtime 同秒处理时刻（31 号文档删除的 5 个同秒处理时刻之一）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "stationdealtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "门架后台处理时间，与 transtime 同秒处理时刻"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "stationmatchtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "门架后台匹配时间，与 transtime 同秒处理时刻"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "stationvalidtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "门架后台去重时间，与 transtime 同秒处理时刻"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tac",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "TAC 码（731 非空），加密校验码，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "terminalno",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "终端机编号：基准 1016 行全有值（629 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "terminaltransno",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "PSAM 卡脱机交易序列号：基准 731 行非空（447 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tollintervalid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "收费单元编号组合（1016 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tollintervalsign",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "收费单元处理标识（1016 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "totalweight",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "total_weight",
+   "reason": "numeric→integer（0.01kg，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradeid",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "计费交易编号，可由 big_id/交易键派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradereadciphertext",
+   "legacy_type": "character varying",
+   "non_null_rows": 730,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要（730 非空），加密明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "traderesult",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trade_result",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trade_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradewriteciphertext",
+   "legacy_type": "character varying",
+   "non_null_rows": 730,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要（730 非空），加密明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "transfee",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "卡面扣费金额：基准 1016 行全有值（145 个 distinct）；opt2 收费流水未保留 trans_fee（入口/出口表均保留）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "transno",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "IC 卡交易序号（731 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "transtime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "transtime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "transtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "validstatus",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "去重状态，基准 1016 行恒为 '0'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehicleclass",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车种：基准 1016 行全有值（10 个码）；opt2 收费流水未保留 vehicle_class（入口/出口/轨迹表均保留）——疑似遗漏，建议确认补列"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehiclehight",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车高（1016 非空），车辆描述明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehiclelength",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车长（1016 非空），车辆描述明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehicleplate",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "split",
+   "category": "split",
+   "opt2_target": "plate+plate_color",
+   "reason": "拆为车牌核心 plate + _颜色 后缀 plate_color"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehicleseat",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车辆座位数/载重（731 非空），车辆描述明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehiclesign",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车辆状态标识（1016 非空，3 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "车辆类型：基准 1016 行全有值（14 个码）；opt2 收费流水 34 列未保留 vehicle_type（31 号文档把 obuvehicletype 等归为'与车辆字段重复'，但车辆类型列本身未落表）——疑似遗漏，建议确认补列"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehicleusertype",
+   "legacy_type": "character varying",
+   "non_null_rows": 731,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车辆用户类型（731 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "vehiclewidth",
+   "legacy_type": "numeric",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车宽（1016 非空），车辆描述明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "verifycode",
+   "legacy_type": "character varying",
+   "non_null_rows": 1016,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "校验码（1016 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "load_time",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_time",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "grade_level",
+   "legacy_type": "integer",
+   "non_null_rows": 1016,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "readcipherverify",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要验证结果，基准全空（0/1016）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradewritecipher",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要，基准全空（0/1016）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "tradereadcipher",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "EF04 加密摘要，基准全空（0/1016）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01",
+   "legacy_column": "cid",
+   "legacy_type": "character varying",
+   "non_null_rows": 816,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "cid：基准 816/1016 非空且每行唯一（816 distinct）；31 号文档称其'空'与基准不符，opt2 未保留——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "big_id",
+   "legacy_type": "bigint",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "cardid",
+   "legacy_type": "character varying",
+   "non_null_rows": 313,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "CPC/ETC 卡编号（313 非空），卡片明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "electricalpercentage",
+   "legacy_type": "integer",
+   "non_null_rows": 316,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 电量百分比（316 非空），设备明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "enaxlecount",
+   "legacy_type": "integer",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_count",
+   "reason": "改名 axle_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "entime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "entolllanehex",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "入口车道 hex，与 entolllaneid→entry_lane_id 重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "entolllaneid",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entry_lane_id",
+   "reason": "站码+车道长串取末两位→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "entollstationid",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 entry_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "enweight",
+   "legacy_type": "numeric",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_weight",
+   "reason": "numeric→integer（kg）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "id",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "id（'E'||big_id 派生），可由 big_id 派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "identifyvehicleid",
+   "legacy_type": "character varying",
+   "non_null_rows": 308,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "去 _颜色 后缀→plate"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "lanetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lane_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "mediatype",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "media_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "operid",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "oper_id",
+   "reason": "文本→integer"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "operationmedia",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "作业媒介，基准 317 行恒为 '1'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "params",
+   "legacy_type": "text",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "参数，基准 317 行恒为 '{}'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "passid",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "通行 id，可由业务键派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "receivetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "receivetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "shift",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "shift",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "signstatus",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "标记状态，基准 317 行恒为 '1'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "specialtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 1,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "特殊类型（仅 1/317 非空），低非空率明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "tac",
+   "legacy_type": "character varying",
+   "non_null_rows": 315,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "TAC 码（315 非空），加密校验码，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "terminalno",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "terminal_no",
+   "reason": "hex 串→bigint（bit(48)）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "terminaltransno",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "terminal_trans_no",
+   "reason": "hex 串→bigint（bit(48)）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "transfee",
+   "legacy_type": "numeric",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_fee",
+   "reason": "numeric→integer（分，×100）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "transtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vcount",
+   "legacy_type": "integer",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "总数（317 非空，1/0），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vehicleclass",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_class",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vehicleid",
+   "legacy_type": "character varying",
+   "non_null_rows": 316,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌号+类型，与 identifyvehicleid→plate 重复（31 号文档：重复车牌留一份）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vehiclesign",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车辆识别标识（317 非空），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vehiclesignid",
+   "legacy_type": "character varying",
+   "non_null_rows": 308,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车牌识别流水号（308 非空），识别明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "vehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "load_time",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_time",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "grade_level",
+   "legacy_type": "character varying",
+   "non_null_rows": 317,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01",
+   "legacy_column": "cid",
+   "legacy_type": "character varying",
+   "non_null_rows": 117,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "cid（117/317 非空），轨迹关联键可由 id/big_id 派生，opt2 未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "big_id",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "actualfeeclass",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "实际计费方式（270 非空，5 值），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "axlecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_count",
+   "reason": "改名 axle_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "discountfee",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "discount_fee",
+   "reason": "改名 discount_fee（原 int4 原样）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "electricalpercentage",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU/CPC 电量百分比（270 非空），设备明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "enaxlecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 70,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "入口车轴数：基准 70/270 非空（恒 2）；opt2 出口表仅保留 axle_count（出口车轴数），未保留入口轴数——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entolllanehex",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "入口车道 hex，与 entolllaneid→entry_lane_id 重复"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entolllaneid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entry_lane_id",
+   "reason": "站码+车道长串取末两位→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entollstationid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 entry_station_id；-1/0 占位为 NULL）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entollstationname",
+   "legacy_type": "character varying",
+   "non_null_rows": 269,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 entry_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "envehicleclass",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "入口车种（270 非空），opt2 出口表仅保留出口车种 vehicle_class，未保留入口车种"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "envehicleid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "入口车牌，与 exvehicleid→plate 同车重复（三份车牌留一份）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "envehicletype",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "入口车型，与 exvehicletype→vehicle_type 重复（保留出口车型）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "enweight",
+   "legacy_type": "integer",
+   "non_null_rows": 70,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_weight",
+   "reason": "保留（kg）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "entryoperatorid",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "入口操作人员 id，基准全空（0/270）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "extime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "extime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "extolllaneid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "exit_lane_id",
+   "reason": "站码+车道长串取末两位→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "extollstationid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 exit_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "extollstationname",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 exit_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "exvehicleclass",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_class",
+   "reason": "出口车种→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "exvehicleid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "去 _颜色 后缀→plate"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "exvehicletype",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_type",
+   "reason": "出口车型→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "exweight",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ex_weight",
+   "reason": "保留（kg）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "fee",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "fee",
+   "reason": "保留（原 int4，单位待确认）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "feeboardplay",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "费显显示信息（270 非空，2 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "feemileage",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "fee_mileage",
+   "reason": "改名 fee_mileage（原 int4 原样）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "feerate",
+   "legacy_type": "numeric",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "fee_rate",
+   "reason": "numeric→integer（×10000）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "id",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "id（派生），可由 big_id 派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "identification",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "开票标识（270 非空，2 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "identifyvehicleid",
+   "legacy_type": "character varying",
+   "non_null_rows": 268,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "识别车牌，与 exvehicleid→plate 同车重复（三份车牌留一份）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "lanetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lane_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "mediano",
+   "legacy_type": "character varying",
+   "non_null_rows": 269,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "介质编码（269 非空，67 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "mediatype",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "media_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "nocardcount",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "标签无卡累计次数（270 非空，-1/0），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "obuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 40,
+   "disposition": "dropped",
+   "category": "unmapped",
+   "opt2_target": "",
+   "reason": "OBU 序号编码：基准 40/270 非空，其中 35 个可匹配 dim_obu.obu_sn；opt2 出口表未保留 obu_id 列（仅收费流水表有）——疑似遗漏，建议确认"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "obusign",
+   "legacy_type": "character varying",
+   "non_null_rows": 42,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU 单/双片标识（42 非空），OBU 明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "obutotalamount",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU 总累计交易金额（270 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "obutotaldiscountamount",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "OBU 累计优惠后通行费金额（270 非空），累计值明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "operid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "oper_id",
+   "reason": "文本→integer"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "params",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "参数，基准 270 行恒为 '{}'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "passid",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "通行 id，可由业务键派生"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "paycardid",
+   "legacy_type": "character varying",
+   "non_null_rows": 41,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "支付 id（41 非空），支付明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "payfee",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "pay_fee",
+   "reason": "改名 pay_fee（原 int4 原样）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "paytype",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "支付类型（270 非空，5 值），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "provfee",
+   "legacy_type": "integer",
+   "non_null_rows": 70,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "本省费用（70 非空），费用明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "provtranscount",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "prov_trans_count",
+   "reason": "改名 prov_trans_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "provincecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "province_count",
+   "reason": "改名 province_count"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "receivetime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "receivetime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "shift",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "shift",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "shortfee",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "最短收费金额（270 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "shortfeemileage",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "最短路径里程数（270 非空），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "signstatus",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "标记状态，基准 270 行恒为 '1'（常量）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "spcrateversion",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "全网最小费额费率版本号（270 非空，3 值），计费明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "specialtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 2,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "特殊类型（仅 2/270 非空），低非空率明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "splitprovince",
+   "legacy_type": "text",
+   "non_null_rows": 269,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "多条省内交易信息（269/270 非空，70 个 distinct，含非空 JSON；31 号文档称常量 [] 与基准不完全一致），opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "tac",
+   "legacy_type": "character varying",
+   "non_null_rows": 269,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "TAC 码（269 非空），加密校验码，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "terminalno",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "terminal_no",
+   "reason": "hex 串→bigint（bit(48)）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "terminaltransno",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "terminal_trans_no",
+   "reason": "hex 串→bigint（bit(48)）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "transfee",
+   "legacy_type": "integer",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_fee",
+   "reason": "改名 trans_fee（原 int4 原样）"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "transpaytype",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_pay_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "transtype",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trans_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "vehiclesign",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车辆状态标识（270 恒 0xff），交易明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "vehiclesignid",
+   "legacy_type": "character varying",
+   "non_null_rows": 267,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "车牌识别流水号（267 非空），识别明细，opt2 精简未保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "load_time",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_time",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "grade_level",
+   "legacy_type": "character varying",
+   "non_null_rows": 270,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "legacy_column": "cid",
+   "legacy_type": "character varying",
+   "non_null_rows": 70,
+   "disposition": "dropped",
+   "category": "derived",
+   "opt2_target": "",
+   "reason": "cid（70/270 非空），轨迹关联键可由 id/big_id 派生，opt2 未保留"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "dataSource",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "data_source",
+   "reason": "文本→smallint 码（opt2_code_map.datasource）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "dataType",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "data_type",
+   "reason": "文本→smallint 码（opt2_code_map.data_type）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "plateNo",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "脏值（车牌/车牌图片未匹配）置 NULL，见 opt2_unmapped"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "siteId",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "site_id",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "location",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_location.location_code/name（经 location_id；bwlocation:文本）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "driveNo",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "lane_no",
+   "reason": "改名 lane_no"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "plateColor",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌颜色文本，与 plateColorCode→plate_color 重复"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "plateColorCode",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_color",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "plateType",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车牌类型文本，与 plateTypeCode→plate_type 重复"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "plateTypeCode",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_type",
+   "reason": "文本→smallint"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleColor",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆颜色文本，与 vehicleColorCode→vehicle_color 重复"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleColorCode",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_color",
+   "reason": "文本→smallint 码（opt2_code_map.vehicle_color，Z→0）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleType",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "车辆类型文本，与 vehicleTypeCode→vehicle_type 重复"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleTypeCode",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_type",
+   "reason": "文本→smallint 码（opt2_code_map.vehicle_type，X99→0）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleSpeed",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_speed",
+   "reason": "改名 vehicle_speed"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "isOverweight",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "is_overweight",
+   "reason": "int→boolean"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "axleNum",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_num",
+   "reason": "改名 axle_num"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "overWeight",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "over_weight",
+   "reason": "改名 over_weight"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "vehicleWeight",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_weight",
+   "reason": "改名 vehicle_weight"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "limitWeight",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "limit_weight",
+   "reason": "改名 limit_weight"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "checkTimeUnix",
+   "legacy_type": "bigint",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "与 checkTime 重复的 Unix 时间戳"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "checkTime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "check_time",
+   "reason": "改名 check_time"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "axleModel",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_model",
+   "reason": "改名 axle_model"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "loadRate",
+   "legacy_type": "double precision",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_rate",
+   "reason": "double→smallint（×10000）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "axleArray",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "split",
+   "category": "split",
+   "opt2_target": "axle_weights_bin",
+   "reason": "轴型 JSON 数组→bytea：1B 轴数 + n×2B 大端 uint16（kg）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "weighingImagesArry",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "dropped",
+   "category": "omitted",
+   "opt2_target": "",
+   "reason": "称重图片 URL 数组（290 个 distinct），可还原/非核心，opt2 精简未保留"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "load_time",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_time",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "grade_level",
+   "legacy_type": "integer",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "datauuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 300,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datauuid",
+   "reason": "varchar→uuid"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "reserve1",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/300）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "reserve2",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/300）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "legacy_column": "reserve3",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "备用字段，基准全空（0/300）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "big_id",
+   "legacy_type": "bigint",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "big_id",
+   "reason": "重新分配为雪花主键"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "datauuid",
+   "legacy_type": "character varying",
+   "non_null_rows": 3,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "datauuid",
+   "reason": "非 UUID→md5('cxzt:'||原值) 确定性 UUID"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "targetpicurl",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "抓拍照片 url，基准全空（0/3）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "vehiclebrand",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_brand",
+   "reason": "改名 vehicle_brand（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "platepicurl",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dropped",
+   "category": "empty",
+   "opt2_target": "",
+   "reason": "车牌照片 url，基准全空（0/3）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "rollvehiclestype",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "roll_vehicle_type",
+   "reason": "改名 roll_vehicle_type（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "plateno",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "改名 plate（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "directionname",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "direction",
+   "reason": "方向文本→smallint（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "platetype",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate_type",
+   "reason": "改名 plate_type（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "dangmark",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "danger_mark",
+   "reason": "改名 danger_mark（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "crosstime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "crosstime",
+   "reason": "保留"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "axles",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "axle_count",
+   "reason": "轴数字段（legacy 注释误写'坐标'；基准全空），改名 axle_count"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "devicename",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "device_id",
+   "reason": "设备名称→设备 ID smallint（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "ipaddress",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ip_address",
+   "reason": "改名 ip_address（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "servicename",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_service_area.service_name（经 service_id；基准全空）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "vehicletype",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "vehicle_type",
+   "reason": "改名 vehicle_type（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "load_time",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "load_time",
+   "reason": "字符串→timestamp（基准全空）"
+  },
+  {
+   "table": "ods_cxzt_fwqclls",
+   "legacy_column": "grade_level",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "grade_level",
+   "reason": "字符串→smallint（基准全空）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "cid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "cid",
+   "reason": "hex/带连字符 UUID→bytea(16)"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "enaxlecount",
+   "legacy_type": "smallint",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_axle_count",
+   "reason": "改名 en_axle_count"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "entime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "entime",
+   "reason": "保留"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "entolllaneid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_lane_id",
+   "reason": "站码+车道长串取末两位→smallint"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "entollstationid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 en_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "entollstationname",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 en_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "envehicleclass",
+   "legacy_type": "smallint",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_vehicle_class",
+   "reason": "改名 en_vehicle_class"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "envehicleid",
+   "legacy_type": "text",
+   "non_null_rows": 669,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "plate",
+   "reason": "车牌（去 _颜色 后缀）→plate"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "envehicletype",
+   "legacy_type": "smallint",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_vehicle_type",
+   "reason": "改名 en_vehicle_type"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "enweight",
+   "legacy_type": "integer",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "en_weight",
+   "reason": "保留（kg）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "extime",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "extime",
+   "reason": "保留（分区键）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "extolllaneid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ex_lane_id",
+   "reason": "站码+车道长串取末两位→smallint"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "extollstationid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_code（经 ex_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "extollstationname",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "dim",
+   "category": "dim",
+   "opt2_target": "dim_toll.toll_name（经 ex_station_id）",
+   "reason": "外置维度表（事实表只存代理键）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "exvehicleclass",
+   "legacy_type": "smallint",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ex_vehicle_class",
+   "reason": "改名 ex_vehicle_class"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "exvehicleid",
+   "legacy_type": "text",
+   "non_null_rows": 682,
+   "disposition": "dropped",
+   "category": "duplicate",
+   "opt2_target": "",
+   "reason": "出口车牌，与 envehicleid 同车重复（31 号文档明确删除 exvehicleid，保留一份车牌）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "exvehicletype",
+   "legacy_type": "smallint",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ex_vehicle_type",
+   "reason": "改名 ex_vehicle_type"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "exweight",
+   "legacy_type": "integer",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "ex_weight",
+   "reason": "保留（kg）"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "trailpoints",
+   "legacy_type": "ARRAY",
+   "non_null_rows": 682,
+   "disposition": "split",
+   "category": "split",
+   "opt2_target": "trailpoints_bin+point_count",
+   "reason": "text[] JSON 点集→codec v2 bytea + point_count"
+  },
+  {
+   "table": "zdata_trail_fitting",
+   "legacy_column": "trailtype",
+   "legacy_type": "integer",
+   "non_null_rows": 682,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "trail_type",
+   "reason": "int4→smallint"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "id",
+   "legacy_type": "bigint",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "id",
+   "reason": "重新分配为 64 位雪花主键（映射见 opt2_id_map）"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "event_id",
+   "legacy_type": "character varying",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "event_id",
+   "reason": "32 位 hex→uuid"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "table_name",
+   "legacy_type": "character varying",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "table_name",
+   "reason": "文本→smallint 码（opt2_code_map.outbox_table）"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "pk",
+   "legacy_type": "character varying",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "pk",
+   "reason": "varchar(40)"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "op",
+   "legacy_type": "character varying",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "op",
+   "reason": "文本→smallint 码（opt2_code_map.outbox_op）"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "event_time",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "event_time",
+   "reason": "保留"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "payload",
+   "legacy_type": "text",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "payload",
+   "reason": "text 原样保留（v4 短字段改名延期）"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "schema_version",
+   "legacy_type": "integer",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "schema_version",
+   "reason": "int4→smallint"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "status",
+   "legacy_type": "character varying",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "status",
+   "reason": "文本→smallint 码（opt2_code_map.outbox_status，SENT→1）"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "retry_count",
+   "legacy_type": "integer",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "retry_count",
+   "reason": "int4→smallint"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "last_error",
+   "legacy_type": "character varying",
+   "non_null_rows": 0,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "last_error",
+   "reason": "varchar(200)"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "created_at",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "created_at",
+   "reason": "保留"
+  },
+  {
+   "table": "search_sync_outbox",
+   "legacy_column": "sent_at",
+   "legacy_type": "timestamp without time zone",
+   "non_null_rows": 2159,
+   "disposition": "kept",
+   "category": "kept",
+   "opt2_target": "sent_at",
+   "reason": "保留"
+  }
+ ]
+}

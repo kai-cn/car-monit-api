@@ -1,0 +1,37 @@
+legacy 列总数: 480
+  保留（改名/类型收敛/码表映射）: 217
+  外置 dim 表: 32
+  拆分/重编码: 3
+  去除：语义重复: 45
+  去除：派生/可还原: 12
+  去除：全空或常量: 41
+  去除：精简省略: 116
+  去除：疑似遗漏（待确认）: 14
+
+逐表:
+  ods_rt_szdn_snapshot_flow_addcode: legacy 43 = kept 21 + dim 12 + split 0 + drop 10 (dup 6, derived 1, empty 2, omitted 1, unmapped 0)
+  ods_rt_szdn_snapshot_flow_provcapture_addcode: legacy 82 = kept 35 + dim 1 + split 0 + drop 46 (dup 10, derived 2, empty 18, omitted 11, unmapped 5)
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode: legacy 34 = kept 20 + dim 3 + split 0 + drop 11 (dup 7, derived 0, empty 3, omitted 1, unmapped 0)
+  ods_lwzxsfsj_fee_records_01: legacy 136 = kept 29 + dim 5 + split 1 + drop 101 (dup 10, derived 3, empty 7, omitted 74, unmapped 7)
+  ods_lwzxsfsj_fee_station_enter_01: legacy 35 = kept 19 + dim 1 + split 0 + drop 15 (dup 2, derived 3, empty 3, omitted 7, unmapped 0)
+  ods_lwzxsfsj_fee_station_exit_01: legacy 67 = kept 30 + dim 4 + split 0 + drop 33 (dup 4, derived 3, empty 3, omitted 21, unmapped 2)
+  ods_szdn_province_border_vehicle_weight_newstructure: legacy 32 = kept 21 + dim 1 + split 1 + drop 9 (dup 5, derived 0, empty 3, omitted 1, unmapped 0)
+  ods_cxzt_fwqclls: legacy 18 = kept 15 + dim 1 + split 0 + drop 2 (dup 0, derived 0, empty 2, omitted 0, unmapped 0)
+  zdata_trail_fitting: legacy 20 = kept 14 + dim 4 + split 1 + drop 1 (dup 1, derived 0, empty 0, omitted 0, unmapped 0)
+  search_sync_outbox: legacy 13 = kept 13 + dim 0 + split 0 + drop 0 (dup 0, derived 0, empty 0, omitted 0, unmapped 0)
+
+疑似遗漏待确认字段: 14
+  - ods_rt_szdn_snapshot_flow_provcapture_addcode.specialvehicle (非空 356): 特殊车辆标识：基准 356 行全有值（1×353 / 0×3）；31 号文档保留与删除清单均未列明，opt2 未映射——疑似遗漏，建议确认是否补列
+  - ods_rt_szdn_snapshot_flow_provcapture_addcode.sidescenetypecode (非空 356): 车侧拍摄场景编码：基准 356 行全有值（0×353 / 6×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认
+  - ods_rt_szdn_snapshot_flow_provcapture_addcode.sidescenetype (非空 356): 车侧拍摄场景文本（'其他'×353 / '单目-三目'×3），与 sidescenetypecode 成对且编码未保留——疑似遗漏，建议确认
+  - ods_rt_szdn_snapshot_flow_provcapture_addcode.headscenetypecode (非空 356): 车头拍摄场景编码：基准 356 行全有值（0×353 / 1×3）；31 号文档未列明，opt2 未保留——疑似遗漏，建议确认
+  - ods_rt_szdn_snapshot_flow_provcapture_addcode.headscenetype (非空 356): 车头拍摄场景文本（'其他'×353 / '固定卡口'×3），与 headscenetypecode 成对且编码未保留——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_records_01.enlanetype (非空 966): 入口车道类型：基准 966 行非空（8 个码）；opt2 收费流水未保留——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_records_01.terminalno (非空 1016): 终端机编号：基准 1016 行全有值（629 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_records_01.terminaltransno (非空 731): PSAM 卡脱机交易序列号：基准 731 行非空（447 distinct）；opt2 收费流水未保留（入口/出口表保留为 bigint）——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_records_01.transfee (非空 1016): 卡面扣费金额：基准 1016 行全有值（145 个 distinct）；opt2 收费流水未保留 trans_fee（入口/出口表均保留）——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_records_01.vehicleclass (非空 1016): 车种：基准 1016 行全有值（10 个码）；opt2 收费流水未保留 vehicle_class（入口/出口/轨迹表均保留）——疑似遗漏，建议确认补列
+  - ods_lwzxsfsj_fee_records_01.vehicletype (非空 1016): 车辆类型：基准 1016 行全有值（14 个码）；opt2 收费流水 34 列未保留 vehicle_type（31 号文档把 obuvehicletype 等归为'与车辆字段重复'，但车辆类型列本身未落表）——疑似遗漏，建议确认补列
+  - ods_lwzxsfsj_fee_records_01.cid (非空 816): cid：基准 816/1016 非空且每行唯一（816 distinct）；31 号文档称其'空'与基准不符，opt2 未保留——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_station_exit_01.enaxlecount (非空 70): 入口车轴数：基准 70/270 非空（恒 2）；opt2 出口表仅保留 axle_count（出口车轴数），未保留入口轴数——疑似遗漏，建议确认
+  - ods_lwzxsfsj_fee_station_exit_01.obuid (非空 40): OBU 序号编码：基准 40/270 非空，其中 35 个可匹配 dim_obu.obu_sn；opt2 出口表未保留 obu_id 列（仅收费流水表有）——疑似遗漏，建议确认

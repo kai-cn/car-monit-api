@@ -1,0 +1,38 @@
+Pager usage is off.
+SET
+               k               |  v   
+-------------------------------+------
+ addcode.deviceid_distinct     | 265
+ addcode.deviceid_vs_ip_pairs  | 266
+ cxzt.axles_nn                 | 0
+ exit.enaxlecount_nn           | 70
+ exit.obuid_match_dim_obu      | 35
+ exit.splitprovince_distinct   | 70
+ exit.splitprovince_nn         | 269
+ exit.splitprovince_sample_len | 2
+ fee.cid_distinct              | 816
+ fee.cid_nn                    | 816
+ fee.enlanetype_nn             | 966
+ fee.terminalno_nn             | 1016
+ fee.terminaltransno_nn        | 731
+ fee.transfee_nn               | 1016
+ fee.vehicleclass_nn           | 1016
+ fee.vehicletype_nn            | 1016
+ prov.scenetype_nn             | 356
+ prov.specialvehicle_distinct  | 2
+ station.deviceid_distinct     | 1
+(19 rows)
+
+          k          | v | count 
+---------------------+---+-------
+ prov.specialvehicle | 1 |   353
+ prov.specialvehicle | 0 |     3
+(2 rows)
+
+             k              | splitprovince 
+----------------------------+---------------
+ exit.splitprovince_samples | []
+ exit.splitprovince_samples | []
+ exit.splitprovince_samples | []
+(3 rows)
+

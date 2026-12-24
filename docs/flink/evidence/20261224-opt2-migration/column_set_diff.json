@@ -1,0 +1,2880 @@
+{
+ "ods_rt_szdn_snapshot_flow_addcode": {
+  "legacy_count": 43,
+  "opt2_count": 26,
+  "dropped_count": 30,
+  "dropped": [
+   {
+    "column": "deviceid",
+    "type": "character varying",
+    "legacy_comment": "设备编号"
+   },
+   {
+    "column": "gantrycode",
+    "type": "character varying",
+    "legacy_comment": "门架编号（分离）"
+   },
+   {
+    "column": "gantryname",
+    "type": "character varying",
+    "legacy_comment": "门架名称"
+   },
+   {
+    "column": "roadcode",
+    "type": "character varying",
+    "legacy_comment": "所属路线编码"
+   },
+   {
+    "column": "roadname",
+    "type": "character varying",
+    "legacy_comment": "所属路线名称"
+   },
+   {
+    "column": "sectioncode",
+    "type": "character varying",
+    "legacy_comment": "所属路段编码"
+   },
+   {
+    "column": "sectionname",
+    "type": "character varying",
+    "legacy_comment": "所属路段名称"
+   },
+   {
+    "column": "tollcode",
+    "type": "character varying",
+    "legacy_comment": "所属收费站编码"
+   },
+   {
+    "column": "tollname",
+    "type": "character varying",
+    "legacy_comment": "所属收费站名称"
+   },
+   {
+    "column": "orgcode",
+    "type": "character varying",
+    "legacy_comment": "所属管理中心机构编码"
+   },
+   {
+    "column": "orgname",
+    "type": "character varying",
+    "legacy_comment": "所属管理中心机构名称"
+   },
+   {
+    "column": "hexcode",
+    "type": "character varying",
+    "legacy_comment": "门架二进制编号"
+   },
+   {
+    "column": "pileno",
+    "type": "character varying",
+    "legacy_comment": "桩号"
+   },
+   {
+    "column": "deviceip",
+    "type": "character varying",
+    "legacy_comment": "设备IP"
+   },
+   {
+    "column": "snapshottimeunix",
+    "type": "bigint",
+    "legacy_comment": "抓拍时间Unix格式"
+   },
+   {
+    "column": "receivedtimeunix",
+    "type": "bigint",
+    "legacy_comment": "接收时间Unix格式"
+   },
+   {
+    "column": "platenumber",
+    "type": "character varying",
+    "legacy_comment": "车牌号"
+   },
+   {
+    "column": "platecolor",
+    "type": "character varying",
+    "legacy_comment": "车牌颜色"
+   },
+   {
+    "column": "platecolorcode",
+    "type": "smallint",
+    "legacy_comment": "车牌颜色编码"
+   },
+   {
+    "column": "platetype",
+    "type": "character varying",
+    "legacy_comment": "车牌类型"
+   },
+   {
+    "column": "platetypecode",
+    "type": "smallint",
+    "legacy_comment": "车牌类型编码"
+   },
+   {
+    "column": "plateconfidence",
+    "type": "smallint",
+    "legacy_comment": "车牌置信度"
+   },
+   {
+    "column": "carbrand",
+    "type": "character varying",
+    "legacy_comment": "车辆品牌"
+   },
+   {
+    "column": "carcolor",
+    "type": "character varying",
+    "legacy_comment": "车辆颜色"
+   },
+   {
+    "column": "carcolorcode",
+    "type": "smallint",
+    "legacy_comment": "车辆颜色编码"
+   },
+   {
+    "column": "cartype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   },
+   {
+    "column": "cartypecode",
+    "type": "smallint",
+    "legacy_comment": "车辆类型编码"
+   },
+   {
+    "column": "cardirection",
+    "type": "character varying",
+    "legacy_comment": "行驶方向"
+   },
+   {
+    "column": "snappicturepath",
+    "type": "character varying",
+    "legacy_comment": "图片路径"
+   },
+   {
+    "column": "reserve3",
+    "type": "character varying",
+    "legacy_comment": "备用字段"
+   }
+  ],
+  "added": [
+   {
+    "column": "device_ip",
+    "type": "integer",
+    "opt2_comment": "设备 IP（IPv4 转有符号 int4，补码存储，v & 0xFFFFFFFF 还原）"
+   },
+   {
+    "column": "gantry_id",
+    "type": "smallint",
+    "opt2_comment": "门架 ID（dim_gantry.gantry_id）"
+   },
+   {
+    "column": "road_id",
+    "type": "smallint",
+    "opt2_comment": "路段 ID（dim_road.road_id）"
+   },
+   {
+    "column": "section_id",
+    "type": "smallint",
+    "opt2_comment": "片区/路段段 ID（dim_section.section_id）"
+   },
+   {
+    "column": "toll_id",
+    "type": "smallint",
+    "opt2_comment": "收费站 ID（dim_toll.toll_id）"
+   },
+   {
+    "column": "org_id",
+    "type": "smallint",
+    "opt2_comment": "管理机构 ID（dim_org.org_id）"
+   },
+   {
+    "column": "plate_color",
+    "type": "smallint",
+    "opt2_comment": "车牌颜色编码（沿用 legacy platecolorcode，0=未知）"
+   },
+   {
+    "column": "plate_type",
+    "type": "smallint",
+    "opt2_comment": "车牌类型编码（沿用 legacy platetypecode）"
+   },
+   {
+    "column": "plate_confidence",
+    "type": "smallint",
+    "opt2_comment": "车牌置信度"
+   },
+   {
+    "column": "car_brand",
+    "type": "smallint",
+    "opt2_comment": "车辆品牌码（opt2_code_map.domain=car_brand，0=未知）"
+   },
+   {
+    "column": "car_color",
+    "type": "smallint",
+    "opt2_comment": "车辆颜色编码（沿用 legacy carcolorcode）"
+   },
+   {
+    "column": "car_type",
+    "type": "smallint",
+    "opt2_comment": "车辆类型编码（沿用 legacy cartypecode）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号"
+   }
+  ]
+ },
+ "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+  "legacy_count": 82,
+  "opt2_count": 38,
+  "dropped_count": 70,
+  "dropped": [
+   {
+    "column": "deviceip",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "tailcapturetimeunix",
+    "type": "bigint",
+    "legacy_comment": null
+   },
+   {
+    "column": "extendattribute",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "smallsideimagewidth",
+    "type": "smallint",
+    "legacy_comment": null
+   },
+   {
+    "column": "axletype",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "smallsideimageheight",
+    "type": "smallint",
+    "legacy_comment": "小侧图高度"
+   },
+   {
+    "column": "platecolorcode",
+    "type": "smallint",
+    "legacy_comment": "车牌颜色编码"
+   },
+   {
+    "column": "platecolor",
+    "type": "character varying",
+    "legacy_comment": "车牌颜色"
+   },
+   {
+    "column": "averageauthoritative",
+    "type": "smallint",
+    "legacy_comment": "平均可信度"
+   },
+   {
+    "column": "headlanecode",
+    "type": "smallint",
+    "legacy_comment": "车头车道号"
+   },
+   {
+    "column": "specialvehicle",
+    "type": "smallint",
+    "legacy_comment": "特殊车辆标识"
+   },
+   {
+    "column": "carlength",
+    "type": "smallint",
+    "legacy_comment": "车长"
+   },
+   {
+    "column": "resulttype",
+    "type": "character varying",
+    "legacy_comment": "结果类型"
+   },
+   {
+    "column": "carhight",
+    "type": "smallint",
+    "legacy_comment": "车高"
+   },
+   {
+    "column": "carmodelscode",
+    "type": "smallint",
+    "legacy_comment": "车型编码"
+   },
+   {
+    "column": "carmodels",
+    "type": "character varying",
+    "legacy_comment": "车型"
+   },
+   {
+    "column": "laneposition",
+    "type": "character varying",
+    "legacy_comment": "车道位置"
+   },
+   {
+    "column": "firstauthoritative",
+    "type": "smallint",
+    "legacy_comment": "首字可信度"
+   },
+   {
+    "column": "tailplateimageheight",
+    "type": "smallint",
+    "legacy_comment": "车尾车牌图高度"
+   },
+   {
+    "column": "axlecount",
+    "type": "smallint",
+    "legacy_comment": "车轴数"
+   },
+   {
+    "column": "plateimagewidth",
+    "type": "smallint",
+    "legacy_comment": "车牌图宽度"
+   },
+   {
+    "column": "specialclass",
+    "type": "character varying",
+    "legacy_comment": "特殊类别"
+   },
+   {
+    "column": "tailplatenumber",
+    "type": "character varying",
+    "legacy_comment": "车尾车牌号"
+   },
+   {
+    "column": "tailimage",
+    "type": "character varying",
+    "legacy_comment": "车尾图路径"
+   },
+   {
+    "column": "sidecapturetimeunix",
+    "type": "bigint",
+    "legacy_comment": "车身图采集时间(Unix时间戳)"
+   },
+   {
+    "column": "sidelanecode",
+    "type": "smallint",
+    "legacy_comment": "车身车道号"
+   },
+   {
+    "column": "wheelbase",
+    "type": "smallint",
+    "legacy_comment": "轴距"
+   },
+   {
+    "column": "attached",
+    "type": "character varying",
+    "legacy_comment": "附加信息"
+   },
+   {
+    "column": "wheelcount",
+    "type": "smallint",
+    "legacy_comment": "车轮数量"
+   },
+   {
+    "column": "sideimagewidth",
+    "type": "smallint",
+    "legacy_comment": "车身图宽度"
+   },
+   {
+    "column": "plateimageheight",
+    "type": "smallint",
+    "legacy_comment": "车牌图高度"
+   },
+   {
+    "column": "carclass",
+    "type": "character varying",
+    "legacy_comment": "车辆分类"
+   },
+   {
+    "column": "gantryid",
+    "type": "character varying",
+    "legacy_comment": "门架编号"
+   },
+   {
+    "column": "smallsideimage",
+    "type": "character varying",
+    "legacy_comment": "小侧图路径"
+   },
+   {
+    "column": "headimageheight",
+    "type": "smallint",
+    "legacy_comment": "车头图高度"
+   },
+   {
+    "column": "sidescenetypecode",
+    "type": "smallint",
+    "legacy_comment": "车侧拍摄场景编码"
+   },
+   {
+    "column": "sidescenetype",
+    "type": "character varying",
+    "legacy_comment": "车侧拍摄场景"
+   },
+   {
+    "column": "tailimagewidth",
+    "type": "smallint",
+    "legacy_comment": "车尾图宽度"
+   },
+   {
+    "column": "envstate",
+    "type": "character varying",
+    "legacy_comment": "环境状态"
+   },
+   {
+    "column": "headscenetypecode",
+    "type": "smallint",
+    "legacy_comment": "车头拍摄场景编码"
+   },
+   {
+    "column": "headscenetype",
+    "type": "character varying",
+    "legacy_comment": "车头拍摄场景"
+   },
+   {
+    "column": "sidedrivingdirectioncode",
+    "type": "smallint",
+    "legacy_comment": "车侧行驶方向编码"
+   },
+   {
+    "column": "sidedrivingdirection",
+    "type": "character varying",
+    "legacy_comment": "车侧行驶方向"
+   },
+   {
+    "column": "sideimageheight",
+    "type": "smallint",
+    "legacy_comment": "车身图高度"
+   },
+   {
+    "column": "tailplateimage",
+    "type": "character varying",
+    "legacy_comment": "车尾车牌图路径"
+   },
+   {
+    "column": "headdrivingdirectioncode",
+    "type": "smallint",
+    "legacy_comment": "车头行驶方向编码"
+   },
+   {
+    "column": "headdrivingdirection",
+    "type": "character varying",
+    "legacy_comment": "车头行驶方向"
+   },
+   {
+    "column": "cartype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   },
+   {
+    "column": "plateimage",
+    "type": "character varying",
+    "legacy_comment": "车牌图路径"
+   },
+   {
+    "column": "changelane",
+    "type": "character varying",
+    "legacy_comment": "变道信息"
+   },
+   {
+    "column": "sideimage",
+    "type": "character varying",
+    "legacy_comment": "车身图路径"
+   },
+   {
+    "column": "tailplateposition",
+    "type": "character varying",
+    "legacy_comment": "车尾车牌位置"
+   },
+   {
+    "column": "headimagewidth",
+    "type": "smallint",
+    "legacy_comment": "车头图宽度"
+   },
+   {
+    "column": "headimage",
+    "type": "character varying",
+    "legacy_comment": "车头图路径"
+   },
+   {
+    "column": "carweight",
+    "type": "smallint",
+    "legacy_comment": "车重"
+   },
+   {
+    "column": "tailimageheight",
+    "type": "smallint",
+    "legacy_comment": "车尾图高度"
+   },
+   {
+    "column": "devicecode",
+    "type": "character varying",
+    "legacy_comment": "设备编号"
+   },
+   {
+    "column": "platenumber",
+    "type": "character varying",
+    "legacy_comment": "车牌号码"
+   },
+   {
+    "column": "tailplatecolorcode",
+    "type": "smallint",
+    "legacy_comment": "车尾车牌颜色编码"
+   },
+   {
+    "column": "tailplatecolor",
+    "type": "character varying",
+    "legacy_comment": "车尾车牌颜色"
+   },
+   {
+    "column": "uploadtimeunix",
+    "type": "bigint",
+    "legacy_comment": "上传时间(Unix时间戳)"
+   },
+   {
+    "column": "impostoraxlecount",
+    "type": "smallint",
+    "legacy_comment": "假轴数"
+   },
+   {
+    "column": "taillanecode",
+    "type": "smallint",
+    "legacy_comment": "车尾车道号"
+   },
+   {
+    "column": "headcapturetimeunix",
+    "type": "bigint",
+    "legacy_comment": "车头图采集时间(Unix时间戳)"
+   },
+   {
+    "column": "plateposition",
+    "type": "character varying",
+    "legacy_comment": "车牌位置"
+   },
+   {
+    "column": "tailplateimagewidth",
+    "type": "smallint",
+    "legacy_comment": "车尾车牌图宽度"
+   },
+   {
+    "column": "gradelevel",
+    "type": "smallint",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve1",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve2",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve3",
+    "type": "character varying",
+    "legacy_comment": null
+   }
+  ],
+  "added": [
+   {
+    "column": "lon",
+    "type": "integer",
+    "opt2_comment": "经度（1e-6 度；由门架/设备 IP 推导，无法推导为 NULL）"
+   },
+   {
+    "column": "lat",
+    "type": "integer",
+    "opt2_comment": "纬度（1e-6 度；由门架/设备 IP 推导，无法推导为 NULL）"
+   },
+   {
+    "column": "device_ip",
+    "type": "integer",
+    "opt2_comment": "设备 IP（IPv4 转有符号 int4，补码存储）"
+   },
+   {
+    "column": "gantry_id",
+    "type": "smallint",
+    "opt2_comment": "门架 ID（dim_gantry.gantry_id；gantryid 优先，其次 deviceip 匹配）"
+   },
+   {
+    "column": "plate_color",
+    "type": "smallint",
+    "opt2_comment": "车牌颜色编码"
+   },
+   {
+    "column": "tail_plate_color",
+    "type": "smallint",
+    "opt2_comment": "车尾车牌颜色编码"
+   },
+   {
+    "column": "car_model_code",
+    "type": "smallint",
+    "opt2_comment": "车型编码"
+   },
+   {
+    "column": "car_class",
+    "type": "smallint",
+    "opt2_comment": "车辆分类"
+   },
+   {
+    "column": "axle_count",
+    "type": "smallint",
+    "opt2_comment": "车轴数"
+   },
+   {
+    "column": "car_weight",
+    "type": "smallint",
+    "opt2_comment": "车重"
+   },
+   {
+    "column": "car_length",
+    "type": "smallint",
+    "opt2_comment": "车长"
+   },
+   {
+    "column": "car_height",
+    "type": "smallint",
+    "opt2_comment": "车高"
+   },
+   {
+    "column": "wheel_base",
+    "type": "smallint",
+    "opt2_comment": "轴距"
+   },
+   {
+    "column": "wheel_count",
+    "type": "smallint",
+    "opt2_comment": "车轮数量"
+   },
+   {
+    "column": "head_lane",
+    "type": "smallint",
+    "opt2_comment": "车头车道号"
+   },
+   {
+    "column": "tail_lane",
+    "type": "smallint",
+    "opt2_comment": "车尾车道号"
+   },
+   {
+    "column": "side_lane",
+    "type": "smallint",
+    "opt2_comment": "车身车道号"
+   },
+   {
+    "column": "head_direction",
+    "type": "smallint",
+    "opt2_comment": "车头行驶方向编码"
+   },
+   {
+    "column": "side_direction",
+    "type": "smallint",
+    "opt2_comment": "车侧行驶方向编码"
+   },
+   {
+    "column": "result_type",
+    "type": "smallint",
+    "opt2_comment": "结果类型码（opt2_code_map.domain=result_type）"
+   },
+   {
+    "column": "env_state",
+    "type": "smallint",
+    "opt2_comment": "环境状态码（opt2_code_map.domain=env_state）"
+   },
+   {
+    "column": "avg_authority",
+    "type": "smallint",
+    "opt2_comment": "平均可信度"
+   },
+   {
+    "column": "first_authority",
+    "type": "smallint",
+    "opt2_comment": "首字可信度"
+   },
+   {
+    "column": "grade_level",
+    "type": "smallint",
+    "opt2_comment": "分类分级"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号"
+   },
+   {
+    "column": "tail_plate",
+    "type": "character varying",
+    "opt2_comment": "车尾车牌号"
+   }
+  ]
+ },
+ "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+  "legacy_count": 34,
+  "opt2_count": 22,
+  "dropped_count": 22,
+  "dropped": [
+   {
+    "column": "deviceid",
+    "type": "character varying",
+    "legacy_comment": "设备编号"
+   },
+   {
+    "column": "deviceip",
+    "type": "character varying",
+    "legacy_comment": "设备IP"
+   },
+   {
+    "column": "tollcode",
+    "type": "character varying",
+    "legacy_comment": "收费站编码"
+   },
+   {
+    "column": "tollname",
+    "type": "character varying",
+    "legacy_comment": "收费站名称"
+   },
+   {
+    "column": "orgcode",
+    "type": "bigint",
+    "legacy_comment": "组织机构编码"
+   },
+   {
+    "column": "snapshottimeunix",
+    "type": "bigint",
+    "legacy_comment": "抓拍时间Unix格式"
+   },
+   {
+    "column": "receivedtimeunix",
+    "type": "bigint",
+    "legacy_comment": "接收时间Unix格式"
+   },
+   {
+    "column": "platenumber",
+    "type": "character varying",
+    "legacy_comment": "车牌号"
+   },
+   {
+    "column": "platecolorcode",
+    "type": "smallint",
+    "legacy_comment": "车牌颜色编码"
+   },
+   {
+    "column": "platecolor",
+    "type": "character varying",
+    "legacy_comment": "车牌颜色"
+   },
+   {
+    "column": "platetypecode",
+    "type": "smallint",
+    "legacy_comment": "车牌类型编码"
+   },
+   {
+    "column": "platetype",
+    "type": "character varying",
+    "legacy_comment": "车牌类型"
+   },
+   {
+    "column": "plateconfidence",
+    "type": "smallint",
+    "legacy_comment": "车牌置信度"
+   },
+   {
+    "column": "carbrand",
+    "type": "character varying",
+    "legacy_comment": "车辆品牌"
+   },
+   {
+    "column": "carcolorcode",
+    "type": "smallint",
+    "legacy_comment": "车辆颜色编码"
+   },
+   {
+    "column": "carcolor",
+    "type": "character varying",
+    "legacy_comment": "车辆颜色"
+   },
+   {
+    "column": "cartypecode",
+    "type": "smallint",
+    "legacy_comment": "车辆类型编码"
+   },
+   {
+    "column": "cartype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   },
+   {
+    "column": "cardirectioncode",
+    "type": "smallint",
+    "legacy_comment": "行驶方向编码"
+   },
+   {
+    "column": "snappicturepath",
+    "type": "character varying",
+    "legacy_comment": "图片路径"
+   },
+   {
+    "column": "maindirectionname",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve3",
+    "type": "character varying",
+    "legacy_comment": null
+   }
+  ],
+  "added": [
+   {
+    "column": "toll_id",
+    "type": "smallint",
+    "opt2_comment": "收费站 ID（dim_toll.toll_id）"
+   },
+   {
+    "column": "org_id",
+    "type": "integer",
+    "opt2_comment": "管理机构 ID（dim_org.org_id；legacy orgcode 左补 0 至 9 位匹配）"
+   },
+   {
+    "column": "device_ip",
+    "type": "integer",
+    "opt2_comment": "设备 IP（IPv4 转有符号 int4，补码存储）"
+   },
+   {
+    "column": "plate_color",
+    "type": "smallint",
+    "opt2_comment": "车牌颜色编码"
+   },
+   {
+    "column": "plate_type",
+    "type": "smallint",
+    "opt2_comment": "车牌类型编码"
+   },
+   {
+    "column": "plate_confidence",
+    "type": "smallint",
+    "opt2_comment": "车牌置信度"
+   },
+   {
+    "column": "car_brand",
+    "type": "smallint",
+    "opt2_comment": "车辆品牌码（opt2_code_map.domain=car_brand，0=未知）"
+   },
+   {
+    "column": "car_color",
+    "type": "smallint",
+    "opt2_comment": "车辆颜色编码"
+   },
+   {
+    "column": "car_type",
+    "type": "smallint",
+    "opt2_comment": "车辆类型编码"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号"
+   }
+  ]
+ },
+ "ods_lwzxsfsj_fee_records_01": {
+  "legacy_count": 136,
+  "opt2_count": 34,
+  "dropped_count": 128,
+  "dropped": [
+   {
+    "column": "algorithmidentifier",
+    "type": "character varying",
+    "legacy_comment": "算法标识"
+   },
+   {
+    "column": "antennaid",
+    "type": "character varying",
+    "legacy_comment": "天线ID编号(天线头编号)"
+   },
+   {
+    "column": "axlecount",
+    "type": "integer",
+    "legacy_comment": "车轴数"
+   },
+   {
+    "column": "balanceafter",
+    "type": "numeric",
+    "legacy_comment": "交易后余额"
+   },
+   {
+    "column": "balancebefore",
+    "type": "numeric",
+    "legacy_comment": "交易前余额"
+   },
+   {
+    "column": "cardfeesumafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后卡片累计金额"
+   },
+   {
+    "column": "cardfeesumbefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前卡片累计金额"
+   },
+   {
+    "column": "computerorder",
+    "type": "character varying",
+    "legacy_comment": "控制器序号"
+   },
+   {
+    "column": "consumetime",
+    "type": "integer",
+    "legacy_comment": "交易耗时（单位：ms）"
+   },
+   {
+    "column": "cpucardid",
+    "type": "character varying",
+    "legacy_comment": "CPU卡编号"
+   },
+   {
+    "column": "cpucardtype",
+    "type": "character varying",
+    "legacy_comment": "CPU卡类型"
+   },
+   {
+    "column": "cpuenddate",
+    "type": "character varying",
+    "legacy_comment": "CPU截止日期"
+   },
+   {
+    "column": "cpuissueid",
+    "type": "character varying",
+    "legacy_comment": "CPU卡片发行方标识"
+   },
+   {
+    "column": "cpunetid",
+    "type": "character varying",
+    "legacy_comment": "CPU卡片网络编号"
+   },
+   {
+    "column": "cpustartdate",
+    "type": "character varying",
+    "legacy_comment": "CPU起始日期"
+   },
+   {
+    "column": "cpuvehicleplate",
+    "type": "character varying",
+    "legacy_comment": "CPU 内车牌号码"
+   },
+   {
+    "column": "cpuvehicletype",
+    "type": "character varying",
+    "legacy_comment": "CPU内车型"
+   },
+   {
+    "column": "cpuversion",
+    "type": "character varying",
+    "legacy_comment": "CPU用户卡版本号"
+   },
+   {
+    "column": "dealstatus",
+    "type": "character varying",
+    "legacy_comment": "处理状态"
+   },
+   {
+    "column": "discountfee",
+    "type": "numeric",
+    "legacy_comment": "优惠金额"
+   },
+   {
+    "column": "discountfeegroup",
+    "type": "character varying",
+    "legacy_comment": "优惠金额组合"
+   },
+   {
+    "column": "enlanetype",
+    "type": "character varying",
+    "legacy_comment": "入口车道类型"
+   },
+   {
+    "column": "entolllaneid",
+    "type": "character varying",
+    "legacy_comment": "进站收费站车道号"
+   },
+   {
+    "column": "entollstationhex",
+    "type": "character varying",
+    "legacy_comment": "进站收费站hex编码"
+   },
+   {
+    "column": "feecalcresult",
+    "type": "character varying",
+    "legacy_comment": "计费模块响应计费结果"
+   },
+   {
+    "column": "feecalcspecial",
+    "type": "character varying",
+    "legacy_comment": "计费接口特情值"
+   },
+   {
+    "column": "feecalcspecials",
+    "type": "character varying",
+    "legacy_comment": "计费特情值组合"
+   },
+   {
+    "column": "feegroup",
+    "type": "character varying",
+    "legacy_comment": "交易金额组合"
+   },
+   {
+    "column": "feeinfo1",
+    "type": "character varying",
+    "legacy_comment": "计费信息1"
+   },
+   {
+    "column": "feeinfo2",
+    "type": "character varying",
+    "legacy_comment": "计费信息2"
+   },
+   {
+    "column": "feeinfo3",
+    "type": "character varying",
+    "legacy_comment": "计费信息3"
+   },
+   {
+    "column": "feemileage",
+    "type": "numeric",
+    "legacy_comment": "收费里程"
+   },
+   {
+    "column": "feeprovbeginhex",
+    "type": "character varying",
+    "legacy_comment": "本省计费起点"
+   },
+   {
+    "column": "feespare1",
+    "type": "character varying",
+    "legacy_comment": "计费协议保留字段1"
+   },
+   {
+    "column": "feespare2",
+    "type": "character varying",
+    "legacy_comment": "计费协议保留字段2"
+   },
+   {
+    "column": "feevehicletype",
+    "type": "character varying",
+    "legacy_comment": "计费车型"
+   },
+   {
+    "column": "gantryhex",
+    "type": "character varying",
+    "legacy_comment": "门架Hex值"
+   },
+   {
+    "column": "gantryhexopposite",
+    "type": "character varying",
+    "legacy_comment": "对向门架Hex值"
+   },
+   {
+    "column": "gantryid",
+    "type": "character varying",
+    "legacy_comment": "门架编码"
+   },
+   {
+    "column": "gantryordernum",
+    "type": "integer",
+    "legacy_comment": "门架顺序号"
+   },
+   {
+    "column": "gantrytype",
+    "type": "character varying",
+    "legacy_comment": "门架类型"
+   },
+   {
+    "column": "holidaystate",
+    "type": "character varying",
+    "legacy_comment": "节假日状态"
+   },
+   {
+    "column": "hourbatchno",
+    "type": "character varying",
+    "legacy_comment": "小时批次号"
+   },
+   {
+    "column": "keyversion",
+    "type": "character varying",
+    "legacy_comment": "消费密钥版本号"
+   },
+   {
+    "column": "lastgantryhex",
+    "type": "character varying",
+    "legacy_comment": "上一个门架的hex编号"
+   },
+   {
+    "column": "matchstatus",
+    "type": "character varying",
+    "legacy_comment": "匹配状态"
+   },
+   {
+    "column": "mediatype",
+    "type": "character varying",
+    "legacy_comment": "通行介质类型"
+   },
+   {
+    "column": "nocardtimesafter",
+    "type": "integer",
+    "legacy_comment": "本次交易后累计无卡次数"
+   },
+   {
+    "column": "nocardtimesbefore",
+    "type": "integer",
+    "legacy_comment": "本次交易前累计无卡次数"
+   },
+   {
+    "column": "obuelectrical",
+    "type": "integer",
+    "legacy_comment": "OBU/CPC卡电量百分比"
+   },
+   {
+    "column": "obuenddate",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC截止日期"
+   },
+   {
+    "column": "obufeesumafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后标签累计实收金额"
+   },
+   {
+    "column": "obufeesumbefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前标签累计实收金额"
+   },
+   {
+    "column": "obuinfotyperead",
+    "type": "character varying",
+    "legacy_comment": "读取标签入口信息类型"
+   },
+   {
+    "column": "obuinfotypewrite",
+    "type": "character varying",
+    "legacy_comment": "本次写入标签入口信息类型"
+   },
+   {
+    "column": "obuissueid",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC发行方标识"
+   },
+   {
+    "column": "obulastgantryhex",
+    "type": "character varying",
+    "legacy_comment": "OBU中上一个门架HEX"
+   },
+   {
+    "column": "obulastgantrytime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "OBU中通过上一个门架时间"
+   },
+   {
+    "column": "obumac",
+    "type": "character varying",
+    "legacy_comment": "OBU /CPC物理地址"
+   },
+   {
+    "column": "obumileageafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后标签累计里程"
+   },
+   {
+    "column": "obumileagebefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前标签累计里程"
+   },
+   {
+    "column": "obupassstate",
+    "type": "character varying",
+    "legacy_comment": "标签入口状态"
+   },
+   {
+    "column": "obupayfeesumafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后标签累计应收金额"
+   },
+   {
+    "column": "obupayfeesumbefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前标签累计应收金额"
+   },
+   {
+    "column": "obuprovfeesumafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后标签累计金额（省内）"
+   },
+   {
+    "column": "obuprovfeesumbefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前标签累计金额 （省内）"
+   },
+   {
+    "column": "obuprovpayfeesumafter",
+    "type": "numeric",
+    "legacy_comment": "本次交易后标签累计应收金额（省内）"
+   },
+   {
+    "column": "obuprovpayfeesumbefore",
+    "type": "numeric",
+    "legacy_comment": "本次交易前标签累计应收金额（省内）"
+   },
+   {
+    "column": "obuprovtradesuccnumafter",
+    "type": "integer",
+    "legacy_comment": "省内本次交易后标签累计写入成功数量"
+   },
+   {
+    "column": "obuprovtradesuccnumbefore",
+    "type": "integer",
+    "legacy_comment": "省内本次交易前标签累计写入成功数量"
+   },
+   {
+    "column": "obusign",
+    "type": "character varying",
+    "legacy_comment": "OBU 单/双片标识"
+   },
+   {
+    "column": "obusn",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC序号编码"
+   },
+   {
+    "column": "obustartdate",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC起始日期"
+   },
+   {
+    "column": "obustate",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC状态"
+   },
+   {
+    "column": "obutotaltradesuccnumafter",
+    "type": "integer",
+    "legacy_comment": "本次交易后标签累计写入成功总量"
+   },
+   {
+    "column": "obutotaltradesuccnumbefore",
+    "type": "integer",
+    "legacy_comment": "本次交易前标签累计写入成功总量"
+   },
+   {
+    "column": "obutraderesult",
+    "type": "character varying",
+    "legacy_comment": "标签写入结果"
+   },
+   {
+    "column": "obuvehicleplate",
+    "type": "character varying",
+    "legacy_comment": "obu车牌"
+   },
+   {
+    "column": "obuvehicletype",
+    "type": "character varying",
+    "legacy_comment": "obu车牌类型"
+   },
+   {
+    "column": "obuversion",
+    "type": "character varying",
+    "legacy_comment": "OBU/CPC版本号"
+   },
+   {
+    "column": "params",
+    "type": "text",
+    "legacy_comment": null
+   },
+   {
+    "column": "passid",
+    "type": "character varying",
+    "legacy_comment": "通行id"
+   },
+   {
+    "column": "passstate",
+    "type": "character varying",
+    "legacy_comment": "通行状态"
+   },
+   {
+    "column": "pathfitflag",
+    "type": "character varying",
+    "legacy_comment": "本次计费拟合结果标识"
+   },
+   {
+    "column": "payfee",
+    "type": "numeric",
+    "legacy_comment": "应收金额"
+   },
+   {
+    "column": "payfeegroup",
+    "type": "character varying",
+    "legacy_comment": "应收金额组合"
+   },
+   {
+    "column": "pcrsuversion",
+    "type": "character varying",
+    "legacy_comment": "PC-RSU接口协议版本号"
+   },
+   {
+    "column": "provminfee",
+    "type": "numeric",
+    "legacy_comment": "本省累计通行金额参考"
+   },
+   {
+    "column": "provincenumafter",
+    "type": "integer",
+    "legacy_comment": "本次交易后累计省份数量"
+   },
+   {
+    "column": "provincenumbefore",
+    "type": "integer",
+    "legacy_comment": "本次交易前累计省份数量"
+   },
+   {
+    "column": "ratecompute",
+    "type": "character varying",
+    "legacy_comment": "计费模块计费模式"
+   },
+   {
+    "column": "ratefitcount",
+    "type": "integer",
+    "legacy_comment": "计费模块拟合点总数"
+   },
+   {
+    "column": "rateversion",
+    "type": "character varying",
+    "legacy_comment": "计费模块和计费参数版本号"
+   },
+   {
+    "column": "readciphertextverify",
+    "type": "character varying",
+    "legacy_comment": "本次交易读取的EF04加密摘要验证结果"
+   },
+   {
+    "column": "servicetype",
+    "type": "character varying",
+    "legacy_comment": "交易的服务类型"
+   },
+   {
+    "column": "stationdbtime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "门架后台入库时间"
+   },
+   {
+    "column": "stationdealtime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "门架后台处理时间"
+   },
+   {
+    "column": "stationmatchtime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "门架后台匹配时间"
+   },
+   {
+    "column": "stationvalidtime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "门架后台去重时间"
+   },
+   {
+    "column": "tac",
+    "type": "character varying",
+    "legacy_comment": "TAC码"
+   },
+   {
+    "column": "terminalno",
+    "type": "character varying",
+    "legacy_comment": "终端机编号"
+   },
+   {
+    "column": "terminaltransno",
+    "type": "character varying",
+    "legacy_comment": "PSAM卡脱机交易序列号"
+   },
+   {
+    "column": "tollintervalid",
+    "type": "character varying",
+    "legacy_comment": "收费单元编号组合"
+   },
+   {
+    "column": "tollintervalsign",
+    "type": "character varying",
+    "legacy_comment": "收费单元处理标识"
+   },
+   {
+    "column": "totalweight",
+    "type": "numeric",
+    "legacy_comment": "车货总重"
+   },
+   {
+    "column": "tradeid",
+    "type": "character varying",
+    "legacy_comment": "计费交易编号"
+   },
+   {
+    "column": "tradereadciphertext",
+    "type": "character varying",
+    "legacy_comment": "本次交易读取的EF04加密摘要"
+   },
+   {
+    "column": "traderesult",
+    "type": "character varying",
+    "legacy_comment": "卡片复合交易结果"
+   },
+   {
+    "column": "tradetype",
+    "type": "character varying",
+    "legacy_comment": "交易类型"
+   },
+   {
+    "column": "tradewriteciphertext",
+    "type": "character varying",
+    "legacy_comment": "本次交易生成的EF04加密摘要"
+   },
+   {
+    "column": "transfee",
+    "type": "numeric",
+    "legacy_comment": "卡面扣费金额"
+   },
+   {
+    "column": "transno",
+    "type": "character varying",
+    "legacy_comment": "IC卡交易序号"
+   },
+   {
+    "column": "transtype",
+    "type": "character varying",
+    "legacy_comment": "交易类型标识"
+   },
+   {
+    "column": "validstatus",
+    "type": "character varying",
+    "legacy_comment": "去重状态"
+   },
+   {
+    "column": "vehicleclass",
+    "type": "character varying",
+    "legacy_comment": "车种"
+   },
+   {
+    "column": "vehiclehight",
+    "type": "numeric",
+    "legacy_comment": "车高"
+   },
+   {
+    "column": "vehiclelength",
+    "type": "numeric",
+    "legacy_comment": "车长"
+   },
+   {
+    "column": "vehicleplate",
+    "type": "character varying",
+    "legacy_comment": "车牌号+类型"
+   },
+   {
+    "column": "vehicleseat",
+    "type": "character varying",
+    "legacy_comment": "车辆座位数/载重"
+   },
+   {
+    "column": "vehiclesign",
+    "type": "character varying",
+    "legacy_comment": "车辆状态标识"
+   },
+   {
+    "column": "vehicletype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   },
+   {
+    "column": "vehicleusertype",
+    "type": "character varying",
+    "legacy_comment": "车辆用户类型"
+   },
+   {
+    "column": "vehiclewidth",
+    "type": "numeric",
+    "legacy_comment": "车宽"
+   },
+   {
+    "column": "verifycode",
+    "type": "character varying",
+    "legacy_comment": "校验码"
+   },
+   {
+    "column": "readcipherverify",
+    "type": "character varying",
+    "legacy_comment": "本次交易读取的EF04加密摘要验证结果"
+   },
+   {
+    "column": "tradewritecipher",
+    "type": "character varying",
+    "legacy_comment": "本次交易生成的EF04加密摘要"
+   },
+   {
+    "column": "tradereadcipher",
+    "type": "character varying",
+    "legacy_comment": "本次交易读取的EF04加密摘要"
+   },
+   {
+    "column": "cid",
+    "type": "character varying",
+    "legacy_comment": "cid"
+   }
+  ],
+  "added": [
+   {
+    "column": "gantry_id",
+    "type": "smallint",
+    "opt2_comment": "门架 ID（dim_gantry.gantry_id；legacy gantryid 匹配）"
+   },
+   {
+    "column": "gantry_type",
+    "type": "smallint",
+    "opt2_comment": "门架类型（1/2/3）"
+   },
+   {
+    "column": "gantry_order_num",
+    "type": "integer",
+    "opt2_comment": "门架顺序号"
+   },
+   {
+    "column": "entry_station_id",
+    "type": "smallint",
+    "opt2_comment": "入口收费站 ID（dim_toll.toll_id；legacy entollstationhex 补码映射）"
+   },
+   {
+    "column": "entry_lane_id",
+    "type": "smallint",
+    "opt2_comment": "入口车道号（legacy entolllaneid，如 01..72）"
+   },
+   {
+    "column": "plate_color",
+    "type": "smallint",
+    "opt2_comment": "车牌颜色码（legacy vehicleplate 的 _颜色 后缀）"
+   },
+   {
+    "column": "media_type",
+    "type": "smallint",
+    "opt2_comment": "通行介质类型（1=ETC，2=CPC，9=其他/未知）"
+   },
+   {
+    "column": "trade_type",
+    "type": "smallint",
+    "opt2_comment": "交易类型（-1/0/1）"
+   },
+   {
+    "column": "trans_type",
+    "type": "smallint",
+    "opt2_comment": "交易类型标识（legacy transtype，如 09）"
+   },
+   {
+    "column": "service_type",
+    "type": "smallint",
+    "opt2_comment": "交易的服务类型"
+   },
+   {
+    "column": "axle_count",
+    "type": "smallint",
+    "opt2_comment": "车轴数（255 表示未知）"
+   },
+   {
+    "column": "total_weight",
+    "type": "integer",
+    "opt2_comment": "车货总重（0.01kg，legacy totalweight×100）"
+   },
+   {
+    "column": "obu_id",
+    "type": "integer",
+    "opt2_comment": "OBU ID（dim_obu.obu_id，按 legacy obusn 映射）"
+   },
+   {
+    "column": "pay_fee",
+    "type": "integer",
+    "opt2_comment": "应收金额（分，legacy payfee×100）"
+   },
+   {
+    "column": "discount_fee",
+    "type": "integer",
+    "opt2_comment": "优惠金额（分，legacy discountfee×100）"
+   },
+   {
+    "column": "fee_mileage",
+    "type": "integer",
+    "opt2_comment": "收费里程（0.01，legacy feemileage×100）"
+   },
+   {
+    "column": "path_fit_flag",
+    "type": "smallint",
+    "opt2_comment": "本次计费拟合结果标识"
+   },
+   {
+    "column": "match_status",
+    "type": "smallint",
+    "opt2_comment": "匹配状态"
+   },
+   {
+    "column": "deal_status",
+    "type": "smallint",
+    "opt2_comment": "处理状态"
+   },
+   {
+    "column": "pass_state",
+    "type": "smallint",
+    "opt2_comment": "通行状态"
+   },
+   {
+    "column": "obu_pass_state",
+    "type": "smallint",
+    "opt2_comment": "标签入口状态"
+   },
+   {
+    "column": "trade_result",
+    "type": "smallint",
+    "opt2_comment": "卡片复合交易结果"
+   },
+   {
+    "column": "obu_trade_result",
+    "type": "smallint",
+    "opt2_comment": "标签写入结果"
+   },
+   {
+    "column": "rate_fit_count",
+    "type": "smallint",
+    "opt2_comment": "计费模块拟合点总数"
+   },
+   {
+    "column": "rate_version",
+    "type": "smallint",
+    "opt2_comment": "计费模块和计费参数版本号码（opt2_code_map.domain=fee_rate_version，无损映射 legacy 含竖线文本）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号（legacy vehicleplate 去 _颜色 后缀）"
+   }
+  ]
+ },
+ "ods_lwzxsfsj_fee_station_enter_01": {
+  "legacy_count": 35,
+  "opt2_count": 20,
+  "dropped_count": 29,
+  "dropped": [
+   {
+    "column": "cardid",
+    "type": "character varying",
+    "legacy_comment": "CPC卡或ETC卡的编号"
+   },
+   {
+    "column": "electricalpercentage",
+    "type": "integer",
+    "legacy_comment": "单片式OBU/CPC卡电量百分比"
+   },
+   {
+    "column": "enaxlecount",
+    "type": "integer",
+    "legacy_comment": "入站车轴数"
+   },
+   {
+    "column": "entolllanehex",
+    "type": "character varying",
+    "legacy_comment": "入口车道hex"
+   },
+   {
+    "column": "entolllaneid",
+    "type": "character varying",
+    "legacy_comment": "入口车道id"
+   },
+   {
+    "column": "entollstationid",
+    "type": "character varying",
+    "legacy_comment": "入口收费站编码"
+   },
+   {
+    "column": "enweight",
+    "type": "numeric",
+    "legacy_comment": "入口称重"
+   },
+   {
+    "column": "id",
+    "type": "character varying",
+    "legacy_comment": "ID"
+   },
+   {
+    "column": "identifyvehicleid",
+    "type": "character varying",
+    "legacy_comment": "车牌号+车牌类型"
+   },
+   {
+    "column": "lanetype",
+    "type": "character varying",
+    "legacy_comment": "车道类型"
+   },
+   {
+    "column": "mediatype",
+    "type": "character varying",
+    "legacy_comment": "介质类型"
+   },
+   {
+    "column": "operid",
+    "type": "character varying",
+    "legacy_comment": "操作id"
+   },
+   {
+    "column": "operationmedia",
+    "type": "character varying",
+    "legacy_comment": "作业媒介"
+   },
+   {
+    "column": "params",
+    "type": "text",
+    "legacy_comment": "参数"
+   },
+   {
+    "column": "passid",
+    "type": "character varying",
+    "legacy_comment": "通行id"
+   },
+   {
+    "column": "signstatus",
+    "type": "character varying",
+    "legacy_comment": "标记状态"
+   },
+   {
+    "column": "specialtype",
+    "type": "character varying",
+    "legacy_comment": "特殊类型"
+   },
+   {
+    "column": "tac",
+    "type": "character varying",
+    "legacy_comment": "TAC码"
+   },
+   {
+    "column": "terminalno",
+    "type": "character varying",
+    "legacy_comment": "终端机编号"
+   },
+   {
+    "column": "terminaltransno",
+    "type": "character varying",
+    "legacy_comment": "PSAM卡脱机交易序列号"
+   },
+   {
+    "column": "transfee",
+    "type": "numeric",
+    "legacy_comment": "交易金额"
+   },
+   {
+    "column": "transtype",
+    "type": "character varying",
+    "legacy_comment": "交易类型"
+   },
+   {
+    "column": "vcount",
+    "type": "integer",
+    "legacy_comment": "总数"
+   },
+   {
+    "column": "vehicleclass",
+    "type": "character varying",
+    "legacy_comment": "车种"
+   },
+   {
+    "column": "vehicleid",
+    "type": "character varying",
+    "legacy_comment": "车牌号+车牌类型"
+   },
+   {
+    "column": "vehiclesign",
+    "type": "character varying",
+    "legacy_comment": "车辆识别标识"
+   },
+   {
+    "column": "vehiclesignid",
+    "type": "character varying",
+    "legacy_comment": "车牌识别流水号"
+   },
+   {
+    "column": "vehicletype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   },
+   {
+    "column": "cid",
+    "type": "character varying",
+    "legacy_comment": "cid"
+   }
+  ],
+  "added": [
+   {
+    "column": "entry_station_id",
+    "type": "smallint",
+    "opt2_comment": "入口收费站 ID（dim_toll.toll_id；legacy entollstationid 14 位站码）"
+   },
+   {
+    "column": "entry_lane_id",
+    "type": "smallint",
+    "opt2_comment": "入口车道号（legacy entolllaneid 末两位）"
+   },
+   {
+    "column": "vehicle_class",
+    "type": "smallint",
+    "opt2_comment": "车种"
+   },
+   {
+    "column": "vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "车辆类型"
+   },
+   {
+    "column": "axle_count",
+    "type": "smallint",
+    "opt2_comment": "入站车轴数"
+   },
+   {
+    "column": "en_weight",
+    "type": "integer",
+    "opt2_comment": "入口称重（kg，legacy enweight 四舍五入）"
+   },
+   {
+    "column": "trans_fee",
+    "type": "integer",
+    "opt2_comment": "交易金额（分，legacy transfee×100）"
+   },
+   {
+    "column": "media_type",
+    "type": "smallint",
+    "opt2_comment": "通行介质类型（1=ETC，2=CPC，9=其他/未知）"
+   },
+   {
+    "column": "lane_type",
+    "type": "smallint",
+    "opt2_comment": "车道类型"
+   },
+   {
+    "column": "trans_type",
+    "type": "smallint",
+    "opt2_comment": "交易类型（06/09）"
+   },
+   {
+    "column": "oper_id",
+    "type": "integer",
+    "opt2_comment": "操作员 ID"
+   },
+   {
+    "column": "terminal_no",
+    "type": "bigint",
+    "opt2_comment": "终端机编号（legacy hex 串按 bit(48) 转 bigint）"
+   },
+   {
+    "column": "terminal_trans_no",
+    "type": "bigint",
+    "opt2_comment": "PSAM 卡脱机交易序列号（legacy hex 串按 bit(48) 转 bigint）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号（legacy identifyvehicleid 去 _颜色 后缀）"
+   }
+  ]
+ },
+ "ods_lwzxsfsj_fee_station_exit_01": {
+  "legacy_count": 67,
+  "opt2_count": 32,
+  "dropped_count": 59,
+  "dropped": [
+   {
+    "column": "actualfeeclass",
+    "type": "character varying",
+    "legacy_comment": "实际计费方式"
+   },
+   {
+    "column": "axlecount",
+    "type": "smallint",
+    "legacy_comment": "车轴数"
+   },
+   {
+    "column": "discountfee",
+    "type": "integer",
+    "legacy_comment": "优惠金额"
+   },
+   {
+    "column": "electricalpercentage",
+    "type": "smallint",
+    "legacy_comment": "单片式OBU/CPC卡电量百分比"
+   },
+   {
+    "column": "enaxlecount",
+    "type": "smallint",
+    "legacy_comment": "入站车轴数"
+   },
+   {
+    "column": "entolllanehex",
+    "type": "character varying",
+    "legacy_comment": "入口车道hex"
+   },
+   {
+    "column": "entolllaneid",
+    "type": "character varying",
+    "legacy_comment": "进站收费站车道号"
+   },
+   {
+    "column": "entollstationid",
+    "type": "character varying",
+    "legacy_comment": "入口收费站编码"
+   },
+   {
+    "column": "entollstationname",
+    "type": "character varying",
+    "legacy_comment": "入口收费站名称"
+   },
+   {
+    "column": "envehicleclass",
+    "type": "smallint",
+    "legacy_comment": "入口车种"
+   },
+   {
+    "column": "envehicleid",
+    "type": "character varying",
+    "legacy_comment": "入口车牌号+车牌类型"
+   },
+   {
+    "column": "envehicletype",
+    "type": "smallint",
+    "legacy_comment": "入口车型"
+   },
+   {
+    "column": "enweight",
+    "type": "integer",
+    "legacy_comment": "入口称重"
+   },
+   {
+    "column": "entryoperatorid",
+    "type": "character varying",
+    "legacy_comment": "入口操作人员id"
+   },
+   {
+    "column": "extolllaneid",
+    "type": "character varying",
+    "legacy_comment": "出口车道号编码"
+   },
+   {
+    "column": "extollstationid",
+    "type": "character varying",
+    "legacy_comment": "出口收费站编码"
+   },
+   {
+    "column": "extollstationname",
+    "type": "character varying",
+    "legacy_comment": "出口收费站名称"
+   },
+   {
+    "column": "exvehicleclass",
+    "type": "smallint",
+    "legacy_comment": "出口车种"
+   },
+   {
+    "column": "exvehicleid",
+    "type": "character varying",
+    "legacy_comment": "出口车牌号+车牌类型"
+   },
+   {
+    "column": "exvehicletype",
+    "type": "smallint",
+    "legacy_comment": "出口车型"
+   },
+   {
+    "column": "exweight",
+    "type": "integer",
+    "legacy_comment": "出口称重"
+   },
+   {
+    "column": "feeboardplay",
+    "type": "character varying",
+    "legacy_comment": "费显显示信息"
+   },
+   {
+    "column": "feemileage",
+    "type": "integer",
+    "legacy_comment": "收费里程"
+   },
+   {
+    "column": "feerate",
+    "type": "numeric",
+    "legacy_comment": "交易金额占比"
+   },
+   {
+    "column": "id",
+    "type": "character varying",
+    "legacy_comment": "ID"
+   },
+   {
+    "column": "identification",
+    "type": "character varying",
+    "legacy_comment": "开票标识"
+   },
+   {
+    "column": "identifyvehicleid",
+    "type": "character varying",
+    "legacy_comment": "车牌号+车牌类型"
+   },
+   {
+    "column": "lanetype",
+    "type": "character varying",
+    "legacy_comment": "车道类型"
+   },
+   {
+    "column": "mediano",
+    "type": "character varying",
+    "legacy_comment": "介质编码"
+   },
+   {
+    "column": "mediatype",
+    "type": "character varying",
+    "legacy_comment": "通行介质类型"
+   },
+   {
+    "column": "nocardcount",
+    "type": "smallint",
+    "legacy_comment": "标签无卡累计次数"
+   },
+   {
+    "column": "obuid",
+    "type": "character varying",
+    "legacy_comment": "OBU序号编码"
+   },
+   {
+    "column": "obusign",
+    "type": "character varying",
+    "legacy_comment": "OBU 单/双片标识"
+   },
+   {
+    "column": "obutotalamount",
+    "type": "integer",
+    "legacy_comment": "0BU 总累计交易金额"
+   },
+   {
+    "column": "obutotaldiscountamount",
+    "type": "integer",
+    "legacy_comment": "OBU累计优惠后通行费金额"
+   },
+   {
+    "column": "operid",
+    "type": "character varying",
+    "legacy_comment": "操作id"
+   },
+   {
+    "column": "params",
+    "type": "character varying",
+    "legacy_comment": "参数"
+   },
+   {
+    "column": "passid",
+    "type": "character varying",
+    "legacy_comment": "通行id"
+   },
+   {
+    "column": "paycardid",
+    "type": "character varying",
+    "legacy_comment": "支付id"
+   },
+   {
+    "column": "payfee",
+    "type": "integer",
+    "legacy_comment": "应收金额"
+   },
+   {
+    "column": "paytype",
+    "type": "character varying",
+    "legacy_comment": "支付类型"
+   },
+   {
+    "column": "provfee",
+    "type": "integer",
+    "legacy_comment": null
+   },
+   {
+    "column": "provtranscount",
+    "type": "smallint",
+    "legacy_comment": "本省交易成功次数"
+   },
+   {
+    "column": "provincecount",
+    "type": "smallint",
+    "legacy_comment": "通行省份个数"
+   },
+   {
+    "column": "shortfee",
+    "type": "integer",
+    "legacy_comment": "最短收费金额"
+   },
+   {
+    "column": "shortfeemileage",
+    "type": "integer",
+    "legacy_comment": "最短路径里程数"
+   },
+   {
+    "column": "signstatus",
+    "type": "character varying",
+    "legacy_comment": "标记状态"
+   },
+   {
+    "column": "spcrateversion",
+    "type": "character varying",
+    "legacy_comment": "全网最小费额费率版本号"
+   },
+   {
+    "column": "specialtype",
+    "type": "character varying",
+    "legacy_comment": "特殊类型"
+   },
+   {
+    "column": "splitprovince",
+    "type": "text",
+    "legacy_comment": "多条省内交易信息"
+   },
+   {
+    "column": "tac",
+    "type": "character varying",
+    "legacy_comment": "TAC码"
+   },
+   {
+    "column": "terminalno",
+    "type": "character varying",
+    "legacy_comment": "终端机编号"
+   },
+   {
+    "column": "terminaltransno",
+    "type": "character varying",
+    "legacy_comment": "PSAM卡脱机交易序列号"
+   },
+   {
+    "column": "transfee",
+    "type": "integer",
+    "legacy_comment": "卡面扣费金额"
+   },
+   {
+    "column": "transpaytype",
+    "type": "character varying",
+    "legacy_comment": "交易支付类型"
+   },
+   {
+    "column": "transtype",
+    "type": "character varying",
+    "legacy_comment": "交易类型标识"
+   },
+   {
+    "column": "vehiclesign",
+    "type": "character varying",
+    "legacy_comment": "车辆状态标识"
+   },
+   {
+    "column": "vehiclesignid",
+    "type": "character varying",
+    "legacy_comment": "车牌识别流水号"
+   },
+   {
+    "column": "cid",
+    "type": "character varying",
+    "legacy_comment": "cid"
+   }
+  ],
+  "added": [
+   {
+    "column": "entry_station_id",
+    "type": "smallint",
+    "opt2_comment": "入口收费站 ID（dim_toll.toll_id；legacy -1/0 占位为 NULL）"
+   },
+   {
+    "column": "entry_lane_id",
+    "type": "smallint",
+    "opt2_comment": "入口车道号（legacy entolllaneid 末两位）"
+   },
+   {
+    "column": "exit_station_id",
+    "type": "smallint",
+    "opt2_comment": "出口收费站 ID（dim_toll.toll_id）"
+   },
+   {
+    "column": "exit_lane_id",
+    "type": "smallint",
+    "opt2_comment": "出口车道号（legacy extolllaneid 末两位）"
+   },
+   {
+    "column": "vehicle_class",
+    "type": "smallint",
+    "opt2_comment": "出口车种（legacy exvehicleclass）"
+   },
+   {
+    "column": "vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "出口车型（legacy exvehicletype）"
+   },
+   {
+    "column": "axle_count",
+    "type": "smallint",
+    "opt2_comment": "车轴数"
+   },
+   {
+    "column": "en_weight",
+    "type": "integer",
+    "opt2_comment": "入口称重（kg）"
+   },
+   {
+    "column": "ex_weight",
+    "type": "integer",
+    "opt2_comment": "出口称重（kg）"
+   },
+   {
+    "column": "pay_fee",
+    "type": "integer",
+    "opt2_comment": "应收金额（legacy int4 原样保留，单位待业务确认）"
+   },
+   {
+    "column": "trans_fee",
+    "type": "integer",
+    "opt2_comment": "卡面扣费金额（legacy int4 原样保留，单位待业务确认）"
+   },
+   {
+    "column": "discount_fee",
+    "type": "integer",
+    "opt2_comment": "优惠金额（legacy int4 原样保留，单位待业务确认）"
+   },
+   {
+    "column": "fee_mileage",
+    "type": "integer",
+    "opt2_comment": "收费里程（legacy int4 原样保留，单位待业务确认）"
+   },
+   {
+    "column": "fee_rate",
+    "type": "integer",
+    "opt2_comment": "交易金额占比（legacy feerate×10000）"
+   },
+   {
+    "column": "media_type",
+    "type": "smallint",
+    "opt2_comment": "通行介质类型（9/1/2）"
+   },
+   {
+    "column": "lane_type",
+    "type": "smallint",
+    "opt2_comment": "车道类型"
+   },
+   {
+    "column": "trans_type",
+    "type": "smallint",
+    "opt2_comment": "交易类型标识（06/09）"
+   },
+   {
+    "column": "trans_pay_type",
+    "type": "smallint",
+    "opt2_comment": "交易支付类型"
+   },
+   {
+    "column": "oper_id",
+    "type": "integer",
+    "opt2_comment": "操作员 ID"
+   },
+   {
+    "column": "province_count",
+    "type": "smallint",
+    "opt2_comment": "通行省份个数"
+   },
+   {
+    "column": "prov_trans_count",
+    "type": "smallint",
+    "opt2_comment": "本省交易成功次数"
+   },
+   {
+    "column": "terminal_no",
+    "type": "bigint",
+    "opt2_comment": "终端机编号（legacy hex 串按 bit(48) 转 bigint）"
+   },
+   {
+    "column": "terminal_trans_no",
+    "type": "bigint",
+    "opt2_comment": "PSAM 卡脱机交易序列号（legacy hex 串按 bit(48) 转 bigint）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号（legacy exvehicleid 去 _颜色 后缀）"
+   }
+  ]
+ },
+ "ods_szdn_province_border_vehicle_weight_newstructure": {
+  "legacy_count": 32,
+  "opt2_count": 24,
+  "dropped_count": 29,
+  "dropped": [
+   {
+    "column": "dataSource",
+    "type": "character varying",
+    "legacy_comment": "数据来源"
+   },
+   {
+    "column": "dataType",
+    "type": "character varying",
+    "legacy_comment": "数据类型"
+   },
+   {
+    "column": "plateNo",
+    "type": "character varying",
+    "legacy_comment": "车牌号"
+   },
+   {
+    "column": "siteId",
+    "type": "character varying",
+    "legacy_comment": "站点ID"
+   },
+   {
+    "column": "location",
+    "type": "character varying",
+    "legacy_comment": "设备地点"
+   },
+   {
+    "column": "driveNo",
+    "type": "integer",
+    "legacy_comment": "车道号"
+   },
+   {
+    "column": "plateColor",
+    "type": "character varying",
+    "legacy_comment": "车牌颜色索引"
+   },
+   {
+    "column": "plateColorCode",
+    "type": "character varying",
+    "legacy_comment": "车牌颜色代码"
+   },
+   {
+    "column": "plateType",
+    "type": "character varying",
+    "legacy_comment": "车牌类型索引"
+   },
+   {
+    "column": "plateTypeCode",
+    "type": "character varying",
+    "legacy_comment": "车牌类型代码"
+   },
+   {
+    "column": "vehicleColor",
+    "type": "character varying",
+    "legacy_comment": "车辆颜色代号"
+   },
+   {
+    "column": "vehicleColorCode",
+    "type": "character varying",
+    "legacy_comment": "车辆颜色代码"
+   },
+   {
+    "column": "vehicleType",
+    "type": "character varying",
+    "legacy_comment": "车辆类型代号"
+   },
+   {
+    "column": "vehicleTypeCode",
+    "type": "character varying",
+    "legacy_comment": "车辆类型代码"
+   },
+   {
+    "column": "vehicleSpeed",
+    "type": "integer",
+    "legacy_comment": "车辆速度（km/h）"
+   },
+   {
+    "column": "isOverweight",
+    "type": "integer",
+    "legacy_comment": "是否超载"
+   },
+   {
+    "column": "axleNum",
+    "type": "integer",
+    "legacy_comment": "轴数"
+   },
+   {
+    "column": "overWeight",
+    "type": "integer",
+    "legacy_comment": "超重量（KG）"
+   },
+   {
+    "column": "vehicleWeight",
+    "type": "integer",
+    "legacy_comment": "重量（KG）"
+   },
+   {
+    "column": "limitWeight",
+    "type": "integer",
+    "legacy_comment": "车辆限重（KG）"
+   },
+   {
+    "column": "checkTimeUnix",
+    "type": "bigint",
+    "legacy_comment": "检测时间Unix格式"
+   },
+   {
+    "column": "checkTime",
+    "type": "timestamp without time zone",
+    "legacy_comment": "检测时间"
+   },
+   {
+    "column": "axleModel",
+    "type": "integer",
+    "legacy_comment": "轴型"
+   },
+   {
+    "column": "loadRate",
+    "type": "double precision",
+    "legacy_comment": "超载率"
+   },
+   {
+    "column": "axleArray",
+    "type": "character varying",
+    "legacy_comment": "轴型详细数据"
+   },
+   {
+    "column": "weighingImagesArry",
+    "type": "character varying",
+    "legacy_comment": "图片数组"
+   },
+   {
+    "column": "reserve1",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve2",
+    "type": "character varying",
+    "legacy_comment": null
+   },
+   {
+    "column": "reserve3",
+    "type": "character varying",
+    "legacy_comment": null
+   }
+  ],
+  "added": [
+   {
+    "column": "big_id",
+    "type": "bigint",
+    "opt2_comment": "物理主键：64 位雪花 ID（1|41|10|12，epoch=2024-01-01T00:00:00Z）"
+   },
+   {
+    "column": "check_time",
+    "type": "timestamp without time zone",
+    "opt2_comment": "检测时间"
+   },
+   {
+    "column": "site_id",
+    "type": "smallint",
+    "opt2_comment": "站点 ID"
+   },
+   {
+    "column": "location_id",
+    "type": "integer",
+    "opt2_comment": "检测地点 ID（dim_location.location_id；legacy location 文本映射）"
+   },
+   {
+    "column": "lane_no",
+    "type": "smallint",
+    "opt2_comment": "车道号（legacy driveNo）"
+   },
+   {
+    "column": "plate_color",
+    "type": "smallint",
+    "opt2_comment": "车牌颜色代码"
+   },
+   {
+    "column": "plate_type",
+    "type": "smallint",
+    "opt2_comment": "车牌类型代码"
+   },
+   {
+    "column": "vehicle_color",
+    "type": "smallint",
+    "opt2_comment": "车辆颜色码（opt2_code_map.domain=vehicle_color，Z→0）"
+   },
+   {
+    "column": "vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "车辆类型码（opt2_code_map.domain=vehicle_type，X99→0）"
+   },
+   {
+    "column": "vehicle_speed",
+    "type": "smallint",
+    "opt2_comment": "车辆速度（km/h）"
+   },
+   {
+    "column": "is_overweight",
+    "type": "boolean",
+    "opt2_comment": "是否超载"
+   },
+   {
+    "column": "axle_num",
+    "type": "smallint",
+    "opt2_comment": "轴数"
+   },
+   {
+    "column": "over_weight",
+    "type": "integer",
+    "opt2_comment": "超重量（kg）"
+   },
+   {
+    "column": "vehicle_weight",
+    "type": "integer",
+    "opt2_comment": "重量（kg）"
+   },
+   {
+    "column": "limit_weight",
+    "type": "integer",
+    "opt2_comment": "车辆限重（kg）"
+   },
+   {
+    "column": "axle_model",
+    "type": "smallint",
+    "opt2_comment": "轴型"
+   },
+   {
+    "column": "load_rate",
+    "type": "smallint",
+    "opt2_comment": "超载率（0.01%，legacy loadRate×10000）"
+   },
+   {
+    "column": "data_source",
+    "type": "smallint",
+    "opt2_comment": "数据来源码（opt2_code_map.domain=datasource，1=ZdTrails:BorderWeighing）"
+   },
+   {
+    "column": "data_type",
+    "type": "smallint",
+    "opt2_comment": "数据类型码（opt2_code_map.domain=data_type，1=weigh）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号（非法/脏值置 NULL，见 opt2_unmapped）"
+   },
+   {
+    "column": "axle_weights_bin",
+    "type": "bytea",
+    "opt2_comment": "轴重二进制：byte0=轴数 n，后接 n×2 字节大端 uint16（kg，来自 legacy axleArray.axleInfo）"
+   }
+  ]
+ },
+ "ods_cxzt_fwqclls": {
+  "legacy_count": 18,
+  "opt2_count": 16,
+  "dropped_count": 13,
+  "dropped": [
+   {
+    "column": "targetpicurl",
+    "type": "character varying",
+    "legacy_comment": "抓拍照片url"
+   },
+   {
+    "column": "vehiclebrand",
+    "type": "character varying",
+    "legacy_comment": "车辆品牌"
+   },
+   {
+    "column": "platepicurl",
+    "type": "character varying",
+    "legacy_comment": "车牌照片"
+   },
+   {
+    "column": "rollvehiclestype",
+    "type": "character varying",
+    "legacy_comment": "车类型"
+   },
+   {
+    "column": "plateno",
+    "type": "character varying",
+    "legacy_comment": "车牌"
+   },
+   {
+    "column": "directionname",
+    "type": "character varying",
+    "legacy_comment": "方向名称"
+   },
+   {
+    "column": "platetype",
+    "type": "character varying",
+    "legacy_comment": "车牌类型"
+   },
+   {
+    "column": "dangmark",
+    "type": "character varying",
+    "legacy_comment": "是否危化品车"
+   },
+   {
+    "column": "axles",
+    "type": "character varying",
+    "legacy_comment": "坐标"
+   },
+   {
+    "column": "devicename",
+    "type": "character varying",
+    "legacy_comment": "设备名称"
+   },
+   {
+    "column": "ipaddress",
+    "type": "character varying",
+    "legacy_comment": "IP地址"
+   },
+   {
+    "column": "servicename",
+    "type": "character varying",
+    "legacy_comment": "服务区名称"
+   },
+   {
+    "column": "vehicletype",
+    "type": "character varying",
+    "legacy_comment": "车辆类型"
+   }
+  ],
+  "added": [
+   {
+    "column": "vehicle_brand",
+    "type": "smallint",
+    "opt2_comment": "车辆品牌码"
+   },
+   {
+    "column": "roll_vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "车类型码"
+   },
+   {
+    "column": "direction",
+    "type": "smallint",
+    "opt2_comment": "方向码"
+   },
+   {
+    "column": "plate_type",
+    "type": "smallint",
+    "opt2_comment": "车牌类型码"
+   },
+   {
+    "column": "danger_mark",
+    "type": "smallint",
+    "opt2_comment": "是否危化品车"
+   },
+   {
+    "column": "axle_count",
+    "type": "smallint",
+    "opt2_comment": "车轴数"
+   },
+   {
+    "column": "device_id",
+    "type": "smallint",
+    "opt2_comment": "设备 ID"
+   },
+   {
+    "column": "ip_address",
+    "type": "integer",
+    "opt2_comment": "设备 IP（IPv4 转有符号 int4，补码存储）"
+   },
+   {
+    "column": "service_id",
+    "type": "smallint",
+    "opt2_comment": "服务区 ID（dim_service_area.service_id）"
+   },
+   {
+    "column": "vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "车辆类型码"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号"
+   }
+  ]
+ },
+ "zdata_trail_fitting": {
+  "legacy_count": 20,
+  "opt2_count": 19,
+  "dropped_count": 17,
+  "dropped": [
+   {
+    "column": "enaxlecount",
+    "type": "smallint",
+    "legacy_comment": "入口车轴数"
+   },
+   {
+    "column": "entolllaneid",
+    "type": "text",
+    "legacy_comment": "入口车道编号"
+   },
+   {
+    "column": "entollstationid",
+    "type": "text",
+    "legacy_comment": "入口收费站编号"
+   },
+   {
+    "column": "entollstationname",
+    "type": "text",
+    "legacy_comment": "入口收费站名称"
+   },
+   {
+    "column": "envehicleclass",
+    "type": "smallint",
+    "legacy_comment": "入口车型分类（收费车型）"
+   },
+   {
+    "column": "envehicleid",
+    "type": "text",
+    "legacy_comment": "入口车辆编号"
+   },
+   {
+    "column": "envehicletype",
+    "type": "smallint",
+    "legacy_comment": "入口车辆类型代码"
+   },
+   {
+    "column": "enweight",
+    "type": "integer",
+    "legacy_comment": "入口称重（kg）"
+   },
+   {
+    "column": "extolllaneid",
+    "type": "text",
+    "legacy_comment": "出口车道编号"
+   },
+   {
+    "column": "extollstationid",
+    "type": "text",
+    "legacy_comment": "出口收费站编号"
+   },
+   {
+    "column": "extollstationname",
+    "type": "text",
+    "legacy_comment": "出口收费站名称"
+   },
+   {
+    "column": "exvehicleclass",
+    "type": "smallint",
+    "legacy_comment": "出口车型分类（收费车型）"
+   },
+   {
+    "column": "exvehicleid",
+    "type": "text",
+    "legacy_comment": "出口车辆编号"
+   },
+   {
+    "column": "exvehicletype",
+    "type": "smallint",
+    "legacy_comment": "出口车辆类型代码"
+   },
+   {
+    "column": "exweight",
+    "type": "integer",
+    "legacy_comment": "出口称重（kg）"
+   },
+   {
+    "column": "trailpoints",
+    "type": "ARRAY",
+    "legacy_comment": "拟合轨迹点集合"
+   },
+   {
+    "column": "trailtype",
+    "type": "integer",
+    "legacy_comment": "轨迹类型"
+   }
+  ],
+  "added": [
+   {
+    "column": "big_id",
+    "type": "bigint",
+    "opt2_comment": "物理主键之一：64 位雪花 ID（1|41|10|12，epoch=2024-01-01T00:00:00Z）"
+   },
+   {
+    "column": "en_station_id",
+    "type": "smallint",
+    "opt2_comment": "入口收费站 ID（dim_toll.toll_id）"
+   },
+   {
+    "column": "ex_station_id",
+    "type": "smallint",
+    "opt2_comment": "出口收费站 ID（dim_toll.toll_id）"
+   },
+   {
+    "column": "en_lane_id",
+    "type": "smallint",
+    "opt2_comment": "入口车道号（legacy entolllaneid 末两位）"
+   },
+   {
+    "column": "ex_lane_id",
+    "type": "smallint",
+    "opt2_comment": "出口车道号（legacy extolllaneid 末两位）"
+   },
+   {
+    "column": "en_axle_count",
+    "type": "smallint",
+    "opt2_comment": "入口车轴数"
+   },
+   {
+    "column": "en_vehicle_class",
+    "type": "smallint",
+    "opt2_comment": "入口车型分类（收费车型）"
+   },
+   {
+    "column": "ex_vehicle_class",
+    "type": "smallint",
+    "opt2_comment": "出口车型分类（收费车型）"
+   },
+   {
+    "column": "en_vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "入口车辆类型代码"
+   },
+   {
+    "column": "ex_vehicle_type",
+    "type": "smallint",
+    "opt2_comment": "出口车辆类型代码"
+   },
+   {
+    "column": "en_weight",
+    "type": "integer",
+    "opt2_comment": "入口称重（kg）"
+   },
+   {
+    "column": "ex_weight",
+    "type": "integer",
+    "opt2_comment": "出口称重（kg）"
+   },
+   {
+    "column": "trail_type",
+    "type": "smallint",
+    "opt2_comment": "轨迹类型（0/1）"
+   },
+   {
+    "column": "point_count",
+    "type": "smallint",
+    "opt2_comment": "轨迹点数（trailpoints_bin 解码后的点数）"
+   },
+   {
+    "column": "plate",
+    "type": "character varying",
+    "opt2_comment": "车牌号（出口车牌优先，去 _颜色 后缀）"
+   },
+   {
+    "column": "trailpoints_bin",
+    "type": "bytea",
+    "opt2_comment": "轨迹点 codec v2 二进制：byte0=0x02, byte1=N；每点 dt_ms(zigzag varint)+16B point_uuid+loc_id(uvarint)+lon_i/lat_i(delta zigzag varint)+speed(1B,255=null)+flags(1B: bit0-1 state, bit2-3 direction, bit4-5 flags[bit0=state 扩展位,bit1=坐标缺失])"
+   }
+  ]
+ },
+ "search_sync_outbox": {
+  "legacy_count": 13,
+  "opt2_count": 13,
+  "dropped_count": 0,
+  "dropped": [],
+  "added": []
+ }
+}

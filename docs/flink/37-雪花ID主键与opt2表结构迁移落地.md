@@ -241,3 +241,5 @@ python3 cutover_smoke.py > /tmp/cutover_smoke_report.json
 5. **轨迹分区粒度**：小数据量下 60 个日分区 × 5 索引开销显著，生产可按保留期/查询回放评估日分区 vs 月分区，并考虑减少分区上的二级索引。
 6. **outbox payload v4**：本轮保持原 JSON（ES 契约不变）；v4 短字段改名需与 ES 模板/relay 一起评估。
 7. **校验脚本局限**：`validate_opt2.py` 面向 `jl_data01` 下 legacy 原名 + `*_opt2` 影子表运行（切名前）；切名后复跑需先 `005_rollback.sql` 或改表名。
+8. **字段缺失核对**：opt2 与原表的逐列归属（480 列：保留 217 / dim 外置 32 / 拆分 3 / 去除 228）及 14 个疑似遗漏字段见
+   [38-opt2字段缺失核对与去除理由.md](38-opt2字段缺失核对与去除理由.md)。
