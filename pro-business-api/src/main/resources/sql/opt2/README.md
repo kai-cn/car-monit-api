@@ -54,3 +54,17 @@ python3 cutover_smoke.py > /tmp/cutover_smoke_report.json
 # 单独补字段注释（可重复执行）
 psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_column_comments.sql
 ```
+
+## 未提交的工作树扩展（重设计，见 docs/flink/39-opt2省略与疑似遗漏字段重设计.md）
+
+> 当前工作树（未提交 git）已在原 opt2 基础上扩展：
+> 主表补 18 列（10 张主表合计 244 → 262 列）+ 新增 4 张 1:1 扩展表（`prov_ext` 9 列 / `fee_ext` 75 列 / `enter_ext` 8 列 / `exit_ext` 22 列）。
+> `001/002/003/004/005/006`、`migrate_opt2.py`、`validate_opt2.py`（268 项校验）、`cutover_smoke.py` 均已同步。
+> 扩展表命名：迁移期为 `*_ext_opt2`，切名后为 `*_ext`（无 legacy 对应表，切名只改 ext 表名不改 legacy）。
+> 所有脚本支持环境变量 `PGDATABASE` 指定库（默认 `traffic`）；隔离验证库 `opt2_design` 可用
+> `docs/flink/evidence/20261224-opt2-migration/design/run_design_verify.sh` 一键重建复现。
+>
+> **金额口径（业务已确认，单位：元）**：主表金额/数字列统一 `integer`（`round(col)::integer`，不做 ×100 存分；
+> 基准小数部分全为 0，整数化无损）；ext 表数字/金额列由 `numeric` 统一整数化与主表对齐，
+> 仅 `balance_after`/`balance_before`/`card_fee_sum_after`/`card_fee_sum_before` 因 max `4,294,967,295.00` 超 int4 用 `bigint`。
+> 比例/坐标缩放列维持原口径（`fee_rate`/`load_rate` ×10000、`lon`/`lat` ×1000000，非金额）。

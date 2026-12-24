@@ -3,4 +3,4 @@
 set -euo pipefail
 export PGPASSWORD="${PGPASSWORD:-pg-test-2026}"
 export PGCLIENTENCODING=UTF8
-psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f "$1"
+psql -h 127.0.0.1 -p 5433 -U postgres -d "${PGDATABASE:-traffic}" -v ON_ERROR_STOP=1 -f "$1"

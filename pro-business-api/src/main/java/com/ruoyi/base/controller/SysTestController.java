@@ -363,5 +363,15 @@ public class SysTestController extends BaseController {
         log.info("每天凌晨4点30执行（同步可疑车辆到redis）结束 " +new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
     }
 
+    /**
+     * 推送可疑车辆到 backend
+     */
+    @GetMapping(value = "/syncSuspiciousCarDB")
+    public void syncSuspiciousCarDB() {
+        log.info("推送可疑车辆到backend开始 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        sysUtilService.syncSuspiciousCarDB();
+        log.info("推送可疑车辆到backend结束 " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+    }
+
 
 }

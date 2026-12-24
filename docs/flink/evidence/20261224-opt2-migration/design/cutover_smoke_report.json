@@ -1,0 +1,648 @@
+{
+ "steps": [
+  {
+   "label": "pre-cutover (shadow)",
+   "tables": {
+    "ods_rt_szdn_snapshot_flow_addcode": {
+     "relkind": "r",
+     "columns": 43,
+     "rows": 936
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+     "relkind": "r",
+     "columns": 82,
+     "rows": 356
+    },
+    "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+     "relkind": "r",
+     "columns": 34,
+     "rows": 851
+    },
+    "ods_lwzxsfsj_fee_records_01": {
+     "relkind": "r",
+     "columns": 136,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01": {
+     "relkind": "r",
+     "columns": 35,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01": {
+     "relkind": "r",
+     "columns": 67,
+     "rows": 270
+    },
+    "ods_szdn_province_border_vehicle_weight_newstructure": {
+     "relkind": "r",
+     "columns": 32,
+     "rows": 300
+    },
+    "ods_cxzt_fwqclls": {
+     "relkind": "r",
+     "columns": 18,
+     "rows": 3
+    },
+    "zdata_trail_fitting": {
+     "relkind": "r",
+     "columns": 20,
+     "rows": 682
+    },
+    "search_sync_outbox": {
+     "relkind": "r",
+     "columns": 13,
+     "rows": 2159
+    },
+    "ods_raw_event_archive": {
+     "exists": false
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_records_01_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_station_enter_01_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_station_exit_01_ext": {
+     "exists": false
+    }
+   },
+   "shadow_tables_left": 15,
+   "legacy_tables_left": 0
+  },
+  {
+   "label": "after-cutover (opt2 live)",
+   "tables": {
+    "ods_rt_szdn_snapshot_flow_addcode": {
+     "relkind": "r",
+     "columns": 27,
+     "rows": 936
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+     "relkind": "r",
+     "columns": 44,
+     "rows": 356
+    },
+    "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+     "relkind": "r",
+     "columns": 23,
+     "rows": 851
+    },
+    "ods_lwzxsfsj_fee_records_01": {
+     "relkind": "r",
+     "columns": 41,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01": {
+     "relkind": "r",
+     "columns": 20,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01": {
+     "relkind": "r",
+     "columns": 34,
+     "rows": 270
+    },
+    "ods_szdn_province_border_vehicle_weight_newstructure": {
+     "relkind": "r",
+     "columns": 25,
+     "rows": 300
+    },
+    "ods_cxzt_fwqclls": {
+     "relkind": "r",
+     "columns": 16,
+     "rows": 3
+    },
+    "zdata_trail_fitting": {
+     "relkind": "p",
+     "columns": 19,
+     "rows": 682
+    },
+    "search_sync_outbox": {
+     "relkind": "r",
+     "columns": 13,
+     "rows": 2159
+    },
+    "ods_raw_event_archive": {
+     "relkind": "r",
+     "columns": 14,
+     "rows": 0
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext": {
+     "relkind": "r",
+     "columns": 9,
+     "rows": 356
+    },
+    "ods_lwzxsfsj_fee_records_01_ext": {
+     "relkind": "r",
+     "columns": 75,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01_ext": {
+     "relkind": "r",
+     "columns": 8,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01_ext": {
+     "relkind": "r",
+     "columns": 22,
+     "rows": 270
+    }
+   },
+   "shadow_tables_left": 0,
+   "legacy_tables_left": 10
+  },
+  {
+   "label": "after-rollback (legacy live)",
+   "tables": {
+    "ods_rt_szdn_snapshot_flow_addcode": {
+     "relkind": "r",
+     "columns": 43,
+     "rows": 936
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+     "relkind": "r",
+     "columns": 82,
+     "rows": 356
+    },
+    "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+     "relkind": "r",
+     "columns": 34,
+     "rows": 851
+    },
+    "ods_lwzxsfsj_fee_records_01": {
+     "relkind": "r",
+     "columns": 136,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01": {
+     "relkind": "r",
+     "columns": 35,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01": {
+     "relkind": "r",
+     "columns": 67,
+     "rows": 270
+    },
+    "ods_szdn_province_border_vehicle_weight_newstructure": {
+     "relkind": "r",
+     "columns": 32,
+     "rows": 300
+    },
+    "ods_cxzt_fwqclls": {
+     "relkind": "r",
+     "columns": 18,
+     "rows": 3
+    },
+    "zdata_trail_fitting": {
+     "relkind": "r",
+     "columns": 20,
+     "rows": 682
+    },
+    "search_sync_outbox": {
+     "relkind": "r",
+     "columns": 13,
+     "rows": 2159
+    },
+    "ods_raw_event_archive": {
+     "exists": false
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_records_01_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_station_enter_01_ext": {
+     "exists": false
+    },
+    "ods_lwzxsfsj_fee_station_exit_01_ext": {
+     "exists": false
+    }
+   },
+   "shadow_tables_left": 15,
+   "legacy_tables_left": 0
+  },
+  {
+   "label": "final-cutover (opt2 live)",
+   "tables": {
+    "ods_rt_szdn_snapshot_flow_addcode": {
+     "relkind": "r",
+     "columns": 27,
+     "rows": 936
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode": {
+     "relkind": "r",
+     "columns": 44,
+     "rows": 356
+    },
+    "ods_rt_szdn_snapshot_flow_stationcapture_addcode": {
+     "relkind": "r",
+     "columns": 23,
+     "rows": 851
+    },
+    "ods_lwzxsfsj_fee_records_01": {
+     "relkind": "r",
+     "columns": 41,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01": {
+     "relkind": "r",
+     "columns": 20,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01": {
+     "relkind": "r",
+     "columns": 34,
+     "rows": 270
+    },
+    "ods_szdn_province_border_vehicle_weight_newstructure": {
+     "relkind": "r",
+     "columns": 25,
+     "rows": 300
+    },
+    "ods_cxzt_fwqclls": {
+     "relkind": "r",
+     "columns": 16,
+     "rows": 3
+    },
+    "zdata_trail_fitting": {
+     "relkind": "p",
+     "columns": 19,
+     "rows": 682
+    },
+    "search_sync_outbox": {
+     "relkind": "r",
+     "columns": 13,
+     "rows": 2159
+    },
+    "ods_raw_event_archive": {
+     "relkind": "r",
+     "columns": 14,
+     "rows": 0
+    },
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext": {
+     "relkind": "r",
+     "columns": 9,
+     "rows": 356
+    },
+    "ods_lwzxsfsj_fee_records_01_ext": {
+     "relkind": "r",
+     "columns": 75,
+     "rows": 1016
+    },
+    "ods_lwzxsfsj_fee_station_enter_01_ext": {
+     "relkind": "r",
+     "columns": 8,
+     "rows": 317
+    },
+    "ods_lwzxsfsj_fee_station_exit_01_ext": {
+     "relkind": "r",
+     "columns": 22,
+     "rows": 270
+    }
+   },
+   "shadow_tables_left": 0,
+   "legacy_tables_left": 10
+  }
+ ],
+ "explain": {
+  "gantry_plate_time": [
+   "Limit  (cost=0.27..8.29 rows=1 width=660) (actual time=0.026..0.026 rows=0.00 loops=1)",
+   "  Buffers: shared hit=2",
+   "  ->  Index Scan Backward using ix_opt2_flow_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode  (cost=0.27..8.29 rows=1 width=660) (actual time=0.025..0.025 rows=0.00 loops=1)",
+   "        Index Cond: ((plate)::text = '赣B21E85'::text)",
+   "        Index Searches: 1",
+   "        Buffers: shared hit=2",
+   "Planning:",
+   "  Buffers: shared hit=43",
+   "Planning Time: 0.126 ms",
+   "Execution Time: 0.036 ms"
+  ],
+  "fee_plate_time": [
+   "Limit  (cost=15.78..15.79 rows=4 width=282) (actual time=0.035..0.035 rows=1.00 loops=1)",
+   "  Buffers: shared hit=6",
+   "  ->  Sort  (cost=15.78..15.79 rows=4 width=282) (actual time=0.034..0.034 rows=1.00 loops=1)",
+   "        Sort Key: transtime DESC",
+   "        Sort Method: quicksort  Memory: 25kB",
+   "        Buffers: shared hit=6",
+   "        ->  Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01  (cost=4.31..15.74 rows=4 width=282) (actual time=0.014..0.014 rows=1.00 loops=1)",
+   "              Recheck Cond: ((plate)::text = '赣B21E85'::text)",
+   "              Heap Blocks: exact=1",
+   "              Buffers: shared hit=3",
+   "              ->  Bitmap Index Scan on ix_opt2_flow_fee_plate_time  (cost=0.00..4.31 rows=4 width=0) (actual time=0.009..0.009 rows=1.00 loops=1)",
+   "                    Index Cond: ((plate)::text = '赣B21E85'::text)",
+   "                    Index Searches: 1",
+   "                    Buffers: shared hit=2",
+   "Planning Time: 0.075 ms",
+   "Execution Time: 0.052 ms"
+  ],
+  "outbox_pending": [
+   "Limit  (cost=0.12..42.05 rows=10 width=606) (actual time=0.001..0.002 rows=0.00 loops=1)",
+   "  Buffers: shared hit=1",
+   "  ->  Index Scan using ix_opt2_sync_outbox_pending on search_sync_outbox  (cost=0.12..92.35 rows=22 width=606) (actual time=0.001..0.001 rows=0.00 loops=1)",
+   "        Index Searches: 1",
+   "        Buffers: shared hit=1",
+   "Planning:",
+   "  Buffers: shared hit=11",
+   "Planning Time: 0.122 ms",
+   "Execution Time: 0.010 ms"
+  ],
+  "trail_plate_time": [
+   "Limit  (cost=10.75..70.94 rows=10 width=168) (actual time=0.514..0.520 rows=1.00 loops=1)",
+   "  Buffers: shared hit=84",
+   "  ->  Merge Append  (cost=10.75..745.10 rows=122 width=168) (actual time=0.513..0.519 rows=1.00 loops=1)",
+   "        Sort Key: zdata_trail_fitting.extime DESC",
+   "        Buffers: shared hit=84",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251001_plate_extime_idx on zdata_trail_fitting_p20251001 zdata_trail_fitting_1  (cost=0.15..12.18 rows=2 width=168) (actual time=0.017..0.018 rows=1.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251002_plate_extime_idx on zdata_trail_fitting_p20251002 zdata_trail_fitting_2  (cost=0.15..12.18 rows=2 width=168) (actual time=0.009..0.009 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251003_plate_extime_idx on zdata_trail_fitting_p20251003 zdata_trail_fitting_3  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251004_plate_extime_idx on zdata_trail_fitting_p20251004 zdata_trail_fitting_4  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251005_plate_extime_idx on zdata_trail_fitting_p20251005 zdata_trail_fitting_5  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251006_plate_extime_idx on zdata_trail_fitting_p20251006 zdata_trail_fitting_6  (cost=0.15..12.18 rows=2 width=168) (actual time=0.018..0.018 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251007_plate_extime_idx on zdata_trail_fitting_p20251007 zdata_trail_fitting_7  (cost=0.15..12.18 rows=2 width=168) (actual time=0.025..0.025 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251008_plate_extime_idx on zdata_trail_fitting_p20251008 zdata_trail_fitting_8  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251009_plate_extime_idx on zdata_trail_fitting_p20251009 zdata_trail_fitting_9  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251010_plate_extime_idx on zdata_trail_fitting_p20251010 zdata_trail_fitting_10  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251011_plate_extime_idx on zdata_trail_fitting_p20251011 zdata_trail_fitting_11  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251012_plate_extime_idx on zdata_trail_fitting_p20251012 zdata_trail_fitting_12  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251013_plate_extime_idx on zdata_trail_fitting_p20251013 zdata_trail_fitting_13  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251014_plate_extime_idx on zdata_trail_fitting_p20251014 zdata_trail_fitting_14  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251015_plate_extime_idx on zdata_trail_fitting_p20251015 zdata_trail_fitting_15  (cost=0.15..12.18 rows=2 width=168) (actual time=0.014..0.014 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251016_plate_extime_idx on zdata_trail_fitting_p20251016 zdata_trail_fitting_16  (cost=0.15..12.18 rows=2 width=168) (actual time=0.042..0.042 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251017_plate_extime_idx on zdata_trail_fitting_p20251017 zdata_trail_fitting_17  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251018_plate_extime_idx on zdata_trail_fitting_p20251018 zdata_trail_fitting_18  (cost=0.15..12.18 rows=2 width=168) (actual time=0.005..0.005 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251019_plate_extime_idx on zdata_trail_fitting_p20251019 zdata_trail_fitting_19  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251020_plate_extime_idx on zdata_trail_fitting_p20251020 zdata_trail_fitting_20  (cost=0.15..12.18 rows=2 width=168) (actual time=0.011..0.011 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251021_plate_extime_idx on zdata_trail_fitting_p20251021 zdata_trail_fitting_21  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251022_plate_extime_idx on zdata_trail_fitting_p20251022 zdata_trail_fitting_22  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251023_plate_extime_idx on zdata_trail_fitting_p20251023 zdata_trail_fitting_23  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251024_plate_extime_idx on zdata_trail_fitting_p20251024 zdata_trail_fitting_24  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251025_plate_extime_idx on zdata_trail_fitting_p20251025 zdata_trail_fitting_25  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251026_plate_extime_idx on zdata_trail_fitting_p20251026 zdata_trail_fitting_26  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251027_plate_extime_idx on zdata_trail_fitting_p20251027 zdata_trail_fitting_27  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251028_plate_extime_idx on zdata_trail_fitting_p20251028 zdata_trail_fitting_28  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251029_plate_extime_idx on zdata_trail_fitting_p20251029 zdata_trail_fitting_29  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251030_plate_extime_idx on zdata_trail_fitting_p20251030 zdata_trail_fitting_30  (cost=0.15..12.18 rows=2 width=168) (actual time=0.008..0.008 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251031_plate_extime_idx on zdata_trail_fitting_p20251031 zdata_trail_fitting_31  (cost=0.15..12.18 rows=2 width=168) (actual time=0.005..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251101_plate_extime_idx on zdata_trail_fitting_p20251101 zdata_trail_fitting_32  (cost=0.15..12.18 rows=2 width=168) (actual time=0.005..0.005 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251102_plate_extime_idx on zdata_trail_fitting_p20251102 zdata_trail_fitting_33  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251103_plate_extime_idx on zdata_trail_fitting_p20251103 zdata_trail_fitting_34  (cost=0.15..12.18 rows=2 width=168) (actual time=0.005..0.005 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251104_plate_extime_idx on zdata_trail_fitting_p20251104 zdata_trail_fitting_35  (cost=0.15..12.18 rows=2 width=168) (actual time=0.011..0.011 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251105_plate_extime_idx on zdata_trail_fitting_p20251105 zdata_trail_fitting_36  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251106_plate_extime_idx on zdata_trail_fitting_p20251106 zdata_trail_fitting_37  (cost=0.15..12.18 rows=2 width=168) (actual time=0.005..0.005 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251107_plate_extime_idx on zdata_trail_fitting_p20251107 zdata_trail_fitting_38  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251108_plate_extime_idx on zdata_trail_fitting_p20251108 zdata_trail_fitting_39  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251109_plate_extime_idx on zdata_trail_fitting_p20251109 zdata_trail_fitting_40  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251110_plate_extime_idx on zdata_trail_fitting_p20251110 zdata_trail_fitting_41  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251111_plate_extime_idx on zdata_trail_fitting_p20251111 zdata_trail_fitting_42  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251112_plate_extime_idx on zdata_trail_fitting_p20251112 zdata_trail_fitting_43  (cost=0.15..12.18 rows=2 width=168) (actual time=0.009..0.009 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251113_plate_extime_idx on zdata_trail_fitting_p20251113 zdata_trail_fitting_44  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251114_plate_extime_idx on zdata_trail_fitting_p20251114 zdata_trail_fitting_45  (cost=0.28..20.34 rows=4 width=168) (actual time=0.018..0.018 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251115_plate_extime_idx on zdata_trail_fitting_p20251115 zdata_trail_fitting_46  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251116_plate_extime_idx on zdata_trail_fitting_p20251116 zdata_trail_fitting_47  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251117_plate_extime_idx on zdata_trail_fitting_p20251117 zdata_trail_fitting_48  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251118_plate_extime_idx on zdata_trail_fitting_p20251118 zdata_trail_fitting_49  (cost=0.15..12.18 rows=2 width=168) (actual time=0.009..0.010 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251119_plate_extime_idx on zdata_trail_fitting_p20251119 zdata_trail_fitting_50  (cost=0.15..12.18 rows=2 width=168) (actual time=0.013..0.013 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251120_plate_extime_idx on zdata_trail_fitting_p20251120 zdata_trail_fitting_51  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251121_plate_extime_idx on zdata_trail_fitting_p20251121 zdata_trail_fitting_52  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251122_plate_extime_idx on zdata_trail_fitting_p20251122 zdata_trail_fitting_53  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251123_plate_extime_idx on zdata_trail_fitting_p20251123 zdata_trail_fitting_54  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251124_plate_extime_idx on zdata_trail_fitting_p20251124 zdata_trail_fitting_55  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251125_plate_extime_idx on zdata_trail_fitting_p20251125 zdata_trail_fitting_56  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251126_plate_extime_idx on zdata_trail_fitting_p20251126 zdata_trail_fitting_57  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251127_plate_extime_idx on zdata_trail_fitting_p20251127 zdata_trail_fitting_58  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "        ->  Index Scan Backward using zdata_trail_fitting_p20251128_plate_extime_idx on zdata_trail_fitting_p20251128 zdata_trail_fitting_59  (cost=0.15..12.18 rows=2 width=168) (actual time=0.006..0.006 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=1",
+   "        ->  Index Scan Backward using zdata_trail_fitting_pdefault_plate_extime_idx on zdata_trail_fitting_pdefault zdata_trail_fitting_60  (cost=0.15..12.18 rows=2 width=168) (actual time=0.007..0.007 rows=0.00 loops=1)",
+   "              Index Cond: ((plate)::text = '赣K05828'::text)",
+   "              Index Searches: 1",
+   "              Buffers: shared hit=2",
+   "Planning:",
+   "  Buffers: shared hit=120",
+   "Planning Time: 2.864 ms",
+   "Execution Time: 0.915 ms"
+  ]
+ },
+ "trail_constraints": [
+  [
+   "pk_opt2_trail_fitting",
+   "p"
+  ],
+  [
+   "uq_opt2_trail_fitting_cid_extime",
+   "u"
+  ],
+  [
+   "zdata_trail_fitting_opt2_big_id_not_null",
+   "n"
+  ],
+  [
+   "zdata_trail_fitting_opt2_extime_not_null",
+   "n"
+  ]
+ ],
+ "indexes_sample": [
+  "ix_opt2_flow_gantry_plate_time",
+  "ix_opt2_flow_gantry_time",
+  "ix_opt2_sync_outbox_pending",
+  "ix_opt2_trail_fitting_cid",
+  "ix_opt2_trail_fitting_plate_time",
+  "ix_opt2_trail_fitting_time",
+  "pk_opt2_flow_gantry",
+  "pk_opt2_sync_outbox",
+  "pk_opt2_trail_fitting",
+  "uq_opt2_flow_gantry_datauuid",
+  "uq_opt2_sync_outbox_event_id",
+  "uq_opt2_trail_fitting_cid_extime"
+ ],
+ "snowflake_samples": [
+  [
+   223273958768640000,
+   "(\"2025-09-08 02:51:00+00\",0,0)"
+  ],
+  [
+   223274558554112000,
+   "(\"2025-09-08 02:53:23+00\",0,0)"
+  ]
+ ]
+}

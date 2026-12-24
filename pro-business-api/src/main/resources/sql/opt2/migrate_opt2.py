@@ -280,7 +280,7 @@ def transform_weight(conn) -> None:
                       w."vehicleTypeCode", w."vehicleSpeed", w."isOverweight", w."axleNum",
                       w."overWeight", w."vehicleWeight", w."limitWeight", w."axleModel",
                       w."loadRate", w.grade_level, w."dataSource", w."dataType", w."plateNo",
-                      w."axleArray"
+                      w."axleArray", w."weighingImagesArry"
                FROM ods_szdn_province_border_vehicle_weight_newstructure w
                JOIN opt2_id_alloc a ON a.table_name='ods_szdn_province_border_vehicle_weight_newstructure'
                                    AND a.old_key = w.datauuid"""
@@ -294,7 +294,11 @@ def transform_weight(conn) -> None:
              plate_color, plate_type, vehicle_color, vehicle_type, vehicle_speed,
              is_overweight, axle_num, over_weight, vehicle_weight, limit_weight,
              axle_model, load_rate, grade_level, data_source, data_type, plate_no,
-             axle_array) = r
+             axle_array, weighing_images_raw) = r
+            weighing_images = None
+            if weighing_images_raw:
+                json.loads(weighing_images_raw)  # 校验为合法 JSON，非法则抛错
+                weighing_images = weighing_images_raw
             arr = json.loads(axle_array) if axle_array else []
             buf = bytearray([len(arr) & 0xFF])
             for a in arr:
@@ -324,15 +328,16 @@ def transform_weight(conn) -> None:
                 int(axle_model) if axle_model is not None else None,
                 int(round(float(load_rate) * 10000)) if load_rate is not None else None,
                 int(grade_level) if grade_level is not None else None,
-                ds.get(data_source), dt.get(data_type), plate, bytes(buf),
+                ds.get(data_source), dt.get(data_type), plate, bytes(buf), weighing_images,
             ))
         cur.executemany(
             """INSERT INTO ods_szdn_province_border_vehicle_weight_newstructure_opt2
                (big_id, datauuid, check_time, load_time, site_id, location_id, lane_no,
                 plate_color, plate_type, vehicle_color, vehicle_type, vehicle_speed,
                 is_overweight, axle_num, over_weight, vehicle_weight, limit_weight,
-                axle_model, load_rate, grade_level, data_source, data_type, plate, axle_weights_bin)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                axle_model, load_rate, grade_level, data_source, data_type, plate, axle_weights_bin,
+                weighing_images)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)""",
             out,
         )
         if dirty_plates:
@@ -469,8 +474,15 @@ def write_progress(conn) -> None:
         ("zdata_trail_fitting", "zdata_trail_fitting_opt2"),
         ("search_sync_outbox", "search_sync_outbox_opt2"),
     ]
+    ext_pairs = [
+        ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2"),
+        ("ods_lwzxsfsj_fee_records_01", "ods_lwzxsfsj_fee_records_01_ext_opt2"),
+        ("ods_lwzxsfsj_fee_station_enter_01", "ods_lwzxsfsj_fee_station_enter_01_ext_opt2"),
+        ("ods_lwzxsfsj_fee_station_exit_01", "ods_lwzxsfsj_fee_station_exit_01_ext_opt2"),
+    ]
     with conn.cursor() as cur:
-        for legacy, opt2 in pairs:
+        for legacy, opt2 in pairs + ext_pairs:
+            is_ext = (legacy, opt2) in ext_pairs
             pk_col = "id" if opt2 == "search_sync_outbox_opt2" else "big_id"
             cur.execute(f"SELECT count(*) FROM jl_data01.{legacy}")
             lc = cur.fetchone()[0]
@@ -478,12 +490,16 @@ def write_progress(conn) -> None:
             oc = cur.fetchone()[0]
             cur.execute(f"SELECT md5(coalesce(string_agg({pk_col}::text, ',' ORDER BY {pk_col}), '')) FROM jl_data01.{opt2}")
             ck = cur.fetchone()[0]
+            if is_ext:
+                status = "OK" if oc == lc else ("EXT_SPARSE_OK" if oc < lc else "EXT_MISMATCH")
+            else:
+                status = "OK" if lc == oc else "MISMATCH"
             cur.execute(
                 "INSERT INTO opt2_migration_progress (table_name, legacy_rows, opt2_rows, checksum, status) "
                 "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (table_name) DO UPDATE SET "
                 "legacy_rows=EXCLUDED.legacy_rows, opt2_rows=EXCLUDED.opt2_rows, "
                 "checksum=EXCLUDED.checksum, status=EXCLUDED.status, finished_at=now()",
-                (opt2, lc, oc, ck, "OK" if lc == oc else "MISMATCH"),
+                (opt2, lc, oc, ck, status),
             )
         conn.commit()
 

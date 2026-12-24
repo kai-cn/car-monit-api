@@ -1,0 +1,15 @@
+[sql] ok 001_shadow_ddl.sql
+[sql] ok 002_dict_seed.sql
+[alloc] ods_rt_szdn_snapshot_flow_addcode: 936
+[alloc] ods_rt_szdn_snapshot_flow_provcapture_addcode: 356
+[alloc] ods_rt_szdn_snapshot_flow_stationcapture_addcode: 851
+[alloc] ods_lwzxsfsj_fee_records_01: 1016
+[alloc] ods_lwzxsfsj_fee_station_enter_01: 317
+[alloc] ods_lwzxsfsj_fee_station_exit_01: 270
+[alloc] ods_szdn_province_border_vehicle_weight_newstructure: 300
+[alloc] ods_cxzt_fwqclls: 3
+[alloc] zdata_trail_fitting: 682
+[alloc] search_sync_outbox: 2159
+[sql] ok 003_transform_ods.sql
+[weight] rows=300 dirty_plate_rows=200 bad_axle=0
+[trail] rows=682 points_encoded=11139 unmatched_points=0

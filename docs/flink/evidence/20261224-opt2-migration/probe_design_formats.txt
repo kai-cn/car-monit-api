@@ -1,0 +1,45 @@
+Pager usage is off.
+SET
+                k                 |  v  
+----------------------------------+-----
+ enter.specialtype_bad_int        | 0
+ exit.actualfeeclass_bad_int      | 0
+ exit.feeboardplay_bad_int        | 0
+ exit.identification_bad_int      | 0
+ exit.obusign_bad_int             | 0
+ exit.paytype_bad_int             | 0
+ exit.specialtype_bad_int         | 0
+ exit.splitprovince_bad_json      | 0
+ fee.algorithmidentifier_bad_int  | 0
+ fee.antennaid_bad_int            | 0
+ fee.cid_format_bad               | 0
+ fee.computerorder_bad_int        | 0
+ fee.cpucardtype_bad_int          | 0
+ fee.cpu_end_date_bad             | 117
+ fee.cpu_start_date_bad           | 117
+ fee.enlanetype_bad_hex           | 0
+ fee.feecalcresult_bad_int        | 0
+ fee.feecalcspecial_bad_int       | 0
+ fee.feecalcspecials_bad_int      | 0
+ fee.obu_end_date_bad             | 19
+ fee.obuinfotyperead_bad_int      | 0
+ fee.obuinfotypewrite_bad_int     | 0
+ fee.obusign_bad_int              | 0
+ fee.obu_start_date_bad           | 0
+ fee.ratecompute_bad_int          | 0
+ fee.readciphertextverify_bad_int | 0
+ fee.vehicleclass_bad_int         | 0
+ fee.vehicletype_bad_int          | 0
+ prov.attached_bad_json           | 0
+ prov.extendattribute_bad_json    | 0
+ weight.weighingImages_bad_json   | 0
+(31 rows)
+
+                k                |  v  
+---------------------------------+-----
+ prov.extendattribute_jsonb_ok   | 3
+ prov.attached_jsonb_ok          | 3
+ weight.weighing_images_jsonb_ok | 300
+ exit.splitprovince_jsonb_ok     | 269
+(4 rows)
+

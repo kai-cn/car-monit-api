@@ -19,16 +19,166 @@ sys.path.insert(0, HERE)
 from migrate_opt2 import CONN, decode_trailpoints_v2, STATE_TYPE_INDEX  # noqa: E402
 
 TABLES = [
-    ("ods_rt_szdn_snapshot_flow_addcode", "ods_rt_szdn_snapshot_flow_addcode_opt2", "big_id", 26),
-    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2", "big_id", 38),
-    ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2", "big_id", 22),
-    ("ods_lwzxsfsj_fee_records_01", "ods_lwzxsfsj_fee_records_01_opt2", "big_id", 34),
+    ("ods_rt_szdn_snapshot_flow_addcode", "ods_rt_szdn_snapshot_flow_addcode_opt2", "big_id", 27),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2", "big_id", 44),
+    ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2", "big_id", 23),
+    ("ods_lwzxsfsj_fee_records_01", "ods_lwzxsfsj_fee_records_01_opt2", "big_id", 41),
     ("ods_lwzxsfsj_fee_station_enter_01", "ods_lwzxsfsj_fee_station_enter_01_opt2", "big_id", 20),
-    ("ods_lwzxsfsj_fee_station_exit_01", "ods_lwzxsfsj_fee_station_exit_01_opt2", "big_id", 32),
-    ("ods_szdn_province_border_vehicle_weight_newstructure", "ods_szdn_province_border_vehicle_weight_newstructure_opt2", "big_id", 24),
+    ("ods_lwzxsfsj_fee_station_exit_01", "ods_lwzxsfsj_fee_station_exit_01_opt2", "big_id", 34),
+    ("ods_szdn_province_border_vehicle_weight_newstructure", "ods_szdn_province_border_vehicle_weight_newstructure_opt2", "big_id", 25),
     ("ods_cxzt_fwqclls", "ods_cxzt_fwqclls_opt2", "big_id", 16),
     ("zdata_trail_fitting", "zdata_trail_fitting_opt2", "big_id", 19),
     ("search_sync_outbox", "search_sync_outbox_opt2", "id", 13),
+]
+
+# 扩展明细表（重设计）：(主表, 扩展表 shadow 名, 期望列数, {ext列: (legacy列, 类型kind)})
+# kind: text=直接文本/数值同尺度；smallint_text=文本整数→smallint；json=jsonb 归一化比较；
+#       int_text=legacy numeric 按元 round 整数化→integer；bigint_text=同口径→bigint（超 int4 余额列）
+EXT_SPECS = {
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode": (
+        "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2", 9, {
+            "extend_attribute": ("extendattribute", "json"),
+            "attached": ("attached", "json"),
+            "plate_image_width": ("plateimagewidth", "text"),
+            "plate_image_height": ("plateimageheight", "text"),
+            "head_image_width": ("headimagewidth", "text"),
+            "head_image_height": ("headimageheight", "text"),
+            "side_image_width": ("sideimagewidth", "text"),
+            "side_image_height": ("sideimageheight", "text"),
+        }),
+    "ods_lwzxsfsj_fee_records_01": (
+        "ods_lwzxsfsj_fee_records_01_ext_opt2", 75, {
+            "algorithm_identifier": ("algorithmidentifier", "smallint_text"),
+            "antenna_id": ("antennaid", "smallint_text"),
+            "balance_after": ("balanceafter", "bigint_text"),
+            "balance_before": ("balancebefore", "bigint_text"),
+            "card_fee_sum_after": ("cardfeesumafter", "bigint_text"),
+            "card_fee_sum_before": ("cardfeesumbefore", "bigint_text"),
+            "computer_order": ("computerorder", "smallint_text"),
+            "consume_time": ("consumetime", "text"),
+            "cpu_card_id": ("cpucardid", "text"),
+            "cpu_card_type": ("cpucardtype", "smallint_text"),
+            "cpu_end_date": ("cpuenddate", "text"),
+            "cpu_issue_id": ("cpuissueid", "text"),
+            "cpu_net_id": ("cpunetid", "text"),
+            "cpu_start_date": ("cpustartdate", "text"),
+            "cpu_version": ("cpuversion", "text"),
+            "discount_fee_group": ("discountfeegroup", "text"),
+            "fee_calc_result": ("feecalcresult", "smallint_text"),
+            "fee_calc_special": ("feecalcspecial", "smallint_text"),
+            "fee_calc_specials": ("feecalcspecials", "smallint_text"),
+            "fee_group": ("feegroup", "text"),
+            "fee_info1": ("feeinfo1", "text"),
+            "fee_info2": ("feeinfo2", "text"),
+            "fee_info3": ("feeinfo3", "text"),
+            "fee_prov_begin_hex": ("feeprovbeginhex", "text"),
+            "fee_spare1": ("feespare1", "text"),
+            "fee_spare2": ("feespare2", "text"),
+            "gantry_hex_opposite": ("gantryhexopposite", "text"),
+            "key_version": ("keyversion", "text"),
+            "last_gantry_hex": ("lastgantryhex", "text"),
+            "nocard_times_after": ("nocardtimesafter", "text"),
+            "nocard_times_before": ("nocardtimesbefore", "text"),
+            "obu_electrical": ("obuelectrical", "text"),
+            "obu_end_date": ("obuenddate", "text"),
+            "obu_fee_sum_after": ("obufeesumafter", "int_text"),
+            "obu_fee_sum_before": ("obufeesumbefore", "int_text"),
+            "obu_info_type_read": ("obuinfotyperead", "smallint_text"),
+            "obu_info_type_write": ("obuinfotypewrite", "smallint_text"),
+            "obu_issue_id": ("obuissueid", "text"),
+            "obu_last_gantry_hex": ("obulastgantryhex", "text"),
+            "obu_mileage_after": ("obumileageafter", "int_text"),
+            "obu_mileage_before": ("obumileagebefore", "int_text"),
+            "obu_pay_fee_sum_after": ("obupayfeesumafter", "int_text"),
+            "obu_pay_fee_sum_before": ("obupayfeesumbefore", "int_text"),
+            "obu_prov_fee_sum_after": ("obuprovfeesumafter", "int_text"),
+            "obu_prov_fee_sum_before": ("obuprovfeesumbefore", "int_text"),
+            "obu_prov_pay_fee_sum_after": ("obuprovpayfeesumafter", "int_text"),
+            "obu_prov_pay_fee_sum_before": ("obuprovpayfeesumbefore", "int_text"),
+            "obu_prov_trade_succ_num_after": ("obuprovtradesuccnumafter", "text"),
+            "obu_prov_trade_succ_num_before": ("obuprovtradesuccnumbefore", "text"),
+            "obu_sign": ("obusign", "smallint_text"),
+            "obu_start_date": ("obustartdate", "text"),
+            "obu_state": ("obustate", "text"),
+            "obu_total_trade_succ_num_after": ("obutotaltradesuccnumafter", "text"),
+            "obu_total_trade_succ_num_before": ("obutotaltradesuccnumbefore", "text"),
+            "obu_version": ("obuversion", "text"),
+            "pay_fee_group": ("payfeegroup", "text"),
+            "prov_min_fee": ("provminfee", "int_text"),
+            "province_num_after": ("provincenumafter", "text"),
+            "province_num_before": ("provincenumbefore", "text"),
+            "rate_compute": ("ratecompute", "smallint_text"),
+            "read_ciphertext_verify": ("readciphertextverify", "smallint_text"),
+            "tac": ("tac", "text"),
+            "toll_interval_id": ("tollintervalid", "text"),
+            "toll_interval_sign": ("tollintervalsign", "text"),
+            "trade_read_ciphertext": ("tradereadciphertext", "text"),
+            "trade_write_ciphertext": ("tradewriteciphertext", "text"),
+            "trans_no": ("transno", "text"),
+            "vehicle_height": ("vehiclehight", "int_text"),
+            "vehicle_length": ("vehiclelength", "int_text"),
+            "vehicle_seat": ("vehicleseat", "text"),
+            "vehicle_sign": ("vehiclesign", "text"),
+            "vehicle_user_type": ("vehicleusertype", "smallint_text"),
+            "vehicle_width": ("vehiclewidth", "int_text"),
+            "verify_code": ("verifycode", "text"),
+        }),
+    "ods_lwzxsfsj_fee_station_enter_01": (
+        "ods_lwzxsfsj_fee_station_enter_01_ext_opt2", 8, {
+            "card_id": ("cardid", "text"),
+            "electrical_percentage": ("electricalpercentage", "text"),
+            "special_type": ("specialtype", "smallint_text"),
+            "tac": ("tac", "text"),
+            "vcount": ("vcount", "text"),
+            "vehicle_sign": ("vehiclesign", "text"),
+            "vehicle_sign_id": ("vehiclesignid", "text"),
+        }),
+    "ods_lwzxsfsj_fee_station_exit_01": (
+        "ods_lwzxsfsj_fee_station_exit_01_ext_opt2", 22, {
+            "actual_fee_class": ("actualfeeclass", "smallint_text"),
+            "electrical_percentage": ("electricalpercentage", "text"),
+            "en_vehicle_class": ("envehicleclass", "text"),
+            "fee_board_play": ("feeboardplay", "smallint_text"),
+            "identification": ("identification", "smallint_text"),
+            "media_no": ("mediano", "text"),
+            "no_card_count": ("nocardcount", "text"),
+            "obu_sign": ("obusign", "smallint_text"),
+            "obu_total_amount": ("obutotalamount", "text"),
+            "obu_total_discount_amount": ("obutotaldiscountamount", "text"),
+            "pay_card_id": ("paycardid", "text"),
+            "pay_type": ("paytype", "smallint_text"),
+            "prov_fee": ("provfee", "text"),
+            "short_fee": ("shortfee", "text"),
+            "short_fee_mileage": ("shortfeemileage", "text"),
+            "spc_rate_version": ("spcrateversion", "text"),
+            "special_type": ("specialtype", "smallint_text"),
+            "split_province": ("splitprovince", "json"),
+            "tac": ("tac", "text"),
+            "vehicle_sign": ("vehiclesign", "text"),
+            "vehicle_sign_id": ("vehiclesignid", "text"),
+        }),
+}
+
+# 重设计补列（主表）：(表, opt2 列, legacy 表达式, opt2 表达式, 类型)
+PROMOTED_CHECKS = [
+    ("ods_rt_szdn_snapshot_flow_addcode", "snap_picture_path", 'l.snappicturepath', 'o.snap_picture_path', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "special_vehicle", 'l.specialvehicle::text', 'o.special_vehicle::text', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "side_scene_type", 'l.sidescenetypecode::text', 'o.side_scene_type::text', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "head_scene_type", 'l.headscenetypecode::text', 'o.head_scene_type::text', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "head_image", 'l.headimage', 'o.head_image', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "plate_image", 'l.plateimage', 'o.plate_image', "text"),
+    ("ods_rt_szdn_snapshot_flow_provcapture_addcode", "side_image", 'l.sideimage', 'o.side_image', "text"),
+    ("ods_rt_szdn_snapshot_flow_stationcapture_addcode", "snap_picture_path", 'l.snappicturepath', 'o.snap_picture_path', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "vehicle_class", 'opt2_smallint(l.vehicleclass)::text', 'o.vehicle_class::text', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "vehicle_type", 'opt2_smallint(l.vehicletype)::text', 'o.vehicle_type::text', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "terminal_no", 'opt2_hex2bigint(l.terminalno)::text', 'o.terminal_no::text', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "terminal_trans_no", 'opt2_hex2bigint(l.terminaltransno)::text', 'o.terminal_trans_no::text', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "entry_lane_type",
+     "CASE WHEN btrim(l.enlanetype) ~ '^[0-9A-Fa-f]{1,2}$' THEN ('x' || lpad(upper(btrim(l.enlanetype)), 2, '0'))::bit(8)::integer::smallint::text END",
+     'o.entry_lane_type::text', "text"),
+    ("ods_lwzxsfsj_fee_records_01", "cid", 'left(btrim(l.cid), 36)', 'o.cid', "text"),
+    ("ods_lwzxsfsj_fee_station_exit_01", "en_axle_count", 'l.enaxlecount::text', 'o.en_axle_count::text', "text"),
+    ("ods_szdn_province_border_vehicle_weight_newstructure", "weighing_images", '(l."weighingImagesArry"::jsonb)::text', 'o.weighing_images::text', "text"),
 ]
 
 results = []
@@ -111,11 +261,11 @@ def main() -> None:
 
         # 5. 金额/重量/里程/坐标守恒
         sums = [
-            ("fee.fee", "SELECT round(sum(fee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
-            ("fee.payfee", "SELECT round(sum(payfee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(pay_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
-            ("fee.discountfee", "SELECT round(sum(discountfee)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(discount_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
-            ("fee.feemileage", "SELECT round(sum(feemileage)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee_mileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
-            ("fee.totalweight", "SELECT round(sum(totalweight)*100)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(total_weight)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.fee", "SELECT sum(round(fee))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.payfee", "SELECT sum(round(payfee))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(pay_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.discountfee", "SELECT sum(round(discountfee))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(discount_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.feemileage", "SELECT sum(round(feemileage))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(fee_mileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
+            ("fee.totalweight", "SELECT sum(round(totalweight))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01", "SELECT sum(total_weight)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"),
             ("exit.fee", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
             ("exit.payfee", "SELECT sum(payfee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(pay_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
             ("exit.transfee", "SELECT sum(transfee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
@@ -123,7 +273,7 @@ def main() -> None:
             ("exit.feemileage", "SELECT sum(feemileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee_mileage)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
             ("exit.feerate_x10000", "SELECT sum(round(feerate*10000))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01", "SELECT sum(fee_rate)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2"),
             ("enter.enweight", "SELECT sum(round(enweight))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01", "SELECT sum(en_weight)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2"),
-            ("enter.transfee_x100", "SELECT sum(round(transfee*100))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01", "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2"),
+            ("enter.trans_fee", "SELECT sum(round(transfee))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01", "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01_opt2"),
             ("weight.vehicle_weight", "SELECT sum(\"vehicleWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(vehicle_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
             ("weight.over_weight", "SELECT sum(\"overWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(over_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
             ("weight.limit_weight", "SELECT sum(\"limitWeight\")::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure", "SELECT sum(limit_weight)::bigint FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2"),
@@ -133,6 +283,57 @@ def main() -> None:
         ]
         for name, a_sql, b_sql in sums:
             check(cur, f"sum:{name}", scalar(cur, a_sql), scalar(cur, b_sql))
+
+        # 5.5 重设计校验：主表补列（逐列 md5 全量比对）+ 扩展明细表（逐列 md5 全量比对）
+        def hash_legacy(table, expr):
+            keycol = "datauuid" if table == "ods_szdn_province_border_vehicle_weight_newstructure" else "big_id"
+            return scalar(cur, f"""SELECT md5(coalesce(string_agg(coalesce({expr}, '<NULL>'), '|'
+                                      ORDER BY l."{keycol}"::text), '')) FROM jl_data01.{table} l""")
+
+        def hash_opt2(table, expr):
+            return scalar(cur, f"""SELECT md5(coalesce(string_agg(coalesce({expr}, '<NULL>'), '|'
+                                      ORDER BY m.old_key), ''))
+                                   FROM jl_data01.{table}_opt2 o
+                                   JOIN opt2_id_map m ON m.table_name = %s AND m.new_big_id = o.big_id""", (table,))
+
+        def hash_ext(ext_shadow, table, expr):
+            return scalar(cur, f"""SELECT md5(coalesce(string_agg(coalesce({expr}, '<NULL>'), '|'
+                                      ORDER BY m.old_key), ''))
+                                   FROM jl_data01.{ext_shadow} e
+                                   JOIN opt2_id_map m ON m.table_name = %s AND m.new_big_id = e.big_id""", (table,))
+
+        for table, col, lexpr, oexpr, _ in PROMOTED_CHECKS:
+            check(cur, f"promoted_hash:{table}.{col}", hash_legacy(table, lexpr), hash_opt2(table, oexpr))
+        check(cur, "sum:fee.trans_fee",
+              scalar(cur, "SELECT sum(round(transfee))::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01"),
+              scalar(cur, "SELECT sum(trans_fee)::bigint FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2"))
+        check(cur, "exit.obu_id_matched_rows",
+              scalar(cur, "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 l JOIN dim_obu obu ON obu.obu_sn = l.obuid"),
+              scalar(cur, "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2 WHERE obu_id IS NOT NULL"))
+        check(cur, "orphan:exit.obu_id", 0, scalar(cur, "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_opt2 t LEFT JOIN dim_obu d ON d.obu_id = t.obu_id WHERE t.obu_id IS NOT NULL AND d.obu_id IS NULL"))
+
+        for table, (ext_shadow, ncols, colmap) in EXT_SPECS.items():
+            check(cur, f"column_count:{ext_shadow}", ncols,
+                  scalar(cur, "SELECT count(*) FROM information_schema.columns WHERE table_schema='jl_data01' AND table_name=%s", (ext_shadow,)))
+            check(cur, f"row_count:{ext_shadow}",
+                  scalar(cur, f"SELECT count(*) FROM jl_data01.{table}"),
+                  scalar(cur, f"SELECT count(*) FROM jl_data01.{ext_shadow}"))
+            check(cur, f"orphan_ext:{ext_shadow}", 0,
+                  scalar(cur, f"SELECT count(*) FROM jl_data01.{ext_shadow} e LEFT JOIN jl_data01.{table}_opt2 o ON o.big_id = e.big_id WHERE o.big_id IS NULL"))
+            for ecol, (lcol, kind) in colmap.items():
+                if kind == "json":
+                    lexpr = f'(l."{lcol}"::jsonb)::text'
+                elif kind == "smallint_text":
+                    lexpr = f'opt2_smallint(l."{lcol}")::text'
+                elif kind == "int_text":
+                    lexpr = f'round(l."{lcol}")::integer::text'
+                elif kind == "bigint_text":
+                    lexpr = f'round(l."{lcol}")::bigint::text'
+                else:
+                    lexpr = f'l."{lcol}"::text'
+                h1 = hash_legacy(table, lexpr)
+                h2 = hash_ext(ext_shadow, table, f'e."{ecol}"::text')
+                check(cur, f"ext_hash:{table}.{ecol}", h1, h2)
 
         # 6. 字典孤儿
         orphans = [

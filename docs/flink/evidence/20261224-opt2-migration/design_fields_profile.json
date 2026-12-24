@@ -1,0 +1,2307 @@
+[
+ {
+  "table": "ods_rt_szdn_snapshot_flow_addcode",
+  "column": "snappicturepath",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 512,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 900,
+  "distinct": 899,
+  "max_len": 418,
+  "min_len": 98,
+  "samples": [
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20250908/36.100.131.8",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryXinluwei/20251114/36.103.206",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20251002/36.103.129.5"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "extendattribute",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 65533,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 3,
+  "distinct": 1,
+  "max_len": 133,
+  "min_len": 133,
+  "samples": [
+   "{\"coldchainVehicle\":0,\"containerVehicle\":0,\"containerCount\":0,\"tractorVehicle\":0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "specialvehicle",
+  "category": "unmapped",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 2,
+  "min": 0,
+  "max": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "plateimagewidth",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 4,
+  "min": 0,
+  "max": 185,
+  "samples": [
+   "171",
+   "172",
+   "185"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "attached",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 5000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 3,
+  "distinct": 3,
+  "max_len": 1373,
+  "min_len": 1310,
+  "samples": [
+   "{\"pic_Width\":1836,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":1535,\"car_",
+   "{\"pic_Width\":3964,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":3660,\"car_",
+   "{\"pic_Width\":6020,\"pic_Height\":1920,\"car_head_pos\":300,\"car_tail_pos\":5718,\"car_"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "sideimagewidth",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 4,
+  "min": 0,
+  "max": 6020,
+  "samples": [
+   "1836",
+   "6020",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "plateimageheight",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 4,
+  "min": 0,
+  "max": 62,
+  "samples": [
+   "55",
+   "0",
+   "62"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "headimageheight",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 2,
+  "min": 0,
+  "max": 2208,
+  "samples": [
+   "2208",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "sidescenetypecode",
+  "category": "unmapped",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 2,
+  "min": 0,
+  "max": 6,
+  "samples": [
+   "6",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "sidescenetype",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 128,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 356,
+  "distinct": 2,
+  "max_len": 5,
+  "min_len": 2,
+  "samples": [
+   "其他",
+   "单目-三目"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "headscenetypecode",
+  "category": "unmapped",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 2,
+  "min": 0,
+  "max": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "headscenetype",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 128,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 356,
+  "distinct": 2,
+  "max_len": 4,
+  "min_len": 2,
+  "samples": [
+   "其他",
+   "固定卡口"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "sideimageheight",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 2,
+  "min": 0,
+  "max": 1920,
+  "samples": [
+   "1920",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "plateimage",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 128,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 356,
+  "distinct": 348,
+  "max_len": 101,
+  "min_len": 99,
+  "samples": [
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.101.189.5_",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.101.188.5_",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.101.189.5_"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "sideimage",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 128,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 3,
+  "distinct": 3,
+  "max_len": 101,
+  "min_len": 101,
+  "samples": [
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250909/36.106.100.26"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "headimagewidth",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 356,
+  "distinct": 4,
+  "min": 0,
+  "max": 6020,
+  "samples": [
+   "1836",
+   "6020",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+  "column": "headimage",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 128,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 356,
+  "distinct": 349,
+  "max_len": 101,
+  "min_len": 99,
+  "samples": [
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250910/36.101.189.5_",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250910/36.121.40.5_0",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/provCapture/20250912/36.101.189.5_"
+  ]
+ },
+ {
+  "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+  "column": "snappicturepath",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 512,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 851,
+  "distinct": 821,
+  "max_len": 103,
+  "min_len": 99,
+  "samples": [
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250909/36.106.155",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250930/36.103.128",
+   "http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250908/36.105.104"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "algorithmidentifier",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "antennaid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 8,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "1",
+   "4",
+   "8"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "balanceafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 220,
+  "min": "0.00",
+  "max": "4294967295.00",
+  "samples": [
+   "4294859507.00",
+   "1998077265.00",
+   "298670934.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "balancebefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 229,
+  "min": "0.00",
+  "max": "4294967295.00",
+  "samples": [
+   "70659.00",
+   "1995547872.00",
+   "2146163826.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cardfeesumafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 392,
+  "min": "0.00",
+  "max": "4294967295.00",
+  "samples": [
+   "178510.00",
+   "35837.00",
+   "849.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cardfeesumbefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 370,
+  "min": "0.00",
+  "max": "4294967295.00",
+  "samples": [
+   "49263.00",
+   "165.00",
+   "29257.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "computerorder",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "consumetime",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 270,
+  "min": 0,
+  "max": 653,
+  "samples": [
+   "75",
+   "247",
+   "121"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpucardid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 233,
+  "max_len": 16,
+  "min_len": 16,
+  "samples": [
+   "2308223000749461",
+   "1921239306135743",
+   "2112230200078396"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpucardtype",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 3,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "0",
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpuenddate",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 20,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 209,
+  "max_len": 9,
+  "min_len": 1,
+  "samples": [
+   "20340203",
+   "20261227",
+   "20340429"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpuissueid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 25,
+  "max_len": 16,
+  "min_len": 2,
+  "samples": [
+   "D5E3BDAD33010001",
+   "BAD3C4CF41010001",
+   "BDADCEF724010001"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpunetid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 22,
+  "max_len": 4,
+  "min_len": 4,
+  "samples": [
+   "2301",
+   "1401",
+   "3601"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpustartdate",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 20,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 214,
+  "max_len": 9,
+  "min_len": 1,
+  "samples": [
+   "20220529",
+   "20241026",
+   "20211125"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cpuversion",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 14,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "24",
+   "48",
+   "5"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "discountfeegroup",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 266,
+  "max_len": 103,
+  "min_len": 1,
+  "samples": [
+   "75",
+   "13",
+   "21|103"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "enlanetype",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 966,
+  "distinct": 8,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "3",
+   "10",
+   "FF"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feecalcresult",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feecalcspecial",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 5,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "5",
+   "3",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feecalcspecials",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 4,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "5",
+   "3",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feegroup",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 485,
+  "max_len": 146,
+  "min_len": 2,
+  "samples": [
+   "354",
+   "1026",
+   "497"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feeinfo1",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 743,
+  "max_len": 326,
+  "min_len": 264,
+  "samples": [
+   "G:G151736058000120010|T:2025-10-01T05:18:00|ES:36013BC7|ET:2025-10-01T00:31:08|L",
+   "G:G151736031000820010|T:2025-09-30T14:15:47|ES:36012E1C|ET:2025-09-30T14:13:49|L",
+   "G:G004536002001820010|T:2024-12-22T23:59:09|ES:360109C5|ET:2024-12-22T22:21:15|L"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feeinfo2",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 19,
+  "max_len": 153,
+  "min_len": 1,
+  "samples": [
+   "0|0",
+   "0|0|0",
+   "1024|1024|1024|1024|1024|1024|1024|0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feeinfo3",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 340,
+  "max_len": 126,
+  "min_len": 6,
+  "samples": [
+   "391606",
+   "391410",
+   "387F11"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feeprovbeginhex",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 58,
+  "max_len": 6,
+  "min_len": 6,
+  "samples": [
+   "380627",
+   "380615",
+   "3BA80A"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feespare1",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 520,
+  "max_len": 6,
+  "min_len": 1,
+  "samples": [
+   "120860",
+   "877",
+   "53672"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "feespare2",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 217,
+  "max_len": 6,
+  "min_len": 1,
+  "samples": [
+   "38743",
+   "385642",
+   "121130"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "gantryhexopposite",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1015,
+  "distinct": 390,
+  "max_len": 13,
+  "min_len": 6,
+  "samples": [
+   "38A615",
+   "390C24",
+   "38051D"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "keyversion",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 4,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "0",
+   "00",
+   "41"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "lastgantryhex",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 495,
+  "distinct": 285,
+  "max_len": 6,
+  "min_len": 6,
+  "samples": [
+   "391410",
+   "397306",
+   "387F11"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "nocardtimesafter",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 731,
+  "distinct": 2,
+  "min": 0,
+  "max": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "nocardtimesbefore",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 731,
+  "distinct": 2,
+  "min": 0,
+  "max": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuelectrical",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 2,
+  "min": -1,
+  "max": 100,
+  "samples": [
+   "-1",
+   "100"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuenddate",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 20,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 311,
+  "max_len": 8,
+  "min_len": 8,
+  "samples": [
+   "20301130",
+   "20300109",
+   "20350909"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obufeesumafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 443,
+  "distinct": 319,
+  "min": "0.00",
+  "max": "268181.00",
+  "samples": [
+   "849.00",
+   "47248.00",
+   "12843.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obufeesumbefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 369,
+  "min": "0.00",
+  "max": "355491.00",
+  "samples": [
+   "849.00",
+   "143721.00",
+   "33019.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuinfotyperead",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 5,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "3",
+   "0",
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuinfotypewrite",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 4,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "0",
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuissueid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 39,
+  "max_len": 16,
+  "min_len": 2,
+  "samples": [
+   "D4C6C4CF53010001",
+   "BAFEC4CF43010001",
+   "C4FECFC464010001"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obulastgantryhex",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 714,
+  "distinct": 342,
+  "max_len": 6,
+  "min_len": 6,
+  "samples": [
+   "391606",
+   "391410",
+   "397306"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obumileageafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 531,
+  "min": "0.00",
+  "max": "1809283.00",
+  "samples": [
+   "326318.00",
+   "191397.00",
+   "46310.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obumileagebefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 499,
+  "min": "0.00",
+  "max": "1800907.00",
+  "samples": [
+   "279484.00",
+   "397138.00",
+   "314025.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obupayfeesumafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 393,
+  "min": "0.00",
+  "max": "393656.00",
+  "samples": [
+   "1039.00",
+   "180936.00",
+   "22698.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obupayfeesumbefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 369,
+  "min": "0.00",
+  "max": "391534.00",
+  "samples": [
+   "17159.00",
+   "17525.00",
+   "8616.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovfeesumafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 386,
+  "min": "0.00",
+  "max": "149673.00",
+  "samples": [
+   "849.00",
+   "47248.00",
+   "12843.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovfeesumbefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 365,
+  "min": "0.00",
+  "max": "148979.00",
+  "samples": [
+   "849.00",
+   "143721.00",
+   "74006.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovpayfeesumafter",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 387,
+  "min": "0.00",
+  "max": "157548.00",
+  "samples": [
+   "4234.00",
+   "9013.00",
+   "1039.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovpayfeesumbefore",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 731,
+  "distinct": 364,
+  "min": "0.00",
+  "max": "156818.00",
+  "samples": [
+   "36.00",
+   "22698.00",
+   "37402.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovtradesuccnumafter",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 57,
+  "min": 0,
+  "max": 56,
+  "samples": [
+   "13",
+   "28",
+   "39"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuprovtradesuccnumbefore",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 56,
+  "min": 0,
+  "max": 55,
+  "samples": [
+   "21",
+   "24",
+   "33"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obusign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 1,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obustartdate",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 20,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 308,
+  "max_len": 8,
+  "min_len": 8,
+  "samples": [
+   "20230518",
+   "20240828",
+   "20220601"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obustate",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 11,
+  "max_len": 4,
+  "min_len": 4,
+  "samples": [
+   "8001",
+   "A001",
+   "0000"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obutotaltradesuccnumafter",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 731,
+  "distinct": 95,
+  "min": 0,
+  "max": 159,
+  "samples": [
+   "118",
+   "123",
+   "8"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obutotaltradesuccnumbefore",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 731,
+  "distinct": 94,
+  "min": 0,
+  "max": 158,
+  "samples": [
+   "118",
+   "72",
+   "8"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "obuversion",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 13,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "32",
+   "2",
+   "48"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "payfeegroup",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 743,
+  "distinct": 426,
+  "max_len": 147,
+  "min_len": 2,
+  "samples": [
+   "354",
+   "730|407",
+   "909"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "provminfee",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 5,
+  "distinct": 5,
+  "min": "0.00",
+  "max": "100582.00",
+  "samples": [
+   "0.00",
+   "100582.00",
+   "11908.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "provincenumafter",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 9,
+  "min": 0,
+  "max": 11,
+  "samples": [
+   "3",
+   "11",
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "provincenumbefore",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 1016,
+  "distinct": 9,
+  "min": 0,
+  "max": 10,
+  "samples": [
+   "3",
+   "10",
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "ratecompute",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "readciphertextverify",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 2,
+  "max_len": 2,
+  "min_len": 1,
+  "samples": [
+   "-1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "tac",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 461,
+  "max_len": 8,
+  "min_len": 8,
+  "samples": [
+   "796A18C3",
+   "51816051",
+   "927AA8ED"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "terminalno",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 629,
+  "max_len": 12,
+  "min_len": 12,
+  "samples": [
+   "21360000A503",
+   "21360002B150",
+   "21360000A9B4"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "terminaltransno",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 447,
+  "max_len": 8,
+  "min_len": 7,
+  "samples": [
+   "00344E76",
+   "0012DD0E",
+   "0025502B"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "tollintervalid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 437,
+  "max_len": 543,
+  "min_len": 16,
+  "samples": [
+   "G452136001001620",
+   "G601136060000410|G601136049000110",
+   "G006036006000320"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "tollintervalsign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 17,
+  "max_len": 63,
+  "min_len": 1,
+  "samples": [
+   "2|1|1",
+   "1",
+   "4|4|1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "tradereadciphertext",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 730,
+  "distinct": 606,
+  "max_len": 16,
+  "min_len": 16,
+  "samples": [
+   "DCFB435BFFF3CF38",
+   "67757CE0308D22AF",
+   "562464080D91D5AC"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "tradewriteciphertext",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 730,
+  "distinct": 693,
+  "max_len": 16,
+  "min_len": 16,
+  "samples": [
+   "A970217E61671627",
+   "DCFB435BFFF3CF38",
+   "67757CE0308D22AF"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "transfee",
+  "category": "unmapped",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 145,
+  "min": "0.00",
+  "max": "5363.00",
+  "samples": [
+   "2921.00",
+   "583.00",
+   "518.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "transno",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 488,
+  "max_len": 5,
+  "min_len": 1,
+  "samples": [
+   "35623",
+   "13",
+   "49234"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehicleclass",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 10,
+  "max_len": 3,
+  "min_len": 1,
+  "samples": [
+   "1",
+   "4",
+   "255"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehiclehight",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 59,
+  "min": "0.00",
+  "max": "255.00",
+  "samples": [
+   "30.00",
+   "148.00",
+   "162.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehiclelength",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 84,
+  "min": "0.00",
+  "max": "65535.00",
+  "samples": [
+   "6255.00",
+   "51.00",
+   "44.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehicleseat",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 75,
+  "max_len": 8,
+  "min_len": 1,
+  "samples": [
+   "25000",
+   "16777215",
+   "39400"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehiclesign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 3,
+  "max_len": 4,
+  "min_len": 4,
+  "samples": [
+   "0xff",
+   "0x04",
+   "0x00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehicletype",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 14,
+  "max_len": 3,
+  "min_len": 1,
+  "samples": [
+   "12",
+   "21",
+   "13"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehicleusertype",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 731,
+  "distinct": 8,
+  "max_len": 3,
+  "min_len": 1,
+  "samples": [
+   "255",
+   "8",
+   "6"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "vehiclewidth",
+  "category": "omitted",
+  "data_type": "numeric",
+  "char_len": null,
+  "num_precision": 18,
+  "num_scale": 2,
+  "non_null": 1016,
+  "distinct": 43,
+  "min": "0.00",
+  "max": "255.00",
+  "samples": [
+   "246.00",
+   "186.00",
+   "36.00"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "verifycode",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1016,
+  "distinct": 5,
+  "max_len": 19,
+  "min_len": 1,
+  "samples": [
+   "0",
+   "1.2.2|1.1.022:10:02",
+   "1.2.2|1.2.202:35:51"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_records_01",
+  "column": "cid",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 64,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 816,
+  "distinct": 816,
+  "max_len": 32,
+  "min_len": 32,
+  "samples": [
+   "58edf33a4e0548c28686fc80f3169865",
+   "ece0778a5036437da87501166642b116",
+   "f0ede25de06c4f63b5a5a395becee0f0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "cardid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 313,
+  "distinct": 312,
+  "max_len": 20,
+  "min_len": 3,
+  "samples": [
+   "36012338230200152250",
+   "2101019700653707",
+   "15012312232021023875"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "electricalpercentage",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 316,
+  "distinct": 12,
+  "min": -1,
+  "max": 100,
+  "samples": [
+   "96",
+   "-1",
+   "60"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "specialtype",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 1,
+  "distinct": 1,
+  "max_len": 3,
+  "min_len": 3,
+  "samples": [
+   "117"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "tac",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 315,
+  "distinct": 176,
+  "max_len": 8,
+  "min_len": 8,
+  "samples": [
+   "1851514A",
+   "4ED92247",
+   "AE11FDA2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "vcount",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 317,
+  "distinct": 2,
+  "min": 0,
+  "max": 1,
+  "samples": [
+   "1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "vehiclesign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 317,
+  "distinct": 2,
+  "max_len": 4,
+  "min_len": 4,
+  "samples": [
+   "0xff",
+   "0x04"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_enter_01",
+  "column": "vehiclesignid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 100,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 308,
+  "distinct": 308,
+  "max_len": 37,
+  "min_len": 37,
+  "samples": [
+   "G007636026003010100402024112412000025",
+   "G007236030003010100102025093014305113",
+   "ZGA0136064001010100202024112412000036"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "actualfeeclass",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 5,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "3",
+   "0",
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "electricalpercentage",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 6,
+  "min": 0,
+  "max": 100,
+  "samples": [
+   "0",
+   "84",
+   "100"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "enaxlecount",
+  "category": "unmapped",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 70,
+  "distinct": 1,
+  "min": 2,
+  "max": 2,
+  "samples": [
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "envehicleclass",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 1,
+  "min": 0,
+  "max": 0,
+  "samples": [
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "feeboardplay",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "identification",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 2,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2",
+   "1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "mediano",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 269,
+  "distinct": 67,
+  "max_len": 16,
+  "min_len": 3,
+  "samples": [
+   "3601241039001708",
+   "3101016100439371",
+   "3601230827036164"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "nocardcount",
+  "category": "omitted",
+  "data_type": "smallint",
+  "char_len": null,
+  "num_precision": 16,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 2,
+  "min": -1,
+  "max": 0,
+  "samples": [
+   "-1",
+   "0"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "obuid",
+  "category": "unmapped",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 40,
+  "distinct": 38,
+  "max_len": 16,
+  "min_len": 16,
+  "samples": [
+   "3601241039001708",
+   "3601240706008535",
+   "3601230827034177"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "obusign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 42,
+  "distinct": 1,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "2"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "obutotalamount",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 23,
+  "min": 0,
+  "max": 34921,
+  "samples": [
+   "1267",
+   "1341",
+   "4098"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "obutotaldiscountamount",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 21,
+  "min": 0,
+  "max": 33155,
+  "samples": [
+   "33155",
+   "1568",
+   "10540"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "paycardid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 41,
+  "distinct": 39,
+  "max_len": 16,
+  "min_len": 16,
+  "samples": [
+   "1924232000655988",
+   "2322233202351906",
+   "2339230200150024"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "paytype",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 5,
+  "max_len": 1,
+  "min_len": 1,
+  "samples": [
+   "6",
+   "0",
+   "7"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "provfee",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 70,
+  "distinct": 38,
+  "min": 0,
+  "max": 19200,
+  "samples": [
+   "1267",
+   "1900",
+   "1300"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "shortfee",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 33,
+  "min": 0,
+  "max": 31255,
+  "samples": [
+   "1900",
+   "1300",
+   "760"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "shortfeemileage",
+  "category": "omitted",
+  "data_type": "integer",
+  "char_len": null,
+  "num_precision": 32,
+  "num_scale": 0,
+  "non_null": 270,
+  "distinct": 35,
+  "min": 0,
+  "max": 636260,
+  "samples": [
+   "40278",
+   "27698",
+   "14051"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "spcrateversion",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 3,
+  "max_len": 11,
+  "min_len": 2,
+  "samples": [
+   "20250928002",
+   "-1",
+   "250928002"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "specialtype",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 2,
+  "distinct": 2,
+  "max_len": 3,
+  "min_len": 2,
+  "samples": [
+   "125",
+   "53"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "splitprovince",
+  "category": "omitted",
+  "data_type": "text",
+  "char_len": null,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 269,
+  "distinct": 70,
+  "max_len": 855,
+  "min_len": 2,
+  "samples": [
+   "[{\"exTollStationName\":\"长桥互通-长桥站门架1\",\"chargeDiscountGroup\":\"0\",\"tollIntervalsCoun",
+   "[{\"tollIntervalsCount\":\"0\",\"modifyFlag\":\"1\",\"tollFee\":\"1235\",\"provinceId\":\"36020",
+   "[{\"exTollStationName\":\"江西泰和北站\",\"collectionFlag\":\"0\",\"extime\":\"2025-09-30T14:48:1"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "tac",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 269,
+  "distinct": 42,
+  "max_len": 8,
+  "min_len": 8,
+  "samples": [
+   "0B5729EC",
+   "92BB2EB0",
+   "9A26F206"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "vehiclesign",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 270,
+  "distinct": 1,
+  "max_len": 4,
+  "min_len": 4,
+  "samples": [
+   "0xff"
+  ]
+ },
+ {
+  "table": "ods_lwzxsfsj_fee_station_exit_01",
+  "column": "vehiclesignid",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 267,
+  "distinct": 253,
+  "max_len": 37,
+  "min_len": 37,
+  "samples": [
+   "G007036004008020100202025020214015357",
+   "G007036004008020100302025020215024530",
+   "G151736057002020100302025093014135098"
+  ]
+ },
+ {
+  "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+  "column": "weighingImagesArry",
+  "category": "omitted",
+  "data_type": "character varying",
+  "char_len": 1000,
+  "num_precision": null,
+  "num_scale": null,
+  "non_null": 300,
+  "distinct": 290,
+  "max_len": 448,
+  "min_len": 2,
+  "samples": [
+   "[{\"snapPicturePath\":\"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghin",
+   "[{\"snapPicturePath\":\"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghin",
+   "[{\"snapPicturePath\":\"http://jxjt.isilon.com/lwcllssjcj/trailPhotos/borderwelghin"
+  ]
+ }
+]

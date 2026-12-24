@@ -28,4 +28,9 @@ ALTER TABLE zdata_trail_fitting_opt2 RENAME TO zdata_trail_fitting;
 ALTER TABLE search_sync_outbox_opt2 RENAME TO search_sync_outbox;
 ALTER TABLE ods_raw_event_archive_opt2 RENAME TO ods_raw_event_archive;
 
+ALTER TABLE ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2 RENAME TO ods_rt_szdn_snapshot_flow_provcapture_addcode_ext;
+ALTER TABLE ods_lwzxsfsj_fee_records_01_ext_opt2 RENAME TO ods_lwzxsfsj_fee_records_01_ext;
+ALTER TABLE ods_lwzxsfsj_fee_station_enter_01_ext_opt2 RENAME TO ods_lwzxsfsj_fee_station_enter_01_ext;
+ALTER TABLE ods_lwzxsfsj_fee_station_exit_01_ext_opt2 RENAME TO ods_lwzxsfsj_fee_station_exit_01_ext;
+
 COMMIT;

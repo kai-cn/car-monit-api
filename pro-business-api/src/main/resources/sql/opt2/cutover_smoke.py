@@ -23,6 +23,10 @@ BASE_TABLES = [
     "zdata_trail_fitting",
     "search_sync_outbox",
     "ods_raw_event_archive",
+    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext",
+    "ods_lwzxsfsj_fee_records_01_ext",
+    "ods_lwzxsfsj_fee_station_enter_01_ext",
+    "ods_lwzxsfsj_fee_station_exit_01_ext",
 ]
 
 

@@ -1,0 +1,172 @@
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:22: NOTICE:  sequence "gen_table_column_column_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:33: NOTICE:  sequence "gen_table_table_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:44: NOTICE:  sequence "ods_cxzt_fwqclls_big_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:55: NOTICE:  sequence "ods_lwzxsfsj_fee_station_enter_01_big_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:66: NOTICE:  sequence "ods_rt_szdn_snapshot_flow_provcapture_addcode_big_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:77: NOTICE:  sequence "ods_rt_szdn_snapshot_flow_stationcapture_addcode_big_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:88: NOTICE:  sequence "search_sync_dlq_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:99: NOTICE:  sequence "search_sync_outbox_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:110: NOTICE:  sequence "search_sync_reconcile_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:121: NOTICE:  sequence "sys_config_config_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:132: NOTICE:  sequence "sys_dept_dept_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:143: NOTICE:  sequence "sys_dict_data_dict_code_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:154: NOTICE:  sequence "sys_dict_type_dict_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:165: NOTICE:  sequence "sys_job_job_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:176: NOTICE:  sequence "sys_job_log_job_log_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:187: NOTICE:  sequence "sys_logininfor_info_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:198: NOTICE:  sequence "sys_menu_menu_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:209: NOTICE:  sequence "zdata_location_dict_id_seq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:220: NOTICE:  table "car_info" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:359: NOTICE:  table "dwd_lczt_fwqjcxx" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:541: NOTICE:  table "dwd_lczt_sfsjcxx" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:612: NOTICE:  table "dwd_lczt_sfzjcxx" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:979: NOTICE:  table "dws_escape_daily" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:1080: NOTICE:  table "dws_income_daily" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:1175: NOTICE:  table "dws_warning_section_daily" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:1255: NOTICE:  table "gen_table" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:1310: NOTICE:  table "gen_table_column" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:1367: NOTICE:  table "kafka_message_record" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:4097: NOTICE:  table "ods_cxzt_fwqclls" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:4147: NOTICE:  table "ods_lwzxsfsj_fee_gantry_fusion_01" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:4504: NOTICE:  table "ods_lwzxsfsj_fee_records_01" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:5803: NOTICE:  table "ods_lwzxsfsj_fee_station_enter_01" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:6202: NOTICE:  table "ods_lwzxsfsj_fee_station_exit_01" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:6616: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:7648: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode_null_time_backup" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:7739: NOTICE:  table "ods_rt_szdn_snapshot_flow_provcapture_addcode" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:8259: NOTICE:  table "ods_rt_szdn_snapshot_flow_stationcapture_addcode" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:9186: NOTICE:  table "ods_szdn_gantry" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:10769: NOTICE:  table "ods_szdn_gantry_ip" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:11828: NOTICE:  table "ods_szdn_province_border_vehicle_weight_newstructure" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:12202: NOTICE:  table "ods_szdn_section" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:12326: NOTICE:  table "ods_szdn_service" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:12627: NOTICE:  table "ods_szdn_toll" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13009: NOTICE:  table "ods_szdn_toll_station_ip" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13329: NOTICE:  table "ods_yhgl_v_base_org" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13856: NOTICE:  table "qrtz_blob_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13872: NOTICE:  table "qrtz_calendars" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13887: NOTICE:  table "qrtz_cron_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13907: NOTICE:  table "qrtz_fired_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13932: NOTICE:  table "qrtz_job_details" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13957: NOTICE:  table "qrtz_locks" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13973: NOTICE:  table "qrtz_paused_trigger_grps" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:13987: NOTICE:  table "qrtz_scheduler_state" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:14004: NOTICE:  table "qrtz_simple_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:14022: NOTICE:  table "qrtz_simprop_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:14048: NOTICE:  table "qrtz_triggers" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:14079: NOTICE:  table "search_sync_checkpoint" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:14097: NOTICE:  table "search_sync_dlq" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:15261: NOTICE:  table "search_sync_outbox" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:17446: NOTICE:  table "search_sync_reconcile" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18009: NOTICE:  table "sys_config" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18047: NOTICE:  table "sys_dept" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18098: NOTICE:  table "sys_dict_data" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18167: NOTICE:  table "sys_dict_type" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18208: NOTICE:  table "sys_job" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18250: NOTICE:  table "sys_job_log" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18279: NOTICE:  table "sys_logininfor" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18310: NOTICE:  table "sys_menu" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18404: NOTICE:  table "v3_migration_excluded_rows" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18457: NOTICE:  table "v3_migration_progress" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:18510: NOTICE:  table "zdata_location_dict" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:20187: NOTICE:  table "zdata_trail_fitting" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:20922: NOTICE:  table "zdata_trail_tracks" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:23758: NOTICE:  table "zdata_trail_unfitting" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:24776: NOTICE:  function jl_data01.v3_add_column_if_absent(text,text,text,text) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:24804: NOTICE:  function jl_data01.v3_copy_month(date,text) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:24904: NOTICE:  function jl_data01.v3_create_future_partitions(int4) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:24995: NOTICE:  function jl_data01.v3_create_index_any(text,text,text) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:25023: NOTICE:  function jl_data01.v3_create_index_if_absent(text,text,text,text) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:25049: NOTICE:  function jl_data01.v3_create_shadow_partitioned(text,text,text,text,int4,int4) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:25203: NOTICE:  function jl_data01.v3_detach_old_partitions(int4,text) does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/jl_data01-26-11-30.sql:25300: NOTICE:  function jl_data01.v3_is_partitioned(text) does not exist, skipping
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      1
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+   1139
+(1 row)
+
+ setval 
+--------
+   2191
+(1 row)
+
+ setval 
+--------
+    540
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      2
+(1 row)
+
+ setval 
+--------
+      1
+(1 row)
+

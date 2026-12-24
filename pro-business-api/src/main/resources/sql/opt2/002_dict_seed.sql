@@ -322,3 +322,16 @@ SELECT 'fee_rate_version', raw,
 FROM v WHERE NOT EXISTS (SELECT 1 FROM opt2_code_map m WHERE m.domain = 'fee_rate_version' AND m.raw_value = v.raw);
 
 -- 动态补齐完成（未在 known 表中的取值已按 raw_value 排序从 max(code)+1 递增）
+
+-- 拍摄场景码表（重设计补列：保留 legacy 码值，文本→码映射用于反查/展示）
+INSERT INTO opt2_code_map (domain, raw_value, code, note)
+SELECT DISTINCT 'side_scene_type', sidescenetype, sidescenetypecode, '车侧拍摄场景（legacy 码值）'
+FROM ods_rt_szdn_snapshot_flow_provcapture_addcode
+WHERE sidescenetype IS NOT NULL AND sidescenetypecode IS NOT NULL
+ON CONFLICT (domain, raw_value) DO NOTHING;
+
+INSERT INTO opt2_code_map (domain, raw_value, code, note)
+SELECT DISTINCT 'head_scene_type', headscenetype, headscenetypecode, '车头拍摄场景（legacy 码值）'
+FROM ods_rt_szdn_snapshot_flow_provcapture_addcode
+WHERE headscenetype IS NOT NULL AND headscenetypecode IS NOT NULL
+ON CONFLICT (domain, raw_value) DO NOTHING;

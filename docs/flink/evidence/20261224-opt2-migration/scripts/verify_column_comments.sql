@@ -18,7 +18,7 @@ WHERE n.nspname = 'jl_data01'
         'ods_lwzxsfsj_fee_station_enter_01','ods_lwzxsfsj_fee_station_exit_01',
         'ods_szdn_province_border_vehicle_weight_newstructure','ods_cxzt_fwqclls',
         'zdata_trail_fitting','search_sync_outbox','ods_raw_event_archive')
-    OR c.relname LIKE 'dim_%' OR c.relname LIKE 'opt2_%')
+    OR c.relname LIKE 'dim_%' OR c.relname LIKE 'opt2_%' OR c.relname LIKE '%_ext')
 GROUP BY c.relname
 ORDER BY c.relname;
 
@@ -43,7 +43,7 @@ WHERE n.nspname = 'jl_data01' AND c.relkind IN ('r','p')
         'ods_lwzxsfsj_fee_station_enter_01','ods_lwzxsfsj_fee_station_exit_01',
         'ods_szdn_province_border_vehicle_weight_newstructure','ods_cxzt_fwqclls',
         'zdata_trail_fitting','search_sync_outbox','ods_raw_event_archive')
-    OR c.relname LIKE 'dim_%' OR c.relname LIKE 'opt2_%');
+    OR c.relname LIKE 'dim_%' OR c.relname LIKE 'opt2_%' OR c.relname LIKE '%_ext');
 
 \echo '== 4. 注释样例（addcode / trail / fee / outbox） =='
 SELECT a.attname, col_description(c.oid, a.attnum) AS comment

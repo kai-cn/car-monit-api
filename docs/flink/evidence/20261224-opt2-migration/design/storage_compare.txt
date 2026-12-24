@@ -1,0 +1,58 @@
+Pager usage is off.
+SET
+== 1. main opt2 tables ==
+                       relname                        | cols |    heap    |  idx   |  total  
+------------------------------------------------------+------+------------+--------+---------
+ ods_cxzt_fwqclls                                     |   16 | 8192 bytes | 64 kB  | 72 kB
+ ods_lwzxsfsj_fee_records_01                          |   41 | 216 kB     | 152 kB | 392 kB
+ ods_lwzxsfsj_fee_records_01_ext                      |   75 | 640 kB     | 40 kB  | 712 kB
+ ods_lwzxsfsj_fee_station_enter_01                    |   20 | 48 kB      | 32 kB  | 104 kB
+ ods_lwzxsfsj_fee_station_enter_01_ext                |    8 | 40 kB      | 16 kB  | 80 kB
+ ods_lwzxsfsj_fee_station_exit_01                     |   34 | 48 kB      | 32 kB  | 104 kB
+ ods_lwzxsfsj_fee_station_exit_01_ext                 |   22 | 72 kB      | 16 kB  | 120 kB
+ ods_raw_event_archive                                |   14 | 0 bytes    | 32 kB  | 40 kB
+ ods_rt_szdn_snapshot_flow_addcode                    |   27 | 216 kB     | 216 kB | 464 kB
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |   44 | 136 kB     | 72 kB  | 240 kB
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_ext    |    9 | 24 kB      | 16 kB  | 72 kB
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |   23 | 200 kB     | 136 kB | 368 kB
+ ods_szdn_province_border_vehicle_weight_newstructure |   25 | 160 kB     | 96 kB  | 288 kB
+ search_sync_outbox                                   |   13 | 2880 kB    | 176 kB | 3088 kB
+(14 rows)
+
+== 2. totals ==
+              k              |    v    
+-----------------------------+---------
+ legacy_10_tables_bytes      | 8134656
+ opt2_ext_bytes              | 1007616
+ opt2_main_nontrail_bytes    | 5283840
+ opt2_trail_partitions_bytes | 5496832
+(4 rows)
+
+== 3. row counts main+ext ==
+     t     | count 
+-----------+-------
+ enter_ext |   317
+ exit_ext  |   270
+ fee_ext   |  1016
+ prov_ext  |   356
+(4 rows)
+
+== 4. progress ==
+                        table_name                         | legacy_rows | opt2_rows |             checksum             | status |          finished_at          
+-----------------------------------------------------------+-------------+-----------+----------------------------------+--------+-------------------------------
+ ods_cxzt_fwqclls_opt2                                     |           3 |         3 | 92359bd06bcce7316af72241ebb471b3 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_records_01_ext_opt2                      |        1016 |      1016 | ca313b9e9dd3bd9cd0fbed833aa6cc5c | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_records_01_opt2                          |        1016 |      1016 | ca313b9e9dd3bd9cd0fbed833aa6cc5c | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_station_enter_01_ext_opt2                |         317 |       317 | f69af68f0b7b01b289f8139a59e2ec2f | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_station_enter_01_opt2                    |         317 |       317 | f69af68f0b7b01b289f8139a59e2ec2f | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_station_exit_01_ext_opt2                 |         270 |       270 | 51c0a4f1abb313b229c56ac5eb2a71d4 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_lwzxsfsj_fee_station_exit_01_opt2                     |         270 |       270 | 51c0a4f1abb313b229c56ac5eb2a71d4 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_rt_szdn_snapshot_flow_addcode_opt2                    |         936 |       936 | 368acc93078e8ea31a3ff68d9ee26131 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2    |         356 |       356 | 99991d6fde7ac7d09d5ee49d47988c48 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2        |         356 |       356 | 99991d6fde7ac7d09d5ee49d47988c48 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2     |         851 |       851 | ef43ef8f40e25103ec38b559d149ece6 | OK     | 2026-12-24 08:03:54.094983+00
+ ods_szdn_province_border_vehicle_weight_newstructure_opt2 |         300 |       300 | bf112d760e3737d22a4787a9298c71d5 | OK     | 2026-12-24 08:03:54.094983+00
+ search_sync_outbox_opt2                                   |        2159 |      2159 | f5e8e36bfc10714cb4a9a5b35bbb66d4 | OK     | 2026-12-24 08:03:54.094983+00
+ zdata_trail_fitting_opt2                                  |         682 |       682 | 7f2c2265af22e3f8cfe56e8dad6c42cf | OK     | 2026-12-24 08:03:54.094983+00
+(14 rows)
+

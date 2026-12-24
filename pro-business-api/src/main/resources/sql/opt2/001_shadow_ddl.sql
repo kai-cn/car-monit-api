@@ -31,6 +31,10 @@ DROP TABLE IF EXISTS
   zdata_trail_fitting_opt2,
   search_sync_outbox_opt2,
   ods_raw_event_archive_opt2,
+  ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2,
+  ods_lwzxsfsj_fee_records_01_ext_opt2,
+  ods_lwzxsfsj_fee_station_enter_01_ext_opt2,
+  ods_lwzxsfsj_fee_station_exit_01_ext_opt2,
   dim_gantry, dim_road, dim_section, dim_toll, dim_org, dim_service_area, dim_obu, dim_location,
   opt2_migration_progress, opt2_id_map, opt2_id_alloc, opt2_code_map, opt2_unmapped,
   opt2_validation_results
@@ -39,6 +43,7 @@ DROP FUNCTION IF EXISTS opt2_snowflake_encode(bigint, integer, integer);
 DROP FUNCTION IF EXISTS opt2_snowflake_decode(bigint);
 DROP FUNCTION IF EXISTS opt2_ip2int(text);
 DROP FUNCTION IF EXISTS opt2_hex2bigint(text);
+DROP FUNCTION IF EXISTS opt2_smallint(text);
 
 -- ---------- 1. 迁移元数据表 ----------
 CREATE TABLE opt2_migration_progress (
@@ -126,6 +131,11 @@ $fn$;
 CREATE OR REPLACE FUNCTION opt2_hex2bigint(p text) RETURNS bigint LANGUAGE sql IMMUTABLE AS $fn$
   SELECT CASE WHEN p IS NOT NULL AND p ~ '^[0-9A-Fa-f]+$' AND length(p) <= 12
               THEN ('x' || lpad(p, 12, '0'))::bit(48)::bigint END;
+$fn$;
+
+-- 文本整数字面量 → smallint（非法/空返回 NULL）
+CREATE OR REPLACE FUNCTION opt2_smallint(p text) RETURNS smallint LANGUAGE sql IMMUTABLE AS $fn$
+  SELECT CASE WHEN btrim(p) ~ '^-?[0-9]+$' THEN btrim(p)::smallint END;
 $fn$;
 
 -- ---------- 3. 字典/维度表（04-dict-tables.sql 修正版） ----------
@@ -240,6 +250,7 @@ CREATE TABLE ods_rt_szdn_snapshot_flow_addcode_opt2 (
   cameratype       smallint,
   plate            varchar(16),
   datauuid         uuid,
+  snap_picture_path varchar(512),
   CONSTRAINT pk_opt2_flow_gantry PRIMARY KEY (big_id)
 );
 CREATE UNIQUE INDEX uq_opt2_flow_gantry_datauuid ON ods_rt_szdn_snapshot_flow_addcode_opt2 (datauuid);
@@ -286,6 +297,12 @@ CREATE TABLE ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2 (
   tail_plate         varchar(16),
   guid               uuid,
   datauuid           uuid,
+  special_vehicle    smallint,
+  side_scene_type    smallint,
+  head_scene_type    smallint,
+  head_image         varchar(256),
+  plate_image        varchar(256),
+  side_image         varchar(256),
   CONSTRAINT pk_opt2_flow_prov PRIMARY KEY (big_id)
 );
 -- 注：prov.guid 在基准数据中存在重复（356 行仅 354 个 distinct），故不建唯一约束，仅保留 datauuid 唯一
@@ -316,6 +333,7 @@ CREATE TABLE ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 (
   gradelevel       smallint,
   plate            varchar(16),
   datauuid         uuid,
+  snap_picture_path varchar(512),
   CONSTRAINT pk_opt2_flow_station PRIMARY KEY (big_id)
 );
 CREATE UNIQUE INDEX uq_opt2_flow_station_datauuid ON ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2 (datauuid);
@@ -357,6 +375,13 @@ CREATE TABLE ods_lwzxsfsj_fee_records_01_opt2 (
   rate_version     smallint,
   grade_level      smallint,
   plate            varchar(16),
+  vehicle_class    smallint,
+  vehicle_type     smallint,
+  trans_fee        integer,
+  terminal_no      bigint,
+  terminal_trans_no bigint,
+  entry_lane_type  smallint,
+  cid              varchar(36),
   CONSTRAINT pk_opt2_flow_fee PRIMARY KEY (big_id)
 );
 CREATE INDEX ix_opt2_flow_fee_time ON ods_lwzxsfsj_fee_records_01_opt2 (transtime);
@@ -422,6 +447,8 @@ CREATE TABLE ods_lwzxsfsj_fee_station_exit_01_opt2 (
   terminal_no        bigint,
   terminal_trans_no  bigint,
   plate              varchar(16),
+  en_axle_count      smallint,
+  obu_id             integer,
   CONSTRAINT pk_opt2_flow_exit PRIMARY KEY (big_id)
 );
 CREATE INDEX ix_opt2_flow_exit_time ON ods_lwzxsfsj_fee_station_exit_01_opt2 (extime);
@@ -452,6 +479,7 @@ CREATE TABLE ods_szdn_province_border_vehicle_weight_newstructure_opt2 (
   data_type       smallint,
   plate           varchar(16),
   axle_weights_bin bytea,
+  weighing_images jsonb,
   CONSTRAINT pk_opt2_flow_weight PRIMARY KEY (big_id)
 );
 CREATE UNIQUE INDEX uq_opt2_flow_weight_datauuid ON ods_szdn_province_border_vehicle_weight_newstructure_opt2 (datauuid);
@@ -569,3 +597,142 @@ CREATE TABLE ods_raw_event_archive_opt2 (
 CREATE UNIQUE INDEX uq_opt2_raw_archive_event_id ON ods_raw_event_archive_opt2 (event_id);
 CREATE INDEX ix_opt2_raw_archive_time ON ods_raw_event_archive_opt2 (capture_time);
 CREATE INDEX ix_opt2_raw_archive_plate_time ON ods_raw_event_archive_opt2 (plate_raw, capture_time);
+
+-- ============================================================================
+-- 5. 扩展明细表（重设计，见 docs/flink/39-*.md）：1:1 逻辑关联主表 big_id，承载低频审计/对账/图片元数据字段
+--    说明：主表保持窄表；ext 表可独立归档/清理，按需写入（全空行不写）。无外键约束（与 opt2 无 FK 口径一致）。
+-- ============================================================================
+
+-- 5.1 省界抓拍扩展：扩展 JSON + 图片尺寸（8 列）
+CREATE TABLE ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2 (
+  big_id            bigint NOT NULL,
+  extend_attribute  jsonb,
+  attached          jsonb,
+  plate_image_width smallint,
+  plate_image_height smallint,
+  head_image_width  smallint,
+  head_image_height smallint,
+  side_image_width  smallint,
+  side_image_height smallint,
+  CONSTRAINT pk_opt2_prov_ext PRIMARY KEY (big_id)
+);
+
+-- 5.2 收费流水扩展：ETC 协议/卡片/OBU 累计值/加密摘要/计费明细（74 列）
+CREATE TABLE ods_lwzxsfsj_fee_records_01_ext_opt2 (
+  big_id                        bigint NOT NULL,
+  algorithm_identifier          smallint,
+  antenna_id                    smallint,
+  balance_after                 bigint,
+  balance_before                bigint,
+  card_fee_sum_after            bigint,
+  card_fee_sum_before           bigint,
+  computer_order                smallint,
+  consume_time                  integer,
+  cpu_card_id                   varchar(16),
+  cpu_card_type                 smallint,
+  cpu_end_date                  varchar(12),
+  cpu_issue_id                  varchar(16),
+  cpu_net_id                    varchar(4),
+  cpu_start_date                varchar(12),
+  cpu_version                   varchar(2),
+  discount_fee_group            varchar(128),
+  fee_calc_result               smallint,
+  fee_calc_special              smallint,
+  fee_calc_specials             smallint,
+  fee_group                     varchar(160),
+  fee_info1                     varchar(384),
+  fee_info2                     varchar(192),
+  fee_info3                     varchar(160),
+  fee_prov_begin_hex            varchar(8),
+  fee_spare1                    varchar(8),
+  fee_spare2                    varchar(8),
+  gantry_hex_opposite           varchar(16),
+  key_version                   varchar(2),
+  last_gantry_hex               varchar(8),
+  nocard_times_after            smallint,
+  nocard_times_before           smallint,
+  obu_electrical                smallint,
+  obu_end_date                  varchar(8),
+  obu_fee_sum_after             integer,
+  obu_fee_sum_before            integer,
+  obu_info_type_read            smallint,
+  obu_info_type_write           smallint,
+  obu_issue_id                  varchar(16),
+  obu_last_gantry_hex           varchar(8),
+  obu_mileage_after             integer,
+  obu_mileage_before            integer,
+  obu_pay_fee_sum_after         integer,
+  obu_pay_fee_sum_before        integer,
+  obu_prov_fee_sum_after        integer,
+  obu_prov_fee_sum_before       integer,
+  obu_prov_pay_fee_sum_after    integer,
+  obu_prov_pay_fee_sum_before   integer,
+  obu_prov_trade_succ_num_after integer,
+  obu_prov_trade_succ_num_before integer,
+  obu_sign                      smallint,
+  obu_start_date                varchar(8),
+  obu_state                     varchar(4),
+  obu_total_trade_succ_num_after integer,
+  obu_total_trade_succ_num_before integer,
+  obu_version                   varchar(2),
+  pay_fee_group                 varchar(160),
+  prov_min_fee                  integer,
+  province_num_after            smallint,
+  province_num_before           smallint,
+  rate_compute                  smallint,
+  read_ciphertext_verify        smallint,
+  tac                           varchar(8),
+  toll_interval_id              text,
+  toll_interval_sign            varchar(64),
+  trade_read_ciphertext         varchar(16),
+  trade_write_ciphertext        varchar(16),
+  trans_no                      varchar(8),
+  vehicle_height                integer,
+  vehicle_length                integer,
+  vehicle_seat                  varchar(8),
+  vehicle_sign                  varchar(4),
+  vehicle_user_type             smallint,
+  vehicle_width                 integer,
+  verify_code                   varchar(24),
+  CONSTRAINT pk_opt2_fee_ext PRIMARY KEY (big_id)
+);
+
+-- 5.3 入口站流水扩展（7 列）
+CREATE TABLE ods_lwzxsfsj_fee_station_enter_01_ext_opt2 (
+  big_id                bigint NOT NULL,
+  card_id               varchar(20),
+  electrical_percentage smallint,
+  special_type          smallint,
+  tac                   varchar(8),
+  vcount                smallint,
+  vehicle_sign          varchar(4),
+  vehicle_sign_id       varchar(37),
+  CONSTRAINT pk_opt2_enter_ext PRIMARY KEY (big_id)
+);
+
+-- 5.4 出口站流水扩展（21 列）
+CREATE TABLE ods_lwzxsfsj_fee_station_exit_01_ext_opt2 (
+  big_id                    bigint NOT NULL,
+  actual_fee_class          smallint,
+  electrical_percentage     smallint,
+  en_vehicle_class          smallint,
+  fee_board_play            smallint,
+  identification            smallint,
+  media_no                  varchar(16),
+  no_card_count             smallint,
+  obu_sign                  smallint,
+  obu_total_amount          integer,
+  obu_total_discount_amount integer,
+  pay_card_id               varchar(16),
+  pay_type                  smallint,
+  prov_fee                  integer,
+  short_fee                 integer,
+  short_fee_mileage         integer,
+  spc_rate_version          varchar(11),
+  special_type              smallint,
+  split_province            jsonb,
+  tac                       varchar(8),
+  vehicle_sign              varchar(4),
+  vehicle_sign_id           varchar(37),
+  CONSTRAINT pk_opt2_exit_ext PRIMARY KEY (big_id)
+);
