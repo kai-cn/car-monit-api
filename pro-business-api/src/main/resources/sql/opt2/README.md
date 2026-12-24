@@ -15,7 +15,8 @@
 | `validate_opt2.py` | 127 项校验（行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环），写 `opt2_validation_results` 并输出 JSON |
 | `004_cutover.sql` | 切名：legacy → `*_legacy`，`*_opt2` → 原表名（事务内） |
 | `005_rollback.sql` | 回滚：反向改名，legacy 数据未删可完整恢复 |
-| `cutover_smoke.py` | 切名/回滚/再切名演练 + 列数/分区/约束/索引 `EXPLAIN` 冒烟 |
+| `006_column_comments.sql` | 全量字段注释：11 张 opt2 表 + 8 张 `dim_*` + 6 张 `opt2_*` 元数据表（表注释 + 逐列注释），并把 `zdata_trail_fitting` 列注释同步到全部分区；在切名后最终表名上执行，可重复执行 |
+| `cutover_smoke.py` | 切名/回滚/再切名演练 + 列数/分区/约束/索引 `EXPLAIN` 冒烟（最终切名后自动执行 `006_column_comments.sql`） |
 
 ## 与 `car-monit-flink/deploy/sql/opt2/` 的差异（36 号文档 B1~B7 的落地决策）
 
@@ -48,6 +49,8 @@ cd pro-business-api/src/main/resources/sql/opt2
 python3 migrate_opt2.py
 # 2) 校验（输出 JSON，写入 opt2_validation_results）
 python3 validate_opt2.py > /tmp/validation_report.json
-# 3) 切名 / 回滚 / 再切名演练
+# 3) 切名 / 回滚 / 再切名演练（最终 opt2 live，并自动补全字段注释）
 python3 cutover_smoke.py > /tmp/cutover_smoke_report.json
+# 单独补字段注释（可重复执行）
+psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_column_comments.sql
 ```

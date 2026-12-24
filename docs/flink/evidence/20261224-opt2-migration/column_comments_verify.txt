@@ -1,0 +1,85 @@
+Pager usage is off.
+SET
+== 1. opt2 表字段注释覆盖率（11 张 opt2 表 + 8 张 dim_* + 6 张 opt2_* 元数据） ==
+                      table_name                      | total_cols | commented_cols | missing_cols 
+------------------------------------------------------+------------+----------------+--------------
+ dim_gantry                                           |         12 |             12 |            0
+ dim_location                                         |         12 |             12 |            0
+ dim_obu                                              |          4 |              4 |            0
+ dim_org                                              |          3 |              3 |            0
+ dim_road                                             |          3 |              3 |            0
+ dim_section                                          |          3 |              3 |            0
+ dim_service_area                                     |          4 |              4 |            0
+ dim_toll                                             |          6 |              6 |            0
+ ods_cxzt_fwqclls                                     |         16 |             16 |            0
+ ods_lwzxsfsj_fee_records_01                          |         34 |             34 |            0
+ ods_lwzxsfsj_fee_station_enter_01                    |         20 |             20 |            0
+ ods_lwzxsfsj_fee_station_exit_01                     |         32 |             32 |            0
+ ods_raw_event_archive                                |         14 |             14 |            0
+ ods_rt_szdn_snapshot_flow_addcode                    |         26 |             26 |            0
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |         38 |             38 |            0
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |         22 |             22 |            0
+ ods_szdn_province_border_vehicle_weight_newstructure |         24 |             24 |            0
+ opt2_code_map                                        |          4 |              4 |            0
+ opt2_id_alloc                                        |          4 |              4 |            0
+ opt2_id_map                                          |          4 |              4 |            0
+ opt2_migration_progress                              |          6 |              6 |            0
+ opt2_unmapped                                        |          5 |              5 |            0
+ opt2_validation_results                              |          6 |              6 |            0
+ search_sync_outbox                                   |         13 |             13 |            0
+ zdata_trail_fitting                                  |         19 |             19 |            0
+(25 rows)
+
+== 2. 分区表列注释同步抽查（zdata_trail_fitting_p20251001） ==
+ total_cols | commented_cols | missing_cols 
+------------+----------------+--------------
+         19 |             19 |            0
+(1 row)
+
+== 3. 表注释覆盖率 ==
+ tables_total | tables_with_comment 
+--------------+---------------------
+           25 |                  25
+(1 row)
+
+== 4. 注释样例（addcode / trail / fee / outbox） ==
+     attname      |                                                                                                                      comment                                                                                                                       
+------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ big_id           | 物理主键之一：64 位雪花 ID（1|41|10|12，epoch=2024-01-01T00:00:00Z）
+ extime           | 出口时间（分区键，按日分区）
+ entime           | 入口时间
+ en_station_id    | 入口收费站 ID（dim_toll.toll_id）
+ ex_station_id    | 出口收费站 ID（dim_toll.toll_id）
+ en_lane_id       | 入口车道号（legacy entolllaneid 末两位）
+ ex_lane_id       | 出口车道号（legacy extolllaneid 末两位）
+ en_axle_count    | 入口车轴数
+ en_vehicle_class | 入口车型分类（收费车型）
+ ex_vehicle_class | 出口车型分类（收费车型）
+ en_vehicle_type  | 入口车辆类型代码
+ ex_vehicle_type  | 出口车辆类型代码
+ en_weight        | 入口称重（kg）
+ ex_weight        | 出口称重（kg）
+ trail_type       | 轨迹类型（0/1）
+ point_count      | 轨迹点数（trailpoints_bin 解码后的点数）
+ plate            | 车牌号（出口车牌优先，去 _颜色 后缀）
+ trailpoints_bin  | 轨迹点 codec v2 二进制：byte0=0x02, byte1=N；每点 dt_ms(zigzag varint)+16B point_uuid+loc_id(uvarint)+lon_i/lat_i(delta zigzag varint)+speed(1B,255=null)+flags(1B: bit0-1 state, bit2-3 direction, bit4-5 flags[bit0=state 扩展位,bit1=坐标缺失])
+ cid              | 轨迹唯一标识原始 16 字节（legacy cid hex/带连字符 UUID 解码；UNIQUE(cid, extime)）
+(19 rows)
+
+    attname     |                                             comment                                              
+----------------+--------------------------------------------------------------------------------------------------
+ id             | 物理主键：64 位雪花 ID（迁移期由 legacy id 重新分配，映射见 opt2_id_map）
+ event_time     | 事件时间
+ created_at     | 创建时间
+ sent_at        | 发送时间
+ table_name     | 来源表名码（opt2_code_map.domain=outbox_table，1=carmonitdb.car_warning_info）
+ op             | 操作类型码（opt2_code_map.domain=outbox_op，1=I/2=U/3=D）
+ schema_version | schema 版本号
+ status         | 状态码（opt2_code_map.domain=outbox_status，0=PENDING/1=SENT/2=FAILED；部分索引 WHERE status=0）
+ retry_count    | 重试次数
+ event_id       | 业务事件唯一标识 UUID（legacy 32 位 hex 拼 8-4-4-4-12；唯一）
+ pk             | 来源表主键值
+ last_error     | 最近一次错误信息
+ payload        | ES 文档 JSON（保持 legacy 原文；v4 短字段改名延期）
+(13 rows)
+

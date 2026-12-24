@@ -101,6 +101,7 @@ def main():
         out["steps"].append(snapshot(conn, "after-rollback (legacy live)"))
 
         run_sql("004_cutover.sql")
+        run_sql("006_column_comments.sql")
         out["steps"].append(snapshot(conn, "final-cutover (opt2 live)"))
     json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
 

@@ -18,10 +18,11 @@
 | `validation_report.json` | `validate_opt2.py` 完整报告（127 项检查全过 + 轨迹 codec/字典/未映射/体积摘要） |
 | `cutover_smoke_report.json` | 切名 → 冒烟（列数/分区/约束/EXPLAIN）→ 回滚 → 再切名 全流程结果 |
 | `final_state.txt` | 最终态快照：表清单/行数/60 日分区/约束索引/雪花解码范围/校验汇总/未映射/进度/字典/legacy 保留表 |
+| `column_comments_verify.txt` | 全量字段注释校验：25 张表（11 opt2 + 8 dim + 6 opt2_* 元数据）逐表列注释覆盖 100%、表注释 25/25、分区列注释同步抽查 |
 | `summary_compare.txt` | 体积与列数对比（legacy vs opt2） |
 | `scripts/00_pg18_compat_shim.sql` | PG18 恢复 dump 的兼容 shim（`int1` domain、`pg_systimestamp()`） |
 | `scripts/profile_baseline.py` / `profile_trailpoints.py` / `probe_values.py` / `inspect_schema.py` | 基线画像与取值探针脚本 |
-| `scripts/psql_run.sh` / `final_state.sql` / `summary_compare.sql` | psql 执行封装与最终态快照 SQL |
+| `scripts/psql_run.sh` / `final_state.sql` / `summary_compare.sql` / `verify_column_comments.sql` | psql 执行封装、最终态快照 SQL、字段注释覆盖率校验 SQL |
 
 迁移脚本本体在 `pro-business-api/src/main/resources/sql/opt2/`（001~005、`migrate_opt2.py`、`validate_opt2.py`、`cutover_smoke.py`）。
 

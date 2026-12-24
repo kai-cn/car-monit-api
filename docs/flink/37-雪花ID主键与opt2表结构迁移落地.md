@@ -156,6 +156,9 @@ ProvCapture 6 / BorderWeighing 5 / ServiceArea 2；3,984 点原始 JSON 无 lon/
   outbox `WHERE status=0 ORDER BY id` 走部分索引 `ix_opt2_sync_outbox_pending`；trail 走分区 `Merge Append`。
 - 切名 → 回滚 → 再切名演练通过：切名后 base 表列数 26/38/22/34/20/32/24/16/19/13/14、trail `relkind='p'`；
   回滚后恢复 legacy 列数 43/82/34/136/35/67/32/18/20/13；最终态为 opt2 live，10 张 `*_legacy` 保留。
+- **全量字段注释**（`006_column_comments.sql`）：11 张 opt2 表 + 8 张 `dim_*` + 6 张 `opt2_*` 元数据表共 25 张表 / 334 列
+  全部补齐表注释与列注释（`col_description` 缺失 0），`zdata_trail_fitting` 的 19 列注释已同步到全部分区；
+  校验见 `docs/flink/evidence/20261224-opt2-migration/column_comments_verify.txt`。
 
 ---
 
@@ -205,12 +208,12 @@ python3 migrate_opt2.py
 # 4) 校验（127 项，写 opt2_validation_results）
 python3 validate_opt2.py > /tmp/validation_report.json
 
-# 5) 切名 / 回滚 / 再切名演练（最终 opt2 live）
+# 5) 切名 / 回滚 / 再切名演练（最终 opt2 live，并自动执行 006 字段注释）
 python3 cutover_smoke.py > /tmp/cutover_smoke_report.json
 ```
 
 单步脚本：`001_shadow_ddl.sql`（可重复执行重建影子表）、`002_dict_seed.sql`、`003_transform_ods.sql`、
-`004_cutover.sql`、`005_rollback.sql`；证据归档与脚本清单见
+`004_cutover.sql`、`005_rollback.sql`、`006_column_comments.sql`；证据归档与脚本清单见
 `docs/flink/evidence/20261224-opt2-migration/README.md`。
 
 ---
