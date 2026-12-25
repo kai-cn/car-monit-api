@@ -130,22 +130,36 @@ def main():
           f'http={st} code={body.get("code")} cid={data.get("cid") if isinstance(data, dict) else None}')
 
     # ---------- feerecords 字段映射 ----------
-    cur.execute('''select big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime
+    cur.execute('''select big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color
                    from jl_data01.ods_lwzxsfsj_fee_records_01
                    where fee is not null and entime is not null order by transtime desc limit 1''')
-    big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime = cur.fetchone()
+    big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color = cur.fetchone()
+    cur.execute("select dict_label from carmonit.sys_dict_data where dict_type='plate_color' and dict_value=%s limit 1",
+                (str(plate_color),))
+    color_row = cur.fetchone()
+    color_label = color_row[0] if color_row else str(plate_color)
     st, body = call('GET', '/base/feerecords/list', token,
                     params={'pageNum': 1, 'pageSize': 10,
                             'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 00:00:00'})
     rows = (body or {}).get('rows') or []
     hit = next((r for r in rows if str(r.get('bigId')) == str(big_id)), rows[0] if rows else {})
     ok = (bool(hit) and isinstance(hit.get('bigId'), str)
-          and hit.get('payfee') == pay_fee and hit.get('fee') in (fee, None))
-    check('feerecords 字段映射/金额分', ok,
+          and hit.get('payfee') == pay_fee and hit.get('fee') in (fee, None)
+          and hit.get('vehicleplate') == plate and '_' not in str(hit.get('vehicleplate') or '')
+          and hit.get('plateColorName') == color_label)
+    check('feerecords 字段映射/金额分/车牌颜色拆分', ok,
           'row=' + json.dumps({k: hit.get(k) for k in (
-              'bigId', 'vehicleplate', 'sectionName', 'gantryName', 'entimeStr', 'transtimeStr',
-              'chargeStatus', 'feevehicletype', 'vehicleclass', 'fee', 'payfee', 'discountfee', 'transfee')},
-              ensure_ascii=False))
+              'bigId', 'vehicleplate', 'plateColorName', 'plateColorMark', 'sectionName', 'gantryName',
+              'entimeStr', 'transtimeStr', 'chargeStatus', 'feevehicletype', 'vehicleclass',
+              'fee', 'payfee', 'discountfee', 'transfee')}, ensure_ascii=False)
+          + f' db[plate={plate},color={color_label}]')
+
+    # 详情同样拆分车牌颜色
+    st, body = call('GET', f'/base/feerecords/{big_id}', token)
+    detail = (body or {}).get('data') or {}
+    check('feerecords 详情车牌颜色拆分',
+          st == 200 and detail.get('vehicleplate') == plate and detail.get('plateColorName') == color_label,
+          f'http={st} plate={detail.get("vehicleplate")} color={detail.get("plateColorName")}')
 
     # ---------- 车牌轨迹 ----------
     st, body = call('GET', '/manager/cartrackinfo/listByCarId', token,
@@ -163,32 +177,55 @@ def main():
         wb = openpyxl.load_workbook(io.BytesIO(raw))
         ws = wb.worksheets[0]
         header = [c.value for c in ws[1]]
-        data_rows = list(ws.iter_rows(min_row=2, max_row=min(ws.max_row, 6), values_only=True))
+        all_rows = list(ws.iter_rows(min_row=2, values_only=True))
+        idx = {h: i for i, h in enumerate(header) if h}
         fen_headers = ['费用(分)', '应收金额(分)', '优惠金额(分)', '卡面扣费金额(分)']
-        has_fen = all(h in header for h in fen_headers)
-        fen_values = [data_rows[0][12:16]] if data_rows else []
-        check('feerecords export xlsx',
-              st == 200 and len(data_rows) > 0 and data_rows[0][2] not in (None, '')
-              and has_fen and fen_values and any(v is not None for v in fen_values[0]),
+        has_fen = all(h in idx for h in fen_headers)
+        fen_values = [r[idx[h]] for h in fen_headers for r in all_rows[:1]]
+        has_color_col = '车牌颜色' in idx
+        plate_col = idx.get('车牌号')
+        color_col = idx.get('车牌颜色')
+        plates = [str(r[plate_col]) for r in all_rows if plate_col is not None and r[plate_col] not in (None, '')]
+        colors = [str(r[color_col]) for r in all_rows if color_col is not None and r[color_col] not in (None, '')]
+        no_suffix = bool(plates) and all('_' not in p for p in plates)
+        color_ok = color_label in colors and all(c != 'UNKNOWN' for c in colors)
+        check('feerecords export xlsx(金额分+车牌颜色独立列)',
+              st == 200 and len(all_rows) > 0 and plate_col is not None and all_rows[0][plate_col] not in (None, '')
+              and has_fen and fen_values and any(v is not None for v in fen_values)
+              and has_color_col and no_suffix and color_ok,
               f'http={st} rows={ws.max_row - 1} fen_headers={has_fen} fen_values={fen_values} '
-              f'header={header} first={data_rows[0] if data_rows else None}')
+              f'color_header={has_color_col} no_suffix={no_suffix} color_sample={colors[:3]} '
+              f'header={header} first={all_rows[0] if all_rows else None}')
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, 'backend-feerecords-export.xlsx'), 'wb') as f:
             f.write(raw)
     except Exception as e:
-        check('feerecords export xlsx', False, f'http={st} err={e} body={raw[:200]}')
+        check('feerecords export xlsx(金额分+车牌颜色独立列)', False, f'http={st} err={e} body={raw[:200]}')
 
     st, raw = call('GET', '/base/snapshotflow/export', token,
                    params={'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 00:00:00'}, raw=True)
     try:
         wb = openpyxl.load_workbook(io.BytesIO(raw))
         ws = wb.worksheets[0]
+        header = [c.value for c in ws[1]]
         check('snapshotflow export xlsx', st == 200 and ws.max_row > 1,
-              f'http={st} rows={ws.max_row - 1} header={[c.value for c in ws[1]]}')
+              f'http={st} rows={ws.max_row - 1} header={header}')
         with open(os.path.join(OUT, 'backend-snapshotflow-export.xlsx'), 'wb') as f:
             f.write(raw)
     except Exception as e:
         check('snapshotflow export xlsx', False, f'http={st} err={e} body={raw[:200]}')
+
+    # snapshotflow 模板无金额列：确认 3 张抓拍表均无金额类列（待办 #2 复核为不适用）
+    cur.execute('''select table_name, column_name from information_schema.columns
+                   where table_schema='jl_data01'
+                     and table_name in ('ods_rt_szdn_snapshot_flow_addcode',
+                                        'ods_rt_szdn_snapshot_flow_stationcapture_addcode',
+                                        'ods_rt_szdn_snapshot_flow_provcapture_addcode')
+                     and (column_name ~ 'fee|amount|money|price|pay')
+                   order by 1,2''')
+    money_cols = cur.fetchall()
+    check('snapshotflow 无金额列(模板不含金额列为正确)', len(money_cols) == 0,
+          f'money_columns={money_cols}')
 
     # ---------- 汇总 ----------
     passed = sum(1 for r in results if r['ok'])

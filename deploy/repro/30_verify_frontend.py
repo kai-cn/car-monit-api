@@ -100,6 +100,13 @@ def main():
             calls = [c for c in api_calls[before:] if '/list?' in c[1] or c[1].endswith('/list')]
             check(f'{title} 页面渲染+有数据', len(rows) > 0 and len(calls) > 0,
                   f'rows={len(rows)} calls={[(c[0], c[1].split("/dev-api")[-1][:90]) for c in calls]} first={first}')
+            if title == '基础-收费流水':
+                headers = [th.inner_text().strip() for th in page.query_selector_all('.el-table__header-wrapper th')]
+                has_color_col = '车牌颜色' in headers
+                no_suffix = '鲁H63V17_黄色' not in first and '鲁H63V17' in first
+                color_cell = '黄色' in first
+                check('收费流水 车牌号与车牌颜色分列展示', has_color_col and no_suffix and color_cell,
+                      f'headers={headers} no_suffix={no_suffix} color_cell={color_cell}')
             page.screenshot(path=os.path.join(SHOTS, shot), full_page=False)
 
         # ---------- 详情链路（前端域下走代理取收费流水详情，校验 bigId 字符串与金额分） ----------
@@ -111,18 +118,24 @@ def main():
             return {status: r.status, body: await r.json()};
         }""", {'bigId': '248429884211200000', 'token': token})
         d = (detail.get('body') or {}).get('data') or {}
-        check('前端代理取收费详情(bigId字符串+金额分)',
+        check('前端代理取收费详情(bigId字符串+金额分+车牌颜色)',
               detail.get('status') == 200 and isinstance(d.get('bigId'), str)
-              and d.get('payfee') == 730 and d.get('discountfee') == 36,
-              f'status={detail.get("status")} bigId={d.get("bigId")} type={type(d.get("bigId")).__name__} payfee={d.get("payfee")} discountfee={d.get("discountfee")}')
+              and d.get('payfee') == 730 and d.get('discountfee') == 36
+              and d.get('vehicleplate') == '鲁H63V17' and d.get('plateColorName') == '黄色',
+              f'status={detail.get("status")} bigId={d.get("bigId")} type={type(d.get("bigId")).__name__} '
+              f'payfee={d.get("payfee")} discountfee={d.get("discountfee")} '
+              f'plate={d.get("vehicleplate")} color={d.get("plateColorName")}')
 
         # ---------- 汇总 ----------
-        avatar_404 = [u for s, u in bad_responses if 'profile/avatar' in u]
-        other_bad = [(s, u) for s, u in bad_responses if 'profile/avatar' not in u]
-        check('无异常 4xx/5xx（头像404已知无关）', len(other_bad) == 0,
-              f'other={other_bad[:5]} avatar_404={len(avatar_404)}')
-        js_errors = [e for e in console_errors if 'Failed to load resource' not in e]
-        check('无 JS 控制台错误(忽略头像404资源加载)', len(js_errors) == 0, f'errors={js_errors[:3]} resource_404={len(console_errors) - len(js_errors)}')
+        avatar_info = page.evaluate("""() => {
+            const img = document.querySelector('.img_name');
+            return img ? {src: img.getAttribute('src'), complete: img.complete, width: img.naturalWidth} : null;
+        }""")
+        check('头像资源正常加载(无404)',
+              bool(avatar_info) and avatar_info.get('complete') and (avatar_info.get('width') or 0) > 0,
+              f'avatar={avatar_info}')
+        check('无 4xx/5xx 请求', len(bad_responses) == 0, f'bad={bad_responses[:5]}')
+        check('无 JS 控制台错误', len(console_errors) == 0, f'errors={console_errors[:3]}')
 
         browser.close()
 

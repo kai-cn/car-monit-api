@@ -120,8 +120,10 @@ def main():
     import bcrypt
     h = bcrypt.hashpw(b'Admin@12345', bcrypt.gensalt(rounds=10, prefix=b'2a')).decode()
     cur.execute("UPDATE carmonit.sys_user SET password=%s WHERE user_name='admin'", (h,))
+    # 复现环境不导入历史上传目录，清空 admin 的历史头像路径，前端走默认头像（避免 /profile/avatar 404）
+    cur.execute("UPDATE carmonit.sys_user SET avatar='' WHERE user_name='admin'")
     conn.commit()
-    print('admin password updated, dept 25367 ensured')
+    print('admin password updated, admin avatar reset, dept 25367 ensured')
     print(json.dumps(report, ensure_ascii=False))
 
 if __name__ == '__main__':

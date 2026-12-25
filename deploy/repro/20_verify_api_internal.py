@@ -128,6 +128,8 @@ def main():
           f'http={st} db[fee={fee},payfee={pay_fee},discount={discount_fee},trans={trans_fee}] '
           f'api[fee={data.get("fee")},payfee={data.get("payfee")},discount={data.get("discountfee")},trans={data.get("transfee")}] '
           f'bigId_type={type(data.get("bigId")).__name__} plate={data.get("vehicleplate")}')
+    check('feerecords 车牌原始值不带颜色后缀', data.get('vehicleplate') == plate and data.get('plateColor') is not None,
+          f'db.plate={plate} api.vehicleplate={data.get("vehicleplate")} api.plateColor={data.get("plateColor")}')
 
     # ---------- 车牌轨迹 ----------
     st, body = call('GET', '/base/sysutil/carTrackQueryByCarNo',

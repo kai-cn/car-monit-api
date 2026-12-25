@@ -22,7 +22,7 @@ r3=${PIPESTATUS[0]}
 
 echo "[4/4] backend 雪花 ID 单元测试"
 (cd "$BACKEND_ROOT" && JAVA_HOME=/opt/jdks/jdk8 PATH=/opt/jdks/jdk8/bin:$PATH \
-  mvn -q -pl ruoyi-common -Dtest=SnowflakeIdGeneratorTest test) >"$OUT/logs/snowflake-unit-test.log" 2>&1
+  mvn -pl ruoyi-common -Dtest=SnowflakeIdGeneratorTest test) >"$OUT/logs/snowflake-unit-test.log" 2>&1
 r4=$?
 
 echo "RESULT api=$r1 backend=$r2 frontend=$r3 snowflake_test=$r4"
