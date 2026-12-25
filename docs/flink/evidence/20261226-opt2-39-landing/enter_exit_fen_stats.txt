@@ -1,0 +1,49 @@
+=== enter/exit 金额列类型（单位：分，integer） ===
+              table_name              |        column_name        | data_type 
+--------------------------------------+---------------------------+-----------
+ ods_lwzxsfsj_fee_station_enter_01    | trans_fee                 | integer
+ ods_lwzxsfsj_fee_station_exit_01     | discount_fee              | integer
+ ods_lwzxsfsj_fee_station_exit_01     | fee                       | integer
+ ods_lwzxsfsj_fee_station_exit_01     | pay_fee                   | integer
+ ods_lwzxsfsj_fee_station_exit_01     | trans_fee                 | integer
+ ods_lwzxsfsj_fee_station_exit_01_ext | obu_total_amount          | integer
+ ods_lwzxsfsj_fee_station_exit_01_ext | obu_total_discount_amount | integer
+ ods_lwzxsfsj_fee_station_exit_01_ext | prov_fee                  | integer
+ ods_lwzxsfsj_fee_station_exit_01_ext | short_fee                 | integer
+(9 rows)
+
+=== enter/exit 金额原值统计（分） ===
+                col                 | sum_fen | max_fen | non_null 
+------------------------------------+---------+---------+----------
+ enter.trans_fee                    |       0 |       0 |      317
+ exit.discount_fee                  |    9833 |    1766 |      270
+ exit_ext.obu_total_amount          |  185846 |   34921 |      270
+ exit_ext.obu_total_discount_amount |  176071 |   33155 |      270
+ exit_ext.prov_fee                  |  162538 |   19200 |       70
+ exit_ext.short_fee                 |  289994 |   31255 |      270
+ exit.fee                           |  303236 |   33300 |      270
+ exit.pay_fee                       |  313069 |   34921 |      270
+ exit.trans_fee                     |  176736 |   33155 |      270
+(9 rows)
+
+=== 39 号主表补列与 4 张 ext 表存在性/行数 ===
+     t     | rows 
+-----------+------
+ enter_ext |  317
+ exit_ext  |  270
+ fee_ext   | 1016
+ prov_ext  |  356
+(4 rows)
+
+                      table_name                      | cols 
+------------------------------------------------------+------
+ ods_lwzxsfsj_fee_records_01                          |   41
+ ods_lwzxsfsj_fee_station_enter_01                    |   20
+ ods_lwzxsfsj_fee_station_exit_01                     |   34
+ ods_rt_szdn_snapshot_flow_addcode                    |   27
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |   44
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |   23
+ ods_szdn_province_border_vehicle_weight_newstructure |   25
+ zdata_trail_fitting                                  |   19
+(8 rows)
+

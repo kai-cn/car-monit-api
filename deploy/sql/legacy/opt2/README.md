@@ -12,7 +12,7 @@
 | `002_dict_seed.sql` | 字典种子：`dim_road/section/org/toll/gantry/service_area/obu/location`（维表 ∪ 事实表码/名称对 ∪ 兜底补码）+ `opt2_code_map`（13 个枚举域） |
 | `003_transform_ods.sql` | 8 张 ODS/Outbox 表 SQL 变换（addcode/prov/station/fee/enter/exit/cxzt/outbox），按 `opt2_id_alloc` 关联雪花 `big_id`，未映射项写 `opt2_unmapped` |
 | `migrate_opt2.py` | 编排：001 → 002 → 雪花 ID 分配（`opt2_id_alloc`/`opt2_id_map`）→ 003 → weight/trail Python 变换 → `opt2_migration_progress` |
-| `validate_opt2.py` | 127 项校验（行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环），写 `opt2_validation_results` 并输出 JSON |
+| `validate_opt2.py` | 行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环 + 39 号补列/ext 逐列 md5 全量比对 + enter/exit/ext 金额「分」原值守恒校验，写 `opt2_validation_results` 并输出 JSON |
 | `004_cutover.sql` | 切名：legacy → `*_legacy`，`*_opt2` → 原表名（事务内） |
 | `005_rollback.sql` | 回滚：反向改名，legacy 数据未删可完整恢复 |
 | `007_runtime_helpers.sql` | 运行时只读解码函数：`opt2_int2ip`（IP 回环）、`opt2_axle_array_json`（轴重 JSON）、`opt2_trailpoints_json`（codec v2 → 标准 JSON 数组并补齐位置/路段编码），全部对象带 `jl_data01.` 全限定名，切名前后均可执行 |
@@ -56,16 +56,16 @@ python3 cutover_smoke.py > /tmp/cutover_smoke_report.json
 psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_column_comments.sql
 ```
 
-## 未提交的工作树扩展（重设计，见 docs/flink/39-opt2省略与疑似遗漏字段重设计.md）
+## 39 号重设计扩展（已合入，见 docs/flink/39-opt2省略与疑似遗漏字段重设计.md）
 
-> 当前工作树（未提交 git）已在原 opt2 基础上扩展：
+> opt2 基础之上扩展：
 > 主表补 18 列（10 张主表合计 244 → 262 列）+ 新增 4 张 1:1 扩展表（`prov_ext` 9 列 / `fee_ext` 75 列 / `enter_ext` 8 列 / `exit_ext` 22 列）。
 > `001/002/003/004/005/006`、`migrate_opt2.py`、`validate_opt2.py`（268 项校验）、`cutover_smoke.py` 均已同步。
 > 扩展表命名：迁移期为 `*_ext_opt2`，切名后为 `*_ext`（无 legacy 对应表，切名只改 ext 表名不改 legacy）。
 > 所有脚本支持环境变量 `PGDATABASE` 指定库（默认 `traffic`）；隔离验证库 `opt2_design` 可用
 > `docs/flink/evidence/20261224-opt2-migration/design/run_design_verify.sh` 一键重建复现。
 >
-> **金额口径更正（2026-12-25 用户明确确认）**：`feeRecords`（收费流水主表及 ext 金额列）的钱单位是**分**，按原值 `round(col)::integer` 保留，**不乘 100、也不除以 100**；非金额列（里程、重量）保持原整数化缩放；`enter`/`exit` 金额单位本次不变更。此前文档写「金额单位为元（用户已确认）」为错误记录，已更正。
+> **金额口径更正（2026-12-25 用户明确确认）**：`feeRecords`（收费流水主表及 ext 金额列）的钱单位是**分**，按原值 `round(col)::integer` 保留，**不乘 100、也不除以 100**；非金额列（里程、重量）保持原整数化缩放；`enter`/`exit` 金额单位同样为**分**（2026-12-26 用户确认）：`enter.trans_fee`、`exit.fee/pay_fee/trans_fee/discount_fee` 及 `exit_ext.obu_total_amount/obu_total_discount_amount/prov_fee/short_fee` 均按原值 `round(col)::integer` 整数化，不 ×100/÷100，并由 `validate_opt2.py` 16b/16c 逐行/合计/最大值守恒校验。此前文档写「金额单位为元（用户已确认）」为错误记录，已更正。
 > 原说明中的数值整数化规则为：`round(col)::integer`；
 > 基准小数部分全为 0，整数化无损）；ext 表数字/金额列由 `numeric` 统一整数化与主表对齐，
 > 仅 `balance_after`/`balance_before`/`card_fee_sum_after`/`card_fee_sum_before` 因 max `4,294,967,295.00` 超 int4 用 `bigint`。

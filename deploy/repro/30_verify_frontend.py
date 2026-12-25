@@ -107,6 +107,38 @@ def main():
                 color_cell = '黄色' in first
                 check('收费流水 车牌号与车牌颜色分列展示', has_color_col and no_suffix and color_cell,
                       f'headers={headers} no_suffix={no_suffix} color_cell={color_cell}')
+            if title == '收费站出口流水':
+                headers = [th.inner_text().strip() for th in page.query_selector_all('.el-table__header-wrapper th')]
+                need_cols = ['费用(分)', '优惠金额(分)', '应收金额(分)', '卡面扣费金额(分)',
+                             '0BU 总累计交易金额(分)', 'OBU累计优惠后通行费金额(分)',
+                             '最短收费金额(分)', '本省费用(分)', '入站车轴数', 'OBU序号编码']
+                missing = [h for h in need_cols if h not in headers]
+                check('收费站出口流水 列表金额列(分)+39补列', not missing,
+                      f'missing={missing} headers_sample={[h for h in headers if "金额" in h or "费用" in h]}')
+                view_loc = page.locator('button:has-text("查看"):visible').first
+                try:
+                    view_loc.click(timeout=8000)
+                    page.wait_for_timeout(1500)
+                    ok_click = True
+                except Exception as e:
+                    ok_click = False
+                    click_err = str(e)[:200]
+                if ok_click:
+                    labels = [t.strip() for t in page.locator('.el-dialog__wrapper .el-form-item__label:visible, .el-dialog__wrapper .el-descriptions-item__label:visible').all_inner_texts()]
+                    need_labels = ['费用(分)', '优惠金额(分)', '应收金额(分)', '卡面扣费金额(分)',
+                                   '0BU 总累计交易金额(分)', 'OBU累计优惠后通行费金额(分)',
+                                   '最短收费金额(分)', '本省费用(分)']
+                    miss_labels = [l for l in need_labels if l not in labels]
+                    has_placeholder = any('${comment}' in l or '$column' in l for l in labels)
+                    check('收费站出口流水 详情金额标签(分)', bool(labels) and not miss_labels and not has_placeholder,
+                          f'missing={miss_labels} placeholder={has_placeholder} labels={labels[:24]}')
+                    page.screenshot(path=os.path.join(SHOTS, '06-front-feestationexit-detail.png'), full_page=False)
+                    close_btn = page.locator('.el-dialog__wrapper .el-dialog__headerbtn:visible').first
+                    if close_btn.count() > 0:
+                        close_btn.click()
+                        page.wait_for_timeout(500)
+                else:
+                    check('收费站出口流水 详情金额标签(分)', False, '点击查看按钮失败: ' + (click_err if not ok_click else '未找到可见按钮'))
             page.screenshot(path=os.path.join(SHOTS, shot), full_page=False)
 
         # ---------- 详情链路（前端域下走代理取收费流水详情，校验 bigId 字符串与金额分） ----------

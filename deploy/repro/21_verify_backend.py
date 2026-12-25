@@ -161,6 +161,71 @@ def main():
           st == 200 and detail.get('vehicleplate') == plate and detail.get('plateColorName') == color_label,
           f'http={st} plate={detail.get("vehicleplate")} color={detail.get("plateColorName")}')
 
+    # ---------- 39 号重设计：Backend 透出主表补列/ext 字段 + enter/exit 金额分 ----------
+    def _bdetail(path, key):
+        st, body = call('GET', path + '/' + str(key), token)
+        data = (body or {}).get('data', body) if isinstance(body, dict) else body
+        return st, (body or {}), (data if isinstance(data, dict) else {})
+
+    cur.execute('''select big_id, vehicle_class, vehicle_type, trans_fee, terminal_no, terminal_trans_no,
+                          entry_lane_type, cid from jl_data01.ods_lwzxsfsj_fee_records_01
+                   where cid is not null and terminal_trans_no is not null order by transtime desc limit 1''')
+    r = cur.fetchone()
+    st, body, d = _bdetail('/base/feerecords', r[0])
+    check('39 backend fee 主表补列',
+          st == 200 and body.get('code') == 200 and str(d.get('vehicleclass')) == str(r[1])
+          and str(d.get('vehicletype')) == str(r[2]) and d.get('transfee') == r[3]
+          and d.get('terminalno') == format(int(r[4]), '012X')
+          and d.get('terminaltransno') == format(int(r[5]), '08X')
+          and d.get('enlanetype') == format(int(r[6]), '02X') and d.get('cid') == r[7],
+          f'http={st} code={body.get("code")} api={{vehicleclass:{d.get("vehicleclass")},transfee:{d.get("transfee")},terminalno:{d.get("terminalno")},cid:{d.get("cid")}}}')
+
+    cur.execute('''select m.big_id, m.trans_fee, e.card_id, e.tac, e.vcount, e.vehicle_sign, e.vehicle_sign_id
+                   from jl_data01.ods_lwzxsfsj_fee_station_enter_01 m
+                   join jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext e on e.big_id = m.big_id
+                   where e.card_id is not null order by m.big_id limit 1''')
+    r = cur.fetchone()
+    st, body, d = _bdetail('/base/feeStationEnter', r[0])
+    check('39 backend enter 金额=分 + enter_ext',
+          st == 200 and body.get('code') == 200 and d.get('transfee') == r[1] and d.get('cardid') == r[2]
+          and d.get('tac') == r[3] and d.get('vcount') == r[4]
+          and d.get('vehiclesign') == r[5] and d.get('vehiclesignid') == r[6],
+          f'http={st} code={body.get("code")} api={{transfee:{d.get("transfee")},cardid:{d.get("cardid")},tac:{d.get("tac")},vcount:{d.get("vcount")}}} db={{trans_fee:{r[1]},card_id:{r[2]},tac:{r[3]},vcount:{r[4]}}}')
+
+    cur.execute('''select m.big_id, m.fee, m.pay_fee, m.trans_fee, m.discount_fee, m.en_axle_count,
+                          e.obu_total_amount, e.obu_total_discount_amount, e.prov_fee, e.short_fee,
+                          e.short_fee_mileage, e.pay_type
+                   from jl_data01.ods_lwzxsfsj_fee_station_exit_01 m
+                   join jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext e on e.big_id = m.big_id
+                   where m.obu_id is not null and m.en_axle_count is not null order by m.big_id limit 1''')
+    r = cur.fetchone()
+    st, body, d = _bdetail('/base/feestationexit', r[0])
+    check('39 backend exit 金额=分(fee/pay_fee/trans_fee/discount_fee) + en_axle_count + exit_ext 金额',
+          st == 200 and body.get('code') == 200 and d.get('fee') == r[1] and d.get('payfee') == r[2]
+          and d.get('transfee') == r[3] and d.get('discountfee') == r[4] and d.get('enaxlecount') == r[5]
+          and d.get('obutotalamount') == r[6] and d.get('obutotaldiscountamount') == r[7]
+          and d.get('provfee') == r[8] and d.get('shortfee') == r[9]
+          and d.get('shortfeemileage') == r[10] and str(d.get('paytype')) == str(r[11]),
+          f'http={st} code={body.get("code")} api={{fee:{d.get("fee")},payfee:{d.get("payfee")},transfee:{d.get("transfee")},discountfee:{d.get("discountfee")},enaxlecount:{d.get("enaxlecount")},obutotalamount:{d.get("obutotalamount")},provfee:{d.get("provfee")},shortfee:{d.get("shortfee")}}} '
+          f'db={{fee:{r[1]},pay_fee:{r[2]},trans_fee:{r[3]},discount_fee:{r[4]},en_axle_count:{r[5]},obu_total_amount:{r[6]},prov_fee:{r[8]},short_fee:{r[9]}}}')
+
+    cur.execute('''select big_id, special_vehicle, side_scene_type, head_scene_type, head_image, plate_image
+                   from jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode
+                   where head_image is not null order by big_id limit 1''')
+    r = cur.fetchone()
+    st, body, d = _bdetail('/base/provcapture', r[0])
+    check('39 backend prov 主表补列(特殊车/场景码/三图)',
+          st == 200 and body.get('code') == 200 and d.get('specialvehicle') == r[1]
+          and d.get('sidescenetypecode') == r[2] and d.get('headscenetypecode') == r[3]
+          and d.get('headimage') == r[4] and d.get('plateimage') == r[5],
+          f'http={st} code={body.get("code")} api={{specialvehicle:{d.get("specialvehicle")},sidescenetypecode:{d.get("sidescenetypecode")},headscenetypecode:{d.get("headscenetypecode")}}}')
+
+    cur.execute("select big_id, snap_picture_path from jl_data01.ods_rt_szdn_snapshot_flow_addcode where snap_picture_path is not null order by big_id limit 1")
+    r = cur.fetchone()
+    st, body, d = _bdetail('/base/snapshotflow', r[0])
+    check('39 backend snapshotflow snap_picture_path', st == 200 and d.get('snappicturepath') == r[1],
+          f'http={st} api={str(d.get("snappicturepath"))[:80]}')
+
     # ---------- 车牌轨迹 ----------
     st, body = call('GET', '/manager/cartrackinfo/listByCarId', token,
                     params={'carNo': '赣CBR056', 'applyTime1': '2025-09-01 00:00:00',

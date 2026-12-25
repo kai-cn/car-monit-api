@@ -513,6 +513,43 @@ def main() -> None:
             omax = scalar(cur, f"SELECT max({ocol})::numeric(20,2)::text FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2")
             check(cur, f"fee_fen_max_preserved:{lcol}->{ocol}", lmax, omax)
 
+        # 16b. enter/exit 金额单位=「分」原值守恒校验（不乘 100、不除 100、不舍入丢值）
+        for tbl, ltable, pairs in [
+            ("enter", "ods_lwzxsfsj_fee_station_enter_01",
+             [("transfee", "trans_fee")]),
+            ("exit", "ods_lwzxsfsj_fee_station_exit_01",
+             [("fee", "fee"), ("payfee", "pay_fee"), ("transfee", "trans_fee"), ("discountfee", "discount_fee")]),
+        ]:
+            for lcol, ocol in pairs:
+                mism = scalar(cur, f"""
+                    SELECT count(*) FROM jl_data01.{ltable} l
+                    JOIN opt2_id_map m ON m.table_name='{ltable}' AND m.old_key=l.big_id::text
+                    JOIN jl_data01.{ltable}_opt2 o ON o.big_id=m.new_big_id
+                    WHERE round(l.{lcol})::integer IS DISTINCT FROM o.{ocol}""")
+                check(cur, f"{tbl}_fen_row_exact:{lcol}->{ocol}", 0, mism)
+                lsum = scalar(cur, f"SELECT sum(round({lcol}))::bigint FROM jl_data01.{ltable}")
+                osum = scalar(cur, f"SELECT sum({ocol})::bigint FROM jl_data01.{ltable}_opt2")
+                check(cur, f"{tbl}_fen_sum_conserved:{lcol}->{ocol}", lsum, osum)
+                lmax = scalar(cur, f"SELECT max(round({lcol}))::bigint FROM jl_data01.{ltable}")
+                omax = scalar(cur, f"SELECT max({ocol})::bigint FROM jl_data01.{ltable}_opt2")
+                check(cur, f"{tbl}_fen_max_preserved:{lcol}->{ocol}", lmax, omax)
+                frac = scalar(cur, f"SELECT count(*) FROM jl_data01.{ltable} WHERE {lcol} <> trunc({lcol})")
+                check(cur, f"{tbl}_fen_source_no_fraction:{lcol}", 0, frac)
+
+        # 16c. exit ext 金额列（分）守恒校验
+        for lcol, ocol in [("obutotalamount", "obu_total_amount"),
+                           ("obutotaldiscountamount", "obu_total_discount_amount"),
+                           ("provfee", "prov_fee"), ("shortfee", "short_fee")]:
+            mism = scalar(cur, f"""
+                SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 l
+                JOIN opt2_id_map m ON m.table_name='ods_lwzxsfsj_fee_station_exit_01' AND m.old_key=l.big_id
+                JOIN jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext_opt2 o ON o.big_id=m.new_big_id
+                WHERE round(l.{lcol})::integer IS DISTINCT FROM o.{ocol}""")
+            check(cur, f"exit_ext_fen_row_exact:{lcol}->{ocol}", 0, mism)
+            lsum = scalar(cur, f"SELECT sum(round({lcol}))::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01")
+            osum = scalar(cur, f"SELECT sum({ocol})::bigint FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext_opt2")
+            check(cur, f"exit_ext_fen_sum_conserved:{lcol}->{ocol}", lsum, osum)
+
         # 17. 运行时解码函数（007_runtime_helpers.sql）自检
         check(cur, "helper_int2ip_roundtrip", 0, scalar(cur, """
             SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode l

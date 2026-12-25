@@ -248,10 +248,10 @@ SELECT a.new_big_id,
        s.axlecount,
        s.enweight,
        s.exweight,
-       s.fee,
-       s.payfee,
-       s.transfee,
-       s.discountfee,
+       round(s.fee)::integer,          -- 金额单位：分（原值整数化，不 ×100/÷100）
+       round(s.payfee)::integer,       -- 金额单位：分
+       round(s.transfee)::integer,     -- 金额单位：分
+       round(s.discountfee)::integer,  -- 金额单位：分
        s.feemileage,
        round(s.feerate * 10000)::integer,
        CASE WHEN btrim(s.mediatype) ~ '^[0-9]+$' THEN btrim(s.mediatype)::smallint END,

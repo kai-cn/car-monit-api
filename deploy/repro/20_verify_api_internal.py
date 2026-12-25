@@ -131,6 +131,115 @@ def main():
     check('feerecords 车牌原始值不带颜色后缀', data.get('vehicleplate') == plate and data.get('plateColor') is not None,
           f'db.plate={plate} api.vehicleplate={data.get("vehicleplate")} api.plateColor={data.get("plateColor")}')
 
+    # ---------- 39 号重设计：主表补列 + ext 表字段透出 + enter/exit 金额分 ----------
+    def _detail(path, key):
+        st, body = call('GET', path + '/' + str(key))
+        data = body.get('data', body) if isinstance(body, dict) else body
+        return st, (data if isinstance(data, dict) else {})
+
+    # feeRecords 主表补列 + fee_ext
+    cur.execute('''select big_id, vehicle_class, vehicle_type, trans_fee, terminal_no, terminal_trans_no,
+                          entry_lane_type, cid from jl_data01.ods_lwzxsfsj_fee_records_01
+                   where cid is not null and terminal_trans_no is not null order by transtime desc limit 1''')
+    r = cur.fetchone()
+    st, d = _detail('/base/feerecords', r[0])
+    exp_term = format(int(r[4]), '012X')
+    exp_tterm = format(int(r[5]), '08X')
+    exp_lane = format(int(r[6]), '02X')
+    check('39 fee 主表补列(车种/车型/trans_fee/终端号/入口车道/cid)',
+          st == 200 and str(d.get('vehicleclass')) == str(r[1]) and str(d.get('vehicletype')) == str(r[2])
+          and d.get('transfee') == r[3] and d.get('terminalno') == exp_term
+          and d.get('terminaltransno') == exp_tterm and d.get('enlanetype') == exp_lane
+          and d.get('cid') == r[7],
+          f'http={st} api={{vehicleclass:{d.get("vehicleclass")},vehicletype:{d.get("vehicletype")},transfee:{d.get("transfee")},'
+          f'terminalno:{d.get("terminalno")},terminaltransno:{d.get("terminaltransno")},enlanetype:{d.get("enlanetype")},cid:{d.get("cid")}}} '
+          f'db={{vehicleclass:{r[1]},vehicletype:{r[2]},trans_fee:{r[3]},terminal_no:{exp_term},terminal_trans_no:{exp_tterm},entry_lane_type:{exp_lane},cid:{r[7]}}}')
+    cur.execute('''select e.big_id, e.balance_after, e.tac, e.discount_fee_group, e.obu_version
+                   from jl_data01.ods_lwzxsfsj_fee_records_01_ext e where e.tac is not null order by e.big_id limit 1''')
+    r = cur.fetchone()
+    st, d = _detail('/base/feerecords', r[0])
+    check('39 fee_ext 字段透出(balance_after/tac/discount_fee_group/obu_version)',
+          st == 200 and d.get('balanceafter') == r[1] and d.get('tac') == r[2]
+          and d.get('discountfeegroup') == r[3] and d.get('obuversion') == r[4],
+          f'http={st} api={{balanceafter:{d.get("balanceafter")},tac:{d.get("tac")},discountfeegroup:{d.get("discountfeegroup")},obuversion:{d.get("obuversion")}}} '
+          f'db={{balance_after:{r[1]},tac:{r[2]},discount_fee_group:{r[3]},obu_version:{r[4]}}}')
+
+    # enter 金额分 + enter_ext
+    cur.execute('''select m.big_id, m.trans_fee, e.card_id, e.tac, e.vcount, e.vehicle_sign, e.vehicle_sign_id,
+                          e.electrical_percentage, e.special_type
+                   from jl_data01.ods_lwzxsfsj_fee_station_enter_01 m
+                   join jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext e on e.big_id = m.big_id
+                   where e.card_id is not null order by m.big_id limit 1''')
+    r = cur.fetchone()
+    st, d = _detail('/base/feeStationEnter', r[0])
+    check('enter 金额=分(transfee) + enter_ext 透出',
+          st == 200 and d.get('transfee') == r[1] and d.get('cardid') == r[2] and d.get('tac') == r[3]
+          and d.get('vcount') == r[4] and d.get('vehiclesign') == r[5] and d.get('vehiclesignid') == r[6]
+          and d.get('electricalpercentage') == r[7] and d.get('specialtype') == r[8],
+          f'http={st} api={{transfee:{d.get("transfee")},cardid:{d.get("cardid")},tac:{d.get("tac")},vcount:{d.get("vcount")},vehiclesign:{d.get("vehiclesign")},electricalpercentage:{d.get("electricalpercentage")},specialtype:{d.get("specialtype")}}} '
+          f'db={{trans_fee:{r[1]},card_id:{r[2]},tac:{r[3]},vcount:{r[4]},vehicle_sign:{r[5]},electrical_percentage:{r[7]},special_type:{r[8]}}}')
+
+    # exit 金额分 + 主表补列 + exit_ext
+    cur.execute('''select m.big_id, m.fee, m.pay_fee, m.trans_fee, m.discount_fee, m.en_axle_count, m.obu_id,
+                          e.obu_total_amount, e.obu_total_discount_amount, e.prov_fee, e.short_fee,
+                          e.short_fee_mileage, e.media_no, e.pay_type, e.identification
+                   from jl_data01.ods_lwzxsfsj_fee_station_exit_01 m
+                   join jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext e on e.big_id = m.big_id
+                   where m.obu_id is not null and m.en_axle_count is not null order by m.big_id limit 1''')
+    r = cur.fetchone()
+    st, d = _detail('/base/feestationexit', r[0])
+    cur.execute('select obu_sn from jl_data01.dim_obu where obu_id=%s', (r[6],))
+    obu_sn = cur.fetchone()[0]
+    check('exit 金额=分(fee/pay_fee/trans_fee/discount_fee) + 主表补列(en_axle_count/obu_id)',
+          st == 200 and d.get('fee') == r[1] and d.get('payfee') == r[2] and d.get('transfee') == r[3]
+          and d.get('discountfee') == r[4] and d.get('enaxlecount') == r[5] and d.get('obuid') == obu_sn,
+          f'http={st} api={{fee:{d.get("fee")},payfee:{d.get("payfee")},transfee:{d.get("transfee")},discountfee:{d.get("discountfee")},enaxlecount:{d.get("enaxlecount")},obuid:{d.get("obuid")}}} '
+          f'db={{fee:{r[1]},pay_fee:{r[2]},trans_fee:{r[3]},discount_fee:{r[4]},en_axle_count:{r[5]},obu_sn:{obu_sn}}}')
+    check('exit_ext 金额分字段透出(obu_total_amount/obu_total_discount_amount/prov_fee/short_fee 等)',
+          st == 200 and d.get('obutotalamount') == r[7] and d.get('obutotaldiscountamount') == r[8]
+          and d.get('provfee') == r[9] and d.get('shortfee') == r[10] and d.get('shortfeemileage') == r[11]
+          and d.get('mediano') == r[12] and str(d.get('paytype')) == str(r[13]) and str(d.get('identification')) == str(r[14]),
+          f'http={st} api={{obutotalamount:{d.get("obutotalamount")},obutotaldiscountamount:{d.get("obutotaldiscountamount")},provfee:{d.get("provfee")},shortfee:{d.get("shortfee")},shortfeemileage:{d.get("shortfeemileage")},mediano:{d.get("mediano")},paytype:{d.get("paytype")},identification:{d.get("identification")}}} '
+          f'db={{obu_total_amount:{r[7]},obu_total_discount_amount:{r[8]},prov_fee:{r[9]},short_fee:{r[10]},short_fee_mileage:{r[11]},media_no:{r[12]},pay_type:{r[13]},identification:{r[14]}}}')
+
+    # prov 主表补列 + prov_ext + 场景码表反查
+    cur.execute('''select m.big_id, m.special_vehicle, m.side_scene_type, m.head_scene_type,
+                          m.head_image, m.plate_image, m.side_image, e.plate_image_width,
+                          (select code_map.raw_value from jl_data01.opt2_code_map code_map where code_map.domain='side_scene_type' and code_map.code=m.side_scene_type limit 1),
+                          (select code_map.raw_value from jl_data01.opt2_code_map code_map where code_map.domain='head_scene_type' and code_map.code=m.head_scene_type limit 1)
+                   from jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode m
+                   left join jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext e on e.big_id = m.big_id
+                   where m.head_image is not null order by m.big_id limit 1''')
+    r = cur.fetchone()
+    st, d = _detail('/base/provcapture', r[0])
+    check('39 prov 主表补列(特殊车/场景码+文本/三图) + prov_ext 图片宽度',
+          st == 200 and d.get('specialvehicle') == r[1] and d.get('sidescenetypecode') == r[2]
+          and d.get('headscenetypecode') == r[3] and d.get('headimage') == r[4]
+          and d.get('plateimage') == r[5] and d.get('sideimage') == r[6]
+          and d.get('plateimagewidth') == r[7] and d.get('sidescenetype') == r[8]
+          and d.get('headscenetype') == r[9],
+          f'http={st} api={{specialvehicle:{d.get("specialvehicle")},sidescenetypecode:{d.get("sidescenetypecode")},sidescenetype:{d.get("sidescenetype")},headscenetypecode:{d.get("headscenetypecode")},headscenetype:{d.get("headscenetype")},plateimagewidth:{d.get("plateimagewidth")}}} '
+          f'db={{special_vehicle:{r[1]},side_scene_type:{r[2]},head_scene_type:{r[3]},sidescenetype:{r[8]},headscenetype:{r[9]},plate_image_width:{r[7]}}}')
+
+    # weight 主表补列 weighing_images(jsonb) + addcode/station snap_picture_path
+    cur.execute("select big_id, weighing_images::text from jl_data01.ods_szdn_province_border_vehicle_weight_newstructure where weighing_images is not null order by big_id limit 1")
+    r = cur.fetchone()
+    st, d = _detail('/base/vehicleweight', r[0])
+    try:
+        api_w = json.loads(d.get('weighingImagesArry')) if isinstance(d.get('weighingImagesArry'), str) else d.get('weighingImagesArry')
+    except Exception:
+        api_w = None
+    check('39 weight 主表补列 weighing_images(jsonb) 透出',
+          st == 200 and api_w == json.loads(r[1]),
+          f'http={st} api_len={len(api_w) if isinstance(api_w, list) else api_w} db_len={len(json.loads(r[1]))}')
+    for name, table, path in [('snapshotflow', 'ods_rt_szdn_snapshot_flow_addcode', '/base/snapshotflow'),
+                              ('stationcapture', 'ods_rt_szdn_snapshot_flow_stationcapture_addcode', '/base/stationcapture')]:
+        cur.execute(f"select big_id, snap_picture_path from jl_data01.{table} where snap_picture_path is not null order by big_id limit 1")
+        r = cur.fetchone()
+        st, d = _detail(path, r[0])
+        check(f'39 {name} 主表补列 snap_picture_path', st == 200 and d.get('snappicturepath') == r[1],
+              f'http={st} api={str(d.get("snappicturepath"))[:80]} db={str(r[1])[:80]}')
+
     # ---------- 车牌轨迹 ----------
     st, body = call('GET', '/base/sysutil/carTrackQueryByCarNo',
                     params={'carNo': '赣CBR056', 'applyTime1': '2025-09-01 00:00:00',

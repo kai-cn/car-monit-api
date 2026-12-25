@@ -102,8 +102,8 @@
         t.grade_level::text AS "gradeLevel",
         t.province_count AS provincecount,
         t.prov_trans_count AS provtranscount,
-        upper(to_hex(t.terminal_no)) AS terminalno,
-        upper(to_hex(t.terminal_trans_no)) AS terminaltransno,
+        lpad(upper(to_hex(t.terminal_no)), 12, '0') AS terminalno,
+        lpad(upper(to_hex(t.terminal_trans_no)), 8, '0') AS terminaltransno,
         ob.obu_sn AS obuid,
         e.split_province::text AS splitprovince,
         e.actual_fee_class::text AS actualfeeclass,
@@ -177,8 +177,8 @@ FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
             <if test="gradeLevel != null and gradeLevel != ''"> and ((t.grade_level::text))::text = #{gradeLevel}</if>
             <if test="provincecount != null"> and (t.province_count) = #{provincecount}</if>
             <if test="provtranscount != null"> and (t.prov_trans_count) = #{provtranscount}</if>
-            <if test="terminalno != null and terminalno != ''"> and ((upper(to_hex(t.terminal_no))))::text = #{terminalno}</if>
-            <if test="terminaltransno != null and terminaltransno != ''"> and ((upper(to_hex(t.terminal_trans_no))))::text = #{terminaltransno}</if>
+            <if test="terminalno != null and terminalno != ''"> and lpad(upper(to_hex(t.terminal_no)), 12, '0') = upper(#{terminalno})</if>
+            <if test="terminaltransno != null and terminaltransno != ''"> and lpad(upper(to_hex(t.terminal_trans_no)), 8, '0') = upper(#{terminaltransno})</if>
             <if test="actualfeeclass != null and actualfeeclass != ''"> and ((e.actual_fee_class::text))::text = #{actualfeeclass}</if>
             <if test="electricalpercentage != null"> and (e.electrical_percentage) = #{electricalpercentage}</if>
             <if test="envehicleclass != null"> and (e.en_vehicle_class) = #{envehicleclass}</if>

@@ -265,6 +265,7 @@ INSERT INTO opt2_code_map (domain, raw_value, code, note) VALUES
   ('vehicle_type', 'X99', 0, '称重原始码 X99=其他'),
   ('data_type', 'weigh', 1, NULL),
   ('outbox_table', 'carmonitdb.car_warning_info', 1, NULL),
+  ('outbox_table', 'zdata_trail_fitting', 2, NULL),
   ('outbox_op', 'I', 1, NULL),
   ('outbox_op', 'U', 2, NULL),
   ('outbox_op', 'D', 3, NULL),

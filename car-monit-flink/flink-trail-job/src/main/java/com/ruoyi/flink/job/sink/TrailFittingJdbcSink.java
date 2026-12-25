@@ -1,18 +1,24 @@
 /*
- * @description 轨迹落库 Sink。写入语义为「按 cid 幂等 upsert」：
- *              同一 cid 先删当天分区旧行再插入新行，checkpoint 重放、补点重发都不会产生重复轨迹。
- *              与事实行同事务写 search_sync_outbox_v2，保证 GaussDB→ES 的一致性有据可依
- *              （ES 是派生索引，绝不能由 Flink 双写）。
+ * @description 轨迹落库 Sink（opt2 表结构）。写入语义为「按 cid 幂等 upsert」：
+ *              同一 cid 先删窗口内旧行再插入新行，checkpoint 重放、补点重发都不会产生重复轨迹。
+ *              行落 opt2 zdata_trail_fitting：雪花 big_id、站点/车道/车种/车型数值码、
+ *              trailpoints_bin（codec v2 二进制，与 Python 迁移逐字节一致）、cid bytea。
+ *              与事实行同事务写 opt2 search_sync_outbox（smallint 码表：table_name/op/status），
+ *              保证 GaussDB→ES 的一致性有据可依（ES 是派生索引，绝不能由 Flink 双写）。
  * @author deepseek-v4.1-flash
- * @date 2026-12-02
+ * @date 2026-12-02（2026-12-26 opt2 39 号设计落地改造）
  */
 package com.ruoyi.flink.job.sink;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.cdc.OutboxEventId;
 import com.ruoyi.flink.common.cdc.TrailOutboxPayload;
+import com.ruoyi.flink.common.codec.TrailPointBinaryCodec;
+import com.ruoyi.flink.common.codec.TrailPointCodec;
+import com.ruoyi.flink.common.config.PipelineOptions;
+import com.ruoyi.flink.common.id.SnowflakeIdGenerator;
 import com.ruoyi.flink.common.model.TrailFittingRow;
+import com.ruoyi.flink.common.model.TrailPoint;
 import com.ruoyi.flink.common.util.Json;
 import org.apache.flink.api.connector.sink2.Sink;
 import org.apache.flink.api.connector.sink2.SinkWriter;
@@ -22,27 +28,47 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.sql.Array;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * zdata_trail_fitting 幂等写入。
+ * zdata_trail_fitting（opt2）幂等写入。
  */
 public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<TrailFittingRow> {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(TrailFittingJdbcSink.class);
+
+    private static final String INSERT_SQL_COLUMNS =
+            " (big_id, extime, entime, en_station_id, ex_station_id, en_lane_id, ex_lane_id,"
+                    + " en_axle_count, en_vehicle_class, ex_vehicle_class, en_vehicle_type, ex_vehicle_type,"
+                    + " en_weight, ex_weight, trail_type, point_count, plate, trailpoints_bin, cid)"
+                    + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+    private static final String OUTBOX_SQL_COLUMNS =
+            " (id, event_time, created_at, table_name, op, schema_version, status, retry_count,"
+                    + " event_id, pk, last_error, payload) VALUES (?,?,?,?,?,?,?,0,?,?,NULL,?)"
+                    + " ON CONFLICT (event_id) DO NOTHING";
+
+    private static final Pattern LANE_RE = Pattern.compile("(\\d{2})$");
 
     private final PipelineOptions options;
     private final int batchSize;
@@ -53,23 +79,6 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
      * 取 max-duration + 1 天（分区按天），且不小于 3 天。
      */
     private final long deleteWindowMs;
-
-    /**
-     * 冷热分界：最早一个 heap 日分区的零点。DELETE 下界不得早于它。
-     * <p>历史分区用 Citus columnar（压缩比约 5:1，200 亿行级别必须靠它压住存储），
-     * 而 columnar 不支持 DELETE/UPDATE（只支持 INSERT/TRUNCATE）。若 DELETE 窗口
-     * 按「最大轨迹时长 7 天 + 1 天」一路向前扫，必然跨进 columnar 分区，
-     * 结果是一条 SQL 直接报错、整批回滚、作业反复重启——实测轨迹行数为 0。
-     * 因此下界取 {@code max(dayStart - deleteWindow, 冷热分界)}：热区照常幂等删除，
-     * 冷区跳过（轨迹一旦超过 reopen 窗口即已闭合，不会再有新版本，无需删旧行）。
-     */
-    private transient Instant coldBoundary;
-    /**
-     * 热区上界：最晚一个 heap 日分区的次日零点。DELETE 上界不得晚于它。
-     * <p>比最晚分区更晚的时间会落到 DEFAULT 分区。默认分区为了兼容历史数据也是 columnar，
-     * 同样删不了——DELETE 窗口上界必须一起裁剪，否则「下界裁了、上界没裁」照样整批报错。
-     */
-    private transient Instant hotUpper;
 
     private transient Connection connection;
     private transient PreparedStatement deleteStmt;
@@ -83,6 +92,19 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     private transient boolean outboxEnabled;
     /** open() 里解析一次，flush() 里拼限定名用（序列名必须带 schema）。 */
     private transient String schema;
+
+    /** opt2 维度映射：收费站编码 → dim_toll.toll_id。 */
+    private transient Map<String, Integer> tollByCode;
+    /** opt2 维度映射：dim_location 的 location_code / name → 位置 id 与回退坐标（×1e6）。 */
+    private transient Map<String, TrailPointBinaryCodec.ResolvedLocation> locByCode;
+    private transient Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName;
+    /** opt2 主键/outbox 主键雪花生成器（workerId = 当前 subtask）。 */
+    private transient SnowflakeIdGenerator snowflake;
+    /** opt2_code_map 码值（outbox_table/op/status）。 */
+    private transient int outboxTableTrailCode;
+    private transient int outboxOpUpdateCode;
+    private transient int outboxOpDeleteCode;
+    private transient int outboxStatusPendingCode;
     /**
      * 位置字典：把轨迹点编码折算成「途经门架/路段名称」。
      * <p>必须在这里加载而不是在聚合算子算好带下来：{@code TrailFittingRow} 要跨算子序列化，
@@ -109,41 +131,119 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     }
 
     private void init(WriterInitContext context) throws Exception {
+        int subtask = 0;
+        try {
+            subtask = context.getTaskInfo().getIndexOfThisSubtask();
+        } catch (Exception e) {
+            LOG.warn("获取 subtask 序号失败，雪花 workerId 回退 0: {}", e.getMessage());
+        }
+        initCore(subtask);
+        writtenCounter = context.metricGroup().counter("trail.rows.written");
+        failedCounter = context.metricGroup().counter("trail.rows.failed");
+    }
+
+    /** 集成测试入口：不走 Flink WriterInitContext，直接连接真实库初始化。 */
+    void initForTest(int subtask) throws Exception {
+        initCore(subtask);
+    }
+
+    private void initCore(int subtask) throws Exception {
         schema = options.schema();
         Class.forName("org.postgresql.Driver");
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
         connection.setAutoCommit(false);
-        deleteStmt = connection.prepareStatement(
-                "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ? AND extime >= ? AND extime < ?");
-        insertStmt = connection.prepareStatement(
-                "INSERT INTO " + schema + ".zdata_trail_fitting (cid, enaxlecount, entime, entolllaneid,"
-                        + " entollstationid, entollstationname, envehicleclass, envehicleid, envehicletype, enweight,"
-                        + " extime, extolllaneid, extollstationid, extollstationname, exvehicleclass, exvehicleid,"
-                        + " exvehicletype, exweight, trailpoints, trailtype)"
-                        + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        snowflake = SnowflakeIdGenerator.fromConfig(subtask);
+        loadOpt2Dictionaries();
+        loadOutboxCodes();
         outboxEnabled = options.getBoolean("sink.outbox.enabled");
+        prepareStatements();
         if (outboxEnabled) {
             dictionary = com.ruoyi.flink.common.dict.DictionaryLoader.load(options);
             LOG.info("轨迹 Sink 启动: 字典条目={}", dictionary == null ? -1 : dictionary.size());
         }
-        if (outboxEnabled) {
-            // 列清单里**故意没有 version**：版本号由表定义 DEFAULT nextval(version_seq) 在写入侧分配，
-            // 这样版本序 == 事务提交序，且序列不随 outbox 表重建而回退（relay 只读不改）。
-            String outboxSql = "INSERT INTO " + schema + ".search_sync_outbox_v2 (event_id, table_name, pk, op,"
-                    + " event_time, payload, schema_version, status) VALUES (?,?,?,?,?,?,2,'PENDING')"
-                    + " ON CONFLICT (event_id) DO NOTHING";
-            outboxStmt = connection.prepareStatement(outboxSql);
-            // 跨月修订时旧月索引里的同一 _id 不会被新写入覆盖（_id 只在单索引内唯一），
-            // 必须补一条 op=D 的事件，让 sink 对该表所有月索引做有界删除。
-            outboxDeleteStmt = connection.prepareStatement(outboxSql);
-        }
         buffer = new ArrayList<TrailFittingRow>(batchSize);
         lastFlushAt = System.currentTimeMillis();
-        coldBoundary = resolveColdBoundary();
-        LOG.info("轨迹 Sink 就绪: 删除窗口={}h, 冷热分界={}（null=全热区）, 热区上界={}",
-                deleteWindowMs / 3600000L, coldBoundary, hotUpper);
-        writtenCounter = context.metricGroup().counter("trail.rows.written");
-        failedCounter = context.metricGroup().counter("trail.rows.failed");
+        LOG.info("轨迹 Sink 就绪（opt2）: 删除窗口={}h, 收费站映射={}, 位置映射={}/{}, workerId={}, outbox={}",
+                deleteWindowMs / 3600000L, tollByCode.size(), locByCode.size(), locByName.size(),
+                snowflake.getWorkerId(), outboxEnabled);
+    }
+
+    /** 加载 dim_toll / dim_location，把旧编码折算为 opt2 数值 id 与回退坐标。 */
+    private void loadOpt2Dictionaries() {
+        tollByCode = new HashMap<String, Integer>();
+        locByCode = new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
+        locByName = new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
+        try (Statement st = connection.createStatement()) {
+            try (ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
+                while (rs.next()) {
+                    String code = rs.getString(1);
+                    if (code != null) {
+                        tollByCode.put(code, rs.getInt(2));
+                    }
+                }
+            }
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT location_code, name, location_id, lon, lat FROM " + schema + ".dim_location")) {
+                while (rs.next()) {
+                    String code = rs.getString(1);
+                    String name = rs.getString(2);
+                    int lid = rs.getInt(3);
+                    Integer lon = rs.getObject(4) == null ? null : rs.getInt(4);
+                    Integer lat = rs.getObject(5) == null ? null : rs.getInt(5);
+                    TrailPointBinaryCodec.ResolvedLocation loc =
+                            new TrailPointBinaryCodec.ResolvedLocation(lid, lon, lat);
+                    if (code != null && !locByCode.containsKey(code)) {
+                        locByCode.put(code, loc);
+                    }
+                    if (name != null && !locByName.containsKey(name)) {
+                        locByName.put(name, loc);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            LOG.warn("加载 opt2 维度映射失败（站点/位置将退化为 NULL/跳点）: {}", e.getMessage());
+        }
+    }
+
+    /** 加载 outbox 码表值（opt2_code_map），缺省 2/2/3/0 与 002_dict_seed.sql 一致。 */
+    private void loadOutboxCodes() {
+        outboxTableTrailCode = 2;
+        outboxOpUpdateCode = 2;
+        outboxOpDeleteCode = 3;
+        outboxStatusPendingCode = 0;
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery("SELECT domain, raw_value, code FROM " + schema
+                     + ".opt2_code_map WHERE domain IN ('outbox_table','outbox_op','outbox_status')")) {
+            while (rs.next()) {
+                String domain = rs.getString(1);
+                String raw = rs.getString(2);
+                int code = rs.getInt(3);
+                if ("outbox_table".equals(domain) && "zdata_trail_fitting".equals(raw)) {
+                    outboxTableTrailCode = code;
+                } else if ("outbox_op".equals(domain) && "U".equals(raw)) {
+                    outboxOpUpdateCode = code;
+                } else if ("outbox_op".equals(domain) && "D".equals(raw)) {
+                    outboxOpDeleteCode = code;
+                } else if ("outbox_status".equals(domain) && "PENDING".equals(raw)) {
+                    outboxStatusPendingCode = code;
+                }
+            }
+        } catch (Exception e) {
+            LOG.warn("加载 opt2_code_map outbox 码值失败，使用默认码值: {}", e.getMessage());
+        }
+    }
+
+    private void prepareStatements() throws SQLException {
+        deleteStmt = connection.prepareStatement(
+                "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ? AND extime >= ? AND extime < ?");
+        insertStmt = connection.prepareStatement(
+                "INSERT INTO " + schema + ".zdata_trail_fitting" + INSERT_SQL_COLUMNS);
+        if (outboxEnabled) {
+            outboxStmt = connection.prepareStatement(
+                    "INSERT INTO " + schema + ".search_sync_outbox" + OUTBOX_SQL_COLUMNS);
+            outboxDeleteStmt = connection.prepareStatement(
+                    "INSERT INTO " + schema + ".search_sync_outbox" + OUTBOX_SQL_COLUMNS);
+        }
     }
 
     @Override
@@ -182,13 +282,17 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         while (true) {
             try {
                 writeBatch(buffer);
-                writtenCounter.inc(buffer.size());
+                if (writtenCounter != null) {
+                    writtenCounter.inc(buffer.size());
+                }
                 buffer.clear();
                 lastFlushAt = System.currentTimeMillis();
                 return;
             } catch (SQLException e) {
                 attempt++;
-                failedCounter.inc();
+                if (failedCounter != null) {
+                    failedCounter.inc();
+                }
                 LOG.error("轨迹批量写入失败（第 {} 次）: {}", attempt, e.getMessage());
                 try {
                     connection.rollback();
@@ -204,41 +308,6 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         }
     }
 
-    /**
-     * 解析最早的 heap 日分区，作为可删除区间的下界。
-     * <p>查询失败返回 null（退回原窗口）并打 warn：宁可暴露问题，也不要静默改变删除语义。
-     */
-    private Instant resolveColdBoundary() {
-        String sql = "SELECT min(to_date(substring(c.relname from 'p([0-9]{8})$'), 'YYYYMMDD')) AS lo,"
-                + "       max(to_date(substring(c.relname from 'p([0-9]{8})$'), 'YYYYMMDD')) + 1 AS hi"
-                + "  FROM pg_inherits i"
-                + "  JOIN pg_class c ON c.oid = i.inhrelid"
-                + "  JOIN pg_class p ON p.oid = i.inhparent"
-                + "  JOIN pg_namespace n ON n.oid = p.relnamespace"
-                + " WHERE p.relname = 'zdata_trail_fitting' AND n.nspname = ?"
-                + "   AND c.relname ~ 'p[0-9]{8}$'"
-                + "   AND c.relam <> (SELECT oid FROM pg_am WHERE amname = 'columnar')";
-        try (java.sql.PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, schema);
-            try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    java.sql.Date lo = rs.getDate(1);
-                    java.sql.Date hi = rs.getDate(2);
-                    if (hi != null) {
-                        // 必须与 startOfDay() 用同一时区（分区边界按业务时区切天），否则边界会偏 8 小时
-                        hotUpper = hi.toLocalDate().atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant();
-                    }
-                    if (lo != null) {
-                        return lo.toLocalDate().atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            LOG.warn("解析冷热分界失败，DELETE 按原窗口执行（命中 columnar 分区会整批报错）: {}", e.getMessage());
-        }
-        return null;
-    }
-
     private void writeBatch(List<TrailFittingRow> rows) throws SQLException {
         // 同一批次内可能包含同一条轨迹的多个版本（如先发布开区间、随后闭合发布）。
         // 批量执行时 DELETE 全部先于 INSERT，若不去重会把两个版本都插入，造成 cid 重复。
@@ -249,19 +318,16 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         for (TrailFittingRow row : latest.values()) {
             Instant extime = row.getExtime() == null ? Instant.now() : row.getExtime();
             Instant dayStart = startOfDay(extime);
+            byte[] cidBytes = TrailPointBinaryCodec.parseUuid16(row.getCid());
+            if (cidBytes == null) {
+                throw new SQLException("非法 cid（需 32 位 hex）: " + row.getCid());
+            }
             // 删除窗口按「最大轨迹时长 + 1 天」计算，而不是固定 ±3 天：
             // 轨迹最长可跨 7 天，固定 3 天在重启后无法清掉首版所在分区的旧行。
-            // 冷区（columnar）不可 DELETE，下界裁剪到最早 heap 分区；冷区轨迹已闭合，不会再有新版本
             Instant lower = dayStart.minusMillis(deleteWindowMs);
-            if (coldBoundary != null && lower.isBefore(coldBoundary)) {
-                lower = coldBoundary;
-            }
             Instant upper = dayStart.plusMillis(86400000L + deleteWindowMs);
-            if (hotUpper != null && upper.isAfter(hotUpper)) {
-                upper = hotUpper;
-            }
             if (upper.isAfter(lower)) {
-                deleteStmt.setString(1, row.getCid());
+                deleteStmt.setBytes(1, cidBytes);
                 deleteStmt.setTimestamp(2, Timestamp.from(lower));
                 deleteStmt.setTimestamp(3, Timestamp.from(upper));
                 deleteStmt.addBatch();
@@ -269,57 +335,53 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
             Instant previous = row.getPreviousExtime();
             if (previous != null && !startOfDay(previous).equals(dayStart)) {
                 Instant previousDay = startOfDay(previous);
-                if (coldBoundary == null || !previousDay.isBefore(coldBoundary)) {
-                    deleteStmt.setString(1, row.getCid());
-                    deleteStmt.setTimestamp(2, Timestamp.from(previousDay));
-                    deleteStmt.setTimestamp(3, Timestamp.from(previousDay.plusSeconds(86400)));
-                    deleteStmt.addBatch();
-                }
+                deleteStmt.setBytes(1, cidBytes);
+                deleteStmt.setTimestamp(2, Timestamp.from(previousDay));
+                deleteStmt.setTimestamp(3, Timestamp.from(previousDay.plusSeconds(86400)));
+                deleteStmt.addBatch();
             }
 
-            insertStmt.setString(1, row.getCid());
-            setInt(insertStmt, 2, row.getEnaxlecount());
+            byte[] pointsBlob = encodePoints(row.getTrailpoints());
+            int pointCount = pointsBlob.length > 1 ? (pointsBlob[1] & 0xFF) : 0;
+            insertStmt.setLong(1, snowflake.nextId());
+            insertStmt.setTimestamp(2, Timestamp.from(extime));
             setTimestamp(insertStmt, 3, row.getEntime());
-            insertStmt.setString(4, row.getEntolllaneid());
-            insertStmt.setString(5, row.getEntollstationid());
-            insertStmt.setString(6, row.getEntollstationname());
-            setInt(insertStmt, 7, row.getEnvehicleclass());
-            insertStmt.setString(8, row.getEnvehicleid());
-            setInt(insertStmt, 9, row.getEnvehicletype());
-            setInt(insertStmt, 10, row.getEnweight());
-            insertStmt.setTimestamp(11, Timestamp.from(extime));
-            insertStmt.setString(12, row.getExtolllaneid());
-            insertStmt.setString(13, row.getExtollstationid());
-            insertStmt.setString(14, row.getExtollstationname());
-            setInt(insertStmt, 15, row.getExvehicleclass());
-            insertStmt.setString(16, row.getExvehicleid());
-            setInt(insertStmt, 17, row.getExvehicletype());
-            setInt(insertStmt, 18, row.getExweight());
-            Array array = connection.createArrayOf("text", row.getTrailpoints());
-            insertStmt.setArray(19, array);
-            setInt(insertStmt, 20, row.getTrailtype());
+            setSmallInt(insertStmt, 4, tollByCode.get(row.getEntollstationid()));
+            setSmallInt(insertStmt, 5, tollByCode.get(row.getExtollstationid()));
+            setSmallInt(insertStmt, 6, laneId(row.getEntolllaneid()));
+            setSmallInt(insertStmt, 7, laneId(row.getExtolllaneid()));
+            setSmallInt(insertStmt, 8, row.getEnaxlecount());
+            setSmallInt(insertStmt, 9, row.getEnvehicleclass());
+            setSmallInt(insertStmt, 10, row.getExvehicleclass());
+            setSmallInt(insertStmt, 11, row.getEnvehicletype());
+            setSmallInt(insertStmt, 12, row.getExvehicletype());
+            setInt(insertStmt, 13, row.getEnweight());
+            setInt(insertStmt, 14, row.getExweight());
+            setSmallInt(insertStmt, 15, row.getTrailtype());
+            insertStmt.setShort(16, (short) pointCount);
+            String plate = normalizedPlate(row);
+            if (plate == null) {
+                insertStmt.setNull(17, Types.VARCHAR);
+            } else {
+                insertStmt.setString(17, plate);
+            }
+            insertStmt.setBytes(18, pointsBlob);
+            insertStmt.setBytes(19, cidBytes);
             insertStmt.addBatch();
 
             if (outboxEnabled) {
                 String payload = outboxPayload(row, dictionary);
+                String cidHex = row.getCid().replace("-", "").toLowerCase();
                 if (previous != null && !monthKey(previous).equals(monthKey(extime))) {
                     // 旧月先删、新月后写：outbox id 递增，sink 按序应用，最终只保留新月文档
-                    // 带上序列值：同一 cid 的 extime 来回改时，内容相同的第二条 D 不会被去重吞掉
-                    outboxDeleteStmt.setString(1, OutboxEventId.of(row.getCid(), previous.toEpochMilli(), "D",
-                            nextDeleteSeq(connection, schema)));
-                    outboxDeleteStmt.setString(2, "zdata_trail_fitting");
-                    outboxDeleteStmt.setString(3, row.getCid());
-                    outboxDeleteStmt.setString(4, "D");
-                    outboxDeleteStmt.setTimestamp(5, Timestamp.from(previous));
-                    outboxDeleteStmt.setString(6, null);
+                    // 带上雪花序号：同一 cid 的 extime 来回改时，内容相同的第二条 D 不会被去重吞掉
+                    bindOutbox(outboxDeleteStmt, cidHex, previous, "D", null,
+                            OutboxEventId.of(row.getCid(), previous.toEpochMilli(), "D",
+                                    String.valueOf(snowflake.nextId())));
                     outboxDeleteStmt.addBatch();
                 }
-                outboxStmt.setString(1, OutboxEventId.of(row.getCid(), extime.toEpochMilli(), "U", payload));
-                outboxStmt.setString(2, "zdata_trail_fitting");
-                outboxStmt.setString(3, row.getCid());
-                outboxStmt.setString(4, "U");
-                outboxStmt.setTimestamp(5, Timestamp.from(extime));
-                outboxStmt.setString(6, payload);
+                bindOutbox(outboxStmt, cidHex, extime, "U", payload,
+                        OutboxEventId.of(row.getCid(), extime.toEpochMilli(), "U", payload));
                 outboxStmt.addBatch();
             }
         }
@@ -332,22 +394,82 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         connection.commit();
     }
 
-    /** 取跨月删除事件的去重序号；失败时退化为时间戳（宁可多一条 D，也不能漏删旧月文档）。 */
-    private static String nextDeleteSeq(java.sql.Connection conn, String schema) {
-        // 必须带 schema 限定：连接上的 search_path 可能是 public，序列却建在业务 schema 下，
-        // 非限定名会静默找不到（此前退化成 nanoTime 只打 debug，等于没有单调分量）。
-        String sql = "select nextval('" + schema + ".search_sync_outbox_v2_delete_seq')";
-        try (java.sql.Statement st = conn.createStatement();
-             java.sql.ResultSet rs = st.executeQuery(sql)) {
-            if (rs.next()) {
-                return String.valueOf(rs.getLong(1));
-            }
-        } catch (Exception e) {
-            // 退化仍能保证唯一（nanoTime），但说明 DDL 没执行到位，必须让人看见
-            LOG.warn("取删除序列失败（检查 {}.search_sync_outbox_v2_delete_seq 是否存在），退化为时间戳: {}",
-                    schema, e.getMessage());
+    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 由幂等键确定性生成 UUID）。 */
+    private void bindOutbox(PreparedStatement ps, String cidHex, Instant eventTime, String op,
+                            String payload, String eventIdSeed) throws SQLException {
+        ps.setLong(1, snowflake.nextId());
+        ps.setTimestamp(2, Timestamp.from(eventTime));
+        ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+        ps.setShort(4, (short) outboxTableTrailCode);
+        ps.setShort(5, (short) ("D".equals(op) ? outboxOpDeleteCode : outboxOpUpdateCode));
+        ps.setShort(6, (short) 2);
+        ps.setShort(7, (short) outboxStatusPendingCode);
+        UUID eventId = UUID.nameUUIDFromBytes(eventIdSeed.getBytes(StandardCharsets.UTF_8));
+        ps.setObject(8, eventId);
+        ps.setString(9, cidHex);
+        if (payload == null) {
+            ps.setNull(10, Types.VARCHAR);
+        } else {
+            ps.setString(10, payload);
         }
-        return "t" + System.nanoTime();
+    }
+
+    /** 轨迹点 JSON 数组 → codec v2 字节流（无法定位的点按迁移口径跳过）。 */
+    private byte[] encodePoints(String[] points) {
+        if (points == null || points.length == 0) {
+            return new byte[]{TrailPointBinaryCodec.VERSION_V2, 0};
+        }
+        List<TrailPoint> decoded = TrailPointCodec.decodeAll(points);
+        return TrailPointBinaryCodec.encodeTrailPointsV2(decoded,
+                new TrailPointBinaryCodec.LocationResolver() {
+                    @Override
+                    public TrailPointBinaryCodec.ResolvedLocation resolve(TrailPoint point) {
+                        String lid = point.getLocationId();
+                        String code = point.getLocationCode();
+                        if (lid != null && locByCode.containsKey(lid)) {
+                            return locByCode.get(lid);
+                        }
+                        if (code != null && locByCode.containsKey(code)) {
+                            return locByCode.get(code);
+                        }
+                        if (lid != null && locByName.containsKey(lid)) {
+                            return locByName.get(lid);
+                        }
+                        if (code != null && locByName.containsKey(code)) {
+                            return locByName.get(code);
+                        }
+                        return null;
+                    }
+                });
+    }
+
+    /** 车牌：优先出口车牌，去掉 `_颜色` 后缀并截断 16 字符。 */
+    private static String normalizedPlate(TrailFittingRow row) {
+        String raw = row.getExvehicleid();
+        if (raw == null || raw.trim().isEmpty()) {
+            raw = row.getEnvehicleid();
+        }
+        if (raw == null) {
+            return null;
+        }
+        int sep = raw.indexOf('_');
+        if (sep >= 0) {
+            raw = raw.substring(0, sep);
+        }
+        raw = raw.trim();
+        if (raw.isEmpty()) {
+            return null;
+        }
+        return raw.length() > 16 ? raw.substring(0, 16) : raw;
+    }
+
+    /** 车道 id：取车道编码末尾两位数字（与 migrate_opt2.transform_trail 一致）。 */
+    private static Integer laneId(String lane) {
+        if (lane == null || lane.trim().isEmpty()) {
+            return null;
+        }
+        Matcher m = LANE_RE.matcher(lane.trim());
+        return m.find() ? Integer.valueOf(m.group(1)) : null;
     }
 
     private static String monthKey(Instant instant) {
@@ -400,9 +522,17 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         }
     }
 
+    private void setSmallInt(PreparedStatement ps, int index, Integer value) throws SQLException {
+        if (value == null) {
+            ps.setNull(index, Types.SMALLINT);
+        } else {
+            ps.setShort(index, value.shortValue());
+        }
+    }
+
     private void setInt(PreparedStatement ps, int index, Integer value) throws SQLException {
         if (value == null) {
-            ps.setNull(index, java.sql.Types.INTEGER);
+            ps.setNull(index, Types.INTEGER);
         } else {
             ps.setInt(index, value);
         }
@@ -410,7 +540,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
 
     private void setTimestamp(PreparedStatement ps, int index, Instant value) throws SQLException {
         if (value == null) {
-            ps.setNull(index, java.sql.Types.TIMESTAMP);
+            ps.setNull(index, Types.TIMESTAMP);
         } else {
             ps.setTimestamp(index, Timestamp.from(value));
         }
@@ -425,26 +555,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         closeQuietly();
         connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
         connection.setAutoCommit(false);
-        String schema = options.schema();
-        deleteStmt = connection.prepareStatement(
-                "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ? AND extime >= ? AND extime < ?");
-        insertStmt = connection.prepareStatement(
-                "INSERT INTO " + schema + ".zdata_trail_fitting (cid, enaxlecount, entime, entolllaneid,"
-                        + " entollstationid, entollstationname, envehicleclass, envehicleid, envehicletype, enweight,"
-                        + " extime, extolllaneid, extollstationid, extollstationname, exvehicleclass, exvehicleid,"
-                        + " exvehicletype, exweight, trailpoints, trailtype)"
-                        + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        if (outboxEnabled) {
-            // 列清单里**故意没有 version**：版本号由表定义 DEFAULT nextval(version_seq) 在写入侧分配，
-            // 这样版本序 == 事务提交序，且序列不随 outbox 表重建而回退（relay 只读不改）。
-            String outboxSql = "INSERT INTO " + schema + ".search_sync_outbox_v2 (event_id, table_name, pk, op,"
-                    + " event_time, payload, schema_version, status) VALUES (?,?,?,?,?,?,2,'PENDING')"
-                    + " ON CONFLICT (event_id) DO NOTHING";
-            outboxStmt = connection.prepareStatement(outboxSql);
-            // 跨月修订时旧月索引里的同一 _id 不会被新写入覆盖（_id 只在单索引内唯一），
-            // 必须补一条 op=D 的事件，让 sink 对该表所有月索引做有界删除。
-            outboxDeleteStmt = connection.prepareStatement(outboxSql);
-        }
+        prepareStatements();
     }
 
     private static final java.util.concurrent.ExecutorService FLUSH_POOL =
@@ -488,6 +599,9 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
             }
             if (outboxStmt != null) {
                 outboxStmt.close();
+            }
+            if (outboxDeleteStmt != null) {
+                outboxDeleteStmt.close();
             }
             if (connection != null) {
                 connection.close();
