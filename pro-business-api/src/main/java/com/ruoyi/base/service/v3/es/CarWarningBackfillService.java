@@ -69,7 +69,8 @@ public class CarWarningBackfillService {
         String source;
         rows = null;
         source = null;
-        String[] schemas = {"carmonitdb", "jl_data01", ""};
+        // 兼容 PG 部署 schema 名为 carmonit（WSL/生产 PG），以及历史 carmonitdb 命名
+        String[] schemas = {"carmonit", "carmonitdb", "jl_data01", ""};
         Exception lastError = null;
         for (String schema : schemas) {
             try {
@@ -129,10 +130,10 @@ public class CarWarningBackfillService {
         try {
             BulkResponse response = esClient.client().bulk(b -> b.operations(requests));
             if (response.errors()) {
-                log.warn("[V3预警回灌] bulk 部分失败: {} items with errors", response.items().stream()
-                        .filter(i -> i.error() != null).count());
+                long failed = response.items().stream().filter(i -> i.error() != null).count();
+                log.warn("[V3预警回灌] bulk 部分失败: {} items with errors", failed);
             }
-            return count;
+            return (int) response.items().stream().filter(i -> i.error() == null).count();
         } catch (Exception e) {
             throw new IllegalStateException("car-warning bulk 写入失败: " + e.getMessage(), e);
         } finally {
@@ -147,18 +148,24 @@ public class CarWarningBackfillService {
                 + "FROM " + prefix + "car_warning_info t "
                 + "LEFT JOIN " + prefix + "car_info c ON c.id = t.car_id AND c.del_flag = '0' "
                 + "WHERE t.del_flag = '0' AND t.gantry_time >= ? AND t.gantry_time < ? "
-                + "ORDER BY t.gantry_time, t.id LIMIT ?";
+                + "ORDER BY t.gantry_time DESC, t.id DESC LIMIT ?";
     }
 
     private String simpleSql(String schema) {
         String prefix = schema == null || schema.isEmpty() ? "" : schema + ".";
         return "SELECT t.* FROM " + prefix + "car_warning_info t "
                 + "WHERE t.del_flag = '0' AND t.gantry_time >= ? AND t.gantry_time < ? "
-                + "ORDER BY t.gantry_time, t.id LIMIT ?";
+                + "ORDER BY t.gantry_time DESC, t.id DESC LIMIT ?";
     }
 
     private long parseTime(String value) {
         try {
+            String trimmed = value == null ? "" : value.trim();
+            if (trimmed.length() == 10 && trimmed.charAt(4) == '-' && trimmed.charAt(7) == '-') {
+                return java.time.LocalDate.parse(trimmed)
+                        .atStartOfDay(java.time.ZoneId.of("Asia/Shanghai"))
+                        .toInstant().toEpochMilli();
+            }
             Long millis = TrafficTimeUtils.parseDbTimestamp(value);
             if (millis != null) {
                 return millis;

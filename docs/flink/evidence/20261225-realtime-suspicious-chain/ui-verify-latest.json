@@ -1,0 +1,160 @@
+{
+  "login": {
+    "ok": true
+  },
+  "suspiciousList": {
+    "responses": [
+      {
+        "url": "http://localhost:8080/dev-api/manager/suspicious/list?pageNum=1&pageSize=10&checkStatus=0&applyTime1=2026-12-23 00:00:00&applyTime2=2026-12-24 00:00:00&code=&type=",
+        "code": 200,
+        "total": 0,
+        "rowsCount": 0,
+        "plates": []
+      },
+      {
+        "url": "http://localhost:8080/dev-api/manager/suspicious/list?pageNum=1&pageSize=10&checkStatus=0&applyTime1=2026-12-22 00:00:00&applyTime2=2026-12-26 00:00:00&code=&type=",
+        "code": 200,
+        "total": 515,
+        "rowsCount": 10,
+        "plates": [
+          "赣A9T25T",
+          "皖J46MF3",
+          "粤DGS16V",
+          "赣G35C0A",
+          "赣BWVR8V",
+          "浙KAAWTS",
+          "浙B4LAG5",
+          "赣J3P75G",
+          "赣JNBNB3",
+          "赣BTJ04M"
+        ],
+        "firstRowGantry": "龙南西互通-龙下枢纽门架1"
+      }
+    ],
+    "defaultWindowDom": {
+      "vmFound": true,
+      "applyTime1": "2026-12-23 00:00:00",
+      "applyTime2": "2026-12-24 00:00:00",
+      "checkStatus": "0",
+      "fetchListTotal": 0,
+      "fetchListRows": 0
+    },
+    "dom": {
+      "elTableRowCount": 20,
+      "firstRowsText": [
+        "1 黄色 赣A9T25T 未知 未知 2026-12-25 10:00:00 至2026-12-25 10:10:00 龙南西互通-龙下枢纽门架1 至龙南西互通-龙下枢纽门架1 屏蔽通行介质 是 未核实 南龙路段全程屏蔽：其中门架牌识流水数量:3，门架交易成功流水数量:0。 2026-12-23 15:25:40",
+        "2 黄色 皖J46MF3 未知 未知 2026-12-25 03:49:54 至2026-12-25 04:29:31 玉山互通-广丰互通门架1 至上饶东互通-上饶西互通门架1 屏蔽通行介质 是 未核实 梨温路段全程屏蔽：其中门架牌识流水数量:6，门架交易成功流水数量:0。 2026-12-23 15:25:40",
+        "3 其他 粤DGS16V 货二 货车 2026-12-25 03:22:49 至2026-12-25 04:27:35 广福互通-广福站门架1 至丰城南枢纽-丰城东互通门架1 屏蔽通行介质 是 未核实 昌宁路段全程屏蔽：其中门架牌识流水数量:10，门架交易成功流水数量:0。 2026-12-23 15:25:40",
+        "4 其他 赣G35C0A 货二 货车 2026-12-25 03:37:43 至2026-12-25 04:26:47 石吉路泰和北枢纽-泰和北站门架1 至三坊互通-上固互通门架1 屏蔽通行介质 是 未核实 广吉路段全程屏蔽：其中门架牌识流水数量:9，门架交易成功流水数量:0。 2026-12-23 15:25:40"
+      ],
+      "vmTotal": 515,
+      "vmListCount": 10,
+      "vmFirstPlates": [
+        "赣A9T25T",
+        "皖J46MF3",
+        "粤DGS16V",
+        "赣G35C0A",
+        "赣BWVR8V",
+        "浙KAAWTS",
+        "浙B4LAG5",
+        "赣J3P75G",
+        "赣JNBNB3",
+        "赣BTJ04M"
+      ],
+      "bodyHasGantrycapture": false
+    }
+  },
+  "routeinfo": {
+    "historyItemCount": 1,
+    "changeTrailInfoApi": {
+      "code": 200,
+      "trailListCount": 25,
+      "fakeDevNames": [],
+      "blankDevNameCount": 0,
+      "sampleDevNames": [
+        "田畈街收费站",
+        "田畈街收费站",
+        "田畈街互通-油墩街互通门架1",
+        "田畈街互通-油墩街互通门架1",
+        "油墩街站-油墩街互通门架1",
+        "油墩街站-油墩街互通门架1",
+        "油墩街互通-中馆互通门架1",
+        "油墩街互通-中馆互通门架1",
+        "中馆站-中馆互通门架1",
+        "中馆互通-都昌枢纽门架1",
+        "中馆互通-都昌枢纽门架1",
+        "都昌枢纽-都昌东互通门架1"
+      ]
+    },
+    "dom": {
+      "olMapMarkersCount": 27,
+      "olMapMarkersDevNames": [
+        "田畈街收费站",
+        "田畈街收费站",
+        "田畈街互通-油墩街互通门架1",
+        "田畈街互通-油墩街互通门架1",
+        "油墩街站-油墩街互通门架1",
+        "油墩街站-油墩街互通门架1",
+        "油墩街互通-中馆互通门架1",
+        "油墩街互通-中馆互通门架1",
+        "中馆站-中馆互通门架1",
+        "中馆互通-都昌枢纽门架1",
+        "中馆互通-都昌枢纽门架1",
+        "都昌枢纽-都昌东互通门架1",
+        "都昌枢纽-都昌东互通门架1",
+        "都昌东站-都昌东互通门架1",
+        "都昌东互通-都昌西互通门架1"
+      ],
+      "olMapMarkersFakeCount": 0,
+      "bodyTextHasGantrycapture": false
+    }
+  },
+  "bigScreen": {
+    "api": {
+      "code": 200,
+      "count": 100,
+      "sample": [
+        {
+          "carNo": "浙FFBN8N",
+          "gantrytStation": "庐山温泉收费站",
+          "gantryTime": "2026-12-25 04:28:26"
+        },
+        {
+          "carNo": "浙FFBN8N",
+          "gantrytStation": "庐山温泉收费站",
+          "gantryTime": "2026-12-25 04:28:26"
+        },
+        {
+          "carNo": "粤DGS16V",
+          "gantrytStation": "丰城东收费站",
+          "gantryTime": "2026-12-25 04:28:15"
+        },
+        {
+          "carNo": "粤DGS16V",
+          "gantrytStation": "丰城东收费站",
+          "gantryTime": "2026-12-25 04:28:15"
+        },
+        {
+          "carNo": "赣G35C0A",
+          "gantrytStation": "上固收费站",
+          "gantryTime": "2026-12-25 04:28:02"
+        }
+      ]
+    },
+    "dom": {
+      "panelFound": true,
+      "renderedWarningItems": 100,
+      "firstItemsText": [
+        "浙FFBN8N 货二 入口少轴,假冒其他优免车 ￥1334.23 庐山温泉收费站 2026-12-25 04:28:26",
+        "浙FFBN8N 货二 入口少轴,假冒其他优免车 ￥1334.23 庐山温泉收费站 2026-12-25 04:28:26",
+        "粤DGS16V 货二 入口少轴,假冒其他优免车 ￥1334.23 丰城东收费站 2026-12-25 04:28:15",
+        "粤DGS16V 货二 入口少轴,假冒其他优免车 ￥1334.23 丰城东收费站 2026-12-25 04:28:15",
+        "赣G35C0A 货二 入口少轴,假冒其他优免车 ￥1334.23 上固收费站 2026-12-25 04:28:02"
+      ],
+      "emptyPlaceholderVisible": false
+    }
+  },
+  "consoleErrors": [
+    "PAGEERROR TypeError: Permissions check failed"
+  ]
+}

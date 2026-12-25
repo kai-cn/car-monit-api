@@ -83,4 +83,14 @@ class EnvelopeParserTest {
         assertThat(event.isValid()).isFalse();
         assertThat(event.getErrorCode()).isEqualTo("INVALID_TIME");
     }
+
+    @Test
+    void shouldFallbackToGantryCodeWhenDeviceIpBlank() throws Exception {
+        String json = "{\"stateType\":\"GantryCapture\",\"payload\":{\"big_id\":\"1\",\"datauuid\":\"p2\","
+                + "\"platenumber\":\"浙FFBN8N\",\"snapshottime\":\"2026-12-25 03:40:19\","
+                + "\"gantrycode\":\"G005636022000710010\",\"deviceip\":\"\"}}";
+        StandardEvent event = parser.parse(record(json));
+        assertThat(event.isValid()).isTrue();
+        assertThat(event.getLocationCode()).isEqualTo("gantry:G005636022000710010");
+    }
 }

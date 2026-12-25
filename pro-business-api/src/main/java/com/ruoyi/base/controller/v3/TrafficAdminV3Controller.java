@@ -125,7 +125,7 @@ public class TrafficAdminV3Controller {
     }
 
     /**
-     * 创建 car-warning 实时预警索引（模板由 /es/bootstrap 一并写入）。
+     * 创建 car-warning 实时预警索引（ensureCarWarningIndex 会幂等确保 car-warning 模板已存在）。
      */
     @PostMapping("/es/car-warning/bootstrap")
     public Map<String, Object> bootstrapCarWarning() {

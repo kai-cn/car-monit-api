@@ -1,0 +1,156 @@
+{
+  "changeTrailInfo": {
+    "code": 200,
+    "trailListCount": 25,
+    "fakeBeforeInList": [],
+    "fakeDevNamesAfter": [],
+    "blankDevNameCount": 0,
+    "gantryDeviceNames": [
+      "田畈街互通-油墩街互通门架1",
+      "田畈街互通-油墩街互通门架1",
+      "油墩街站-油墩街互通门架1",
+      "油墩街站-油墩街互通门架1",
+      "油墩街互通-中馆互通门架1",
+      "油墩街互通-中馆互通门架1",
+      "中馆站-中馆互通门架1",
+      "中馆互通-都昌枢纽门架1",
+      "中馆互通-都昌枢纽门架1",
+      "都昌枢纽-都昌东互通门架1",
+      "都昌枢纽-都昌东互通门架1",
+      "都昌东站-都昌东互通门架1",
+      "都昌东互通-都昌西互通门架1",
+      "都昌东互通-都昌西互通门架1",
+      "都昌西站-都昌西互通门架1",
+      "都昌西站-都昌西互通门架1",
+      "都昌西互通-庐山星子互通门架1",
+      "庐山星子站-庐山星子互通门架1",
+      "庐山星子站-庐山星子互通门架1",
+      "庐山星子互通-华林枢纽门架1",
+      "庐山星子互通-华林枢纽门架1"
+    ],
+    "raodTrailListCount": 1
+  },
+  "carWarningBackfill": {
+    "httpStatus": 200,
+    "response": {
+      "code": 200,
+      "message": "car-warning 回灌完成",
+      "data": {
+        "fetched": 1630,
+        "indexed": 1630,
+        "source": "carmonit.car_warning_info + car_info",
+        "index": "car-warning"
+      }
+    }
+  },
+  "bigScreenCarWarning": {
+    "httpStatus": 200,
+    "code": 200,
+    "dataSourceHeader": "API",
+    "degradeHeader": null,
+    "count": 100,
+    "plateColorNonNullCount": 100,
+    "sample": [
+      {
+        "carNo": "浙FFBN8N",
+        "gantrytStation": "庐山温泉收费站",
+        "gantryTime": "2026-12-25 04:28:26",
+        "plateColor": "9",
+        "plateColorName": "其他",
+        "escapedType": "10,60"
+      },
+      {
+        "carNo": "浙FFBN8N",
+        "gantrytStation": "庐山温泉收费站",
+        "gantryTime": "2026-12-25 04:28:26",
+        "plateColor": "9",
+        "plateColorName": "其他",
+        "escapedType": "10,60"
+      },
+      {
+        "carNo": "粤DGS16V",
+        "gantrytStation": "丰城东收费站",
+        "gantryTime": "2026-12-25 04:28:15",
+        "plateColor": "9",
+        "plateColorName": "其他",
+        "escapedType": "10,60"
+      },
+      {
+        "carNo": "粤DGS16V",
+        "gantrytStation": "丰城东收费站",
+        "gantryTime": "2026-12-25 04:28:15",
+        "plateColor": "9",
+        "plateColorName": "其他",
+        "escapedType": "10,60"
+      },
+      {
+        "carNo": "赣G35C0A",
+        "gantrytStation": "上固收费站",
+        "gantryTime": "2026-12-25 04:28:02",
+        "plateColor": "9",
+        "plateColorName": "其他",
+        "escapedType": "10,60"
+      }
+    ]
+  },
+  "bigScreenCarWarningByPlate": {
+    "code": 200,
+    "count": 2,
+    "plates": [
+      "浙FFBN8N"
+    ]
+  },
+  "suspiciousList": {
+    "code": 200,
+    "total": 578,
+    "rowsCount": 10,
+    "emptyCarNoRows": 0,
+    "sample": [
+      {
+        "carNo": "赣A9T25T",
+        "carType": "99",
+        "escapedType": "20",
+        "inStation": "龙南西互通-龙下枢纽门架1",
+        "outStation": "龙南西互通-龙下枢纽门架1",
+        "gantrytStation": "龙南西互通-龙下枢纽门架1",
+        "outTime": "2026-12-25 10:10:00"
+      },
+      {
+        "carNo": "皖J46MF3",
+        "carType": "99",
+        "escapedType": "20",
+        "inStation": "玉山互通-广丰互通门架1",
+        "outStation": "上饶东互通-上饶西互通门架1",
+        "gantrytStation": "玉山互通-广丰互通门架1",
+        "outTime": "2026-12-25 04:29:31"
+      },
+      {
+        "carNo": "粤DGS16V",
+        "carType": "12",
+        "escapedType": "20",
+        "inStation": "广福互通-广福站门架1",
+        "outStation": "丰城南枢纽-丰城东互通门架1",
+        "gantrytStation": "广福互通-广福站门架1",
+        "outTime": "2026-12-25 04:27:35"
+      },
+      {
+        "carNo": "赣G35C0A",
+        "carType": "12",
+        "escapedType": "20",
+        "inStation": "石吉路泰和北枢纽-泰和北站门架1",
+        "outStation": "三坊互通-上固互通门架1",
+        "gantrytStation": "石吉路泰和北枢纽-泰和北站门架1",
+        "outTime": "2026-12-25 04:26:47"
+      },
+      {
+        "carNo": "赣BWVR8V",
+        "carType": "99",
+        "escapedType": "20",
+        "inStation": "关田互通-崇义互通门架1",
+        "outStation": "唐江互通-赣州枢纽门架1",
+        "gantrytStation": "关田互通-崇义互通门架1",
+        "outTime": "2026-12-25 04:25:04"
+      }
+    ]
+  }
+}

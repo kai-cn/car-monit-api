@@ -1,0 +1,11 @@
+== date (WSL) ==
+Fri Dec 25 16:17:26 CST 2026
+== car_suspicious / car_warning_info / car_info ==
+ suspicious_total | suspicious_1222_1225_chk0 | warning_info_total | seeded_test_cars 
+------------------+---------------------------+--------------------+------------------
+              579 |                       515 |               1630 |                3
+(1 row)
+
+== ES car-warning count & mapping fields ==
+{"count":1633,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+{"index_templates":[{"name":"car-warning-template","index_template":{"index_patterns":["car-warning*"],"template":{"settings":{"index":{"codec":"best_compression","mapping":{"total_fields":{"limit":"2

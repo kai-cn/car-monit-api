@@ -594,6 +594,17 @@ public class SysUtilServiceImpl implements ISysUtilService {
         // 门架IP
         Map<String, OdsSzdnGantryIp> szdnGantryMap = odsSzdnGantryIpService.selectOdsSzdnGantryIpMap();
 
+        // 门架主表缓存（按 gantryCode 索引）：部分门架无 IP 记录，不在 szdnGantryMap 中
+        Map<String, OdsSzdnGantry> gantryCodeMap = new HashMap<String, OdsSzdnGantry>();
+        List<OdsSzdnGantry> gantryRedisList = odsSzdnGantryService.getGantryRedis();
+        if (gantryRedisList != null) {
+            for (OdsSzdnGantry g : gantryRedisList) {
+                if (g != null && CommonUtil.isNotBlank(g.getGantryCode())) {
+                    gantryCodeMap.put(g.getGantryCode(), g);
+                }
+            }
+        }
+
         // 位置信息
         Map<String,ZdataLocationDict> locationMap = zdataLocationDictService.getRedisList();
 
@@ -836,6 +847,44 @@ public class SysUtilServiceImpl implements ISysUtilService {
                         // 虚拟门架
                         trailBo.setIsVirtual(odsSzdnGantry.getIsVirtual());
 
+                    }
+                }
+
+                // 无 IP 门架兜底：ods_szdn_gantry_ip 缺失时按 gantry:<code>/devCode/locationId 查门架主表
+                if (null == gantryIpBO || CommonUtil.isBlank(trailBo.getDevName())) {
+                    OdsSzdnGantry masterGantry = null;
+                    if (CommonUtil.isNotBlank(locationCode) && locationCode.indexOf(':') > 0) {
+                        String prefix = locationCode.substring(0, locationCode.indexOf(':'));
+                        if ("gantry".equals(prefix) || "gantryid".equals(prefix) || "bwlocation".equals(prefix)) {
+                            masterGantry = gantryCodeMap.get(locationCode.substring(locationCode.indexOf(':') + 1));
+                        }
+                    }
+                    if (masterGantry == null && CommonUtil.isNotBlank(devCodeId)) {
+                        masterGantry = gantryCodeMap.get(devCodeId);
+                    }
+                    if (masterGantry == null && CommonUtil.isNotBlank(trailBo.getLocationId())) {
+                        masterGantry = gantryCodeMap.get(trailBo.getLocationId());
+                    }
+                    if (masterGantry != null) {
+                        trailBo.setDevCode(masterGantry.getGantryCode());
+                        trailBo.setDevName(masterGantry.getGantryName());
+                        if (trailBo.getLon() == null && CommonUtil.isNotBlank(masterGantry.getLon())) {
+                            trailBo.setLon(new BigDecimal(masterGantry.getLon()));
+                        }
+                        if (trailBo.getLat() == null && CommonUtil.isNotBlank(masterGantry.getLat())) {
+                            trailBo.setLat(new BigDecimal(masterGantry.getLat()));
+                        }
+                        if (CommonUtil.isBlank(trailBo.getRoadCode())) {
+                            trailBo.setRoadCode(CommonUtil.isNull(masterGantry.getRoadCode()));
+                        }
+                        if (CommonUtil.isBlank(trailBo.getSectionCode())) {
+                            trailBo.setSectionCode(CommonUtil.isNull(masterGantry.getSectionCode()));
+                        }
+                        if (CommonUtil.isBlank(trailBo.getPileno())) {
+                            trailBo.setPileno(CommonUtil.isNull(masterGantry.getPileNo()));
+                        }
+                        trailBo.setDirection(masterGantry.getDirection());
+                        trailBo.setIsVirtual(masterGantry.getIsVirtual());
                     }
                 }
             }else  if (indexType.equals("service_area")){

@@ -1,0 +1,27 @@
+== running flink job process ==
+dev 191806 191656 6 15:58 ? 00:01:11 /usr/lib/jvm/java-21/bin/java -Xms256m -Xmx1024m -Dfile.encoding=UTF-8 -jar /srv/car-monit/flink-deploy/flink-trail-tools-1.0.0.jar job --kafka-bootstrap=127.0.0.1:9092 --kafka-topic=device-raw-data --group-id=flink-trail-wsl-20261225-r1 --startup-mode=earliest --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01 --jdbc-user=postgres --jdbc-password=pg-test-2026 --schema=jl_data01 --parallelism=2 --trail.publish.interval.ms=2000 --trail.publish.idle.ms=5000 --job.checkpoint.interval.ms=5000 --job.checkpoint.min-pause.ms=1000 --job.watermark.seconds=120 --job.watermark.idleness.seconds=15 --trail.split.idle-close.ms=60000 --trail.split.close-on-exit=true --redis.enabled=true --redis.host=127.0.0.1 --redis.port=6379 --sink.outbox.enabled=false --sink.raw.archive.enabled=false
+== consumer group offsets r1 ==
+
+Consumer group 'flink-trail-wsl-20261225-r1' has no active members.
+
+GROUP                       TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+flink-trail-wsl-20261225-r1 device-raw-data 0          1497            1497            0               -               -               -
+flink-trail-wsl-20261225-r1 device-raw-data 1          1663            1663            0               -               -               -
+flink-trail-wsl-20261225-r1 device-raw-data 2          2003            2003            0               -               -               -
+flink-trail-wsl-20261225-r1 device-raw-data 3          1504            1504            0               -               -               -
+== ZheFFBN8N trail points in PG (trailpoints is pg array literal; check gantrycapture substring) ==
+8631|0|1221
+== rows with gantrycapture in trailpoints today ==
+0
+== redis trail:live points check (single EVAL, no per-key docker exec) ==
+jsonKeys=359
+activeKeys=359
+fakeJsonKeys=0
+
+== flink log summary ==
+checkpoints=220
+2026-12-25 16:16:55.908 INFO  [jobmanager-io-thread-6] CheckpointCoordinator - Completed checkpoint 216 for job 02f11e3fb3d5bc4a843e31c8fe72a60f (2808177 bytes, checkpointDuration=25 ms, finalizationT
+2026-12-25 16:17:00.903 INFO  [jobmanager-io-thread-5] CheckpointCoordinator - Completed checkpoint 217 for job 02f11e3fb3d5bc4a843e31c8fe72a60f (2808177 bytes, checkpointDuration=22 ms, finalizationT
+2026-12-25 16:17:05.919 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 218 for job 02f11e3fb3d5bc4a843e31c8fe72a60f (2808177 bytes, checkpointDuration=37 ms, finalizationT
+2026-12-25 16:17:10.901 INFO  [jobmanager-io-thread-6] CheckpointCoordinator - Completed checkpoint 219 for job 02f11e3fb3d5bc4a843e31c8fe72a60f (2808177 bytes, checkpointDuration=20 ms, finalizationT
+2026-12-25 16:17:15.923 INFO  [jobmanager-io-thread-5] CheckpointCoordinator - Completed checkpoint 220 for job 02f11e3fb3d5bc4a843e31c8fe72a60f (2808177 bytes, checkpointDuration=40 ms, finalizationT

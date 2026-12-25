@@ -15,7 +15,7 @@ sleep 1
 nohup "$JAVA" -Xms256m -Xmx1024m -Dfile.encoding=UTF-8 -jar "$JAR" job \
   --kafka-bootstrap=127.0.0.1:9092 \
   --kafka-topic=device-raw-data \
-  --group-id=flink-trail-wsl-20261225 \
+  --group-id="${GROUP_ID:-flink-trail-wsl-20261225}" \
   --startup-mode=earliest \
   --jdbc-url='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01' \
   --jdbc-user=postgres \

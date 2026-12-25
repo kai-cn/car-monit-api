@@ -25,3 +25,28 @@
 | `scripts/run_suspicious_api.sh` | 触发 API 可疑车任务并观察 Redis key |
 | `scripts/final_state.sql` | 最终状态核对 SQL |
 | `scripts/overlap_plates.sh` / `inspect_redis.sh` / `inspect_live_points.sh` | 排查期 Redis key 格式/车牌交集探测脚本 |
+
+---
+
+## 第三轮新增（对应 46 号报告：假门架设备名、可疑车列表、大屏预警 car-warning）
+
+对应报告：[46-假抓拍设备名修复与可疑车大屏预警接口数据生成验证-20261225.md](../../../46-假抓拍设备名修复与可疑车大屏预警接口数据生成验证-20261225.md)
+
+| 文件 | 说明 |
+|---|---|
+| `verify-endpoints.json` | 三接口端到端结果：`changeTrailInfo` 25 点 0 假设备名；`carWarning` `X-Data-Source=API` 100 条且 100 条有 `plateColor`（按 `浙FFBN8N` 过滤 2 条）；`suspicious/list` `total=578` 无空车牌 |
+| `ui-verify-latest.json` | 浏览器 UI 实测：可疑车默认昨日窗口 `total=0`、放宽至 `2026-12-22~2026-12-26` 后 `total=515`；`routeinfo` 地图 `olMapMarkers` 0 假设备名；大屏「重点关注车辆预警」面板渲染 100 行 |
+| `pg-es-final-state-r3.txt` | PG 最终计数（`car_suspicious` 有效 579、其中未核实且 12-22~12-25 的 515；`car_warning_info` 1,630）与 ES `car-warning` 计数/模板状态 |
+| `screenshots/08-suspicious-list.png` | `/check/suspicious` 可疑车辆表格有真实车牌/门架/逃费标签数据 |
+| `screenshots/09-routeinfo-changeTrailInfo-ui.png` | `/car/routeinfo` 搜索 `浙FFBN8N` 点选轨迹后的轨迹线、点位与右侧真实门架名称时间线 |
+| `screenshots/10-bigscreen-carWarning-ui.png` | `/bigScreen` 大屏地图、统计卡片及底部「重点关注车辆预警」100 条预警渲染 |
+| `logs/envelope-parser-test.log` | `EnvelopeParserTest` 单测输出（7 tests, 0 failures, BUILD SUCCESS） |
+| `logs/flink-replay-check.log` | Flink 回放进程、r1 消费组位点（1497/1663/2003/1504 LAG=0）、PG/Redis `gantrycapture:` 残留为 0 检查输出 |
+| `scripts/api-fake-gantry-car-warning-fix.diff` | `EnvelopeParser.java` + `EnvelopeParserTest.java` + `SysUtilServiceImpl.java` + `CarWarningBackfillService.java` + `TrafficEsIndexService.java` + `TrafficAdminV3Controller.java` + `wsl_start_flink_job.sh` 本轮 diff |
+| `scripts/backend-suspicious-list-fix.diff` | `CarSuspiciousMapper.xml` 过滤空 `car_no` 与 `order by t.out_time desc nulls last,t.id` diff |
+| `scripts/wsl_replay_flink_job.sh` | 停旧 Flink、替换新 jar、新消费组 `flink-trail-wsl-20261225-r1` 从 earliest 回放并等待 LAG 清零 |
+| `scripts/check_replay_result.sh` | 回放结果检查（PG `trailpoints` 含 `gantrycapture:` 行数、Redis Lua EVAL 全量扫描 `trail:live`、Flink checkpoint 数） |
+| `scripts/rebuild_car_warning_es.sh` | 部署新 API jar 后删除旧动态映射 `car-warning`，bootstrap 幂等写模板建索引并全量回灌，refresh 后直连 API 抽查 |
+| `scripts/wsl_deploy_api_only.sh` / `wsl_deploy_backend_only.sh` | 单服务 jar 拷贝与 systemd 重启并等待健康检查通过（避免整脚本超时） |
+| `scripts/verify_endpoints_and_trail.py` | backend 登录后依次测 `changeTrailInfo`、`syncCurrentTrack`、回灌（含 `_refresh`）、`carWarning`（含响应头 `X-Data-Source`）、`suspicious/list` |
+| `scripts/ui_verify_latest.js` | Playwright + 系统 Chrome 浏览器端三页面 UI 实测与截图脚本（依赖 `C:/Users/abelz/AppData/Local/Temp/pw-tools/node_modules/playwright-core`） |

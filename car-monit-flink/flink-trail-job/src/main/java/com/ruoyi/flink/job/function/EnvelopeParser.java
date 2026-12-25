@@ -302,7 +302,13 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
             case PROV_CAPTURE:
             case BORDER_WEIGHING: {
                 String ip = firstNonEmpty(payload, new String[]{"deviceip", "devicecode", "ipaddress"});
-                return ip == null ? null : "gantryip:" + ip;
+                if (ip != null) {
+                    return "gantryip:" + ip;
+                }
+                // 门架上报缺 IP（或模拟器从字典加载到无 IP 门架）时按 gantrycode 兜底，
+                // 避免 DictionaryBroadcastFunction 落到 gantrycapture:<pointUuid> 伪设备编码。
+                String gantryCode = firstNonEmpty(payload, new String[]{"gantrycode", "gantryid"});
+                return gantryCode == null ? null : "gantry:" + gantryCode;
             }
             case STATION_CAPTURE: {
                 String ip = firstNonEmpty(payload, new String[]{"deviceip"});

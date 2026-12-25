@@ -122,10 +122,34 @@ public class TrafficEsIndexService {
         if (indexExists(CAR_WARNING_INDEX)) {
             return false;
         }
+        // 未执行过 /es/bootstrap 时 car-warning-template 可能不存在，直接 create 会退化为动态 text 映射
+        // （id 不可排序、car_no term 查询失配），因此建索引前必须先幂等确保模板存在。
+        ensureCarWarningTemplate();
         // settings/mappings 由 car-warning-template 自动应用
         esClient.client().indices().create(c -> c.index(CAR_WARNING_INDEX));
         log.info("[V3 ES] 创建实时预警索引: {}", CAR_WARNING_INDEX);
         return true;
+    }
+
+    /**
+     * 幂等确保 car-warning-template 索引模板存在（仅写 car-warning 模板，不动月索引模板）。
+     *
+     * @return true=本次新建，false=已存在
+     */
+    public boolean ensureCarWarningTemplate() throws IOException {
+        if (exists("/_index_template/" + CAR_WARNING_TEMPLATE_NAME)) {
+            return false;
+        }
+        String body = readClasspath(CAR_WARNING_TEMPLATE_FILE);
+        Request request = new Request("PUT", "/_index_template/" + CAR_WARNING_TEMPLATE_NAME);
+        request.setJsonEntity(body);
+        Response response = esClient.getLowLevelClient().performRequest(request);
+        int status = response.getStatusLine().getStatusCode();
+        if (status == 200 || status == 201) {
+            log.info("[V3 ES] 创建实时预警索引模板: {}", CAR_WARNING_TEMPLATE_NAME);
+            return true;
+        }
+        throw new IOException("创建模板失败: " + CAR_WARNING_TEMPLATE_NAME + ", status=" + status);
     }
 
     /** car-warning 索引是否存在（缺失时 warning/list 返回空列表而非 503） */
