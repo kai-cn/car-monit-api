@@ -1,0 +1,41 @@
+Pager usage is off.
+== car_info test rows ==
+  car_no  | status | last_pass_type | last_pass_longitude | last_pass_latitude |                                 gantry_code                                 | track_len |          remark          
+----------+--------+----------------+---------------------+--------------------+-----------------------------------------------------------------------------+-----------+--------------------------
+ 浙FFBN8N | 1      | StationCapture | 115.875764          | 29.399335          | StationCapture:S22360483F0020,roadCode:G56,sectionCode:200R50022360804000   |      8370 | 20261225实时轨迹联调测试
+ 粤DGS16V | 1      | StationCapture | 115.859961          | 28.178358          | StationCapture:G6011360981F0010,roadCode:G6011,sectionCode:200R560110793000 |      8946 | 20261225实时轨迹联调测试
+ 赣G35C0A | 1      | StationCapture | 115.581807          | 26.810292          | StationCapture:G1517360825F0050,roadCode:G1517,sectionCode:200R515170829000 |      7054 | 20261225实时轨迹联调测试
+(3 rows)
+
+== car_info totals ==
+ total | distinct_plates | online 
+-------+-----------------+--------
+   251 |             242 |     17
+(1 row)
+
+== car_suspicious ==
+ total | test_plate_rows 
+-------+-----------------
+   580 |               1
+(1 row)
+
+  car_no  | car_type | escaped_type | escaped_type_name |        in_station        |       out_station        | status 
+----------+----------+--------------+-------------------+--------------------------+--------------------------+--------
+ 赣A9T25T | 99       | 20           |                   | 龙南西互通-龙下枢纽门架1 | 龙南西互通-龙下枢纽门架1 | 0
+(1 row)
+
+== test snapshot rows ==
+        big_id        | platenumber | platecolor |     gantrycode      |    sectioncode     |    snapshottime     
+----------------------+-------------+------------+---------------------+--------------------+---------------------
+ 90000000000000025001 | 赣A9T25T    | 黄色       | G452136001002120010 | 200R50041360804011 | 2026-12-25 10:00:00
+ 90000000000000025002 | 赣A9T25T    | 黄色       | G452136001002120010 | 200R50041360804011 | 2026-12-25 10:05:00
+ 90000000000000025003 | 赣A9T25T    | 黄色       | G452136001002120010 | 200R50041360804011 | 2026-12-25 10:10:00
+(3 rows)
+
+== dirty tables still exist (carmonit) ==
+               table_name                
+-----------------------------------------
+ ods_rt_szdn_snapshot_flow_addcode_dirty
+ zdata_trail_tracks_dirty
+(2 rows)
+

@@ -23,8 +23,13 @@ import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.redis.LettuceClusterClient;
 
 import jakarta.annotation.Resource;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -62,6 +67,14 @@ public class SysUtilServiceImpl implements ISysUtilService {
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+
+    /** Flink 实时轨迹 Redis 键前缀：trail:live:<plate>:<cid> / trail:live:plate:<plate>:active */
+    private static final String LIVE_TRAIL_KEY_PREFIX = "trail:live:";
+    private static final String LIVE_TRAIL_ACTIVE_PREFIX = "trail:live:plate:";
+    private static final DateTimeFormatter TRAIL_TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Autowired
     private RedisSourceFactory redisSourceFactory;
@@ -285,108 +298,253 @@ public class SysUtilServiceImpl implements ISysUtilService {
      * @return 结果
      */
     public void syncTrack(CarParaVO carParaVO) {
-        List<CarVO> carlist = new ArrayList<>();
-        Object obj = redisCache.getCacheObject(Constants.car_list_jc);
-        if (null != obj) {
-            carlist = (List) obj;
+        List<String> carNoList = loadKeyVehiclePlates();
+        if (carNoList.isEmpty()) {
+            log.warn("[实时轨迹同步] car_list_jc/car_list 为空，跳过本次同步");
+            return;
+        }
+        boolean local = "local".equals(CommonUtil.isNull(isLocalhost));
+        log.info("获取的配置信息：{}--本地配置：{}--同步车辆数量：{}",
+                redisConfig.getClusterNodes(), isLocalhost, carNoList.size());
+        LettuceClusterClient jedisCluster = null;
+        if (!local) {
+            jedisCluster = redisSourceFactory.createSource(redisConfig);
         }
 
-        Map<ZdataTrailTracks, List<TrailBo>> mapCar = new HashMap<>();
-        if (null != carlist && carlist.size() > 0) {
-
-            log.info("获取的配置信息："+redisConfig.getClusterNodes()+"--本地配置："+isLocalhost +"--同步车辆数量："+carlist.size());
-            LettuceClusterClient jedisCluster  = redisSourceFactory.createSource(redisConfig);
-
-            // 去掉重合的
-            SimpleDateFormat format2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            long threeMinutesInMillis = 24 * 60 * 60 * 1000; // 24小时转换为毫秒
-
-            for (CarVO carVO : carlist) {
-                String carNo = CommonUtil.isNull(carVO.getCarNo());
-                String keyValue = "";
-
-                if (CommonUtil.isNull(isLocalhost).equals("local")){
-                    // 本地
-                    keyValue = redisCache.getCacheObject(this.getCacheKey(carNo));
-                }else {
-                    // 生产-------------
-                    keyValue = jedisCluster.get(this.getCacheKey(carNo));
+        SimpleDateFormat format2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        long oneDayMillis = 24 * 60 * 60 * 1000L;
+        int written = 0;
+        for (String carNo : carNoList) {
+            List<TrailBo> rawList = loadRealtimeTrailPoints(carNo, local, jedisCluster);
+            List<TrailBo> josnList = new ArrayList<TrailBo>();
+            for (TrailBo trailBo : rawList) {
+                if (local) {
+                    josnList.add(trailBo);
+                    continue;
                 }
-
-                List<TrailBo> josnList = new ArrayList<TrailBo>();
-                if (CommonUtil.isNotBlank(keyValue)) {
-
-                    // 先转josn数组 然后循环 一个一个手动赋值
-                    JSONArray array = JSON.parseArray(keyValue);
-                    for (Object o : array) {
-                        JSONObject jsonObj = (JSONObject) o;
-                        TrailBo trailBo = new TrailBo();
-                        trailBo.setPointUuid(jsonObj.getString("pointUuid"));
-                        trailBo.setStateType(jsonObj.getString("stateType"));
-                        trailBo.setCaptureTime(jsonObj.getString("captureTime"));
-                        trailBo.setLocationCode(jsonObj.getString("locationCode"));
-                        trailBo.setLocationName(jsonObj.getString("locationName"));
-                        trailBo.setStandardCode(jsonObj.getString("standardCode"));
-                        trailBo.setLocationId(jsonObj.getString("locationId"));
-                        trailBo.setPlatenumber(jsonObj.getString("platenumber"));
-
-                        String lon = jsonObj.getString("longitude");
-                        String lat = jsonObj.getString("latitude");
-
-                        if(CommonUtil.isNotBlank(lon)) {
-                            trailBo.setLon(new BigDecimal(lon));
-                        }
-                        if(CommonUtil.isNotBlank(lat)) {
-                            trailBo.setLat(new BigDecimal(lat));
-                        }
-
-                        trailBo.setDevCode(trailBo.getStandardCode());
-                        trailBo.setDevName(trailBo.getLocationName());
-
-
-                        // 判断和当前时间相差24小时就不加
-                        if (CommonUtil.isNull(isLocalhost).equals("local")){
+                // 生产环境只保留 24 小时内的实时轨迹点
+                if (CommonUtil.isNotBlank(trailBo.getCaptureTime())) {
+                    try {
+                        Date captureTimeDate1 = format2.parse(trailBo.getCaptureTime());
+                        long diff = Math.abs(new Date().getTime() - captureTimeDate1.getTime());
+                        if (diff <= oneDayMillis) {
                             josnList.add(trailBo);
-                        }else{
-                            if(CommonUtil.isNotBlank(trailBo.getCaptureTime())){
-                                try {
-                                    Date captureTimeDate1 = format2.parse(trailBo.getCaptureTime());
-                                    Date captureTimeDate2 = new Date();
-                                    long diff = Math.abs(captureTimeDate2.getTime() - captureTimeDate1.getTime());
-                                    if (diff <= threeMinutesInMillis) {
-                                        josnList.add(trailBo);
-                                    }
-                                }catch (Exception e){
-                                    log.info("实时轨迹日期解析失败------------"+e.toString());
-                                }
-                            }
                         }
+                    } catch (Exception e) {
+                        log.info("实时轨迹日期解析失败------------{}", e.toString());
                     }
+                }
+            }
+            List<TrailBo> rtnList = this.mapTrailBoList(josnList);
+            if (rtnList != null && rtnList.size() > 0) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+                String formattedDate = sdf.format(new Date());
 
-                    List<TrailBo> rtnList = this.mapTrailBoList(josnList);
-                    // 最后一个轨迹点需要查询
-                    if (null != rtnList && rtnList.size() > 0) {
+                ZdataTrailTracks tracks = new ZdataTrailTracks();
+                tracks.setPlateKey(carNo);
+                tracks.setUuid(carNo + "@@" + formattedDate);
+                tracks.setFlag("currentTrack"); // 实时轨迹
 
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-                        String formattedDate = sdf.format(new Date());
+                TrailInfo trailInfo = this.changeData(tracks, rtnList); // 获取设备的经纬度
+                trailInfo.setTrailUuid(carNo);
+                redisCache.setCacheObject(Constants.car_curent_trail + carNo, trailInfo);
+                written++;
+            }
+        }
+        log.info("[实时轨迹同步] 重点车辆 {} 辆，写入 car_curent_trail {} 条", carNoList.size(), written);
+    }
 
-                        ZdataTrailTracks tracks = new ZdataTrailTracks();
-                        tracks.setPlateKey(carNo);
-                        tracks.setUuid(carNo +"@@"+ formattedDate);
-                        tracks.setFlag("currentTrack"); // 实时轨迹
+    /**
+     * 读取重点车辆车牌列表：优先 car_list_jc（后端 updateRedisCarList 维护的 CarVO 列表），
+     * 缺失时回退 car_list（CarInfo 列表），避免缓存版本不一致时静默同步 0 辆车。
+     */
+    private List<String> loadKeyVehiclePlates() {
+        Set<String> plates = new LinkedHashSet<String>();
+        collectPlatesFromJson(Constants.car_list_jc, plates);
+        if (plates.isEmpty()) {
+            collectPlatesFromJson(Constants.car_list, plates);
+        }
+        return new ArrayList<String>(plates);
+    }
 
-                        TrailInfo trailInfo = this.changeData(tracks, rtnList); // 获取设备的经纬度
-
-                        trailInfo.setTrailUuid(carNo);
-
-                        String key = Constants.car_curent_trail + carNo;
-                        redisCache.setCacheObject(key, trailInfo);
+    private void collectPlatesFromJson(String key, Set<String> out) {
+        try {
+            String raw = stringRedisTemplate.opsForValue().get(key);
+            if (CommonUtil.isBlank(raw)) {
+                return;
+            }
+            JSONArray array = JSON.parseArray(raw);
+            if (array == null) {
+                return;
+            }
+            for (Object o : array) {
+                if (o instanceof JSONObject) {
+                    String carNo = CommonUtil.isNull(((JSONObject) o).getString("carNo")).trim();
+                    if (!carNo.isEmpty()) {
+                        out.add(carNo);
                     }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[实时轨迹同步] 解析车辆列表缓存失败 key={}: {}", key, e.toString());
+        }
+    }
 
+    /**
+     * 读取单车实时轨迹点：
+     * 1) 兼容旧缓存键 trail:{carNo}（JSON 数组字符串，外层可能带引号）；
+     * 2) Flink 实时轨迹键 trail:live:plate:{plate}:active -> trail:live:{plate}:{cid}（JSON 对象，points 为 JSON 字符串数组）。
+     */
+    private List<TrailBo> loadRealtimeTrailPoints(String carNo, boolean local, LettuceClusterClient cluster) {
+        String legacyRaw = null;
+        try {
+            legacyRaw = local
+                    ? stringRedisTemplate.opsForValue().get(Constants.trail + carNo)
+                    : (cluster == null ? null : cluster.get(Constants.trail + carNo));
+        } catch (Exception e) {
+            log.warn("[实时轨迹同步] 读取旧轨迹键失败 plate={}: {}", carNo, e.toString());
+        }
+        List<TrailBo> list = parseLegacyTrailArray(legacyRaw);
+        if (!list.isEmpty()) {
+            return list;
+        }
+        try {
+            String activeKey = LIVE_TRAIL_ACTIVE_PREFIX + carNo + ":active";
+            String liveKey = local
+                    ? stringRedisTemplate.opsForValue().get(activeKey)
+                    : (cluster == null ? null : cluster.get(activeKey));
+            if (CommonUtil.isBlank(liveKey)) {
+                return list;
+            }
+            String liveRaw = local
+                    ? stringRedisTemplate.opsForValue().get(liveKey)
+                    : cluster.get(liveKey);
+            if (CommonUtil.isBlank(liveRaw)) {
+                return list;
+            }
+            JSONObject live = JSON.parseObject(liveRaw);
+            if (live == null) {
+                return list;
+            }
+            JSONArray points = live.getJSONArray("points");
+            if (points != null) {
+                for (Object p : points) {
+                    JSONObject pointObj = null;
+                    if (p instanceof JSONObject) {
+                        pointObj = (JSONObject) p;
+                    } else if (p instanceof String) {
+                        pointObj = JSON.parseObject((String) p);
+                    }
+                    if (pointObj != null) {
+                        list.add(toTrailBo(pointObj));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[实时轨迹同步] 读取 Flink 实时轨迹失败 plate={}: {}", carNo, e.toString());
+        }
+        return list;
+    }
 
+    private List<TrailBo> parseLegacyTrailArray(String raw) {
+        List<TrailBo> list = new ArrayList<TrailBo>();
+        if (CommonUtil.isBlank(raw)) {
+            return list;
+        }
+        try {
+            String text = raw.trim();
+            if (text.startsWith("\"")) {
+                Object unquoted = JSON.parse(text);
+                if (unquoted instanceof String) {
+                    text = ((String) unquoted).trim();
+                }
+            }
+            if (!text.startsWith("[")) {
+                return list;
+            }
+            JSONArray array = JSON.parseArray(text);
+            if (array != null) {
+                for (Object o : array) {
+                    if (o instanceof JSONObject) {
+                        list.add(toTrailBo((JSONObject) o));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[实时轨迹同步] 解析旧轨迹数组失败: {}", e.toString());
+        }
+        return list;
+    }
+
+    private TrailBo toTrailBo(JSONObject jsonObj) {
+        TrailBo trailBo = new TrailBo();
+        String stateType = CommonUtil.isNull(jsonObj.getString("stateType"));
+        if (stateType.startsWith("ZdTrails:")) {
+            stateType = stateType.substring("ZdTrails:".length());
+        }
+        trailBo.setStateType(stateType);
+        trailBo.setPointUuid(jsonObj.getString("pointUuid"));
+        trailBo.setCaptureTime(normalizeTrailCaptureTime(jsonObj.getString("captureTime")));
+        trailBo.setLocationCode(jsonObj.getString("locationCode"));
+        trailBo.setLocationName(jsonObj.getString("locationName"));
+        trailBo.setStandardCode(jsonObj.getString("standardCode"));
+        trailBo.setLocationId(jsonObj.getString("locationId"));
+        trailBo.setPlatenumber(jsonObj.getString("platenumber"));
+        trailBo.setSectionCode(jsonObj.getString("sectionCode"));
+        trailBo.setOrgCode(jsonObj.getString("orgCode"));
+        String pileno = jsonObj.getString("pileNo");
+        if (CommonUtil.isBlank(pileno)) {
+            pileno = jsonObj.getString("pileno");
+        }
+        trailBo.setPileno(pileno);
+        String lon = jsonObj.getString("lon");
+        if (CommonUtil.isBlank(lon)) {
+            lon = jsonObj.getString("longitude");
+        }
+        String lat = jsonObj.getString("lat");
+        if (CommonUtil.isBlank(lat)) {
+            lat = jsonObj.getString("latitude");
+        }
+        if (CommonUtil.isNotBlank(lon)) {
+            trailBo.setLon(new BigDecimal(lon));
+        }
+        if (CommonUtil.isNotBlank(lat)) {
+            trailBo.setLat(new BigDecimal(lat));
+        }
+        Object direction = jsonObj.get("direction");
+        if (direction != null) {
+            trailBo.setDirection(String.valueOf(direction));
+        }
+        trailBo.setDevCode(trailBo.getStandardCode());
+        trailBo.setDevName(trailBo.getLocationName());
+        return trailBo;
+    }
+
+    private String normalizeTrailCaptureTime(String captureTime) {
+        String t = CommonUtil.isNull(captureTime).trim();
+        if (t.isEmpty()) {
+            return t;
+        }
+        if (t.indexOf('T') > -1) {
+            try {
+                OffsetDateTime odt = OffsetDateTime.parse(t);
+                return odt.atZoneSameInstant(ZoneId.systemDefault()).format(TRAIL_TIME_FMT);
+            } catch (Exception e) {
+                if (t.length() >= 19) {
+                    return t.substring(0, 19).replace('T', ' ');
                 }
             }
         }
+        return t;
+    }
+
+    /**
+     * Redis 配置项统一转字符串读取：兼容 FastJson2 把 "2" 反序列化为 String、把 0 反序列化为 Integer 的情况，
+     * 避免历史代码直接强转 String 抛 ClassCastException。
+     */
+    private String getConfigString(String key) {
+        Object value = redisCache.getCacheObject(key);
+        return value == null ? "" : String.valueOf(value).trim();
     }
 
 
@@ -1257,32 +1415,32 @@ public class SysUtilServiceImpl implements ISysUtilService {
 
 
         // -------------- 从缓存取得对应的配置
-        String redisTimeValue = redisCache.getCacheObject(redisTimeKey); // 默认2天
+        String redisTimeValue = getConfigString(redisTimeKey); // 默认2天
         if (CommonUtil.isNotBlank(redisTimeValue)){
             starTime = Integer.parseInt(redisTimeValue);
             log.info("从缓存取得时间配置--------："+redisTimeValue);
         }
 
-        String redisBiteValue = redisCache.getCacheObject(redisBiteKey); // 比例默认为0.3
+        String redisBiteValue = getConfigString(redisBiteKey); // 比例默认为0.3
         if (CommonUtil.isNotBlank(redisBiteValue)){
             bite = new BigDecimal(redisBiteValue);
             log.info("从缓存取得占比配置------："+bite);
         }
 
-        String supoerMjnumValue = redisCache.getCacheObject(supoer_mjnum); // 比例默认为5
+        String supoerMjnumValue = getConfigString(supoer_mjnum); // 比例默认为5
         if (CommonUtil.isNotBlank(supoerMjnumValue)){
             supoerMjnum = Integer.parseInt(supoerMjnumValue);
             log.info("从缓存取得跨省：门架抓拍数量------："+supoerMjnum);
         }
 
-        String roadSupoeMjnumValue = redisCache.getCacheObject(road_supoer_mjnum); // 比例默认为3
+        String roadSupoeMjnumValue = getConfigString(road_supoer_mjnum); // 比例默认为3
         if (CommonUtil.isNotBlank(roadSupoeMjnumValue)){
             roadSupoerMjnum = Integer.parseInt(roadSupoeMjnumValue);
             log.info("从缓存路段：取得门架抓拍数量------："+roadSupoeMjnumValue);
         }
 
         // 判断节假日
-        String jholidayTimeValue = CommonUtil.isNull(redisCache.getCacheObject(jholiday_time)); // 节假日
+        String jholidayTimeValue = getConfigString(jholiday_time); // 节假日
         log.info("从缓存路段：取得节假日------："+jholidayTimeValue);
 
 
@@ -2228,7 +2386,7 @@ public class SysUtilServiceImpl implements ISysUtilService {
         String redisDate = sdf.format(now);
 
         int roadSupoerMjnum = 3; // 路段：门架抓拍数量和门架流水数量对比
-        String roadSupoeMjnumValue = redisCache.getCacheObject(road_supoer_mjnum); // 比例默认为3
+        String roadSupoeMjnumValue = getConfigString(road_supoer_mjnum); // 比例默认为3
         if (CommonUtil.isNotBlank(roadSupoeMjnumValue)){
             roadSupoerMjnum = Integer.parseInt(roadSupoeMjnumValue);
             log.info("从缓存路段：取得门架抓拍数量------："+roadSupoeMjnumValue);
