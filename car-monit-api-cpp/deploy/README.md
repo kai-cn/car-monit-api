@@ -72,7 +72,7 @@ docker compose --profile observability up -d   # 额外启动 Prometheus + Grafa
    `setup_script/sql/10_kafka_message_record.pg.sql`。
 4. `04-seed.sql`：最小种子数据，仅用于本地验证 DB 列表接口。
 
-**仓库内没有完整生产 DDL**：`pro-business-api/src/main/resources/sql/partition_scheme.sql`
+**仓库内没有完整生产 DDL**：`deploy/sql/legacy/partition_scheme.sql`
 只有 3 张核心表的设计样例，且列集合与 Mapper 实际查询不完全一致。因此：
 
 - 本地联调：占位 schema 已覆盖 22 张实体表；列名与 service SELECT 片段对齐，已用

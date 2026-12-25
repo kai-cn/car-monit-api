@@ -8,7 +8,7 @@
 
 | # | 交付物 | 落地位置 | 验证方式 |
 |---:|---|---|---|
-| 1 | 三表月分区迁移/回滚脚本（幂等、蓝绿切换、NOT NULL、`(time DESC, pk)` 索引） | `pro-business-api/src/main/resources/sql/v3/` | openGauss 3.0 真实实例完整演练：000→001→002→006→003→回滚，见 §7.12 |
+| 1 | 三表月分区迁移/回滚脚本（幂等、蓝绿切换、NOT NULL、`(time DESC, pk)` 索引） | `deploy/sql/legacy/v3/` | openGauss 3.0 真实实例完整演练：000→001→002→006→003→回滚，见 §7.12 |
 | 2 | 收费车牌派生列与 Outbox/DLQ/对账表 | 同上 | 004/007 已执行；索引、Outbox、对账、DWS 表均存在 |
 | 3 | ES 月索引模板、mapping、ILM、索引创建/回灌脚本 | `pro-business-api/src/main/resources/es/v3/`、`scripts/v3/es-init.ps1` | JSON 语法校验 + 模板字段与设计文档逐项比对 |
 | 4 | 车牌解析器 `赣B21E85_0` | `com.ruoyi.base.service.v3.plate` | 样例单测（临时 harness，不落仓库） |
@@ -257,10 +257,10 @@
 
 ```bash
 # 0) 时间列 NULL 备份 + 显式排除（本次实测 36 行 snapshottime IS NULL）
-psql "$PGURL" -f pro-business-api/src/main/resources/sql/v3/000_null_time_exclusion.sql
+psql "$PGURL" -f deploy/sql/legacy/v3/000_null_time_exclusion.sql
 
 # 1) 建影子分区表（不碰在用表；预检会输出 NULL/已排除/未处理报告）
-psql "$PGURL" -f pro-business-api/src/main/resources/sql/v3/001_shadow_schema.sql
+psql "$PGURL" -f deploy/sql/legacy/v3/001_shadow_schema.sql
 
 # 2) 按月搬运（逐月执行，可中断续跑；月份范围按源表 min/max 决定）
 psql "$PGURL" -v month=2025-11 -f .../002_copy_data.sql

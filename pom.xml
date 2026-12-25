@@ -179,6 +179,14 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <!-- 资源过滤按 project.build.sourceEncoding(UTF-8) 逐字节解码，
+                     若把 Python 缓存等二进制文件纳入，会抛 MalformedInputException: Input length = 1。
+                     这些文件也不应进入 jar，统一排除以保证本地跑过 Python 脚本后仍可正常打包。 -->
+                <excludes>
+                    <exclude>**/__pycache__/**</exclude>
+                    <exclude>**/*.pyc</exclude>
+                    <exclude>**/*.pyo</exclude>
+                </excludes>
             </resource>
             <resource>
                 <directory>src/main/java</directory>

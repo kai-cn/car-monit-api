@@ -5,7 +5,7 @@ export PGPASSWORD=pg-test-2026 PGCLIENTENCODING=UTF8
 PSQL="psql -h 127.0.0.1 -p 5433 -U postgres -v ON_ERROR_STOP=1"
 REPO=/mnt/d/work/IdeaProjects/car-monit-api
 EV=$REPO/docs/flink/evidence/20261224-opt2-migration
-SQLDIR=$REPO/pro-business-api/src/main/resources/sql/opt2
+SQLDIR=$REPO/deploy/sql/legacy/opt2
 
 docker exec cmt-pg18 psql -U postgres -c "DROP DATABASE IF EXISTS opt2_design" >/dev/null
 docker exec cmt-pg18 psql -U postgres -c "CREATE DATABASE opt2_design" >/dev/null

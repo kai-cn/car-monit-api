@@ -6,7 +6,7 @@
 > 逐表转换（含轨迹 codec v2 / 称重轴重二进制 / Outbox）、127 项校验、切名与回滚演练。
 > @author WorkBuddy AI
 > @date 2026-12-24 13:40:00
-> @usage 交接/复现先读 §0、§4 踩坑、§5 复现；脚本在 `pro-business-api/src/main/resources/sql/opt2/`，
+> @usage 交接/复现先读 §0、§4 踩坑、§5 复现；脚本在 `deploy/sql/legacy/opt2/`，
 > 证据在 `docs/flink/evidence/20261224-opt2-migration/`。
 > @dependencies [36-表结构迁移工作量评估与落地方案.md](36-表结构迁移工作量评估与落地方案.md)、
 > [18-主键与分布式ID设计.md](../unified-platform/v1.0/18-主键与分布式ID设计.md)、
@@ -75,7 +75,7 @@
 
 ### 2.2 与 `car-monit-flink/deploy/sql/opt2/` 的差异（B1~B7 处置）
 
-| 阻塞 | 处置（详见 `pro-business-api/src/main/resources/sql/opt2/README.md`） |
+| 阻塞 | 处置（详见 `deploy/sql/legacy/opt2/README.md`） |
 |---|---|
 | B1/B2 | 影子表列名/列序为 legacy→opt2 映射后的最终形态；读写代码改造不在本轮 |
 | B3 | 轨迹按 `extime` 日分区（按基准 extime 范围自动建 59 个日分区 + default，共 60 个），`PK(big_id, extime)` |
@@ -202,7 +202,7 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 \
 psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -f docs/jl_data01-26-11-30.sql > /tmp/restore.log 2>&1
 
 # 3) 迁移（001 DDL + 002 字典 + 雪花分配 + 003 SQL 变换 + weight/trail Python 变换）
-cd pro-business-api/src/main/resources/sql/opt2
+cd deploy/sql/legacy/opt2
 python3 migrate_opt2.py
 
 # 4) 校验（127 项，写 opt2_validation_results）

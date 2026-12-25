@@ -1,7 +1,7 @@
 # opt2 迁移落地脚本（雪花 big_id 主键 + opt2 表结构）
 
-> 对应报告：[37-雪花ID主键与opt2表结构迁移落地.md](../../../../../../docs/flink/37-雪花ID主键与opt2表结构迁移落地.md)
-> 评估基线：[36-表结构迁移工作量评估与落地方案.md](../../../../../../docs/flink/36-表结构迁移工作量评估与落地方案.md)
+> 对应报告：[37-雪花ID主键与opt2表结构迁移落地.md](../../../../docs/flink/37-雪花ID主键与opt2表结构迁移落地.md)
+> 评估基线：[36-表结构迁移工作量评估与落地方案.md](../../../../docs/flink/36-表结构迁移工作量评估与落地方案.md)
 > 目标库：WSL `cmt-pg18`（PostgreSQL 18.7 + Citus 14.2），库 `traffic`，schema `jl_data01`
 
 ## 文件
@@ -45,7 +45,7 @@ export PGPASSWORD=pg-test-2026 PGCLIENTENCODING=UTF8
 
 # 0) 前置：traffic.jl_data01 已恢复基准 dump（见 37 号文档 §5 步骤 1，含 PG18 shim）
 # 1) 全量重建影子表 + 字典 + 雪花分配 + 变换
-cd pro-business-api/src/main/resources/sql/opt2
+cd deploy/sql/legacy/opt2
 python3 migrate_opt2.py
 # 2) 校验（输出 JSON，写入 opt2_validation_results）
 python3 validate_opt2.py > /tmp/validation_report.json

@@ -4,7 +4,7 @@
 -- 来源与依据：
 --   * 表名/列名取自 car-monit-api-cpp/src/meta/entities_generated.h（与 Java 实体、
 --     MyBatis resultMap 一一对应），保证服务实际 SELECT/INSERT 的列都存在。
---   * 仓库内没有完整的生产 DDL；仅 pro-business-api/src/main/resources/sql/
+--   * 仓库内没有完整的生产 DDL；仅 deploy/sql/legacy/
 --     partition_scheme.sql（3 张核心表的设计样例）与 setup_script/sql/
 --     10_kafka_message_record.pg.sql（真实 DDL）可用。
 --   * 因此除 kafka_message_record 外，其余表在本文件中按“列名对齐、类型近似”生成，

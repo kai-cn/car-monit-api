@@ -36,7 +36,7 @@
 
 **① 仓库里只有 3 张核心表的建表语句。**
 
-`pro-business-api/src/main/resources/sql/partition_scheme.sql` 里有
+`deploy/sql/legacy/partition_scheme.sql` 里有
 `ods_rt_szdn_snapshot_flow_addcode`、`ods_lwzxsfsj_fee_records_01`、
 `zdata_trail_fitting` 三张表的 DDL，`progressive_architecture_indexes.sql`
 里是三张归档表。

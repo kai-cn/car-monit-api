@@ -564,7 +564,7 @@ if [ "$DO_DB" -eq 1 ]; then
 
   # 6.5 仓库自带 DDL
   if [ "$DO_SCHEMA" -eq 1 ]; then
-    SQL_DIR="${REPO_ROOT}/pro-business-api/src/main/resources/sql"
+    SQL_DIR="${REPO_ROOT}/deploy/sql/legacy"
 
     # 这些文件是"设计文档 + 可执行 DDL"混合体：里面有 EXPLAIN ANALYZE、
     # ANALYZE 不存在的分区等语句，所以用 ON_ERROR_STOP=0 执行并统计错误条数。

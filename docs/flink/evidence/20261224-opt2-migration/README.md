@@ -30,7 +30,7 @@
 | `scripts/psql_run.sh` / `final_state.sql` / `summary_compare.sql` / `verify_column_comments.sql` | psql 执行封装、最终态快照 SQL、字段注释覆盖率校验 SQL |
 | `scripts/compare_columns.py` / `analyze_field_diff.py` / `probe_missing_fields.sql` | 列集合差异、480 列归属分类、缺失字段事实探针 |
 
-迁移脚本本体在 `pro-business-api/src/main/resources/sql/opt2/`（001~005、`migrate_opt2.py`、`validate_opt2.py`、`cutover_smoke.py`）。
+迁移脚本本体在 `deploy/sql/legacy/opt2/`（001~005、`migrate_opt2.py`、`validate_opt2.py`、`cutover_smoke.py`）。
 
 ## 复现顺序（WSL，`cmt-pg18` 在跑、`traffic` 库可连 `127.0.0.1:5433`）
 
@@ -51,7 +51,7 @@ python3 profile_baseline.py > ../baseline_profile.json
 python3 probe_values.py > ../probe_values.out.txt
 
 # 3. 迁移 + 校验 + 切名演练
-cd /mnt/d/work/IdeaProjects/car-monit-api/pro-business-api/src/main/resources/sql/opt2
+cd /mnt/d/work/IdeaProjects/car-monit-api/deploy/sql/legacy/opt2
 python3 migrate_opt2.py
 python3 validate_opt2.py > /tmp/validation_report.json
 python3 cutover_smoke.py > /tmp/cutover_smoke_report.json

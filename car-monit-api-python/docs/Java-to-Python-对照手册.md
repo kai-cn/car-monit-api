@@ -976,18 +976,18 @@ fc /n pro-business-api\src\main\resources\application.yml ^
 > 验证方式：`grep -rn "^\s*\(import\|from\) \(redis\|elasticsearch\|yaml\|apscheduler\)"` 无命中。
 > 保留的依赖只有 6 个：`fastapi` `uvicorn` `SQLAlchemy` `psycopg` `httpx` `orjson`。
 
-### 8.3 未复制的资源文件（10 个）
+### 8.3 未复制的资源文件（4 个）
 
-`pro-business-api/src/main/resources` 下 Java 14 个文件，Python 4 个（`application.yml` + 3 个 ES 索引模板）。未复制：
+`pro-business-api/src/main/resources` 下 Java 12 个文件，Python 4 个（`application.yml` + 3 个 ES 索引模板）。未复制：
 
 | 文件 | 原因 |
 |---|---|
 | `application-optimization.yml` | 未被任何 `@Value` 引用的独立 profile 片段 |
 | `logback-spring.xml` | Python 用 `app/logging_config.py`（63 行）实现同格式 |
 | `spy.properties` | p6spy SQL 日志，Python 由 `sqlalchemy` echo 替代 |
-| `docs/HIGH_PERFORMANCE_SYNC.md` | 文档 |
 | `mapper/xml/PulsarMessageRecordMapper.xml` | **唯一不匹配** `classpath*:com/ruoyi/base/**/xml/*Mapper.xml` 的 XML（位于 `resources/mapper/xml/`）；其 SQL 已在 `PulsarMessageRecordMapper.py` 逐字保留在 docstring（4.3） |
-| `sql/*.sql`（5 个） | DDL/索引脚本，由 DBA 执行，不属于运行期资源 |
+
+> 注：原 `docs/HIGH_PERFORMANCE_SYNC.md` 与 `sql/*.sql` 已移出 `resources`，分别位于仓库根 `docs/HIGH_PERFORMANCE_SYNC.md`、`deploy/sql/legacy/`（不属于运行期资源，故不再列入未复制清单；见 `docs/RESOURCES-MOVE-NOTE.md`）。
 
 ### 8.4 本阶段（Phase 2c）遗留
 
