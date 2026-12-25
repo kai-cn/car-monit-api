@@ -1,0 +1,53 @@
+diff --git a/ruoyi-system/src/main/java/com/ruoyi/manager/service/impl/CarSuspiciousServiceImpl.java b/ruoyi-system/src/main/java/com/ruoyi/manager/service/impl/CarSuspiciousServiceImpl.java
+index 0a37ddf1..9546facb 100644
+--- a/ruoyi-system/src/main/java/com/ruoyi/manager/service/impl/CarSuspiciousServiceImpl.java
++++ b/ruoyi-system/src/main/java/com/ruoyi/manager/service/impl/CarSuspiciousServiceImpl.java
+@@ -504,6 +504,16 @@ public class CarSuspiciousServiceImpl extends ServiceImpl<CarSuspiciousMapper, C
+                                     // String carType = "";
+                                     String carVehicle = "";
+                                     String carTypeName = tracksBo.getEnvehicletype();
++                                    // 兼容上游直接传原始 cartypecode 的情况（9轿车/11越野/20大型客车/30轻型货车/31重型货车）
++                                    if ("9".equals(carTypeName)) {
++                                        carTypeName = "1";
++                                    } else if ("20".equals(carTypeName)) {
++                                        carTypeName = "3";
++                                    } else if ("30".equals(carTypeName)) {
++                                        carTypeName = "11";
++                                    } else if ("31".equals(carTypeName)) {
++                                        carTypeName = "13";
++                                    }
+                                     if (carTypeName.equals("1")){
+                                         carVehicle = "1";
+                                     }else if (carTypeName.equals("2")){
+@@ -672,14 +682,13 @@ public class CarSuspiciousServiceImpl extends ServiceImpl<CarSuspiciousMapper, C
+                                     if (CommonUtil.isNotBlank(trailBo.getCaptureTime())){
+                                         carSuspicious.setGantryTime(DateUtils.dateTime(DateUtils.YYYY_MM_DD_HH_MM_SS,trailBo.getCaptureTime()));
+                                     }
+-                                } else {
+-                                    // 最后一个门架
+-                                    if (i == gantryList.size() - 1) {
+-                                        carSuspicious.setOutGantryStationId(trailBo.getDevCode());
+-                                        carSuspicious.setOutGantrytStation(trailBo.getDevName());
+-                                        if (CommonUtil.isNotBlank(trailBo.getCaptureTime())){
+-                                            carSuspicious.setOutGantryTime(DateUtils.dateTime(DateUtils.YYYY_MM_DD_HH_MM_SS,trailBo.getCaptureTime()));
+-                                        }
++                                }
++                                // 最后一个门架（单门架时起始与终止均为该门架）
++                                if (i == gantryList.size() - 1) {
++                                    carSuspicious.setOutGantryStationId(trailBo.getDevCode());
++                                    carSuspicious.setOutGantrytStation(trailBo.getDevName());
++                                    if (CommonUtil.isNotBlank(trailBo.getCaptureTime())){
++                                        carSuspicious.setOutGantryTime(DateUtils.dateTime(DateUtils.YYYY_MM_DD_HH_MM_SS,trailBo.getCaptureTime()));
+                                     }
+                                 }
+                             }
+@@ -698,7 +707,8 @@ public class CarSuspiciousServiceImpl extends ServiceImpl<CarSuspiciousMapper, C
+                                 carSuspicious.setRemark(tracksBo.getEscapedTypeRemark());
+                                 carSuspiciousListAdd.add(carSuspicious);
+                             }else{
+-                                // 没有核实
++                                // 没有核实：同步更新逃费类型与备注，避免历史错误的 escaped_type 一直保留
++                                carSuspicious.setEscapedType(tracksBo.getEscapedType());
+                                 carSuspicious.setRemark(tracksBo.getEscapedTypeRemark());
+                                 carSuspiciousListUpdate.add(carSuspicious);
+                             }

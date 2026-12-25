@@ -1,0 +1,28 @@
+== deploy API ==
+api up after 8s (and initial syncCurrentTrack done)
+ 
+syncSuspiciousCar1 http= 200
+  t=3s snapshot_keys=1406 fee_keys=124
+  t=6s snapshot_keys=1406 fee_keys=1150
+  t=9s snapshot_keys=1406 fee_keys=1150
+  t=12s snapshot_keys=1406 fee_keys=1150
+  t=15s snapshot_keys=1406 fee_keys=1150
+  t=18s snapshot_keys=1406 fee_keys=1150
+== trigger separateSnapshotFlowTimeList ==
+separateSnapshotFlowTimeList http= 200
+redis_uspicious summary: {} distinct sections= 0
+job run 113 resp: {'msg': '操作成功', 'code': 200}
+db poll t=3s today_in_time_rows=787
+db poll t=6s today_in_time_rows=787
+db poll t=9s today_in_time_rows=787
+db poll t=12s today_in_time_rows=787
+Traceback (most recent call last):
+  File "/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261225-suspicious-fields-sections/scripts/run_api_chain_and_sync.py", line 165, in <module>
+    report["db_in_time_today_by_escaped_type"] = psql("select escaped_type||'='||count(*) from carmonit.car_suspicious where del_flag='0' and in_time >= '2026-12-25' and in_time < '2026-12-26' group by 1 order by count(*) desc").splitlines()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261225-suspicious-fields-sections/scripts/run_api_chain_and_sync.py", line 20, in psql
+    raise RuntimeError(r.stderr)
+RuntimeError: ERROR:  aggregate functions are not allowed in GROUP BY
+LINE 1: select escaped_type||'='||count(*) from carmonit.car_suspici...
+                                  ^
+

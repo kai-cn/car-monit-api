@@ -1,0 +1,51 @@
+=== 0. pre counts ===
+snap_today_before=2908
+fee_today_before=2421
+suspicious_db_before=579
+=== 1. produce with CAR_MONIT_SIM_SUSPICIOUS_RATE=0.5 ===
+produce start: START=2026-12-25T05:52:07Z RATE=4 DURATION=150 TIME_SCALE=60 DRAIN=20
+produce rc=0
+2026-12-25 16:52:59.311 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T06:42:21.880Z, 新增trips=20, 累计trips=200, 累计逻辑事件=1624, sentAck=1623, dup=39, 在途行程=159, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=290
+2026-12-25 16:53:04.311 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T06:47:21.880Z, 新增trips=20, 累计trips=220, 累计逻辑事件=1895, sentAck=1895, dup=44, 在途行程=171, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=271
+2026-12-25 16:53:09.361 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T06:52:24.820Z, 新增trips=21, 累计trips=241, 累计逻辑事件=2160, sentAck=2150, dup=49, 在途行程=180, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=265
+2026-12-25 16:53:14.365 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T06:57:25.060Z, 新增trips=20, 累计trips=261, 累计逻辑事件=2465, sentAck=2465, dup=56, 在途行程=189, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=305
+2026-12-25 16:53:19.367 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:02:25.240Z, 新增trips=20, 累计trips=281, 累计逻辑事件=2769, sentAck=2761, dup=62, 在途行程=193, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=304
+2026-12-25 16:53:24.369 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:07:25.300Z, 新增trips=20, 累计trips=301, 累计逻辑事件=3072, sentAck=3072, dup=66, 在途行程=200, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=303
+2026-12-25 16:53:29.371 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:12:25.480Z, 新增trips=20, 累计trips=321, 累计逻辑事件=3408, sentAck=3408, dup=69, 在途行程=205, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=336
+2026-12-25 16:53:34.419 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:17:28.300Z, 新增trips=20, 累计trips=341, 累计逻辑事件=3702, sentAck=3699, dup=77, 在途行程=210, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=294
+2026-12-25 16:53:39.467 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:22:31.180Z, 新增trips=20, 累计trips=361, 累计逻辑事件=4009, sentAck=4008, dup=84, 在途行程=216, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=307
+2026-12-25 16:53:44.514 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:27:34.060Z, 新增trips=20, 累计trips=381, 累计逻辑事件=4349, sentAck=4347, dup=89, 在途行程=219, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=340
+2026-12-25 16:53:49.563 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:32:37Z, 新增trips=20, 累计trips=401, 累计逻辑事件=4702, sentAck=4699, dup=95, 在途行程=218, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=353
+2026-12-25 16:53:54.568 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:37:37.240Z, 新增trips=21, 累计trips=422, 累计逻辑事件=5073, sentAck=5068, dup=100, 在途行程=224, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=371
+2026-12-25 16:53:59.583 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:42:38.140Z, 新增trips=20, 累计trips=442, 累计逻辑事件=5431, sentAck=5424, dup=106, 在途行程=222, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=358
+2026-12-25 16:54:04.597 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:47:38.980Z, 新增trips=20, 累计trips=462, 累计逻辑事件=5824, sentAck=5821, dup=112, 在途行程=229, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=393
+2026-12-25 16:54:09.605 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:52:39.460Z, 新增trips=20, 累计trips=482, 累计逻辑事件=6187, sentAck=6181, dup=120, 在途行程=234, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=363
+2026-12-25 16:54:14.607 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T07:57:39.580Z, 新增trips=20, 累计trips=502, 累计逻辑事件=6522, sentAck=6515, dup=123, 在途行程=243, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=335
+2026-12-25 16:54:19.609 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:02:39.760Z, 新增trips=20, 累计trips=522, 累计逻辑事件=6931, sentAck=6926, dup=130, 在途行程=241, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=409
+2026-12-25 16:54:24.654 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:07:42.460Z, 新增trips=20, 累计trips=542, 累计逻辑事件=7310, sentAck=7306, dup=139, 在途行程=246, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=379
+2026-12-25 16:54:29.698 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:12:45.100Z, 新增trips=20, 累计trips=562, 累计逻辑事件=7662, sentAck=7661, dup=145, 在途行程=247, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=352
+2026-12-25 16:54:34.740 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:17:47.560Z, 新增trips=20, 累计trips=582, 累计逻辑事件=8072, sentAck=8069, dup=155, 在途行程=241, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=410
+2026-12-25 16:54:39.786 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:22:50.380Z, 新增trips=17, 累计trips=599, 累计逻辑事件=8424, sentAck=8417, dup=161, 在途行程=240, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=352
+2026-12-25 16:54:44.820 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:27:52.420Z, 新增trips=0, 累计trips=599, 累计逻辑事件=8727, sentAck=8727, dup=168, 在途行程=225, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=303
+2026-12-25 16:54:49.857 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:32:54.580Z, 新增trips=0, 累计trips=599, 累计逻辑事件=9054, sentAck=9054, dup=172, 在途行程=211, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=327
+2026-12-25 16:54:54.892 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-25T08:37:56.740Z, 新增trips=0, 累计trips=599, 累计逻辑事件=9339, sentAck=9335, dup=181, 在途行程=190, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=285
+2026-12-25 16:54:59.138 INFO  [main] SimulatorCli - 模拟结束: trips=599, 逻辑事件=9572, sentAck=9572, duplicatedAck=185, failed=0, 未投出(迟到队列)=0, 剩余在途行程=171, 冲突跳过=0, 容量跳过=0
+produce rc=0
+=== 2. post-produce PG counts ===
+snap_today_after_produce=7651
+fee_today_after_produce=5025
+=== 3. trigger API syncSuspiciousCar1 (starTime=0 -> query today) ===
+orig redis sys_config:syncSuspiciousCar_time="2"
+ HTTP=200
+wait t=3s snapshot_keys=1396 fee_keys=186
+wait t=6s snapshot_keys=1396 fee_keys=1150
+wait t=9s snapshot_keys=1396 fee_keys=1150
+wait t=12s snapshot_keys=1396 fee_keys=1150
+wait t=15s snapshot_keys=1396 fee_keys=1150
+=== 4. trigger separateSnapshotFlowTimeList ===
+ HTTP=200
+=== 5. Redis car_uspicious keys ===
+car_uspicious keys = 2
+car_uspicious20261225:闽B1VKF7_58ce2cd1a20fd70a848d100e1095a0ad
+car_uspicious20261225:赣A9T25T_200R50041360804011_1798164000000
+=== done part A (now run backend job 113) ===

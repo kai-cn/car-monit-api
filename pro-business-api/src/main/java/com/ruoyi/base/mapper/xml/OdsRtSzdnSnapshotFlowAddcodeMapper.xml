@@ -187,7 +187,7 @@
     </select>
 
     <select id="selectOdsRtSzdnSnapshotFlowAddcodeListNew" parameterType="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowAddcode" resultMap="OdsRtSzdnSnapshotFlowAddcodeResult">
-        SELECT t.sectioncode,t.platenumber,t.snapshottime,t.gantrycode,t.datauuid,t.cartypecode,t.platecolor
+        SELECT t.sectioncode,t.sectionname,t.gantrycode,t.gantryname,t.platenumber,t.snapshottime,t.datauuid,t.cartypecode,t.cartype,t.platecolor
         FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
         <where>
             <if test="applyTime1 != null  and applyTime1 != ''">and t.snapshottime >= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>

@@ -30,6 +30,22 @@ public class EventFactory {
     /** 卡口计费交易覆盖率：并非每个门架都会产生 ETC 交易（部分为车牌识别计费）。 */
     private static final double FEE_RECORD_RATE = 0.78D;
 
+    /**
+     * 可疑逃费行程占比（环境变量 CAR_MONIT_SIM_SUSPICIOUS_RATE 控制，默认 0 不注入）：
+     * 按「车牌 + 入口时间」确定性抽样，天然分布到路网各路段——
+     * 模式 1 全程屏蔽门架交易；模式 2 部分门架无交易且部分交易少报轴数；模式 3 全交易但后半段少报轴数。
+     */
+    private static final double SUSPICIOUS_RATE = parseSuspiciousRate();
+
+    private static double parseSuspiciousRate() {
+        try {
+            String v = System.getenv("CAR_MONIT_SIM_SUSPICIOUS_RATE");
+            return v == null ? 0.0D : Math.max(0.0D, Math.min(1.0D, Double.parseDouble(v.trim())));
+        } catch (Exception e) {
+            return 0.0D;
+        }
+    }
+
     /** 省界抓拍覆盖率。 */
     private static final double PROV_CAPTURE_RATE = 0.95D;
 
@@ -210,7 +226,7 @@ public class EventFactory {
                     addGantryCapture(events, plan, point, random, now);
                 }
                 if (need(needed, StateType.FEE_RECORD)) {
-                    addFeeRecord(events, plan, point, random, now);
+                    emitSuspiciousAwareFee(events, plan, point, random, now, 1.0D);
                 }
                 if (need(needed, StateType.PROV_CAPTURE) && random.nextDouble() < PROV_CAPTURE_RATE) {
                     addProvCapture(events, plan, point, random, now);
@@ -227,11 +243,55 @@ public class EventFactory {
                 if (point.isCaptured() && need(needed, StateType.GANTRY_CAPTURE)) {
                     addGantryCapture(events, plan, point, random, now);
                 }
-                if (need(needed, StateType.FEE_RECORD) && random.nextDouble() < FEE_RECORD_RATE) {
-                    addFeeRecord(events, plan, point, random, now);
+                if (need(needed, StateType.FEE_RECORD)) {
+                    emitSuspiciousAwareFee(events, plan, point, random, now, FEE_RECORD_RATE);
                 }
                 break;
         }
+    }
+
+    private void emitSuspiciousAwareFee(List<SimEvent> events, TripPlan plan, TripPoint point,
+                                        Random random, Instant now, double baseRate) {
+        int mode = suspiciousModeForTrip(plan);
+        if (mode == 1) {
+            return; // 全程屏蔽：只产生牌识抓拍，不产生门架交易
+        }
+        int pointHash = (int) ((point.getTime().getEpochSecond() ^ (point.getGantry().getCode().hashCode() * 31L)) & 0x7fffffffL);
+        int axle = plan.getVehicle().getAxleCount();
+        if (mode == 2) {
+            // 部分屏蔽 + 少轴：仅 40% 门架出交易，其中一部分少报轴数
+            if (pointHash % 100 >= 40) {
+                return;
+            }
+            int declaredAxle = (pointHash % 3 == 0 && axle > 2) ? Math.max(2, axle - 2) : axle;
+            addFeeRecord(events, plan, point, random, now, declaredAxle);
+            return;
+        }
+        if (random.nextDouble() < baseRate) {
+            int declaredAxle = (mode == 3 && pointHash % 100 >= 50 && axle >= 4) ? (axle - 2) : axle;
+            addFeeRecord(events, plan, point, random, now, declaredAxle);
+        }
+    }
+
+    private int suspiciousModeForTrip(TripPlan plan) {
+        if (SUSPICIOUS_RATE <= 0.0D) {
+            return 0;
+        }
+        String plate = plan.getVehicle().getPlateCore();
+        Instant entry = plan.getEntryTime();
+        long seed = plate.hashCode() * 1000003L + (entry == null ? 0L : entry.getEpochSecond());
+        double u = ((seed >>> 11) & 0x7fffffffL) % 10000L / 10000.0D;
+        if (u >= SUSPICIOUS_RATE) {
+            return 0;
+        }
+        int m = (int) Math.floorMod(seed >>> 8, 100L);
+        if (m < 45) {
+            return 1;
+        }
+        if (m < 80 || plan.getVehicle().getAxleCount() < 4) {
+            return 2;
+        }
+        return 3;
     }
 
     private boolean need(java.util.Set<StateType> needed, StateType type) {
@@ -297,6 +357,10 @@ public class EventFactory {
     }
 
     private void addFeeRecord(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
+        addFeeRecord(events, plan, point, random, now, plan.getVehicle().getAxleCount());
+    }
+
+    private void addFeeRecord(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now, int declaredAxleCount) {
         RoadNetwork.Gantry gantry = point.getGantry();
         VehicleProfile vehicle = plan.getVehicle();
         Instant time = point.getTime().plusSeconds(1 + random.nextInt(3));
@@ -326,7 +390,7 @@ public class EventFactory {
         p.put("servicetype", "1");
         p.put("passid", "P" + bigId);
         p.put("tradeid", "T" + bigId);
-        p.put("axlecount", vehicle.getAxleCount());
+        p.put("axlecount", declaredAxleCount);
         p.put("totalweight", vehicle.getWeightKg());
         p.put("obuvehicleplate", vehicle.getPlateCore());
         p.put("obuvehicletype", String.valueOf(vehicle.getVehicleClass()));

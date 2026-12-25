@@ -1570,17 +1570,15 @@ public class SysUtilServiceImpl implements ISysUtilService {
         log.info("查询时间范围" + queryStartTime + "到" + queryEndTime);
 
 
-        // 门架抓拍流水
+        // 门架抓拍流水（不限定黄色，蓝色/黄色/绿色等全部纳入可疑检测）
         OdsRtSzdnSnapshotFlowAddcode snapshotFlow = new OdsRtSzdnSnapshotFlowAddcode();
-        snapshotFlow.setPlatecolor("黄色");
         snapshotFlow.setSectionList(sectionCodeList);
         snapshotFlow.setApplyTime1(queryStartTime);
         snapshotFlow.setApplyTime2(queryEndTime);
 
 
-        // 门架交易流水
+        // 门架交易流水（不按 vehicleplate 后缀颜色过滤，避免与抓拍车牌色口径不一致导致全量误判无费）
         OdsLwzxsfsjFeeRecords01 feeRecords01 = new OdsLwzxsfsjFeeRecords01();
-        feeRecords01.setPlateColor("_1");
         feeRecords01.setSectionList(sectionCodeList);
         feeRecords01.setInApplyTime1(queryStartTime);
         feeRecords01.setInApplyTime2(queryEndTime);
@@ -1730,9 +1728,11 @@ public class SysUtilServiceImpl implements ISysUtilService {
                                 if (this.getIsVirtualFlag(trailInfo.getTrailList())){
                                     // 车牌颜色
                                     tracks.setPlateColor(this.getPlateColor(trailInfo.getTrailList()));
-                                    trailInfo.setTrailUuid(carNo);
+                                    this.fillSuspiciousBaseFields(tracks, josnList, sectionMap, null);
+                                    String segmentKey = carNo + "_" + CommonUtil.isNull(tracks.getUuid());
+                                    trailInfo.setTrailUuid(segmentKey);
 
-                                    String key = this.getSuspiciousKey(formattedDate, carNo);
+                                    String key = this.getSuspiciousKey(formattedDate, segmentKey);
                                     redisCache.setCacheObject(key, trailInfo);
                                 }
                             }
@@ -1800,7 +1800,8 @@ public class SysUtilServiceImpl implements ISysUtilService {
                             String escapedTypeRemark = "";
                             boolean addFlag = false;
                             if (conutFeeRecord == 0) {
-                                escapedTypeRemark = indexSectionName+"全程屏蔽：其中门架牌识流水数量:" + conutGantryCapture + "，门架交易流水数量:" + conutFeeRecord+"。";
+                                String sectionRemarkName = resolveDominantSectionName(josnList, sectionMap, indexSectionName);
+                                escapedTypeRemark = sectionRemarkName+"路段全程屏蔽：其中门架牌识流水数量:" + conutGantryCapture + "，门架交易成功流水数量:" + conutFeeRecord+"。";
                                 addFlag = true;
                             }
 
@@ -1811,11 +1812,21 @@ public class SysUtilServiceImpl implements ISysUtilService {
                                 }
                             }*/
 
+                            // 部分屏蔽：门架抓拍明显多于交易流水（差值≥3），恢复路段级部分屏蔽识别
+                            if (!addFlag && conutFeeRecord > 0 && conutGantryCapture - conutFeeRecord >= 3) {
+                                String sectionRemarkName = resolveDominantSectionName(josnList, sectionMap, indexSectionName);
+                                escapedTypeRemark = sectionRemarkName + "路段部分屏蔽：其中门架牌识流水数量:" + conutGantryCapture + "，门架交易流水数量:" + conutFeeRecord + "。";
+                                tracks.setEscapedTfcj("2");
+                                addFlag = true;
+                            }
+
                             if (addFlag) {
                                 escapedType = Constants.escapedType_20;
                                 tracks.setEscapedType(escapedType); // 屏蔽
                                 tracks.setEscapedTypeRemark(escapedTypeRemark);
-                                tracks.setEscapedTfcj("2");  // 路段屏蔽
+                                if (CommonUtil.isBlank(tracks.getEscapedTfcj())) {
+                                    tracks.setEscapedTfcj("2");  // 路段屏蔽
+                                }
 
                                 TrailInfo trailInfo = this.changeData(tracks, josnList); // 获取设备的经纬度
 
@@ -1823,9 +1834,11 @@ public class SysUtilServiceImpl implements ISysUtilService {
                                 if (this.getIsVirtualFlag(trailInfo.getTrailList())){
                                     // 车牌颜色
                                     tracks.setPlateColor(this.getPlateColor(trailInfo.getTrailList()));
-                                    trailInfo.setTrailUuid(carNo);
+                                    this.fillSuspiciousBaseFields(tracks, josnList, sectionMap, conutFeeRecord == 0 ? "无通行介质" : "CPC卡");
+                                    String segmentKey = carNo + "_" + CommonUtil.isNull(tracks.getUuid());
+                                    trailInfo.setTrailUuid(segmentKey);
 
-                                    String key = this.getSuspiciousKey(formattedDate, carNo);
+                                    String key = this.getSuspiciousKey(formattedDate, segmentKey);
                                     redisCache.setCacheObject(key, trailInfo);
                                 }
 
@@ -2245,6 +2258,10 @@ public class SysUtilServiceImpl implements ISysUtilService {
                     JSONObject jsonObj = (JSONObject) o;
                     String captureTime = jsonObj.getString("captureTime");
                     String stateType = jsonObj.getString("stateType");
+                    // 兼容 Flink trailpoints 中的 "ZdTrails:GantryCapture"/"ZdTrails:FeeRecord" 前缀，统一为短类型名
+                    if (stateType != null && stateType.startsWith("ZdTrails:")) {
+                        stateType = stateType.substring("ZdTrails:".length());
+                    }
                     String platenumber = jsonObj.getString("platenumber");
                     String locationId = jsonObj.getString("locationId");
                     String locationCode = jsonObj.getString("locationCode");
@@ -2362,6 +2379,9 @@ public class SysUtilServiceImpl implements ISysUtilService {
      *
      * @param snapshotFlow
      */
+    /** 本次可疑检测过程中抓拍到的车牌颜色（车牌 -> 中文颜色标签），用于拟合轨迹无颜色字段时回填 */
+    private final Map<String, String> snapshotPlateColorCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     @Override
     public void syncSnapshotFlow(OdsRtSzdnSnapshotFlowAddcode snapshotFlow) {
         log.info("门架抓拍流水SQL开始查询----------"+new Date());
@@ -2370,6 +2390,11 @@ public class SysUtilServiceImpl implements ISysUtilService {
         String redisDate = sdf.format(now);
         // ----- 分页范围
         List<OdsRtSzdnSnapshotFlowAddcode> list = snapshotFlowAddcodeService.selectOdsRtSzdnSnapshotFlowAddcodeListNew(snapshotFlow);
+        for (OdsRtSzdnSnapshotFlowAddcode bo : list) {
+            if (CommonUtil.isNotBlank(bo.getPlatenumber()) && CommonUtil.isNotBlank(bo.getPlatecolor())) {
+                snapshotPlateColorCache.put(bo.getPlatenumber(), bo.getPlatecolor());
+            }
+        }
         log.info("门架抓拍流水SQL结束查询----------"+new Date()+"--数据："+list.size());
         for (OdsRtSzdnSnapshotFlowAddcode snapshotFlowAddcode : list) {
             if (CommonUtil.isNotBlank(snapshotFlowAddcode.getPlatenumber()) && null != snapshotFlowAddcode.getSnapshottime()) {
@@ -2511,225 +2536,406 @@ public class SysUtilServiceImpl implements ISysUtilService {
      */
     private void isFeeRecordsExist(String key, List<OdsRtSzdnSnapshotFlowAddcode> snapshotList, int roadSupoerMjnum, String redisDate) {
 
-        if (CommonUtil.isNotBlank(key) && null != snapshotList && snapshotList.size() >= roadSupoerMjnum && snapshotList.size() >= 2) {
-            String[] roadCarKeyStr = key.split(":");
+        if (CommonUtil.isBlank(key) || null == snapshotList || snapshotList.size() < roadSupoerMjnum || snapshotList.size() < 2) {
+            return;
+        }
+        String[] roadCarKeyStr = key.split(":");
+        if (roadCarKeyStr.length <= 1) {
+            return;
+        }
 
-            // 门架----------
-            List<OdsSzdnGantry>  gantryList = odsSzdnGantryService.getGantryRedis();
-            Map<String,OdsSzdnGantry> gantryMao = new HashMap<>();
-            for (OdsSzdnGantry rtnOdsSzdnGantry:gantryList){
-                gantryMao.put(CommonUtil.isNull(rtnOdsSzdnGantry.getGantryCode()),rtnOdsSzdnGantry);
+        // 门架字典：优先按主数据 gantryCode 解析中文门架名
+        List<OdsSzdnGantry> gantryList = odsSzdnGantryService.getGantryRedis();
+        Map<String, OdsSzdnGantry> gantryMao = new HashMap<>();
+        for (OdsSzdnGantry rtnOdsSzdnGantry : gantryList) {
+            gantryMao.put(CommonUtil.isNull(rtnOdsSzdnGantry.getGantryCode()), rtnOdsSzdnGantry);
+        }
+
+        Map<String, OdsSzdnSection> sectionMap = sectionService.getSectionMap();
+        String stateType = GANTRY_CAPTURE;
+        SimpleDateFormat format2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+        OdsRtSzdnSnapshotFlowAddcode firstBo = snapshotList.get(0);
+        OdsRtSzdnSnapshotFlowAddcode endBo = snapshotList.get(snapshotList.size() - 1);
+        Date startTime = firstBo.getSnapshottime();
+        Date endTime = endBo.getSnapshottime();
+        if (null == startTime || null == endTime) {
+            return;
+        }
+        long startTimeLong = startTime.getTime();
+        long endTimeLong = endTime.getTime();
+
+        String roadCarKey = roadCarKeyStr[1];
+        String sectionCode = CommonUtil.isNull(firstBo.getSectioncode());
+        String sectionName = resolveSectionName(sectionCode, firstBo.getSectionname(), sectionMap);
+        String roadCode = "";
+        if (sectionMap.containsKey(sectionCode)) {
+            roadCode = CommonUtil.isNull(sectionMap.get(sectionCode).getRoadCode());
+        }
+
+        String redisKey = this.feeRecordsListKey(redisDate, roadCarKey);
+        List<OdsLwzxsfsjFeeRecords01> oldList = redisCache.getCacheObject(redisKey);
+        int freeCountNum = 0; // 计费模块响应计费成功次数
+        Integer axleMin = null;
+        Integer axleMax = null;
+        if (null != oldList && oldList.size() > 0) {
+            for (OdsLwzxsfsjFeeRecords01 feeRecords01 : oldList) {
+                Date transtime = feeRecords01.getTranstime();
+                if (null == transtime) {
+                    continue;
+                }
+                long transtimelong = transtime.getTime();
+                if (transtimelong < startTimeLong || transtimelong > endTimeLong) {
+                    continue;
+                }
+                BigDecimal fee = feeRecords01.getFee();
+                if (null != fee && fee.compareTo(BigDecimal.ZERO) > 0) {
+                    freeCountNum = freeCountNum + 1;
+                }
+                if (null != feeRecords01.getAxlecount() && feeRecords01.getAxlecount() > 0) {
+                    int ax = feeRecords01.getAxlecount().intValue();
+                    axleMin = (null == axleMin || ax < axleMin) ? ax : axleMin;
+                    axleMax = (null == axleMax || ax > axleMax) ? ax : axleMax;
+                }
+            }
+        }
+
+        // 按抓拍与交易对比结果识别可疑场景：全程屏蔽 / 入口少轴(含部分屏蔽组合) / 部分屏蔽
+        String escapedType = null;
+        String escapedTfcj = null;
+        String passType = null;
+        String escapedTypeRemark = null;
+        if (freeCountNum == 0) {
+            escapedType = Constants.escapedType_20;
+            escapedTfcj = "3";  // 路段屏蔽
+            passType = "无通行介质";
+            escapedTypeRemark = sectionName + "路段全程屏蔽：其中门架牌识流水数量:" + snapshotList.size() + "，门架交易成功流水数量:0。";
+        } else if (null != axleMax && null != axleMin && axleMax > axleMin) {
+            boolean partialShield = freeCountNum < snapshotList.size();
+            escapedType = partialShield ? (Constants.escapedType_20 + ",10") : "10";
+            escapedTfcj = partialShield ? "2" : "3";
+            passType = "OBU";
+            String sceneName = partialShield ? "部分屏蔽并入口少轴" : "入口少轴";
+            escapedTypeRemark = sectionName + "路段" + sceneName + "：其中门架牌识流水数量:" + snapshotList.size()
+                    + "，门架交易成功流水数量:" + freeCountNum + "，申报最大轴数:" + axleMax + "，最小轴数:" + axleMin + "。";
+        } else if (freeCountNum < snapshotList.size() && (snapshotList.size() - freeCountNum) >= 2) {
+            escapedType = Constants.escapedType_20;
+            escapedTfcj = "2";
+            passType = "CPC卡";
+            escapedTypeRemark = sectionName + "路段部分屏蔽：其中门架牌识流水数量:" + snapshotList.size() + "，门架交易成功流水数量:" + freeCountNum + "。";
+        }
+
+        if (null == escapedType) {
+            return;
+        }
+
+        String carNo = firstBo.getPlatenumber();
+        // 说明：抓拍分组本身就会产生拟合轨迹（zdata_trail_fitting），不能用拟合轨迹时间范围否决门架交易屏蔽判定，
+        // 是否逃费以本分组时间窗口内「牌识流水 vs 成功交易流水/轴数」对比结果为准。
+
+        String platecolor = CommonUtil.isNotBlank(firstBo.getPlatecolor()) ? firstBo.getPlatecolor() : "蓝色";
+        String segmentId = carNo + "_" + sectionCode + "_" + startTimeLong;
+
+        ZdataTrailTracks tracks = new ZdataTrailTracks();
+        tracks.setUuid(segmentId);
+        tracks.setPlateKey(carNo);
+        tracks.setEnterTime(startTime);
+
+        String startGantryid = CommonUtil.isNull(firstBo.getGantrycode());
+        tracks.setEntollstationid(startGantryid);
+        tracks.setEntollstationname(resolveGantryDisplayName(startGantryid, gantryMao.get(startGantryid), firstBo.getGantryname()));
+        if (gantryMao.containsKey(startGantryid)) {
+            OdsSzdnGantry odsSzdnGantry = gantryMao.get(startGantryid);
+            if (CommonUtil.isNotBlank(odsSzdnGantry.getLon())) {
+                tracks.setStartLon(odsSzdnGantry.getLon());
+            }
+            if (CommonUtil.isNotBlank(odsSzdnGantry.getLat())) {
+                tracks.setStratLat(odsSzdnGantry.getLat());
+            }
+        }
+
+        tracks.setExitTime(endTime);
+        String endGantryid = CommonUtil.isNull(endBo.getGantrycode());
+        tracks.setExtollstationid(endGantryid);
+        tracks.setExtollstationname(resolveGantryDisplayName(endGantryid, gantryMao.get(endGantryid), endBo.getGantryname()));
+        if (gantryMao.containsKey(endGantryid)) {
+            OdsSzdnGantry odsSzdnGantry = gantryMao.get(endGantryid);
+            if (CommonUtil.isNotBlank(odsSzdnGantry.getLon())) {
+                tracks.setEndLon(odsSzdnGantry.getLon());
+            }
+            if (CommonUtil.isNotBlank(odsSzdnGantry.getLat())) {
+                tracks.setEndLat(odsSzdnGantry.getLat());
+            }
+        }
+
+        tracks.setEnvehicleid(carNo);
+        tracks.setExvehicleid(carNo);
+
+        int axleCount = (null != axleMax && axleMax > 0)
+                ? axleMax
+                : defaultAxleCountForCartype(CommonUtil.isNull(firstBo.getCartypecode()), firstBo.getCartype());
+        tracks.setEnaxlecount(axleCount);
+        tracks.setCarNum((long) axleCount);
+        tracks.setPassType(passType);
+        tracks.setEnvehicletype(resolveCarTypeDictCode(CommonUtil.isNull(firstBo.getCartypecode()), firstBo.getCartype(), axleCount));
+
+        if (CommonUtil.isNotBlank(tracks.getStartLon())) {
+            tracks.setStartLonDec(new BigDecimal(tracks.getStartLon()));
+        }
+        if (CommonUtil.isNotBlank(tracks.getStratLat())) {
+            tracks.setStratLatDec(new BigDecimal(tracks.getStratLat()));
+        }
+        if (CommonUtil.isNotBlank(tracks.getEndLon())) {
+            tracks.setEndLonDec(new BigDecimal(tracks.getEndLon()));
+        }
+        if (CommonUtil.isNotBlank(tracks.getEndLat())) {
+            tracks.setEndLatDec(new BigDecimal(tracks.getEndLat()));
+        }
+
+        // 车辆轨迹点：设备名称一律解析为中文门架名，路段编码/路线编码按各自抓拍点填充
+        List<TrailBo> josnList = new ArrayList<>();
+        for (OdsRtSzdnSnapshotFlowAddcode snapshotBo : snapshotList) {
+            TrailBo trailBo = new TrailBo();
+            String gantryCode = CommonUtil.isNull(snapshotBo.getGantrycode());
+            String pointSectionCode = CommonUtil.isNull(snapshotBo.getSectioncode());
+
+            trailBo.setStateType(stateType);
+            trailBo.setPlatenumber(snapshotBo.getPlatenumber());
+            trailBo.setLocationId(gantryCode);
+            trailBo.setLocationCode(gantryCode);
+            trailBo.setPointUuid(snapshotBo.getDatauuid());
+            trailBo.setSectionCode(pointSectionCode);
+
+            Date captureTime = snapshotBo.getSnapshottime();
+            if (null != captureTime) {
+                trailBo.setCaptureTime(format2.format(captureTime));
             }
 
-            // 根据路段查询路线map
-            Map<String, OdsSzdnSection> sectionMap = sectionService.getSectionMap();
-
-            String stateType = GANTRY_CAPTURE; // 门架抓拍
-            SimpleDateFormat format2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-
-            if (roadCarKeyStr.length > 1) {
-
-                OdsRtSzdnSnapshotFlowAddcode firstBo = snapshotList.get(0); // 第一个
-                OdsRtSzdnSnapshotFlowAddcode endBo = snapshotList.get(snapshotList.size() -1); // 最后一个
-
-                Date startTime = firstBo.getSnapshottime();
-                Date endTime = endBo.getSnapshottime();
-
-                long startTimeLong = startTime.getTime();
-                long endTimeLong = endTime.getTime();
-
-                String roadCarKey = roadCarKeyStr[1];
-                String sectionCode = CommonUtil.isNull(firstBo.getSectioncode());
-
-                String sectionName = "";
-                String roadCode ="";
-                if (sectionMap.containsKey(sectionCode)){
-                    OdsSzdnSection odsSzdnSection = sectionMap.get(sectionCode);
-                    sectionName = odsSzdnSection.getSectionName();
-                    roadCode = odsSzdnSection.getRoadCode();
+            trailBo.setDevCode(gantryCode);
+            trailBo.setDevName(resolveGantryDisplayName(gantryCode, gantryMao.get(gantryCode), snapshotBo.getGantryname()));
+            if (gantryMao.containsKey(gantryCode)) {
+                OdsSzdnGantry odsSzdnGantry = gantryMao.get(gantryCode);
+                trailBo.setPileno(odsSzdnGantry.getPileNo());
+                if (CommonUtil.isNotBlank(odsSzdnGantry.getLon())) {
+                    trailBo.setLon(new BigDecimal(odsSzdnGantry.getLon()));
                 }
-
-
-                String redisKey = this.feeRecordsListKey(redisDate,roadCarKey);
-                boolean isAddFlag = false;
-                List<OdsLwzxsfsjFeeRecords01> oldList = redisCache.getCacheObject(redisKey);
-                if (null != oldList && oldList.size() > 0) {
-                    int freeCountNum = 0; // 计费模块响应计费结果 0 成功 1失败
-                    for (OdsLwzxsfsjFeeRecords01 feeRecords01 : oldList) {
-                        Date transtime = feeRecords01.getTranstime();
-                        if (null != transtime) {
-                            long transtimelong = transtime.getTime();
-                            if (transtimelong >= startTimeLong && transtimelong <= endTimeLong) {
-                                //时间在范围里
-                                BigDecimal fee = feeRecords01.getFee();
-                                if (null != fee && fee.compareTo(BigDecimal.ZERO) > 0) {
-                                    freeCountNum = freeCountNum + 1;
-                                }
-                            }
-                        }
-                    }
-                    if (freeCountNum > 0) {
-                        // 有数据 后续做部分
-                    } else {
-                        isAddFlag = true;
-                    }
-                }else{
-                    // 无数据------------
-                    isAddFlag = true;
+                if (CommonUtil.isNotBlank(odsSzdnGantry.getLat())) {
+                    trailBo.setLat(new BigDecimal(odsSzdnGantry.getLat()));
                 }
+            }
 
-                if(isAddFlag) {
-                    String carNo = firstBo.getPlatenumber();
+            String pointRoadCode = roadCode;
+            if (sectionMap.containsKey(pointSectionCode)) {
+                pointRoadCode = CommonUtil.isNull(sectionMap.get(pointSectionCode).getRoadCode());
+            }
+            trailBo.setRoadCode(pointRoadCode);
+            josnList.add(trailBo);
+        }
 
-                    int  trailFitting = 0; // 是否有轨迹点
+        tracks.setEscapedType(escapedType);
+        tracks.setEscapedTypeRemark(escapedTypeRemark);
+        tracks.setEscapedTfcj(escapedTfcj);
+        tracks.setPlateColor(platecolor);
 
-                    // ------------ 判断是否有出入口轨迹
-                    String trailFittingRedisKey = this.trailFittingKey(redisDate, carNo);
-                    List<TrailTracksVo> oldFittingList = redisCache.getCacheObject(trailFittingRedisKey);
-                    if (null != oldFittingList && oldFittingList.size() > 0) {
-                        for (TrailTracksVo trailTracksVo : oldFittingList) {
-                            Date trailTtartTime = trailTracksVo.getEnterTime(); // 进入时间
-                            Date trailEndTime = trailTracksVo.getExitTime(); // 离开时间
-                            if (null != trailTtartTime && null != trailEndTime) {
-                                if (endTimeLong >= trailTtartTime.getTime() && endTimeLong <= trailEndTime.getTime()) {
-                                    trailFitting = trailFitting + 1;
-                                }
-                            }
-                        }
-                    }
+        TrailInfo trailInfo = new TrailInfo();
+        trailInfo.setTracks(tracks);
+        trailInfo.setTrailList(josnList);
+        trailInfo.setTrailUuid(segmentId);
 
-                    if (trailFitting == 0) {
-                        String platecolor = firstBo.getPlatecolor();
+        // 判断门架抓拍是否经过了虚拟门架；Redis key 按路段+起始时间区分，避免同车多段互相覆盖
+        if (this.getIsVirtualFlag(trailInfo.getTrailList())) {
+            String kykey = this.getSuspiciousKey(redisDate, segmentId);
+            redisCache.setCacheObject(kykey, trailInfo);
+        }
+    }
 
-                        ZdataTrailTracks tracks = new ZdataTrailTracks();
-                        tracks.setUuid(StringUtils.getUUID());
-                        tracks.setPlateKey(carNo);
-                        // tracks.setEnvehicleid(carNo);
-                        // tracks.setEnaxlecount(0);
-                        tracks.setEnterTime(startTime);
+    /**
+     * 解析路段中文简称（去掉末尾“路段”便于统一拼接“XX路段...”备注）
+     */
+    private String resolveSectionName(String sectionCode, String snapshotSectionName, Map<String, OdsSzdnSection> sectionMap) {
+        String name = "";
+        if (CommonUtil.isNotBlank(sectionCode) && sectionMap.containsKey(sectionCode)) {
+            name = CommonUtil.isNull(sectionMap.get(sectionCode).getSectionName());
+        }
+        if (CommonUtil.isBlank(name)) {
+            name = CommonUtil.isNull(snapshotSectionName);
+        }
+        if (CommonUtil.isBlank(name)) {
+            name = CommonUtil.isNull(sectionCode);
+        }
+        if (name.endsWith("路段") && name.length() > 2) {
+            name = name.substring(0, name.length() - 2);
+        }
+        return name;
+    }
 
-                        String startGantryid = CommonUtil.isNull(firstBo.getGantrycode());
-                        tracks.setEntollstationid(startGantryid);
-                        if (gantryMao.containsKey(startGantryid)) {
-                            OdsSzdnGantry odsSzdnGantry = gantryMao.get(startGantryid);
-                            tracks.setEntollstationname(odsSzdnGantry.getGantryName()); // 门架名称
+    /**
+     * 统计轨迹点中出现次数最多的路段中文名
+     */
+    private String resolveDominantSectionName(List<TrailBo> josnList, Map<String, OdsSzdnSection> sectionMap, String defaultName) {
+        Map<String, Integer> countMap = new HashMap<>();
+        if (null != josnList) {
+            for (TrailBo bo : josnList) {
+                String sc = CommonUtil.isNull(bo.getSectionCode());
+                if (CommonUtil.isNotBlank(sc)) {
+                    countMap.put(sc, countMap.containsKey(sc) ? countMap.get(sc) + 1 : 1);
+                }
+            }
+        }
+        String bestCode = "";
+        int bestCount = 0;
+        for (Map.Entry<String, Integer> entry : countMap.entrySet()) {
+            if (entry.getValue() > bestCount) {
+                bestCount = entry.getValue();
+                bestCode = entry.getKey();
+            }
+        }
+        return resolveSectionName(bestCode, defaultName, sectionMap);
+    }
 
-                            if (CommonUtil.isNotBlank(odsSzdnGantry.getLon())) {
-                                tracks.setStartLon(odsSzdnGantry.getLon()); // 经度
-                            }
-                            if (CommonUtil.isNotBlank(odsSzdnGantry.getLat())) {
-                                tracks.setStratLat(odsSzdnGantry.getLat()); // 经度
-                            }
-                        }
+    /**
+     * 门架名称解析：主数据名称 > 抓拍流水自带 gantryname > 门架编码兜底
+     */
+    private String resolveGantryDisplayName(String gantryCode, OdsSzdnGantry gantry, String snapshotGantryName) {
+        if (null != gantry && CommonUtil.isNotBlank(gantry.getGantryName())) {
+            return gantry.getGantryName();
+        }
+        if (CommonUtil.isNotBlank(snapshotGantryName) && !snapshotGantryName.equals(gantryCode)) {
+            return snapshotGantryName;
+        }
+        return gantryCode;
+    }
 
-                        tracks.setEnvehicletype(CommonUtil.isNull(firstBo.getCartypecode())); // 车型
-                        tracks.setEnvehicleid(carNo); // 车牌号
+    /**
+     * 将抓拍 cartypecode/cartype 归一化为 car_type 字典值（客 1-4、货 11-16、专项 21-26）
+     */
+    private String resolveCarTypeDictCode(String cartypecode, String cartype, int axleCount) {
+        String code = CommonUtil.isNull(cartypecode).trim();
+        String name = CommonUtil.isNull(cartype).trim();
 
+        if (name.contains("专项")) {
+            return (code.matches("2[1-6]")) ? code : "21";
+        }
+        if (name.contains("货车") || name.contains("载货")) {
+            if (code.matches("1[1-6]")) {
+                return code;
+            }
+            return truckCarTypeByAxle(axleCount);
+        }
+        if (name.contains("大型客车") || "20".equals(code)) {
+            return axleCount >= 4 ? "4" : "3";
+        }
+        if (name.contains("越野")) {
+            return "2";
+        }
+        if (name.contains("轿车") || "9".equals(code)) {
+            return "1";
+        }
 
-                        tracks.setExitTime(endTime);
+        // 无 cartype 文本时按编码白名单或常见原始码转换
+        if (code.matches("[1-4]|1[1-6]|2[1-6]")) {
+            return code;
+        }
+        if ("30".equals(code)) {
+            return "11";
+        }
+        if ("31".equals(code)) {
+            return truckCarTypeByAxle(axleCount);
+        }
+        return "1";
+    }
 
-                        String endGantryid = CommonUtil.isNull(endBo.getGantrycode());
-                        tracks.setExtollstationid(endGantryid);
-                        if (gantryMao.containsKey(endGantryid)) {
-                            OdsSzdnGantry odsSzdnGantry = gantryMao.get(endGantryid);
-                            tracks.setExtollstationname(odsSzdnGantry.getGantryName()); // 门架名称
+    private String truckCarTypeByAxle(int axleCount) {
+        if (axleCount <= 2) {
+            return "11";
+        }
+        if (axleCount == 3) {
+            return "12";
+        }
+        if (axleCount == 4) {
+            return "13";
+        }
+        if (axleCount == 5) {
+            return "14";
+        }
+        return "16";
+    }
 
-                            if (CommonUtil.isNotBlank(odsSzdnGantry.getLon())) {
-                                tracks.setEndLon(odsSzdnGantry.getLon()); // 经度
-                            }
-                            if (CommonUtil.isNotBlank(odsSzdnGantry.getLat())) {
-                                tracks.setEndLat(odsSzdnGantry.getLat()); // 经度
-                            }
-                        }
+    private int defaultAxleCountForCartype(String cartypecode, String cartype) {
+        String code = resolveCarTypeDictCode(cartypecode, cartype, 2);
+        switch (code) {
+            case "3":
+                return 3;
+            case "4":
+            case "13":
+            case "14":
+            case "24":
+            case "25":
+            case "26":
+                return 4;
+            case "12":
+            case "22":
+            case "23":
+                return 3;
+            case "15":
+                return 5;
+            case "16":
+                return 6;
+            default:
+                return 2;
+        }
+    }
 
-                        tracks.setExvehicleid(carNo); // 车牌号
-
-                        if (CommonUtil.isNotBlank(tracks.getStartLon())){
-                            tracks.setStartLonDec(new BigDecimal(tracks.getStartLon()));
-                        }
-                        if (CommonUtil.isNotBlank(tracks.getStratLat())){
-                            tracks.setStratLatDec(new BigDecimal(tracks.getStratLat()));
-                        }
-                        if (CommonUtil.isNotBlank(tracks.getEndLon())){
-                            tracks.setEndLonDec(new BigDecimal(tracks.getEndLon()));
-                        }
-                        if (CommonUtil.isNotBlank(tracks.getEndLat())){
-                            tracks.setEndLatDec(new BigDecimal(tracks.getEndLat()));
-                        }
-
-
-                        // -------------- 车辆轨迹点
-                        List<TrailBo> josnList = new ArrayList<>();
-                        for (OdsRtSzdnSnapshotFlowAddcode snapshotBo : snapshotList){
-                            TrailBo trailBo = new TrailBo();
-
-                            String gantryCode = CommonUtil.isNull(snapshotBo.getGantrycode());
-
-                            trailBo.setStateType(stateType);
-                            trailBo.setPlatenumber(snapshotBo.getPlatenumber());
-                            trailBo.setLocationId(gantryCode);
-                            trailBo.setLocationCode(gantryCode);
-                            trailBo.setPointUuid(snapshotBo.getDatauuid());
-                            trailBo.setSectionCode(snapshotBo.getSectioncode());
-
-
-                            Date captureTime = snapshotBo.getSnapshottime();
-                            if (null != captureTime) {
-                                trailBo.setCaptureTime(format2.format(captureTime));
-                            }
-
-                            trailBo.setDevCode(gantryCode); // 设备编号
-                            if (gantryMao.containsKey(gantryCode)) {
-                                OdsSzdnGantry odsSzdnGantry = gantryMao.get(gantryCode);
-                                String lon = odsSzdnGantry.getLon();
-                                String lat = odsSzdnGantry.getLat();
-
-                                trailBo.setPileno(odsSzdnGantry.getPileNo()); // 桩号
-                                if(CommonUtil.isNotBlank(lon)) {
-                                    trailBo.setLon(new BigDecimal(lon));
-                                }
-                                if(CommonUtil.isNotBlank(lat)) {
-                                    trailBo.setLat(new BigDecimal(lat));
-                                }
-
-                                trailBo.setDevName(odsSzdnGantry.getGantryName());  // 设备名称
-                            }
-
-                            // 设备名称没有默认位置信息--------------
-                            if (CommonUtil.isBlank(trailBo.getDevName())){
-                                trailBo.setDevName(gantryCode);
-                            }
-
-                            trailBo.setRoadCode(roadCode);
-                            josnList.add(trailBo);
-                        }
-
-
-
-                        String  escapedTypeRemark = sectionName+"路段全程屏蔽：其中门架牌识流水数量:" +snapshotList.size() + "，门架交易成功流水数量:0。";
-                        String escapedType = Constants.escapedType_20;
-                        tracks.setEscapedType(escapedType); // 屏蔽
-                        tracks.setEscapedTypeRemark(escapedTypeRemark);
-                        tracks.setEscapedTfcj("3");  // 路段屏蔽
-
-                        // 车牌颜色
-                        tracks.setPlateColor(platecolor);
-
-
-                        TrailInfo trailInfo = new TrailInfo();
-                        trailInfo.setTracks(tracks);
-                        trailInfo.setTrailList(josnList);
-                        trailInfo.setTrailUuid(carNo);
-
-                        // 判断门架抓拍是否经过了虚拟门架
-                        if (this.getIsVirtualFlag(trailInfo.getTrailList())){
-                            String kykey = this.getSuspiciousKey(redisDate, carNo);
-                            Object isExistObj = redisCache.getCacheObject(kykey);
-                            if (isExistObj == null) {
-                                redisCache.setCacheObject(kykey, trailInfo);
-                            }
-                        }
-                    }
+    /**
+     * 补充跨省/路段屏蔽分支的车辆基础字段（车种车型、轴数、通行标识）
+     */
+    private void fillSuspiciousBaseFields(ZdataTrailTracks tracks, List<TrailBo> josnList,
+                                          Map<String, OdsSzdnSection> sectionMap, String defaultPassType) {
+        if (null == tracks) {
+            return;
+        }
+        int axHint = tracks.getEnaxlecount() == null ? 2 : tracks.getEnaxlecount();
+        String rawVt = CommonUtil.isNull(tracks.getEnvehicletype()).trim();
+        if ("9".equals(rawVt)) {
+            tracks.setEnvehicletype("1");
+        } else if ("11".equals(rawVt)) {
+            // zdata_trail_fitting.envehicletype 来自抓拍 cartypecode：11 为越野车（客车）
+            tracks.setEnvehicletype("2");
+        } else if ("20".equals(rawVt)) {
+            tracks.setEnvehicletype(axHint >= 4 ? "4" : "3");
+        } else if ("30".equals(rawVt)) {
+            tracks.setEnvehicletype("11");
+        } else if ("31".equals(rawVt)) {
+            tracks.setEnvehicletype(truckCarTypeByAxle(axHint > 0 ? axHint : 4));
+        } else if (!rawVt.matches("[1-4]|1[1-6]|2[1-6]")) {
+            tracks.setEnvehicletype(resolveCarTypeDictCode(rawVt, null, axHint > 0 ? axHint : 2));
+        }
+        if (CommonUtil.isBlank(tracks.getPlateColor())) {
+            String cachedColor = snapshotPlateColorCache.get(tracks.getPlateKey());
+            if (CommonUtil.isNotBlank(cachedColor)) {
+                tracks.setPlateColor(cachedColor);
+            }
+        }
+        if (null == tracks.getEnaxlecount()) {
+            tracks.setEnaxlecount(defaultAxleCountForCartype(tracks.getEnvehicletype(), null));
+        }
+        if (null == tracks.getCarNum()) {
+            tracks.setCarNum(Long.valueOf(tracks.getEnaxlecount()));
+        }
+        if (CommonUtil.isBlank(tracks.getPassType())) {
+            tracks.setPassType(CommonUtil.isNotBlank(defaultPassType) ? defaultPassType : "无通行介质");
+        }
+        // 同步将轨迹点内未解析的中文门架名补齐，避免 devName 为空
+        if (null != josnList) {
+            List<OdsSzdnGantry> gantryList = odsSzdnGantryService.getGantryRedis();
+            Map<String, OdsSzdnGantry> gantryMao = new HashMap<>();
+            for (OdsSzdnGantry g : gantryList) {
+                gantryMao.put(CommonUtil.isNull(g.getGantryCode()), g);
+            }
+            for (TrailBo bo : josnList) {
+                String code = CommonUtil.isNotBlank(bo.getDevCode()) ? bo.getDevCode() : bo.getLocationCode();
+                if (CommonUtil.isBlank(bo.getDevName()) || bo.getDevName().equals(code)) {
+                    bo.setDevName(resolveGantryDisplayName(code, gantryMao.get(code), null));
                 }
             }
         }
