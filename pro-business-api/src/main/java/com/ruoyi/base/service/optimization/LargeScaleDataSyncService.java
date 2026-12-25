@@ -273,7 +273,7 @@ public class LargeScaleDataSyncService {
                 WATERMARK_PREFIX + "fee",
                 (s, e, ct, cu, lim) -> feeMapper.selectByCursorShard(
                         formatDateTime(s), formatDateTime(e), ct, cu, lim),
-                r -> ((OdsLwzxsfsjFeeRecords01) r).getBigId()));
+                r -> String.valueOf(((OdsLwzxsfsjFeeRecords01) r).getBigId())));
         // 3) 车辆轨迹：主键 cid，时间 extime（车辆编号 envehicleid）
         tasks.add(new SyncTask(UnifiedQueryService.DataSource.TRAIL,
                 WATERMARK_PREFIX + "trail",

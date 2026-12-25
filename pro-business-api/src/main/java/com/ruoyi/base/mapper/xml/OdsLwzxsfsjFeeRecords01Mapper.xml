@@ -3,410 +3,477 @@
 <mapper namespace="com.ruoyi.base.mapper.OdsLwzxsfsjFeeRecords01Mapper">
 
     <resultMap type="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" id="OdsLwzxsfsjFeeRecords01Result">
-        <result property="bigId"    column="big_id"    />
-        <result property="algorithmidentifier"    column="algorithmidentifier"    />
-        <result property="antennaid"    column="antennaid"    />
-        <result property="axlecount"    column="axlecount"    />
-        <result property="balanceafter"    column="balanceafter"    />
-        <result property="balancebefore"    column="balancebefore"    />
-        <result property="cardfeesumafter"    column="cardfeesumafter"    />
-        <result property="cardfeesumbefore"    column="cardfeesumbefore"    />
-        <result property="computerorder"    column="computerorder"    />
-        <result property="consumetime"    column="consumetime"    />
-        <result property="cpucardid"    column="cpucardid"    />
-        <result property="cpucardtype"    column="cpucardtype"    />
-        <result property="cpuenddate"    column="cpuenddate"    />
-        <result property="cpuissueid"    column="cpuissueid"    />
-        <result property="cpunetid"    column="cpunetid"    />
-        <result property="cpustartdate"    column="cpustartdate"    />
-        <result property="cpuvehicleplate"    column="cpuvehicleplate"    />
-        <result property="cpuvehicletype"    column="cpuvehicletype"    />
-        <result property="cpuversion"    column="cpuversion"    />
-        <result property="dealstatus"    column="dealstatus"    />
-        <result property="discountfee"    column="discountfee"    />
-        <result property="discountfeegroup"    column="discountfeegroup"    />
-        <result property="enlanetype"    column="enlanetype"    />
-        <result property="entime"    column="entime"    />
-        <result property="entolllaneid"    column="entolllaneid"    />
-        <result property="entollstationhex"    column="entollstationhex"    />
-        <result property="fee"    column="fee"    />
-        <result property="feecalcresult"    column="feecalcresult"    />
-        <result property="feecalcspecial"    column="feecalcspecial"    />
-        <result property="feecalcspecials"    column="feecalcspecials"    />
-        <result property="feegroup"    column="feegroup"    />
-        <result property="feeinfo1"    column="feeinfo1"    />
-        <result property="feeinfo2"    column="feeinfo2"    />
-        <result property="feeinfo3"    column="feeinfo3"    />
-        <result property="feemileage"    column="feemileage"    />
-        <result property="feeprovbeginhex"    column="feeprovbeginhex"    />
-        <result property="feespare1"    column="feespare1"    />
-        <result property="feespare2"    column="feespare2"    />
-        <result property="feevehicletype"    column="feevehicletype"    />
-        <result property="gantryhex"    column="gantryhex"    />
-        <result property="gantryhexopposite"    column="gantryhexopposite"    />
-        <result property="gantryid"    column="gantryid"    />
-        <result property="gantryordernum"    column="gantryordernum"    />
-        <result property="gantrytype"    column="gantrytype"    />
-        <result property="holidaystate"    column="holidaystate"    />
-        <result property="hourbatchno"    column="hourbatchno"    />
-        <result property="keyversion"    column="keyversion"    />
-        <result property="lastgantryhex"    column="lastgantryhex"    />
-        <result property="lastgantrytime"    column="lastgantrytime"    />
-        <result property="matchstatus"    column="matchstatus"    />
-        <result property="mediatype"    column="mediatype"    />
-        <result property="nocardtimesafter"    column="nocardtimesafter"    />
-        <result property="nocardtimesbefore"    column="nocardtimesbefore"    />
-        <result property="obuelectrical"    column="obuelectrical"    />
-        <result property="obuenddate"    column="obuenddate"    />
-        <result property="obufeesumafter"    column="obufeesumafter"    />
-        <result property="obufeesumbefore"    column="obufeesumbefore"    />
-        <result property="obuinfotyperead"    column="obuinfotyperead"    />
-        <result property="obuinfotypewrite"    column="obuinfotypewrite"    />
-        <result property="obuissueid"    column="obuissueid"    />
-        <result property="obulastgantryhex"    column="obulastgantryhex"    />
-        <result property="obulastgantrytime"    column="obulastgantrytime"    />
-        <result property="obumac"    column="obumac"    />
-        <result property="obumileageafter"    column="obumileageafter"    />
-        <result property="obumileagebefore"    column="obumileagebefore"    />
-        <result property="obupassstate"    column="obupassstate"    />
-        <result property="obupayfeesumafter"    column="obupayfeesumafter"    />
-        <result property="obupayfeesumbefore"    column="obupayfeesumbefore"    />
-        <result property="obuprovfeesumafter"    column="obuprovfeesumafter"    />
-        <result property="obuprovfeesumbefore"    column="obuprovfeesumbefore"    />
-        <result property="obuprovpayfeesumafter"    column="obuprovpayfeesumafter"    />
-        <result property="obuprovpayfeesumbefore"    column="obuprovpayfeesumbefore"    />
-        <result property="obuprovtradesuccnumafter"    column="obuprovtradesuccnumafter"    />
-        <result property="obuprovtradesuccnumbefore"    column="obuprovtradesuccnumbefore"    />
-        <result property="obusign"    column="obusign"    />
-        <result property="obusn"    column="obusn"    />
-        <result property="obustartdate"    column="obustartdate"    />
-        <result property="obustate"    column="obustate"    />
-        <result property="obutotaltradesuccnumafter"    column="obutotaltradesuccnumafter"    />
-        <result property="obutotaltradesuccnumbefore"    column="obutotaltradesuccnumbefore"    />
-        <result property="obutraderesult"    column="obutraderesult"    />
-        <result property="obuvehicleplate"    column="obuvehicleplate"    />
-        <result property="obuvehicletype"    column="obuvehicletype"    />
-        <result property="obuversion"    column="obuversion"    />
-        <result property="params"    column="params"    />
-        <result property="passid"    column="passid"    />
-        <result property="passstate"    column="passstate"    />
-        <result property="pathfitflag"    column="pathfitflag"    />
-        <result property="payfee"    column="payfee"    />
-        <result property="payfeegroup"    column="payfeegroup"    />
-        <result property="pcrsuversion"    column="pcrsuversion"    />
-        <result property="provminfee"    column="provminfee"    />
-        <result property="provincenumafter"    column="provincenumafter"    />
-        <result property="provincenumbefore"    column="provincenumbefore"    />
-        <result property="ratecompute"    column="ratecompute"    />
-        <result property="ratefitcount"    column="ratefitcount"    />
-        <result property="rateversion"    column="rateversion"    />
-        <result property="readciphertextverify"    column="readciphertextverify"    />
-        <result property="receivetime"    column="receivetime"    />
-        <result property="servicetype"    column="servicetype"    />
-        <result property="stationdbtime"    column="stationdbtime"    />
-        <result property="stationdealtime"    column="stationdealtime"    />
-        <result property="stationmatchtime"    column="stationmatchtime"    />
-        <result property="stationvalidtime"    column="stationvalidtime"    />
-        <result property="tac"    column="tac"    />
-        <result property="terminalno"    column="terminalno"    />
-        <result property="terminaltransno"    column="terminaltransno"    />
-        <result property="tollintervalid"    column="tollintervalid"    />
-        <result property="tollintervalsign"    column="tollintervalsign"    />
-        <result property="totalweight"    column="totalweight"    />
-        <result property="tradeid"    column="tradeid"    />
-        <result property="tradereadciphertext"    column="tradereadciphertext"    />
-        <result property="traderesult"    column="traderesult"    />
-        <result property="tradetype"    column="tradetype"    />
-        <result property="tradewriteciphertext"    column="tradewriteciphertext"    />
-        <result property="transfee"    column="transfee"    />
-        <result property="transno"    column="transno"    />
-        <result property="transtime"    column="transtime"    />
-        <result property="transtype"    column="transtype"    />
-        <result property="validstatus"    column="validstatus"    />
-        <result property="vehicleclass"    column="vehicleclass"    />
-        <result property="vehiclehight"    column="vehiclehight"    />
-        <result property="vehiclelength"    column="vehiclelength"    />
-        <result property="vehicleplate"    column="vehicleplate"    />
-        <result property="vehicleseat"    column="vehicleseat"    />
-        <result property="vehiclesign"    column="vehiclesign"    />
-        <result property="vehicletype"    column="vehicletype"    />
-        <result property="vehicleusertype"    column="vehicleusertype"    />
-        <result property="vehiclewidth"    column="vehiclewidth"    />
-        <result property="verifycode"    column="verifycode"    />
-        <result property="loadTime"    column="load_time"    />
-        <result property="gradeLevel"    column="grade_level"    />
-        <result property="cid"    column="cid"    />
-
+        <result property="bigId" column="bigId"/>
+        <result property="transtime" column="transtime"/>
+        <result property="entime" column="entime"/>
+        <result property="receivetime" column="receivetime"/>
+        <result property="lastgantrytime" column="lastgantrytime"/>
+        <result property="loadTime" column="loadTime"/>
+        <result property="gantryid" column="gantryid"/>
+        <result property="gantrytype" column="gantrytype"/>
+        <result property="gantryordernum" column="gantryordernum"/>
+        <result property="entolllaneid" column="entolllaneid"/>
+        <result property="plateColor" column="plateColor"/>
+        <result property="mediatype" column="mediatype"/>
+        <result property="tradetype" column="tradetype"/>
+        <result property="transtype" column="transtype"/>
+        <result property="servicetype" column="servicetype"/>
+        <result property="axlecount" column="axlecount"/>
+        <result property="totalweight" column="totalweight"/>
+        <result property="fee" column="fee"/>
+        <result property="payfee" column="payfee"/>
+        <result property="discountfee" column="discountfee"/>
+        <result property="feemileage" column="feemileage"/>
+        <result property="pathfitflag" column="pathfitflag"/>
+        <result property="matchstatus" column="matchstatus"/>
+        <result property="dealstatus" column="dealstatus"/>
+        <result property="passstate" column="passstate"/>
+        <result property="obupassstate" column="obupassstate"/>
+        <result property="traderesult" column="traderesult"/>
+        <result property="obutraderesult" column="obutraderesult"/>
+        <result property="ratefitcount" column="ratefitcount"/>
+        <result property="rateversion" column="rateversion"/>
+        <result property="gradeLevel" column="gradeLevel"/>
+        <result property="vehicleplate" column="vehicleplate"/>
+        <result property="vehicleclass" column="vehicleclass"/>
+        <result property="vehicletype" column="vehicletype"/>
+        <result property="transfee" column="transfee"/>
+        <result property="terminalno" column="terminalno"/>
+        <result property="terminaltransno" column="terminaltransno"/>
+        <result property="enlanetype" column="enlanetype"/>
+        <result property="cid" column="cid"/>
+        <result property="feevehicletype" column="feevehicletype"/>
+        <result property="gantryName" column="gantryName"/>
+        <result property="sectioncode" column="sectioncode"/>
+        <result property="sectionname" column="sectionname"/>
+        <result property="roadcode" column="roadcode"/>
+        <result property="roadname" column="roadname"/>
+        <result property="orgcode" column="orgcode"/>
+        <result property="orgname" column="orgname"/>
+        <result property="tollcode" column="tollcode"/>
+        <result property="tollname" column="tollname"/>
+        <result property="gantryhex" column="gantryhex"/>
+        <result property="entollstationhex" column="entollstationhex"/>
+        <result property="obusn" column="obusn"/>
+        <result property="obumac" column="obumac"/>
+        <result property="algorithmidentifier" column="algorithmidentifier"/>
+        <result property="antennaid" column="antennaid"/>
+        <result property="balanceafter" column="balanceafter"/>
+        <result property="balancebefore" column="balancebefore"/>
+        <result property="cardfeesumafter" column="cardfeesumafter"/>
+        <result property="cardfeesumbefore" column="cardfeesumbefore"/>
+        <result property="computerorder" column="computerorder"/>
+        <result property="consumetime" column="consumetime"/>
+        <result property="cpucardid" column="cpucardid"/>
+        <result property="cpucardtype" column="cpucardtype"/>
+        <result property="cpuenddate" column="cpuenddate"/>
+        <result property="cpuissueid" column="cpuissueid"/>
+        <result property="cpunetid" column="cpunetid"/>
+        <result property="cpustartdate" column="cpustartdate"/>
+        <result property="cpuversion" column="cpuversion"/>
+        <result property="discountfeegroup" column="discountfeegroup"/>
+        <result property="feecalcresult" column="feecalcresult"/>
+        <result property="feecalcspecial" column="feecalcspecial"/>
+        <result property="feecalcspecials" column="feecalcspecials"/>
+        <result property="feegroup" column="feegroup"/>
+        <result property="feeinfo1" column="feeinfo1"/>
+        <result property="feeinfo2" column="feeinfo2"/>
+        <result property="feeinfo3" column="feeinfo3"/>
+        <result property="feeprovbeginhex" column="feeprovbeginhex"/>
+        <result property="feespare1" column="feespare1"/>
+        <result property="feespare2" column="feespare2"/>
+        <result property="gantryhexopposite" column="gantryhexopposite"/>
+        <result property="keyversion" column="keyversion"/>
+        <result property="lastgantryhex" column="lastgantryhex"/>
+        <result property="nocardtimesafter" column="nocardtimesafter"/>
+        <result property="nocardtimesbefore" column="nocardtimesbefore"/>
+        <result property="obuelectrical" column="obuelectrical"/>
+        <result property="obuenddate" column="obuenddate"/>
+        <result property="obufeesumafter" column="obufeesumafter"/>
+        <result property="obufeesumbefore" column="obufeesumbefore"/>
+        <result property="obuinfotyperead" column="obuinfotyperead"/>
+        <result property="obuinfotypewrite" column="obuinfotypewrite"/>
+        <result property="obuissueid" column="obuissueid"/>
+        <result property="obulastgantryhex" column="obulastgantryhex"/>
+        <result property="obumileageafter" column="obumileageafter"/>
+        <result property="obumileagebefore" column="obumileagebefore"/>
+        <result property="obupayfeesumafter" column="obupayfeesumafter"/>
+        <result property="obupayfeesumbefore" column="obupayfeesumbefore"/>
+        <result property="obuprovfeesumafter" column="obuprovfeesumafter"/>
+        <result property="obuprovfeesumbefore" column="obuprovfeesumbefore"/>
+        <result property="obuprovpayfeesumafter" column="obuprovpayfeesumafter"/>
+        <result property="obuprovpayfeesumbefore" column="obuprovpayfeesumbefore"/>
+        <result property="obuprovtradesuccnumafter" column="obuprovtradesuccnumafter"/>
+        <result property="obuprovtradesuccnumbefore" column="obuprovtradesuccnumbefore"/>
+        <result property="obusign" column="obusign"/>
+        <result property="obustartdate" column="obustartdate"/>
+        <result property="obustate" column="obustate"/>
+        <result property="obutotaltradesuccnumafter" column="obutotaltradesuccnumafter"/>
+        <result property="obutotaltradesuccnumbefore" column="obutotaltradesuccnumbefore"/>
+        <result property="obuversion" column="obuversion"/>
+        <result property="payfeegroup" column="payfeegroup"/>
+        <result property="provminfee" column="provminfee"/>
+        <result property="provincenumafter" column="provincenumafter"/>
+        <result property="provincenumbefore" column="provincenumbefore"/>
+        <result property="ratecompute" column="ratecompute"/>
+        <result property="readciphertextverify" column="readciphertextverify"/>
+        <result property="tac" column="tac"/>
+        <result property="tollintervalid" column="tollintervalid"/>
+        <result property="tollintervalsign" column="tollintervalsign"/>
+        <result property="tradereadciphertext" column="tradereadciphertext"/>
+        <result property="tradewriteciphertext" column="tradewriteciphertext"/>
+        <result property="transno" column="transno"/>
+        <result property="vehiclehight" column="vehiclehight"/>
+        <result property="vehiclelength" column="vehiclelength"/>
+        <result property="vehicleseat" column="vehicleseat"/>
+        <result property="vehiclesign" column="vehiclesign"/>
+        <result property="vehicleusertype" column="vehicleusertype"/>
+        <result property="vehiclewidth" column="vehiclewidth"/>
+        <result property="verifycode" column="verifycode"/>
     </resultMap>
 
     <sql id="selectOdsLwzxsfsjFeeRecords01Vo">
-        t.big_id,
-        t.vehicleplate,
-        t.axlecount,
-        t.vehiclehight,
-        t.transtime,
-        t.lastgantrytime,
-        t.gantryid,
-        t.cid,
-        t.passstate,
-        t.fee
+        t.big_id AS "bigId",
+        t.transtime AS transtime,
+        t.entime AS entime,
+        t.receivetime AS receivetime,
+        t.lastgantrytime AS lastgantrytime,
+        t.load_time AS "loadTime",
+        dg.gantry_code AS gantryid,
+        t.gantry_type::text AS gantrytype,
+        t.gantry_order_num AS gantryordernum,
+        t.entry_lane_id::text AS entolllaneid,
+        t.plate_color::text AS "plateColor",
+        t.media_type::text AS mediatype,
+        t.trade_type::text AS tradetype,
+        t.trans_type::text AS transtype,
+        t.service_type::text AS servicetype,
+        t.axle_count AS axlecount,
+        t.total_weight AS totalweight,
+        t.fee AS fee,
+        t.pay_fee AS payfee,
+        t.discount_fee AS discountfee,
+        t.fee_mileage AS feemileage,
+        t.path_fit_flag::text AS pathfitflag,
+        t.match_status::text AS matchstatus,
+        t.deal_status::text AS dealstatus,
+        t.pass_state::text AS passstate,
+        t.obu_pass_state::text AS obupassstate,
+        t.trade_result::text AS traderesult,
+        t.obu_trade_result::text AS obutraderesult,
+        t.rate_fit_count AS ratefitcount,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) AS rateversion,
+        t.grade_level AS "gradeLevel",
+        t.plate AS vehicleplate,
+        t.vehicle_class::text AS vehicleclass,
+        t.vehicle_type::text AS vehicletype,
+        t.trans_fee AS transfee,
+        upper(to_hex(t.terminal_no)) AS terminalno,
+        upper(to_hex(t.terminal_trans_no)) AS terminaltransno,
+        lpad(upper(to_hex((t.entry_lane_type)::int)), 2, '0') AS enlanetype,
+        t.cid AS cid,
+        t.vehicle_type::text AS feevehicletype,
+        dg.gantry_name AS "gantryName",
+        ds.section_code AS sectioncode,
+        ds.section_name AS sectionname,
+        dr.road_code AS roadcode,
+        dr.road_name AS roadname,
+        dor.org_code AS orgcode,
+        dor.org_name AS orgname,
+        dt.toll_code AS tollcode,
+        dt.toll_name AS tollname,
+        dg.hex_code AS gantryhex,
+        dt.hex_code AS entollstationhex,
+        ob.obu_sn AS obusn,
+        encode(ob.obu_mac,'hex') AS obumac,
+        e.algorithm_identifier::text AS algorithmidentifier,
+        e.antenna_id::text AS antennaid,
+        e.balance_after AS balanceafter,
+        e.balance_before AS balancebefore,
+        e.card_fee_sum_after AS cardfeesumafter,
+        e.card_fee_sum_before AS cardfeesumbefore,
+        e.computer_order::text AS computerorder,
+        e.consume_time AS consumetime,
+        e.cpu_card_id::text AS cpucardid,
+        e.cpu_card_type::text AS cpucardtype,
+        e.cpu_end_date::text AS cpuenddate,
+        e.cpu_issue_id::text AS cpuissueid,
+        e.cpu_net_id::text AS cpunetid,
+        e.cpu_start_date::text AS cpustartdate,
+        e.cpu_version::text AS cpuversion,
+        e.discount_fee_group::text AS discountfeegroup,
+        e.fee_calc_result::text AS feecalcresult,
+        e.fee_calc_special::text AS feecalcspecial,
+        e.fee_calc_specials::text AS feecalcspecials,
+        e.fee_group::text AS feegroup,
+        e.fee_info1::text AS feeinfo1,
+        e.fee_info2::text AS feeinfo2,
+        e.fee_info3::text AS feeinfo3,
+        e.fee_prov_begin_hex::text AS feeprovbeginhex,
+        e.fee_spare1::text AS feespare1,
+        e.fee_spare2::text AS feespare2,
+        e.gantry_hex_opposite::text AS gantryhexopposite,
+        e.key_version::text AS keyversion,
+        e.last_gantry_hex::text AS lastgantryhex,
+        e.nocard_times_after AS nocardtimesafter,
+        e.nocard_times_before AS nocardtimesbefore,
+        e.obu_electrical AS obuelectrical,
+        e.obu_end_date::text AS obuenddate,
+        e.obu_fee_sum_after AS obufeesumafter,
+        e.obu_fee_sum_before AS obufeesumbefore,
+        e.obu_info_type_read::text AS obuinfotyperead,
+        e.obu_info_type_write::text AS obuinfotypewrite,
+        e.obu_issue_id::text AS obuissueid,
+        e.obu_last_gantry_hex::text AS obulastgantryhex,
+        e.obu_mileage_after AS obumileageafter,
+        e.obu_mileage_before AS obumileagebefore,
+        e.obu_pay_fee_sum_after AS obupayfeesumafter,
+        e.obu_pay_fee_sum_before AS obupayfeesumbefore,
+        e.obu_prov_fee_sum_after AS obuprovfeesumafter,
+        e.obu_prov_fee_sum_before AS obuprovfeesumbefore,
+        e.obu_prov_pay_fee_sum_after AS obuprovpayfeesumafter,
+        e.obu_prov_pay_fee_sum_before AS obuprovpayfeesumbefore,
+        e.obu_prov_trade_succ_num_after AS obuprovtradesuccnumafter,
+        e.obu_prov_trade_succ_num_before AS obuprovtradesuccnumbefore,
+        e.obu_sign::text AS obusign,
+        e.obu_start_date::text AS obustartdate,
+        e.obu_state::text AS obustate,
+        e.obu_total_trade_succ_num_after AS obutotaltradesuccnumafter,
+        e.obu_total_trade_succ_num_before AS obutotaltradesuccnumbefore,
+        e.obu_version::text AS obuversion,
+        e.pay_fee_group::text AS payfeegroup,
+        e.prov_min_fee AS provminfee,
+        e.province_num_after AS provincenumafter,
+        e.province_num_before AS provincenumbefore,
+        e.rate_compute::text AS ratecompute,
+        e.read_ciphertext_verify::text AS readciphertextverify,
+        e.tac::text AS tac,
+        e.toll_interval_id::text AS tollintervalid,
+        e.toll_interval_sign::text AS tollintervalsign,
+        e.trade_read_ciphertext::text AS tradereadciphertext,
+        e.trade_write_ciphertext::text AS tradewriteciphertext,
+        e.trans_no::text AS transno,
+        e.vehicle_height AS vehiclehight,
+        e.vehicle_length AS vehiclelength,
+        e.vehicle_seat::text AS vehicleseat,
+        e.vehicle_sign::text AS vehiclesign,
+        e.vehicle_user_type::text AS vehicleusertype,
+        e.vehicle_width AS vehiclewidth,
+        e.verify_code::text AS verifycode
     </sql>
 
+    <sql id="opt2From">
+FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+        LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id
+        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        LEFT JOIN jl_data01.dim_road dr ON dr.road_id = dg.road_id
+        LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id
+        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = COALESCE(t.entry_station_id, dg.toll_id)
+        LEFT JOIN jl_data01.dim_org dor ON dor.org_id = COALESCE(dt.org_id, dg.org_id)
+        LEFT JOIN jl_data01.dim_obu ob ON ob.obu_id = t.obu_id
+    </sql>
 
     <select id="selectOdsLwzxsfsjFeeRecords01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
         SELECT
         <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
-        FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
-        left join jl_data01.ods_szdn_gantry g ON t.gantryid = g.gantry_code
+        <include refid="opt2From"/>
         <where>
-        <if test="inApplyTime1 != null  and inApplyTime1 != ''">and t.transtime >= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
-        <if test="inApplyTime2 != null  and inApplyTime2 != ''">and t.transtime <![CDATA[<=]]> to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
-        <if test="bigId != null  and bigId != ''"> and t.big_id = #{bigId}</if>
-        <if test="algorithmidentifier != null  and algorithmidentifier != ''"> and t.algorithmidentifier = #{algorithmidentifier}</if>
-        <if test="antennaid != null  and antennaid != ''"> and t.antennaid = #{antennaid}</if>
-        <if test="axlecount != null "> and t.axlecount = #{axlecount}</if>
-        <if test="balanceafter != null "> and t.balanceafter = #{balanceafter}</if>
-        <if test="balancebefore != null "> and t.balancebefore = #{balancebefore}</if>
-        <if test="cardfeesumafter != null "> and t.cardfeesumafter = #{cardfeesumafter}</if>
-        <if test="cardfeesumbefore != null "> and t.cardfeesumbefore = #{cardfeesumbefore}</if>
-        <if test="computerorder != null  and computerorder != ''"> and t.computerorder = #{computerorder}</if>
-        <if test="consumetime != null "> and t.consumetime = #{consumetime}</if>
-        <if test="cpucardid != null  and cpucardid != ''"> and t.cpucardid = #{cpucardid}</if>
-        <if test="cpucardtype != null  and cpucardtype != ''"> and t.cpucardtype = #{cpucardtype}</if>
-        <if test="cpuenddate != null  and cpuenddate != ''"> and t.cpuenddate = #{cpuenddate}</if>
-        <if test="cpuissueid != null  and cpuissueid != ''"> and t.cpuissueid = #{cpuissueid}</if>
-        <if test="cpunetid != null  and cpunetid != ''"> and t.cpunetid = #{cpunetid}</if>
-        <if test="cpustartdate != null  and cpustartdate != ''"> and t.cpustartdate = #{cpustartdate}</if>
-        <if test="cpuvehicleplate != null  and cpuvehicleplate != ''"> and t.cpuvehicleplate = #{cpuvehicleplate}</if>
-        <if test="cpuvehicletype != null  and cpuvehicletype != ''"> and t.cpuvehicletype = #{cpuvehicletype}</if>
-        <if test="cpuversion != null  and cpuversion != ''"> and t.cpuversion = #{cpuversion}</if>
-        <if test="dealstatus != null  and dealstatus != ''"> and t.dealstatus = #{dealstatus}</if>
-        <if test="discountfee != null "> and t.discountfee = #{discountfee}</if>
-        <if test="discountfeegroup != null  and discountfeegroup != ''"> and t.discountfeegroup = #{discountfeegroup}</if>
-        <if test="enlanetype != null  and enlanetype != ''"> and t.enlanetype = #{enlanetype}</if>
-        <if test="entime != null "> and t.entime = #{entime}</if>
-        <if test="entolllaneid != null  and entolllaneid != ''"> and t.entolllaneid = #{entolllaneid}</if>
-        <if test="entollstationhex != null  and entollstationhex != ''"> and t.entollstationhex = #{entollstationhex}</if>
-        <if test="fee != null "> and t.fee = #{fee}</if>
-        <if test="feecalcresult != null  and feecalcresult != ''"> and t.feecalcresult = #{feecalcresult}</if>
-        <if test="feecalcspecial != null  and feecalcspecial != ''"> and t.feecalcspecial = #{feecalcspecial}</if>
-        <if test="feecalcspecials != null  and feecalcspecials != ''"> and t.feecalcspecials = #{feecalcspecials}</if>
-        <if test="feegroup != null  and feegroup != ''"> and t.feegroup = #{feegroup}</if>
-        <if test="feeinfo1 != null  and feeinfo1 != ''"> and t.feeinfo1 = #{feeinfo1}</if>
-        <if test="feeinfo2 != null  and feeinfo2 != ''"> and t.feeinfo2 = #{feeinfo2}</if>
-        <if test="feeinfo3 != null  and feeinfo3 != ''"> and t.feeinfo3 = #{feeinfo3}</if>
-        <if test="feemileage != null "> and t.feemileage = #{feemileage}</if>
-        <if test="feeprovbeginhex != null  and feeprovbeginhex != ''"> and t.feeprovbeginhex = #{feeprovbeginhex}</if>
-        <if test="feespare1 != null  and feespare1 != ''"> and t.feespare1 = #{feespare1}</if>
-        <if test="feespare2 != null  and feespare2 != ''"> and t.feespare2 = #{feespare2}</if>
-        <if test="feevehicletype != null  and feevehicletype != ''"> and t.feevehicletype = #{feevehicletype}</if>
-        <if test="gantryhex != null  and gantryhex != ''"> and t.gantryhex = #{gantryhex}</if>
-        <if test="gantryhexopposite != null  and gantryhexopposite != ''"> and t.gantryhexopposite = #{gantryhexopposite}</if>
-        <if test="gantryid != null  and gantryid != ''"> and t.gantryid = #{gantryid}</if>
-        <if test="gantryordernum != null "> and t.gantryordernum = #{gantryordernum}</if>
-        <if test="gantrytype != null  and gantrytype != ''"> and t.gantrytype = #{gantrytype}</if>
-        <if test="holidaystate != null  and holidaystate != ''"> and t.holidaystate = #{holidaystate}</if>
-        <if test="hourbatchno != null  and hourbatchno != ''"> and t.hourbatchno = #{hourbatchno}</if>
-        <if test="keyversion != null  and keyversion != ''"> and t.keyversion = #{keyversion}</if>
-        <if test="lastgantryhex != null  and lastgantryhex != ''"> and t.lastgantryhex = #{lastgantryhex}</if>
-        <if test="lastgantrytime != null "> and t.lastgantrytime = #{lastgantrytime}</if>
-        <if test="matchstatus != null  and matchstatus != ''"> and t.matchstatus = #{matchstatus}</if>
-        <if test="mediatype != null  and mediatype != ''"> and t.mediatype = #{mediatype}</if>
-        <if test="nocardtimesafter != null "> and t.nocardtimesafter = #{nocardtimesafter}</if>
-        <if test="nocardtimesbefore != null "> and t.nocardtimesbefore = #{nocardtimesbefore}</if>
-        <if test="obuelectrical != null "> and t.obuelectrical = #{obuelectrical}</if>
-        <if test="obuenddate != null  and obuenddate != ''"> and t.obuenddate = #{obuenddate}</if>
-        <if test="obufeesumafter != null "> and t.obufeesumafter = #{obufeesumafter}</if>
-        <if test="obufeesumbefore != null "> and t.obufeesumbefore = #{obufeesumbefore}</if>
-        <if test="obuinfotyperead != null  and obuinfotyperead != ''"> and t.obuinfotyperead = #{obuinfotyperead}</if>
-        <if test="obuinfotypewrite != null  and obuinfotypewrite != ''"> and t.obuinfotypewrite = #{obuinfotypewrite}</if>
-        <if test="obuissueid != null  and obuissueid != ''"> and t.obuissueid = #{obuissueid}</if>
-        <if test="obulastgantryhex != null  and obulastgantryhex != ''"> and t.obulastgantryhex = #{obulastgantryhex}</if>
-        <if test="obulastgantrytime != null "> and t.obulastgantrytime = #{obulastgantrytime}</if>
-        <if test="obumac != null  and obumac != ''"> and t.obumac = #{obumac}</if>
-        <if test="obumileageafter != null "> and t.obumileageafter = #{obumileageafter}</if>
-        <if test="obumileagebefore != null "> and t.obumileagebefore = #{obumileagebefore}</if>
-        <if test="obupassstate != null  and obupassstate != ''"> and t.obupassstate = #{obupassstate}</if>
-        <if test="obupayfeesumafter != null "> and t.obupayfeesumafter = #{obupayfeesumafter}</if>
-        <if test="obupayfeesumbefore != null "> and t.obupayfeesumbefore = #{obupayfeesumbefore}</if>
-        <if test="obuprovfeesumafter != null "> and t.obuprovfeesumafter = #{obuprovfeesumafter}</if>
-        <if test="obuprovfeesumbefore != null "> and t.obuprovfeesumbefore = #{obuprovfeesumbefore}</if>
-        <if test="obuprovpayfeesumafter != null "> and t.obuprovpayfeesumafter = #{obuprovpayfeesumafter}</if>
-        <if test="obuprovpayfeesumbefore != null "> and t.obuprovpayfeesumbefore = #{obuprovpayfeesumbefore}</if>
-        <if test="obuprovtradesuccnumafter != null "> and t.obuprovtradesuccnumafter = #{obuprovtradesuccnumafter}</if>
-        <if test="obuprovtradesuccnumbefore != null "> and t.obuprovtradesuccnumbefore = #{obuprovtradesuccnumbefore}</if>
-        <if test="obusign != null  and obusign != ''"> and t.obusign = #{obusign}</if>
-        <if test="obusn != null  and obusn != ''"> and t.obusn = #{obusn}</if>
-        <if test="obustartdate != null  and obustartdate != ''"> and t.obustartdate = #{obustartdate}</if>
-        <if test="obustate != null  and obustate != ''"> and t.obustate = #{obustate}</if>
-        <if test="obutotaltradesuccnumafter != null "> and t.obutotaltradesuccnumafter = #{obutotaltradesuccnumafter}</if>
-        <if test="obutotaltradesuccnumbefore != null "> and t.obutotaltradesuccnumbefore = #{obutotaltradesuccnumbefore}</if>
-        <if test="obutraderesult != null  and obutraderesult != ''"> and t.obutraderesult = #{obutraderesult}</if>
-        <if test="obuvehicleplate != null  and obuvehicleplate != ''"> and t.obuvehicleplate = #{obuvehicleplate}</if>
-        <if test="obuvehicletype != null  and obuvehicletype != ''"> and t.obuvehicletype = #{obuvehicletype}</if>
-        <if test="obuversion != null  and obuversion != ''"> and t.obuversion = #{obuversion}</if>
-        <if test="params != null  and params != ''"> and t.params = #{params}</if>
-        <if test="passid != null  and passid != ''"> and t.passid = #{passid}</if>
-        <if test="passstate != null  and passstate != ''"> and t.passstate = #{passstate}</if>
-        <if test="pathfitflag != null  and pathfitflag != ''"> and t.pathfitflag = #{pathfitflag}</if>
-        <if test="payfee != null "> and t.payfee = #{payfee}</if>
-        <if test="payfeegroup != null  and payfeegroup != ''"> and t.payfeegroup = #{payfeegroup}</if>
-        <if test="pcrsuversion != null  and pcrsuversion != ''"> and t.pcrsuversion = #{pcrsuversion}</if>
-        <if test="provminfee != null "> and t.provminfee = #{provminfee}</if>
-        <if test="provincenumafter != null "> and t.provincenumafter = #{provincenumafter}</if>
-        <if test="provincenumbefore != null "> and t.provincenumbefore = #{provincenumbefore}</if>
-        <if test="ratecompute != null  and ratecompute != ''"> and t.ratecompute = #{ratecompute}</if>
-        <if test="ratefitcount != null "> and t.ratefitcount = #{ratefitcount}</if>
-        <if test="rateversion != null  and rateversion != ''"> and t.rateversion = #{rateversion}</if>
-        <if test="readciphertextverify != null  and readciphertextverify != ''"> and t.readciphertextverify = #{readciphertextverify}</if>
-        <if test="receivetime != null "> and t.receivetime = #{receivetime}</if>
-        <if test="servicetype != null  and servicetype != ''"> and t.servicetype = #{servicetype}</if>
-        <if test="stationdbtime != null "> and t.stationdbtime = #{stationdbtime}</if>
-        <if test="stationdealtime != null "> and t.stationdealtime = #{stationdealtime}</if>
-        <if test="stationmatchtime != null "> and t.stationmatchtime = #{stationmatchtime}</if>
-        <if test="stationvalidtime != null "> and t.stationvalidtime = #{stationvalidtime}</if>
-        <if test="tac != null  and tac != ''"> and t.tac = #{tac}</if>
-        <if test="terminalno != null  and terminalno != ''"> and t.terminalno = #{terminalno}</if>
-        <if test="terminaltransno != null  and terminaltransno != ''"> and t.terminaltransno = #{terminaltransno}</if>
-        <if test="tollintervalid != null  and tollintervalid != ''"> and t.tollintervalid = #{tollintervalid}</if>
-        <if test="tollintervalsign != null  and tollintervalsign != ''"> and t.tollintervalsign = #{tollintervalsign}</if>
-        <if test="totalweight != null "> and t.totalweight = #{totalweight}</if>
-        <if test="tradeid != null  and tradeid != ''"> and t.tradeid = #{tradeid}</if>
-        <if test="tradereadciphertext != null  and tradereadciphertext != ''"> and t.tradereadciphertext = #{tradereadciphertext}</if>
-        <if test="traderesult != null  and traderesult != ''"> and t.traderesult = #{traderesult}</if>
-        <if test="tradetype != null  and tradetype != ''"> and t.tradetype = #{tradetype}</if>
-        <if test="tradewriteciphertext != null  and tradewriteciphertext != ''"> and t.tradewriteciphertext = #{tradewriteciphertext}</if>
-        <if test="transfee != null "> and t.transfee = #{transfee}</if>
-        <if test="transno != null  and transno != ''"> and t.transno = #{transno}</if>
-        <if test="transtime != null "> and t.transtime = #{transtime}</if>
-        <if test="transtype != null  and transtype != ''"> and t.transtype = #{transtype}</if>
-        <if test="validstatus != null  and validstatus != ''"> and t.validstatus = #{validstatus}</if>
-        <if test="vehicleclass != null  and vehicleclass != ''"> and t.vehicleclass = #{vehicleclass}</if>
-        <if test="vehiclehight != null "> and t.vehiclehight = #{vehiclehight}</if>
-        <if test="vehiclelength != null "> and t.vehiclelength = #{vehiclelength}</if>
-        <if test="vehicleplate != null  and vehicleplate != ''"> and t.vehicleplate like concat('%', #{vehicleplate}, '%')</if>
-        <if test="vehicleseat != null  and vehicleseat != ''"> and t.vehicleseat = #{vehicleseat}</if>
-        <if test="vehiclesign != null  and vehiclesign != ''"> and t.vehiclesign = #{vehiclesign}</if>
-        <if test="vehicletype != null  and vehicletype != ''"> and t.vehicletype = #{vehicletype}</if>
-        <if test="vehicleusertype != null  and vehicleusertype != ''"> and t.vehicleusertype = #{vehicleusertype}</if>
-        <if test="vehiclewidth != null "> and t.vehiclewidth = #{vehiclewidth}</if>
-        <if test="verifycode != null  and verifycode != ''"> and t.verifycode = #{verifycode}</if>
-        <if test="loadTime != null "> and t.load_time = #{loadTime}</if>
-        <if test="gradeLevel != null "> and t.grade_level = #{gradeLevel}</if>
-
-        <if test="cidList != null and cidList.size() > 0">
-            and cid in
-            <foreach collection="cidList" open="(" separator="," close=")" item="item">
-                #{item}
-            </foreach>
-        </if>
-        <if test="cid != null and cid != ''">
-            and t.cid = #{cid}
-        </if>
-        <if test="codeList != null and codeList.size() > 0">
-            and
-            <foreach collection="codeList" open="(" separator="or" close=")" item="item">
-                g.gantry_code = #{item}
-            </foreach>
-        </if>
-        <if test="sectionList != null and sectionList.size() > 0">
-            and
-            <foreach collection="sectionList" open="(" separator="or" close=")" item="item">
-                g.section_code = #{item}
-            </foreach>
-        </if>
-
+            <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="transtime != null"> and (t.transtime) = #{transtime}</if>
+            <if test="entime != null"> and (t.entime) = #{entime}</if>
+            <if test="receivetime != null"> and (t.receivetime) = #{receivetime}</if>
+            <if test="lastgantrytime != null"> and (t.lastgantrytime) = #{lastgantrytime}</if>
+            <if test="loadTime != null"> and (t.load_time) = #{loadTime}</if>
+            <if test="gantryid != null and gantryid != ''"> and dg.gantry_code = #{gantryid}</if>
+            <if test="gantrytype != null and gantrytype != ''"> and (t.gantry_type::text) = #{gantrytype}</if>
+            <if test="gantryordernum != null"> and (t.gantry_order_num) = #{gantryordernum}</if>
+            <if test="entolllaneid != null and entolllaneid != ''"> and (t.entry_lane_id::text) = #{entolllaneid}</if>
+            <if test="plateColor != null and plateColor != ''"> and t.plate_color::text = #{plateColor}</if>
+            <if test="mediatype != null and mediatype != ''"> and (t.media_type::text) = #{mediatype}</if>
+            <if test="tradetype != null and tradetype != ''"> and (t.trade_type::text) = #{tradetype}</if>
+            <if test="transtype != null and transtype != ''"> and (t.trans_type::text) = #{transtype}</if>
+            <if test="servicetype != null and servicetype != ''"> and (t.service_type::text) = #{servicetype}</if>
+            <if test="axlecount != null"> and (t.axle_count) = #{axlecount}</if>
+            <if test="totalweight != null"> and (t.total_weight) = #{totalweight}</if>
+            <if test="fee != null"> and (t.fee) = #{fee}</if>
+            <if test="payfee != null"> and (t.pay_fee) = #{payfee}</if>
+            <if test="discountfee != null"> and (t.discount_fee) = #{discountfee}</if>
+            <if test="feemileage != null"> and (t.fee_mileage) = #{feemileage}</if>
+            <if test="pathfitflag != null and pathfitflag != ''"> and (t.path_fit_flag::text) = #{pathfitflag}</if>
+            <if test="matchstatus != null and matchstatus != ''"> and (t.match_status::text) = #{matchstatus}</if>
+            <if test="dealstatus != null and dealstatus != ''"> and (t.deal_status::text) = #{dealstatus}</if>
+            <if test="passstate != null and passstate != ''"> and (t.pass_state::text) = #{passstate}</if>
+            <if test="obupassstate != null and obupassstate != ''"> and (t.obu_pass_state::text) = #{obupassstate}</if>
+            <if test="traderesult != null and traderesult != ''"> and (t.trade_result::text) = #{traderesult}</if>
+            <if test="obutraderesult != null and obutraderesult != ''"> and (t.obu_trade_result::text) = #{obutraderesult}</if>
+            <if test="ratefitcount != null"> and (t.rate_fit_count) = #{ratefitcount}</if>
+            <if test="rateversion != null and rateversion != ''"> and (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) = #{rateversion}</if>
+            <if test="gradeLevel != null"> and (t.grade_level) = #{gradeLevel}</if>
+            <if test="vehicleplate != null and vehicleplate != ''"> and t.plate like concat('%', #{vehicleplate}, '%')</if>
+            <if test="vehicleclass != null and vehicleclass != ''"> and (t.vehicle_class::text) = #{vehicleclass}</if>
+            <if test="vehicletype != null and vehicletype != ''"> and (t.vehicle_type::text) = #{vehicletype}</if>
+            <if test="transfee != null"> and (t.trans_fee) = #{transfee}</if>
+            <if test="terminalno != null and terminalno != ''"> and t.terminal_no = jl_data01.opt2_hex2bigint(#{terminalno})</if>
+            <if test="terminaltransno != null and terminaltransno != ''"> and t.terminal_trans_no = jl_data01.opt2_hex2bigint(#{terminaltransno})</if>
+            <if test="enlanetype != null and enlanetype != ''"> and lpad(upper(to_hex(t.entry_lane_type::int)), 2, '0') = upper(#{enlanetype})</if>
+            <if test="cid != null and cid != ''"> and t.cid = #{cid}</if>
+            <if test="feevehicletype != null and feevehicletype != ''"> and (t.vehicle_type::text) = #{feevehicletype}</if>
+            <if test="algorithmidentifier != null and algorithmidentifier != ''"> and (e.algorithm_identifier::text) = #{algorithmidentifier}</if>
+            <if test="antennaid != null and antennaid != ''"> and (e.antenna_id::text) = #{antennaid}</if>
+            <if test="balanceafter != null"> and (e.balance_after) = #{balanceafter}</if>
+            <if test="balancebefore != null"> and (e.balance_before) = #{balancebefore}</if>
+            <if test="cardfeesumafter != null"> and (e.card_fee_sum_after) = #{cardfeesumafter}</if>
+            <if test="cardfeesumbefore != null"> and (e.card_fee_sum_before) = #{cardfeesumbefore}</if>
+            <if test="computerorder != null and computerorder != ''"> and (e.computer_order::text) = #{computerorder}</if>
+            <if test="consumetime != null"> and (e.consume_time) = #{consumetime}</if>
+            <if test="cpucardid != null and cpucardid != ''"> and (e.cpu_card_id::text) = #{cpucardid}</if>
+            <if test="cpucardtype != null and cpucardtype != ''"> and (e.cpu_card_type::text) = #{cpucardtype}</if>
+            <if test="cpuenddate != null and cpuenddate != ''"> and (e.cpu_end_date::text) = #{cpuenddate}</if>
+            <if test="cpuissueid != null and cpuissueid != ''"> and (e.cpu_issue_id::text) = #{cpuissueid}</if>
+            <if test="cpunetid != null and cpunetid != ''"> and (e.cpu_net_id::text) = #{cpunetid}</if>
+            <if test="cpustartdate != null and cpustartdate != ''"> and (e.cpu_start_date::text) = #{cpustartdate}</if>
+            <if test="cpuversion != null and cpuversion != ''"> and (e.cpu_version::text) = #{cpuversion}</if>
+            <if test="discountfeegroup != null and discountfeegroup != ''"> and (e.discount_fee_group::text) = #{discountfeegroup}</if>
+            <if test="feecalcresult != null and feecalcresult != ''"> and (e.fee_calc_result::text) = #{feecalcresult}</if>
+            <if test="feecalcspecial != null and feecalcspecial != ''"> and (e.fee_calc_special::text) = #{feecalcspecial}</if>
+            <if test="feecalcspecials != null and feecalcspecials != ''"> and (e.fee_calc_specials::text) = #{feecalcspecials}</if>
+            <if test="feegroup != null and feegroup != ''"> and (e.fee_group::text) = #{feegroup}</if>
+            <if test="feeinfo1 != null and feeinfo1 != ''"> and (e.fee_info1::text) = #{feeinfo1}</if>
+            <if test="feeinfo2 != null and feeinfo2 != ''"> and (e.fee_info2::text) = #{feeinfo2}</if>
+            <if test="feeinfo3 != null and feeinfo3 != ''"> and (e.fee_info3::text) = #{feeinfo3}</if>
+            <if test="feeprovbeginhex != null and feeprovbeginhex != ''"> and (e.fee_prov_begin_hex::text) = #{feeprovbeginhex}</if>
+            <if test="feespare1 != null and feespare1 != ''"> and (e.fee_spare1::text) = #{feespare1}</if>
+            <if test="feespare2 != null and feespare2 != ''"> and (e.fee_spare2::text) = #{feespare2}</if>
+            <if test="gantryhexopposite != null and gantryhexopposite != ''"> and (e.gantry_hex_opposite::text) = #{gantryhexopposite}</if>
+            <if test="keyversion != null and keyversion != ''"> and (e.key_version::text) = #{keyversion}</if>
+            <if test="lastgantryhex != null and lastgantryhex != ''"> and (e.last_gantry_hex::text) = #{lastgantryhex}</if>
+            <if test="nocardtimesafter != null"> and (e.nocard_times_after) = #{nocardtimesafter}</if>
+            <if test="nocardtimesbefore != null"> and (e.nocard_times_before) = #{nocardtimesbefore}</if>
+            <if test="obuelectrical != null"> and (e.obu_electrical) = #{obuelectrical}</if>
+            <if test="obuenddate != null and obuenddate != ''"> and (e.obu_end_date::text) = #{obuenddate}</if>
+            <if test="obufeesumafter != null"> and (e.obu_fee_sum_after) = #{obufeesumafter}</if>
+            <if test="obufeesumbefore != null"> and (e.obu_fee_sum_before) = #{obufeesumbefore}</if>
+            <if test="obuinfotyperead != null and obuinfotyperead != ''"> and (e.obu_info_type_read::text) = #{obuinfotyperead}</if>
+            <if test="obuinfotypewrite != null and obuinfotypewrite != ''"> and (e.obu_info_type_write::text) = #{obuinfotypewrite}</if>
+            <if test="obuissueid != null and obuissueid != ''"> and (e.obu_issue_id::text) = #{obuissueid}</if>
+            <if test="obulastgantryhex != null and obulastgantryhex != ''"> and (e.obu_last_gantry_hex::text) = #{obulastgantryhex}</if>
+            <if test="obumileageafter != null"> and (e.obu_mileage_after) = #{obumileageafter}</if>
+            <if test="obumileagebefore != null"> and (e.obu_mileage_before) = #{obumileagebefore}</if>
+            <if test="obupayfeesumafter != null"> and (e.obu_pay_fee_sum_after) = #{obupayfeesumafter}</if>
+            <if test="obupayfeesumbefore != null"> and (e.obu_pay_fee_sum_before) = #{obupayfeesumbefore}</if>
+            <if test="obuprovfeesumafter != null"> and (e.obu_prov_fee_sum_after) = #{obuprovfeesumafter}</if>
+            <if test="obuprovfeesumbefore != null"> and (e.obu_prov_fee_sum_before) = #{obuprovfeesumbefore}</if>
+            <if test="obuprovpayfeesumafter != null"> and (e.obu_prov_pay_fee_sum_after) = #{obuprovpayfeesumafter}</if>
+            <if test="obuprovpayfeesumbefore != null"> and (e.obu_prov_pay_fee_sum_before) = #{obuprovpayfeesumbefore}</if>
+            <if test="obuprovtradesuccnumafter != null"> and (e.obu_prov_trade_succ_num_after) = #{obuprovtradesuccnumafter}</if>
+            <if test="obuprovtradesuccnumbefore != null"> and (e.obu_prov_trade_succ_num_before) = #{obuprovtradesuccnumbefore}</if>
+            <if test="obusign != null and obusign != ''"> and (e.obu_sign::text) = #{obusign}</if>
+            <if test="obustartdate != null and obustartdate != ''"> and (e.obu_start_date::text) = #{obustartdate}</if>
+            <if test="obustate != null and obustate != ''"> and (e.obu_state::text) = #{obustate}</if>
+            <if test="obutotaltradesuccnumafter != null"> and (e.obu_total_trade_succ_num_after) = #{obutotaltradesuccnumafter}</if>
+            <if test="obutotaltradesuccnumbefore != null"> and (e.obu_total_trade_succ_num_before) = #{obutotaltradesuccnumbefore}</if>
+            <if test="obuversion != null and obuversion != ''"> and (e.obu_version::text) = #{obuversion}</if>
+            <if test="payfeegroup != null and payfeegroup != ''"> and (e.pay_fee_group::text) = #{payfeegroup}</if>
+            <if test="provminfee != null"> and (e.prov_min_fee) = #{provminfee}</if>
+            <if test="provincenumafter != null"> and (e.province_num_after) = #{provincenumafter}</if>
+            <if test="provincenumbefore != null"> and (e.province_num_before) = #{provincenumbefore}</if>
+            <if test="ratecompute != null and ratecompute != ''"> and (e.rate_compute::text) = #{ratecompute}</if>
+            <if test="readciphertextverify != null and readciphertextverify != ''"> and (e.read_ciphertext_verify::text) = #{readciphertextverify}</if>
+            <if test="tac != null and tac != ''"> and (e.tac::text) = #{tac}</if>
+            <if test="tollintervalid != null and tollintervalid != ''"> and (e.toll_interval_id::text) = #{tollintervalid}</if>
+            <if test="tollintervalsign != null and tollintervalsign != ''"> and (e.toll_interval_sign::text) = #{tollintervalsign}</if>
+            <if test="tradereadciphertext != null and tradereadciphertext != ''"> and (e.trade_read_ciphertext::text) = #{tradereadciphertext}</if>
+            <if test="tradewriteciphertext != null and tradewriteciphertext != ''"> and (e.trade_write_ciphertext::text) = #{tradewriteciphertext}</if>
+            <if test="transno != null and transno != ''"> and (e.trans_no::text) = #{transno}</if>
+            <if test="vehiclehight != null"> and (e.vehicle_height) = #{vehiclehight}</if>
+            <if test="vehiclelength != null"> and (e.vehicle_length) = #{vehiclelength}</if>
+            <if test="vehicleseat != null and vehicleseat != ''"> and (e.vehicle_seat::text) = #{vehicleseat}</if>
+            <if test="vehiclesign != null and vehiclesign != ''"> and (e.vehicle_sign::text) = #{vehiclesign}</if>
+            <if test="vehicleusertype != null and vehicleusertype != ''"> and (e.vehicle_user_type::text) = #{vehicleusertype}</if>
+            <if test="vehiclewidth != null"> and (e.vehicle_width) = #{vehiclewidth}</if>
+            <if test="verifycode != null and verifycode != ''"> and (e.verify_code::text) = #{verifycode}</if>
+            <if test="inApplyTime1 != null and inApplyTime1 != ''"> and t.transtime &gt;= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="inApplyTime2 != null and inApplyTime2 != ''"> and t.transtime &lt;= to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="cidList != null and cidList.size() > 0">
+                and t.cid in
+                <foreach collection="cidList" open="(" separator="," close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="codeList != null and codeList.size() > 0">
+                and dg.gantry_code in
+                <foreach collection="codeList" open="(" separator="," close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="sectionList != null and sectionList.size() > 0">
+                and ds.section_code in
+                <foreach collection="sectionList" open="(" separator="," close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
         </where>
         order by t.transtime desc
     </select>
 
     <select id="selectOdsLwzxsfsjFeeRecords01ById" parameterType="String" resultMap="OdsLwzxsfsjFeeRecords01Result">
-         select
-         <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
-         from jl_data01.ods_lwzxsfsj_fee_records_01 t
-         where t.big_id = #{bigId}
+        select
+        <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
+        <include refid="opt2From"/>
+        where t.big_id = CAST(#{bigId} AS bigint)
     </select>
 
-
-    <select id="selectGantryNum" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01"  resultType="java.lang.Integer">
-        SELECT
-         count(1)
+    <select id="selectGantryNum" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultType="java.lang.Integer">
+        SELECT count(1)
         FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
-        where  t.gantryid = #{gantryid}
-        <if test="inApplyTime1 != null  and inApplyTime1 != ''">and t.transtime >= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
-        <if test="inApplyTime2 != null  and inApplyTime2 != ''">and t.transtime <![CDATA[<=]]> to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
+        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        <where>
+            dg.gantry_code = #{gantryid}
+            <if test="inApplyTime1 != null and inApplyTime1 != ''"> and t.transtime &gt;= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="inApplyTime2 != null and inApplyTime2 != ''"> and t.transtime &lt;= to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
+        </where>
     </select>
 
-    <!-- 一次扫描统计所有门架的交易流水条数，替代逐门架 N+1 的 selectGantryNum -->
     <select id="selectGantryFeeCount" resultType="java.util.HashMap">
-        SELECT gantryid, count(1) AS cnt
-        FROM jl_data01.ods_lwzxsfsj_fee_records_01
-        WHERE gantryid IS NOT NULL AND gantryid <![CDATA[<>]]> ''
-        GROUP BY gantryid
+        SELECT dg.gantry_code AS gantryid, count(1) AS cnt
+        FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+        JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        WHERE dg.gantry_code IS NOT NULL
+        GROUP BY dg.gantry_code
     </select>
 
     <select id="selectOdsLwzxsfsjFeeRecords01ListNew" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
-        SELECT  g.section_code sectioncode,t.vehicleplate,t.transtime,t.fee,t.cid,t.axlecount,t.feevehicletype
-        FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
-        left join jl_data01.ods_szdn_gantry g ON t.gantryid = g.gantry_code
+        SELECT
+        <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
+        <include refid="opt2From"/>
         <where>
-            <if test="inApplyTime1 != null  and inApplyTime1 != ''">and t.transtime >= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
-            <if test="inApplyTime2 != null  and inApplyTime2 != ''">and t.transtime <![CDATA[<=]]> to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
-            <if test="plateColor != null  and plateColor != ''"> and  t.vehicleplate LIKE concat('%',#{plateColor})</if>
-            <if test="sectioncode != null  and sectioncode != ''"> and g.section_code = #{sectioncode}</if>
-            <if test="sectionList != null and sectionList.size() > 0">
-                and
-                <foreach collection="sectionList" open="(" separator="or" close=")" item="item">
-                    g.section_code = #{item}
-                </foreach>
-            </if>
-            <if test="cidList != null and cidList.size() > 0">
-                and cid in
-                <foreach collection="cidList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
-            </if>
+            <if test="inApplyTime1 != null and inApplyTime1 != ''"> and t.transtime &gt;= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="inApplyTime2 != null and inApplyTime2 != ''"> and t.transtime &lt;= to_timestamp(#{inApplyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="plateColor != null and plateColor != ''"> and t.plate_color::text = #{plateColor}</if>
+            <if test="sectioncode != null and sectioncode != ''"> and ds.section_code = #{sectioncode}</if>
+            <if test="sectionList != null and sectionList.size() > 0"> and ds.section_code in <foreach collection="sectionList" open="(" separator="," close=")" item="i">#{i}</foreach></if>
+            <if test="cidList != null and cidList.size() > 0"> and t.cid in <foreach collection="cidList" open="(" separator="," close=")" item="i">#{i}</foreach></if>
         </where>
-        <if test="orderByFlag != null and orderByFlag == 'order'"> order by t.vehicleplate,t.transtime </if>
-        <if test="startNum != null ">  LIMIT #{startNum} </if>
-        <if test="endNum != null ">  OFFSET #{endNum} </if>
+        <if test="orderByFlag != null and orderByFlag == 'order'"> order by t.plate, t.transtime</if>
+        <if test="startNum != null"> LIMIT #{startNum}</if>
+        <if test="endNum != null"> OFFSET #{endNum}</if>
     </select>
 
-
-    <!--
-        游标分页（Keyset Pagination）查询：用于收费流水大规模同步到 ES
-        Keyset pagination for fee-records large-scale sync to ES.
-
-        设计要点 / Design notes (与门架抓拍流水一致):
-        1) 强依赖 (transtime, big_id) 联合索引（GaussDB/PostgreSQL）
-           Relies on a composite index on (transtime, big_id)
-        2) 首次调用 cursorTime/cursorUuid 为 null；后续用上一批最后一条推进
-           First call passes null cursors; subsequent batches advance by last row
-        3) 使用 ORDER BY + LIMIT，无需扫描 OFFSET 之前的全部记录（复杂度 O(total)）
-           ORDER BY + LIMIT avoids O(offset) deep pagination
-        4) SELECT t.* 配合 mapUnderscoreToCamelCase 自动映射到领域对象
-           SELECT t.* with auto-mapping populates the domain object
-    -->
-    <select id="selectByCursorShard" resultType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01">
-        SELECT t.*
-        FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+    <select id="selectByCursorShard" resultMap="OdsLwzxsfsjFeeRecords01Result">
+        SELECT
+        <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
+        <include refid="opt2From"/>
         <where>
-            and t.transtime >= to_timestamp(#{startTime},'yyyy-mm-dd HH24:MI:SS')
-            and t.transtime <![CDATA[<]]> to_timestamp(#{endTime},'yyyy-mm-dd HH24:MI:SS')
+            <if test="startTime != null and startTime != ''"> and t.transtime &gt;= to_timestamp(#{startTime},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="endTime != null and endTime != ''"> and t.transtime &lt; to_timestamp(#{endTime},'yyyy-mm-dd HH24:MI:SS')</if>
             <if test="cursorTime != null and cursorTime != ''">
-                and (
-                t.transtime > to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
-                or (
-                t.transtime = to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
-                <if test="cursorUuid != null and cursorUuid != ''">
-                    and t.big_id > #{cursorUuid}
-                </if>
-                )
-                )
+                and (t.transtime &gt; to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
+                  or (t.transtime = to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
+                      <if test="cursorUuid != null and cursorUuid != ''"> and t.big_id &gt; CAST(#{cursorUuid} AS bigint)</if>))
             </if>
         </where>
-        ORDER BY t.transtime ASC, t.big_id ASC
-        LIMIT #{limit}
+        order by t.transtime asc, t.big_id asc
+        limit #{limit}
     </select>
 
 </mapper>

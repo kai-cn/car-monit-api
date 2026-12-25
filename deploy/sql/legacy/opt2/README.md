@@ -15,6 +15,7 @@
 | `validate_opt2.py` | 127 项校验（行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环），写 `opt2_validation_results` 并输出 JSON |
 | `004_cutover.sql` | 切名：legacy → `*_legacy`，`*_opt2` → 原表名（事务内） |
 | `005_rollback.sql` | 回滚：反向改名，legacy 数据未删可完整恢复 |
+| `007_runtime_helpers.sql` | 运行时只读解码函数：`opt2_int2ip`（IP 回环）、`opt2_axle_array_json`（轴重 JSON）、`opt2_trailpoints_json`（codec v2 → 标准 JSON 数组并补齐位置/路段编码），全部对象带 `jl_data01.` 全限定名，切名前后均可执行 |
 | `006_column_comments.sql` | 全量字段注释：11 张 opt2 表 + 8 张 `dim_*` + 6 张 `opt2_*` 元数据表（表注释 + 逐列注释），并把 `zdata_trail_fitting` 列注释同步到全部分区；在切名后最终表名上执行，可重复执行 |
 | `cutover_smoke.py` | 切名/回滚/再切名演练 + 列数/分区/约束/索引 `EXPLAIN` 冒烟（最终切名后自动执行 `006_column_comments.sql`） |
 
@@ -64,7 +65,8 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_colum
 > 所有脚本支持环境变量 `PGDATABASE` 指定库（默认 `traffic`）；隔离验证库 `opt2_design` 可用
 > `docs/flink/evidence/20261224-opt2-migration/design/run_design_verify.sh` 一键重建复现。
 >
-> **金额口径（业务已确认，单位：元）**：主表金额/数字列统一 `integer`（`round(col)::integer`，不做 ×100 存分；
+> **金额口径更正（2026-12-25 用户明确确认）**：`feeRecords`（收费流水主表及 ext 金额列）的钱单位是**分**，按原值 `round(col)::integer` 保留，**不乘 100、也不除以 100**；非金额列（里程、重量）保持原整数化缩放；`enter`/`exit` 金额单位本次不变更。此前文档写「金额单位为元（用户已确认）」为错误记录，已更正。
+> 原说明中的数值整数化规则为：`round(col)::integer`；
 > 基准小数部分全为 0，整数化无损）；ext 表数字/金额列由 `numeric` 统一整数化与主表对齐，
 > 仅 `balance_after`/`balance_before`/`card_fee_sum_after`/`card_fee_sum_before` 因 max `4,294,967,295.00` 超 int4 用 `bigint`。
 > 比例/坐标缩放列维持原口径（`fee_rate`/`load_rate` ×10000、`lon`/`lat` ×1000000，非金额）。

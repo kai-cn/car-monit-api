@@ -38,27 +38,38 @@ public class TrailPointLoader {
         if (cids == null || cids.isEmpty()) {
             return Collections.emptyMap();
         }
+        java.util.List<String> hexCids = new java.util.ArrayList<>();
+        for (String cid : cids) {
+            String hex = normalizeCid(cid);
+            if (hex != null && !hexCids.contains(hex)) {
+                hexCids.add(hex);
+            }
+        }
+        if (hexCids.isEmpty()) {
+            return Collections.emptyMap();
+        }
         long now = System.currentTimeMillis();
         long start = startMillis == null ? now - TimeUnit.DAYS.toMillis(180) : startMillis;
         long end = endMillis == null ? now : endMillis;
 
         StringBuilder sql = new StringBuilder()
-                .append("SELECT cid, trailpoints::text AS trail_points ")
+                .append("SELECT encode(cid, 'hex') AS cid, ")
+                .append("jl_data01.opt2_trailpoints_json(trailpoints_bin, plate) AS trail_points ")
                 .append("FROM jl_data01.zdata_trail_fitting ")
                 .append("WHERE extime >= ? AND extime <= ? AND cid IN (");
-        for (int i = 0; i < cids.size(); i++) {
+        for (int i = 0; i < hexCids.size(); i++) {
             if (i > 0) {
                 sql.append(',');
             }
-            sql.append('?');
+            sql.append("decode(?, 'hex')");
         }
         sql.append(')');
 
-        Object[] args = new Object[cids.size() + 2];
+        Object[] args = new Object[hexCids.size() + 2];
         args[0] = TrafficTimeUtils.toDbTimestamp(start);
         args[1] = TrafficTimeUtils.toDbTimestamp(end);
-        for (int i = 0; i < cids.size(); i++) {
-            args[i + 2] = cids.get(i);
+        for (int i = 0; i < hexCids.size(); i++) {
+            args[i + 2] = hexCids.get(i);
         }
 
         Map<String, String> result = new LinkedHashMap<>();
@@ -72,8 +83,17 @@ public class TrailPointLoader {
         return result;
     }
 
+    private String normalizeCid(String cid) {
+        if (cid == null) {
+            return null;
+        }
+        String hex = cid.trim().replace("-", "");
+        return hex.matches("[0-9a-fA-F]{32}") ? hex.toLowerCase() : null;
+    }
+
     /** 便捷：单条 */
     public String loadOne(String cid, Long startMillis, Long endMillis) {
-        return load(Arrays.asList(cid), startMillis, endMillis).get(cid);
+        String hex = normalizeCid(cid);
+        return hex == null ? null : load(Arrays.asList(hex), startMillis, endMillis).get(hex);
     }
 }

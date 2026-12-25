@@ -154,7 +154,7 @@ public class MultiSourceDataFlowService {
      * 门架抓拍数据转换
      */
     private TrailBo convertFromGantryCapture(OdsRtSzdnSnapshotFlowAddcode data, TrailBo trailBo) {
-        trailBo.setPointUuid(data.getBigId());
+        trailBo.setPointUuid(String.valueOf(data.getBigId()));
         trailBo.setPlatenumber(data.getPlatenumber());
         trailBo.setCaptureTime(DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, data.getSnapshottime()));
         trailBo.setLocationCode(data.getDeviceip());
@@ -203,7 +203,7 @@ public class MultiSourceDataFlowService {
      * 卡口流水数据转换
      */
     private TrailBo convertFromFeeRecord(OdsLwzxsfsjFeeRecords01 data, TrailBo trailBo) {
-        trailBo.setPointUuid(data.getBigId());
+        trailBo.setPointUuid(String.valueOf(data.getBigId()));
         trailBo.setPlatenumber(data.getVehicleplate());
         trailBo.setCaptureTime(DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, data.getTranstime()));
         trailBo.setFeeRecord(data);
@@ -229,7 +229,7 @@ public class MultiSourceDataFlowService {
      * 收费站出口数据转换
      */
     private TrailBo convertFromFeeStationExit(OdsLwzxsfsjFeeStationExit01 data, TrailBo trailBo) {
-        trailBo.setPointUuid(data.getBigId());
+        trailBo.setPointUuid(String.valueOf(data.getBigId()));
         trailBo.setPlatenumber(data.getExvehicleid());
         trailBo.setCaptureTime(DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS, data.getExtime()));
         trailBo.setLocationCode(data.getExtolllaneid());

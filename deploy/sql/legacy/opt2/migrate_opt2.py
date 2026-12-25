@@ -525,6 +525,8 @@ def main() -> None:
             transform_weight(conn)
         if not only or "trail" in only:
             transform_trail(conn)
+        # 运行时只读解码辅助函数（IP/轴重/轨迹 codec v2），供 API MyBatis 与 JdbcTemplate 调用
+        run_sql_file(os.path.join(SQL_DIR, "007_runtime_helpers.sql"))
         write_progress(conn)
 
 

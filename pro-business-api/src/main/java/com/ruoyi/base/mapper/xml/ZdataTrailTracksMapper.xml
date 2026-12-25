@@ -52,98 +52,87 @@
 
     <select id="getLatestTrail" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            t.cid uuid,
-            t.envehicleid plateKey,
-            t.enaxlecount,
-            t.entime enterTime,
-            t.entolllaneid,
-            t.entollstationid,
-            t.entollstationname,
-            t.envehicleclass,
-            t.envehicleid,
-            t.envehicletype,
-            t.enweight,
-            t.extime exitTime,
-            t.extolllaneid,
-            t.extollstationid,
-            t.extollstationname,
-            t.exvehicleclass,
-            t.exvehicleid,
-            t.exvehicletype,
-            t.exweight,
-            t.trailpoints,
-            t.trailtype
+            encode(t.cid, 'hex') AS "uuid",
+            t.plate AS "plateKey",
+            t.en_axle_count AS "enaxlecount",
+            t.entime AS "enterTime",
+            t.en_lane_id::text AS "entolllaneid",
+            et.toll_code AS "entollstationid",
+            et.toll_name AS "entollstationname",
+            t.en_vehicle_class::text AS "envehicleclass",
+            t.plate AS "envehicleid",
+            t.en_vehicle_type::text AS "envehicletype",
+            t.en_weight AS "enweight",
+            t.extime AS "exitTime",
+            t.ex_lane_id::text AS "extolllaneid",
+            xt.toll_code AS "extollstationid",
+            xt.toll_name AS "extollstationname",
+            t.ex_vehicle_class::text AS "exvehicleclass",
+            t.plate AS "exvehicleid",
+            t.ex_vehicle_type::text AS "exvehicletype",
+            t.ex_weight AS "exweight",
+            jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
+            t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
+        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
+        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
         <where>
-
-        <!-- 跨省全程屏蔽 !-->
-        <if test="flag != null and flag == 'ksqcpb' ">
-            and t.trailtype = 0
-        </if>
-
-        <!-- 路段逃费 !-->
+        <if test="flag != null and flag == 'ksqcpb' "> and t.trail_type = 0 </if>
         <if test="flag != null and flag == 'ldtf' ">
-            and t.trailtype = 1
+            and t.trail_type = 1
             and EXISTS (
-            SELECT 1
-            FROM UNNEST(trailpoints) AS elem
-            WHERE (elem::json->>'sectionCode') in
-                <foreach collection="sectionList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+                SELECT 1 FROM jsonb_array_elements(jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate)::jsonb) AS elem
+                WHERE (elem->>'sectionCode') in
+                <foreach collection="sectionList" open="(" separator="," close=")" item="item">#{item}</foreach>
             )
         </if>
-
-        <!-- 时间查询范围 !-->
-         and t.extime >= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')
+         and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')
          and t.extime <![CDATA[<=]]> to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS')
-
         </where>
-        order by t.cid,t.extime
-        <if test="startNum != null ">  LIMIT #{startNum} </if>
-        <if test="endNum != null ">  OFFSET #{endNum} </if>
+        order by t.cid, t.extime
+        <if test="startNum != null"> LIMIT #{startNum}</if>
+        <if test="endNum != null"> OFFSET #{endNum}</if>
     </select>
 
     <select id="getHistoryTrail" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            t.cid uuid,
-            t.envehicleid plateKey,
-            t.enaxlecount,
-            t.entime enterTime,
-            t.entolllaneid,
-            t.entollstationid,
-            t.entollstationname,
-            t.envehicleclass,
-            t.envehicleid,
-            t.envehicletype,
-            t.enweight,
-            t.extime exitTime,
-            t.extolllaneid,
-            t.extollstationid,
-            t.extollstationname,
-            t.exvehicleclass,
-            t.exvehicleid,
-            t.exvehicletype,
-            t.exweight,
-            t.trailpoints
+            encode(t.cid, 'hex') AS "uuid",
+            t.plate AS "plateKey",
+            t.en_axle_count AS "enaxlecount",
+            t.entime AS "enterTime",
+            t.en_lane_id::text AS "entolllaneid",
+            et.toll_code AS "entollstationid",
+            et.toll_name AS "entollstationname",
+            t.en_vehicle_class::text AS "envehicleclass",
+            t.plate AS "envehicleid",
+            t.en_vehicle_type::text AS "envehicletype",
+            t.en_weight AS "enweight",
+            t.extime AS "exitTime",
+            t.ex_lane_id::text AS "extolllaneid",
+            xt.toll_code AS "extollstationid",
+            xt.toll_name AS "extollstationname",
+            t.ex_vehicle_class::text AS "exvehicleclass",
+            t.plate AS "exvehicleid",
+            t.ex_vehicle_type::text AS "exvehicletype",
+            t.ex_weight AS "exweight",
+            jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
+            t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
+        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
+        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
         <where>
-            <if test="carNo != null  and carNo != ''"> and t.envehicleid = #{carNo} </if>
-            <if test="applyTime1 != null  and applyTime1 != ''">and t.extime >= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
-            <if test="applyTime2 != null  and applyTime2 != ''">and t.extime <![CDATA[<=]]> to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS') </if>
-            <!-- 默认查询半年-->
+            <if test="carNo != null and carNo != ''"> and t.plate = #{carNo} </if>
+            <if test="applyTime1 != null and applyTime1 != ''"> and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
+            <if test="applyTime2 != null and applyTime2 != ''"> and t.extime <![CDATA[<=]]> to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS') </if>
             <if test="flag != null and flag == 'bannian' ">
-                and t.extime >= now() - interval '180 days' and t.extime <![CDATA[<=]]> now()
+                and t.extime &gt;= now() - interval '180 days' and t.extime <![CDATA[<=]]> now()
             </if>
-            <!-- 默认查询三天之前的-->
             <if test="flag != null and flag == 'yiyue' ">
-                and t.extime >= now() - interval '3 days' and t.extime <![CDATA[<=]]> now()
+                and t.extime &gt;= now() - interval '3 days' and t.extime <![CDATA[<=]]> now()
             </if>
             <if test="carNoList != null and carNoList.size() > 0">
-               and  t.envehicleid in
-                <foreach collection="carNoList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+               and t.plate in
+                <foreach collection="carNoList" open="(" separator="," close=")" item="item">#{item}</foreach>
             </if>
         </where>
     </select>
@@ -171,49 +160,39 @@
     <!-- 游标分页查询轨迹数据（高性能版本） -->
     <select id="getLatestTrailByCursor" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            t.cid uuid,
-            t.envehicleid plateKey,
-            t.enaxlecount,
-            t.entime enterTime,
-            t.entolllaneid,
-            t.entollstationid,
-            t.entollstationname,
-            t.envehicleclass,
-            t.envehicleid,
-            t.envehicletype,
-            t.enweight,
-            t.extime exitTime,
-            t.extolllaneid,
-            t.extollstationid,
-            t.extollstationname,
-            t.exvehicleclass,
-            t.exvehicleid,
-            t.exvehicletype,
-            t.exweight,
-            t.trailpoints,
-            t.trailtype
+            encode(t.cid, 'hex') AS "uuid",
+            t.plate AS "plateKey",
+            t.en_axle_count AS "enaxlecount",
+            t.entime AS "enterTime",
+            t.en_lane_id::text AS "entolllaneid",
+            et.toll_code AS "entollstationid",
+            et.toll_name AS "entollstationname",
+            t.en_vehicle_class::text AS "envehicleclass",
+            t.plate AS "envehicleid",
+            t.en_vehicle_type::text AS "envehicletype",
+            t.en_weight AS "enweight",
+            t.extime AS "exitTime",
+            t.ex_lane_id::text AS "extolllaneid",
+            xt.toll_code AS "extollstationid",
+            xt.toll_name AS "extollstationname",
+            t.ex_vehicle_class::text AS "exvehicleclass",
+            t.plate AS "exvehicleid",
+            t.ex_vehicle_type::text AS "exvehicletype",
+            t.ex_weight AS "exweight",
+            jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
+            t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
+        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
+        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
         <where>
-            <!-- 跨省全程屏蔽 !-->
-            and t.trailtype = 0
-
-            <!-- 时间查询范围 !-->
-            and t.extime >= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')
+            and t.trail_type = 0
+            and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')
             and t.extime <![CDATA[<=]]> to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS')
-
-            <!-- 游标条件：优先使用时间游标，只查询出站时间大于lastExitTime的数据 -->
-            <if test="lastExitTime != null">
-                and t.extime > #{lastExitTime}
-            </if>
-            <!-- 游标条件：备选使用ID游标，只查询ID大于lastId的数据 -->
-            <if test="lastId != null and lastId != ''">
-                and t.cid > #{lastId}
-            </if>
+            <if test="lastExitTime != null"> and t.extime &gt; #{lastExitTime}</if>
+            <if test="lastId != null and lastId != ''"> and encode(t.cid, 'hex') &gt; #{lastId}</if>
         </where>
         order by t.extime, t.cid
-        <if test="pageSize != null">
-            LIMIT #{pageSize}
-        </if>
+        <if test="pageSize != null"> LIMIT #{pageSize}</if>
     </select>
 
 

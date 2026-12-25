@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# 启动实测所需 Docker 容器：PG18(5433, 库 traffic) + Redis 单机(6379) + Redis 三主集群(7000/7001/7002)。
+# 幂等：已存在的容器不会重复创建；Redis 集群仅在未初始化时 create。
+set -euo pipefail
+
+PG_PASS="${PG_PASS:-pg-test-2026}"
+PG_IMAGE="${PG_IMAGE:-postgres:18}"
+REDIS_IMAGE="${REDIS_IMAGE:-redis:7}"
+
+if ! docker image inspect "$PG_IMAGE" >/dev/null 2>&1; then docker pull "$PG_IMAGE"; fi
+if ! docker image inspect "$REDIS_IMAGE" >/dev/null 2>&1; then docker pull "$REDIS_IMAGE"; fi
+
+if ! docker ps -a --format '{{.Names}}' | grep -qx cmt-pg18; then
+  docker run -d --name cmt-pg18 -p 5433:5432 \
+    -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai \
+    "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements
+fi
+docker start cmt-pg18 >/dev/null
+for i in $(seq 1 40); do
+  PGPASSWORD="$PG_PASS" psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -tAc 'select 1' >/dev/null 2>&1 && break
+  sleep 1
+done
+PGPASSWORD="$PG_PASS" psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -tAc 'select version()'
+
+if ! docker ps -a --format '{{.Names}}' | grep -qx redis-single; then
+  docker run -d --name redis-single --network host "$REDIS_IMAGE" redis-server --appendonly no
+fi
+docker start redis-single >/dev/null
+
+for port in 7000 7001 7002; do
+  name="redis-cluster-$port"
+  if ! docker ps -a --format '{{.Names}}' | grep -qx "$name"; then
+    docker run -d --name "$name" --network host "$REDIS_IMAGE" \
+      redis-server --port "$port" --cluster-enabled yes --cluster-config-file "nodes-$port.conf" \
+      --cluster-node-timeout 5000 --appendonly no
+  fi
+  docker start "$name" >/dev/null
+done
+sleep 2
+state=$(docker exec redis-cluster-7000 redis-cli -p 7000 cluster info 2>/dev/null | grep cluster_state | tr -d '\r' || true)
+if [ "$state" != "cluster_state:ok" ]; then
+  yes yes | docker exec -i redis-cluster-7000 redis-cli -p 7000 --cluster create \
+    127.0.0.1:7000 127.0.0.1:7001 127.0.0.1:7002 --cluster-replicas 0 >/dev/null
+fi
+sleep 2
+docker exec redis-single redis-cli -p 6379 ping
+docker exec redis-cluster-7000 redis-cli -p 7000 cluster info | grep cluster_state
+echo "[00_start_containers] done"

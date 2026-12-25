@@ -152,39 +152,55 @@ public class EsBackfillService {
         String time = table.getTimeField();
         String pk = table.getPkField();
         String sql;
+        Object[] args;
         switch (table) {
             case SNAPSHOT:
-                sql = "SELECT * FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t "
+                sql = TrafficDocumentLoader.SNAPSHOT_SELECT + TrafficDocumentLoader.SNAPSHOT_FROM
                         + "WHERE t." + time + " >= ? AND t." + time + " < ? "
-                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk + " > ?)) "
+                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk
+                        + " > CAST(COALESCE(NULLIF(?, ''), '0') AS bigint))) "
                         + "ORDER BY t." + time + ", t." + pk + " LIMIT ?";
+                args = new Object[]{
+                        TrafficTimeUtils.toDbTimestamp(start), TrafficTimeUtils.toDbTimestamp(end),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        cursorPk == null ? "" : cursorPk, limit
+                };
                 break;
             case FEE:
-                sql = "SELECT t.*, g.gantry_name AS gantryname, g.section_code AS sectioncode "
-                        + "FROM jl_data01.ods_lwzxsfsj_fee_records_01 t "
-                        + "LEFT JOIN jl_data01.ods_szdn_gantry g ON t.gantryid = g.gantry_code "
+                sql = TrafficDocumentLoader.FEE_SELECT + TrafficDocumentLoader.FEE_FROM
                         + "WHERE t." + time + " >= ? AND t." + time + " < ? "
-                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk + " > ?)) "
+                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk
+                        + " > CAST(COALESCE(NULLIF(?, ''), '0') AS bigint))) "
                         + "ORDER BY t." + time + ", t." + pk + " LIMIT ?";
+                args = new Object[]{
+                        TrafficTimeUtils.toDbTimestamp(start), TrafficTimeUtils.toDbTimestamp(end),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        cursorPk == null ? "" : cursorPk, limit
+                };
                 break;
             case TRAIL:
-                sql = "SELECT cid, envehicleid, exvehicleid, entime, extime, enaxlecount, "
-                        + "envehicleclass, envehicletype, exvehicleclass, exvehicletype, "
-                        + "enweight, exweight, entolllaneid, extolllaneid, entollstationid, "
-                        + "extollstationid, entollstationname, extollstationname, trailtype, trailpoints "
-                        + "FROM jl_data01.zdata_trail_fitting t "
+                sql = TrafficDocumentLoader.TRAIL_SELECT + TrafficDocumentLoader.TRAIL_FROM
                         + "WHERE t." + time + " >= ? AND t." + time + " < ? "
-                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk + " > ?)) "
+                        + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk
+                        + " > CASE WHEN ? = '' THEN ''::bytea ELSE decode(?, 'hex') END)) "
                         + "ORDER BY t." + time + ", t." + pk + " LIMIT ?";
+                String hex = cursorPk == null ? "" : cursorPk.replace("-", "");
+                if (!hex.isEmpty() && !hex.matches("[0-9a-fA-F]{32}")) {
+                    hex = "";
+                }
+                hex = hex.toLowerCase();
+                args = new Object[]{
+                        TrafficTimeUtils.toDbTimestamp(start), TrafficTimeUtils.toDbTimestamp(end),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        TrafficTimeUtils.toDbTimestamp(cursorTime),
+                        hex, hex, limit
+                };
                 break;
             default:
                 return new ArrayList<>();
         }
-        Object[] args = new Object[]{
-                TrafficTimeUtils.toDbTimestamp(start), TrafficTimeUtils.toDbTimestamp(end),
-                TrafficTimeUtils.toDbTimestamp(cursorTime),
-                TrafficTimeUtils.toDbTimestamp(cursorTime), cursorPk, limit
-        };
         RowMapper<Map<String, Object>> mapper = (rs, rowNum) -> {
             Map<String, Object> row = new LinkedHashMap<>();
             ResultSetMetaData meta = rs.getMetaData();

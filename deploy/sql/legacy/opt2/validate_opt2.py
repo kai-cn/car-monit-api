@@ -33,7 +33,7 @@ TABLES = [
 
 # 扩展明细表（重设计）：(主表, 扩展表 shadow 名, 期望列数, {ext列: (legacy列, 类型kind)})
 # kind: text=直接文本/数值同尺度；smallint_text=文本整数→smallint；json=jsonb 归一化比较；
-#       int_text=legacy numeric 按元 round 整数化→integer；bigint_text=同口径→bigint（超 int4 余额列）
+#       int_text=legacy 原值按分整数化→integer（单位：分，不乘100）；bigint_text=同口径→bigint（超 int4 余额列）
 EXT_SPECS = {
     "ods_rt_szdn_snapshot_flow_provcapture_addcode": (
         "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2", 9, {
@@ -497,6 +497,43 @@ def main() -> None:
         out["code_map"] = {
             d: n for d, n in cur.execute("SELECT domain, count(*) FROM opt2_code_map GROUP BY 1 ORDER BY 1").fetchall()
         }
+        # 16. feeRecords 金额单位=「分」原值守恒校验（不乘 100、不除 100、不舍入丢值）
+        for lcol, ocol in [("fee", "fee"), ("payfee", "pay_fee"),
+                           ("discountfee", "discount_fee"), ("transfee", "trans_fee")]:
+            mism = scalar(cur, f"""
+                SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01 l
+                JOIN opt2_id_map m ON m.table_name='ods_lwzxsfsj_fee_records_01' AND m.old_key=l.big_id
+                JOIN jl_data01.ods_lwzxsfsj_fee_records_01_opt2 o ON o.big_id=m.new_big_id
+                WHERE round(l.{lcol})::integer IS DISTINCT FROM o.{ocol}""")
+            check(cur, f"fee_fen_row_exact:{lcol}->{ocol}", 0, mism)
+            lsum = scalar(cur, f"SELECT sum({lcol})::numeric(20,2)::text FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+            osum = scalar(cur, f"SELECT sum({ocol})::numeric(20,2)::text FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2")
+            check(cur, f"fee_fen_sum_conserved:{lcol}->{ocol}", lsum, osum)
+            lmax = scalar(cur, f"SELECT max({lcol})::numeric(20,2)::text FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+            omax = scalar(cur, f"SELECT max({ocol})::numeric(20,2)::text FROM jl_data01.ods_lwzxsfsj_fee_records_01_opt2")
+            check(cur, f"fee_fen_max_preserved:{lcol}->{ocol}", lmax, omax)
+
+        # 17. 运行时解码函数（007_runtime_helpers.sql）自检
+        check(cur, "helper_int2ip_roundtrip", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode l
+            JOIN opt2_id_map m ON m.table_name='ods_rt_szdn_snapshot_flow_addcode' AND m.old_key=l.big_id
+            JOIN jl_data01.ods_rt_szdn_snapshot_flow_addcode_opt2 o ON o.big_id=m.new_big_id
+            WHERE o.device_ip IS NOT NULL AND jl_data01.opt2_int2ip(o.device_ip) <> btrim(l.deviceip)"""))
+        check(cur, "helper_axle_json_count", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_opt2 o
+            WHERE o.axle_weights_bin IS NOT NULL
+              AND COALESCE(json_array_length(jl_data01.opt2_axle_array_json(o.axle_weights_bin)::json), -1)
+                  <> get_byte(o.axle_weights_bin, 0)"""))
+        check(cur, "helper_trail_json_length_eq_point_count", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.zdata_trail_fitting_opt2 o
+            WHERE COALESCE(json_array_length(jl_data01.opt2_trailpoints_json(o.trailpoints_bin, o.plate)::json), -1)
+                  <> o.point_count"""))
+        check(cur, "helper_trail_json_required_keys", 0, scalar(cur, """
+            SELECT count(*) FROM jl_data01.zdata_trail_fitting_opt2 o,
+            LATERAL json_array_elements(jl_data01.opt2_trailpoints_json(o.trailpoints_bin, o.plate)::json) AS e(elem)
+            WHERE e.elem->>'pointUuid' IS NULL OR e.elem->>'locationId' IS NULL
+               OR e.elem->>'locationCode' IS NULL OR e.elem->>'captureTime' IS NULL"""))
+
         out["passed"] = sum(1 for r in results if r["passed"])
         out["failed"] = sum(1 for r in results if not r["passed"])
         out["failed_checks"] = [r for r in results if not r["passed"]]

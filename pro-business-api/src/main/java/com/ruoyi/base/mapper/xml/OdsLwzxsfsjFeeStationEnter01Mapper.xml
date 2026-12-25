@@ -3,139 +3,115 @@
 <mapper namespace="com.ruoyi.base.mapper.OdsLwzxsfsjFeeStationEnter01Mapper">
 
     <resultMap type="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationEnter01" id="OdsLwzxsfsjFeeStationEnter01Result">
-        <result property="bigId"    column="big_id"    />
-        <result property="cardid"    column="cardid"    />
-        <result property="electricalpercentage"    column="electricalpercentage"    />
-        <result property="enaxlecount"    column="enaxlecount"    />
-        <result property="entime"    column="entime"    />
-        <result property="entolllanehex"    column="entolllanehex"    />
-        <result property="entolllaneid"    column="entolllaneid"    />
-        <result property="entollstationid"    column="entollstationid"    />
-        <result property="enweight"    column="enweight"    />
-        <result property="identifyvehicleid"    column="identifyvehicleid"    />
-        <result property="lanetype"    column="lanetype"    />
-        <result property="mediatype"    column="mediatype"    />
-        <result property="operid"    column="operid"    />
-        <result property="operationmedia"    column="operationmedia"    />
-        <result property="params"    column="params"    />
-        <result property="passid"    column="passid"    />
-        <result property="receivetime"    column="receivetime"    />
-        <result property="shift"    column="shift"    />
-        <result property="signstatus"    column="signstatus"    />
-        <result property="specialtype"    column="specialtype"    />
-        <result property="tac"    column="tac"    />
-        <result property="terminalno"    column="terminalno"    />
-        <result property="terminaltransno"    column="terminaltransno"    />
-        <result property="transfee"    column="transfee"    />
-        <result property="transtype"    column="transtype"    />
-        <result property="vcount"    column="vcount"    />
-        <result property="vehicleclass"    column="vehicleclass"    />
-        <result property="vehicleid"    column="vehicleid"    />
-        <result property="vehiclesign"    column="vehiclesign"    />
-        <result property="vehiclesignid"    column="vehiclesignid"    />
-        <result property="vehicletype"    column="vehicletype"    />
-        <result property="loadTime"    column="load_time"    />
-        <result property="gradeLevel"    column="grade_level"    />
-        <result property="cid"    column="cid"    />
-
-
+        <result property="bigId" column="bigId"/>
+        <result property="enaxlecount" column="enaxlecount"/>
+        <result property="entime" column="entime"/>
+        <result property="entolllaneid" column="entolllaneid"/>
+        <result property="entollstationid" column="entollstationid"/>
+        <result property="enweight" column="enweight"/>
+        <result property="lanetype" column="lanetype"/>
+        <result property="mediatype" column="mediatype"/>
+        <result property="operid" column="operid"/>
+        <result property="receivetime" column="receivetime"/>
+        <result property="shift" column="shift"/>
+        <result property="terminalno" column="terminalno"/>
+        <result property="terminaltransno" column="terminaltransno"/>
+        <result property="transfee" column="transfee"/>
+        <result property="transtype" column="transtype"/>
+        <result property="vehicleclass" column="vehicleclass"/>
+        <result property="vehicletype" column="vehicletype"/>
+        <result property="identifyvehicleid" column="identifyvehicleid"/>
+        <result property="vehicleid" column="vehicleid"/>
+        <result property="loadTime" column="loadTime"/>
+        <result property="gradeLevel" column="gradeLevel"/>
+        <result property="cardid" column="cardid"/>
+        <result property="electricalpercentage" column="electricalpercentage"/>
+        <result property="specialtype" column="specialtype"/>
+        <result property="tac" column="tac"/>
+        <result property="vcount" column="vcount"/>
+        <result property="vehiclesign" column="vehiclesign"/>
+        <result property="vehiclesignid" column="vehiclesignid"/>
     </resultMap>
 
     <sql id="selectOdsLwzxsfsjFeeStationEnter01Vo">
-        t.big_id,
-        t.cardid,
-        t.electricalpercentage,
-        t.enaxlecount,
-        t.entime,
-        t.entolllanehex,
-        t.entolllaneid,
-        t.entollstationid,
-        t.enweight,
-        t.id,
-        t.identifyvehicleid,
-        t.lanetype,
-        t.mediatype,
-        t.operid,
-        t.operationmedia,
-        t.params,
-        t.passid,
-        t.receivetime,
-        t.shift,
-        t.signstatus,
-        t.specialtype,
-        t.tac,
-        t.terminalno,
-        t.terminaltransno,
-        t.transfee,
-        t.transtype,
-        t.vcount,
-        t.vehicleclass,
-        t.vehicleid,
-        t.vehiclesign,
-        t.vehiclesignid,
-        t.vehicletype,
-        t.load_time,
-        t.grade_level,
-        t.cid
+        t.big_id AS "bigId",
+        t.axle_count AS enaxlecount,
+        t.entime AS entime,
+        t.entry_lane_id::text AS entolllaneid,
+        dt.toll_code AS entollstationid,
+        t.en_weight AS enweight,
+        t.lane_type::text AS lanetype,
+        t.media_type::text AS mediatype,
+        t.oper_id::text AS operid,
+        t.receivetime AS receivetime,
+        t.shift::text AS shift,
+        upper(to_hex(t.terminal_no)) AS terminalno,
+        upper(to_hex(t.terminal_trans_no)) AS terminaltransno,
+        t.trans_fee AS transfee,
+        t.trans_type::text AS transtype,
+        t.vehicle_class::text AS vehicleclass,
+        t.vehicle_type::text AS vehicletype,
+        t.plate AS identifyvehicleid,
+        t.plate AS vehicleid,
+        t.load_time AS "loadTime",
+        t.grade_level::text AS "gradeLevel",
+        e.card_id::text AS cardid,
+        e.electrical_percentage AS electricalpercentage,
+        e.special_type::text AS specialtype,
+        e.tac::text AS tac,
+        e.vcount AS vcount,
+        e.vehicle_sign::text AS vehiclesign,
+        e.vehicle_sign_id::text AS vehiclesignid
     </sql>
 
+    <sql id="opt2From">
+FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01 t
+        LEFT JOIN jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext e ON e.big_id = t.big_id
+        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = t.entry_station_id
+    </sql>
 
     <select id="selectOdsLwzxsfsjFeeStationEnter01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationEnter01" resultMap="OdsLwzxsfsjFeeStationEnter01Result">
         SELECT
         <include refid="selectOdsLwzxsfsjFeeStationEnter01Vo"/>
-        FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01 t
+        <include refid="opt2From"/>
         <where>
-        <if test="bigId != null "> and t.big_id = #{bigId}</if>
-        <if test="cardid != null  and cardid != ''"> and t.cardid = #{cardid}</if>
-        <if test="electricalpercentage != null "> and t.electricalpercentage = #{electricalpercentage}</if>
-        <if test="enaxlecount != null "> and t.enaxlecount = #{enaxlecount}</if>
-        <if test="entime != null "> and t.entime = #{entime}</if>
-        <if test="entolllanehex != null  and entolllanehex != ''"> and t.entolllanehex = #{entolllanehex}</if>
-        <if test="entolllaneid != null  and entolllaneid != ''"> and t.entolllaneid = #{entolllaneid}</if>
-        <if test="entollstationid != null  and entollstationid != ''"> and t.entollstationid = #{entollstationid}</if>
-        <if test="enweight != null "> and t.enweight = #{enweight}</if>
-        <if test="identifyvehicleid != null  and identifyvehicleid != ''"> and t.identifyvehicleid = #{identifyvehicleid}</if>
-        <if test="lanetype != null  and lanetype != ''"> and t.lanetype = #{lanetype}</if>
-        <if test="mediatype != null  and mediatype != ''"> and t.mediatype = #{mediatype}</if>
-        <if test="operid != null  and operid != ''"> and t.operid = #{operid}</if>
-        <if test="operationmedia != null  and operationmedia != ''"> and t.operationmedia = #{operationmedia}</if>
-        <if test="params != null  and params != ''"> and t.params = #{params}</if>
-        <if test="passid != null  and passid != ''"> and t.passid = #{passid}</if>
-        <if test="receivetime != null "> and t.receivetime = #{receivetime}</if>
-        <if test="shift != null  and shift != ''"> and t.shift = #{shift}</if>
-        <if test="signstatus != null  and signstatus != ''"> and t.signstatus = #{signstatus}</if>
-        <if test="specialtype != null  and specialtype != ''"> and t.specialtype = #{specialtype}</if>
-        <if test="tac != null  and tac != ''"> and t.tac = #{tac}</if>
-        <if test="terminalno != null  and terminalno != ''"> and t.terminalno = #{terminalno}</if>
-        <if test="terminaltransno != null  and terminaltransno != ''"> and t.terminaltransno = #{terminaltransno}</if>
-        <if test="transfee != null "> and t.transfee = #{transfee}</if>
-        <if test="transtype != null  and transtype != ''"> and t.transtype = #{transtype}</if>
-        <if test="vcount != null "> and t.vcount = #{vcount}</if>
-        <if test="vehicleclass != null  and vehicleclass != ''"> and t.vehicleclass = #{vehicleclass}</if>
-        <if test="vehicleid != null  and vehicleid != ''"> and t.vehicleid = #{vehicleid}</if>
-        <if test="vehiclesign != null  and vehiclesign != ''"> and t.vehiclesign = #{vehiclesign}</if>
-        <if test="vehiclesignid != null  and vehiclesignid != ''"> and t.vehiclesignid = #{vehiclesignid}</if>
-        <if test="vehicletype != null  and vehicletype != ''"> and t.vehicletype = #{vehicletype}</if>
-        <if test="loadTime != null "> and t.load_time = #{loadTime}</if>
-        <if test="gradeLevel != null  and gradeLevel != ''"> and t.grade_level = #{gradeLevel}</if>
-        <if test="cidList != null and cidList.size() > 0">
-            and cid in
-            <foreach collection="cidList" open="(" separator="," close=")" item="item">
-                #{item}
-            </foreach>
-        </if>
-        <if test="cid != null and cid != ''">
-            and t.cid = #{cid}
-        </if>
+            <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="enaxlecount != null"> and (t.axle_count) = #{enaxlecount}</if>
+            <if test="entime != null"> and (t.entime) = #{entime}</if>
+            <if test="entolllaneid != null and entolllaneid != ''"> and ((t.entry_lane_id::text))::text = #{entolllaneid}</if>
+            <if test="entollstationid != null and entollstationid != ''"> and dt.toll_code = #{entollstationid}</if>
+            <if test="enweight != null"> and (t.en_weight) = #{enweight}</if>
+            <if test="lanetype != null and lanetype != ''"> and ((t.lane_type::text))::text = #{lanetype}</if>
+            <if test="mediatype != null and mediatype != ''"> and ((t.media_type::text))::text = #{mediatype}</if>
+            <if test="operid != null and operid != ''"> and ((t.oper_id::text))::text = #{operid}</if>
+            <if test="receivetime != null"> and (t.receivetime) = #{receivetime}</if>
+            <if test="shift != null and shift != ''"> and ((t.shift::text))::text = #{shift}</if>
+            <if test="terminalno != null and terminalno != ''"> and ((upper(to_hex(t.terminal_no))))::text = #{terminalno}</if>
+            <if test="terminaltransno != null and terminaltransno != ''"> and ((upper(to_hex(t.terminal_trans_no))))::text = #{terminaltransno}</if>
+            <if test="transfee != null"> and (t.trans_fee) = #{transfee}</if>
+            <if test="transtype != null and transtype != ''"> and ((t.trans_type::text))::text = #{transtype}</if>
+            <if test="vehicleclass != null and vehicleclass != ''"> and ((t.vehicle_class::text))::text = #{vehicleclass}</if>
+            <if test="vehicletype != null and vehicletype != ''"> and ((t.vehicle_type::text))::text = #{vehicletype}</if>
+            <if test="identifyvehicleid != null and identifyvehicleid != ''"> and t.plate like concat('%', #{identifyvehicleid}, '%')</if>
+            <if test="vehicleid != null and vehicleid != ''"> and ((t.plate))::text like concat('%', #{vehicleid}, '%')</if>
+            <if test="loadTime != null"> and (t.load_time) = #{loadTime}</if>
+            <if test="gradeLevel != null and gradeLevel != ''"> and ((t.grade_level::text))::text = #{gradeLevel}</if>
+            <if test="cardid != null and cardid != ''"> and ((e.card_id::text))::text = #{cardid}</if>
+            <if test="electricalpercentage != null"> and (e.electrical_percentage) = #{electricalpercentage}</if>
+            <if test="specialtype != null and specialtype != ''"> and ((e.special_type::text))::text = #{specialtype}</if>
+            <if test="tac != null and tac != ''"> and ((e.tac::text))::text = #{tac}</if>
+            <if test="vcount != null"> and (e.vcount) = #{vcount}</if>
+            <if test="vehiclesign != null and vehiclesign != ''"> and ((e.vehicle_sign::text))::text = #{vehiclesign}</if>
+            <if test="vehiclesignid != null and vehiclesignid != ''"> and ((e.vehicle_sign_id::text))::text = #{vehiclesignid}</if>
         </where>
+        order by t.big_id desc
     </select>
 
     <select id="selectOdsLwzxsfsjFeeStationEnter01ById" parameterType="Long" resultMap="OdsLwzxsfsjFeeStationEnter01Result">
-         select
-         <include refid="selectOdsLwzxsfsjFeeStationEnter01Vo"/>
-         from jl_data01.ods_lwzxsfsj_fee_station_enter_01 t
-         where t.big_id = #{bigId}
+        select
+        <include refid="selectOdsLwzxsfsjFeeStationEnter01Vo"/>
+        <include refid="opt2From"/>
+        where t.big_id = #{bigId}
     </select>
-
 
 </mapper>

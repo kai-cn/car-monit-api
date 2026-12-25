@@ -502,32 +502,17 @@ public class UnifiedQueryService {
         Map<String, String> m = new java.util.HashMap<>();
         switch (ds) {
             case SNAPSHOT:
-                // 门架抓拍表：这几个维度都是物理列（实体里均有对应字段）
-                m.put("platenumber", "platenumber");
-                m.put("orgname", "orgname");
-                m.put("sectionname", "sectionname");
-                m.put("roadname", "roadname");
-                m.put("gantryname", "gantryname");
-                m.put("tollname", "tollname");
-                break;
             case FEE:
-                // 收费流水表：只有车牌是真实物理列。orgname/sectionname/roadname/
-                // gantryname/tollname 在实体里都是 @TableField(exist=false)（仅请求参数
-                // 绑定用），物理表无这些列——它们在 ES 里由文档构建器派生，降级路径
-                // 无法过滤，必须跳过（复审 B3：套到 SQL 会生成非法列名）。
-                m.put("platenumber", "vehicleplate");
-                break;
             case TRAIL:
-                m.put("platenumber", "envehicleid");
-                // 轨迹表只有出入口站点两个真实列；org/section/road/gantry 仅存于 ES 派生数组，
-                // 这里不映射 -> 调用方跳过（ES 路径仍可用，降级是有损的，日志会告警）
-                m.put("tollname", "entollstationname|extollstationname");
+                // opt2 三表主表物理车牌列统一为 plate（维度名称/收费站名在关联维度表中，MP 单表 QueryWrapper 不做无连接过滤）
+                m.put("platenumber", "plate");
                 break;
             default:
                 break;
         }
         return m;
     }
+
 
     // ============================================================
     // 元数据映射

@@ -18,6 +18,9 @@ import com.ruoyi.base.domain.OdsSzdnSection;
 import com.ruoyi.base.domain.OdsSzdnToll;
 import com.ruoyi.base.domain.OdsYhglVBaseOrg;
 import com.ruoyi.base.domain.TrailBo;
+import com.ruoyi.base.domain.ZdataTrailFitting;
+import com.ruoyi.base.mapper.ZdataTrailFittingMapper;
+import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,8 +45,10 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1/internal")
-public class InternalTrafficQueryController {
+public class InternalTrafficQueryController extends BaseController {
 
+    @Autowired
+    private ZdataTrailFittingMapper zdataTrailFittingMapper;
     @Autowired
     private OdsRtSzdnSnapshotFlowAddcodeController snapshotController;
     @Autowired
@@ -116,6 +121,20 @@ public class InternalTrafficQueryController {
     @GetMapping("/base/feerecords/{bigId}")
     public OdsLwzxsfsjFeeRecords01 feeDetail(@PathVariable("bigId") String bigId) {
         return feeRecordsController.getInfo(bigId);
+    }
+
+    // ---------------- 拟合轨迹（直连 opt2 Mapper，不依赖 ES） ----------------
+
+    @GetMapping("/base/fitting/list")
+    public TableDataInfo fittingList(ZdataTrailFitting query) {
+        startPage();
+        List<ZdataTrailFitting> list = zdataTrailFittingMapper.selectZdataTrailFittingList(query);
+        return getDataTable(list);
+    }
+
+    @GetMapping("/base/fitting/{cid}")
+    public AjaxResult fittingDetail(@PathVariable("cid") String cid) {
+        return AjaxResult.success(zdataTrailFittingMapper.selectZdataTrailFittingById(cid));
     }
 
     // ---------------- 轨迹查询 ----------------

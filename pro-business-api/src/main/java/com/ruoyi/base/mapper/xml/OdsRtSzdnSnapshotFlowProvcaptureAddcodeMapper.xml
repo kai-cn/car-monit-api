@@ -3,285 +3,271 @@
 <mapper namespace="com.ruoyi.base.mapper.OdsRtSzdnSnapshotFlowProvcaptureAddcodeMapper">
 
     <resultMap type="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowProvcaptureAddcode" id="OdsRtSzdnSnapshotFlowProvcaptureAddcodeResult">
-        <result property="bigId"    column="big_id"    />
-        <result property="deviceip"    column="deviceip"    />
-        <result property="tailcapturetimeunix"    column="tailcapturetimeunix"    />
-        <result property="tailcapturetime"    column="tailcapturetime"    />
-        <result property="extendattribute"    column="extendattribute"    />
-        <result property="smallsideimagewidth"    column="smallsideimagewidth"    />
-        <result property="axletype"    column="axletype"    />
-        <result property="smallsideimageheight"    column="smallsideimageheight"    />
-        <result property="platecolorcode"    column="platecolorcode"    />
-        <result property="platecolor"    column="platecolor"    />
-        <result property="cover"    column="cover"    />
-        <result property="averageauthoritative"    column="averageauthoritative"    />
-        <result property="headlanecode"    column="headlanecode"    />
-        <result property="specialvehicle"    column="specialvehicle"    />
-        <result property="carlength"    column="carlength"    />
-        <result property="resulttype"    column="resulttype"    />
-        <result property="carhight"    column="carhight"    />
-        <result property="carmodelscode"    column="carmodelscode"    />
-        <result property="carmodels"    column="carmodels"    />
-        <result property="laneposition"    column="laneposition"    />
-        <result property="firstauthoritative"    column="firstauthoritative"    />
-        <result property="tailplateimageheight"    column="tailplateimageheight"    />
-        <result property="axlecount"    column="axlecount"    />
-        <result property="plateimagewidth"    column="plateimagewidth"    />
-        <result property="specialclass"    column="specialclass"    />
-        <result property="tailplatenumber"    column="tailplatenumber"    />
-        <result property="tailimage"    column="tailimage"    />
-        <result property="sidecapturetimeunix"    column="sidecapturetimeunix"    />
-        <result property="sidecapturetime"    column="sidecapturetime"    />
-        <result property="sidelanecode"    column="sidelanecode"    />
-        <result property="wheelbase"    column="wheelbase"    />
-        <result property="attached"    column="attached"    />
-        <result property="wheelcount"    column="wheelcount"    />
-        <result property="guid"    column="guid"    />
-        <result property="sideimagewidth"    column="sideimagewidth"    />
-        <result property="plateimageheight"    column="plateimageheight"    />
-        <result property="datasource"    column="datasource"    />
-        <result property="carclass"    column="carclass"    />
-        <result property="gantryid"    column="gantryid"    />
-        <result property="smallsideimage"    column="smallsideimage"    />
-        <result property="headimageheight"    column="headimageheight"    />
-        <result property="sidescenetypecode"    column="sidescenetypecode"    />
-        <result property="sidescenetype"    column="sidescenetype"    />
-        <result property="tailimagewidth"    column="tailimagewidth"    />
-        <result property="envstate"    column="envstate"    />
-        <result property="headscenetypecode"    column="headscenetypecode"    />
-        <result property="headscenetype"    column="headscenetype"    />
-        <result property="sidedrivingdirectioncode"    column="sidedrivingdirectioncode"    />
-        <result property="sidedrivingdirection"    column="sidedrivingdirection"    />
-        <result property="sideimageheight"    column="sideimageheight"    />
-        <result property="speed"    column="speed"    />
-        <result property="tailplateimage"    column="tailplateimage"    />
-        <result property="headdrivingdirectioncode"    column="headdrivingdirectioncode"    />
-        <result property="headdrivingdirection"    column="headdrivingdirection"    />
-        <result property="cartype"    column="cartype"    />
-        <result property="plateimage"    column="plateimage"    />
-        <result property="changelane"    column="changelane"    />
-        <result property="sideimage"    column="sideimage"    />
-        <result property="tailplateposition"    column="tailplateposition"    />
-        <result property="headimagewidth"    column="headimagewidth"    />
-        <result property="headimage"    column="headimage"    />
-        <result property="carweight"    column="carweight"    />
-        <result property="tailimageheight"    column="tailimageheight"    />
-        <result property="devicecode"    column="devicecode"    />
-        <result property="platenumber"    column="platenumber"    />
-        <result property="tailplatecolorcode"    column="tailplatecolorcode"    />
-        <result property="tailplatecolor"    column="tailplatecolor"    />
-        <result property="uploadtimeunix"    column="uploadtimeunix"    />
-        <result property="uploadtime"    column="uploadtime"    />
-        <result property="impostoraxlecount"    column="impostoraxlecount"    />
-        <result property="taillanecode"    column="taillanecode"    />
-        <result property="siteid"    column="siteid"    />
-        <result property="headcapturetimeunix"    column="headcapturetimeunix"    />
-        <result property="headcapturetime"    column="headcapturetime"    />
-        <result property="plateposition"    column="plateposition"    />
-        <result property="tailplateimagewidth"    column="tailplateimagewidth"    />
-        <result property="loadtime"    column="loadtime"    />
-        <result property="gradelevel"    column="gradelevel"    />
-        <result property="datauuid"    column="datauuid"    />
-        <result property="reserve1"    column="reserve1"    />
-        <result property="reserve2"    column="reserve2"    />
-        <result property="reserve3"    column="reserve3"    />
-
+        <result property="bigId" column="bigId"/>
+        <result property="deviceip" column="deviceip"/>
+        <result property="tailcapturetimeunix" column="tailcapturetimeunix"/>
+        <result property="tailcapturetime" column="tailcapturetime"/>
+        <result property="extendattribute" column="extendattribute"/>
+        <result property="smallsideimagewidth" column="smallsideimagewidth"/>
+        <result property="axletype" column="axletype"/>
+        <result property="smallsideimageheight" column="smallsideimageheight"/>
+        <result property="platecolorcode" column="platecolorcode"/>
+        <result property="platecolor" column="platecolor"/>
+        <result property="cover" column="cover"/>
+        <result property="averageauthoritative" column="averageauthoritative"/>
+        <result property="headlanecode" column="headlanecode"/>
+        <result property="specialvehicle" column="specialvehicle"/>
+        <result property="carlength" column="carlength"/>
+        <result property="resulttype" column="resulttype"/>
+        <result property="carhight" column="carhight"/>
+        <result property="carmodelscode" column="carmodelscode"/>
+        <result property="carmodels" column="carmodels"/>
+        <result property="laneposition" column="laneposition"/>
+        <result property="firstauthoritative" column="firstauthoritative"/>
+        <result property="tailplateimageheight" column="tailplateimageheight"/>
+        <result property="axlecount" column="axlecount"/>
+        <result property="plateimagewidth" column="plateimagewidth"/>
+        <result property="specialclass" column="specialclass"/>
+        <result property="tailplatenumber" column="tailplatenumber"/>
+        <result property="tailimage" column="tailimage"/>
+        <result property="sidecapturetimeunix" column="sidecapturetimeunix"/>
+        <result property="sidecapturetime" column="sidecapturetime"/>
+        <result property="sidelanecode" column="sidelanecode"/>
+        <result property="wheelbase" column="wheelbase"/>
+        <result property="attached" column="attached"/>
+        <result property="wheelcount" column="wheelcount"/>
+        <result property="guid" column="guid"/>
+        <result property="sideimagewidth" column="sideimagewidth"/>
+        <result property="plateimageheight" column="plateimageheight"/>
+        <result property="datasource" column="datasource"/>
+        <result property="carclass" column="carclass"/>
+        <result property="gantryid" column="gantryid"/>
+        <result property="smallsideimage" column="smallsideimage"/>
+        <result property="headimageheight" column="headimageheight"/>
+        <result property="sidescenetypecode" column="sidescenetypecode"/>
+        <result property="sidescenetype" column="sidescenetype"/>
+        <result property="tailimagewidth" column="tailimagewidth"/>
+        <result property="envstate" column="envstate"/>
+        <result property="headscenetypecode" column="headscenetypecode"/>
+        <result property="headscenetype" column="headscenetype"/>
+        <result property="sidedrivingdirectioncode" column="sidedrivingdirectioncode"/>
+        <result property="sidedrivingdirection" column="sidedrivingdirection"/>
+        <result property="sideimageheight" column="sideimageheight"/>
+        <result property="speed" column="speed"/>
+        <result property="tailplateimage" column="tailplateimage"/>
+        <result property="headdrivingdirectioncode" column="headdrivingdirectioncode"/>
+        <result property="headdrivingdirection" column="headdrivingdirection"/>
+        <result property="cartype" column="cartype"/>
+        <result property="plateimage" column="plateimage"/>
+        <result property="changelane" column="changelane"/>
+        <result property="sideimage" column="sideimage"/>
+        <result property="tailplateposition" column="tailplateposition"/>
+        <result property="headimagewidth" column="headimagewidth"/>
+        <result property="headimage" column="headimage"/>
+        <result property="carweight" column="carweight"/>
+        <result property="tailimageheight" column="tailimageheight"/>
+        <result property="devicecode" column="devicecode"/>
+        <result property="platenumber" column="platenumber"/>
+        <result property="tailplatecolorcode" column="tailplatecolorcode"/>
+        <result property="tailplatecolor" column="tailplatecolor"/>
+        <result property="uploadtimeunix" column="uploadtimeunix"/>
+        <result property="uploadtime" column="uploadtime"/>
+        <result property="impostoraxlecount" column="impostoraxlecount"/>
+        <result property="taillanecode" column="taillanecode"/>
+        <result property="siteid" column="siteid"/>
+        <result property="headcapturetimeunix" column="headcapturetimeunix"/>
+        <result property="headcapturetime" column="headcapturetime"/>
+        <result property="plateposition" column="plateposition"/>
+        <result property="tailplateimagewidth" column="tailplateimagewidth"/>
+        <result property="loadtime" column="loadtime"/>
+        <result property="gradelevel" column="gradelevel"/>
+        <result property="datauuid" column="datauuid"/>
     </resultMap>
 
     <sql id="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeVo">
-        t.big_id,
-        t.deviceip,
-        t.tailcapturetimeunix,
-        t.tailcapturetime,
-        t.extendattribute,
-        t.smallsideimagewidth,
-        t.axletype,
-        t.smallsideimageheight,
-        t.platecolorcode,
-        t.platecolor,
-        t.cover,
-        t.averageauthoritative,
-        t.headlanecode,
-        t.specialvehicle,
-        t.carlength,
-        t.resulttype,
-        t.carhight,
-        t.carmodelscode,
-        t.carmodels,
-        t.laneposition,
-        t.firstauthoritative,
-        t.tailplateimageheight,
-        t.axlecount,
-        t.plateimagewidth,
-        t.specialclass,
-        t.tailplatenumber,
-        t.tailimage,
-        t.sidecapturetimeunix,
-        t.sidecapturetime,
-        t.sidelanecode,
-        t.wheelbase,
-        t.attached,
-        t.wheelcount,
-        t.guid,
-        t.sideimagewidth,
-        t.plateimageheight,
-        t.datasource,
-        t.carclass,
-        t.gantryid,
-        t.smallsideimage,
-        t.headimageheight,
-        t.sidescenetypecode,
-        t.sidescenetype,
-        t.tailimagewidth,
-        t.envstate,
-        t.headscenetypecode,
-        t.headscenetype,
-        t.sidedrivingdirectioncode,
-        t.sidedrivingdirection,
-        t.sideimageheight,
-        t.speed,
-        t.tailplateimage,
-        t.headdrivingdirectioncode,
-        t.headdrivingdirection,
-        t.cartype,
-        t.plateimage,
-        t.changelane,
-        t.sideimage,
-        t.tailplateposition,
-        t.headimagewidth,
-        t.headimage,
-        t.carweight,
-        t.tailimageheight,
-        t.devicecode,
-        t.platenumber,
-        t.tailplatecolorcode,
-        t.tailplatecolor,
-        t.uploadtimeunix,
-        t.uploadtime,
-        t.impostoraxlecount,
-        t.taillanecode,
-        t.siteid,
-        t.headcapturetimeunix,
-        t.headcapturetime,
-        t.plateposition,
-        t.tailplateimagewidth,
-        t.loadtime,
-        t.gradelevel,
-        t.datauuid,
-        t.reserve1,
-        t.reserve2,
-        t.reserve3
+        t.big_id AS "bigId",
+        jl_data01.opt2_int2ip(t.device_ip) AS deviceip,
+        floor(extract(epoch FROM t.tailcapturetime))::bigint AS tailcapturetimeunix,
+        t.tailcapturetime AS tailcapturetime,
+        e.extend_attribute::text AS extendattribute,
+        NULL::integer AS smallsideimagewidth,
+        NULL::varchar AS axletype,
+        NULL::integer AS smallsideimageheight,
+        t.plate_color AS platecolorcode,
+        CASE t.plate_color WHEN 0 THEN '未知' WHEN 1 THEN '蓝色' WHEN 2 THEN '黄色' WHEN 3 THEN '黑色' WHEN 4 THEN '白色' WHEN 5 THEN '绿色' WHEN 93 THEN '黄绿双拼底黑字' WHEN 94 THEN '渐变绿底黑字' WHEN 9 THEN '其他' ELSE t.plate_color::text END AS platecolor,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='cover' AND cm.code=t.cover LIMIT 1) AS cover,
+        t.avg_authority AS averageauthoritative,
+        t.head_lane AS headlanecode,
+        t.special_vehicle AS specialvehicle,
+        t.car_length AS carlength,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='result_type' AND cm.code=t.result_type LIMIT 1) AS resulttype,
+        t.car_height AS carhight,
+        t.car_model_code AS carmodelscode,
+        t.car_model_code::text AS carmodels,
+        t.side_lane::text AS laneposition,
+        t.first_authority AS firstauthoritative,
+        NULL::integer AS tailplateimageheight,
+        t.axle_count AS axlecount,
+        e.plate_image_width AS plateimagewidth,
+        t.car_class::text AS specialclass,
+        t.tail_plate AS tailplatenumber,
+        NULL::varchar AS tailimage,
+        floor(extract(epoch FROM t.sidecapturetime))::bigint AS sidecapturetimeunix,
+        t.sidecapturetime AS sidecapturetime,
+        t.side_lane AS sidelanecode,
+        t.wheel_base AS wheelbase,
+        e.attached::text AS attached,
+        t.wheel_count AS wheelcount,
+        t.guid::text AS guid,
+        e.side_image_width AS sideimagewidth,
+        e.plate_image_height AS plateimageheight,
+        COALESCE((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='datasource' AND cm.code=t.datasource LIMIT 1), t.datasource::text) AS datasource,
+        t.car_class::text AS carclass,
+        dg.gantry_code AS gantryid,
+        NULL::varchar AS smallsideimage,
+        e.head_image_height AS headimageheight,
+        t.side_scene_type AS sidescenetypecode,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='side_scene_type' AND cm.code=t.side_scene_type LIMIT 1) AS sidescenetype,
+        NULL::integer AS tailimagewidth,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='env_state' AND cm.code=t.env_state LIMIT 1) AS envstate,
+        t.head_scene_type AS headscenetypecode,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='head_scene_type' AND cm.code=t.head_scene_type LIMIT 1) AS headscenetype,
+        t.side_direction AS sidedrivingdirectioncode,
+        t.side_direction::text AS sidedrivingdirection,
+        e.side_image_height AS sideimageheight,
+        t.speed::text AS speed,
+        NULL::varchar AS tailplateimage,
+        t.head_direction AS headdrivingdirectioncode,
+        t.head_direction::text AS headdrivingdirection,
+        t.car_model_code::text AS cartype,
+        t.plate_image AS plateimage,
+        NULL::varchar AS changelane,
+        t.side_image AS sideimage,
+        NULL::varchar AS tailplateposition,
+        e.head_image_width AS headimagewidth,
+        t.head_image AS headimage,
+        t.car_weight AS carweight,
+        NULL::integer AS tailimageheight,
+        jl_data01.opt2_int2ip(t.device_ip) AS devicecode,
+        t.plate AS platenumber,
+        t.tail_plate_color AS tailplatecolorcode,
+        t.tail_plate_color::text AS tailplatecolor,
+        floor(extract(epoch FROM t.uploadtime))::bigint AS uploadtimeunix,
+        t.uploadtime AS uploadtime,
+        NULL::integer AS impostoraxlecount,
+        t.tail_lane AS taillanecode,
+        t.siteid AS siteid,
+        floor(extract(epoch FROM t.headcapturetime))::bigint AS headcapturetimeunix,
+        t.headcapturetime AS headcapturetime,
+        NULL::varchar AS plateposition,
+        NULL::integer AS tailplateimagewidth,
+        t.loadtime AS loadtime,
+        t.grade_level AS gradelevel,
+        t.datauuid::text AS datauuid
     </sql>
 
+    <sql id="opt2From">
+FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode t
+        LEFT JOIN jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext e ON e.big_id = t.big_id
+        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+    </sql>
 
     <select id="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeList" parameterType="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowProvcaptureAddcode" resultMap="OdsRtSzdnSnapshotFlowProvcaptureAddcodeResult">
         SELECT
         <include refid="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeVo"/>
-        FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode t
+        <include refid="opt2From"/>
         <where>
-        <if test="bigId != null "> and t.big_id = #{bigId}</if>
-        <if test="deviceip != null  and deviceip != ''"> and t.deviceip = #{deviceip}</if>
-        <if test="tailcapturetimeunix != null "> and t.tailcapturetimeunix = #{tailcapturetimeunix}</if>
-        <if test="tailcapturetime != null "> and t.tailcapturetime = #{tailcapturetime}</if>
-        <if test="extendattribute != null  and extendattribute != ''"> and t.extendattribute = #{extendattribute}</if>
-        <if test="smallsideimagewidth != null "> and t.smallsideimagewidth = #{smallsideimagewidth}</if>
-        <if test="axletype != null  and axletype != ''"> and t.axletype = #{axletype}</if>
-        <if test="smallsideimageheight != null "> and t.smallsideimageheight = #{smallsideimageheight}</if>
-        <if test="platecolorcode != null "> and t.platecolorcode = #{platecolorcode}</if>
-        <if test="platecolor != null  and platecolor != ''"> and t.platecolor = #{platecolor}</if>
-        <if test="cover != null  and cover != ''"> and t.cover = #{cover}</if>
-        <if test="averageauthoritative != null "> and t.averageauthoritative = #{averageauthoritative}</if>
-        <if test="headlanecode != null "> and t.headlanecode = #{headlanecode}</if>
-        <if test="specialvehicle != null "> and t.specialvehicle = #{specialvehicle}</if>
-        <if test="carlength != null "> and t.carlength = #{carlength}</if>
-        <if test="resulttype != null  and resulttype != ''"> and t.resulttype = #{resulttype}</if>
-        <if test="carhight != null "> and t.carhight = #{carhight}</if>
-        <if test="carmodelscode != null "> and t.carmodelscode = #{carmodelscode}</if>
-        <if test="carmodels != null  and carmodels != ''"> and t.carmodels = #{carmodels}</if>
-        <if test="laneposition != null  and laneposition != ''"> and t.laneposition = #{laneposition}</if>
-        <if test="firstauthoritative != null "> and t.firstauthoritative = #{firstauthoritative}</if>
-        <if test="tailplateimageheight != null "> and t.tailplateimageheight = #{tailplateimageheight}</if>
-        <if test="axlecount != null "> and t.axlecount = #{axlecount}</if>
-        <if test="plateimagewidth != null "> and t.plateimagewidth = #{plateimagewidth}</if>
-        <if test="specialclass != null  and specialclass != ''"> and t.specialclass = #{specialclass}</if>
-        <if test="tailplatenumber != null  and tailplatenumber != ''"> and t.tailplatenumber = #{tailplatenumber}</if>
-        <if test="tailimage != null  and tailimage != ''"> and t.tailimage = #{tailimage}</if>
-        <if test="sidecapturetimeunix != null "> and t.sidecapturetimeunix = #{sidecapturetimeunix}</if>
-        <if test="sidecapturetime != null "> and t.sidecapturetime = #{sidecapturetime}</if>
-        <if test="sidelanecode != null "> and t.sidelanecode = #{sidelanecode}</if>
-        <if test="wheelbase != null "> and t.wheelbase = #{wheelbase}</if>
-        <if test="attached != null  and attached != ''"> and t.attached = #{attached}</if>
-        <if test="wheelcount != null "> and t.wheelcount = #{wheelcount}</if>
-        <if test="guid != null  and guid != ''"> and t.guid = #{guid}</if>
-        <if test="sideimagewidth != null "> and t.sideimagewidth = #{sideimagewidth}</if>
-        <if test="plateimageheight != null "> and t.plateimageheight = #{plateimageheight}</if>
-        <if test="datasource != null  and datasource != ''"> and t.datasource = #{datasource}</if>
-        <if test="carclass != null  and carclass != ''"> and t.carclass = #{carclass}</if>
-        <if test="gantryid != null  and gantryid != ''"> and t.gantryid = #{gantryid}</if>
-        <if test="smallsideimage != null  and smallsideimage != ''"> and t.smallsideimage = #{smallsideimage}</if>
-        <if test="headimageheight != null "> and t.headimageheight = #{headimageheight}</if>
-        <if test="sidescenetypecode != null "> and t.sidescenetypecode = #{sidescenetypecode}</if>
-        <if test="sidescenetype != null  and sidescenetype != ''"> and t.sidescenetype = #{sidescenetype}</if>
-        <if test="tailimagewidth != null "> and t.tailimagewidth = #{tailimagewidth}</if>
-        <if test="envstate != null  and envstate != ''"> and t.envstate = #{envstate}</if>
-        <if test="headscenetypecode != null "> and t.headscenetypecode = #{headscenetypecode}</if>
-        <if test="headscenetype != null  and headscenetype != ''"> and t.headscenetype = #{headscenetype}</if>
-        <if test="sidedrivingdirectioncode != null "> and t.sidedrivingdirectioncode = #{sidedrivingdirectioncode}</if>
-        <if test="sidedrivingdirection != null  and sidedrivingdirection != ''"> and t.sidedrivingdirection = #{sidedrivingdirection}</if>
-        <if test="sideimageheight != null "> and t.sideimageheight = #{sideimageheight}</if>
-        <if test="speed != null  and speed != ''"> and t.speed = #{speed}</if>
-        <if test="tailplateimage != null  and tailplateimage != ''"> and t.tailplateimage = #{tailplateimage}</if>
-        <if test="headdrivingdirectioncode != null "> and t.headdrivingdirectioncode = #{headdrivingdirectioncode}</if>
-        <if test="headdrivingdirection != null  and headdrivingdirection != ''"> and t.headdrivingdirection = #{headdrivingdirection}</if>
-        <if test="cartype != null  and cartype != ''"> and t.cartype = #{cartype}</if>
-        <if test="plateimage != null  and plateimage != ''"> and t.plateimage = #{plateimage}</if>
-        <if test="changelane != null  and changelane != ''"> and t.changelane = #{changelane}</if>
-        <if test="sideimage != null  and sideimage != ''"> and t.sideimage = #{sideimage}</if>
-        <if test="tailplateposition != null  and tailplateposition != ''"> and t.tailplateposition = #{tailplateposition}</if>
-        <if test="headimagewidth != null "> and t.headimagewidth = #{headimagewidth}</if>
-        <if test="headimage != null  and headimage != ''"> and t.headimage = #{headimage}</if>
-        <if test="carweight != null "> and t.carweight = #{carweight}</if>
-        <if test="tailimageheight != null "> and t.tailimageheight = #{tailimageheight}</if>
-        <if test="devicecode != null  and devicecode != ''"> and t.devicecode = #{devicecode}</if>
-        <if test="platenumber != null  and platenumber != ''"> and t.platenumber = #{platenumber}</if>
-        <if test="tailplatecolorcode != null "> and t.tailplatecolorcode = #{tailplatecolorcode}</if>
-        <if test="tailplatecolor != null  and tailplatecolor != ''"> and t.tailplatecolor = #{tailplatecolor}</if>
-        <if test="uploadtimeunix != null "> and t.uploadtimeunix = #{uploadtimeunix}</if>
-        <if test="uploadtime != null "> and t.uploadtime = #{uploadtime}</if>
-        <if test="impostoraxlecount != null "> and t.impostoraxlecount = #{impostoraxlecount}</if>
-        <if test="taillanecode != null "> and t.taillanecode = #{taillanecode}</if>
-        <if test="siteid != null "> and t.siteid = #{siteid}</if>
-        <if test="headcapturetimeunix != null "> and t.headcapturetimeunix = #{headcapturetimeunix}</if>
-        <if test="headcapturetime != null "> and t.headcapturetime = #{headcapturetime}</if>
-        <if test="plateposition != null  and plateposition != ''"> and t.plateposition = #{plateposition}</if>
-        <if test="tailplateimagewidth != null "> and t.tailplateimagewidth = #{tailplateimagewidth}</if>
-        <if test="loadtime != null "> and t.loadtime = #{loadtime}</if>
-        <if test="gradelevel != null "> and t.gradelevel = #{gradelevel}</if>
-        <if test="datauuid != null  and datauuid != ''"> and t.datauuid = #{datauuid}</if>
-        <if test="reserve1 != null  and reserve1 != ''"> and t.reserve1 = #{reserve1}</if>
-        <if test="reserve2 != null  and reserve2 != ''"> and t.reserve2 = #{reserve2}</if>
-        <if test="reserve3 != null  and reserve3 != ''"> and t.reserve3 = #{reserve3}</if>
+            <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="deviceip != null and deviceip != ''"> and ((jl_data01.opt2_int2ip(t.device_ip)))::text = #{deviceip}</if>
+            <if test="tailcapturetimeunix != null"> and (floor(extract(epoch FROM t.tailcapturetime))::bigint) = #{tailcapturetimeunix}</if>
+            <if test="tailcapturetime != null"> and (t.tailcapturetime) = #{tailcapturetime}</if>
+            <if test="extendattribute != null and extendattribute != ''"> and ((e.extend_attribute::text))::text = #{extendattribute}</if>
+            <if test="platecolorcode != null"> and (t.plate_color) = #{platecolorcode}</if>
+            <if test="platecolor != null and platecolor != ''"> and ((CASE t.plate_color WHEN 0 THEN '未知' WHEN 1 THEN '蓝色' WHEN 2 THEN '黄色' WHEN 3 THEN '黑色' WHEN 4 THEN '白色' WHEN 5 THEN '绿色' WHEN 93 THEN '黄绿双拼底黑字' WHEN 94 THEN '渐变绿底黑字' WHEN 9 THEN '其他' ELSE t.plate_color::text END))::text = #{platecolor}</if>
+            <if test="cover != null and cover != ''"> and (((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='cover' AND cm.code=t.cover LIMIT 1)))::text = #{cover}</if>
+            <if test="averageauthoritative != null"> and (t.avg_authority) = #{averageauthoritative}</if>
+            <if test="headlanecode != null"> and (t.head_lane) = #{headlanecode}</if>
+            <if test="specialvehicle != null"> and (t.special_vehicle) = #{specialvehicle}</if>
+            <if test="carlength != null"> and (t.car_length) = #{carlength}</if>
+            <if test="resulttype != null and resulttype != ''"> and (((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='result_type' AND cm.code=t.result_type LIMIT 1)))::text = #{resulttype}</if>
+            <if test="carhight != null"> and (t.car_height) = #{carhight}</if>
+            <if test="carmodelscode != null"> and (t.car_model_code) = #{carmodelscode}</if>
+            <if test="carmodels != null and carmodels != ''"> and ((t.car_model_code::text))::text = #{carmodels}</if>
+            <if test="laneposition != null and laneposition != ''"> and ((t.side_lane::text))::text = #{laneposition}</if>
+            <if test="firstauthoritative != null"> and (t.first_authority) = #{firstauthoritative}</if>
+            <if test="axlecount != null"> and (t.axle_count) = #{axlecount}</if>
+            <if test="plateimagewidth != null"> and (e.plate_image_width) = #{plateimagewidth}</if>
+            <if test="specialclass != null and specialclass != ''"> and ((t.car_class::text))::text = #{specialclass}</if>
+            <if test="tailplatenumber != null and tailplatenumber != ''"> and ((t.tail_plate))::text like concat('%', #{tailplatenumber}, '%')</if>
+            <if test="sidecapturetimeunix != null"> and (floor(extract(epoch FROM t.sidecapturetime))::bigint) = #{sidecapturetimeunix}</if>
+            <if test="sidecapturetime != null"> and (t.sidecapturetime) = #{sidecapturetime}</if>
+            <if test="sidelanecode != null"> and (t.side_lane) = #{sidelanecode}</if>
+            <if test="wheelbase != null"> and (t.wheel_base) = #{wheelbase}</if>
+            <if test="attached != null and attached != ''"> and ((e.attached::text))::text = #{attached}</if>
+            <if test="wheelcount != null"> and (t.wheel_count) = #{wheelcount}</if>
+            <if test="guid != null and guid != ''"> and ((t.guid::text))::text = #{guid}</if>
+            <if test="sideimagewidth != null"> and (e.side_image_width) = #{sideimagewidth}</if>
+            <if test="plateimageheight != null"> and (e.plate_image_height) = #{plateimageheight}</if>
+            <if test="datasource != null and datasource != ''"> and ((COALESCE((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='datasource' AND cm.code=t.datasource LIMIT 1), t.datasource::text)))::text = #{datasource}</if>
+            <if test="carclass != null and carclass != ''"> and ((t.car_class::text))::text = #{carclass}</if>
+            <if test="gantryid != null and gantryid != ''"> and ((dg.gantry_code))::text = #{gantryid}</if>
+            <if test="headimageheight != null"> and (e.head_image_height) = #{headimageheight}</if>
+            <if test="sidescenetypecode != null"> and (t.side_scene_type) = #{sidescenetypecode}</if>
+            <if test="sidescenetype != null and sidescenetype != ''"> and (((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='side_scene_type' AND cm.code=t.side_scene_type LIMIT 1)))::text = #{sidescenetype}</if>
+            <if test="envstate != null and envstate != ''"> and (((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='env_state' AND cm.code=t.env_state LIMIT 1)))::text = #{envstate}</if>
+            <if test="headscenetypecode != null"> and (t.head_scene_type) = #{headscenetypecode}</if>
+            <if test="headscenetype != null and headscenetype != ''"> and (((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='head_scene_type' AND cm.code=t.head_scene_type LIMIT 1)))::text = #{headscenetype}</if>
+            <if test="sidedrivingdirectioncode != null"> and (t.side_direction) = #{sidedrivingdirectioncode}</if>
+            <if test="sidedrivingdirection != null and sidedrivingdirection != ''"> and ((t.side_direction::text))::text = #{sidedrivingdirection}</if>
+            <if test="sideimageheight != null"> and (e.side_image_height) = #{sideimageheight}</if>
+            <if test="speed != null and speed != ''"> and ((t.speed::text))::text = #{speed}</if>
+            <if test="headdrivingdirectioncode != null"> and (t.head_direction) = #{headdrivingdirectioncode}</if>
+            <if test="headdrivingdirection != null and headdrivingdirection != ''"> and ((t.head_direction::text))::text = #{headdrivingdirection}</if>
+            <if test="cartype != null and cartype != ''"> and ((t.car_model_code::text))::text = #{cartype}</if>
+            <if test="plateimage != null and plateimage != ''"> and ((t.plate_image))::text = #{plateimage}</if>
+            <if test="sideimage != null and sideimage != ''"> and ((t.side_image))::text = #{sideimage}</if>
+            <if test="headimagewidth != null"> and (e.head_image_width) = #{headimagewidth}</if>
+            <if test="headimage != null and headimage != ''"> and ((t.head_image))::text = #{headimage}</if>
+            <if test="carweight != null"> and (t.car_weight) = #{carweight}</if>
+            <if test="devicecode != null and devicecode != ''"> and ((jl_data01.opt2_int2ip(t.device_ip)))::text = #{devicecode}</if>
+            <if test="platenumber != null and platenumber != ''"> and ((t.plate))::text like concat('%', #{platenumber}, '%')</if>
+            <if test="tailplatecolorcode != null"> and (t.tail_plate_color) = #{tailplatecolorcode}</if>
+            <if test="tailplatecolor != null and tailplatecolor != ''"> and ((t.tail_plate_color::text))::text = #{tailplatecolor}</if>
+            <if test="uploadtimeunix != null"> and (floor(extract(epoch FROM t.uploadtime))::bigint) = #{uploadtimeunix}</if>
+            <if test="uploadtime != null"> and (t.uploadtime) = #{uploadtime}</if>
+            <if test="taillanecode != null"> and (t.tail_lane) = #{taillanecode}</if>
+            <if test="siteid != null"> and (t.siteid) = #{siteid}</if>
+            <if test="headcapturetimeunix != null"> and (floor(extract(epoch FROM t.headcapturetime))::bigint) = #{headcapturetimeunix}</if>
+            <if test="headcapturetime != null"> and (t.headcapturetime) = #{headcapturetime}</if>
+            <if test="loadtime != null"> and (t.loadtime) = #{loadtime}</if>
+            <if test="gradelevel != null"> and (t.grade_level) = #{gradelevel}</if>
+            <if test="datauuid != null and datauuid != ''"> and replace(t.datauuid::text, '-', '') = replace(CAST(#{datauuid} AS text), '-', '')</if>
         </where>
+        order by t.big_id desc
     </select>
 
     <select id="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeById" parameterType="Long" resultMap="OdsRtSzdnSnapshotFlowProvcaptureAddcodeResult">
-         select
-         <include refid="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeVo"/>
-         from jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode t
-         where t.big_id = #{bigId}
+        select
+        <include refid="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeVo"/>
+        <include refid="opt2From"/>
+        where t.big_id = #{bigId}
     </select>
 
     <select id="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeByUuidList" resultMap="OdsRtSzdnSnapshotFlowProvcaptureAddcodeResult">
         SELECT
         <include refid="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeVo"/>
-        FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode t
+        <include refid="opt2From"/>
         <where>
-            datauuid in
-            <foreach collection="uuidList" open="(" separator="," close=")" item="item">
-                #{item}
-            </foreach>
+            <choose>
+                <when test="uuidList != null and uuidList.size() > 0">
+                    replace(t.datauuid::text, '-', '') in
+                    <foreach collection="uuidList" open="(" separator="," close=")" item="item">
+                        replace(CAST(#{item} AS text), '-', '')
+                    </foreach>
+                </when>
+                <otherwise>1 = 0</otherwise>
+            </choose>
         </where>
     </select>
-
 
 </mapper>

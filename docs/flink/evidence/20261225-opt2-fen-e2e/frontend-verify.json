@@ -1,0 +1,245 @@
+{
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "name": "frontend 登录(验证码+代理)",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "门架交易查询 日期范围输入",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "门架交易查询 页面渲染+有数据",
+      "ok": true,
+      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G70昌九 | \t | 鲁H63V17_黄色 | \t | 货三 | \t | 牵引车 | \t | 6 | \t | \t | 2025-11-16 12:07:46 | \t | 柴桑互通-七里湖枢纽门架1 | \t | 2025-11-16 20:51:40 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "门架牌识查询 日期范围输入",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "门架牌识查询 页面渲染+有数据",
+      "ok": true,
+      "detail": "rows=10 calls=[(200, '/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2025-09-01%2000%3A00%3A00&applyTi')] first=\t | 1 | \t | 大广高速 | \t | 泰赣 | \t | 黄色 | \t | 鲁H63V17 | \t | 11 | \t | 韶口互通-泰和南互通门架1 | \t | 下行 | \t | 2025-11-16 15:14:17 | \t | 查看附件"
+    },
+    {
+      "name": "基础-收费流水 日期范围输入",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "基础-收费流水 页面渲染+有数据",
+      "ok": true,
+      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G70昌九 | \t | 鲁H63V17_黄色 | \t | 货三 | \t | 牵引车 | \t | 6 | \t | \t | 2025-11-16 12:07:46 | \t | 柴桑互通-七里湖枢纽门架1 | \t | 2025-11-16 20:51:40 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "收费站出口流水 页面渲染+有数据",
+      "ok": true,
+      "detail": "rows=10 calls=[(200, '/base/feestationexit/list?pageNum=1&pageSize=10')] first=\t | 1 | \t | 231306248060928000 | \t | 3 | \t | 2 | \t | 0 | \t | 100 | \t | 2 | \t | 2025-09-30 | \t | \t | 20 | \t | G0072360300090 | \t | 江西泰和北站 | \t | 0 | \t | 赣D1152E |"
+    },
+    {
+      "name": "前端代理取收费详情(bigId字符串+金额分)",
+      "ok": true,
+      "detail": "status=200 bigId=248429884211200000 type=str payfee=730 discountfee=36"
+    },
+    {
+      "name": "无异常 4xx/5xx（头像404已知无关）",
+      "ok": true,
+      "detail": "other=[] avatar_404=5"
+    },
+    {
+      "name": "无 JS 控制台错误(忽略头像404资源加载)",
+      "ok": true,
+      "detail": "errors=[] resource_404=5"
+    }
+  ],
+  "api_calls": [
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/captchaImage"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/login"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getInfo"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getRouters"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/sectionList"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=&sectionCode="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/carLocation?sectionCode=&type=&code=&escapedType=&carNoQuery="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/carWarning"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/carWarning?sectionCode=&type=&code=&escapedType=&carNoQuery="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getInfo"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getRouters"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/sectionList"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=2&sectionCode="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/passstate"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApplyTime2=2025-11-30%2000%3A00%3A00&type=2"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getInfo"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getRouters"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/sectionList"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=2&sectionCode="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/direction"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2025-09-01%2000%3A00%3A00&applyTime2=2025-11-30%2000%3A00%3A00&type=2"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getInfo"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getRouters"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/sectionList"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=2&sectionCode="
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/passstate"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApplyTime2=2025-11-30%2000%3A00%3A00&type=2"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getInfo"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/getRouters"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/base/feestationexit/list?pageNum=1&pageSize=10"
+    ],
+    [
+      200,
+      "http://127.0.0.1:8080/dev-api/base/feerecords/248429884211200000"
+    ]
+  ],
+  "bad_responses": [
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ],
+    [
+      404,
+      "http://127.0.0.1:8080/dev-api/profile/avatar/2025/12/04/blob_20251204100516A002.jpeg"
+    ]
+  ],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

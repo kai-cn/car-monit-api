@@ -8,6 +8,10 @@ server:
   servlet:
     context-path: /
 spring:
+  # 业务时区：@JsonFormat 无 timezone 时按 JVM 默认时区(Asia/Shanghai)序列化，
+  # 否则 Jackson 默认 UTC 会把 timestamp(without time zone) 读出的时间整体输出为 -8h
+  jackson:
+    time-zone: Asia/Shanghai
   main:
     # Spring Framework 6.2 起循环引用永久禁止（allow-circular-references 已移除），只保留 Bean 覆盖开关
     allow-bean-definition-overriding: true

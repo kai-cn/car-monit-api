@@ -110,7 +110,7 @@ public class DeviceDataSimulator {
         OdsRtSzdnSnapshotFlowAddcode data = new OdsRtSzdnSnapshotFlowAddcode();
 
         // 基础信息
-        data.setBigId(UUID.randomUUID().toString().replace("-", ""));
+        data.setBigId(System.currentTimeMillis() * 4096L + ThreadLocalRandom.current().nextInt(4096));
         data.setDatasource("SIMULATED_GANTRY");
         data.setCameratype("HIGH_SPEED_CAMERA");
         data.setDeviceid(device.deviceId);

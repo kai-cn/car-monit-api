@@ -8,17 +8,102 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
-import java.sql.Timestamp;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
  * 按主键回查 GaussDB 行，供“Outbox payload 为空”的同步事件兜底。
  * 查询窗口限制在事件时间 ±1 天，保证分区裁剪。
+ *
+ * <p>opt2 适配：主表列名统一为物理列（plate/gantry_id/section_id...），通过 dim_* 维表
+ * LEFT JOIN 投影回 ES 文档构建器所需的历史字段别名。</p>
  */
 @Slf4j
 @Service
 public class TrafficDocumentLoader {
+
+    /** 抓拍主表投影（含维度名称/编码与码表文本，保持 V3 文档字段契约） */
+    static final String SNAPSHOT_SELECT =
+            "SELECT t.big_id, t.datauuid::text AS datauuid, t.snapshottime, t.receivedtime, t.loadtime, "
+            + "t.plate AS platenumber, t.plate_color AS platecolorcode, "
+            + "CASE t.plate_color WHEN 0 THEN '未知' WHEN 1 THEN '蓝色' WHEN 2 THEN '黄色' "
+            + "WHEN 3 THEN '黑色' WHEN 4 THEN '白色' WHEN 5 THEN '绿色' WHEN 94 THEN '渐变绿底黑字' "
+            + "ELSE t.plate_color::text END AS platecolor, "
+            + "t.plate_type AS platetypecode, t.plate_confidence AS plateconfidence, "
+            + "t.lon, t.lat, jl_data01.opt2_int2ip(t.device_ip) AS deviceip, "
+            + "t.siteid, t.laneid, t.direction AS cardirection, t.gradelevel, "
+            + "t.snap_picture_path AS snappicturepath, "
+            + "(SELECT cm.raw_value FROM jl_data01.opt2_code_map cm "
+            + " WHERE cm.domain='datasource' AND cm.code=t.datasource LIMIT 1) AS datasource, "
+            + "(SELECT cm.raw_value FROM jl_data01.opt2_code_map cm "
+            + " WHERE cm.domain='cameratype' AND cm.code=t.cameratype LIMIT 1) AS cameratype, "
+            + "(SELECT cm.raw_value FROM jl_data01.opt2_code_map cm "
+            + " WHERE cm.domain='car_brand' AND cm.code=t.car_brand LIMIT 1) AS carbrand, "
+            + "t.car_color::text AS carcolorcode, t.car_color::text AS carcolor, "
+            + "t.car_type::text AS cartypecode, t.car_type::text AS cartype, "
+            + "dg.gantry_code AS gantrycode, dg.gantry_name AS gantryname, "
+            + "dg.hex_code AS hexcode, dg.pile_no AS pileno, "
+            + "ds.section_code AS sectioncode, ds.section_name AS sectionname, "
+            + "dr.road_code AS roadcode, dr.road_name AS roadname, "
+            + "dt.toll_code AS tollcode, dt.toll_name AS tollname, "
+            + "dor.org_code AS orgcode, dor.org_name AS orgname ";
+
+    static final String SNAPSHOT_FROM =
+            "FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t "
+            + "LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id "
+            + "LEFT JOIN jl_data01.dim_section ds ON ds.section_id = t.section_id "
+            + "LEFT JOIN jl_data01.dim_road dr ON dr.road_id = t.road_id "
+            + "LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = t.toll_id "
+            + "LEFT JOIN jl_data01.dim_org dor ON dor.org_id = t.org_id ";
+
+    /** 收费主表+扩展表投影（金额列单位：分，原值透传） */
+    static final String FEE_SELECT =
+            "SELECT t.big_id, t.transtime, t.lastgantrytime, t.entime, t.lastgantrytime AS extime, "
+            + "t.plate AS vehicleplate, t.cid, t.pass_state AS passstate, "
+            + "t.gantry_type AS gantrytype, t.media_type AS mediatype, "
+            + "t.deal_status AS dealstatus, t.match_status AS matchstatus, "
+            + "t.gantry_order_num AS gantryordernum, t.axle_count AS axlecount, "
+            + "e.vehicle_height AS vehiclehight, t.vehicle_class AS envehicleclass, "
+            + "t.vehicle_type AS envehicletype, t.total_weight AS enweight, "
+            + "t.fee, t.pay_fee AS payfee, t.discount_fee AS discountfee, "
+            + "t.fee_mileage AS feemileage, t.trans_fee AS transfee, "
+            + "t.terminal_no, t.terminal_trans_no, t.entry_lane_type, "
+            + "t.entry_lane_id AS entolllaneid, ent.toll_code AS entollstationid, "
+            + "ent.toll_name AS entollstationname, "
+            + "dg.gantry_code AS gantryid, dg.gantry_code AS gantrycode, "
+            + "dg.gantry_name AS gantryname, ds.section_code AS sectioncode, "
+            + "ds.section_name AS sectionname, dr.road_code AS roadcode, "
+            + "dr.road_name AS roadname, dt.toll_code AS tollcode, dt.toll_name AS tollname, "
+            + "dor.org_code AS orgcode, dor.org_name AS orgname ";
+
+    static final String FEE_FROM =
+            "FROM jl_data01.ods_lwzxsfsj_fee_records_01 t "
+            + "LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id "
+            + "LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id "
+            + "LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id "
+            + "LEFT JOIN jl_data01.dim_road dr ON dr.road_id = dg.road_id "
+            + "LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = dg.toll_id "
+            + "LEFT JOIN jl_data01.dim_org dor ON dor.org_id = dg.org_id "
+            + "LEFT JOIN jl_data01.dim_toll ent ON ent.toll_id = t.entry_station_id ";
+
+    /** 轨迹拟合投影（cid 输出 32 位 hex，trailpoints 输出 PG text[] 字面量供文档摘要解析） */
+    static final String TRAIL_SELECT =
+            "SELECT encode(t.cid, 'hex') AS cid, t.extime, t.entime, "
+            + "t.plate AS envehicleid, t.plate AS exvehicleid, "
+            + "t.en_axle_count AS enaxlecount, t.en_vehicle_class AS envehicleclass, "
+            + "t.en_vehicle_type AS envehicletype, t.ex_vehicle_class AS exvehicleclass, "
+            + "t.ex_vehicle_type AS exvehicletype, t.en_weight AS enweight, "
+            + "t.ex_weight AS exweight, t.en_lane_id AS entolllaneid, "
+            + "t.ex_lane_id AS extolllaneid, ent.toll_code AS entollstationid, "
+            + "ext.toll_code AS extollstationid, ent.toll_name AS entollstationname, "
+            + "ext.toll_name AS extollstationname, t.trail_type AS trailtype, "
+            + "array(SELECT jsonb_array_elements_text("
+            + "jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate)::jsonb))::text AS trailpoints ";
+
+    static final String TRAIL_FROM =
+            "FROM jl_data01.zdata_trail_fitting t "
+            + "LEFT JOIN jl_data01.dim_toll ent ON ent.toll_id = t.en_station_id "
+            + "LEFT JOIN jl_data01.dim_toll ext ON ext.toll_id = t.ex_station_id ";
 
     private final JdbcTemplate jdbc;
 
@@ -34,31 +119,36 @@ public class TrafficDocumentLoader {
         long from = eventTime - TimeUnit.DAYS.toMillis(1);
         long to = eventTime + TimeUnit.DAYS.toMillis(1);
         String sql;
+        String key = pk.trim();
         switch (table) {
             case SNAPSHOT:
-                sql = "SELECT * FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode "
-                        + "WHERE big_id = ? AND snapshottime >= ? AND snapshottime < ? LIMIT 1";
+                if (!key.matches("\\d+")) {
+                    return null;
+                }
+                sql = SNAPSHOT_SELECT + SNAPSHOT_FROM
+                        + "WHERE t.big_id = CAST(? AS bigint) AND t.snapshottime >= ? AND t.snapshottime < ? LIMIT 1";
                 break;
             case FEE:
-                sql = "SELECT t.*, g.gantry_name AS gantryname, g.section_code AS sectioncode "
-                        + "FROM jl_data01.ods_lwzxsfsj_fee_records_01 t "
-                        + "LEFT JOIN jl_data01.ods_szdn_gantry g ON t.gantryid = g.gantry_code "
-                        + "WHERE t.big_id = ? AND t.transtime >= ? AND t.transtime < ? LIMIT 1";
+                if (!key.matches("\\d+")) {
+                    return null;
+                }
+                sql = FEE_SELECT + FEE_FROM
+                        + "WHERE t.big_id = CAST(? AS bigint) AND t.transtime >= ? AND t.transtime < ? LIMIT 1";
                 break;
             case TRAIL:
-                sql = "SELECT cid, envehicleid, exvehicleid, entime, extime, "
-                        + "entolllaneid, extolllaneid, entollstationid, extollstationid, "
-                        + "entollstationname, extollstationname, enaxlecount, envehicleclass, "
-                        + "envehicletype, exvehicleclass, exvehicletype, enweight, exweight, "
-                        + "trailtype, trailpoints "
-                        + "FROM jl_data01.zdata_trail_fitting "
-                        + "WHERE cid = ? AND extime >= ? AND extime < ? LIMIT 1";
+                String hex = key.replace("-", "");
+                if (!hex.matches("[0-9a-fA-F]{32}")) {
+                    return null;
+                }
+                key = hex.toLowerCase();
+                sql = TRAIL_SELECT + TRAIL_FROM
+                        + "WHERE t.cid = decode(?, 'hex') AND t.extime >= ? AND t.extime < ? LIMIT 1";
                 break;
             default:
                 return null;
         }
         try {
-            return jdbc.queryForMap(sql, pk,
+            return jdbc.queryForMap(sql, key,
                     TrafficTimeUtils.toDbTimestamp(from), TrafficTimeUtils.toDbTimestamp(to));
         } catch (EmptyResultDataAccessException e) {
             return null;

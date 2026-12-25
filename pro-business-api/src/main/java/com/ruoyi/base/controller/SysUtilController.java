@@ -263,7 +263,11 @@ public class SysUtilController extends BaseController {
         startPage();
         List<ZdataTrailTracks> list = new ArrayList<>();
         if (CommonUtil.isNotBlank(carParaVO.getCarNo())) {
-            carParaVO.setFlag("bannian");  // 默认查询半年的数据
+            // 仅未显式指定时间范围时默认查近半年；显式时间段按用户输入查询
+            if (CommonUtil.isBlank(carParaVO.getApplyTime1())
+                    && CommonUtil.isBlank(carParaVO.getApplyTime2())) {
+                carParaVO.setFlag("bannian");
+            }
             list = sysUtilService.carTrackQueryNew(carParaVO);
         }
         List<TrailInfo> rtnList = new ArrayList<>();

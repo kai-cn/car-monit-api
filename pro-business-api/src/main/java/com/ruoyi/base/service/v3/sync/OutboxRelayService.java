@@ -58,9 +58,13 @@ public class OutboxRelayService {
         }
         try {
             List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT id, event_id, table_name, pk, op, event_time, payload, schema_version "
-                            + "FROM jl_data01.search_sync_outbox "
-                            + "WHERE status = 'PENDING' ORDER BY id LIMIT ?",
+                    "SELECT o.id, o.event_id::text AS event_id, "
+                            + "(SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_table' AND cm.code=o.table_name LIMIT 1) AS table_name, "
+                            + "o.pk, (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_op' AND cm.code=o.op LIMIT 1) AS op, "
+                            + "o.event_time, o.payload, o.schema_version "
+                            + "FROM jl_data01.search_sync_outbox o "
+                            + "WHERE o.status = (SELECT cm.code FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='PENDING' LIMIT 1) "
+                            + "ORDER BY o.id LIMIT ?",
                     properties.getSync().getBatchSize());
             for (Map<String, Object> row : rows) {
                 handle(row);
@@ -113,7 +117,7 @@ public class OutboxRelayService {
             kafkaTemplate.send(properties.getSync().getTopic(), event.getEventId(), event)
                     .get(10, TimeUnit.SECONDS);
             jdbc.update("UPDATE jl_data01.search_sync_outbox "
-                    + "SET status='SENT', sent_at=now(), retry_count=0, last_error=NULL WHERE id=?", id);
+                    + "SET status=(SELECT cm.code FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='SENT' LIMIT 1), sent_at=now(), retry_count=0, last_error=NULL WHERE id=?", id);
         } catch (Exception e) {
             int retry = incrementRetry(id, e.getMessage());
             if (retry >= properties.getSync().getMaxRetry()) {
@@ -141,11 +145,14 @@ public class OutboxRelayService {
     private void markFailed(long id, String error) {
         try {
             jdbc.update("UPDATE jl_data01.search_sync_outbox "
-                    + "SET status='FAILED', last_error=? WHERE id=?", truncate(error), id);
+                    + "SET status=(SELECT cm.code FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='FAILED' LIMIT 1), last_error=? WHERE id=?", truncate(error), id);
             jdbc.update("INSERT INTO jl_data01.search_sync_dlq "
                             + "(event_id, table_name, pk, op, event_time, payload, error_message, retry_count) "
-                            + "SELECT event_id, table_name, pk, op, event_time, payload, ?, retry_count "
-                            + "FROM jl_data01.search_sync_outbox WHERE id = ?",
+                            + "SELECT o.event_id::text, "
+                            + "(SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_table' AND cm.code=o.table_name LIMIT 1), "
+                            + "o.pk, (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='outbox_op' AND cm.code=o.op LIMIT 1), "
+                            + "o.event_time, o.payload, ?, o.retry_count "
+                            + "FROM jl_data01.search_sync_outbox o WHERE o.id = ?",
                     truncate(error), id);
         } catch (Exception e) {
             log.debug("[V3 Outbox] 标记失败状态/落 DLQ 异常: {}", e.getMessage());

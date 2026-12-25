@@ -172,7 +172,7 @@ SELECT a.new_big_id,
        s.axlecount::smallint,
        round(s.totalweight)::integer,
        obu.obu_id,
-       round(s.fee)::integer,
+       round(s.fee)::integer, -- 金额单位：分（原值整数保留，不乘100）
        round(s.payfee)::integer,
        round(s.discountfee)::integer,
        round(s.feemileage)::integer,

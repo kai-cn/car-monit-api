@@ -3,232 +3,211 @@
 <mapper namespace="com.ruoyi.base.mapper.OdsLwzxsfsjFeeStationExit01Mapper">
 
     <resultMap type="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationExit01" id="OdsLwzxsfsjFeeStationExit01Result">
-        <result property="bigId"    column="big_id"    />
-        <result property="actualfeeclass"    column="actualfeeclass"    />
-        <result property="axlecount"    column="axlecount"    />
-        <result property="discountfee"    column="discountfee"    />
-        <result property="electricalpercentage"    column="electricalpercentage"    />
-        <result property="enaxlecount"    column="enaxlecount"    />
-        <result property="entime"    column="entime"    />
-        <result property="entolllanehex"    column="entolllanehex"    />
-        <result property="entolllaneid"    column="entolllaneid"    />
-        <result property="entollstationid"    column="entollstationid"    />
-        <result property="entollstationname"    column="entollstationname"    />
-        <result property="envehicleclass"    column="envehicleclass"    />
-        <result property="envehicleid"    column="envehicleid"    />
-        <result property="envehicletype"    column="envehicletype"    />
-        <result property="enweight"    column="enweight"    />
-        <result property="entryoperatorid"    column="entryoperatorid"    />
-        <result property="extime"    column="extime"    />
-        <result property="extolllaneid"    column="extolllaneid"    />
-        <result property="extollstationid"    column="extollstationid"    />
-        <result property="extollstationname"    column="extollstationname"    />
-        <result property="exvehicleclass"    column="exvehicleclass"    />
-        <result property="exvehicleid"    column="exvehicleid"    />
-        <result property="exvehicletype"    column="exvehicletype"    />
-        <result property="fee"    column="fee"    />
-        <result property="exweight"    column="exweight"    />
-        <result property="feeboardplay"    column="feeboardplay"    />
-        <result property="feemileage"    column="feemileage"    />
-        <result property="identification"    column="identification"    />
-        <result property="feerate"    column="feerate"    />
-        <result property="identifyvehicleid"    column="identifyvehicleid"    />
-        <result property="lanetype"    column="lanetype"    />
-        <result property="mediano"    column="mediano"    />
-        <result property="mediatype"    column="mediatype"    />
-        <result property="nocardcount"    column="nocardcount"    />
-        <result property="obuid"    column="obuid"    />
-        <result property="obusign"    column="obusign"    />
-        <result property="obutotalamount"    column="obutotalamount"    />
-        <result property="obutotaldiscountamount"    column="obutotaldiscountamount"    />
-        <result property="params"    column="params"    />
-        <result property="operid"    column="operid"    />
-        <result property="passid"    column="passid"    />
-        <result property="paycardid"    column="paycardid"    />
-        <result property="payfee"    column="payfee"    />
-        <result property="paytype"    column="paytype"    />
-        <result property="provfee"    column="provfee"    />
-        <result property="provtranscount"    column="provtranscount"    />
-        <result property="provincecount"    column="provincecount"    />
-        <result property="shift"    column="shift"    />
-        <result property="receivetime"    column="receivetime"    />
-        <result property="shortfee"    column="shortfee"    />
-        <result property="shortfeemileage"    column="shortfeemileage"    />
-        <result property="signstatus"    column="signstatus"    />
-        <result property="spcrateversion"    column="spcrateversion"    />
-        <result property="tac"    column="tac"    />
-        <result property="specialtype"    column="specialtype"    />
-        <result property="splitprovince"    column="splitprovince"    />
-        <result property="terminalno"    column="terminalno"    />
-        <result property="terminaltransno"    column="terminaltransno"    />
-        <result property="transfee"    column="transfee"    />
-        <result property="transpaytype"    column="transpaytype"    />
-        <result property="transtype"    column="transtype"    />
-        <result property="loadTime"    column="load_time"    />
-        <result property="vehiclesign"    column="vehiclesign"    />
-        <result property="gradeLevel"    column="grade_level"    />
-        <result property="vehiclesignid"    column="vehiclesignid"    />
-        <result property="cid"    column="cid"    />
+        <result property="bigId" column="bigId"/>
+        <result property="entime" column="entime"/>
+        <result property="extime" column="extime"/>
+        <result property="receivetime" column="receivetime"/>
+        <result property="loadTime" column="loadTime"/>
+        <result property="entollstationid" column="entollstationid"/>
+        <result property="entollstationname" column="entollstationname"/>
+        <result property="extollstationid" column="extollstationid"/>
+        <result property="extollstationname" column="extollstationname"/>
+        <result property="entolllaneid" column="entolllaneid"/>
+        <result property="extolllaneid" column="extolllaneid"/>
+        <result property="exvehicleclass" column="exvehicleclass"/>
+        <result property="exvehicletype" column="exvehicletype"/>
+        <result property="exvehicleid" column="exvehicleid"/>
+        <result property="envehicleid" column="envehicleid"/>
+        <result property="identifyvehicleid" column="identifyvehicleid"/>
+        <result property="envehicletype" column="envehicletype"/>
+        <result property="axlecount" column="axlecount"/>
+        <result property="enaxlecount" column="enaxlecount"/>
+        <result property="enweight" column="enweight"/>
+        <result property="exweight" column="exweight"/>
+        <result property="fee" column="fee"/>
+        <result property="payfee" column="payfee"/>
+        <result property="transfee" column="transfee"/>
+        <result property="discountfee" column="discountfee"/>
+        <result property="feemileage" column="feemileage"/>
+        <result property="feerate" column="feerate"/>
+        <result property="mediatype" column="mediatype"/>
+        <result property="lanetype" column="lanetype"/>
+        <result property="transtype" column="transtype"/>
+        <result property="transpaytype" column="transpaytype"/>
+        <result property="operid" column="operid"/>
+        <result property="shift" column="shift"/>
+        <result property="gradeLevel" column="gradeLevel"/>
+        <result property="provincecount" column="provincecount"/>
+        <result property="provtranscount" column="provtranscount"/>
+        <result property="terminalno" column="terminalno"/>
+        <result property="terminaltransno" column="terminaltransno"/>
+        <result property="obuid" column="obuid"/>
+        <result property="splitprovince" column="splitprovince"/>
+        <result property="actualfeeclass" column="actualfeeclass"/>
+        <result property="electricalpercentage" column="electricalpercentage"/>
+        <result property="envehicleclass" column="envehicleclass"/>
+        <result property="feeboardplay" column="feeboardplay"/>
+        <result property="identification" column="identification"/>
+        <result property="mediano" column="mediano"/>
+        <result property="nocardcount" column="nocardcount"/>
+        <result property="obusign" column="obusign"/>
+        <result property="obutotalamount" column="obutotalamount"/>
+        <result property="obutotaldiscountamount" column="obutotaldiscountamount"/>
+        <result property="paycardid" column="paycardid"/>
+        <result property="paytype" column="paytype"/>
+        <result property="provfee" column="provfee"/>
+        <result property="shortfee" column="shortfee"/>
+        <result property="shortfeemileage" column="shortfeemileage"/>
+        <result property="spcrateversion" column="spcrateversion"/>
+        <result property="specialtype" column="specialtype"/>
+        <result property="tac" column="tac"/>
+        <result property="vehiclesign" column="vehiclesign"/>
+        <result property="vehiclesignid" column="vehiclesignid"/>
     </resultMap>
 
     <sql id="selectOdsLwzxsfsjFeeStationExit01Vo">
-        t.big_id,
-        t.actualfeeclass,
-        t.axlecount,
-        t.discountfee,
-        t.electricalpercentage,
-        t.enaxlecount,
-        t.entime,
-        t.entolllanehex,
-        t.entolllaneid,
-        t.entollstationid,
-        t.entollstationname,
-        t.envehicleclass,
-        t.envehicleid,
-        t.envehicletype,
-        t.enweight,
-        t.entryoperatorid,
-        t.extime,
-        t.extolllaneid,
-        t.extollstationid,
-        t.extollstationname,
-        t.exvehicleclass,
-        t.exvehicleid,
-        t.exvehicletype,
-        t.fee,
-        t.exweight,
-        t.feeboardplay,
-        t.feemileage,
-        t.id,
-        t.identification,
-        t.feerate,
-        t.identifyvehicleid,
-        t.lanetype,
-        t.mediano,
-        t.mediatype,
-        t.nocardcount,
-        t.obuid,
-        t.obusign,
-        t.obutotalamount,
-        t.obutotaldiscountamount,
-        t.params,
-        t.operid,
-        t.passid,
-        t.paycardid,
-        t.payfee,
-        t.paytype,
-        t.provfee,
-        t.provtranscount,
-        t.provincecount,
-        t.shift,
-        t.receivetime,
-        t.shortfee,
-        t.shortfeemileage,
-        t.signstatus,
-        t.spcrateversion,
-        t.tac,
-        t.specialtype,
-        t.splitprovince,
-        t.terminalno,
-        t.terminaltransno,
-        t.transfee,
-        t.transpaytype,
-        t.transtype,
-        t.load_time,
-        t.vehiclesign,
-        t.grade_level,
-        t.vehiclesignid,
-        t.cid
+        t.big_id AS "bigId",
+        t.entime AS entime,
+        t.extime AS extime,
+        t.receivetime AS receivetime,
+        t.load_time AS "loadTime",
+        te.toll_code AS entollstationid,
+        te.toll_name AS entollstationname,
+        tx.toll_code AS extollstationid,
+        tx.toll_name AS extollstationname,
+        t.entry_lane_id::text AS entolllaneid,
+        t.exit_lane_id::text AS extolllaneid,
+        t.vehicle_class AS exvehicleclass,
+        t.vehicle_type AS exvehicletype,
+        t.plate AS exvehicleid,
+        t.plate AS envehicleid,
+        t.plate AS identifyvehicleid,
+        t.vehicle_type AS envehicletype,
+        t.axle_count AS axlecount,
+        t.en_axle_count AS enaxlecount,
+        t.en_weight AS enweight,
+        t.ex_weight AS exweight,
+        t.fee AS fee,
+        t.pay_fee AS payfee,
+        t.trans_fee AS transfee,
+        t.discount_fee AS discountfee,
+        t.fee_mileage AS feemileage,
+        t.fee_rate / 10000.0 AS feerate,
+        t.media_type::text AS mediatype,
+        t.lane_type::text AS lanetype,
+        t.trans_type::text AS transtype,
+        t.trans_pay_type::text AS transpaytype,
+        t.oper_id::text AS operid,
+        t.shift::text AS shift,
+        t.grade_level::text AS "gradeLevel",
+        t.province_count AS provincecount,
+        t.prov_trans_count AS provtranscount,
+        upper(to_hex(t.terminal_no)) AS terminalno,
+        upper(to_hex(t.terminal_trans_no)) AS terminaltransno,
+        ob.obu_sn AS obuid,
+        e.split_province::text AS splitprovince,
+        e.actual_fee_class::text AS actualfeeclass,
+        e.electrical_percentage AS electricalpercentage,
+        e.en_vehicle_class AS envehicleclass,
+        e.fee_board_play::text AS feeboardplay,
+        e.identification::text AS identification,
+        e.media_no::text AS mediano,
+        e.no_card_count AS nocardcount,
+        e.obu_sign::text AS obusign,
+        e.obu_total_amount AS obutotalamount,
+        e.obu_total_discount_amount AS obutotaldiscountamount,
+        e.pay_card_id::text AS paycardid,
+        e.pay_type::text AS paytype,
+        e.prov_fee AS provfee,
+        e.short_fee AS shortfee,
+        e.short_fee_mileage AS shortfeemileage,
+        e.spc_rate_version::text AS spcrateversion,
+        e.special_type::text AS specialtype,
+        e.tac::text AS tac,
+        e.vehicle_sign::text AS vehiclesign,
+        e.vehicle_sign_id::text AS vehiclesignid
     </sql>
 
+    <sql id="opt2From">
+FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
+        LEFT JOIN jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext e ON e.big_id = t.big_id
+        LEFT JOIN jl_data01.dim_toll te ON te.toll_id = t.entry_station_id
+        LEFT JOIN jl_data01.dim_toll tx ON tx.toll_id = t.exit_station_id
+        LEFT JOIN jl_data01.dim_obu ob ON ob.obu_id = t.obu_id
+    </sql>
 
     <select id="selectOdsLwzxsfsjFeeStationExit01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationExit01" resultMap="OdsLwzxsfsjFeeStationExit01Result">
         SELECT
         <include refid="selectOdsLwzxsfsjFeeStationExit01Vo"/>
-        FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
+        <include refid="opt2From"/>
         <where>
-        <if test="bigId != null  and bigId != ''"> and t.big_id = #{bigId}</if>
-        <if test="actualfeeclass != null  and actualfeeclass != ''"> and t.actualfeeclass = #{actualfeeclass}</if>
-        <if test="axlecount != null "> and t.axlecount = #{axlecount}</if>
-        <if test="discountfee != null "> and t.discountfee = #{discountfee}</if>
-        <if test="electricalpercentage != null "> and t.electricalpercentage = #{electricalpercentage}</if>
-        <if test="enaxlecount != null "> and t.enaxlecount = #{enaxlecount}</if>
-        <if test="entime != null "> and t.entime = #{entime}</if>
-        <if test="entolllanehex != null  and entolllanehex != ''"> and t.entolllanehex = #{entolllanehex}</if>
-        <if test="entolllaneid != null  and entolllaneid != ''"> and t.entolllaneid = #{entolllaneid}</if>
-        <if test="entollstationid != null  and entollstationid != ''"> and t.entollstationid = #{entollstationid}</if>
-        <if test="entollstationname != null  and entollstationname != ''"> and t.entollstationname like concat('%', #{entollstationname}, '%')</if>
-        <if test="envehicleclass != null "> and t.envehicleclass = #{envehicleclass}</if>
-        <if test="envehicleid != null  and envehicleid != ''"> and t.envehicleid = #{envehicleid}</if>
-        <if test="envehicletype != null "> and t.envehicletype = #{envehicletype}</if>
-        <if test="enweight != null "> and t.enweight = #{enweight}</if>
-        <if test="entryoperatorid != null  and entryoperatorid != ''"> and t.entryoperatorid = #{entryoperatorid}</if>
-        <if test="extime != null "> and t.extime = #{extime}</if>
-        <if test="extolllaneid != null  and extolllaneid != ''"> and t.extolllaneid = #{extolllaneid}</if>
-        <if test="extollstationid != null  and extollstationid != ''"> and t.extollstationid = #{extollstationid}</if>
-        <if test="extollstationname != null  and extollstationname != ''"> and t.extollstationname like concat('%', #{extollstationname}, '%')</if>
-        <if test="exvehicleclass != null "> and t.exvehicleclass = #{exvehicleclass}</if>
-        <if test="exvehicleid != null  and exvehicleid != ''"> and t.exvehicleid = #{exvehicleid}</if>
-        <if test="exvehicletype != null "> and t.exvehicletype = #{exvehicletype}</if>
-        <if test="fee != null "> and t.fee = #{fee}</if>
-        <if test="exweight != null "> and t.exweight = #{exweight}</if>
-        <if test="feeboardplay != null  and feeboardplay != ''"> and t.feeboardplay = #{feeboardplay}</if>
-        <if test="feemileage != null "> and t.feemileage = #{feemileage}</if>
-        <if test="identification != null  and identification != ''"> and t.identification = #{identification}</if>
-        <if test="feerate != null "> and t.feerate = #{feerate}</if>
-        <if test="identifyvehicleid != null  and identifyvehicleid != ''"> and t.identifyvehicleid like concat('%', #{identifyvehicleid}, '%')</if>
-        <if test="lanetype != null  and lanetype != ''"> and t.lanetype = #{lanetype}</if>
-        <if test="mediano != null  and mediano != ''"> and t.mediano = #{mediano}</if>
-        <if test="mediatype != null  and mediatype != ''"> and t.mediatype = #{mediatype}</if>
-        <if test="nocardcount != null "> and t.nocardcount = #{nocardcount}</if>
-        <if test="obuid != null  and obuid != ''"> and t.obuid = #{obuid}</if>
-        <if test="obusign != null  and obusign != ''"> and t.obusign = #{obusign}</if>
-        <if test="obutotalamount != null "> and t.obutotalamount = #{obutotalamount}</if>
-        <if test="obutotaldiscountamount != null "> and t.obutotaldiscountamount = #{obutotaldiscountamount}</if>
-        <if test="params != null  and params != ''"> and t.params = #{params}</if>
-        <if test="operid != null  and operid != ''"> and t.operid = #{operid}</if>
-        <if test="passid != null  and passid != ''"> and t.passid = #{passid}</if>
-        <if test="paycardid != null  and paycardid != ''"> and t.paycardid = #{paycardid}</if>
-        <if test="payfee != null "> and t.payfee = #{payfee}</if>
-        <if test="paytype != null  and paytype != ''"> and t.paytype = #{paytype}</if>
-        <if test="provfee != null "> and t.provfee = #{provfee}</if>
-        <if test="provtranscount != null "> and t.provtranscount = #{provtranscount}</if>
-        <if test="provincecount != null "> and t.provincecount = #{provincecount}</if>
-        <if test="shift != null  and shift != ''"> and t.shift = #{shift}</if>
-        <if test="receivetime != null "> and t.receivetime = #{receivetime}</if>
-        <if test="shortfee != null "> and t.shortfee = #{shortfee}</if>
-        <if test="shortfeemileage != null "> and t.shortfeemileage = #{shortfeemileage}</if>
-        <if test="signstatus != null  and signstatus != ''"> and t.signstatus = #{signstatus}</if>
-        <if test="spcrateversion != null  and spcrateversion != ''"> and t.spcrateversion = #{spcrateversion}</if>
-        <if test="tac != null  and tac != ''"> and t.tac = #{tac}</if>
-        <if test="specialtype != null  and specialtype != ''"> and t.specialtype = #{specialtype}</if>
-        <if test="splitprovince != null  and splitprovince != ''"> and t.splitprovince = #{splitprovince}</if>
-        <if test="terminalno != null  and terminalno != ''"> and t.terminalno = #{terminalno}</if>
-        <if test="terminaltransno != null  and terminaltransno != ''"> and t.terminaltransno = #{terminaltransno}</if>
-        <if test="transfee != null "> and t.transfee = #{transfee}</if>
-        <if test="transpaytype != null  and transpaytype != ''"> and t.transpaytype = #{transpaytype}</if>
-        <if test="transtype != null  and transtype != ''"> and t.transtype = #{transtype}</if>
-        <if test="loadTime != null "> and t.load_time = #{loadTime}</if>
-        <if test="vehiclesign != null  and vehiclesign != ''"> and t.vehiclesign = #{vehiclesign}</if>
-        <if test="gradeLevel != null  and gradeLevel != ''"> and t.grade_level = #{gradeLevel}</if>
-        <if test="vehiclesignid != null  and vehiclesignid != ''"> and t.vehiclesignid = #{vehiclesignid}</if>
-        <if test="cidList != null and cidList.size() > 0">
-            and cid in
-            <foreach collection="cidList" open="(" separator="," close=")" item="item">
-                #{item}
-            </foreach>
-        </if>
-        <if test="cid != null and cid != ''">
-            and t.cid = #{cid}
-        </if>
+            <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="entime != null"> and (t.entime) = #{entime}</if>
+            <if test="extime != null"> and (t.extime) = #{extime}</if>
+            <if test="receivetime != null"> and (t.receivetime) = #{receivetime}</if>
+            <if test="loadTime != null"> and (t.load_time) = #{loadTime}</if>
+            <if test="entollstationid != null and entollstationid != ''"> and ((te.toll_code))::text = #{entollstationid}</if>
+            <if test="entollstationname != null and entollstationname != ''"> and ((te.toll_name))::text like concat('%', #{entollstationname}, '%')</if>
+            <if test="extollstationid != null and extollstationid != ''"> and ((tx.toll_code))::text = #{extollstationid}</if>
+            <if test="extollstationname != null and extollstationname != ''"> and ((tx.toll_name))::text like concat('%', #{extollstationname}, '%')</if>
+            <if test="entolllaneid != null and entolllaneid != ''"> and ((t.entry_lane_id::text))::text = #{entolllaneid}</if>
+            <if test="extolllaneid != null and extolllaneid != ''"> and ((t.exit_lane_id::text))::text = #{extolllaneid}</if>
+            <if test="exvehicleclass != null"> and (t.vehicle_class) = #{exvehicleclass}</if>
+            <if test="exvehicletype != null"> and (t.vehicle_type) = #{exvehicletype}</if>
+            <if test="exvehicleid != null and exvehicleid != ''"> and ((t.plate))::text = #{exvehicleid}</if>
+            <if test="envehicleid != null and envehicleid != ''"> and ((t.plate))::text = #{envehicleid}</if>
+            <if test="identifyvehicleid != null and identifyvehicleid != ''"> and ((t.plate))::text like concat('%', #{identifyvehicleid}, '%')</if>
+            <if test="envehicletype != null"> and (t.vehicle_type) = #{envehicletype}</if>
+            <if test="axlecount != null"> and (t.axle_count) = #{axlecount}</if>
+            <if test="enaxlecount != null"> and (t.en_axle_count) = #{enaxlecount}</if>
+            <if test="enweight != null"> and (t.en_weight) = #{enweight}</if>
+            <if test="exweight != null"> and (t.ex_weight) = #{exweight}</if>
+            <if test="fee != null"> and (t.fee) = #{fee}</if>
+            <if test="payfee != null"> and (t.pay_fee) = #{payfee}</if>
+            <if test="transfee != null"> and (t.trans_fee) = #{transfee}</if>
+            <if test="discountfee != null"> and (t.discount_fee) = #{discountfee}</if>
+            <if test="feemileage != null"> and (t.fee_mileage) = #{feemileage}</if>
+            <if test="feerate != null"> and (t.fee_rate / 10000.0) = #{feerate}</if>
+            <if test="mediatype != null and mediatype != ''"> and ((t.media_type::text))::text = #{mediatype}</if>
+            <if test="lanetype != null and lanetype != ''"> and ((t.lane_type::text))::text = #{lanetype}</if>
+            <if test="transtype != null and transtype != ''"> and ((t.trans_type::text))::text = #{transtype}</if>
+            <if test="transpaytype != null and transpaytype != ''"> and ((t.trans_pay_type::text))::text = #{transpaytype}</if>
+            <if test="operid != null and operid != ''"> and ((t.oper_id::text))::text = #{operid}</if>
+            <if test="shift != null and shift != ''"> and ((t.shift::text))::text = #{shift}</if>
+            <if test="gradeLevel != null and gradeLevel != ''"> and ((t.grade_level::text))::text = #{gradeLevel}</if>
+            <if test="provincecount != null"> and (t.province_count) = #{provincecount}</if>
+            <if test="provtranscount != null"> and (t.prov_trans_count) = #{provtranscount}</if>
+            <if test="terminalno != null and terminalno != ''"> and ((upper(to_hex(t.terminal_no))))::text = #{terminalno}</if>
+            <if test="terminaltransno != null and terminaltransno != ''"> and ((upper(to_hex(t.terminal_trans_no))))::text = #{terminaltransno}</if>
+            <if test="actualfeeclass != null and actualfeeclass != ''"> and ((e.actual_fee_class::text))::text = #{actualfeeclass}</if>
+            <if test="electricalpercentage != null"> and (e.electrical_percentage) = #{electricalpercentage}</if>
+            <if test="envehicleclass != null"> and (e.en_vehicle_class) = #{envehicleclass}</if>
+            <if test="feeboardplay != null and feeboardplay != ''"> and ((e.fee_board_play::text))::text = #{feeboardplay}</if>
+            <if test="identification != null and identification != ''"> and ((e.identification::text))::text = #{identification}</if>
+            <if test="mediano != null and mediano != ''"> and ((e.media_no::text))::text = #{mediano}</if>
+            <if test="nocardcount != null"> and (e.no_card_count) = #{nocardcount}</if>
+            <if test="obusign != null and obusign != ''"> and ((e.obu_sign::text))::text = #{obusign}</if>
+            <if test="obutotalamount != null"> and (e.obu_total_amount) = #{obutotalamount}</if>
+            <if test="obutotaldiscountamount != null"> and (e.obu_total_discount_amount) = #{obutotaldiscountamount}</if>
+            <if test="paycardid != null and paycardid != ''"> and ((e.pay_card_id::text))::text = #{paycardid}</if>
+            <if test="paytype != null and paytype != ''"> and ((e.pay_type::text))::text = #{paytype}</if>
+            <if test="provfee != null"> and (e.prov_fee) = #{provfee}</if>
+            <if test="shortfee != null"> and (e.short_fee) = #{shortfee}</if>
+            <if test="shortfeemileage != null"> and (e.short_fee_mileage) = #{shortfeemileage}</if>
+            <if test="spcrateversion != null and spcrateversion != ''"> and ((e.spc_rate_version::text))::text = #{spcrateversion}</if>
+            <if test="specialtype != null and specialtype != ''"> and ((e.special_type::text))::text = #{specialtype}</if>
+            <if test="tac != null and tac != ''"> and ((e.tac::text))::text = #{tac}</if>
+            <if test="vehiclesign != null and vehiclesign != ''"> and ((e.vehicle_sign::text))::text = #{vehiclesign}</if>
+            <if test="vehiclesignid != null and vehiclesignid != ''"> and ((e.vehicle_sign_id::text))::text = #{vehiclesignid}</if>
         </where>
+        order by t.big_id desc
     </select>
 
     <select id="selectOdsLwzxsfsjFeeStationExit01ById" parameterType="String" resultMap="OdsLwzxsfsjFeeStationExit01Result">
-         select
-         <include refid="selectOdsLwzxsfsjFeeStationExit01Vo"/>
-         from jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
-         where t.big_id = #{bigId}
+        select
+        <include refid="selectOdsLwzxsfsjFeeStationExit01Vo"/>
+        <include refid="opt2From"/>
+        where t.big_id = CAST(#{bigId} AS bigint)
     </select>
 
 </mapper>
