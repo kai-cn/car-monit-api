@@ -1,0 +1,38 @@
+{
+  "login": {
+    "captchaUuid": "8bccf449a61447a89e4877b6db5828c4",
+    "captchaCode": "13",
+    "urlAfterLogin": "http://localhost:8080/index",
+    "cookieTokenPresent": true
+  },
+  "index": {
+    "sidebarText": "首页 车辆管理 预警分析 辅助核查 统计分析 数据同步 系统管理 系统工具 系统监控",
+    "sidebarMenuCount": 48,
+    "searchSelectCount": 4,
+    "sectionOptionCount": 86,
+    "sectionOptionsSample": [
+      "全部",
+      "S41安定",
+      "G35鹰瑞北",
+      "S36宜丰联络线",
+      "G56景婺黄"
+    ]
+  },
+  "bigScreen": {
+    "url": "http://localhost:8080/bigScreen",
+    "canvasCount": 2,
+    "mapBoxVisible": true
+  },
+  "routeinfo": {
+    "itemCount": 1,
+    "canvasCount": 1,
+    "leftListText": "1 浙FFBN8N 田畈街收费站 2026-12-24 19:29:36 庐山温泉收费站 2026-12-24 20:28:24",
+    "summaryText": "汇总 按时间 有抓拍流水无收费流水总数: 6 田畈街收费站 类型：收费站入口流水 查看 抓拍时间：2026-12-25 03:29:36 田畈街收费站 类型：收费站抓拍 查看 抓拍时间：2026-12-25 03:29:36 田畈街互通-油墩街"
+  },
+  "consoleErrors": [
+    "PAGEERROR TypeError: Permissions check failed"
+  ],
+  "tileStats": {
+    "ok": 153
+  }
+}

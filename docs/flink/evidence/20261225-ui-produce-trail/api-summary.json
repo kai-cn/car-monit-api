@@ -1,0 +1,25 @@
+{
+  "total": 1,
+  "trailListCount": 25,
+  "trailPointFieldsNonEmpty": {
+    "lon": 25,
+    "lat": 25,
+    "roadCode": 20,
+    "devName": 25,
+    "captureTime": 25,
+    "locationCode": 25
+  },
+  "entryStation": "田畈街收费站",
+  "exitStation": "庐山温泉收费站",
+  "entryTime": "2026-12-24 19:29:36",
+  "exitTime": "2026-12-24 20:28:24",
+  "plate": "浙FFBN8N",
+  "start": [
+    "116.86818017942271",
+    null
+  ],
+  "end": [
+    "115.87576401547273",
+    "29.399335081084082"
+  ]
+}

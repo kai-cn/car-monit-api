@@ -1,0 +1,32 @@
+Pager usage is off.
+Output format is aligned.
+== row counts after produce ==
+                       tbl                        | rows |      max_time       
+--------------------------------------------------+------+---------------------
+ ods_lwzxsfsj_fee_gantry_fusion_01                |  200 | 
+ ods_lwzxsfsj_fee_records_01                      | 3437 | 653
+ ods_lwzxsfsj_fee_station_enter_01                |  681 | 2026-12-25 03:59:17
+ ods_lwzxsfsj_fee_station_exit_01                 |  515 | 2026-12-25 04:28:24
+ ods_rt_szdn_snapshot_flow_addcode                | 3841 | 2026-12-25 04:29:38
+ ods_rt_szdn_snapshot_flow_provcapture_addcode    |  356 | 
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode | 1455 | 2026-12-25 04:28:26
+ zdata_trail_fitting                              | 1041 | 2026-12-25 04:29:39
+(8 rows)
+
+== new trail rows produced by simulator (extime >= 2026-12-24) ==
+ new_trails | empty_plate | closed_trails |     min_entime      |     max_extime      
+------------+-------------+---------------+---------------------+---------------------
+        359 |           0 |           245 | 2026-12-25 01:59:36 | 2026-12-25 04:29:39
+(1 row)
+
+== sample new trails ==
+== new snapshot rows ==
+ERROR:  function length(text[]) does not exist
+LINE 3:        length(trailpoints) as trailpoints_len,
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+ new_snap | plates |        min_t        |        max_t        
+----------+--------+---------------------+---------------------
+     2905 |    350 | 2026-12-25 02:01:03 | 2026-12-25 04:29:38
+(1 row)
+

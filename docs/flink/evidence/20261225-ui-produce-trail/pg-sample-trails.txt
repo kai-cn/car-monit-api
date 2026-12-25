@@ -1,0 +1,25 @@
+Pager usage is off.
+               cid                | envehicleid | entollstationname | extollstationname | trailtype |       entime        |       extime        | points |                                                                            first_point                                                                            
+----------------------------------+-------------+-------------------+-------------------+-----------+---------------------+---------------------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 50ec36bdbdb020f392ea2a6ec1d3953d | 浙FFBN8N    | 田畈街收费站      | 庐山温泉收费站    |         0 | 2026-12-25 03:29:36 | 2026-12-25 04:28:24 |     25 | {"captureTime":"2026-12-25T03:29:36.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"浙FFBN8N","locationId":"G56361128F0010","locationCode":"toll
+ e358b1d9caee5ff52aa38a069f90885f | 粤DGS16V    | 永丰南收费站      | 丰城东收费站      |         1 | 2026-12-25 02:40:09 | 2026-12-25 04:28:14 |     27 | {"captureTime":"2026-12-25T02:40:09.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"粤DGS16V","locationId":"G6011360825F0010","locationCode":"to
+ 8f3d86e34ccbaca15e28427e4f4cbad6 | 赣G35C0A    | 井冈山机场收费站  | 上固收费站        |         1 | 2026-12-25 03:22:49 | 2026-12-25 04:28:01 |     21 | {"captureTime":"2026-12-25T03:22:49.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"赣G35C0A","locationId":"G1517360881F0010","locationCode":"to
+ a4f5be7181dab3b2cf03337fa1e4aa2c | 皖GHMT35    | 三百山收费站      | 仙下收费站        |         0 | 2026-12-25 03:06:57 | 2026-12-25 04:27:12 |     28 | {"captureTime":"2026-12-25T03:06:57.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"皖GHMT35","locationId":"S41360726F0020","locationCode":"toll
+ 34c15d3979e421938757e542db3e90f6 | 赣B4MSB9    | 瑞金南收费站      | 固村收费站        |         0 | 2026-12-25 03:45:55 | 2026-12-25 04:25:37 |     12 | {"captureTime":"2026-12-25T03:45:55.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"赣B4MSB9","locationId":"G35360781F0010","locationCode":"toll
+ 12cf444b02a4dbeeccedadb0b324feb7 | 赣ATL3X2    | 瑞金北收费站      | 金溪西收费站      |         0 | 2026-12-25 02:05:48 | 2026-12-25 04:24:54 |     38 | {"captureTime":"2026-12-25T02:05:48.000+08:00","stateType":"ZdTrails:FeeStationEnter","platenumber":"赣ATL3X2","locationId":"G35360781F0020","locationCode":"toll
+(6 rows)
+
+ envehicleid | trails |     max_extime      
+-------------+--------+---------------------
+ 浙FFBN8N    |      1 | 2026-12-25 04:28:24
+ 粤DGS16V    |      1 | 2026-12-25 04:28:14
+ 赣G35C0A    |      1 | 2026-12-25 04:28:01
+ 皖GHMT35    |      1 | 2026-12-25 04:27:12
+ 赣B4MSB9    |      1 | 2026-12-25 04:25:37
+ 赣ATL3X2    |      1 | 2026-12-25 04:24:54
+ 赣GDYZKW    |      1 | 2026-12-25 04:24:52
+ 粤D4TCGZ    |      1 | 2026-12-25 04:23:55
+ 湘KHA6PW    |      1 | 2026-12-25 04:22:28
+ 浙E249BT    |      1 | 2026-12-25 04:22:15
+(10 rows)
+

@@ -1,0 +1,11 @@
+{
+  "window_seconds": 150,
+  "events_total": 6528,
+  "trips_total": 359,
+  "trips_per_s_mean": 2.393,
+  "events_per_s_steady_mean": 45,
+  "events_per_s_steady_cv": 0.377,
+  "events_per_s_steady_min": 11,
+  "events_per_s_steady_max": 93,
+  "max_over_mean_steady": 2.07
+}

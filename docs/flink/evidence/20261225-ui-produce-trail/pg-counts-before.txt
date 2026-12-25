@@ -1,0 +1,13 @@
+Pager usage is off.
+                       tbl                        | rows |      max_time       
+--------------------------------------------------+------+---------------------
+ ods_lwzxsfsj_fee_gantry_fusion_01                |  200 | 
+ ods_lwzxsfsj_fee_records_01                      | 1016 | 653
+ ods_lwzxsfsj_fee_station_enter_01                |  317 | 2025-09-30 14:47:02
+ ods_lwzxsfsj_fee_station_exit_01                 |  270 | 2025-09-30 14:48:27
+ ods_rt_szdn_snapshot_flow_addcode                |  936 | 2025-11-16 15:14:17
+ ods_rt_szdn_snapshot_flow_provcapture_addcode    |  356 | 
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode |  851 | 2025-10-15 14:45:19
+ zdata_trail_fitting                              |  682 | 2025-11-28 09:54:26
+(8 rows)
+

@@ -1,0 +1,48 @@
+== date ==
+2026-12-25T14:04:53+08:00
+== jars ==
+total 305272
+drwxr-xr-x 2 dev dev      4096 Dec 25 14:04 .
+drwxr-xr-x 4 dev dev      4096 Dec 25 13:58 ..
+-rw-r--r-- 1 dev dev    219759 Dec 25 14:04 flink-trail-job.log
+-rw-r--r-- 1 dev dev         7 Dec 25 13:58 flink-trail-job.pid
+-rwxr-xr-x 1 dev dev  26814057 Dec 25 13:58 flink-trail-simulator-1.0.0.jar
+-rwxr-xr-x 1 dev dev 285503627 Dec 25 13:58 flink-trail-tools-1.0.0.jar
+-rw-r--r-- 1 dev dev      9466 Dec 25 14:02 produce-metrics.csv
+-rw-r--r-- 1 dev dev     15158 Dec 25 14:02 produce-wsl.log
+-rwxr-xr-x 1 dev dev      1392 Dec 25 14:04 wsl_run_produce.sh
+-rwxr-xr-x 1 dev dev      1796 Dec 25 14:04 wsl_start_flink_job.sh
+55f826c9341acb6f8033178754dba4d41d590d592009f699ace10e5345b46084  /srv/car-monit/flink-deploy/flink-trail-simulator-1.0.0.jar
+bcb2c4d25b301b62cfc8c23d2ba89da95fef02e4088853d78e741412fe58d4dd  /srv/car-monit/flink-deploy/flink-trail-tools-1.0.0.jar
+== processes ==
+ 165880 742000      06:00 /usr/lib/jvm/java-21/bin/java -Xms256m -Xmx1024m -Dfile.encoding=UTF-8 -jar /srv/car-monit/flink-deploy/flink-trail-tools-1.0.0.jar job --kafka-bootstrap=127.0.0.1:9092 --kafka-topic=device-raw-
+== memory ==
+               total        used        free      shared  buff/cache   available
+Mem:            7944        6970          66        3369        4457         974
+Swap:           4096        1724        2371
+== kafka topic device-raw-data offsets ==
+device-raw-data:0:1497
+device-raw-data:1:1663
+device-raw-data:2:2003
+device-raw-data:3:1504
+== kafka consumer group flink-trail-wsl-20261225 ==
+
+Consumer group 'flink-trail-wsl-20261225' has no active members.
+
+GROUP                    TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+flink-trail-wsl-20261225 device-raw-data 0          1497            1497            0               -               -               -
+flink-trail-wsl-20261225 device-raw-data 1          1663            1663            0               -               -               -
+flink-trail-wsl-20261225 device-raw-data 2          2003            2003            0               -               -               -
+flink-trail-wsl-20261225 device-raw-data 3          1504            1504            0               -               -               -
+== redis live trail keys ==
+trail:live:* = 718
+trail:live:plate:*:active = 359
+car_curent_trail:* = 30
+== flink job log markers ==
+completed_checkpoints=72
+raw_batch_retry_fallback_events=10
+error_lines=10
+== systemd services ==
+active
+active
+active
