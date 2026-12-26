@@ -11,9 +11,9 @@ if ! docker image inspect "$PG_IMAGE" >/dev/null 2>&1; then docker pull "$PG_IMA
 if ! docker image inspect "$REDIS_IMAGE" >/dev/null 2>&1; then docker pull "$REDIS_IMAGE"; fi
 
 if ! docker ps -a --format '{{.Names}}' | grep -qx cmt-pg18; then
-  docker run -d --name cmt-pg18 -p 5433:5432 \
+  docker run -d --name cmt-pg18 -p 5433:5432 --shm-size=1g \
     -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai \
-    "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements
+    "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements -c dynamic_shared_memory_type=posix
 fi
 docker start cmt-pg18 >/dev/null
 for i in $(seq 1 40); do
@@ -39,8 +39,8 @@ done
 sleep 2
 state=$(docker exec redis-cluster-7000 redis-cli -p 7000 cluster info 2>/dev/null | grep cluster_state | tr -d '\r' || true)
 if [ "$state" != "cluster_state:ok" ]; then
-  yes yes | docker exec -i redis-cluster-7000 redis-cli -p 7000 --cluster create \
-    127.0.0.1:7000 127.0.0.1:7001 127.0.0.1:7002 --cluster-replicas 0 >/dev/null
+  printf 'yes\n' | docker exec -i redis-cluster-7000 redis-cli -p 7000 --cluster create \
+    127.0.0.1:7000 127.0.0.1:7001 127.0.0.1:7002 --cluster-replicas 0 >/dev/null || true
 fi
 sleep 2
 docker exec redis-single redis-cli -p 6379 ping

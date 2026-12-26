@@ -1,0 +1,197 @@
+{
+  "total": 38,
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "auth /base/** 无token=401",
+      "ok": true,
+      "detail": "http=401"
+    },
+    {
+      "name": "auth /api/v1/internal/** 无token=403",
+      "ok": true,
+      "detail": "http=403"
+    },
+    {
+      "name": "auth 带X-Internal-Token=200",
+      "ok": true,
+      "detail": "http=200 total=1016"
+    },
+    {
+      "name": "snapshotflow list 200",
+      "ok": true,
+      "detail": "http=200 total=936 db=936 rows=10"
+    },
+    {
+      "name": "snapshotflow detail 200",
+      "ok": true,
+      "detail": "http=200 key=223273958768640000 bigId=223273958768640000 type=str"
+    },
+    {
+      "name": "feerecords list 200",
+      "ok": true,
+      "detail": "http=200 total=1016 db=1016 rows=10"
+    },
+    {
+      "name": "feerecords detail 200",
+      "ok": true,
+      "detail": "http=200 key=129250141143040000 bigId=129250141143040000 type=str"
+    },
+    {
+      "name": "provcapture list 200",
+      "ok": true,
+      "detail": "http=200 total=356 db=356 rows=10"
+    },
+    {
+      "name": "provcapture detail 200",
+      "ok": true,
+      "detail": "http=200 key=223617048641536000 bigId=223617048641536000 type=str"
+    },
+    {
+      "name": "stationcapture list 200",
+      "ok": true,
+      "detail": "http=200 total=851 db=851 rows=10"
+    },
+    {
+      "name": "stationcapture detail 200",
+      "ok": true,
+      "detail": "http=200 key=222724131651584000 bigId=222724131651584000 type=str"
+    },
+    {
+      "name": "vehicleweight list 200",
+      "ok": true,
+      "detail": "http=200 total=300 db=300 rows=10"
+    },
+    {
+      "name": "vehicleweight detail 200",
+      "ok": true,
+      "detail": "http=200 key=108492379652096000 bigId=108492379652096000 type=str"
+    },
+    {
+      "name": "feeStationEnter list 200",
+      "ok": true,
+      "detail": "http=200 total=317 db=317 rows=10"
+    },
+    {
+      "name": "feeStationEnter detail 200",
+      "ok": true,
+      "detail": "http=200 key=118819657875456000 bigId=118819657875456000 type=str"
+    },
+    {
+      "name": "feestationexit list 200",
+      "ok": true,
+      "detail": "http=200 total=270 db=270 rows=10"
+    },
+    {
+      "name": "feestationexit detail 200",
+      "ok": true,
+      "detail": "http=200 key=142398944444416000 bigId=142398944444416000 type=str"
+    },
+    {
+      "name": "fwqclls list 200",
+      "ok": true,
+      "detail": "http=200 total=3 db=3 rows=3"
+    },
+    {
+      "name": "fwqclls detail 200",
+      "ok": true,
+      "detail": "http=200 key=132513162854400000 bigId=132513162854400000 type=str"
+    },
+    {
+      "name": "fitting list 200",
+      "ok": true,
+      "detail": "http=200 total=682 db=682"
+    },
+    {
+      "name": "fitting detail(bigId) 200",
+      "ok": true,
+      "detail": "http=200 bigId=252613140414464000"
+    },
+    {
+      "name": "fitting detail(cid hex) 200",
+      "ok": true,
+      "detail": "http=200 cid=702d90c187764e0fbbfe1ccaf4d32af0"
+    },
+    {
+      "name": "snapshotflow listToExport 200",
+      "ok": true,
+      "detail": "http=200 rows=5"
+    },
+    {
+      "name": "feerecords listToExport 200",
+      "ok": true,
+      "detail": "http=200 rows=5"
+    },
+    {
+      "name": "feerecords 金额=分 与DB一致 & bigId为字符串",
+      "ok": true,
+      "detail": "http=200 db[fee=694,payfee=730,discount=36,trans=0] api[fee=694,payfee=730,discount=36,trans=0] bigId_type=str plate=鲁H63V17"
+    },
+    {
+      "name": "feerecords 车牌原始值不带颜色后缀",
+      "ok": true,
+      "detail": "db.plate=鲁H63V17 api.vehicleplate=鲁H63V17 api.plateColor=1"
+    },
+    {
+      "name": "39 fee 主表补列(车种/车型/trans_fee/终端号/入口车道/cid)",
+      "ok": true,
+      "detail": "http=200 api={vehicleclass:27,vehicletype:13,transfee:0,terminalno:21360000A747,terminaltransno:003D65A4,enlanetype:01,cid:be378d4b1b4c4701a6f17d0969cc97df} db={vehicleclass:27,vehicletype:13,trans_fee:0,terminal_no:21360000A747,terminal_trans_no:003D65A4,entry_lane_type:01,cid:be378d4b1b4c4701a6f17d0969cc97df}"
+    },
+    {
+      "name": "39 fee_ext 字段透出(balance_after/tac/discount_fee_group/obu_version)",
+      "ok": true,
+      "detail": "http=200 api={balanceafter:2146284255,tac:C5A43AB7,discountfeegroup:0|12|7,obuversion:64} db={balance_after:2146284255,tac:C5A43AB7,discount_fee_group:0|12|7,obu_version:64}"
+    },
+    {
+      "name": "enter 金额=分(transfee) + enter_ext 透出",
+      "ok": true,
+      "detail": "http=200 api={transfee:0,cardid:33012405230240040732,tac:3F1C6D96,vcount:1,vehiclesign:0xff,electricalpercentage:0,specialtype:None} db={trans_fee:0,card_id:33012405230240040732,tac:3F1C6D96,vcount:1,vehicle_sign:0xff,electrical_percentage:0,special_type:None}"
+    },
+    {
+      "name": "exit 金额=分(fee/pay_fee/trans_fee/discount_fee) + 主表补列(en_axle_count/obu_id)",
+      "ok": true,
+      "detail": "http=200 api={fee:622,payfee:655,transfee:622,discountfee:33,enaxlecount:2,obuid:3601230811034628} db={fee:622,pay_fee:655,trans_fee:622,discount_fee:33,en_axle_count:2,obu_sn:3601230811034628}"
+    },
+    {
+      "name": "exit_ext 金额分字段透出(obu_total_amount/obu_total_discount_amount/prov_fee/short_fee 等)",
+      "ok": true,
+      "detail": "http=200 api={obutotalamount:655,obutotaldiscountamount:622,provfee:655,shortfee:700,shortfeemileage:12498,mediano:3601230811034628,paytype:4,identification:2} db={obu_total_amount:655,obu_total_discount_amount:622,prov_fee:655,short_fee:700,short_fee_mileage:12498,media_no:3601230811034628,pay_type:4,identification:2}"
+    },
+    {
+      "name": "39 prov 主表补列(特殊车/场景码+文本/三图) + prov_ext 图片宽度",
+      "ok": true,
+      "detail": "http=200 api={specialvehicle:0,sidescenetypecode:6,sidescenetype:单目-三目,headscenetypecode:1,headscenetype:固定卡口,plateimagewidth:185} db={special_vehicle:0,side_scene_type:6,head_scene_type:1,sidescenetype:单目-三目,headscenetype:固定卡口,plate_image_width:185}"
+    },
+    {
+      "name": "39 weight 主表补列 weighing_images(jsonb) 透出",
+      "ok": true,
+      "detail": "http=200 api_len=2 db_len=2"
+    },
+    {
+      "name": "39 snapshotflow 主表补列 snap_picture_path",
+      "ok": true,
+      "detail": "http=200 api=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20250908/36.100.131.8 db=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20250908/36.100.131.8"
+    },
+    {
+      "name": "39 stationcapture 主表补列 snap_picture_path",
+      "ok": true,
+      "detail": "http=200 api=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250908/36.105.104 db=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/StationCapture/20250908/36.105.104"
+    },
+    {
+      "name": "carTrackQueryByCarNo 显式时间范围",
+      "ok": true,
+      "detail": "http=200 total=10 rows=10 first.trailList=71 first.keys=['enterTime', 'tracks', 'trailList', 'trailUuid']"
+    },
+    {
+      "name": "轨迹点字段(lon/lat/sectionCode/devName)",
+      "ok": true,
+      "detail": "sample={\"lon\": 114.741508, \"lat\": 24.88923, \"devName\": \"渡江枢纽-龙南西互通门架1\", \"locationCode\": \"gantryip:36.101.174.42\", \"sectionCode\": \"200R50041360804011\"}"
+    },
+    {
+      "name": "carTrackQueryByTime 显式时间范围",
+      "ok": true,
+      "detail": "http=200 total=10 rows=10"
+    }
+  ]
+}

@@ -50,17 +50,26 @@ public final class MutationSimulator {
     private final int hotDays;
     private final long seed;
     private final List<String> tables;
+    private final boolean opt2;
 
     private final Random random;
 
     /** 路网字典单例：构建一次约几十毫秒，但变更模拟器是逐行调用，不能每行都建。 */
     private static volatile com.ruoyi.flink.common.dict.Dictionary DICTIONARY;
+    private static volatile com.ruoyi.flink.common.dict.Dictionary DICTIONARY_OPT2;
     private final AtomicLong[] counters = new AtomicLong[6];
     private final AtomicLong journaled = new AtomicLong();
 
     public MutationSimulator(String jdbcUrl, String user, String password, String schema,
                              double rate, long total, long durationMs, int batch, int hotDays,
                              long seed, List<String> tables) {
+        this(jdbcUrl, user, password, schema, rate, total, durationMs, batch, hotDays, seed, tables, false);
+    }
+
+    public MutationSimulator(String jdbcUrl, String user, String password, String schema,
+                             double rate, long total, long durationMs, int batch, int hotDays,
+                             long seed, List<String> tables, boolean opt2) {
+        this.opt2 = opt2;
         this.jdbcUrl = jdbcUrl;
         this.user = user;
         this.password = password;
@@ -122,8 +131,11 @@ public final class MutationSimulator {
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             String db = rs.getString(1);
-            if (!ALLOWED_DATABASES.contains(db)) {
-                throw new IllegalStateException("拒绝在库 " + db + " 上执行变更；允许: " + ALLOWED_DATABASES);
+            List<String> allowed = opt2
+                    ? Arrays.asList("traffic", "ruoyi", "gen10m2", "cdc_test", "cdctest")
+                    : ALLOWED_DATABASES;
+            if (!allowed.contains(db)) {
+                throw new IllegalStateException("拒绝在库 " + db + " 上执行变更；允许: " + allowed);
             }
         }
         try (PreparedStatement ps = conn.prepareStatement(
@@ -198,7 +210,7 @@ public final class MutationSimulator {
         boolean gantry = tables.contains("gantry") && (!tables.contains("fee") || random.nextBoolean());
         String table = gantry ? "ods_rt_szdn_snapshot_flow_addcode" : "ods_lwzxsfsj_fee_records_01";
         String keyCol = "big_id";
-        String plateCol = gantry ? "platenumber" : "vehicleplate";
+        String plateCol = opt2 ? "plate" : (gantry ? "platenumber" : "vehicleplate");
         String timeCol = gantry ? "snapshottime" : "transtime";
         Timestamp ts = randomHotTime();
 
@@ -225,7 +237,7 @@ public final class MutationSimulator {
         try (PreparedStatement ps = conn.prepareStatement(
                 "update " + schema + "." + table + " set " + plateCol + "=? where " + keyCol + "=?")) {
             ps.setString(1, fixed);
-            ps.setString(2, row[0]);
+            bindId(ps, 2, row[0]);
             if (ps.executeUpdate() != 1) {
                 return false;
             }
@@ -255,6 +267,21 @@ public final class MutationSimulator {
             return false;
         }
         String id = ids.get(random.nextInt(ids.size()));
+        if (opt2) {
+            // opt2 金额列为 integer（分），增量按整数分调整，不产生小数
+            int delta = random.nextInt(201) - 100;
+            try (PreparedStatement ps = conn.prepareStatement("update " + schema + "." + table
+                    + " set fee = coalesce(fee,0) + ?, pay_fee = coalesce(pay_fee,0) + ? where big_id = ?")) {
+                ps.setInt(1, delta);
+                ps.setInt(2, delta);
+                ps.setLong(3, Long.parseLong(id));
+                if (ps.executeUpdate() != 1) {
+                    return false;
+                }
+            }
+            journal(conn, table, id, "UPDATE", "fee delta " + delta + " fen");
+            return true;
+        }
         double delta = (random.nextInt(200) - 100) / 100.0;
         try (PreparedStatement ps = conn.prepareStatement("update " + schema + "." + table
                 + " set fee = coalesce(fee,0) + ?, payfee = coalesce(payfee,0) + ? where big_id = ?")) {
@@ -278,7 +305,9 @@ public final class MutationSimulator {
             return false;
         }
         try (PreparedStatement ps = conn.prepareStatement("update " + schema
-                + ".zdata_trail_fitting set trailtype = 1 - coalesce(trailtype,0) where cid = ? and extime = ?")) {
+                + ".zdata_trail_fitting set " + (opt2 ? "trail_type" : "trailtype")
+                + " = 1 - coalesce(" + (opt2 ? "trail_type" : "trailtype") + ",0) where "
+                + cidWhere() + " and extime = ?")) {
             ps.setString(1, (String) row[0]);
             ps.setTimestamp(2, (Timestamp) row[1]);
             if (ps.executeUpdate() < 1) {
@@ -301,24 +330,51 @@ public final class MutationSimulator {
         String cid = (String) row[0];
         Timestamp extime = (Timestamp) row[1];
         String newCid = md5Hex(cid + "|" + random.nextLong());
-        String columns = "enaxlecount,entime,entolllaneid,entollstationid,entollstationname,envehicleclass,"
-                + "envehicleid,envehicletype,enweight,extime,extolllaneid,extollstationid,extollstationname,"
-                + "exvehicleclass,exvehicleid,exvehicletype,exweight,trailpoints,trailtype";
-        String insert = "insert into " + schema + ".zdata_trail_fitting (cid," + columns + ") "
-                + "select ?, " + columns + " from " + schema + ".zdata_trail_fitting where cid=? and extime=?";
-        try (PreparedStatement ps = conn.prepareStatement(insert)) {
-            ps.setString(1, newCid);
-            ps.setString(2, cid);
-            ps.setTimestamp(3, extime);
-            if (ps.executeUpdate() < 1) {
-                return false;
+        if (opt2) {
+            String columns = "en_axle_count,entime,en_lane_id,en_station_id,en_vehicle_class,plate,"
+                    + "en_vehicle_type,en_weight,extime,ex_lane_id,ex_station_id,ex_vehicle_class,"
+                    + "ex_vehicle_type,ex_weight,trail_type,point_count,trailpoints_bin";
+            long newBigId = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
+                    extime.getTime(), "mutate-replan:" + newCid);
+            String insert = "insert into " + schema + ".zdata_trail_fitting (big_id,cid," + columns + ") "
+                    + "select ?, decode(?, 'hex'), " + columns + " from " + schema
+                    + ".zdata_trail_fitting where cid = decode(?, 'hex') and extime = ?";
+            try (PreparedStatement ps = conn.prepareStatement(insert)) {
+                ps.setLong(1, newBigId);
+                ps.setString(2, newCid);
+                ps.setString(3, cid);
+                ps.setTimestamp(4, extime);
+                if (ps.executeUpdate() < 1) {
+                    return false;
+                }
             }
-        }
-        try (PreparedStatement ps = conn.prepareStatement("delete from " + schema
-                + ".zdata_trail_fitting where cid=? and extime=?")) {
-            ps.setString(1, cid);
-            ps.setTimestamp(2, extime);
-            ps.executeUpdate();
+            try (PreparedStatement ps = conn.prepareStatement("delete from " + schema
+                    + ".zdata_trail_fitting where cid = decode(?, 'hex') and extime = ?")) {
+                ps.setString(1, cid);
+                ps.setTimestamp(2, extime);
+                ps.executeUpdate();
+            }
+        } else {
+            String columns = "enaxlecount,entime,entolllaneid,entollstationid,entollstationname,envehicleclass,"
+                    + "envehicleid,envehicletype,enweight,extime,extolllaneid,extollstationid,extollstationname,"
+                    + "exvehicleclass,exvehicleid,exvehicletype,exweight,trailpoints,trailtype";
+            String insert = "insert into " + schema + ".zdata_trail_fitting (cid," + columns + ") "
+                    + "select ?, " + columns + " from " + schema
+                    + ".zdata_trail_fitting where cid=? and extime=?";
+            try (PreparedStatement ps = conn.prepareStatement(insert)) {
+                ps.setString(1, newCid);
+                ps.setString(2, cid);
+                ps.setTimestamp(3, extime);
+                if (ps.executeUpdate() < 1) {
+                    return false;
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement("delete from " + schema
+                    + ".zdata_trail_fitting where cid=? and extime=?")) {
+                ps.setString(1, cid);
+                ps.setTimestamp(2, extime);
+                ps.executeUpdate();
+            }
         }
         // 轨迹是 Outbox-only：DML 不写 outbox，ES 永远看不到这次重算（v0.3 评审 B1）
         outboxTrail(conn, cid, extime, "D");
@@ -333,8 +389,27 @@ public final class MutationSimulator {
             return false;
         }
         Timestamp ts = Timestamp.from(Instant.now().minus(random.nextInt(hotDays * 24) + 1, ChronoUnit.HOURS));
-        String bigId = "LATE" + System.currentTimeMillis() + String.format("%04d", random.nextInt(10000));
         String plate = randomPlate();
+        if (opt2) {
+            long bigId = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
+                    ts.getTime(), "mutate-late:" + plate + ":" + random.nextLong());
+            String datauuid = java.util.UUID.nameUUIDFromBytes(("mutate-late:" + bigId)
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
+                    + ".ods_rt_szdn_snapshot_flow_addcode (big_id,snapshottime,plate,plate_color,"
+                    + "datauuid,datasource) values (?,?,?,?,?,?)")) {
+                ps.setLong(1, bigId);
+                ps.setTimestamp(2, ts);
+                ps.setString(3, plate);
+                ps.setShort(4, (short) random.nextInt(3));
+                ps.setString(5, datauuid);
+                ps.setShort(6, (short) 1);
+                ps.executeUpdate();
+            }
+            journal(conn, "ods_rt_szdn_snapshot_flow_addcode", String.valueOf(bigId), "INSERT", "late insert " + plate);
+            return true;
+        }
+        String bigId = "LATE" + System.currentTimeMillis() + String.format("%04d", random.nextInt(10000));
         try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
                 + ".ods_rt_szdn_snapshot_flow_addcode (big_id,snapshottime,platenumber,platecolorcode,"
                 + "orgcode,orgname,gantrycode,gantryname,roadcode,datasource) values (?,?,?,?,?,?,?,?,?,?)")) {
@@ -379,7 +454,7 @@ public final class MutationSimulator {
         }
         try (PreparedStatement ps = conn.prepareStatement("delete from " + schema
                 + ".ods_rt_szdn_snapshot_flow_addcode where big_id=?")) {
-            ps.setString(1, id);
+            bindId(ps, 1, id);
             if (ps.executeUpdate() != 1) {
                 return false;
             }
@@ -390,8 +465,8 @@ public final class MutationSimulator {
 
     private Object[] pickTrail(Connection conn) throws Exception {
         Timestamp ts = randomHotTime();
-        try (PreparedStatement ps = conn.prepareStatement("select cid,extime from " + schema
-                + ".zdata_trail_fitting where extime >= ? order by extime limit 20")) {
+        try (PreparedStatement ps = conn.prepareStatement("select " + (opt2 ? "encode(cid,'hex')" : "cid")
+                + ",extime from " + schema + ".zdata_trail_fitting where extime >= ? order by extime limit 20")) {
             ps.setFetchSize(20);
             ps.setTimestamp(1, ts);
             List<Object[]> rows = new ArrayList<Object[]>();
@@ -413,13 +488,38 @@ public final class MutationSimulator {
     }
 
     /**
-     * 轨迹变更必须与 DML 同事务写 outbox_v2：轨迹不走 CDC，缺这一行 ES 就永远看不到。
-     * DELETE 传 null payload；U 的 payload 是 ES 摘要（与 Flink sink 的 outboxPayload 同口径）。
+     * 轨迹变更必须与 DML 同事务写 outbox：轨迹不走 CDC，缺这一行 ES 就永远看不到。
+     * opt2 模式写 search_sync_outbox（smallint 码表 + 雪花 id + 确定性 UUID event_id）；
+     * legacy 模式沿用 search_sync_outbox_v2（version_seq 由数据库分配）。
      */
     private void outboxTrail(Connection conn, String cid, Timestamp extime, String op) throws Exception {
         String payload = "D".equals(op) ? null : trailPayload(conn, cid, extime);
         if (!"D".equals(op) && payload == null) {
             LOG.warn("轨迹 {} 在 {} 不存在，跳过 outbox", cid, extime);
+            return;
+        }
+        if (opt2) {
+            long eventMillis = SearchDocumentMapper.toEpochMillis(extime);
+            String eventIdSeed = OutboxEventId.of(cid, eventMillis, op, payload);
+            java.util.UUID eventId = java.util.UUID.nameUUIDFromBytes(
+                    eventIdSeed.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            long id = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
+                    extime.getTime(), "mutate-outbox:" + eventIdSeed);
+            try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
+                    + ".search_sync_outbox(id,event_time,created_at,table_name,op,schema_version,status,"
+                    + "pk,payload,event_id) values (?,?,now(),"
+                    + "(select code from " + schema + ".opt2_code_map where domain='outbox_table' and raw_value='zdata_trail_fitting'),"
+                    + "(select code from " + schema + ".opt2_code_map where domain='outbox_op' and raw_value=?),"
+                    + "2,(select code from " + schema + ".opt2_code_map where domain='outbox_status' and raw_value='PENDING'),"
+                    + "?,?,?) on conflict (event_id) do nothing")) {
+                ps.setLong(1, id);
+                ps.setTimestamp(2, extime);
+                ps.setString(3, op);
+                ps.setString(4, cid);
+                ps.setString(5, payload);
+                ps.setObject(6, eventId);
+                ps.executeUpdate();
+            }
             return;
         }
         // 不写 version 列：由表 DEFAULT nextval(version_seq) 分配，与 Flink sink 走同一条路径，
@@ -449,14 +549,25 @@ public final class MutationSimulator {
             if (cols.length() > 0) {
                 cols.append(',');
             }
-            cols.append('"').append(column).append('"');
+            cols.append(opt2 ? opt2TrailColumn(column) : '"' + column + '"');
         }
-        // 首末点时间直接从数组两端取，避免把整条轨迹读回内存
-        String sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"
-                + "(trailpoints[1]::json->>'captureTime') as first_time,"
-                + "(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_time,"
-                + "trailpoints"
-                + " from " + schema + ".zdata_trail_fitting where cid=? and extime=?";
+        String sql;
+        if (opt2) {
+            String json = "jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate)";
+            sql = "select " + cols + ",t.point_count,"
+                    + "((" + json + "::jsonb) -> 0) ->> 'captureTime' as first_time,"
+                    + "((" + json + "::jsonb) -> (coalesce(t.point_count,0) - 1)) ->> 'captureTime' as last_time,"
+                    + json + " as points_json from " + schema + ".zdata_trail_fitting t"
+                    + " LEFT JOIN " + schema + ".dim_toll ent ON ent.toll_id = t.en_station_id"
+                    + " LEFT JOIN " + schema + ".dim_toll ext ON ext.toll_id = t.ex_station_id"
+                    + " where t.cid = decode(?, 'hex') and t.extime = ?";
+        } else {
+            sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"
+                    + "(trailpoints[1]::json->>'captureTime') as first_time,"
+                    + "(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_time,"
+                    + "trailpoints"
+                    + " from " + schema + ".zdata_trail_fitting where cid=? and extime=?";
+        }
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, cid);
             ps.setTimestamp(2, extime);
@@ -473,14 +584,29 @@ public final class MutationSimulator {
                     }
                     columns.put(column, value);
                 }
-                // 途经摘要必须与 Flink sink 用同一份实现：否则「模拟变更过的轨迹」
-                // 在 ES 里会丢掉 route_gantries/route_sections，按路段/门架查不到。
-                java.sql.Array pointArray = rs.getArray("trailpoints");
-                java.util.List<com.ruoyi.flink.common.model.TrailPoint> points =
-                        pointArray == null
-                                ? java.util.Collections.<com.ruoyi.flink.common.model.TrailPoint>emptyList()
-                                : com.ruoyi.flink.common.codec.TrailPointCodec.decodeAll(
-                                        (String[]) pointArray.getArray());
+                java.util.List<com.ruoyi.flink.common.model.TrailPoint> points;
+                if (opt2) {
+                    points = new ArrayList<com.ruoyi.flink.common.model.TrailPoint>();
+                    String pointsJson = rs.getString("points_json");
+                    if (pointsJson != null) {
+                        com.fasterxml.jackson.databind.JsonNode arr = Json.readTree(pointsJson);
+                        if (arr != null && arr.isArray()) {
+                            for (com.fasterxml.jackson.databind.JsonNode node : arr) {
+                                com.ruoyi.flink.common.model.TrailPoint pt =
+                                        com.ruoyi.flink.common.codec.TrailPointCodec.decode(node.toString());
+                                if (pt != null) {
+                                    points.add(pt);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    java.sql.Array pointArray = rs.getArray("trailpoints");
+                    points = pointArray == null
+                            ? java.util.Collections.<com.ruoyi.flink.common.model.TrailPoint>emptyList()
+                            : com.ruoyi.flink.common.codec.TrailPointCodec.decodeAll(
+                                    (String[]) pointArray.getArray());
+                }
                 com.ruoyi.flink.common.model.TrailRouteSummary route =
                         com.ruoyi.flink.common.model.TrailRouteSummary.of(points, dictionary());
                 return TrailOutboxPayload.of(columns, rs.getInt("point_count"),
@@ -490,8 +616,76 @@ public final class MutationSimulator {
         }
     }
 
-    /** 与 Flink 侧同源的本地路网字典（classpath 快照），只用于把编码折算成名称。 */
-    private static com.ruoyi.flink.common.dict.Dictionary dictionary() {
+    private static String cidWhere() {
+        return "cid = decode(?, 'hex')";
+    }
+
+    private static String opt2TrailColumn(String logical) {
+        if ("cid".equals(logical)) {
+            return "encode(t.cid, 'hex') as cid";
+        }
+        switch (logical) {
+            case "envehicleid":
+            case "exvehicleid":
+                return "t.plate as " + logical;
+            case "extime":
+            case "entime":
+                return "t." + logical;
+            case "enaxlecount":
+                return "t.en_axle_count as enaxlecount";
+            case "envehicleclass":
+                return "t.en_vehicle_class as envehicleclass";
+            case "exvehicleclass":
+                return "t.ex_vehicle_class as exvehicleclass";
+            case "enweight":
+                return "t.en_weight as enweight";
+            case "exweight":
+                return "t.ex_weight as exweight";
+            case "entolllaneid":
+                return "t.en_lane_id as entolllaneid";
+            case "extolllaneid":
+                return "t.ex_lane_id as extolllaneid";
+            case "entollstationid":
+                return "ent.toll_code as entollstationid";
+            case "extollstationid":
+                return "ext.toll_code as extollstationid";
+            case "entollstationname":
+                return "ent.toll_name as entollstationname";
+            case "extollstationname":
+                return "ext.toll_name as extollstationname";
+            case "trailtype":
+                return "t.trail_type as trailtype";
+            default:
+                throw new IllegalArgumentException("未映射的轨迹列: " + logical);
+        }
+    }
+
+    private void bindId(PreparedStatement ps, int index, String id) throws Exception {
+        if (opt2) {
+            ps.setLong(index, Long.parseLong(id));
+        } else {
+            ps.setString(index, id);
+        }
+    }
+
+    /** 与 Flink 侧同源的路网字典：opt2 模式叠加 jl_data01 数据库字典以产出 route_gantries 等名称。 */
+    private com.ruoyi.flink.common.dict.Dictionary dictionary() {
+        if (opt2) {
+            com.ruoyi.flink.common.dict.Dictionary cached = DICTIONARY_OPT2;
+            if (cached == null) {
+                com.ruoyi.flink.common.config.PipelineOptions opts =
+                        com.ruoyi.flink.common.config.PipelineOptions.fromArgs(new String[]{
+                                "--jdbc.url=" + jdbcUrl,
+                                "--jdbc.username=" + user,
+                                "--jdbc.password=" + password,
+                                "--jdbc.schema=jl_data01",
+                                "--dictionary.db.enabled=true"
+                        });
+                cached = com.ruoyi.flink.common.dict.DictionaryLoader.load(opts);
+                DICTIONARY_OPT2 = cached;
+            }
+            return cached;
+        }
         com.ruoyi.flink.common.dict.Dictionary cached = DICTIONARY;
         if (cached == null) {
             cached = com.ruoyi.flink.common.dict.DictionaryLoader.fromClasspath("/road-network.json");

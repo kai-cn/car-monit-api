@@ -103,7 +103,8 @@ public final class SimulatorCli {
                     Integer.parseInt(options.getOrDefault("batch", "20")),
                     Integer.parseInt(options.getOrDefault("hot-days", "7")),
                     Long.parseLong(options.getOrDefault("seed", "20261205")),
-                    tableList);
+                    tableList,
+                    Boolean.parseBoolean(options.getOrDefault("opt2", "false")));
             System.exit(simulator.run());
         }
 
