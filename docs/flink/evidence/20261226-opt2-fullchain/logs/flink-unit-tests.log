@@ -1,0 +1,303 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] car-monit-flink                                                    [pom]
+[INFO] flink-trail-common                                                 [jar]
+[INFO] flink-trail-job                                                    [jar]
+[INFO] flink-trail-simulator                                              [jar]
+[INFO] flink-trail-tools                                                  [jar]
+[INFO] flink-trail-cdc                                                    [jar]
+[INFO] flink-trail-search-sync                                            [jar]
+[INFO] 
+[INFO] ---------------------< com.ruoyi:car-monit-flink >----------------------
+[INFO] Building car-monit-flink 1.0.0                                     [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-common >--------------------
+[INFO] Building flink-trail-common 1.0.0                                  [2/7]
+[INFO]   from flink-trail-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-common ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-common ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-common/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-common ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.common.model.TrailTypePolicyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s - in com.ruoyi.flink.common.model.TrailTypePolicyTest
+[INFO] Running com.ruoyi.flink.common.model.RouteSummaryIntegrityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s - in com.ruoyi.flink.common.model.RouteSummaryIntegrityTest
+[INFO] Running com.ruoyi.flink.common.model.TrailSplitPolicyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in com.ruoyi.flink.common.model.TrailSplitPolicyTest
+[INFO] Running com.ruoyi.flink.common.search.TemplateProjectionDriftTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s - in com.ruoyi.flink.common.search.TemplateProjectionDriftTest
+[INFO] Running com.ruoyi.flink.common.search.DerivedFieldsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.ruoyi.flink.common.search.DerivedFieldsTest
+[INFO] Running com.ruoyi.flink.common.search.SearchTablesOverrideTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 s - in com.ruoyi.flink.common.search.SearchTablesOverrideTest
+[INFO] Running com.ruoyi.flink.common.search.EsHttpClientTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in com.ruoyi.flink.common.search.EsHttpClientTest
+[INFO] Running com.ruoyi.flink.common.cdc.OutboxEventIdTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in com.ruoyi.flink.common.cdc.OutboxEventIdTest
+[INFO] Running com.ruoyi.flink.common.cdc.ChangeEventBuilderTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s - in com.ruoyi.flink.common.cdc.ChangeEventBuilderTest
+[INFO] Running com.ruoyi.flink.common.time.TimeSupportTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.ruoyi.flink.common.time.TimeSupportTest
+[INFO] Running com.ruoyi.flink.common.time.FastTimeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s - in com.ruoyi.flink.common.time.FastTimeTest
+[INFO] Running com.ruoyi.flink.common.enumtype.StateTypeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in com.ruoyi.flink.common.enumtype.StateTypeTest
+[INFO] Running com.ruoyi.flink.common.codec.TrailPointBinaryCodecTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s - in com.ruoyi.flink.common.codec.TrailPointBinaryCodecTest
+[INFO] Running com.ruoyi.flink.common.codec.TrailPointCodecTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s - in com.ruoyi.flink.common.codec.TrailPointCodecTest
+[INFO] Running com.ruoyi.flink.common.id.SnowflakeIdGeneratorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 s - in com.ruoyi.flink.common.id.SnowflakeIdGeneratorTest
+[INFO] Running com.ruoyi.flink.common.plate.PlateNormalizerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in com.ruoyi.flink.common.plate.PlateNormalizerTest
+[INFO] Running com.ruoyi.flink.common.jdbc.TableSchemaValidateTest
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s - in com.ruoyi.flink.common.jdbc.TableSchemaValidateTest
+[INFO] Running com.ruoyi.flink.common.jdbc.PipelinedBlockHandoffTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.138 s - in com.ruoyi.flink.common.jdbc.PipelinedBlockHandoffTest
+[INFO] Running com.ruoyi.flink.common.jdbc.BinaryEncodingBoundaryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s - in com.ruoyi.flink.common.jdbc.BinaryEncodingBoundaryTest
+[INFO] Running com.ruoyi.flink.common.jdbc.PayloadLayoutTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.ruoyi.flink.common.jdbc.PayloadLayoutTest
+[INFO] Running com.ruoyi.flink.common.jdbc.Opt2OdsMapperTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s - in com.ruoyi.flink.common.jdbc.Opt2OdsMapperTest
+[INFO] Running com.ruoyi.flink.common.util.HashingTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s - in com.ruoyi.flink.common.util.HashingTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 127, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------------------< com.ruoyi:flink-trail-job >----------------------
+[INFO] Building flink-trail-job 1.0.0                                     [3/7]
+[INFO]   from flink-trail-job/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-job ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-job ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-job ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-job/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-job ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-job ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.job.function.TrailAggregateVehicleIdTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.357 s - in com.ruoyi.flink.job.function.TrailAggregateVehicleIdTest
+[INFO] Running com.ruoyi.flink.job.function.EnvelopeParserTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s - in com.ruoyi.flink.job.function.EnvelopeParserTest
+[INFO] Running com.ruoyi.flink.job.sink.RejectionCircuitBreakerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in com.ruoyi.flink.job.sink.RejectionCircuitBreakerTest
+[INFO] Running com.ruoyi.flink.job.sink.TrailOutboxPayloadTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s - in com.ruoyi.flink.job.sink.TrailOutboxPayloadTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------------< com.ruoyi:flink-trail-simulator >-------------------
+[INFO] Building flink-trail-simulator 1.0.0                               [4/7]
+[INFO]   from flink-trail-simulator/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-simulator ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-simulator ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-simulator ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-simulator/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-simulator ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-simulator ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.simulator.iotda.IotdaMqttPublisherTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s - in com.ruoyi.flink.simulator.iotda.IotdaMqttPublisherTest
+[INFO] Running com.ruoyi.flink.simulator.bulk.IndexMaintenanceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s - in com.ruoyi.flink.simulator.bulk.IndexMaintenanceTest
+[INFO] Running com.ruoyi.flink.simulator.bulk.BulkDataGeneratorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s - in com.ruoyi.flink.simulator.bulk.BulkDataGeneratorTest
+[INFO] Running com.ruoyi.flink.simulator.mqtt.PlainAuthStrategyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 s - in com.ruoyi.flink.simulator.mqtt.PlainAuthStrategyTest
+[INFO] Running com.ruoyi.flink.simulator.gen.EventFactoryCoordinateTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.179 s - in com.ruoyi.flink.simulator.gen.EventFactoryCoordinateTest
+[INFO] Running com.ruoyi.flink.simulator.gen.TripPlannerPhysicalTimingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s - in com.ruoyi.flink.simulator.gen.TripPlannerPhysicalTimingTest
+[INFO] Running com.ruoyi.flink.simulator.gen.EventFactoryUuidTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s - in com.ruoyi.flink.simulator.gen.EventFactoryUuidTest
+[INFO] Running com.ruoyi.flink.simulator.gen.TripPlannerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.238 s - in com.ruoyi.flink.simulator.gen.TripPlannerTest
+[INFO] Running com.ruoyi.flink.simulator.gen.EventLayerPhysicalTimingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.441 s - in com.ruoyi.flink.simulator.gen.EventLayerPhysicalTimingTest
+[INFO] Running com.ruoyi.flink.simulator.gen.EventFactorySpeedTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.916 s - in com.ruoyi.flink.simulator.gen.EventFactorySpeedTest
+[INFO] Running com.ruoyi.flink.simulator.gen.PacedTripSchedulerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s - in com.ruoyi.flink.simulator.gen.PacedTripSchedulerTest
+[INFO] Running com.ruoyi.flink.simulator.gen.TrajectoryDisplayContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s - in com.ruoyi.flink.simulator.gen.TrajectoryDisplayContractTest
+[INFO] Running com.ruoyi.flink.simulator.network.DbRoadNetworkLoaderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in com.ruoyi.flink.simulator.network.DbRoadNetworkLoaderTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-tools >---------------------
+[INFO] Building flink-trail-tools 1.0.0                                   [5/7]
+[INFO]   from flink-trail-tools/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-tools ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-tools ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-tools ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-tools/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-tools ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-tools ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.tools.EsAdminCliTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.11 s - in com.ruoyi.flink.tools.EsAdminCliTest
+[INFO] Running com.ruoyi.flink.tools.EsDeriveFieldCliTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s - in com.ruoyi.flink.tools.EsDeriveFieldCliTest
+[INFO] Running com.ruoyi.flink.tools.ConsistencyCliTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s - in com.ruoyi.flink.tools.ConsistencyCliTest
+[INFO] Running com.ruoyi.flink.tools.JobCliTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in com.ruoyi.flink.tools.JobCliTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------------------< com.ruoyi:flink-trail-cdc >----------------------
+[INFO] Building flink-trail-cdc 1.0.0                                     [6/7]
+[INFO]   from flink-trail-cdc/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-cdc ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-cdc/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-cdc ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-cdc ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-cdc/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-cdc ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-cdc ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.cdc.CdcMetricsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s - in com.ruoyi.flink.cdc.CdcMetricsTest
+[INFO] Running com.ruoyi.flink.cdc.JsonRecordMapperTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s - in com.ruoyi.flink.cdc.JsonRecordMapperTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------------< com.ruoyi:flink-trail-search-sync >------------------
+[INFO] Building flink-trail-search-sync 1.0.0                             [7/7]
+[INFO]   from flink-trail-search-sync/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ flink-trail-search-sync ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-search-sync/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-search-sync ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ flink-trail-search-sync ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-search-sync/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-search-sync ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-search-sync ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.sync.SearchSyncJobArgsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s - in com.ruoyi.flink.sync.SearchSyncJobArgsTest
+[INFO] Running com.ruoyi.flink.sync.BulkRequestBuilderTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s - in com.ruoyi.flink.sync.BulkRequestBuilderTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for car-monit-flink 1.0.0:
+[INFO] 
+[INFO] car-monit-flink .................................... SUCCESS [  0.002 s]
+[INFO] flink-trail-common ................................. SUCCESS [  1.863 s]
+[INFO] flink-trail-job .................................... SUCCESS [  1.197 s]
+[INFO] flink-trail-simulator .............................. SUCCESS [  2.995 s]
+[INFO] flink-trail-tools .................................. SUCCESS [  1.019 s]
+[INFO] flink-trail-cdc .................................... SUCCESS [  0.797 s]
+[INFO] flink-trail-search-sync ............................ SUCCESS [  0.526 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.518 s
+[INFO] Finished at: 2026-12-26T09:17:06+08:00
+[INFO] ------------------------------------------------------------------------

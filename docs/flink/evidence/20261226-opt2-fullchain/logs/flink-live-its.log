@@ -1,0 +1,37 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+2026-12-26 09:19:03.057 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1
+2026-12-26 09:19:03.059 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 启动: 字典条目=1413
+2026-12-26 09:19:03.060 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=912, 位置映射=1966/1958, workerId=670, outbox=true
+2026-12-26 09:19:03.137 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1
+2026-12-26 09:19:03.138 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 启动: 字典条目=1413
+2026-12-26 09:19:03.138 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=912, 位置映射=1966/1958, workerId=670, outbox=true
+2026-12-26 09:19:03.520 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.525 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.528 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.532 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.536 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.539 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.543 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.546 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.548 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.552 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.553 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.554 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.557 INFO  [main] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=true
+2026-12-26 09:19:03.634 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.639 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.642 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.646 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.649 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.652 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.655 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.657 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.660 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.664 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.665 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.666 INFO  [main] TableSchema - 表结构加载 opt2_it.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-26 09:19:03.666 INFO  [main] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=true
+RawOdsJdbcSinkLiveIT PASS: 8 主表(7 张逐列对齐) + 4 ext + 8 归档逐列与迁移一致，幂等重放通过
+Opt2ProjectionSourceLiveIT PASS: [snapshot=936, prov=356, station=851, service=3, weight=300, fee=1016, fee_enter=317, fee_exit=270, trail=682]

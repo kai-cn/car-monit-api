@@ -1,0 +1,35 @@
+PASS backend login code=200 token_len=184
+PASS snapshotflow backend list http=200 code=200 total=900 db=936 rows=10
+PASS snapshotflow bigId=string sample=248344978915328000 type=str
+PASS feerecords backend list http=200 code=200 total=816 db=1016 rows=10
+PASS feerecords bigId=string sample=248429884211200000 type=str
+PASS provcapture backend list http=200 code=200 total=356 db=356 rows=10
+PASS provcapture bigId=string sample=225108526366720000 type=str
+PASS stationcapture backend list http=200 code=200 total=851 db=851 rows=10
+PASS stationcapture bigId=string sample=236741277515776000 type=str
+PASS vehicleweight backend list http=200 code=200 total=300 db=300 rows=10
+PASS vehicleweight bigId=string sample=118281188933632000 type=str
+PASS feeStationEnter backend list http=200 code=200 total=317 db=317 rows=10
+PASS feeStationEnter bigId=string sample=231305891545088000 type=str
+PASS feestationexit backend list http=200 code=200 total=270 db=270 rows=10
+PASS feestationexit bigId=string sample=231306248060928000 type=str
+PASS fwqclls backend list http=200 code=200 total=3 db=3 rows=3
+PASS fwqclls bigId=string sample=132513162854400002 type=str
+PASS fitting backend list http=200 code=200 total=682 rows=10
+PASS snapshotflow backend detail http=200 code=200 key=223273958768640000 bigId=223273958768640000
+PASS feerecords backend detail http=200 code=200 key=129250141143040000 bigId=129250141143040000
+PASS provcapture backend detail http=200 code=200 key=223617048641536000 bigId=223617048641536000
+PASS stationcapture backend detail http=200 code=200 key=222724131651584000 bigId=222724131651584000
+PASS vehicleweight backend detail http=200 code=200 key=108492379652096000 bigId=108492379652096000
+PASS feeStationEnter backend detail http=200 code=200 key=118819657875456000 bigId=118819657875456000
+PASS feestationexit backend detail http=200 code=200 key=142398944444416000 bigId=142398944444416000
+PASS fwqclls backend detail http=200 code=200 key=132513162854400000 bigId=132513162854400000
+PASS fitting backend detail(cid) http=200 code=200 cid=702d90c187764e0fbbfe1ccaf4d32af0
+PASS feerecords 字段映射/金额分/车牌颜色拆分 row={"bigId": "248429884211200000", "vehicleplate": "鲁H63V17", "plateColorName": "黄色", "plateColorMark": null, "sectionName": "G70昌九", "gantryName": "柴桑互通-七里湖枢纽门架1", "entimeStr": "2025-11-16 12:07:46", "transtimeStr": "2025-11-16 20:51:40", "chargeStatus": "成功", "feevehicletype": "货三", "vehicleclass": "牵引车", "fee": null, "payfee": 730, "discountfee": 36, "transfee": 0} db[plate=鲁H63V17,color=黄色]
+PASS feerecords 详情车牌颜色拆分 http=200 plate=鲁H63V17 color=黄色
+PASS backend 轨迹 listByCarId http=200 total=10 rows=10 first.trailList=71
+PASS feerecords export xlsx(金额分+车牌颜色独立列) http=200 rows=816 fen_headers=True fen_values=['694', '730', '36', '0'] color_header=True no_suffix=True color_sample=['黄色', '黄色', '黄色'] header=['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架', '计费交易时间', '通行状态', '交易结果', '费用(分)', '应收金额(分)', '优惠金额(分)', '卡面扣费金额(分)'] first=('', 'G70昌九', '鲁H63V17', '黄色', '货三', '牵引车', '6', '', '2025-11-16 12:07:46', '柴桑互通-七里湖枢纽门架1', '2025-11-16 20:51:40', '成功', '成功', '694', '730', '36', '0')
+PASS snapshotflow export xlsx http=200 rows=900 header=['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', None]
+PASS snapshotflow 无金额列(模板不含金额列为正确) money_columns=[]
+
+SUMMARY: 33/33 passed, 0 failed

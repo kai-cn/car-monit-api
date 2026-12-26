@@ -1,0 +1,5 @@
+[start] api :9902
+[start] backend :9989
+[start] front :8080 (node14 dev server, 代理 /dev-api -> 127.0.0.1:9989)
+[wait] api / backend / front
+[ready] api=200 backend=200 front=200 (logs: /tmp/opt2-e2e-logs)

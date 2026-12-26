@@ -1,0 +1,923 @@
+00:00:03,262 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+00:00:03,263 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml]
+00:00:03,323 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@6477463f - URL [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml] is not of type file
+00:00:03,415 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - debug attribute not set
+00:00:03,451 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+00:00:03,457 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [console]
+00:00:03,466 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+00:00:03,543 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+00:00:03,548 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_info]
+00:00:03,591 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1030870354 - No compression will be used
+00:00:03,593 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1030870354 - Will use the pattern /home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log for the active file
+00:00:03,597 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1cf4f579 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log'.
+00:00:03,598 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1cf4f579 - Roll-over at midnight.
+00:00:03,600 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1cf4f579 - Setting initial period to Fri Dec 25 23:59:58 CST 2026
+00:00:03,601 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1cf4f579 - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+00:00:03,601 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1cf4f579 - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+00:00:03,603 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+00:00:03,607 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Active log file name: /home/ruoyi/logs/sys-info.log
+00:00:03,607 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - File property is set to [/home/ruoyi/logs/sys-info.log]
+00:00:03,608 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+00:00:03,608 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_error]
+00:00:03,609 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@410424423 - No compression will be used
+00:00:03,609 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@410424423 - Will use the pattern /home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log for the active file
+00:00:03,610 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@46ee7fe8 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log'.
+00:00:03,610 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@46ee7fe8 - Roll-over at midnight.
+00:00:03,610 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@46ee7fe8 - Setting initial period to Fri Dec 25 23:48:57 CST 2026
+00:00:03,610 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@46ee7fe8 - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+00:00:03,610 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@46ee7fe8 - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+00:00:03,610 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+00:00:03,611 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Active log file name: /home/ruoyi/logs/sys-error.log
+00:00:03,611 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - File property is set to [/home/ruoyi/logs/sys-error.log]
+00:00:03,611 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+00:00:03,611 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_slow]
+00:00:03,614 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1963387170 - No compression will be used
+00:00:03,614 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1963387170 - Will use the pattern /home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log for the active file
+00:00:03,616 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log'.
+00:00:03,616 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+00:00:03,616 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Fri Dec 25 23:48:57 CST 2026
+00:00:03,616 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+00:00:03,617 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - Active log file name: /home/ruoyi/logs/sys-slow.log
+00:00:03,617 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - File property is set to [/home/ruoyi/logs/sys-slow.log]
+00:00:03,618 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+00:00:03,618 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [sys-user]
+00:00:03,620 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1323468230 - No compression will be used
+00:00:03,621 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1323468230 - Will use the pattern /home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log for the active file
+00:00:03,621 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log'.
+00:00:03,621 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+00:00:03,621 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Fri Dec 25 23:59:58 CST 2026
+00:00:03,622 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+00:00:03,622 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - Active log file name: /home/ruoyi/logs/sys-user.log
+00:00:03,622 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - File property is set to [/home/ruoyi/logs/sys-user.log]
+00:00:03,626 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi] to INFO
+00:00:03,626 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi] to false
+00:00:03,626 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[com.ruoyi]
+00:00:03,626 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[com.ruoyi]
+00:00:03,626 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[com.ruoyi]
+00:00:03,626 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to INFO
+00:00:03,626 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to false
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.TraceIdFilter]
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to INFO
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to false
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.SqlLogInterceptor]
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.springframework] to WARN
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.mybatis] to INFO
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.alibaba.druid] to WARN
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[ROOT]
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[ROOT]
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[ROOT]
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [sys-user] to INFO
+00:00:03,627 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [sys-user] to Logger[sys-user]
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - End of configuration.
+00:00:03,627 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@621be5d1 - Registering current configuration as safe fallback point
+
+Application Version: 3.8.7
+Spring Boot Version: 2.7.18
+00:00:04.489 [background-preinit] INFO  [] o.h.v.i.util.Version - HV000001: Hibernate Validator 6.2.5.Final
+00:00:04.500 [main] INFO  [] c.r.RuoYiApplication - Starting RuoYiApplication using Java 1.8.0_514 on cubebox- with PID 12634 (/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar started by root in /workspace/car-monit-backend)
+00:00:04.501 [main] DEBUG [] c.r.RuoYiApplication - Running with Spring Boot v2.7.18, Spring v5.3.31
+00:00:04.502 [main] INFO  [] c.r.RuoYiApplication - The following 1 profile is active: "druid"
+00:00:10.456 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpBaseInfoApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpBaseInfoApiService' client interface
+00:00:10.457 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeGantryFusion01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeGantryFusion01Service' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeRecords01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeRecords01Service' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeStationExit01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeStationExit01Service' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsRtSzdnSnapshotFlowAddcodeService' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsRtSzdnSnapshotFlowAddcodeService' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpSysUtilApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpSysUtilApiService' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'IHenDaApi' and Proxy of 'com.ruoyi.base.service.forest.IHenDaApi' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'roadPathApi' and Proxy of 'com.ruoyi.base.service.forest.RoadPathApi' client interface
+00:00:10.458 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'fileApi' and Proxy of 'com.ruoyi.system.service.forest.FileApi' client interface
+00:00:11.250 [main] INFO  [] o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-9989"]
+00:00:11.251 [main] INFO  [] o.a.c.c.StandardService - Starting service [Tomcat]
+00:00:11.252 [main] INFO  [] o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/9.0.83]
+00:00:11.370 [main] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring embedded WebApplicationContext
+00:00:11.530 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - 
+╔══════════════════════════════════════════════════════════
+║ 【监控组件】监控系统已启动
+║  慢SQL阈值: 1000 ms
+║  慢方法阈值: 500 ms
+║  TraceId请求头: X-Trace-Id
+╚══════════════════════════════════════════════════════════
+00:00:11.547 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件]TraceIdFilter已注册，优先级=1，拦截路径=/*
+00:00:13.208 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 初始化完成
+00:00:13.209 [main] DEBUG [] c.r.f.s.f.JwtAuthenticationTokenFilter - Filter 'jwtAuthenticationTokenFilter' configured for use
+00:00:13.210 [main] DEBUG [] c.r.f.f.BigScreenResponseFilter - Filter 'bigScreenResponseFilter' configured for use
+00:00:14.101 [main] INFO  [] c.r.c.c.SnowflakeIdConfig - snowflake ready (backend): worker_id=1 epoch_ms=1704067200000 max_backwards_ms=5
+00:00:16.111 [main] WARN  [] c.b.m.c.m.TableInfoHelper - Can not find table primary key in Class: "com.ruoyi.base.domain.ZdataTrailFitting".
+00:00:16.111 [main] WARN  [] c.b.m.c.i.DefaultSqlInjector - class com.ruoyi.base.domain.ZdataTrailFitting ,Not found @TableId annotation, Cannot use Mybatis-Plus 'xxById' Method.
+00:00:22.729 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==>  Preparing: select config_id, config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark from sys_config
+00:00:22.872 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==> Parameters: 
+00:00:22.895 [main] DEBUG [] c.r.s.m.S.selectConfigList - <==      Total: 12
+00:00:23.890 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==>  Preparing: select dict_id, dict_name, dict_type, status, create_by, create_time, remark from sys_dict_type order by create_time desc
+00:00:23.893 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==> Parameters: 
+00:00:23.903 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - <==      Total: 53
+00:00:23.904 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:23.916 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_change(String)
+00:00:23.920 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+00:00:23.926 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:23.927 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: status(String)
+00:00:23.928 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+00:00:23.930 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:23.930 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: menu_point(String)
+00:00:23.931 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+00:00:23.932 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:23.932 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: model_type(String)
+00:00:23.933 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.012 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.015 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: passstate(String)
+00:00:24.022 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.024 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.025 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_tfcj(String)
+00:00:24.032 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+00:00:24.035 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.035 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_change(String)
+00:00:24.045 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 27
+00:00:24.055 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.056 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle(String)
+00:00:24.059 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+00:00:24.062 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.062 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type(String)
+00:00:24.068 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 17
+00:00:24.089 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.089 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: comfirm_free_status(String)
+00:00:24.091 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.093 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.093 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: check_status(String)
+00:00:24.094 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.095 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.096 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: warning_rante(String)
+00:00:24.096 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+00:00:24.098 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.098 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_run_status(String)
+00:00:24.099 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.103 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.104 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: supplementary_status(String)
+00:00:24.106 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.108 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.109 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_access(String)
+00:00:24.110 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.111 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.111 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_type(String)
+00:00:24.112 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.113 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.113 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: boundary_gantry_type(String)
+00:00:24.114 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.115 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.115 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_virtual(String)
+00:00:24.116 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.116 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.117 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_direction(String)
+00:00:24.117 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+00:00:24.118 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.118 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_yhAutarky(String)
+00:00:24.119 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.121 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.122 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_authorized(String)
+00:00:24.122 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.123 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.123 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_category(String)
+00:00:24.124 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 12
+00:00:24.125 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.126 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_manager(String)
+00:00:24.126 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.127 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.127 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_maintenance(String)
+00:00:24.128 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.130 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.130 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_virtual(String)
+00:00:24.131 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.132 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.132 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: direction(String)
+00:00:24.133 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.134 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.134 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_color(String)
+00:00:24.135 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 8
+00:00:24.137 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.137 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: luduan_type(String)
+00:00:24.138 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+00:00:24.138 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.139 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_except(String)
+00:00:24.139 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.142 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.143 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_type(String)
+00:00:24.145 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+00:00:24.146 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.147 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle_old(String)
+00:00:24.149 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 6
+00:00:24.150 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.151 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: notice_type(String)
+00:00:24.152 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 1
+00:00:24.154 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.154 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: charge_type(String)
+00:00:24.156 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.157 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.158 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: run_type(String)
+00:00:24.159 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 5
+00:00:24.160 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.161 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: cardirection(String)
+00:00:24.162 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+00:00:24.163 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.163 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: pass_type(String)
+00:00:24.166 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+00:00:24.168 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.168 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: data_source(String)
+00:00:24.169 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+00:00:24.171 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.171 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_old(String)
+00:00:24.173 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 17
+00:00:24.174 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.175 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_color(String)
+00:00:24.175 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.176 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.177 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_type(String)
+00:00:24.178 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 5
+00:00:24.179 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.179 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_type(String)
+00:00:24.180 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.181 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.181 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_sf(String)
+00:00:24.183 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.186 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.186 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_status(String)
+00:00:24.187 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+00:00:24.188 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.188 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_show_hide(String)
+00:00:24.190 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.191 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.192 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_common_status(String)
+00:00:24.192 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.193 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.193 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_oper_type(String)
+00:00:24.195 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 9
+00:00:24.195 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.196 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_status(String)
+00:00:24.197 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.198 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.198 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_type(String)
+00:00:24.200 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.201 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.201 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_yes_no(String)
+00:00:24.202 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.203 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.203 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_group(String)
+00:00:24.204 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.205 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.205 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_status(String)
+00:00:24.207 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.209 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.209 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_normal_disable(String)
+00:00:24.209 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+00:00:24.210 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+00:00:24.210 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_user_sex(String)
+00:00:24.211 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+00:00:25.254 [main] INFO  [] o.q.i.StdSchedulerFactory - Using default implementation for ThreadExecutor
+00:00:25.272 [main] INFO  [] o.q.c.SchedulerSignalerImpl - Initialized Scheduler Signaller of type: class org.quartz.core.SchedulerSignalerImpl
+00:00:25.273 [main] INFO  [] o.q.c.QuartzScheduler - Quartz Scheduler v.2.3.2 created.
+00:00:25.274 [main] INFO  [] o.q.s.RAMJobStore - RAMJobStore initialized.
+00:00:25.275 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler meta-data: Quartz Scheduler (v2.3.2) 'quartzScheduler' with instanceId 'NON_CLUSTERED'
+  Scheduler class: 'org.quartz.core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'org.quartz.simpl.SimpleThreadPool' - with 10 threads.
+  Using job-store 'org.quartz.simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+00:00:25.275 [main] INFO  [] o.q.i.StdSchedulerFactory - Quartz scheduler 'quartzScheduler' initialized from an externally provided properties instance.
+00:00:25.275 [main] INFO  [] o.q.i.StdSchedulerFactory - Quartz scheduler version: 2.3.2
+00:00:25.275 [main] INFO  [] o.q.c.QuartzScheduler - JobFactory set to: org.springframework.scheduling.quartz.SpringBeanJobFactory@1e43e323
+00:00:25.308 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==>  Preparing: select job_id, job_name, job_group, invoke_target, cron_expression, misfire_policy, concurrent, status, create_by, create_time, remark from sys_job
+00:00:25.309 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==> Parameters: 
+00:00:25.311 [main] DEBUG [] c.r.q.m.S.selectJobAll - <==      Total: 0
+00:00:25.391 [main] INFO  [] c.r.q.t.SnapshotFlowSyncTask - 【分表同步任务】线程池初始化完成
+00:00:26.451 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件配置]
+  - 监控开关: enabled = true
+  - 慢SQL阈值: slow-sql-threshold = 1000ms
+  - 慢方法阈值: slow-method-threshold = 500ms
+  - TraceId请求头: trace-id-header = X-Trace-Id
+00:00:28.451 [main] INFO  [] o.a.c.h.Http11NioProtocol - Starting ProtocolHandler ["http-nio-9989"]
+00:00:28.492 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler quartzScheduler_$_NON_CLUSTERED started.
+00:00:28.513 [main] INFO  [] c.r.RuoYiApplication - Started RuoYiApplication in 24.698 seconds (JVM running for 25.684)
+(♥◠‿◠)ﾉﾞ  吉安东管理中心重点车辆监测平台启动成功   ლ(´ڡ`ლ)ﾞ  
+
+00:00:32.154 [http-nio-9989-exec-2] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+00:00:32.193 [http-nio-9989-exec-2] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=4ff8e9910cc2422caa566fb8b84629ff
+00:00:32.420 [http-nio-9989-exec-2] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=227ms, TraceId=4ff8e9910cc2422caa566fb8b84629ff
+00:00:36.322 [http-nio-9989-exec-1] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=2f571995a84946c3912345f83284d63e
+00:00:36.360 [http-nio-9989-exec-1] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=38ms, TraceId=2f571995a84946c3912345f83284d63e
+00:00:36.421 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/login, IP=127.0.0.1, ContentType=application/json, TraceId=e68fb8af7acb405c87d596160307a850
+00:00:36.524 [http-nio-9989-exec-3] DEBUG [] c.r.s.m.S.selectUserByUserName - ==>  Preparing: select u.user_id, u.user_no, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, u.user_type, u.cert_entity_id, u.cert_id, coalesce(u.buss_id, u.user_name) buss_id, u.buss_name, u.eps_name, coalesce(d.tenant_id, -1) tenant_id, d.sub_code, d.dept_id, d.parent_id, d.dept_name, d.order_num, d.leader, d.status as dept_status, r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status from sys_user u left join sys_dept d on u.dept_id = d.dept_id left join sys_user_role ur on u.user_id = ur.user_id left join sys_role r on r.role_id = ur.role_id where u.user_name = ?
+00:00:36.530 [http-nio-9989-exec-3] DEBUG [] c.r.s.m.S.selectUserByUserName - ==> Parameters: admin(String)
+00:00:36.534 [http-nio-9989-exec-3] DEBUG [] c.r.s.m.S.selectUserByUserName - <==      Total: 1
+00:00:36.634 [schedule-pool-1] INFO  [] sys-user - [127.0.0.1]内网IP[admin][Success][登录成功]
+00:00:36.637 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==>  Preparing: insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time) values (?, ?, ?, ?, ?, ?, ?, now())
+00:00:36.653 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==> Parameters: admin(String), 0(String), 127.0.0.1(String), 内网IP(String), Unknown(String), Unknown(String), 登录成功(String)
+00:00:36.658 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - <==    Updates: 1
+00:00:36.810 [http-nio-9989-exec-3] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/login, Status=200, 耗时=389ms, TraceId=e68fb8af7acb405c87d596160307a850
+00:00:36.878 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/list, IP=127.0.0.1, ContentType=null, TraceId=0412196f7ee04cfb852755a1a9de2734
+00:00:36.925 [http-nio-9989-exec-4] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:36.929 [http-nio-9989-exec-4] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 06c5a511031d91e75cb0b9198c4a5ef6(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 1(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:00:36.925(Timestamp), -1(Long)
+00:00:36.935 [http-nio-9989-exec-4] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:37.070 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L2 age=129s
+00:00:37.073 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.073 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.074 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=129s
+00:00:37.075 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:00:37.075 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: plate_color(String)
+00:00:37.077 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 8
+00:00:37.094 [http-nio-9989-exec-4] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/list, Status=200, 耗时=216ms, TraceId=0412196f7ee04cfb852755a1a9de2734
+00:00:37.101 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=c22809e44dc345c295224e78ee64e2ab
+00:00:37.132 [http-nio-9989-exec-5] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:37.133 [http-nio-9989-exec-5] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 3cf2f2ea61492d4155e23d1f616c1ac5(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:00:37.132(Timestamp), -1(Long)
+00:00:37.136 [http-nio-9989-exec-5] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:37.195 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.196 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.201 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.202 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.202 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.202 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.202 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.202 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.203 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.203 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.210 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L2 age=128s
+00:00:37.210 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.211 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L2 age=128s
+00:00:37.211 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L2 age=128s
+00:00:37.227 [http-nio-9989-exec-5] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=126ms, TraceId=c22809e44dc345c295224e78ee64e2ab
+00:00:37.233 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/provcapture/list, IP=127.0.0.1, ContentType=null, TraceId=ebb50fd20dcc4e69a354e0dbc344fbb5
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.310 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.317 [http-nio-9989-exec-6] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/provcapture/list, Status=200, 耗时=84ms, TraceId=ebb50fd20dcc4e69a354e0dbc344fbb5
+00:00:37.329 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/stationcapture/list, IP=127.0.0.1, ContentType=null, TraceId=1a0c07bee1e2434e8d5a511394498668
+00:00:37.364 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.366 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.373 [http-nio-9989-exec-7] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/stationcapture/list, Status=200, 耗时=44ms, TraceId=1a0c07bee1e2434e8d5a511394498668
+00:00:37.395 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/vehicleweight/list, IP=127.0.0.1, ContentType=null, TraceId=572f4cb63aff48809929ba7da64245e8
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.427 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.428 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.428 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.428 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.428 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.431 [http-nio-9989-exec-8] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/vehicleweight/list, Status=200, 耗时=36ms, TraceId=572f4cb63aff48809929ba7da64245e8
+00:00:37.437 [http-nio-9989-exec-9] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feeStationEnter/list, IP=127.0.0.1, ContentType=null, TraceId=c3b0e0479bea459298620bd9561baf61
+00:00:37.469 [http-nio-9989-exec-9] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feeStationEnter/list, Status=200, 耗时=32ms, TraceId=c3b0e0479bea459298620bd9561baf61
+00:00:37.475 [http-nio-9989-exec-10] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/list, IP=127.0.0.1, ContentType=null, TraceId=a4de3efda9a240f0a9cbc9654bfef725
+00:00:37.514 [http-nio-9989-exec-10] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/list, Status=200, 耗时=39ms, TraceId=a4de3efda9a240f0a9cbc9654bfef725
+00:00:37.520 [http-nio-9989-exec-11] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/fwqclls/list, IP=127.0.0.1, ContentType=null, TraceId=21d3304f8fa74f019af4d8439ba367a3
+00:00:37.542 [http-nio-9989-exec-11] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/fwqclls/list, Status=200, 耗时=22ms, TraceId=21d3304f8fa74f019af4d8439ba367a3
+00:00:37.546 [http-nio-9989-exec-12] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/fitting/list, IP=127.0.0.1, ContentType=null, TraceId=2de92844000143f3a61bd7ef888e47a7
+00:00:37.602 [http-nio-9989-exec-12] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/fitting/list, Status=200, 耗时=56ms, TraceId=2de92844000143f3a61bd7ef888e47a7
+00:00:37.608 [http-nio-9989-exec-13] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/223273958768640000, IP=127.0.0.1, ContentType=null, TraceId=04d7b3824d6c43a68c603567f25486c1
+00:00:37.653 [http-nio-9989-exec-13] INFO  [] c.d.f.c.ForestConfiguration - [Forest] Http Backend: httpclient
+00:00:37.758 [http-nio-9989-exec-13] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/223273958768640000, Status=200, 耗时=151ms, TraceId=04d7b3824d6c43a68c603567f25486c1
+00:00:37.764 [http-nio-9989-exec-14] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/129250141143040000, IP=127.0.0.1, ContentType=null, TraceId=e8ef9432f56446d1897d013c518e1156
+00:00:37.784 [http-nio-9989-exec-14] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:37.786 [http-nio-9989-exec-14] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/129250141143040000, Status=200, 耗时=22ms, TraceId=e8ef9432f56446d1897d013c518e1156
+00:00:37.792 [http-nio-9989-exec-15] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/provcapture/223617048641536000, IP=127.0.0.1, ContentType=null, TraceId=07d07a38d190465984ba1d4ffd18ba54
+00:00:37.816 [http-nio-9989-exec-15] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/provcapture/223617048641536000, Status=200, 耗时=24ms, TraceId=07d07a38d190465984ba1d4ffd18ba54
+00:00:37.821 [http-nio-9989-exec-16] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/stationcapture/222724131651584000, IP=127.0.0.1, ContentType=null, TraceId=2d5b98a6c797441e9de58d2ba14646f0
+00:00:37.834 [http-nio-9989-exec-16] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/stationcapture/222724131651584000, Status=200, 耗时=13ms, TraceId=2d5b98a6c797441e9de58d2ba14646f0
+00:00:37.842 [http-nio-9989-exec-17] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/vehicleweight/108492379652096000, IP=127.0.0.1, ContentType=null, TraceId=52468465518c47dd87a824f7530c0913
+00:00:37.854 [http-nio-9989-exec-17] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/vehicleweight/108492379652096000, Status=200, 耗时=13ms, TraceId=52468465518c47dd87a824f7530c0913
+00:00:37.860 [http-nio-9989-exec-18] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feeStationEnter/118819657875456000, IP=127.0.0.1, ContentType=null, TraceId=3f1a9c51ca254977b00205cb67c1d090
+00:00:37.873 [http-nio-9989-exec-18] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feeStationEnter/118819657875456000, Status=200, 耗时=13ms, TraceId=3f1a9c51ca254977b00205cb67c1d090
+00:00:37.879 [http-nio-9989-exec-19] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/142398944444416000, IP=127.0.0.1, ContentType=null, TraceId=f39051a11e87498e8db8cd7729ed6aac
+00:00:37.894 [http-nio-9989-exec-19] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/142398944444416000, Status=200, 耗时=15ms, TraceId=f39051a11e87498e8db8cd7729ed6aac
+00:00:37.899 [http-nio-9989-exec-20] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/fwqclls/132513162854400000, IP=127.0.0.1, ContentType=null, TraceId=f186ffb87eed46d0ba1c5e445e686f2a
+00:00:37.910 [http-nio-9989-exec-20] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/fwqclls/132513162854400000, Status=200, 耗时=11ms, TraceId=f186ffb87eed46d0ba1c5e445e686f2a
+00:00:37.928 [http-nio-9989-exec-21] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/fitting/702d90c187764e0fbbfe1ccaf4d32af0, IP=127.0.0.1, ContentType=null, TraceId=f3d776c8b4e947919312b0b64769ad99
+00:00:37.953 [http-nio-9989-exec-21] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/fitting/702d90c187764e0fbbfe1ccaf4d32af0, Status=200, 耗时=25ms, TraceId=f3d776c8b4e947919312b0b64769ad99
+00:00:37.960 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=900d022415c444a7a1de20a690a5f913
+00:00:37.964 [http-nio-9989-exec-22] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:37.964 [http-nio-9989-exec-22] DEBUG [] c.r.m.m.C.insert - ==> Parameters: efd22948015526ea870434af6d9d460e(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:00:37.964(Timestamp), -1(Long)
+00:00:37.969 [http-nio-9989-exec-22] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.014 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=STALE age=128s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=STALE age=128s
+00:00:38.015 [http-nio-9989-exec-22] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=STALE age=128s
+00:00:38.016 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:00:38.016 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:00:38.017 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: car_type_old(String)
+00:00:38.018 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: car_vehicle_old(String)
+00:00:38.021 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 6
+00:00:38.022 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 17
+00:00:38.024 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==>  Preparing: SELECT distinct t.section_code, concat(t.road_code, '', t.section_name) section_name FROM ods_szdn_section t WHERE 1=1
+00:00:38.024 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==> Parameters: 
+00:00:38.027 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - <==      Total: 85
+00:00:38.031 [http-nio-9989-exec-22] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=71ms, TraceId=900d022415c444a7a1de20a690a5f913
+00:00:38.035 [http-nio-9989-exec-23] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/248429884211200000, IP=127.0.0.1, ContentType=null, TraceId=1d7e39e500194774961045dc94aa25ac
+00:00:38.048 [http-nio-9989-exec-23] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=0s
+00:00:38.050 [http-nio-9989-exec-23] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/248429884211200000, Status=200, 耗时=15ms, TraceId=1d7e39e500194774961045dc94aa25ac
+00:00:38.055 [http-nio-9989-exec-24] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/cartrackinfo/listByCarId, IP=127.0.0.1, ContentType=null, TraceId=e2c14e9821094200a745187e2c55ca9f
+00:00:38.338 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.347 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.348 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.349 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.350 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.351 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.352 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.353 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.354 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.355 [http-nio-9989-exec-24] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:00:38.403 [http-nio-9989-exec-24] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/cartrackinfo/listByCarId, Status=200, 耗时=348ms, TraceId=e2c14e9821094200a745187e2c55ca9f
+00:00:38.415 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/export, IP=127.0.0.1, ContentType=null, TraceId=82ff8006e35644d8a38a947a190d7293
+00:00:38.420 [http-nio-9989-exec-25] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:38.421 [http-nio-9989-exec-25] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 322e31a743478c87c5df6c65fd7d2676(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 2(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00"}(String), 25367(Long), 1(Long), 2026-12-26 00:00:38.42(Timestamp), -1(Long)
+00:00:38.427 [http-nio-9989-exec-25] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:38.648 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=0s
+00:00:38.648 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=1s
+00:00:38.648 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=0s
+00:00:38.648 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=0s
+00:00:38.649 [http-nio-9989-exec-25] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:e78cc4390270ab345645fa36 level=STALE age=381s
+00:00:38.650 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:00:38.651 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: passstate(String)
+00:00:38.652 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 2
+00:00:39.658 [http-nio-9989-exec-25] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/export, Status=200, 耗时=1243ms, TraceId=82ff8006e35644d8a38a947a190d7293
+00:00:39.761 [http-nio-9989-exec-26] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/export, IP=127.0.0.1, ContentType=null, TraceId=61c7c7f2a3ba48539584311715c6ce65
+00:00:39.766 [http-nio-9989-exec-26] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:39.766 [http-nio-9989-exec-26] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 20ce251267dc713c3863b7a4b6ac8ec7(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 2(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00"}(String), 25367(Long), 1(Long), 2026-12-26 00:00:39.765(Timestamp), -1(Long)
+00:00:39.771 [http-nio-9989-exec-26] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:39.895 [http-nio-9989-exec-26] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:d0d6a43f194d4cc9176ebc75 level=STALE age=381s
+00:00:39.896 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:00:39.897 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: direction(String)
+00:00:39.903 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 2
+00:00:40.071 [http-nio-9989-exec-26] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/export, Status=200, 耗时=310ms, TraceId=61c7c7f2a3ba48539584311715c6ce65
+00:00:41.120 [http-nio-9989-exec-27] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=ba73ccd0e6be49a89080e5168854b522
+00:00:41.134 [http-nio-9989-exec-27] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=14ms, TraceId=ba73ccd0e6be49a89080e5168854b522
+00:00:41.809 [http-nio-9989-exec-29] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/login, IP=127.0.0.1, ContentType=application/json;charset=UTF-8, TraceId=7682dfc959f04f8fadd057db0a7a3e0b
+00:00:41.812 [http-nio-9989-exec-29] DEBUG [] c.r.s.m.S.selectUserByUserName - ==>  Preparing: select u.user_id, u.user_no, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, u.user_type, u.cert_entity_id, u.cert_id, coalesce(u.buss_id, u.user_name) buss_id, u.buss_name, u.eps_name, coalesce(d.tenant_id, -1) tenant_id, d.sub_code, d.dept_id, d.parent_id, d.dept_name, d.order_num, d.leader, d.status as dept_status, r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status from sys_user u left join sys_dept d on u.dept_id = d.dept_id left join sys_user_role ur on u.user_id = ur.user_id left join sys_role r on r.role_id = ur.role_id where u.user_name = ?
+00:00:41.813 [http-nio-9989-exec-29] DEBUG [] c.r.s.m.S.selectUserByUserName - ==> Parameters: admin(String)
+00:00:41.815 [http-nio-9989-exec-29] DEBUG [] c.r.s.m.S.selectUserByUserName - <==      Total: 1
+00:00:41.879 [http-nio-9989-exec-29] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/login, Status=200, 耗时=70ms, TraceId=7682dfc959f04f8fadd057db0a7a3e0b
+00:00:41.886 [schedule-pool-3] INFO  [] sys-user - [127.0.0.1]内网IP[admin][Success][登录成功]
+00:00:41.887 [schedule-pool-3] DEBUG [] c.r.s.m.S.insertLogininfor - ==>  Preparing: insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time) values (?, ?, ?, ?, ?, ?, ?, now())
+00:00:41.888 [schedule-pool-3] DEBUG [] c.r.s.m.S.insertLogininfor - ==> Parameters: admin(String), 0(String), 127.0.0.1(String), 内网IP(String), Chrome 15(String), Linux(String), 登录成功(String)
+00:00:41.892 [schedule-pool-3] DEBUG [] c.r.s.m.S.insertLogininfor - <==    Updates: 1
+00:00:41.894 [http-nio-9989-exec-28] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=12bc601e1a8f4ce1ad808f8712814bc0
+00:00:41.907 [http-nio-9989-exec-28] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=13ms, TraceId=12bc601e1a8f4ce1ad808f8712814bc0
+00:00:41.919 [http-nio-9989-exec-30] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=4a7814ab78034960b986265e0cf61c4d
+00:00:41.920 [http-nio-9989-exec-30] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:00:41.922 [http-nio-9989-exec-30] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:00:41.928 [http-nio-9989-exec-30] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:00:41.936 [http-nio-9989-exec-30] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=17ms, TraceId=4a7814ab78034960b986265e0cf61c4d
+00:00:42.159 [http-nio-9989-exec-31] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, IP=127.0.0.1, ContentType=null, TraceId=faf0f279562449a4b3a3cae80364cbef
+00:00:42.164 [http-nio-9989-exec-33] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/tollGantryFwqList, IP=127.0.0.1, ContentType=null, TraceId=0e85daca98cd47fbbfea27c8eb6d568c
+00:00:42.164 [http-nio-9989-exec-34] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carLocation, IP=127.0.0.1, ContentType=null, TraceId=dcda03cf13634e92945799c67ea28a9e
+00:00:42.164 [http-nio-9989-exec-32] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/sectionList, IP=127.0.0.1, ContentType=null, TraceId=b7d90ed7dd554107b882abe61d723770
+00:00:42.165 [http-nio-9989-exec-35] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carWarning, IP=127.0.0.1, ContentType=null, TraceId=2fc5f75501344e5da9855594e142f4d3
+00:00:42.178 [http-nio-9989-exec-32] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionList level=STALE age=379s
+00:00:42.179 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==>  Preparing: SELECT distinct t.section_code, concat(t.road_code, '', t.section_name) section_name FROM ods_szdn_section t WHERE 1=1
+00:00:42.181 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==> Parameters: 
+00:00:42.188 [http-nio-9989-exec-31] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, Status=200, 耗时=29ms, TraceId=faf0f279562449a4b3a3cae80364cbef
+00:00:42.190 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - <==      Total: 85
+00:00:42.199 [http-nio-9989-exec-33] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:tollGantryFwq:565d240f5343e625ae579a4d level=MISS age=0s
+00:00:42.201 [http-nio-9989-exec-32] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/sectionList, Status=200, 耗时=37ms, TraceId=b7d90ed7dd554107b882abe61d723770
+00:00:42.203 [http-nio-9989-exec-33] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/tollGantryFwqList, Status=200, 耗时=40ms, TraceId=0e85daca98cd47fbbfea27c8eb6d568c
+00:00:42.209 [http-nio-9989-exec-35] DEBUG [] c.r.i.a.TrafficApiHttpClient - [api] 非 2xx 响应 GET http://127.0.0.1:9902/api/v1/bigscreen/warning/list?limit=100 status=503
+00:00:42.213 [http-nio-9989-exec-36] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, IP=127.0.0.1, ContentType=null, TraceId=d4a37cd5289f4c0ba7426a3fc1053f8f
+00:00:42.216 [http-nio-9989-exec-35] WARN  [] c.r.m.s.b.BigScreenRealtimeService - [大屏预警] api 不可用，回退 Redis 快照 code=UPSTREAM_ERROR msg=api 5xx: warningList status=503
+00:00:42.221 [http-nio-9989-exec-36] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, Status=200, 耗时=8ms, TraceId=d4a37cd5289f4c0ba7426a3fc1053f8f
+00:00:42.229 [http-nio-9989-exec-34] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:location:1798214062656:543082649ab324aed0405844 level=MISS age=0s
+00:00:42.230 [http-nio-9989-exec-34] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carLocation, Status=200, 耗时=66ms, TraceId=dcda03cf13634e92945799c67ea28a9e
+00:00:42.235 [http-nio-9989-exec-35] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:realtime:warning:543082649ab324aed0405844 level=MISS age=0s
+00:00:42.236 [http-nio-9989-exec-35] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carWarning, Status=200, 耗时=71ms, TraceId=2fc5f75501344e5da9855594e142f4d3
+00:00:42.256 [http-nio-9989-exec-37] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carWarning, IP=127.0.0.1, ContentType=null, TraceId=10f5e52ea10c44749910bdb2cd8276fd
+00:00:42.258 [http-nio-9989-exec-37] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:realtime:warning:543082649ab324aed0405844 level=L1 age=0s
+00:00:42.259 [http-nio-9989-exec-37] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carWarning, Status=200, 耗时=3ms, TraceId=10f5e52ea10c44749910bdb2cd8276fd
+00:00:45.135 [http-nio-9989-exec-38] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=0f207daf10bd43da91afdf7ab0276c2b
+00:00:45.137 [http-nio-9989-exec-38] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=0f207daf10bd43da91afdf7ab0276c2b
+00:00:45.172 [http-nio-9989-exec-39] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=971a268f7b48416e91bdab51c0cdfcbb
+00:00:45.173 [http-nio-9989-exec-39] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:00:45.173 [http-nio-9989-exec-39] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:00:45.176 [http-nio-9989-exec-39] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:00:45.179 [http-nio-9989-exec-39] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=7ms, TraceId=971a268f7b48416e91bdab51c0cdfcbb
+00:00:45.486 [http-nio-9989-exec-41] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/tollGantryFwqList, IP=127.0.0.1, ContentType=null, TraceId=c10378a37a474e8381709e67bd4794af
+00:00:45.486 [http-nio-9989-exec-40] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/passstate, IP=127.0.0.1, ContentType=null, TraceId=af9d4866918e41e595a58f15a9166aa4
+00:00:45.493 [http-nio-9989-exec-40] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/passstate, Status=200, 耗时=7ms, TraceId=af9d4866918e41e595a58f15a9166aa4
+00:00:45.498 [http-nio-9989-exec-41] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:tollGantryFwq:f172e2f3faa08005b8863a21 level=MISS age=0s
+00:00:45.501 [http-nio-9989-exec-41] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/tollGantryFwqList, Status=200, 耗时=15ms, TraceId=c10378a37a474e8381709e67bd4794af
+00:00:48.122 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=81dc4d8028d44440918cd52b20000ae2
+00:00:48.127 [http-nio-9989-exec-42] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:48.128 [http-nio-9989-exec-42] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 411c8dbafe96504b2bfaf97c5d796fd4(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:00:48.127(Timestamp), -1(Long)
+00:00:48.134 [http-nio-9989-exec-42] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:48.165 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.165 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.165 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.165 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.165 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=10s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=11s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=10s
+00:00:48.166 [http-nio-9989-exec-42] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=10s
+00:00:48.168 [http-nio-9989-exec-42] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=46ms, TraceId=81dc4d8028d44440918cd52b20000ae2
+00:00:51.311 [http-nio-9989-exec-43] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=8ed87dc390054b7e995a3e1c0603da5e
+00:00:51.313 [http-nio-9989-exec-43] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=8ed87dc390054b7e995a3e1c0603da5e
+00:00:51.323 [http-nio-9989-exec-44] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=4b62dc4f40cc4d5eb6cf593bfc8cf0d9
+00:00:51.324 [http-nio-9989-exec-44] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:00:51.325 [http-nio-9989-exec-44] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:00:51.328 [http-nio-9989-exec-44] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:00:51.330 [http-nio-9989-exec-44] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=7ms, TraceId=4b62dc4f40cc4d5eb6cf593bfc8cf0d9
+00:00:51.416 [http-nio-9989-exec-45] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/direction, IP=127.0.0.1, ContentType=null, TraceId=370ca5b308ac4413b559c00616ebfcf7
+00:00:51.420 [http-nio-9989-exec-45] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/direction, Status=200, 耗时=4ms, TraceId=370ca5b308ac4413b559c00616ebfcf7
+00:00:54.427 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/list, IP=127.0.0.1, ContentType=null, TraceId=ffe4ede0c3824ebb9a49f84d057866ed
+00:00:54.430 [http-nio-9989-exec-46] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:00:54.431 [http-nio-9989-exec-46] DEBUG [] c.r.m.m.C.insert - ==> Parameters: c46afc9965d3b41a8442358e0a827993(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 1(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:00:54.43(Timestamp), -1(Long)
+00:00:54.433 [http-nio-9989-exec-46] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:00:54.458 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.458 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.458 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.458 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.458 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.459 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.459 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.459 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.459 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.459 [http-nio-9989-exec-46] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=17s
+00:00:54.463 [http-nio-9989-exec-46] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/list, Status=200, 耗时=36ms, TraceId=ffe4ede0c3824ebb9a49f84d057866ed
+00:00:57.594 [http-nio-9989-exec-47] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=537234b7418841d4a0ef6467fa8c7063
+00:00:57.596 [http-nio-9989-exec-47] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=537234b7418841d4a0ef6467fa8c7063
+00:00:57.602 [http-nio-9989-exec-48] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=de2b8c4d6eec49fba60ad010eb6c8ca7
+00:00:57.603 [http-nio-9989-exec-48] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:00:57.603 [http-nio-9989-exec-48] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:00:57.606 [http-nio-9989-exec-48] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:00:57.607 [http-nio-9989-exec-48] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=5ms, TraceId=de2b8c4d6eec49fba60ad010eb6c8ca7
+00:00:57.834 [http-nio-9989-exec-49] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/passstate, IP=127.0.0.1, ContentType=null, TraceId=f8b0e2ab705648aa8435142cdde0079a
+00:00:57.837 [http-nio-9989-exec-49] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/passstate, Status=200, 耗时=3ms, TraceId=f8b0e2ab705648aa8435142cdde0079a
+00:01:00.455 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=3044a516c9914187a2d6e2854e6de204
+00:01:00.459 [http-nio-9989-exec-50] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:00.460 [http-nio-9989-exec-50] DEBUG [] c.r.m.m.C.insert - ==> Parameters: d7810220df12119945026b01a03cbf91(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:00.459(Timestamp), -1(Long)
+00:01:00.464 [http-nio-9989-exec-50] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:00.497 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=22s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=23s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=22s
+00:01:00.498 [http-nio-9989-exec-50] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=22s
+00:01:00.500 [http-nio-9989-exec-50] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=45ms, TraceId=3044a516c9914187a2d6e2854e6de204
+00:01:03.675 [http-nio-9989-exec-51] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=774cc7f10ca24bccbb40f8cf13a5f5df
+00:01:03.677 [http-nio-9989-exec-51] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=774cc7f10ca24bccbb40f8cf13a5f5df
+00:01:03.683 [http-nio-9989-exec-52] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=b73879b7c72c4d919a0d3e7e3d548881
+00:01:03.684 [http-nio-9989-exec-52] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:03.684 [http-nio-9989-exec-52] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:03.687 [http-nio-9989-exec-52] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:03.688 [http-nio-9989-exec-52] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=5ms, TraceId=b73879b7c72c4d919a0d3e7e3d548881
+00:01:03.774 [http-nio-9989-exec-53] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/list, IP=127.0.0.1, ContentType=null, TraceId=d7e708c50e1f4e3995de30d372872198
+00:01:03.805 [http-nio-9989-exec-53] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/list, Status=200, 耗时=31ms, TraceId=d7e708c50e1f4e3995de30d372872198
+00:01:06.139 [http-nio-9989-exec-54] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/248429884211200000, IP=127.0.0.1, ContentType=null, TraceId=6c32a9429664452db1f3a8c2263f2806
+00:01:06.152 [http-nio-9989-exec-54] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=29s
+00:01:06.153 [http-nio-9989-exec-54] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/248429884211200000, Status=200, 耗时=14ms, TraceId=6c32a9429664452db1f3a8c2263f2806
+00:01:16.915 [http-nio-9989-exec-55] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=5e0cd9543e5447ba96f5ee1f08e2325b
+00:01:16.924 [http-nio-9989-exec-55] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=9ms, TraceId=5e0cd9543e5447ba96f5ee1f08e2325b
+00:01:16.995 [http-nio-9989-exec-56] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/login, IP=127.0.0.1, ContentType=application/json, TraceId=f0564f10462b4632bb9b5bdedd90edd9
+00:01:16.998 [http-nio-9989-exec-56] DEBUG [] c.r.s.m.S.selectUserByUserName - ==>  Preparing: select u.user_id, u.user_no, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, u.user_type, u.cert_entity_id, u.cert_id, coalesce(u.buss_id, u.user_name) buss_id, u.buss_name, u.eps_name, coalesce(d.tenant_id, -1) tenant_id, d.sub_code, d.dept_id, d.parent_id, d.dept_name, d.order_num, d.leader, d.status as dept_status, r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status from sys_user u left join sys_dept d on u.dept_id = d.dept_id left join sys_user_role ur on u.user_id = ur.user_id left join sys_role r on r.role_id = ur.role_id where u.user_name = ?
+00:01:16.999 [http-nio-9989-exec-56] DEBUG [] c.r.s.m.S.selectUserByUserName - ==> Parameters: admin(String)
+00:01:17.002 [http-nio-9989-exec-56] DEBUG [] c.r.s.m.S.selectUserByUserName - <==      Total: 1
+00:01:17.066 [http-nio-9989-exec-56] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/login, Status=200, 耗时=71ms, TraceId=f0564f10462b4632bb9b5bdedd90edd9
+00:01:17.072 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/list, IP=127.0.0.1, ContentType=null, TraceId=77a80eb6c0c34c1497c57a5df366e02f
+00:01:17.072 [schedule-pool-1] INFO  [] sys-user - [127.0.0.1]内网IP[admin][Success][登录成功]
+00:01:17.073 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==>  Preparing: insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time) values (?, ?, ?, ?, ?, ?, ?, now())
+00:01:17.073 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - ==> Parameters: admin(String), 0(String), 127.0.0.1(String), 内网IP(String), Unknown(String), Unknown(String), 登录成功(String)
+00:01:17.075 [http-nio-9989-exec-57] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:17.076 [http-nio-9989-exec-57] DEBUG [] c.r.m.m.C.insert - ==> Parameters: d15f997ede165701262202de8fde0d2e(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 1(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:01:17.075(Timestamp), -1(Long)
+00:01:17.077 [schedule-pool-1] DEBUG [] c.r.s.m.S.insertLogininfor - <==    Updates: 1
+00:01:17.082 [http-nio-9989-exec-57] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:17.110 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.111 [http-nio-9989-exec-57] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.113 [http-nio-9989-exec-57] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/list, Status=200, 耗时=41ms, TraceId=77a80eb6c0c34c1497c57a5df366e02f
+00:01:17.118 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=b72662d701f540cb8707d16732ec7728
+00:01:17.121 [http-nio-9989-exec-58] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:17.121 [http-nio-9989-exec-58] DEBUG [] c.r.m.m.C.insert - ==> Parameters: a99268e01f76ca5dc42e2fbe949a334a(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:01:17.12(Timestamp), -1(Long)
+00:01:17.128 [http-nio-9989-exec-58] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.154 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.155 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=39s
+00:01:17.155 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.155 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=39s
+00:01:17.155 [http-nio-9989-exec-58] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=39s
+00:01:17.157 [http-nio-9989-exec-58] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=39ms, TraceId=b72662d701f540cb8707d16732ec7728
+00:01:17.163 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/provcapture/list, IP=127.0.0.1, ContentType=null, TraceId=ce38e88efe144b2b856e0e05d396c553
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.188 [http-nio-9989-exec-59] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.194 [http-nio-9989-exec-59] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/provcapture/list, Status=200, 耗时=32ms, TraceId=ce38e88efe144b2b856e0e05d396c553
+00:01:17.199 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/stationcapture/list, IP=127.0.0.1, ContentType=null, TraceId=50ef2b03e53d4e43966170855e444102
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.218 [http-nio-9989-exec-60] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.221 [http-nio-9989-exec-60] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/stationcapture/list, Status=200, 耗时=22ms, TraceId=50ef2b03e53d4e43966170855e444102
+00:01:17.226 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/vehicleweight/list, IP=127.0.0.1, ContentType=null, TraceId=a2eaee68ad754edd972da14b680fae3a
+00:01:17.241 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.242 [http-nio-9989-exec-61] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.245 [http-nio-9989-exec-61] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/vehicleweight/list, Status=200, 耗时=19ms, TraceId=a2eaee68ad754edd972da14b680fae3a
+00:01:17.250 [http-nio-9989-exec-62] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feeStationEnter/list, IP=127.0.0.1, ContentType=null, TraceId=cbd323e2e5a04fc8a6b4a989eb285081
+00:01:17.266 [http-nio-9989-exec-62] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feeStationEnter/list, Status=200, 耗时=16ms, TraceId=cbd323e2e5a04fc8a6b4a989eb285081
+00:01:17.271 [http-nio-9989-exec-63] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/list, IP=127.0.0.1, ContentType=null, TraceId=666c2460d53541ef94d569c7e2cab87a
+00:01:17.284 [http-nio-9989-exec-63] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/list, Status=200, 耗时=13ms, TraceId=666c2460d53541ef94d569c7e2cab87a
+00:01:17.289 [http-nio-9989-exec-64] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/fwqclls/list, IP=127.0.0.1, ContentType=null, TraceId=aeb45aa808e4492591b159bd4900bb28
+00:01:17.301 [http-nio-9989-exec-64] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/fwqclls/list, Status=200, 耗时=11ms, TraceId=aeb45aa808e4492591b159bd4900bb28
+00:01:17.305 [http-nio-9989-exec-65] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/fitting/list, IP=127.0.0.1, ContentType=null, TraceId=ae8af8f747a8454daf3018a5d66caebf
+00:01:17.355 [http-nio-9989-exec-65] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/fitting/list, Status=200, 耗时=50ms, TraceId=ae8af8f747a8454daf3018a5d66caebf
+00:01:17.360 [http-nio-9989-exec-66] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/223273958768640000, IP=127.0.0.1, ContentType=null, TraceId=10d84a38235d472ebe2918fadd25c421
+00:01:17.372 [http-nio-9989-exec-66] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/223273958768640000, Status=200, 耗时=12ms, TraceId=10d84a38235d472ebe2918fadd25c421
+00:01:17.376 [http-nio-9989-exec-67] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/129250141143040000, IP=127.0.0.1, ContentType=null, TraceId=b790d9b799894d289d6d232f6c30919e
+00:01:17.386 [http-nio-9989-exec-67] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.387 [http-nio-9989-exec-67] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/129250141143040000, Status=200, 耗时=11ms, TraceId=b790d9b799894d289d6d232f6c30919e
+00:01:17.392 [http-nio-9989-exec-68] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/provcapture/223617048641536000, IP=127.0.0.1, ContentType=null, TraceId=6c62fe0b14314489ac69d5a4a793d91e
+00:01:17.401 [http-nio-9989-exec-68] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/provcapture/223617048641536000, Status=200, 耗时=9ms, TraceId=6c62fe0b14314489ac69d5a4a793d91e
+00:01:17.406 [http-nio-9989-exec-69] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/stationcapture/222724131651584000, IP=127.0.0.1, ContentType=null, TraceId=c6660786c037496fa4d6083ba6ebd9ba
+00:01:17.414 [http-nio-9989-exec-69] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/stationcapture/222724131651584000, Status=200, 耗时=8ms, TraceId=c6660786c037496fa4d6083ba6ebd9ba
+00:01:17.418 [http-nio-9989-exec-70] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/vehicleweight/108492379652096000, IP=127.0.0.1, ContentType=null, TraceId=994a17c957da42519777dcaa2b4d4040
+00:01:17.427 [http-nio-9989-exec-70] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/vehicleweight/108492379652096000, Status=200, 耗时=9ms, TraceId=994a17c957da42519777dcaa2b4d4040
+00:01:17.431 [http-nio-9989-exec-71] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feeStationEnter/118819657875456000, IP=127.0.0.1, ContentType=null, TraceId=400edf06796c43b399e5f8af22a037d1
+00:01:17.438 [http-nio-9989-exec-71] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feeStationEnter/118819657875456000, Status=200, 耗时=7ms, TraceId=400edf06796c43b399e5f8af22a037d1
+00:01:17.442 [http-nio-9989-exec-72] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/142398944444416000, IP=127.0.0.1, ContentType=null, TraceId=a1528ad5f43b45a8bc77be94652e3a8d
+00:01:17.451 [http-nio-9989-exec-72] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/142398944444416000, Status=200, 耗时=9ms, TraceId=a1528ad5f43b45a8bc77be94652e3a8d
+00:01:17.455 [http-nio-9989-exec-73] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/fwqclls/132513162854400000, IP=127.0.0.1, ContentType=null, TraceId=e68656c7de43471fae84cc15be75d825
+00:01:17.462 [http-nio-9989-exec-73] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/fwqclls/132513162854400000, Status=200, 耗时=7ms, TraceId=e68656c7de43471fae84cc15be75d825
+00:01:17.480 [http-nio-9989-exec-74] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/fitting/702d90c187764e0fbbfe1ccaf4d32af0, IP=127.0.0.1, ContentType=null, TraceId=61bca6f8690a47aa9791a436bbace8a7
+00:01:17.498 [http-nio-9989-exec-74] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/fitting/702d90c187764e0fbbfe1ccaf4d32af0, Status=200, 耗时=17ms, TraceId=61bca6f8690a47aa9791a436bbace8a7
+00:01:17.503 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=884992567b3349a5b1b326b1157e48bc
+00:01:17.507 [http-nio-9989-exec-75] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:17.507 [http-nio-9989-exec-75] DEBUG [] c.r.m.m.C.insert - ==> Parameters: a0980d0865a23c604e9a055e8302f88c(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10}(String), 25367(Long), 1(Long), 2026-12-26 00:01:17.507(Timestamp), -1(Long)
+00:01:17.510 [http-nio-9989-exec-75] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=39s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=39s
+00:01:17.534 [http-nio-9989-exec-75] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=39s
+00:01:17.536 [http-nio-9989-exec-75] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=33ms, TraceId=884992567b3349a5b1b326b1157e48bc
+00:01:17.541 [http-nio-9989-exec-76] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/248429884211200000, IP=127.0.0.1, ContentType=null, TraceId=3504056623fb4227bc5bdaac0d86a875
+00:01:17.552 [http-nio-9989-exec-76] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.554 [http-nio-9989-exec-76] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/248429884211200000, Status=200, 耗时=13ms, TraceId=3504056623fb4227bc5bdaac0d86a875
+00:01:17.558 [http-nio-9989-exec-77] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/cartrackinfo/listByCarId, IP=127.0.0.1, ContentType=null, TraceId=e37fc0192d3445fca8f2dd55c3a48135
+00:01:17.809 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.811 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.812 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.813 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.813 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.814 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.815 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.815 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.816 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.816 [http-nio-9989-exec-77] INFO  [] c.r.m.s.i.CarTrackInfoServiceImpl - 起始和终点位置不存在-----------
+00:01:17.834 [http-nio-9989-exec-77] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/cartrackinfo/listByCarId, Status=200, 耗时=276ms, TraceId=e37fc0192d3445fca8f2dd55c3a48135
+00:01:17.845 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/export, IP=127.0.0.1, ContentType=null, TraceId=011bf121afed422196b6fabed6d00a14
+00:01:17.849 [http-nio-9989-exec-78] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:17.849 [http-nio-9989-exec-78] DEBUG [] c.r.m.m.C.insert - ==> Parameters: ad47af9f9fe9de028514e2a55176e559(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 2(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:17.848(Timestamp), -1(Long)
+00:01:17.852 [http-nio-9989-exec-78] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:17.977 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=39s
+00:01:17.978 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=40s
+00:01:17.978 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=39s
+00:01:17.978 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=39s
+00:01:17.978 [http-nio-9989-exec-78] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:e78cc4390270ab345645fa36 level=L1 age=39s
+00:01:18.292 [http-nio-9989-exec-78] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/export, Status=200, 耗时=447ms, TraceId=011bf121afed422196b6fabed6d00a14
+00:01:18.404 [http-nio-9989-exec-79] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/export, IP=127.0.0.1, ContentType=null, TraceId=07e2c1e624ea4066b04d83ea6b793782
+00:01:18.408 [http-nio-9989-exec-79] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:18.409 [http-nio-9989-exec-79] DEBUG [] c.r.m.m.C.insert - ==> Parameters: f0c7ba59c95c307e9e8103fa37f6da30(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 2(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:18.407(Timestamp), -1(Long)
+00:01:18.412 [http-nio-9989-exec-79] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:18.481 [http-nio-9989-exec-79] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:d0d6a43f194d4cc9176ebc75 level=L1 age=38s
+00:01:18.609 [http-nio-9989-exec-79] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/export, Status=200, 耗时=205ms, TraceId=07e2c1e624ea4066b04d83ea6b793782
+00:01:19.996 [http-nio-9989-exec-80] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=7adb5b322ca2422c810a314fe8e68711
+00:01:20.012 [http-nio-9989-exec-80] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=16ms, TraceId=7adb5b322ca2422c810a314fe8e68711
+00:01:20.689 [http-nio-9989-exec-81] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/login, IP=127.0.0.1, ContentType=application/json;charset=UTF-8, TraceId=3971fe2285f94891b80473e1bd12db0c
+00:01:20.693 [http-nio-9989-exec-81] DEBUG [] c.r.s.m.S.selectUserByUserName - ==>  Preparing: select u.user_id, u.user_no, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, u.user_type, u.cert_entity_id, u.cert_id, coalesce(u.buss_id, u.user_name) buss_id, u.buss_name, u.eps_name, coalesce(d.tenant_id, -1) tenant_id, d.sub_code, d.dept_id, d.parent_id, d.dept_name, d.order_num, d.leader, d.status as dept_status, r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status from sys_user u left join sys_dept d on u.dept_id = d.dept_id left join sys_user_role ur on u.user_id = ur.user_id left join sys_role r on r.role_id = ur.role_id where u.user_name = ?
+00:01:20.694 [http-nio-9989-exec-81] DEBUG [] c.r.s.m.S.selectUserByUserName - ==> Parameters: admin(String)
+00:01:20.697 [http-nio-9989-exec-81] DEBUG [] c.r.s.m.S.selectUserByUserName - <==      Total: 1
+00:01:20.760 [http-nio-9989-exec-81] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/login, Status=200, 耗时=71ms, TraceId=3971fe2285f94891b80473e1bd12db0c
+00:01:20.768 [schedule-pool-2] INFO  [] sys-user - [127.0.0.1]内网IP[admin][Success][登录成功]
+00:01:20.769 [schedule-pool-2] DEBUG [] c.r.s.m.S.insertLogininfor - ==>  Preparing: insert into sys_logininfor (user_name, status, ipaddr, login_location, browser, os, msg, login_time) values (?, ?, ?, ?, ?, ?, ?, now())
+00:01:20.770 [schedule-pool-2] DEBUG [] c.r.s.m.S.insertLogininfor - ==> Parameters: admin(String), 0(String), 127.0.0.1(String), 内网IP(String), Chrome 15(String), Linux(String), 登录成功(String)
+00:01:20.771 [http-nio-9989-exec-82] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=778d56fc1889472dab1cbd3d588e3a61
+00:01:20.773 [http-nio-9989-exec-82] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=778d56fc1889472dab1cbd3d588e3a61
+00:01:20.775 [schedule-pool-2] DEBUG [] c.r.s.m.S.insertLogininfor - <==    Updates: 1
+00:01:20.784 [http-nio-9989-exec-83] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=34541784409248d292abb913400dd239
+00:01:20.785 [http-nio-9989-exec-83] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:20.786 [http-nio-9989-exec-83] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:20.789 [http-nio-9989-exec-83] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:20.790 [http-nio-9989-exec-83] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=6ms, TraceId=34541784409248d292abb913400dd239
+00:01:21.014 [http-nio-9989-exec-86] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/tollGantryFwqList, IP=127.0.0.1, ContentType=null, TraceId=752c614d7bb3412ca9d1e2fac9ea3844
+00:01:21.015 [http-nio-9989-exec-84] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/sectionList, IP=127.0.0.1, ContentType=null, TraceId=f553458c21ba4b74b2c9025a4753426e
+00:01:21.015 [http-nio-9989-exec-84] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionList level=L1 age=38s
+00:01:21.016 [http-nio-9989-exec-84] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/sectionList, Status=200, 耗时=1ms, TraceId=f553458c21ba4b74b2c9025a4753426e
+00:01:21.017 [http-nio-9989-exec-85] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, IP=127.0.0.1, ContentType=null, TraceId=580be9ca1249437a82aa0eb713b106fc
+00:01:21.017 [http-nio-9989-exec-88] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carWarning, IP=127.0.0.1, ContentType=null, TraceId=e642b2b8b7a541e69d26a4f8e9b6da5a
+00:01:21.018 [http-nio-9989-exec-86] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:tollGantryFwq:565d240f5343e625ae579a4d level=MISS age=0s
+00:01:21.019 [http-nio-9989-exec-86] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/tollGantryFwqList, Status=200, 耗时=5ms, TraceId=752c614d7bb3412ca9d1e2fac9ea3844
+00:01:21.020 [http-nio-9989-exec-85] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, Status=200, 耗时=3ms, TraceId=580be9ca1249437a82aa0eb713b106fc
+00:01:21.022 [http-nio-9989-exec-87] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carLocation, IP=127.0.0.1, ContentType=null, TraceId=3355992a835b472cb013be4b65a05505
+00:01:21.029 [http-nio-9989-exec-87] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:location:1798214062656:543082649ab324aed0405844 level=MISS age=0s
+00:01:21.031 [http-nio-9989-exec-87] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carLocation, Status=200, 耗时=9ms, TraceId=3355992a835b472cb013be4b65a05505
+00:01:21.032 [http-nio-9989-exec-88] DEBUG [] c.r.i.a.TrafficApiHttpClient - [api] 非 2xx 响应 GET http://127.0.0.1:9902/api/v1/bigscreen/warning/list?limit=100 status=503
+00:01:21.033 [http-nio-9989-exec-88] WARN  [] c.r.m.s.b.BigScreenRealtimeService - [大屏预警] api 不可用，回退 Redis 快照 code=UPSTREAM_ERROR msg=api 5xx: warningList status=503
+00:01:21.037 [http-nio-9989-exec-88] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:realtime:warning:543082649ab324aed0405844 level=MISS age=0s
+00:01:21.038 [http-nio-9989-exec-88] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carWarning, Status=200, 耗时=21ms, TraceId=e642b2b8b7a541e69d26a4f8e9b6da5a
+00:01:21.041 [http-nio-9989-exec-88] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, IP=127.0.0.1, ContentType=null, TraceId=2b782934377948ba8baab595aed043e7
+00:01:21.046 [http-nio-9989-exec-88] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color, Status=200, 耗时=5ms, TraceId=2b782934377948ba8baab595aed043e7
+00:01:21.114 [http-nio-9989-exec-90] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/carWarning, IP=127.0.0.1, ContentType=null, TraceId=65b723b7f71d49e4af026c0a7b830aed
+00:01:21.115 [http-nio-9989-exec-90] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:realtime:warning:543082649ab324aed0405844 level=L1 age=0s
+00:01:21.119 [http-nio-9989-exec-90] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/carWarning, Status=200, 耗时=5ms, TraceId=65b723b7f71d49e4af026c0a7b830aed
+00:01:25.198 [http-nio-9989-exec-91] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=bf7692c0aa524b99a8da18856fb6e580
+00:01:25.200 [http-nio-9989-exec-91] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=bf7692c0aa524b99a8da18856fb6e580
+00:01:25.239 [http-nio-9989-exec-92] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=a0a25a3668244467a8ea6a3be172b2ff
+00:01:25.240 [http-nio-9989-exec-92] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:25.241 [http-nio-9989-exec-92] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:25.244 [http-nio-9989-exec-92] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:25.245 [http-nio-9989-exec-92] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=6ms, TraceId=a0a25a3668244467a8ea6a3be172b2ff
+00:01:26.064 [http-nio-9989-exec-94] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/manager/bigScreen/tollGantryFwqList, IP=127.0.0.1, ContentType=null, TraceId=214851a446144155a293ae12f588ab1c
+00:01:26.064 [http-nio-9989-exec-93] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/passstate, IP=127.0.0.1, ContentType=null, TraceId=2afd3cae8db04b82a7df89c8aac2c4e2
+00:01:26.066 [http-nio-9989-exec-93] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/passstate, Status=200, 耗时=3ms, TraceId=2afd3cae8db04b82a7df89c8aac2c4e2
+00:01:26.070 [http-nio-9989-exec-94] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:tollGantryFwq:f172e2f3faa08005b8863a21 level=MISS age=0s
+00:01:26.071 [http-nio-9989-exec-94] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/bigScreen/tollGantryFwqList, Status=200, 耗时=8ms, TraceId=214851a446144155a293ae12f588ab1c
+00:01:28.776 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=5ea0c68504044650b3174a2da3c4a0f1
+00:01:28.780 [http-nio-9989-exec-95] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:28.780 [http-nio-9989-exec-95] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 6b03a2f2e6410363f33614e62813abc0(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:28.779(Timestamp), -1(Long)
+00:01:28.785 [http-nio-9989-exec-95] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:28.811 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.811 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=L1 age=50s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=51s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=L1 age=50s
+00:01:28.812 [http-nio-9989-exec-95] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=L1 age=50s
+00:01:28.814 [http-nio-9989-exec-95] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=38ms, TraceId=5ea0c68504044650b3174a2da3c4a0f1
+00:01:31.987 [http-nio-9989-exec-96] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=d44094f8fbf44cdb9feee83528571003
+00:01:31.989 [http-nio-9989-exec-96] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=d44094f8fbf44cdb9feee83528571003
+00:01:31.999 [http-nio-9989-exec-97] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=d774f60058614ba5923f2e3a91a5186d
+00:01:31.999 [http-nio-9989-exec-97] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:32.000 [http-nio-9989-exec-97] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:32.002 [http-nio-9989-exec-97] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:32.004 [http-nio-9989-exec-97] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=6ms, TraceId=d774f60058614ba5923f2e3a91a5186d
+00:01:32.754 [http-nio-9989-exec-99] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/direction, IP=127.0.0.1, ContentType=null, TraceId=a2368f9440454b9a84ade1caa0cdc264
+00:01:32.758 [http-nio-9989-exec-99] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/direction, Status=200, 耗时=4ms, TraceId=a2368f9440454b9a84ade1caa0cdc264
+00:01:35.426 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/snapshotflow/list, IP=127.0.0.1, ContentType=null, TraceId=bbd518add37c486e8fc598b52421258e
+00:01:35.429 [http-nio-9989-exec-98] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:35.430 [http-nio-9989-exec-98] DEBUG [] c.r.m.m.C.insert - ==> Parameters: e76a84fc1b3a9c4675a442f97b384cb8(String), 1(String), 管理员(String), 127.0.0.1(String), 2(String), 1(String), {"applyTime1":"2025-09-01 00:00:00","applyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:35.429(Timestamp), -1(Long)
+00:01:35.435 [http-nio-9989-exec-98] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.459 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.460 [http-nio-9989-exec-98] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=58s
+00:01:35.461 [http-nio-9989-exec-98] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/snapshotflow/list, Status=200, 耗时=35ms, TraceId=bbd518add37c486e8fc598b52421258e
+00:01:38.630 [http-nio-9989-exec-100] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=2ff111d803d749e88caadedace5d10ee
+00:01:38.632 [http-nio-9989-exec-100] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=2ff111d803d749e88caadedace5d10ee
+00:01:38.642 [http-nio-9989-exec-2] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=3fcd9f93c7594680967707c65c5844b3
+00:01:38.643 [http-nio-9989-exec-2] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:38.644 [http-nio-9989-exec-2] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:38.646 [http-nio-9989-exec-2] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:38.647 [http-nio-9989-exec-2] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=5ms, TraceId=3fcd9f93c7594680967707c65c5844b3
+00:01:38.742 [http-nio-9989-exec-1] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/system/dict/data/typemore/passstate, IP=127.0.0.1, ContentType=null, TraceId=043326c3ba2a4928b0844872feb85e89
+00:01:38.746 [http-nio-9989-exec-1] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/system/dict/data/typemore/passstate, Status=200, 耗时=4ms, TraceId=043326c3ba2a4928b0844872feb85e89
+00:01:43.490 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=871ed9976be54aa08d3d043666acd6fc
+00:01:43.495 [http-nio-9989-exec-3] DEBUG [] c.r.m.m.C.insert - ==>  Preparing: INSERT INTO car_query_log ( id, user_id, user_name, user_ip, model_type, menu_point, query_condition, eps_id, create_by, create_time, tenant_id ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )
+00:01:43.496 [http-nio-9989-exec-3] DEBUG [] c.r.m.m.C.insert - ==> Parameters: 58747a73a19f43cbe380d57a6bc0f496(String), 1(String), 管理员(String), 127.0.0.1(String), 3(String), 1(String), {"inApplyTime1":"2025-09-01 00:00:00","inApplyTime2":"2025-11-30 00:00:00","pageNum":1,"pageSize":10,"type":"2"}(String), 25367(Long), 1(Long), 2026-12-26 00:01:43.494(Timestamp), -1(Long)
+00:01:43.499 [http-nio-9989-exec-3] DEBUG [] c.r.m.m.C.insert - <==    Updates: 1
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.524 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.525 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:sectionMap level=STALE age=65s
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=STALE age=66s
+00:01:43.525 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: plate_color(String)
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:fa8b6948ea1270170f3257c6 level=STALE age=65s
+00:01:43.525 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:4983b4556e8ca87f0a5c5a84 level=STALE age=65s
+00:01:43.527 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 8
+00:01:43.528 [http-nio-9989-exec-3] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=38ms, TraceId=871ed9976be54aa08d3d043666acd6fc
+00:01:43.528 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:01:43.528 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==>  Preparing: SELECT distinct t.section_code, concat(t.road_code, '', t.section_name) section_name FROM ods_szdn_section t WHERE 1=1
+00:01:43.529 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - ==> Parameters: 
+00:01:43.530 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: car_type_old(String)
+00:01:43.531 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data WHERE dict_type = ? order by dict_sort asc
+00:01:43.532 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - ==> Parameters: car_vehicle_old(String)
+00:01:43.532 [two-level-cache-refresh] DEBUG [] c.r.b.m.O.selectOdsSzdnSectionListNew - <==      Total: 85
+00:01:43.533 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 17
+00:01:43.536 [two-level-cache-refresh] DEBUG [] c.r.s.m.S.selectDictDataList - <==      Total: 6
+00:01:46.886 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getInfo, IP=127.0.0.1, ContentType=null, TraceId=a4e133ceca354e09a3e22f45951d3f5a
+00:01:46.888 [http-nio-9989-exec-4] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getInfo, Status=200, 耗时=2ms, TraceId=a4e133ceca354e09a3e22f45951d3f5a
+00:01:46.899 [http-nio-9989-exec-5] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/getRouters, IP=127.0.0.1, ContentType=null, TraceId=d2e1dbd2122f4abdbe83a27cd90f87ff
+00:01:46.900 [http-nio-9989-exec-5] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==>  Preparing: select distinct m.menu_id, m.parent_id, m.menu_name, m.path, m.component, m.visible, m.status, coalesce(m.perms,'') as perms, m.is_frame, m.is_cache, m.menu_type, m.icon, m.order_num, m.create_time from sys_menu m where m.menu_type in ('M', 'C') and m.status = '0' order by m.parent_id, m.order_num
+00:01:46.901 [http-nio-9989-exec-5] DEBUG [] c.r.s.m.S.selectMenuTreeAll - ==> Parameters: 
+00:01:46.906 [http-nio-9989-exec-5] DEBUG [] c.r.s.m.S.selectMenuTreeAll - <==      Total: 50
+00:01:46.907 [http-nio-9989-exec-5] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/getRouters, Status=200, 耗时=8ms, TraceId=d2e1dbd2122f4abdbe83a27cd90f87ff
+00:01:47.006 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feestationexit/list, IP=127.0.0.1, ContentType=null, TraceId=ab3f7fdf14cd494bb1c801ff0d829ef0
+00:01:47.035 [http-nio-9989-exec-6] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feestationexit/list, Status=200, 耗时=29ms, TraceId=ab3f7fdf14cd494bb1c801ff0d829ef0
+00:01:49.337 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/248429884211200000, IP=127.0.0.1, ContentType=null, TraceId=1a8c1921ede54c1583cfc00e29315438
+00:01:49.351 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.c.TwoLevelCache - [缓存] key=cm:druid:bigscreen:dict:v0:type:57bd202906e2c6cbed3c635f level=L1 age=5s
+00:01:49.352 [http-nio-9989-exec-7] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/248429884211200000, Status=200, 耗时=15ms, TraceId=1a8c1921ede54c1583cfc00e29315438

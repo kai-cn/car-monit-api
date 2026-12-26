@@ -1,0 +1,1303 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/root/.m2/repository/com/ruoyi/flink-trail-simulator/1.0.0/flink-trail-simulator-1.0.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/root/.m2/repository/org/apache/logging/log4j/log4j-slf4j-impl/2.20.0/log4j-slf4j-impl-2.20.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-26 11:28:22.476 INFO  [main] SearchSyncJob - 索引前缀: {snapshot=snapshot-flow-v2, prov=snapshot-flow-v2, station=snapshot-flow-v2, service=snapshot-flow-v2, weight=snapshot-flow-v2, fee=fee-records-v2, fee_enter=fee-records-v2, fee_exit=fee-records-v2, trail=trail-fitting-v2}（来源: 代码默认（v2））
+2026-12-26 11:28:22.591 INFO  [main] SearchSyncJob - 提交作业 search-sync-v2: bootstrap=127.0.0.1:9092, topics=search-sync-v2-trail, es=http://127.0.0.1:9200
+2026-12-26 11:28:22.677 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.cpu.cores required for local execution is not set, setting it to the maximal possible value.
+2026-12-26 11:28:22.677 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.heap.size required for local execution is not set, setting it to the maximal possible value.
+2026-12-26 11:28:22.677 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.off-heap.size required for local execution is not set, setting it to the maximal possible value.
+2026-12-26 11:28:22.678 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.min required for local execution is not set, setting it to its default value 64 mb.
+2026-12-26 11:28:22.678 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.max required for local execution is not set, setting it to its default value 64 mb.
+2026-12-26 11:28:22.678 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.managed.size required for local execution is not set, setting it to its default value 128 mb.
+2026-12-26 11:28:22.681 INFO  [main] MiniCluster - Starting Flink Mini Cluster
+2026-12-26 11:28:22.883 INFO  [main] MiniCluster - Starting Metrics Registry
+2026-12-26 11:28:22.912 INFO  [main] MetricRegistryImpl - No metrics reporter configured, no metrics will be exposed/reported.
+2026-12-26 11:28:22.912 INFO  [main] MetricRegistryImpl - No trace reporter configured, no traces will be exposed/reported.
+2026-12-26 11:28:22.912 INFO  [main] MetricRegistryImpl - No event reporter configured, no events will be exposed/reported.
+2026-12-26 11:28:22.912 INFO  [main] MiniCluster - Starting RPC Service(s)
+2026-12-26 11:28:22.920 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2026-12-26 11:28:23.201 INFO  [flink-pekko.actor.default-dispatcher-4] Slf4jLogger - Slf4jLogger started
+2026-12-26 11:28:23.260 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink
+2026-12-26 11:28:23.269 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2026-12-26 11:28:23.278 INFO  [flink-metrics-6] Slf4jLogger - Slf4jLogger started
+2026-12-26 11:28:23.283 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink-metrics
+2026-12-26 11:28:23.292 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.metrics.dump.MetricQueryService at pekko://flink-metrics/user/rpc/MetricQueryService .
+2026-12-26 11:28:23.306 INFO  [main] DefaultDelegationTokenManager - Loading delegation token providers
+2026-12-26 11:28:23.309 INFO  [main] HadoopFSDelegationTokenProvider - Hadoop FS is not available (not packaged with this application): NoClassDefFoundError : "org/apache/hadoop/conf/Configuration".
+2026-12-26 11:28:23.309 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hadoopfs loaded and initialized
+2026-12-26 11:28:23.311 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hbase loaded and initialized
+2026-12-26 11:28:23.311 INFO  [main] DefaultDelegationTokenManager - Delegation token providers loaded successfully
+2026-12-26 11:28:23.312 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2026-12-26 11:28:23.313 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2026-12-26 11:28:23.314 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2026-12-26 11:28:23.314 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2026-12-26 11:28:23.314 INFO  [main] DefaultDelegationTokenManager - Checking provider and receiver instances consistency
+2026-12-26 11:28:23.314 INFO  [main] DefaultDelegationTokenManager - Provider and receiver instances are consistent
+2026-12-26 11:28:23.314 INFO  [main] DefaultDelegationTokenManager - Obtaining delegation tokens
+2026-12-26 11:28:23.315 INFO  [main] DefaultDelegationTokenManager - Delegation tokens obtained successfully
+2026-12-26 11:28:23.315 WARN  [main] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2026-12-26 11:28:23.315 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2026-12-26 11:28:23.316 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2026-12-26 11:28:23.316 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2026-12-26 11:28:23.316 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2026-12-26 11:28:23.323 INFO  [main] BlobServer - Created BLOB server storage directory /tmp/minicluster_c1b76d52c06741de272bcf4155d7fee8/blobStorage
+2026-12-26 11:28:23.330 INFO  [main] BlobServer - Started BLOB server at 0.0.0.0:39719 - max concurrent requests: 50 - max backlog: 1000
+2026-12-26 11:28:23.334 INFO  [main] PermanentBlobCache - Created BLOB cache storage directory /tmp/minicluster_c1b76d52c06741de272bcf4155d7fee8/blobStorage
+2026-12-26 11:28:23.336 INFO  [main] TransientBlobCache - Created BLOB cache storage directory /tmp/minicluster_c1b76d52c06741de272bcf4155d7fee8/blobStorage
+2026-12-26 11:28:23.337 INFO  [main] MiniCluster - Starting 1 TaskManager(s)
+2026-12-26 11:28:23.340 INFO  [main] TaskManagerRunner - Starting TaskManager with ResourceID: 88430f46-2f0b-4ab7-af27-74a68c074aea
+2026-12-26 11:28:23.353 INFO  [main] TaskManagerServices - Temporary file directory '/tmp': total 124 GB, usable 113 GB (91.13% usable)
+2026-12-26 11:28:23.355 INFO  [main] IOManager - Created a new FileChannelManager for spilling of task related data to disk (joins, sorting, ...). Used directories:
+	/tmp/flink-io-f6c7e4b0-23b6-4f89-a0b8-442b3909a691
+2026-12-26 11:28:23.361 INFO  [main] NettyShuffleServiceFactory - Created a new FileChannelManager for storing result partitions of BLOCKING shuffles. Used directories:
+	/tmp/flink-netty-shuffle-48a2ed27-c29d-4c2e-a74c-df9381b7bafd
+2026-12-26 11:28:23.382 INFO  [main] NetworkBufferPool - Allocated 64 MB for network buffer pool (number of memory segments: 2048, bytes per segment: 32768).
+2026-12-26 11:28:23.391 INFO  [main] NettyShuffleEnvironment - Starting the network environment and its components.
+2026-12-26 11:28:23.391 INFO  [main] TaskManagerServices - TaskManager data connection initialized successfully; listening internally on port: -1
+2026-12-26 11:28:23.392 INFO  [main] KvStateService - Starting the kvState service and its components.
+2026-12-26 11:28:23.412 INFO  [main] Configuration - Config uses fallback configuration key 'pekko.ask.timeout' instead of key 'taskmanager.slot.timeout'
+2026-12-26 11:28:23.421 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.taskexecutor.TaskExecutor at pekko://flink/user/rpc/taskmanager_0 .
+2026-12-26 11:28:23.433 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultJobLeaderService - Start job leader service.
+2026-12-26 11:28:23.434 INFO  [flink-pekko.actor.default-dispatcher-4] FileCache - User file cache uses directory /tmp/flink-dist-cache-d880d58b-c023-402e-b4fd-307d1d8adbc5
+2026-12-26 11:28:23.464 INFO  [main] DispatcherRestEndpoint - Starting rest endpoint.
+2026-12-26 11:28:23.466 INFO  [main] DispatcherRestEndpoint - Failed to load web based job submission extension. Probable reason: flink-runtime-web is not in the classpath.
+2026-12-26 11:28:23.629 WARN  [main] WebMonitorUtils - Log file environment variable 'log.file' is not set.
+2026-12-26 11:28:23.629 WARN  [main] WebMonitorUtils - JobManager log files are unavailable in the web dashboard. Log file location not found in environment variable 'log.file' or configuration key 'web.log.path'.
+2026-12-26 11:28:23.700 INFO  [main] DispatcherRestEndpoint - Rest endpoint listening at localhost:46709
+2026-12-26 11:28:23.702 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'rest_server'.
+2026-12-26 11:28:23.703 INFO  [mini-cluster-io-thread-1] DispatcherRestEndpoint - http://localhost:46709 was granted leadership with leaderSessionID=c3ed32b6-3eba-4d8c-9cbd-74dc40e1edf0
+2026-12-26 11:28:23.704 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader http://localhost:46709 , session=c3ed32b6-3eba-4d8c-9cbd-74dc40e1edf0
+2026-12-26 11:28:23.711 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'dispatcher'.
+2026-12-26 11:28:23.711 INFO  [main] ResourceManagerServiceImpl - Starting resource manager service.
+2026-12-26 11:28:23.711 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'resource_manager'.
+2026-12-26 11:28:23.711 INFO  [mini-cluster-io-thread-2] DefaultDispatcherRunner - DefaultDispatcherRunner was granted leadership with leader id 6d2290a7-cfa9-4662-b9bd-42b23344dd04. Creating new DispatcherLeaderProcess.
+2026-12-26 11:28:23.712 INFO  [pool-3-thread-1] ResourceManagerServiceImpl - Resource manager service is granted leadership with session id 1c0e71af-7e94-4fc8-a9e3-13eb044403aa.
+2026-12-26 11:28:23.713 INFO  [main] MiniCluster - Flink Mini Cluster started successfully
+2026-12-26 11:28:23.715 INFO  [mini-cluster-io-thread-2] SessionDispatcherLeaderProcess - Start SessionDispatcherLeaderProcess.
+2026-12-26 11:28:23.716 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Recover all persisted job graphs that are not finished, yet.
+2026-12-26 11:28:23.717 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Successfully recovered 0 persisted job graphs.
+2026-12-26 11:28:23.724 INFO  [pool-3-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.resourcemanager.StandaloneResourceManager at pekko://flink/user/rpc/resourcemanager_1 .
+2026-12-26 11:28:23.725 INFO  [mini-cluster-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.dispatcher.StandaloneDispatcher at pekko://flink/user/rpc/dispatcher_2 .
+2026-12-26 11:28:23.730 INFO  [flink-pekko.actor.default-dispatcher-4] StandaloneResourceManager - Starting the resource manager.
+2026-12-26 11:28:23.732 INFO  [flink-pekko.actor.default-dispatcher-4] FineGrainedSlotManager - Starting the slot manager.
+2026-12-26 11:28:23.733 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/dispatcher_2 , session=6d2290a7-cfa9-4662-b9bd-42b23344dd04
+2026-12-26 11:28:23.734 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultDelegationTokenManager - Starting tokens update task
+2026-12-26 11:28:23.734 WARN  [flink-pekko.actor.default-dispatcher-4] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2026-12-26 11:28:23.734 WARN  [flink-pekko.actor.default-dispatcher-4] DefaultDelegationTokenManager - Tokens update task not started because either no tokens obtained or none of the tokens specified its renewal date
+2026-12-26 11:28:23.735 INFO  [mini-cluster-io-thread-3] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/resourcemanager_1 , session=1c0e71af-7e94-4fc8-a9e3-13eb044403aa
+2026-12-26 11:28:23.737 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(a9e313eb044403aa1c0e71af7e944fc8).
+2026-12-26 11:28:23.751 INFO  [flink-pekko.actor.default-dispatcher-7] TaskExecutor - Resolved ResourceManager address, beginning registration
+2026-12-26 11:28:23.757 INFO  [flink-pekko.actor.default-dispatcher-6] StandaloneResourceManager - Registering TaskManager with ResourceID 88430f46-2f0b-4ab7-af27-74a68c074aea (pekko://flink/user/rpc/taskmanager_0) at ResourceManager
+2026-12-26 11:28:23.758 INFO  [flink-pekko.actor.default-dispatcher-7] StandaloneDispatcher - Received job submission 'search-sync-v2' (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.759 INFO  [flink-pekko.actor.default-dispatcher-7] StandaloneDispatcher - Submitting job 'search-sync-v2' (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.761 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Successful registration at resource manager pekko://flink/user/rpc/resourcemanager_1 under registration id c0eeb2dd14b952277a5efd3b69b8ba79.
+2026-12-26 11:28:23.763 INFO  [flink-pekko.actor.default-dispatcher-6] FineGrainedSlotManager - Registering task executor 88430f46-2f0b-4ab7-af27-74a68c074aea under c0eeb2dd14b952277a5efd3b69b8ba79 at the slot manager.
+2026-12-26 11:28:23.775 INFO  [flink-pekko.actor.default-dispatcher-7] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'job-7c8f6da6cb5b6e9cc3262ab3991a4b23'.
+2026-12-26 11:28:23.776 INFO  [mini-cluster-io-thread-1] JobMasterServiceLeadershipRunner - JobMasterServiceLeadershipRunner for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 was granted leadership with leader id 4c4074ac-0ba2-4daa-8099-7406f2b489cb. Creating new JobMasterServiceProcess.
+2026-12-26 11:28:23.783 INFO  [jobmanager-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.jobmaster.JobMaster at pekko://flink/user/rpc/jobmanager_3 .
+2026-12-26 11:28:23.787 INFO  [jobmanager-io-thread-1] JobMaster - Initializing job 'search-sync-v2' (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.831 INFO  [jobmanager-io-thread-1] JobMaster - Using restart back off time strategy ExponentialDelayRestartBackoffTimeStrategy(initialBackoffMS=1000, maxBackoffMS=60000, backoffMultiplier=1.5, resetBackoffThresholdMS=3600000, jitterFactor=0.1, attemptsBeforeResetBackoff=2147483647, currentRestartAttempt=0, nextRestartTimestamp=-2147483648) for search-sync-v2 (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.864 INFO  [jobmanager-io-thread-1] ExecutionGraph - Created execution graph da4160bc24d33a1814cd68103d5610e3 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:23.871 INFO  [jobmanager-io-thread-1] JobMaster - Running initialization on master for job search-sync-v2 (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.872 INFO  [jobmanager-io-thread-1] JobMaster - Successfully ran initialization on master in 0 ms.
+2026-12-26 11:28:23.894 INFO  [jobmanager-io-thread-1] DefaultExecutionTopology - Built 1 new pipelined regions in 0 ms, total 1 pipelined regions currently.
+2026-12-26 11:28:23.899 INFO  [jobmanager-io-thread-1] JobMaster - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@216e47c
+2026-12-26 11:28:23.899 INFO  [jobmanager-io-thread-1] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:23.899 INFO  [jobmanager-io-thread-1] JobMaster - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:23.908 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - No checkpoint found during restore.
+2026-12-26 11:28:23.913 INFO  [jobmanager-io-thread-1] JobMaster - Using failover strategy org.apache.flink.runtime.executiongraph.failover.RestartPipelinedRegionFailoverStrategy@43e3270a for search-sync-v2 (7c8f6da6cb5b6e9cc3262ab3991a4b23).
+2026-12-26 11:28:23.919 INFO  [jobmanager-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/jobmanager_3 , session=4c4074ac-0ba2-4daa-8099-7406f2b489cb
+2026-12-26 11:28:23.921 INFO  [flink-pekko.actor.default-dispatcher-7] JobMaster - Starting execution of job 'search-sync-v2' (7c8f6da6cb5b6e9cc3262ab3991a4b23) under job master id 80997406f2b489cb4c4074ac0ba24daa.
+2026-12-26 11:28:23.923 INFO  [flink-pekko.actor.default-dispatcher-7] SourceCoordinator - Starting split enumerator for source Source: kafka-search-sync-v2.
+2026-12-26 11:28:23.926 INFO  [flink-pekko.actor.default-dispatcher-7] JobMaster - Starting scheduling with scheduling strategy [org.apache.flink.runtime.scheduler.strategy.PipelinedRegionSchedulingStrategy]
+2026-12-26 11:28:23.927 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Job search-sync-v2 (7c8f6da6cb5b6e9cc3262ab3991a4b23) switched from state CREATED to RUNNING.
+2026-12-26 11:28:23.929 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.929 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.930 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (3/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.930 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (4/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.930 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (5/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.930 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - es-bulk-sink: Writer (1/1) (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from CREATED to SCHEDULED.
+2026-12-26 11:28:23.939 INFO  [flink-pekko.actor.default-dispatcher-7] JobMaster - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(a9e313eb044403aa1c0e71af7e944fc8)
+2026-12-26 11:28:23.940 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AbstractConfig - AdminClientConfig values: 
+	bootstrap.controllers = []
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	client.dns.lookup = use_all_dns_ips
+	client.id = search-sync-es-verify-enumerator-admin-client
+	config.providers = []
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = false
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2026-12-26 11:28:23.941 INFO  [flink-pekko.actor.default-dispatcher-6] JobMaster - Resolved ResourceManager address, beginning registration
+2026-12-26 11:28:23.944 INFO  [flink-pekko.actor.default-dispatcher-6] StandaloneResourceManager - Registering job manager 80997406f2b489cb4c4074ac0ba24daa@pekko://flink/user/rpc/jobmanager_3 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:23.953 INFO  [flink-pekko.actor.default-dispatcher-4] StandaloneResourceManager - Registered job manager 80997406f2b489cb4c4074ac0ba24daa@pekko://flink/user/rpc/jobmanager_3 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:23.955 INFO  [flink-pekko.actor.default-dispatcher-4] JobMaster - JobManager successfully registered at ResourceManager, leader id: a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:23.957 INFO  [flink-pekko.actor.default-dispatcher-8] FineGrainedSlotManager - Received resource requirements from job 7c8f6da6cb5b6e9cc3262ab3991a4b23: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=5}]
+2026-12-26 11:28:23.959 INFO  [flink-pekko.actor.default-dispatcher-8] FineGrainedSlotManager - Received resource requirements from job 7c8f6da6cb5b6e9cc3262ab3991a4b23: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=5}]
+2026-12-26 11:28:23.995 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AbstractConfig - These configurations '[key.deserializer, value.deserializer, enable.auto.commit, group.id, client.id.prefix, partition.discovery.interval.ms, auto.offset.reset]' were supplied but are not used yet.
+2026-12-26 11:28:23.997 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:23.998 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:23.998 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka startTimeMs: 1798255703996
+2026-12-26 11:28:24.001 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Starting the KafkaSourceEnumerator for consumer group search-sync-es-verify with partition discovery interval of 60000 ms.
+2026-12-26 11:28:24.022 INFO  [flink-pekko.actor.default-dispatcher-4] FineGrainedSlotManager - Matching resource requirements against available resources.
+Missing resources:
+	 Job 7c8f6da6cb5b6e9cc3262ab3991a4b23
+		ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=5}
+Current resources:
+	TaskManager 88430f46-2f0b-4ab7-af27-74a68c074aea
+		Available: ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+		Total:     ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+2026-12-26 11:28:24.026 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot b15a75933c07ffbe623681e86e60eea5 from 88430f46-2f0b-4ab7-af27-74a68c074aea for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 with resource profile ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.028 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot d40778fad70ed6bd15eff3e1cfaca37e from 88430f46-2f0b-4ab7-af27-74a68c074aea for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 with resource profile ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.028 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot 3d741c04a27b730814578d111ae292c2 from 88430f46-2f0b-4ab7-af27-74a68c074aea for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 with resource profile ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.028 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot 13c46e52ee46c0a0dfe260b4e9ed15bc from 88430f46-2f0b-4ab7-af27-74a68c074aea for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 with resource profile ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.029 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot 6df691fa1126c2de6070704c62aad25b from 88430f46-2f0b-4ab7-af27-74a68c074aea for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 with resource profile ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.029 INFO  [flink-pekko.actor.default-dispatcher-8] TaskExecutor - Receive slot request b15a75933c07ffbe623681e86e60eea5 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 from resource manager with leader id a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:24.029 INFO  [flink-pekko.actor.default-dispatcher-8] TaskSlotTableImpl - Allocated slot for b15a75933c07ffbe623681e86e60eea5 with resources ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.033 INFO  [flink-pekko.actor.default-dispatcher-8] DefaultJobLeaderService - Add job 7c8f6da6cb5b6e9cc3262ab3991a4b23 for job leader monitoring.
+2026-12-26 11:28:24.034 INFO  [flink-pekko.actor.default-dispatcher-8] TaskExecutor - Receive slot request d40778fad70ed6bd15eff3e1cfaca37e for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 from resource manager with leader id a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:24.034 INFO  [flink-pekko.actor.default-dispatcher-8] TaskSlotTableImpl - Allocated slot for d40778fad70ed6bd15eff3e1cfaca37e with resources ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.034 INFO  [flink-pekko.actor.default-dispatcher-8] TaskExecutor - Receive slot request 3d741c04a27b730814578d111ae292c2 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 from resource manager with leader id a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:24.035 INFO  [mini-cluster-io-thread-1] DefaultJobLeaderService - Try to register at job manager pekko://flink/user/rpc/jobmanager_3 with leader id 4c4074ac-0ba2-4daa-8099-7406f2b489cb.
+2026-12-26 11:28:24.035 INFO  [flink-pekko.actor.default-dispatcher-8] TaskSlotTableImpl - Allocated slot for 3d741c04a27b730814578d111ae292c2 with resources ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.035 INFO  [flink-pekko.actor.default-dispatcher-8] TaskExecutor - Receive slot request 13c46e52ee46c0a0dfe260b4e9ed15bc for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 from resource manager with leader id a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:24.035 INFO  [flink-pekko.actor.default-dispatcher-8] TaskSlotTableImpl - Allocated slot for 13c46e52ee46c0a0dfe260b4e9ed15bc with resources ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.035 INFO  [flink-pekko.actor.default-dispatcher-8] TaskExecutor - Receive slot request 6df691fa1126c2de6070704c62aad25b for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 from resource manager with leader id a9e313eb044403aa1c0e71af7e944fc8.
+2026-12-26 11:28:24.036 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultJobLeaderService - Resolved JobManager address, beginning registration
+2026-12-26 11:28:24.036 INFO  [flink-pekko.actor.default-dispatcher-8] TaskSlotTableImpl - Allocated slot for 6df691fa1126c2de6070704c62aad25b with resources ResourceProfile{taskHeapMemory=204.800gb (219902325555 bytes), taskOffHeapMemory=204.800gb (219902325555 bytes), managedMemory=25.600mb (26843545 bytes), networkMemory=12.800mb (13421772 bytes)}.
+2026-12-26 11:28:24.041 INFO  [flink-pekko.actor.default-dispatcher-6] DefaultJobLeaderService - Successful registration at job manager pekko://flink/user/rpc/jobmanager_3 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:24.041 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Establish JobManager connection for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:24.042 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Offer reserved slots to the leader of job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:24.048 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.049 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (1/5) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_0 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id d40778fad70ed6bd15eff3e1cfaca37e
+2026-12-26 11:28:24.050 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.050 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (2/5) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_1 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id 3d741c04a27b730814578d111ae292c2
+2026-12-26 11:28:24.050 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (3/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (3/5) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_2 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id b15a75933c07ffbe623681e86e60eea5
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (4/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (4/5) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_3 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id 6df691fa1126c2de6070704c62aad25b
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (5/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (5/5) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_4 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id 13c46e52ee46c0a0dfe260b4e9ed15bc
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - es-bulk-sink: Writer (1/1) (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from SCHEDULED to DEPLOYING.
+2026-12-26 11:28:24.051 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Deploying es-bulk-sink: Writer (1/1) (attempt #0) with attempt id da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0 and vertex id 4cd1679d77923bf0ef531d4974dd2ad7_0 to 88430f46-2f0b-4ab7-af27-74a68c074aea @ localhost (dataPort=-1) with allocation id d40778fad70ed6bd15eff3e1cfaca37e
+2026-12-26 11:28:24.053 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 6df691fa1126c2de6070704c62aad25b.
+2026-12-26 11:28:24.053 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot d40778fad70ed6bd15eff3e1cfaca37e.
+2026-12-26 11:28:24.053 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot b15a75933c07ffbe623681e86e60eea5.
+2026-12-26 11:28:24.053 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 3d741c04a27b730814578d111ae292c2.
+2026-12-26 11:28:24.053 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 13c46e52ee46c0a0dfe260b4e9ed15bc.
+2026-12-26 11:28:24.054 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot d40778fad70ed6bd15eff3e1cfaca37e.
+2026-12-26 11:28:24.065 INFO  [flink-pekko.actor.default-dispatcher-4] StateChangelogStorageLoader - StateChangelogStorageLoader initialized with shortcut names {memory}.
+2026-12-26 11:28:24.065 INFO  [flink-pekko.actor.default-dispatcher-4] StateChangelogStorageLoader - Creating a changelog storage with name 'memory'.
+2026-12-26 11:28:24.072 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutorChannelStateExecutorFactoryManager - Creating the channel state executor factory for job id 7c8f6da6cb5b6e9cc3262ab3991a4b23
+2026-12-26 11:28:24.083 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (1/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0), deploy into slot with allocation id d40778fad70ed6bd15eff3e1cfaca37e.
+2026-12-26 11:28:24.085 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot b15a75933c07ffbe623681e86e60eea5.
+2026-12-26 11:28:24.083 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.087 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (3/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0), deploy into slot with allocation id b15a75933c07ffbe623681e86e60eea5.
+2026-12-26 11:28:24.088 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (3/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.088 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 3d741c04a27b730814578d111ae292c2.
+2026-12-26 11:28:24.090 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (2/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0), deploy into slot with allocation id 3d741c04a27b730814578d111ae292c2.
+2026-12-26 11:28:24.091 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 6df691fa1126c2de6070704c62aad25b.
+2026-12-26 11:28:24.091 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.092 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (1/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) [DEPLOYING].
+2026-12-26 11:28:24.092 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (3/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) [DEPLOYING].
+2026-12-26 11:28:24.093 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (2/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) [DEPLOYING].
+2026-12-26 11:28:24.094 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (4/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0), deploy into slot with allocation id 6df691fa1126c2de6070704c62aad25b.
+2026-12-26 11:28:24.094 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot 13c46e52ee46c0a0dfe260b4e9ed15bc.
+2026-12-26 11:28:24.094 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (4/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.094 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (4/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) [DEPLOYING].
+2026-12-26 11:28:24.096 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (5/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0), deploy into slot with allocation id 13c46e52ee46c0a0dfe260b4e9ed15bc.
+2026-12-26 11:28:24.096 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (5/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.097 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (5/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) [DEPLOYING].
+2026-12-26 11:28:24.097 INFO  [flink-pekko.actor.default-dispatcher-4] TaskSlotTableImpl - Activate slot d40778fad70ed6bd15eff3e1cfaca37e.
+2026-12-26 11:28:24.107 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Received task es-bulk-sink: Writer (1/1)#0 (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0), deploy into slot with allocation id d40778fad70ed6bd15eff3e1cfaca37e.
+2026-12-26 11:28:24.108 INFO  [es-bulk-sink: Writer (1/1)#0] Task - es-bulk-sink: Writer (1/1)#0 (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from CREATED to DEPLOYING.
+2026-12-26 11:28:24.110 INFO  [es-bulk-sink: Writer (1/1)#0] Task - Loading JAR files for task es-bulk-sink: Writer (1/1)#0 (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) [DEPLOYING].
+2026-12-26 11:28:24.116 INFO  [es-bulk-sink: Writer (1/1)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@8370dc4
+2026-12-26 11:28:24.116 INFO  [es-bulk-sink: Writer (1/1)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.116 INFO  [es-bulk-sink: Writer (1/1)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.118 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@306cbde1
+2026-12-26 11:28:24.119 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.119 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.119 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@44cffbd7
+2026-12-26 11:28:24.119 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.119 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@2300ddaf
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@1e919189
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.120 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.121 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@5e34b883
+2026-12-26 11:28:24.121 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2026-12-26 11:28:24.121 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2026-12-26 11:28:24.122 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (3/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.122 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (4/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.123 INFO  [es-bulk-sink: Writer (1/1)#0] Task - es-bulk-sink: Writer (1/1)#0 (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.123 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.124 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.124 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (5/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.124 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (4/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.127 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - es-bulk-sink: Writer (1/1) (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.128 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (3/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.128 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.128 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.128 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (5/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from DEPLOYING to INITIALIZING.
+2026-12-26 11:28:24.152 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2026-12-26 11:28:24.152 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2026-12-26 11:28:24.152 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2026-12-26 11:28:24.152 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2026-12-26 11:28:24.152 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2026-12-26 11:28:24.170 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@5340434c
+2026-12-26 11:28:24.170 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@3fcdea9a
+2026-12-26 11:28:24.170 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@64af9558
+2026-12-26 11:28:24.170 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@122a728a
+2026-12-26 11:28:24.170 INFO  [es-bulk-sink: Writer (1/1)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@7b33562b
+2026-12-26 11:28:24.170 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@3d69a01b
+2026-12-26 11:28:24.183 INFO  [es-bulk-sink: Writer (1/1)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2026-12-26 11:28:24.196 INFO  [es-bulk-sink: Writer (1/1)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2026-12-26 11:28:24.208 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.208 INFO  [es-bulk-sink: Writer (1/1)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-3
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.209 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.210 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-4
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.211 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-6
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.211 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-5
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-26 11:28:24.226 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.226 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.226 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.226 INFO  [es-bulk-sink: Writer (1/1)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.226 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.226 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.237 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] KafkaProducer - [Producer clientId=producer-5] Instantiated an idempotent producer.
+2026-12-26 11:28:24.237 INFO  [es-bulk-sink: Writer (1/1)#0] KafkaProducer - [Producer clientId=producer-3] Instantiated an idempotent producer.
+2026-12-26 11:28:24.237 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] KafkaProducer - [Producer clientId=producer-4] Instantiated an idempotent producer.
+2026-12-26 11:28:24.237 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] KafkaProducer - [Producer clientId=producer-2] Instantiated an idempotent producer.
+2026-12-26 11:28:24.237 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] KafkaProducer - [Producer clientId=producer-1] Instantiated an idempotent producer.
+2026-12-26 11:28:24.237 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] KafkaProducer - [Producer clientId=producer-6] Instantiated an idempotent producer.
+2026-12-26 11:28:24.269 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.270 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.270 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704269
+2026-12-26 11:28:24.271 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@286530ca
+2026-12-26 11:28:24.271 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.272 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.272 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704271
+2026-12-26 11:28:24.273 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@30943435
+2026-12-26 11:28:24.273 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.273 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.273 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704273
+2026-12-26 11:28:24.274 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@168b818b
+2026-12-26 11:28:24.274 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.274 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.274 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704274
+2026-12-26 11:28:24.274 INFO  [es-bulk-sink: Writer (1/1)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.274 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@1898e75d
+2026-12-26 11:28:24.274 INFO  [es-bulk-sink: Writer (1/1)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.274 INFO  [es-bulk-sink: Writer (1/1)#0] AppInfoParser - Kafka startTimeMs: 1798255704274
+2026-12-26 11:28:24.275 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.275 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.275 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704275
+2026-12-26 11:28:24.317 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@224a136d
+2026-12-26 11:28:24.320 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 1 (#0) @ 
+2026-12-26 11:28:24.321 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 2 (#0) @ 
+2026-12-26 11:28:24.321 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 4 (#0) @ 
+2026-12-26 11:28:24.321 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 3 (#0) @ 
+2026-12-26 11:28:24.321 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 0 (#0) @ 
+2026-12-26 11:28:24.323 INFO  [Source: kafka-search-sync-v2 -> parse-validate (3/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (3/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.324 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (4/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.326 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.327 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.327 INFO  [Source: kafka-search-sync-v2 -> parse-validate (5/5)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (5/5)#0 (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.331 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (3/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_2_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.332 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (4/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_3_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.332 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.335 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.335 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (5/5) (da4160bc24d33a1814cd68103d5610e3_cbc357ccb763df2852fee8c4fc7d55f2_4_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.338 INFO  [kafka-producer-network-thread | producer-5] Metadata - [Producer clientId=producer-5] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.338 INFO  [kafka-producer-network-thread | producer-1] Metadata - [Producer clientId=producer-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.338 INFO  [kafka-producer-network-thread | producer-6] Metadata - [Producer clientId=producer-6] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-5] TransactionManager - [Producer clientId=producer-5] ProducerId set to 13 with epoch 0
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-6] TransactionManager - [Producer clientId=producer-6] ProducerId set to 14 with epoch 0
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-1] TransactionManager - [Producer clientId=producer-1] ProducerId set to 12 with epoch 0
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-3] Metadata - [Producer clientId=producer-3] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-3] TransactionManager - [Producer clientId=producer-3] ProducerId set to 15 with epoch 0
+2026-12-26 11:28:24.339 INFO  [kafka-producer-network-thread | producer-4] Metadata - [Producer clientId=producer-4] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.340 INFO  [kafka-producer-network-thread | producer-4] TransactionManager - [Producer clientId=producer-4] ProducerId set to 16 with epoch 0
+2026-12-26 11:28:24.340 INFO  [kafka-producer-network-thread | producer-2] Metadata - [Producer clientId=producer-2] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.340 INFO  [kafka-producer-network-thread | producer-2] TransactionManager - [Producer clientId=producer-2] ProducerId set to 17 with epoch 0
+2026-12-26 11:28:24.348 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Discovered new partitions: [search-sync-v2-trail-0]
+2026-12-26 11:28:24.350 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Partition split changes: PartitionSplitChange{newPartitionSplits=[[Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]], removedPartitions=[]}
+2026-12-26 11:28:24.351 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Assigning splits to readers {3=[[Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]]}
+2026-12-26 11:28:24.356 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2026-12-26 11:28:24.359 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] SplitFetcher - Starting split fetcher 0
+2026-12-26 11:28:24.368 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = search-sync-es-verify-3
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = search-sync-es-verify
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2026-12-26 11:28:24.374 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-26 11:28:24.384 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] ClassicKafkaConsumer - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2026-12-26 11:28:24.401 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AbstractConfig - These configurations '[client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2026-12-26 11:28:24.401 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka version: 4.4.0
+2026-12-26 11:28:24.401 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-26 11:28:24.401 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] AppInfoParser - Kafka startTimeMs: 1798255704401
+2026-12-26 11:28:24.404 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] ClassicKafkaConsumer - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] Assigned to partition(s): search-sync-v2-trail-0
+2026-12-26 11:28:24.416 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] Metadata - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-26 11:28:24.417 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] ConsumerCoordinator - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2026-12-26 11:28:24.425 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] ConsumerCoordinator - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] Found no committed offset for partition search-sync-v2-trail-0
+2026-12-26 11:28:24.434 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] SubscriptionState - [Consumer clientId=search-sync-es-verify-3, groupId=search-sync-es-verify] Resetting offset for partition search-sync-v2-trail-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2026-12-26 11:28:24.450 INFO  [es-bulk-sink: Writer (1/1)#0] Task - es-bulk-sink: Writer (1/1)#0 (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.451 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - es-bulk-sink: Writer (1/1) (da4160bc24d33a1814cd68103d5610e3_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2026-12-26 11:28:24.481 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2026-12-26 11:28:24.482 INFO  [Source: kafka-search-sync-v2 -> parse-validate (4/5)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2026-12-26 11:28:24.512 INFO  [es-bulk-sink: Writer (1/1)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2026-12-26 11:28:24.513 INFO  [es-bulk-sink: Writer (1/1)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2026-12-26 11:28:52.241 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 1 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798255732234 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23.
+2026-12-26 11:28:52.328 INFO  [es-bulk-sink: Writer (1/1)#0] EsBulkSink - checkpoint flush 完成: consumed=127 indexed=120 deleted=7 staleReject=0 retry=0 dlq=0 lagMs=708768
+2026-12-26 11:28:52.340 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 1 for job 7c8f6da6cb5b6e9cc3262ab3991a4b23 (1299 bytes, checkpointDuration=103 ms, finalizationTime=3 ms).
+2026-12-26 11:28:52.342 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 1 as completed for source Source: kafka-search-sync-v2.
+2026-12-26 11:29:07.030 INFO  [TransientBlobCache shutdown hook] TransientBlobCache - Shutting down BLOB cache
+2026-12-26 11:29:07.030 INFO  [BlobServer shutdown hook] BlobServer - Stopped BLOB server at 0.0.0.0:39719
+2026-12-26 11:29:07.030 INFO  [TaskExecutorFileMergingManager shutdown hook] TaskExecutorFileMergingManager - Shutting down TaskExecutorFileMergingManager.
+2026-12-26 11:29:07.030 INFO  [FileCache shutdown hook] FileCache - removed file cache directory /tmp/flink-dist-cache-d880d58b-c023-402e-b4fd-307d1d8adbc5
+2026-12-26 11:29:07.031 INFO  [TaskExecutorLocalStateStoresManager shutdown hook] TaskExecutorLocalStateStoresManager - Shutting down TaskExecutorLocalStateStoresManager.
+2026-12-26 11:29:07.031 INFO  [FileChannelManagerImpl-io shutdown hook] FileChannelManagerImpl - FileChannelManager removed spill file directory /tmp/flink-io-f6c7e4b0-23b6-4f89-a0b8-442b3909a691
+2026-12-26 11:29:07.031 INFO  [FileChannelManagerImpl-netty-shuffle shutdown hook] FileChannelManagerImpl - FileChannelManager removed spill file directory /tmp/flink-netty-shuffle-48a2ed27-c29d-4c2e-a74c-df9381b7bafd
+2026-12-26 11:29:07.031 INFO  [PermanentBlobCache shutdown hook] PermanentBlobCache - Shutting down BLOB cache
+2026-12-26 11:29:07.032 INFO  [TaskExecutorStateChangelogStoragesManager shutdown hook] TaskExecutorStateChangelogStoragesManager - Shutting down TaskExecutorStateChangelogStoragesManager.

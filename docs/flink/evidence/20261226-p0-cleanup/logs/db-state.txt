@@ -1,0 +1,72 @@
+# DB state snapshot 2026-12-26 00:02:05 CST
+## PostgreSQL
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+## 9 张 opt2 业务表行数
+        t        | count 
+-----------------+-------
+ snapshotflow    |   936
+ feerecords      |  1016
+ provcapture     |   356
+ stationcapture  |   851
+ vehicleweight   |   300
+ feeStationEnter |   317
+ feestationexit  |   270
+ fwqclls         |     3
+ fitting         |   682
+(9 rows)
+
+## legacy 备份表（10 张）
+ods_cxzt_fwqclls_legacy
+ods_lwzxsfsj_fee_records_01_legacy
+ods_lwzxsfsj_fee_station_enter_01_legacy
+ods_lwzxsfsj_fee_station_exit_01_legacy
+ods_rt_szdn_snapshot_flow_addcode_legacy
+ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy
+ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy
+ods_szdn_province_border_vehicle_weight_newstructure_legacy
+search_sync_outbox_legacy
+zdata_trail_fitting_legacy
+## plate_color 字典
+ dict_value |   dict_label   
+------------+----------------
+ 0          | 蓝色
+ 1          | 黄色
+ 3          | 黑色
+ 4          | 渐变绿底黑字
+ 5          | 绿色
+ 6          | 白色
+ 9          | 其他
+ 93         | 黄绿双拼底黑字
+(8 rows)
+
+## 待办#6 余额/卡片累计金额列类型与最大值
+     column_name     | data_type 
+---------------------+-----------
+ balance_after       | bigint
+ balance_before      | bigint
+ card_fee_sum_after  | bigint
+ card_fee_sum_before | bigint
+(4 rows)
+
+ balance_after | balance_before | card_fee_sum_after | card_fee_sum_before 
+---------------+----------------+--------------------+---------------------
+    4294967295 |     4294967295 |         4294967295 |          4294967295
+(1 row)
+
+## 待办#2 三张抓拍表金额类列（应为空）
+ table_name | column_name 
+------------+-------------
+(0 rows)
+
+## 金额分样例（big_id=248429884211200000）
+       big_id       |  plate   | plate_color | fee | pay_fee | discount_fee | trans_fee 
+--------------------+----------+-------------+-----+---------+--------------+-----------
+ 248429884211200000 | 鲁H63V17 |           1 | 694 |     730 |           36 |         0
+(1 row)
+
+## admin 头像（复现夹具已置空）
+ user_name | avatar 
+-----------+--------
+ admin     | 
+(1 row)
+

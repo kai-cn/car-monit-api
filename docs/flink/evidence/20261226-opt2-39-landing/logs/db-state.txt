@@ -1,0 +1,102 @@
+=== 校验结果汇总 ===
+ total | passed | failed 
+-------+--------+--------
+   312 |    312 |      0
+(1 row)
+
+=== fen 校验项清单 ===
+                                  check_name                                  |  expected  |   actual   | passed 
+------------------------------------------------------------------------------+------------+------------+--------
+ enter_fen_max_preserved:transfee->trans_fee                                  | 0          | 0          | t
+ enter_fen_row_exact:transfee->trans_fee                                      | 0          | 0          | t
+ enter_fen_source_no_fraction:transfee                                        | 0          | 0          | t
+ enter_fen_sum_conserved:transfee->trans_fee                                  | 0          | 0          | t
+ exit_ext_fen_row_exact:obutotalamount->obu_total_amount                      | 0          | 0          | t
+ exit_ext_fen_row_exact:obutotaldiscountamount->obu_total_discount_amount     | 0          | 0          | t
+ exit_ext_fen_row_exact:provfee->prov_fee                                     | 0          | 0          | t
+ exit_ext_fen_row_exact:shortfee->short_fee                                   | 0          | 0          | t
+ exit_ext_fen_sum_conserved:obutotalamount->obu_total_amount                  | 185846     | 185846     | t
+ exit_ext_fen_sum_conserved:obutotaldiscountamount->obu_total_discount_amount | 176071     | 176071     | t
+ exit_ext_fen_sum_conserved:provfee->prov_fee                                 | 162538     | 162538     | t
+ exit_ext_fen_sum_conserved:shortfee->short_fee                               | 289994     | 289994     | t
+ exit_fen_max_preserved:discountfee->discount_fee                             | 1766       | 1766       | t
+ exit_fen_max_preserved:fee->fee                                              | 33300      | 33300      | t
+ exit_fen_max_preserved:payfee->pay_fee                                       | 34921      | 34921      | t
+ exit_fen_max_preserved:transfee->trans_fee                                   | 33155      | 33155      | t
+ exit_fen_row_exact:discountfee->discount_fee                                 | 0          | 0          | t
+ exit_fen_row_exact:fee->fee                                                  | 0          | 0          | t
+ exit_fen_row_exact:payfee->pay_fee                                           | 0          | 0          | t
+ exit_fen_row_exact:transfee->trans_fee                                       | 0          | 0          | t
+ exit_fen_source_no_fraction:discountfee                                      | 0          | 0          | t
+ exit_fen_source_no_fraction:fee                                              | 0          | 0          | t
+ exit_fen_source_no_fraction:payfee                                           | 0          | 0          | t
+ exit_fen_source_no_fraction:transfee                                         | 0          | 0          | t
+ exit_fen_sum_conserved:discountfee->discount_fee                             | 9833       | 9833       | t
+ exit_fen_sum_conserved:fee->fee                                              | 303236     | 303236     | t
+ exit_fen_sum_conserved:payfee->pay_fee                                       | 313069     | 313069     | t
+ exit_fen_sum_conserved:transfee->trans_fee                                   | 176736     | 176736     | t
+ fee_fen_max_preserved:discountfee->discount_fee                              | 2773.00    | 2773.00    | t
+ fee_fen_max_preserved:fee->fee                                               | 52786.00   | 52786.00   | t
+ fee_fen_max_preserved:payfee->pay_fee                                        | 55559.00   | 55559.00   | t
+ fee_fen_max_preserved:transfee->trans_fee                                    | 5363.00    | 5363.00    | t
+ fee_fen_row_exact:discountfee->discount_fee                                  | 0          | 0          | t
+ fee_fen_row_exact:fee->fee                                                   | 0          | 0          | t
+ fee_fen_row_exact:payfee->pay_fee                                            | 0          | 0          | t
+ fee_fen_row_exact:transfee->trans_fee                                        | 0          | 0          | t
+ fee_fen_sum_conserved:discountfee->discount_fee                              | 39073.00   | 39073.00   | t
+ fee_fen_sum_conserved:fee->fee                                               | 1004522.00 | 1004522.00 | t
+ fee_fen_sum_conserved:payfee->pay_fee                                        | 1043595.00 | 1043595.00 | t
+ fee_fen_sum_conserved:transfee->trans_fee                                    | 258775.00  | 258775.00  | t
+(40 rows)
+
+=== 9 张主表行数与列数 ===
+                      table_name                      | rows 
+------------------------------------------------------+------
+ ods_cxzt_fwqclls                                     |    3
+ ods_lwzxsfsj_fee_records_01                          | 1016
+ ods_lwzxsfsj_fee_station_enter_01                    |  317
+ ods_lwzxsfsj_fee_station_exit_01                     |  270
+ ods_rt_szdn_snapshot_flow_addcode                    |  936
+ ods_rt_szdn_snapshot_flow_provcapture_addcode        |  356
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode     |  851
+ ods_szdn_province_border_vehicle_weight_newstructure |  300
+ zdata_trail_fitting                                  |  682
+(9 rows)
+
+=== 4 张 ext 表行数 ===
+     t     | count 
+-----------+-------
+ enter_ext |   317
+ exit_ext  |   270
+ fee_ext   |  1016
+ prov_ext  |   356
+(4 rows)
+
+=== legacy 备份表 ===
+                         table_name                          
+-------------------------------------------------------------
+ ods_cxzt_fwqclls_legacy
+ ods_lwzxsfsj_fee_records_01_legacy
+ ods_lwzxsfsj_fee_station_enter_01_legacy
+ ods_lwzxsfsj_fee_station_exit_01_legacy
+ ods_rt_szdn_snapshot_flow_addcode_legacy
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy
+ ods_szdn_province_border_vehicle_weight_newstructure_legacy
+ search_sync_outbox_legacy
+ zdata_trail_fitting_legacy
+(10 rows)
+
+=== outbox 码表 ===
+    domain     |          raw_value          | code 
+---------------+-----------------------------+------
+ outbox_op     | I                           |    1
+ outbox_op     | U                           |    2
+ outbox_op     | D                           |    3
+ outbox_status | PENDING                     |    0
+ outbox_status | SENT                        |    1
+ outbox_status | FAILED                      |    2
+ outbox_table  | carmonitdb.car_warning_info |    1
+ outbox_table  | zdata_trail_fitting         |    2
+(8 rows)
+

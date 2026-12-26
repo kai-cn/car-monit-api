@@ -73,6 +73,9 @@ _probe/
 _probe_go/
 _probe_bin/
 logs/
+# 证据目录下的 logs 属于交付证据，不忽略
+!docs/flink/evidence/**/logs/
+!docs/flink/evidence/**/logs/**
 car-monit-api-go/data/
 
 ### 同仓库下的 rust 工作副本（另有独立 worktree，不在主 worktree 提交） ###

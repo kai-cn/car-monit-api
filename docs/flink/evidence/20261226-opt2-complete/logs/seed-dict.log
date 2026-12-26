@@ -1,0 +1,14 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/root/.m2/repository/com/ruoyi/flink-trail-simulator/1.0.0/flink-trail-simulator-1.0.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/root/.m2/repository/org/apache/logging/log4j/log4j-slf4j-impl/2.20.0/log4j-slf4j-impl-2.20.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-26 14:08:52.342 INFO  [main] DictionarySeeder - 路段字典写入 20 条
+2026-12-26 14:08:52.364 INFO  [main] DictionarySeeder - 门架字典写入 402 条
+2026-12-26 14:08:52.371 INFO  [main] DictionarySeeder - 门架IP字典写入 402 条
+2026-12-26 14:08:52.373 INFO  [main] DictionarySeeder - 收费站字典写入 29 条
+2026-12-26 14:08:52.374 INFO  [main] DictionarySeeder - 收费站IP字典写入 29 条
+2026-12-26 14:08:52.376 INFO  [main] DictionarySeeder - 服务区字典写入 40 条
+2026-12-26 14:08:52.385 INFO  [main] DictionarySeeder - 位置字典写入 471 条
+字典播种完成: 1393 行

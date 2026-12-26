@@ -1,0 +1,8 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/root/.m2/repository/com/ruoyi/flink-trail-simulator/1.0.0/flink-trail-simulator-1.0.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/root/.m2/repository/org/apache/logging/log4j/log4j-slf4j-impl/2.20.0/log4j-slf4j-impl-2.20.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-26 11:28:19.148 INFO  [main] ConsistencyCli - trail 完成: {"table":"trail","mode":"count","dbCount":682,"esCount":682,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":145,"truncated":false,"driftBuckets":0,"driftDelta":0}
+{"table":"trail","mode":"count","dbCount":682,"esCount":682,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":145,"truncated":false,"driftBuckets":0,"driftDelta":0}

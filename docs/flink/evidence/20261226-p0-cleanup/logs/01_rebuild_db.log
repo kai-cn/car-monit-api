@@ -1,0 +1,2372 @@
+[1/8] 重建 schema jl_data01
+NOTICE:  drop cascades to 103 other objects
+DETAIL:  drop cascades to table jl_data01.car_info
+drop cascades to table jl_data01.dwd_lczt_fwqjcxx
+drop cascades to table jl_data01.dwd_lczt_sfsjcxx
+drop cascades to table jl_data01.dwd_lczt_sfzjcxx
+drop cascades to table jl_data01.dws_escape_daily
+drop cascades to table jl_data01.dws_income_daily
+drop cascades to table jl_data01.dws_warning_section_daily
+drop cascades to table jl_data01.gen_table
+drop cascades to table jl_data01.gen_table_column
+drop cascades to table jl_data01.kafka_message_record
+drop cascades to table jl_data01.ods_cxzt_fwqclls_legacy
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_gantry_fusion_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_records_01_legacy
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_01_legacy
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_01_legacy
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode_legacy
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode_null_time_backup
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy
+drop cascades to table jl_data01.ods_szdn_gantry
+drop cascades to table jl_data01.ods_szdn_gantry_ip
+drop cascades to table jl_data01.ods_szdn_province_border_vehicle_weight_newstructure_legacy
+drop cascades to table jl_data01.ods_szdn_section
+drop cascades to table jl_data01.ods_szdn_service
+drop cascades to table jl_data01.ods_szdn_toll
+drop cascades to table jl_data01.ods_szdn_toll_station_ip
+drop cascades to table jl_data01.ods_yhgl_v_base_org
+drop cascades to table jl_data01.qrtz_blob_triggers
+drop cascades to table jl_data01.qrtz_calendars
+drop cascades to table jl_data01.qrtz_cron_triggers
+drop cascades to table jl_data01.qrtz_fired_triggers
+drop cascades to table jl_data01.qrtz_job_details
+drop cascades to table jl_data01.qrtz_locks
+drop cascades to table jl_data01.qrtz_paused_trigger_grps
+drop cascades to table jl_data01.qrtz_scheduler_state
+drop cascades to table jl_data01.qrtz_simple_triggers
+drop cascades to table jl_data01.qrtz_simprop_triggers
+drop cascades to table jl_data01.qrtz_triggers
+drop cascades to table jl_data01.search_sync_checkpoint
+drop cascades to table jl_data01.search_sync_dlq
+drop cascades to table jl_data01.search_sync_outbox_legacy
+drop cascades to table jl_data01.search_sync_reconcile
+drop cascades to table jl_data01.sys_config
+drop cascades to table jl_data01.sys_dept
+drop cascades to table jl_data01.sys_dict_data
+drop cascades to table jl_data01.sys_dict_type
+drop cascades to table jl_data01.sys_job
+drop cascades to table jl_data01.sys_job_log
+drop cascades to table jl_data01.sys_logininfor
+drop cascades to table jl_data01.sys_menu
+drop cascades to table jl_data01.v3_migration_excluded_rows
+drop cascades to table jl_data01.v3_migration_progress
+drop cascades to table jl_data01.zdata_location_dict
+drop cascades to table jl_data01.zdata_trail_fitting_legacy
+drop cascades to table jl_data01.zdata_trail_tracks
+drop cascades to table jl_data01.zdata_trail_unfitting
+drop cascades to function jl_data01.v3_add_column_if_absent(text,text,text,text)
+drop cascades to function jl_data01.v3_copy_month(date,text)
+drop cascades to function jl_data01.v3_create_future_partitions(integer)
+drop cascades to function jl_data01.v3_create_index_any(text,text,text)
+drop cascades to function jl_data01.v3_create_index_if_absent(text,text,text,text)
+drop cascades to function jl_data01.v3_create_shadow_partitioned(text,text,text,text,integer,integer)
+drop cascades to function jl_data01.v3_detach_old_partitions(integer,text)
+drop cascades to function jl_data01.v3_is_partitioned(text)
+drop cascades to table jl_data01.opt2_migration_progress
+drop cascades to table jl_data01.opt2_id_map
+drop cascades to table jl_data01.opt2_id_alloc
+drop cascades to table jl_data01.opt2_code_map
+drop cascades to table jl_data01.opt2_unmapped
+drop cascades to table jl_data01.opt2_validation_results
+drop cascades to function jl_data01.opt2_snowflake_encode(bigint,integer,integer)
+drop cascades to function jl_data01.opt2_snowflake_decode(bigint)
+drop cascades to function jl_data01.opt2_ip2int(text)
+drop cascades to function jl_data01.opt2_hex2bigint(text)
+drop cascades to function jl_data01.opt2_smallint(text)
+drop cascades to table jl_data01.dim_road
+drop cascades to table jl_data01.dim_section
+drop cascades to table jl_data01.dim_org
+drop cascades to table jl_data01.dim_toll
+drop cascades to table jl_data01.dim_gantry
+drop cascades to table jl_data01.dim_service_area
+drop cascades to table jl_data01.dim_obu
+drop cascades to table jl_data01.dim_location
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_records_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_01
+drop cascades to table jl_data01.ods_szdn_province_border_vehicle_weight_newstructure
+drop cascades to table jl_data01.ods_cxzt_fwqclls
+drop cascades to table jl_data01.zdata_trail_fitting
+drop cascades to table jl_data01.search_sync_outbox
+drop cascades to table jl_data01.ods_raw_event_archive
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_records_01_ext
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext
+drop cascades to function jl_data01.opt2_int2ip(integer)
+drop cascades to function jl_data01.opt2_axle_array_json(bytea)
+and 3 other objects (see server log for list)
+DROP SCHEMA
+CREATE SCHEMA
+[2/8] 应用 PG18 兼容 shim（必须在 dump 之前：int1 domain + pg_systimestamp()）
+[3/8] 恢复 legacy dump（56 表）
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:22: NOTICE:  sequence "gen_table_column_column_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:33: NOTICE:  sequence "gen_table_table_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:44: NOTICE:  sequence "ods_cxzt_fwqclls_big_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:55: NOTICE:  sequence "ods_lwzxsfsj_fee_station_enter_01_big_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:66: NOTICE:  sequence "ods_rt_szdn_snapshot_flow_provcapture_addcode_big_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:77: NOTICE:  sequence "ods_rt_szdn_snapshot_flow_stationcapture_addcode_big_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:88: NOTICE:  sequence "search_sync_dlq_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:99: NOTICE:  sequence "search_sync_outbox_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:110: NOTICE:  sequence "search_sync_reconcile_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:121: NOTICE:  sequence "sys_config_config_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:132: NOTICE:  sequence "sys_dept_dept_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:143: NOTICE:  sequence "sys_dict_data_dict_code_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:154: NOTICE:  sequence "sys_dict_type_dict_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:165: NOTICE:  sequence "sys_job_job_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:176: NOTICE:  sequence "sys_job_log_job_log_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:187: NOTICE:  sequence "sys_logininfor_info_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:198: NOTICE:  sequence "sys_menu_menu_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:209: NOTICE:  sequence "zdata_location_dict_id_seq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:220: NOTICE:  table "car_info" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:359: NOTICE:  table "dwd_lczt_fwqjcxx" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:541: NOTICE:  table "dwd_lczt_sfsjcxx" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:612: NOTICE:  table "dwd_lczt_sfzjcxx" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:979: NOTICE:  table "dws_escape_daily" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:1080: NOTICE:  table "dws_income_daily" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:1175: NOTICE:  table "dws_warning_section_daily" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:1255: NOTICE:  table "gen_table" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:1310: NOTICE:  table "gen_table_column" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:1367: NOTICE:  table "kafka_message_record" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:4097: NOTICE:  table "ods_cxzt_fwqclls" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:4147: NOTICE:  table "ods_lwzxsfsj_fee_gantry_fusion_01" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:4504: NOTICE:  table "ods_lwzxsfsj_fee_records_01" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:5803: NOTICE:  table "ods_lwzxsfsj_fee_station_enter_01" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:6202: NOTICE:  table "ods_lwzxsfsj_fee_station_exit_01" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:6616: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:7648: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode_null_time_backup" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:7739: NOTICE:  table "ods_rt_szdn_snapshot_flow_provcapture_addcode" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:8259: NOTICE:  table "ods_rt_szdn_snapshot_flow_stationcapture_addcode" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:9186: NOTICE:  table "ods_szdn_gantry" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:10769: NOTICE:  table "ods_szdn_gantry_ip" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:11828: NOTICE:  table "ods_szdn_province_border_vehicle_weight_newstructure" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:12202: NOTICE:  table "ods_szdn_section" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:12326: NOTICE:  table "ods_szdn_service" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:12627: NOTICE:  table "ods_szdn_toll" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13009: NOTICE:  table "ods_szdn_toll_station_ip" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13329: NOTICE:  table "ods_yhgl_v_base_org" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13856: NOTICE:  table "qrtz_blob_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13872: NOTICE:  table "qrtz_calendars" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13887: NOTICE:  table "qrtz_cron_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13907: NOTICE:  table "qrtz_fired_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13932: NOTICE:  table "qrtz_job_details" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13957: NOTICE:  table "qrtz_locks" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13973: NOTICE:  table "qrtz_paused_trigger_grps" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:13987: NOTICE:  table "qrtz_scheduler_state" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:14004: NOTICE:  table "qrtz_simple_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:14022: NOTICE:  table "qrtz_simprop_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:14048: NOTICE:  table "qrtz_triggers" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:14079: NOTICE:  table "search_sync_checkpoint" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:14097: NOTICE:  table "search_sync_dlq" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:15261: NOTICE:  table "search_sync_outbox" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:17446: NOTICE:  table "search_sync_reconcile" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18009: NOTICE:  table "sys_config" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18047: NOTICE:  table "sys_dept" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18098: NOTICE:  table "sys_dict_data" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18167: NOTICE:  table "sys_dict_type" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18208: NOTICE:  table "sys_job" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18250: NOTICE:  table "sys_job_log" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18279: NOTICE:  table "sys_logininfor" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18310: NOTICE:  table "sys_menu" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18404: NOTICE:  table "v3_migration_excluded_rows" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18457: NOTICE:  table "v3_migration_progress" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:18510: NOTICE:  table "zdata_location_dict" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:20187: NOTICE:  table "zdata_trail_fitting" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:20922: NOTICE:  table "zdata_trail_tracks" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:23758: NOTICE:  table "zdata_trail_unfitting" does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:24776: NOTICE:  function jl_data01.v3_add_column_if_absent(text,text,text,text) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:24804: NOTICE:  function jl_data01.v3_copy_month(date,text) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:24904: NOTICE:  function jl_data01.v3_create_future_partitions(int4) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:24995: NOTICE:  function jl_data01.v3_create_index_any(text,text,text) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:25023: NOTICE:  function jl_data01.v3_create_index_if_absent(text,text,text,text) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:25049: NOTICE:  function jl_data01.v3_create_shadow_partitioned(text,text,text,text,int4,int4) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:25203: NOTICE:  function jl_data01.v3_detach_old_partitions(int4,text) does not exist, skipping
+psql:/workspace/car-monit-api/docs/jl_data01-26-11-30.sql:25300: NOTICE:  function jl_data01.v3_is_partitioned(text) does not exist, skipping
+[4/8] 执行 opt2 迁移（雪花 big_id + opt2 表结构）
+[sql] ok 001_shadow_ddl.sql
+[sql] ok 002_dict_seed.sql
+[alloc] ods_rt_szdn_snapshot_flow_addcode: 936
+[alloc] ods_rt_szdn_snapshot_flow_provcapture_addcode: 356
+[alloc] ods_rt_szdn_snapshot_flow_stationcapture_addcode: 851
+[alloc] ods_lwzxsfsj_fee_records_01: 1016
+[alloc] ods_lwzxsfsj_fee_station_enter_01: 317
+[alloc] ods_lwzxsfsj_fee_station_exit_01: 270
+[alloc] ods_szdn_province_border_vehicle_weight_newstructure: 300
+[alloc] ods_cxzt_fwqclls: 3
+[alloc] zdata_trail_fitting: 682
+[alloc] search_sync_outbox: 2159
+[sql] ok 003_transform_ods.sql
+[weight] rows=300 dirty_plate_rows=200 bad_axle=0
+[trail] rows=682 points_encoded=11139 unmatched_points=0
+[sql] ok 007_runtime_helpers.sql
+[5/8] 执行 opt2 校验（期望全部 passed / 0 failed）
+{
+ "checks": [
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "936",
+   "actual": "936",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "27",
+   "actual": "27",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "356",
+   "actual": "356",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "44",
+   "actual": "44",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "851",
+   "actual": "851",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "23",
+   "actual": "23",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "1016",
+   "actual": "1016",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "41",
+   "actual": "41",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "317",
+   "actual": "317",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "20",
+   "actual": "20",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "270",
+   "actual": "270",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "34",
+   "actual": "34",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "300",
+   "actual": "300",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "25",
+   "actual": "25",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_cxzt_fwqclls_opt2",
+   "expected": "3",
+   "actual": "3",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_cxzt_fwqclls_opt2",
+   "expected": "16",
+   "actual": "16",
+   "passed": true
+  },
+  {
+   "check": "row_count:zdata_trail_fitting_opt2",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "column_count:zdata_trail_fitting_opt2",
+   "expected": "19",
+   "actual": "19",
+   "passed": true
+  },
+  {
+   "check": "row_count:search_sync_outbox_opt2",
+   "expected": "2159",
+   "actual": "2159",
+   "passed": true
+  },
+  {
+   "check": "column_count:search_sync_outbox_opt2",
+   "expected": "13",
+   "actual": "13",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_raw_event_archive_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:ods_cxzt_fwqclls_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:zdata_trail_fitting_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_layout:search_sync_outbox_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_records_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_station_enter_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_lwzxsfsj_fee_station_exit_01",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_szdn_province_border_vehicle_weight_newstructure",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:ods_cxzt_fwqclls",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:zdata_trail_fitting",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "snowflake_event_time_match:search_sync_outbox",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:addcode.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:prov.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:station.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:weight.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:cxzt.datauuid",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:trail.cid_extime",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "unique:outbox.event_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.fee",
+   "expected": "1004522",
+   "actual": "1004522",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.payfee",
+   "expected": "1043595",
+   "actual": "1043595",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.discountfee",
+   "expected": "39073",
+   "actual": "39073",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.feemileage",
+   "expected": "9872601",
+   "actual": "9872601",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.totalweight",
+   "expected": "11613214",
+   "actual": "11613214",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.fee",
+   "expected": "303236",
+   "actual": "303236",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.payfee",
+   "expected": "313069",
+   "actual": "313069",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.transfee",
+   "expected": "176736",
+   "actual": "176736",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.discountfee",
+   "expected": "9833",
+   "actual": "9833",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.feemileage",
+   "expected": "5472261",
+   "actual": "5472261",
+   "passed": true
+  },
+  {
+   "check": "sum:exit.feerate_x10000",
+   "expected": "604800",
+   "actual": "604800",
+   "passed": true
+  },
+  {
+   "check": "sum:enter.enweight",
+   "expected": "2146670",
+   "actual": "2146670",
+   "passed": true
+  },
+  {
+   "check": "sum:enter.trans_fee",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.vehicle_weight",
+   "expected": "5663550",
+   "actual": "5663550",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.over_weight",
+   "expected": "269400",
+   "actual": "269400",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.limit_weight",
+   "expected": "7093500",
+   "actual": "7093500",
+   "passed": true
+  },
+  {
+   "check": "sum:weight.load_rate",
+   "expected": "61946",
+   "actual": "61946",
+   "passed": true
+  },
+  {
+   "check": "sum:addcode.lon",
+   "expected": "104284915881",
+   "actual": "104284915881",
+   "passed": true
+  },
+  {
+   "check": "sum:addcode.lat",
+   "expected": "24941913622",
+   "actual": "24941913622",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_addcode.snap_picture_path",
+   "expected": "78a0c22835e2805d3bcbbcf16526f6cd",
+   "actual": "78a0c22835e2805d3bcbbcf16526f6cd",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.special_vehicle",
+   "expected": "b28fbd43cc866b84e649f2356ba14f14",
+   "actual": "b28fbd43cc866b84e649f2356ba14f14",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.side_scene_type",
+   "expected": "30b254e964ba623bf307acb6e76be81d",
+   "actual": "30b254e964ba623bf307acb6e76be81d",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.head_scene_type",
+   "expected": "6f08d50b2d977c77f24379034d4a4c91",
+   "actual": "6f08d50b2d977c77f24379034d4a4c91",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.head_image",
+   "expected": "d2611a35e81fe88718110ee49fbc5834",
+   "actual": "d2611a35e81fe88718110ee49fbc5834",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.plate_image",
+   "expected": "0df5b79f0a2a9c6594d30fc41e80b3c9",
+   "actual": "0df5b79f0a2a9c6594d30fc41e80b3c9",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.side_image",
+   "expected": "c8612ac9424eed6850e204756c6b7897",
+   "actual": "c8612ac9424eed6850e204756c6b7897",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_rt_szdn_snapshot_flow_stationcapture_addcode.snap_picture_path",
+   "expected": "08e566ec6e985ee0ff9fdc29467e0f1f",
+   "actual": "08e566ec6e985ee0ff9fdc29467e0f1f",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.vehicle_class",
+   "expected": "544460235993735bec725afa414553ea",
+   "actual": "544460235993735bec725afa414553ea",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.vehicle_type",
+   "expected": "f6a1635ecde4dc997954ccc98379441a",
+   "actual": "f6a1635ecde4dc997954ccc98379441a",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.terminal_no",
+   "expected": "05d27dce2505f9a5e00ef1fc08308f46",
+   "actual": "05d27dce2505f9a5e00ef1fc08308f46",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.terminal_trans_no",
+   "expected": "64f497e32a3e8ae23b95b0def515697d",
+   "actual": "64f497e32a3e8ae23b95b0def515697d",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.entry_lane_type",
+   "expected": "2c1393a04ce059b71e395167b0d424a0",
+   "actual": "2c1393a04ce059b71e395167b0d424a0",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_records_01.cid",
+   "expected": "59dbbca96d0c643c732b6f8d14e6e1f6",
+   "actual": "59dbbca96d0c643c732b6f8d14e6e1f6",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_lwzxsfsj_fee_station_exit_01.en_axle_count",
+   "expected": "1934e200a7b81c4fe5e16b99e4dde959",
+   "actual": "1934e200a7b81c4fe5e16b99e4dde959",
+   "passed": true
+  },
+  {
+   "check": "promoted_hash:ods_szdn_province_border_vehicle_weight_newstructure.weighing_images",
+   "expected": "69bc85f7ba136a90cc23f146ccefc941",
+   "actual": "69bc85f7ba136a90cc23f146ccefc941",
+   "passed": true
+  },
+  {
+   "check": "sum:fee.trans_fee",
+   "expected": "258775",
+   "actual": "258775",
+   "passed": true
+  },
+  {
+   "check": "exit.obu_id_matched_rows",
+   "expected": "37",
+   "actual": "37",
+   "passed": true
+  },
+  {
+   "check": "orphan:exit.obu_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2",
+   "expected": "9",
+   "actual": "9",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2",
+   "expected": "356",
+   "actual": "356",
+   "passed": true
+  },
+  {
+   "check": "orphan_ext:ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.extend_attribute",
+   "expected": "f996d8278b7974e5e264dba133063fb5",
+   "actual": "f996d8278b7974e5e264dba133063fb5",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.attached",
+   "expected": "e4c7f2fc4661ea5d5f00db426e00dad0",
+   "actual": "e4c7f2fc4661ea5d5f00db426e00dad0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.plate_image_width",
+   "expected": "8e046b23c39e70042ace703e2052b459",
+   "actual": "8e046b23c39e70042ace703e2052b459",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.plate_image_height",
+   "expected": "80fb0f0468c725588a267a7ef0d1d8a2",
+   "actual": "80fb0f0468c725588a267a7ef0d1d8a2",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.head_image_width",
+   "expected": "28c8640d90bfe9bd9e8bd03b75c42f08",
+   "actual": "28c8640d90bfe9bd9e8bd03b75c42f08",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.head_image_height",
+   "expected": "2fa375ed1e53a1c56a5c787786f3b7e4",
+   "actual": "2fa375ed1e53a1c56a5c787786f3b7e4",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.side_image_width",
+   "expected": "28c8640d90bfe9bd9e8bd03b75c42f08",
+   "actual": "28c8640d90bfe9bd9e8bd03b75c42f08",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_rt_szdn_snapshot_flow_provcapture_addcode.side_image_height",
+   "expected": "39e92dc4402ae0aa0397a43ed6444a16",
+   "actual": "39e92dc4402ae0aa0397a43ed6444a16",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_records_01_ext_opt2",
+   "expected": "75",
+   "actual": "75",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_records_01_ext_opt2",
+   "expected": "1016",
+   "actual": "1016",
+   "passed": true
+  },
+  {
+   "check": "orphan_ext:ods_lwzxsfsj_fee_records_01_ext_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.algorithm_identifier",
+   "expected": "653a511f7da5b25c6ee3cdce71a99ae8",
+   "actual": "653a511f7da5b25c6ee3cdce71a99ae8",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.antenna_id",
+   "expected": "5d58fb68517bde508339c93782966877",
+   "actual": "5d58fb68517bde508339c93782966877",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.balance_after",
+   "expected": "e41c869d5d2d7d64cfb8141e990e8ec3",
+   "actual": "e41c869d5d2d7d64cfb8141e990e8ec3",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.balance_before",
+   "expected": "b05f814d15d82f3d4ce006b5913f464e",
+   "actual": "b05f814d15d82f3d4ce006b5913f464e",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.card_fee_sum_after",
+   "expected": "eeed8bdb6da7d88fcc0f7c1099641d24",
+   "actual": "eeed8bdb6da7d88fcc0f7c1099641d24",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.card_fee_sum_before",
+   "expected": "ba44623eaa9f42c2fbffd2a41603865f",
+   "actual": "ba44623eaa9f42c2fbffd2a41603865f",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.computer_order",
+   "expected": "8b167245c4282722ac697055f64274a5",
+   "actual": "8b167245c4282722ac697055f64274a5",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.consume_time",
+   "expected": "3341f79a8d9bd2b0ea9c7c1b6b9048a3",
+   "actual": "3341f79a8d9bd2b0ea9c7c1b6b9048a3",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_card_id",
+   "expected": "8c0e3ec5c53340be369d818fbdd06d03",
+   "actual": "8c0e3ec5c53340be369d818fbdd06d03",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_card_type",
+   "expected": "88a7d720ab06399044b71660db712f23",
+   "actual": "88a7d720ab06399044b71660db712f23",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_end_date",
+   "expected": "c545ef15ffa318d3f0308c4715da52be",
+   "actual": "c545ef15ffa318d3f0308c4715da52be",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_issue_id",
+   "expected": "47b6b0a7ee6baff8fb8f1f8b8cd84bd7",
+   "actual": "47b6b0a7ee6baff8fb8f1f8b8cd84bd7",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_net_id",
+   "expected": "d608e9e696361577d246236f6d386fbf",
+   "actual": "d608e9e696361577d246236f6d386fbf",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_start_date",
+   "expected": "b6687213f8a40fc5981aa29d00adfaef",
+   "actual": "b6687213f8a40fc5981aa29d00adfaef",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.cpu_version",
+   "expected": "6ef7b5198b2d246dfd9b788304227230",
+   "actual": "6ef7b5198b2d246dfd9b788304227230",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.discount_fee_group",
+   "expected": "e24597a2a0d8ac9828f056275d392581",
+   "actual": "e24597a2a0d8ac9828f056275d392581",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_calc_result",
+   "expected": "6542722cf9015c2a4c46bb344b6ee110",
+   "actual": "6542722cf9015c2a4c46bb344b6ee110",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_calc_special",
+   "expected": "debd8cbf23954812425f3726748c4cb2",
+   "actual": "debd8cbf23954812425f3726748c4cb2",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_calc_specials",
+   "expected": "9039a2ffb8b5fd548fa6ebbf97ba11d4",
+   "actual": "9039a2ffb8b5fd548fa6ebbf97ba11d4",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_group",
+   "expected": "274f8785bd16210107aec3421133bfde",
+   "actual": "274f8785bd16210107aec3421133bfde",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_info1",
+   "expected": "df4eed4626d9af50969210c2294b57e8",
+   "actual": "df4eed4626d9af50969210c2294b57e8",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_info2",
+   "expected": "3690410369d70c172796db5704d13c92",
+   "actual": "3690410369d70c172796db5704d13c92",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_info3",
+   "expected": "e02c042210fb5e1898b2761b7e8145d8",
+   "actual": "e02c042210fb5e1898b2761b7e8145d8",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_prov_begin_hex",
+   "expected": "ab02554d2bbdaf2c7b800382298fa185",
+   "actual": "ab02554d2bbdaf2c7b800382298fa185",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_spare1",
+   "expected": "707ed35dc6e3e276878e58eff9381571",
+   "actual": "707ed35dc6e3e276878e58eff9381571",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.fee_spare2",
+   "expected": "2e440570299d7b7c460930960c653ec0",
+   "actual": "2e440570299d7b7c460930960c653ec0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.gantry_hex_opposite",
+   "expected": "bfd03599ef3b10a412355e68f4ca07e2",
+   "actual": "bfd03599ef3b10a412355e68f4ca07e2",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.key_version",
+   "expected": "89a60b745c7cfa659073a49995e95cfc",
+   "actual": "89a60b745c7cfa659073a49995e95cfc",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.last_gantry_hex",
+   "expected": "b8d73661c06039865f8e72ff92d2ef26",
+   "actual": "b8d73661c06039865f8e72ff92d2ef26",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.nocard_times_after",
+   "expected": "8600fb7275b60a19d6f4da4c1fd7e8f0",
+   "actual": "8600fb7275b60a19d6f4da4c1fd7e8f0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.nocard_times_before",
+   "expected": "f46b97ab70336e9f256870a8421e55d1",
+   "actual": "f46b97ab70336e9f256870a8421e55d1",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_electrical",
+   "expected": "389619f20c8096a4f5fa43c9dca0f07d",
+   "actual": "389619f20c8096a4f5fa43c9dca0f07d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_end_date",
+   "expected": "5e6b39895007da8a19808232a5143f0c",
+   "actual": "5e6b39895007da8a19808232a5143f0c",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_fee_sum_after",
+   "expected": "b7915c13262dbfa99ad01068d6350da3",
+   "actual": "b7915c13262dbfa99ad01068d6350da3",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_fee_sum_before",
+   "expected": "b78387fbc6466cbb2caffa334227adab",
+   "actual": "b78387fbc6466cbb2caffa334227adab",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_info_type_read",
+   "expected": "35b84a4dad67e6eaf81c9bc9bf6e1d3d",
+   "actual": "35b84a4dad67e6eaf81c9bc9bf6e1d3d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_info_type_write",
+   "expected": "26a6e4987c1510cc5d465bbefe7b1f50",
+   "actual": "26a6e4987c1510cc5d465bbefe7b1f50",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_issue_id",
+   "expected": "cfc791adedc5d6cccec1c3d86be417bd",
+   "actual": "cfc791adedc5d6cccec1c3d86be417bd",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_last_gantry_hex",
+   "expected": "f350f171c5a8c425a1cd5eafd7146b09",
+   "actual": "f350f171c5a8c425a1cd5eafd7146b09",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_mileage_after",
+   "expected": "736570c81ff85330e19da8e38224c0de",
+   "actual": "736570c81ff85330e19da8e38224c0de",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_mileage_before",
+   "expected": "ef2b37ee2f014de7454cdd8c930b07f1",
+   "actual": "ef2b37ee2f014de7454cdd8c930b07f1",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_pay_fee_sum_after",
+   "expected": "ed8d903140040e73d85237c13aa052e3",
+   "actual": "ed8d903140040e73d85237c13aa052e3",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_pay_fee_sum_before",
+   "expected": "29ed2639215580aef44a9c3f1b552f1d",
+   "actual": "29ed2639215580aef44a9c3f1b552f1d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_fee_sum_after",
+   "expected": "7431609e594593e0a7653fd27123e9cb",
+   "actual": "7431609e594593e0a7653fd27123e9cb",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_fee_sum_before",
+   "expected": "7dbc982ed89435f4620d2eee2638f269",
+   "actual": "7dbc982ed89435f4620d2eee2638f269",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_pay_fee_sum_after",
+   "expected": "12dd75d207303d5d4b0e565fcd87bb6f",
+   "actual": "12dd75d207303d5d4b0e565fcd87bb6f",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_pay_fee_sum_before",
+   "expected": "204f04bbf1f0a96e6079effe755ae240",
+   "actual": "204f04bbf1f0a96e6079effe755ae240",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_trade_succ_num_after",
+   "expected": "76abac284c08b4b739e2cd856a844725",
+   "actual": "76abac284c08b4b739e2cd856a844725",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_prov_trade_succ_num_before",
+   "expected": "f137d16cf93a1fa92b7576602f1a0e6a",
+   "actual": "f137d16cf93a1fa92b7576602f1a0e6a",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_sign",
+   "expected": "d518e72b40fcc1b424ebad47cd3e87b0",
+   "actual": "d518e72b40fcc1b424ebad47cd3e87b0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_start_date",
+   "expected": "0a5c3df2c5601fb6a322ee18a56b9691",
+   "actual": "0a5c3df2c5601fb6a322ee18a56b9691",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_state",
+   "expected": "29c66915db1afc7090c8dc1c0fd19f80",
+   "actual": "29c66915db1afc7090c8dc1c0fd19f80",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_total_trade_succ_num_after",
+   "expected": "917fe2b568472b263e9d889d159fd78c",
+   "actual": "917fe2b568472b263e9d889d159fd78c",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_total_trade_succ_num_before",
+   "expected": "1fcbb7d668d958f6ace9db8ec1a2ea9f",
+   "actual": "1fcbb7d668d958f6ace9db8ec1a2ea9f",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.obu_version",
+   "expected": "b7525583a4aac8321330149584080899",
+   "actual": "b7525583a4aac8321330149584080899",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.pay_fee_group",
+   "expected": "7def1916cf467d49f9833eaec3ff34a6",
+   "actual": "7def1916cf467d49f9833eaec3ff34a6",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.prov_min_fee",
+   "expected": "b503c8150aac0be2fa59e190dd7ddf11",
+   "actual": "b503c8150aac0be2fa59e190dd7ddf11",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.province_num_after",
+   "expected": "80ed9b15a002e910ced95a97e878b887",
+   "actual": "80ed9b15a002e910ced95a97e878b887",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.province_num_before",
+   "expected": "bf756823e2675dae1a66750d1bcef466",
+   "actual": "bf756823e2675dae1a66750d1bcef466",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.rate_compute",
+   "expected": "44b349a3a71c8d3f187bfcc52ad2f87c",
+   "actual": "44b349a3a71c8d3f187bfcc52ad2f87c",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.read_ciphertext_verify",
+   "expected": "78e758ef055fde1968dd530868adea55",
+   "actual": "78e758ef055fde1968dd530868adea55",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.tac",
+   "expected": "33100614ceb465ebe9c91a51cbecb2d5",
+   "actual": "33100614ceb465ebe9c91a51cbecb2d5",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.toll_interval_id",
+   "expected": "95c029c56e7f0adc0cf10e7748db5592",
+   "actual": "95c029c56e7f0adc0cf10e7748db5592",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.toll_interval_sign",
+   "expected": "1c1d50e102d9ba7c737f7115ca0f5fb1",
+   "actual": "1c1d50e102d9ba7c737f7115ca0f5fb1",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.trade_read_ciphertext",
+   "expected": "3a5a98e6d6ff485310b7edaafbb47223",
+   "actual": "3a5a98e6d6ff485310b7edaafbb47223",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.trade_write_ciphertext",
+   "expected": "8cdf96d64b769f5d0808fa31038b632c",
+   "actual": "8cdf96d64b769f5d0808fa31038b632c",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.trans_no",
+   "expected": "eab96f089856558c328b5372eaf660cd",
+   "actual": "eab96f089856558c328b5372eaf660cd",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_height",
+   "expected": "aa207a71da54bb3f1f470186f121e58c",
+   "actual": "aa207a71da54bb3f1f470186f121e58c",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_length",
+   "expected": "c218441d4a9bb25d984fbcf4f9aacb6b",
+   "actual": "c218441d4a9bb25d984fbcf4f9aacb6b",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_seat",
+   "expected": "42e974bd97465940c61179648b4b6db6",
+   "actual": "42e974bd97465940c61179648b4b6db6",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_sign",
+   "expected": "148cb052ad81aefb218a906782635458",
+   "actual": "148cb052ad81aefb218a906782635458",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_user_type",
+   "expected": "bebabbabcff8fb36c51b2b56adaebc92",
+   "actual": "bebabbabcff8fb36c51b2b56adaebc92",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.vehicle_width",
+   "expected": "a0ea7d0b7914fa74d27064b8586decc7",
+   "actual": "a0ea7d0b7914fa74d27064b8586decc7",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_records_01.verify_code",
+   "expected": "d0afbb5a2112a812d36fa72ac4a9c179",
+   "actual": "d0afbb5a2112a812d36fa72ac4a9c179",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_enter_01_ext_opt2",
+   "expected": "8",
+   "actual": "8",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_enter_01_ext_opt2",
+   "expected": "317",
+   "actual": "317",
+   "passed": true
+  },
+  {
+   "check": "orphan_ext:ods_lwzxsfsj_fee_station_enter_01_ext_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.card_id",
+   "expected": "7dd381226f0282c82582b5036f7ab767",
+   "actual": "7dd381226f0282c82582b5036f7ab767",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.electrical_percentage",
+   "expected": "178e07af6158a5781c1416469d84e790",
+   "actual": "178e07af6158a5781c1416469d84e790",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.special_type",
+   "expected": "e29ccbe86e684a210f3d3966c7850114",
+   "actual": "e29ccbe86e684a210f3d3966c7850114",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.tac",
+   "expected": "93c03796779b018c2ec3533181ed1f8d",
+   "actual": "93c03796779b018c2ec3533181ed1f8d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.vcount",
+   "expected": "aa1526d66a0d9b89e6f0861181d3af4e",
+   "actual": "aa1526d66a0d9b89e6f0861181d3af4e",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.vehicle_sign",
+   "expected": "42d120ff2ecb6b3c19c736332f8a58f2",
+   "actual": "42d120ff2ecb6b3c19c736332f8a58f2",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_enter_01.vehicle_sign_id",
+   "expected": "da3d77d6f3f4c6a186cf1c2afdfd38d1",
+   "actual": "da3d77d6f3f4c6a186cf1c2afdfd38d1",
+   "passed": true
+  },
+  {
+   "check": "column_count:ods_lwzxsfsj_fee_station_exit_01_ext_opt2",
+   "expected": "22",
+   "actual": "22",
+   "passed": true
+  },
+  {
+   "check": "row_count:ods_lwzxsfsj_fee_station_exit_01_ext_opt2",
+   "expected": "270",
+   "actual": "270",
+   "passed": true
+  },
+  {
+   "check": "orphan_ext:ods_lwzxsfsj_fee_station_exit_01_ext_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.actual_fee_class",
+   "expected": "817413e63f5e3d75b60d656d99be322d",
+   "actual": "817413e63f5e3d75b60d656d99be322d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.electrical_percentage",
+   "expected": "a026d7f0d58caaa76edaf56a9bedd844",
+   "actual": "a026d7f0d58caaa76edaf56a9bedd844",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.en_vehicle_class",
+   "expected": "8bea858a07d55d812b18addcaf191df9",
+   "actual": "8bea858a07d55d812b18addcaf191df9",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.fee_board_play",
+   "expected": "4026a3c577ec90c2c9ced8e416f80891",
+   "actual": "4026a3c577ec90c2c9ced8e416f80891",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.identification",
+   "expected": "9f27abd5f64ca9cc057a3a87bb2a8de3",
+   "actual": "9f27abd5f64ca9cc057a3a87bb2a8de3",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.media_no",
+   "expected": "28a6406ebe102322b09e5fa00e799b4a",
+   "actual": "28a6406ebe102322b09e5fa00e799b4a",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.no_card_count",
+   "expected": "e7db4bd683be2fe401800bea759b128d",
+   "actual": "e7db4bd683be2fe401800bea759b128d",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.obu_sign",
+   "expected": "64459c4db630ebc0c7eb732c4708dedf",
+   "actual": "64459c4db630ebc0c7eb732c4708dedf",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.obu_total_amount",
+   "expected": "32b37da8cbafd04c3094b8d3cc1c459b",
+   "actual": "32b37da8cbafd04c3094b8d3cc1c459b",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.obu_total_discount_amount",
+   "expected": "810a85d6625fb2da3313d4cdd7eeeae9",
+   "actual": "810a85d6625fb2da3313d4cdd7eeeae9",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.pay_card_id",
+   "expected": "ac18ce4dbad1a81736c881628e5cbbfc",
+   "actual": "ac18ce4dbad1a81736c881628e5cbbfc",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.pay_type",
+   "expected": "6cb1d47c77130b53f9dd4c63b9344472",
+   "actual": "6cb1d47c77130b53f9dd4c63b9344472",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.prov_fee",
+   "expected": "f5ec041daa3c96f1f99aeafc4c08e3a1",
+   "actual": "f5ec041daa3c96f1f99aeafc4c08e3a1",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.short_fee",
+   "expected": "af78dfcaab659f831acac0ddd63dec20",
+   "actual": "af78dfcaab659f831acac0ddd63dec20",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.short_fee_mileage",
+   "expected": "19156a0ef0bf3173cc23eb1c8f409257",
+   "actual": "19156a0ef0bf3173cc23eb1c8f409257",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.spc_rate_version",
+   "expected": "4345df588c3131c5f72a99949b856d25",
+   "actual": "4345df588c3131c5f72a99949b856d25",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.special_type",
+   "expected": "af34caf5f1a02009fbabdf8897536497",
+   "actual": "af34caf5f1a02009fbabdf8897536497",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.split_province",
+   "expected": "647cfdea797f2c9a459ee3505d9610cc",
+   "actual": "647cfdea797f2c9a459ee3505d9610cc",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.tac",
+   "expected": "ac9b4bb3550deaf9a2c1555351f3af51",
+   "actual": "ac9b4bb3550deaf9a2c1555351f3af51",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.vehicle_sign",
+   "expected": "067e477415eb3828ce308f77ff277d98",
+   "actual": "067e477415eb3828ce308f77ff277d98",
+   "passed": true
+  },
+  {
+   "check": "ext_hash:ods_lwzxsfsj_fee_station_exit_01.vehicle_sign_id",
+   "expected": "b793b6ea25979d2b0f9534c37303d393",
+   "actual": "b793b6ea25979d2b0f9534c37303d393",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.road_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.section_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.toll_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:addcode.org_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:prov.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:station.toll_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:station.org_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.gantry_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:fee.obu_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:enter.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:exit.entry_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:exit.exit_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:weight.location_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:trail.en_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "orphan:trail.ex_station_id",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_addcode",
+   "expected": "936",
+   "actual": "936",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "expected": "356",
+   "actual": "356",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+   "expected": "851",
+   "actual": "851",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_records_01",
+   "expected": "1016",
+   "actual": "1016",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_records_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_station_enter_01",
+   "expected": "317",
+   "actual": "317",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_lwzxsfsj_fee_station_exit_01",
+   "expected": "270",
+   "actual": "270",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_szdn_province_border_vehicle_weight_newstructure",
+   "expected": "300",
+   "actual": "300",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:ods_cxzt_fwqclls",
+   "expected": "3",
+   "actual": "3",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:ods_cxzt_fwqclls_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:zdata_trail_fitting",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:zdata_trail_fitting_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "id_map_rows:search_sync_outbox",
+   "expected": "2159",
+   "actual": "2159",
+   "passed": true
+  },
+  {
+   "check": "id_map_join:search_sync_outbox_opt2",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:datasource_missing",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:car_brand_missing",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "code_map:fee_rate_version_distinct",
+   "expected": "4",
+   "actual": "4",
+   "passed": true
+  },
+  {
+   "check": "code_map:rate_version_null",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_road",
+   "expected": "<=32767 (max=43)",
+   "actual": "max=43",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_road",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_section",
+   "expected": "<=32767 (max=87)",
+   "actual": "max=87",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_section",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_org",
+   "expected": "<=32767 (max=481)",
+   "actual": "max=481",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_org",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_toll",
+   "expected": "<=32767 (max=912)",
+   "actual": "max=912",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_toll",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_gantry",
+   "expected": "<=32767 (max=1551)",
+   "actual": "max=1551",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_gantry",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_max:dim_service_area",
+   "expected": "<=32767 (max=109)",
+   "actual": "max=109",
+   "passed": true
+  },
+  {
+   "check": "dict_smallint_overflow:dim_service_area",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "plate_split:fee_distinct",
+   "expected": "355",
+   "actual": "355",
+   "passed": true
+  },
+  {
+   "check": "trail_rows_decoded",
+   "expected": "682",
+   "actual": "682",
+   "passed": true
+  },
+  {
+   "check": "trail_bad_rows",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "trail_bad_points",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "trail_total_points",
+   "expected": "11139",
+   "actual": "11139",
+   "passed": true
+  },
+  {
+   "check": "trail_point_count_sum",
+   "expected": "11139",
+   "actual": "11139",
+   "passed": true
+  },
+  {
+   "check": "weight_axle_bin_roundtrip",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_row_exact:fee->fee",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_sum_conserved:fee->fee",
+   "expected": "1004522.00",
+   "actual": "1004522.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_max_preserved:fee->fee",
+   "expected": "52786.00",
+   "actual": "52786.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_row_exact:payfee->pay_fee",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_sum_conserved:payfee->pay_fee",
+   "expected": "1043595.00",
+   "actual": "1043595.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_max_preserved:payfee->pay_fee",
+   "expected": "55559.00",
+   "actual": "55559.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_row_exact:discountfee->discount_fee",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_sum_conserved:discountfee->discount_fee",
+   "expected": "39073.00",
+   "actual": "39073.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_max_preserved:discountfee->discount_fee",
+   "expected": "2773.00",
+   "actual": "2773.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_row_exact:transfee->trans_fee",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_sum_conserved:transfee->trans_fee",
+   "expected": "258775.00",
+   "actual": "258775.00",
+   "passed": true
+  },
+  {
+   "check": "fee_fen_max_preserved:transfee->trans_fee",
+   "expected": "5363.00",
+   "actual": "5363.00",
+   "passed": true
+  },
+  {
+   "check": "helper_int2ip_roundtrip",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "helper_axle_json_count",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "helper_trail_json_length_eq_point_count",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  },
+  {
+   "check": "helper_trail_json_required_keys",
+   "expected": "0",
+   "actual": "0",
+   "passed": true
+  }
+ ],
+ "trail": {
+  "rows": 682,
+  "total_points": 11139,
+  "bad_rows": 0,
+  "bad_points": 0,
+  "state_type_index_hist": {
+   "0": 5769,
+   "1": 4618,
+   "2": 739,
+   "4": 5,
+   "5": 2,
+   "3": 6
+  },
+  "coord_missing_points": 17,
+  "legacy_json_bytes": 3487456,
+  "codec_v2_bytes": 302176,
+  "bytes_per_point_legacy": 313.09,
+  "bytes_per_point_v2": 27.13,
+  "size_ratio": 0.0866
+ },
+ "unmapped": [
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "entollstationid",
+   "raw": "-1",
+   "rows": 200,
+   "resolution": "dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "entollstationid",
+   "raw": "0",
+   "rows": 1,
+   "resolution": "dim_toll 未匹配（含 -1 占位）→entry_station_id 置 NULL"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "obuid",
+   "raw": "3601230827036164",
+   "rows": 1,
+   "resolution": "dim_obu 未匹配→obu_id 置 NULL"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "obuid",
+   "raw": "1101609050315632",
+   "rows": 1,
+   "resolution": "dim_obu 未匹配→obu_id 置 NULL"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01",
+   "column": "obuid",
+   "raw": "3601190608294959",
+   "rows": 1,
+   "resolution": "dim_obu 未匹配→obu_id 置 NULL"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "gantryid",
+   "raw": "G0002",
+   "rows": 182,
+   "resolution": "gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+   "column": "gantryid",
+   "raw": "G0001",
+   "rows": 171,
+   "resolution": "gantryid 非标准码且 deviceip 未匹配→gantry_id 置 NULL"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "column": "plateNo",
+   "raw": "车牌",
+   "rows": 189,
+   "resolution": "非法车牌→plate 置 NULL（保留行与 axle_weights_bin）"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+   "column": "plateNo",
+   "raw": "车牌图片未匹配",
+   "rows": 11,
+   "resolution": "非法车牌→plate 置 NULL（保留行与 axle_weights_bin）"
+  }
+ ],
+ "sizes": [
+  {
+   "table": "search_sync_outbox_opt2",
+   "total": "3088 kB",
+   "heap": "2880 kB",
+   "indexes": "176 kB"
+  },
+  {
+   "table": "opt2_id_map",
+   "total": "2040 kB",
+   "heap": "736 kB",
+   "indexes": "1272 kB"
+  },
+  {
+   "table": "opt2_id_alloc",
+   "total": "1904 kB",
+   "heap": "600 kB",
+   "indexes": "1272 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01_ext_opt2",
+   "total": "712 kB",
+   "heap": "640 kB",
+   "indexes": "40 kB"
+  },
+  {
+   "table": "dim_location",
+   "total": "664 kB",
+   "heap": "272 kB",
+   "indexes": "368 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_addcode_opt2",
+   "total": "464 kB",
+   "heap": "216 kB",
+   "indexes": "216 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_records_01_opt2",
+   "total": "392 kB",
+   "heap": "216 kB",
+   "indexes": "152 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode_opt2",
+   "total": "368 kB",
+   "heap": "200 kB",
+   "indexes": "136 kB"
+  },
+  {
+   "table": "dim_gantry",
+   "total": "360 kB",
+   "heap": "200 kB",
+   "indexes": "136 kB"
+  },
+  {
+   "table": "ods_szdn_province_border_vehicle_weight_newstructure_opt2",
+   "total": "288 kB",
+   "heap": "160 kB",
+   "indexes": "96 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_opt2",
+   "total": "240 kB",
+   "heap": "136 kB",
+   "indexes": "72 kB"
+  },
+  {
+   "table": "dim_toll",
+   "total": "184 kB",
+   "heap": "72 kB",
+   "indexes": "88 kB"
+  },
+  {
+   "table": "dim_org",
+   "total": "120 kB",
+   "heap": "32 kB",
+   "indexes": "64 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01_ext_opt2",
+   "total": "120 kB",
+   "heap": "72 kB",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "dim_obu",
+   "total": "112 kB",
+   "heap": "32 kB",
+   "indexes": "48 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_exit_01_opt2",
+   "total": "104 kB",
+   "heap": "48 kB",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01_opt2",
+   "total": "104 kB",
+   "heap": "48 kB",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "opt2_validation_results",
+   "total": "88 kB",
+   "heap": "40 kB",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "ods_lwzxsfsj_fee_station_enter_01_ext_opt2",
+   "total": "80 kB",
+   "heap": "40 kB",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext_opt2",
+   "total": "72 kB",
+   "heap": "24 kB",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "ods_cxzt_fwqclls_opt2",
+   "total": "72 kB",
+   "heap": "8192 bytes",
+   "indexes": "64 kB"
+  },
+  {
+   "table": "opt2_code_map",
+   "total": "48 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "ods_raw_event_archive_opt2",
+   "total": "40 kB",
+   "heap": "0 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_service_area",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_road",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "dim_section",
+   "total": "40 kB",
+   "heap": "8192 bytes",
+   "indexes": "32 kB"
+  },
+  {
+   "table": "opt2_migration_progress",
+   "total": "32 kB",
+   "heap": "8192 bytes",
+   "indexes": "16 kB"
+  },
+  {
+   "table": "opt2_unmapped",
+   "total": "16 kB",
+   "heap": "8192 bytes",
+   "indexes": "0 bytes"
+  }
+ ],
+ "dictionaries": {
+  "dim_road": 43,
+  "dim_section": 87,
+  "dim_org": 481,
+  "dim_toll": 912,
+  "dim_gantry": 1551,
+  "dim_service_area": 109,
+  "dim_obu": 382,
+  "dim_location": 2298
+ },
+ "code_map": {
+  "cameratype": 4,
+  "car_brand": 98,
+  "cover": 1,
+  "datasource": 4,
+  "data_type": 1,
+  "env_state": 1,
+  "fee_rate_version": 4,
+  "head_scene_type": 2,
+  "outbox_op": 3,
+  "outbox_status": 3,
+  "outbox_table": 1,
+  "result_type": 1,
+  "side_scene_type": 2,
+  "vehicle_color": 1,
+  "vehicle_type": 1
+ },
+ "passed": 284,
+ "failed": 0,
+ "failed_checks": []
+}[6/8] 执行 004_cutover.sql（opt2 表切为正式原名，legacy 保留为 *_legacy）
+SET
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMIT
+[7/8] 重建 carmonit schema（9 张 sys_* + 种子 + 字典拷贝）
+NOTICE:  drop cascades to 89 other objects
+DETAIL:  drop cascades to table carmonit.base_config_service_area
+drop cascades to table carmonit.buss_test
+drop cascades to table carmonit.car_aduit_free
+drop cascades to table carmonit.car_confim_free
+drop cascades to table carmonit.car_except_record
+drop cascades to table carmonit.car_fee_record
+drop cascades to table carmonit.car_info
+drop cascades to table carmonit.car_query_log
+drop cascades to table carmonit.car_route_detail
+drop cascades to table carmonit.car_route_info
+drop cascades to table carmonit.car_split_record
+drop cascades to table carmonit.car_suspicious
+drop cascades to table carmonit.car_suspicious_back
+drop cascades to table carmonit.car_suspicious_check
+drop cascades to table carmonit.car_track_info
+drop cascades to table carmonit.car_warning_config
+drop cascades to table carmonit.car_warning_info
+drop cascades to table carmonit.car_warning_rule
+drop cascades to table carmonit.car_white_info
+drop cascades to table carmonit.dwd_lczt_fwqjcxx
+drop cascades to table carmonit.dwd_lczt_sfsjcxx
+drop cascades to table carmonit.dwd_lczt_sfzjcxx
+drop cascades to table carmonit.flow_apply_info
+drop cascades to table carmonit.flow_current_node
+drop cascades to table carmonit.flow_list
+drop cascades to table carmonit.flow_message_dispose
+drop cascades to table carmonit.flow_message_info
+drop cascades to table carmonit.flow_name
+drop cascades to table carmonit.flow_template
+drop cascades to table carmonit.gantry_car
+drop cascades to table carmonit.gantry_trade_info
+drop cascades to table carmonit.gen_table
+drop cascades to table carmonit.gen_table_column
+drop cascades to table carmonit.geometry
+drop cascades to table carmonit.ods_cxzt_fwqclls
+drop cascades to table carmonit.ods_lwzxsfsj_fee_gantry_fusion_01
+drop cascades to table carmonit.ods_lwzxsfsj_fee_records_01
+drop cascades to table carmonit.ods_lwzxsfsj_fee_station_enter_01
+drop cascades to table carmonit.ods_lwzxsfsj_fee_station_exit_01
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_202508
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_202611
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_202612
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_202701
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_202702
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_addcode
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_provcapture_addcode
+drop cascades to table carmonit.ods_rt_szdn_snapshot_flow_stationcapture_addcode
+drop cascades to table carmonit.ods_szdn_gantry
+drop cascades to table carmonit.ods_szdn_gantry_ip
+drop cascades to table carmonit.ods_szdn_province_border_vehicle_weight_newstructure
+drop cascades to table carmonit.ods_szdn_section
+drop cascades to table carmonit.ods_szdn_toll
+drop cascades to table carmonit.ods_szdn_toll_station_ip
+drop cascades to table carmonit.ods_yhgl_v_base_org
+drop cascades to table carmonit.qrtz_blob_triggers
+drop cascades to table carmonit.qrtz_calendars
+drop cascades to table carmonit.qrtz_cron_triggers
+drop cascades to table carmonit.qrtz_fired_triggers
+drop cascades to table carmonit.qrtz_job_details
+drop cascades to table carmonit.qrtz_locks
+drop cascades to table carmonit.qrtz_paused_trigger_grps
+drop cascades to table carmonit.qrtz_scheduler_state
+drop cascades to table carmonit.qrtz_simple_triggers
+drop cascades to table carmonit.qrtz_simprop_triggers
+drop cascades to table carmonit.qrtz_triggers
+drop cascades to table carmonit.sys_config
+drop cascades to table carmonit.sys_dept
+drop cascades to table carmonit.sys_dict_data
+drop cascades to table carmonit.sys_dict_type
+drop cascades to table carmonit.sys_file
+drop cascades to table carmonit.sys_index_menu
+drop cascades to table carmonit.sys_job
+drop cascades to table carmonit.sys_job_log
+drop cascades to table carmonit.sys_logininfor
+drop cascades to table carmonit.sys_menu
+drop cascades to table carmonit.sys_notice
+drop cascades to table carmonit.sys_oper_log
+drop cascades to table carmonit.sys_post
+drop cascades to table carmonit.sys_role
+drop cascades to table carmonit.sys_role_dept
+drop cascades to table carmonit.sys_role_menu
+drop cascades to table carmonit.sys_upgrade_info
+drop cascades to table carmonit.sys_user
+drop cascades to table carmonit.sys_user_post
+drop cascades to table carmonit.sys_user_role
+drop cascades to table carmonit.t_disaster_threshold
+drop cascades to table carmonit.zdata_location_dict
+drop cascades to table carmonit.zdata_trail_fitting
+drop cascades to table carmonit.zdata_trail_tracks
+DROP SCHEMA
+CREATE SCHEMA
+[seed] sys_user: 8 rows (cols 27)
+[seed] sys_role: 3 rows (cols 14)
+[seed] sys_menu: 200 rows (cols 18)
+[seed] sys_dept: 41 rows (cols 28)
+[seed] sys_dict_type: 53 rows (cols 9)
+[seed] sys_dict_data: 200 rows (cols 14)
+[seed] sys_config: 12 rows (cols 10)
+[seed] sys_user_role: 8 rows (cols 2)
+[seed] sys_role_menu: 83 rows (cols 2)
+admin password updated, admin avatar reset, dept 25367 ensured
+{"sys_user": 8, "sys_role": 3, "sys_menu": 200, "sys_dept": 41, "sys_dict_type": 53, "sys_dict_data": 200, "sys_config": 12, "sys_user_role": 8, "sys_role_menu": 83}
+[copy] car_info: 0 rows (63 cols)
+[copy] ods_szdn_gantry: 1526 rows (22 cols)
+[copy] ods_szdn_gantry_ip: 1033 rows (7 cols)
+[copy] ods_szdn_section: 85 rows (13 cols)
+[skip] ods_szdn_service: no common cols
+[copy] ods_szdn_toll: 321 rows (24 cols)
+[copy] ods_szdn_toll_station_ip: 302 rows (6 cols)
+[copy] ods_yhgl_v_base_org: 481 rows (17 cols)
+[copy] zdata_location_dict: 1644 rows (21 cols)
+[copy] dwd_lczt_fwqjcxx: 103 rows (33 cols)
+[copy] dwd_lczt_sfsjcxx: 24 rows (17 cols)
+[copy] dwd_lczt_sfzjcxx: 320 rows (17 cols)
+[8/8] 补建 ctl schema 与 jl_data01.dim_plate_color
+NOTICE:  schema "ctl" already exists, skipping
+CREATE SCHEMA
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:16: NOTICE:  relation "ingest_audit" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:17: NOTICE:  relation "idx_ingest_audit_dedupe" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:18: NOTICE:  relation "idx_ingest_audit_event" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:35: NOTICE:  relation "bronze_start_at" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:51: NOTICE:  relation "pre_bronze_gap" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:52: NOTICE:  relation "idx_gap_topic" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:69: NOTICE:  relation "trail_revision" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:70: NOTICE:  relation "idx_revision_event" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:71: NOTICE:  relation "idx_revision_cid" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:79: NOTICE:  relation "leader_epoch" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:111: NOTICE:  relation "export_task" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:112: NOTICE:  relation "idx_export_user" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:113: NOTICE:  relation "idx_export_status" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:137: NOTICE:  relation "image_catalog" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:138: NOTICE:  relation "idx_image_event" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:139: NOTICE:  relation "idx_image_facility" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:140: NOTICE:  relation "idx_image_sha" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:141: NOTICE:  relation "idx_image_retention" already exists, skipping
+psql:/workspace/car-monit-api/deploy/sql/unified-platform/ctl/V1__baseline.sql:153: NOTICE:  relation "image_deletion_audit" already exists, skipping
+CREATE TABLE
+INSERT 0 8
+[00_init_ctl_dim] done
+[9/9] 轨迹链路测试夹具：Redis car_list_jc 重点车 + car_info 样例行
+INSERT 0 1
+[01_rebuild_db] done
