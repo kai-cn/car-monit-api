@@ -1,0 +1,10 @@
+cancelled leftover PG queries: [73, 76, 81, 82, 127, 128, 129, 130, 131, 132, 133, 135, 136, 137, 138, 139]
+probe backend breaker: 503 数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试
+probe backend breaker: 200 查询成功
+warm snapshot_gantry_90d: 106.226s http=200 total=47043
+warm fee_gantry_90d_1: 191.549s http=200 total=47226
+warm fee_gantry_90d_2: 32.975s http=200 total=47226
+warm snapshot_time_7d_1: 56.343s http=200 total=1943883
+warm snapshot_time_7d_2: 0.318s http=200 total=1943883
+warm fee_time_7d_1: 117.907s http=200 total=1948875
+warm fee_time_7d_2: 15.777s http=200 total=1948875

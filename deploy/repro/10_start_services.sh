@@ -53,9 +53,11 @@ echo "[start] front :8080 (node14 dev server, 代理 /dev-api -> 127.0.0.1:9989)
 
 echo "[wait] api / backend / front"
 for i in $(seq 1 60); do
-  a=$(curl -s -o /dev/null -w "%{http_code}" -H 'X-Internal-Token: cmt-internal-token-2026-opt2' http://127.0.0.1:9902/api/v1/internal/base/feerecords/list || true)
-  b=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:9989/captchaImage || true)
-  c=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/ || true)
+  # 健康检查必须带分页与时间窗口，并限制单次 curl 最长 10s：
+  # 不带条件的 fee list 在千万/亿级表上会触发全表 Sort+Count，无超时的 curl 会挂起整轮循环。
+  a=$(curl -s --max-time 10 -o /dev/null -w "%{http_code}" -H 'X-Internal-Token: cmt-internal-token-2026-opt2' 'http://127.0.0.1:9902/api/v1/internal/base/feerecords/list?pageNum=1&pageSize=1&inApplyTime1=2025-11-30%2000:00:00&inApplyTime2=2025-11-30%2000:01:00' || true)
+  b=$(curl -s --max-time 10 -o /dev/null -w "%{http_code}" http://127.0.0.1:9989/captchaImage || true)
+  c=$(curl -s --max-time 10 -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/ || true)
   [ "$a" = "200" ] && [ "$b" = "200" ] && [ "$c" = "200" ] && break
   sleep 3
 done

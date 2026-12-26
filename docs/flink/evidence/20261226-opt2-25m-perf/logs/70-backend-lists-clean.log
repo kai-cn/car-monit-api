@@ -1,0 +1,35 @@
+[20:54:26]   [ps10] backend_snapshot_list_plate_90d run1: http=200 code=200 0.491s total=206 rows=10
+[20:54:26]   [ps10] backend_snapshot_list_plate_90d run2: http=200 code=200 0.054s total=206 rows=10
+[20:54:26]   [ps10] backend_snapshot_list_plate_90d run3: http=200 code=200 0.046s total=206 rows=10
+[20:54:33]   [ps10] backend_snapshot_list_typ_gantry_90d run1: http=200 code=503 5.229s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:54:38]   [ps10] backend_snapshot_list_typ_gantry_90d run2: http=200 code=503 5.222s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:54:43]   [ps10] backend_snapshot_list_typ_gantry_90d run3: http=200 code=503 5.219s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:54:46]   [ps10] backend_fee_list_plate_90d run1: http=200 code=200 0.354s total=183 rows=10
+[20:54:46]   [ps10] backend_fee_list_plate_90d run2: http=200 code=200 0.082s total=183 rows=10
+[20:54:46]   [ps10] backend_fee_list_plate_90d run3: http=200 code=200 0.061s total=183 rows=10
+[20:54:53]   [ps10] backend_fee_list_typ_gantry_90d run1: http=200 code=503 5.222s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:54:58]   [ps10] backend_fee_list_typ_gantry_90d run2: http=200 code=503 5.221s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:04]   [ps10] backend_fee_list_typ_gantry_90d run3: http=200 code=503 5.220s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:06]   [ps10] backend_trail_plate_1d run1: http=200 code=200 0.225s total=1 rows=1
+[20:55:06]   [ps10] backend_trail_plate_1d run2: http=200 code=200 0.072s total=1 rows=1
+[20:55:06]   [ps10] backend_trail_plate_1d run3: http=200 code=200 0.075s total=1 rows=1
+[20:55:08]   [ps10] backend_trail_plate_7d run1: http=200 code=200 0.250s total=6 rows=6
+[20:55:08]   [ps10] backend_trail_plate_7d run2: http=200 code=200 0.185s total=6 rows=6
+[20:55:09]   [ps10] backend_trail_plate_7d run3: http=200 code=200 0.179s total=6 rows=6
+[20:55:11]   [ps10] backend_trail_plate_90d run1: http=200 code=200 0.789s total=131 rows=10
+[20:55:12]   [ps10] backend_trail_plate_90d run2: http=200 code=200 0.210s total=131 rows=10
+[20:55:12]   [ps10] backend_trail_plate_90d run3: http=200 code=200 0.215s total=131 rows=10
+[20:55:14]   [ps10] backend_trail_plate_no_time run1: http=200 code=200 0.071s total=0 rows=0
+[20:55:14]   [ps10] backend_trail_plate_no_time run2: http=200 code=200 0.020s total=0 rows=0
+[20:55:14]   [ps10] backend_trail_plate_no_time run3: http=200 code=200 0.021s total=0 rows=0
+[20:55:16]   [ps10] backend_trail_hot_plate_90d run1: http=200 code=200 0.541s total=164 rows=10
+[20:55:17]   [ps10] backend_trail_hot_plate_90d run2: http=200 code=200 0.202s total=164 rows=10
+[20:55:17]   [ps10] backend_trail_hot_plate_90d run3: http=200 code=200 0.188s total=164 rows=10
+[20:55:24]   [ps10] backend_snapshot_list_time_7d run1: http=200 code=503 5.225s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:29]   [ps10] backend_snapshot_list_time_7d run2: http=200 code=503 5.223s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:34]   [ps10] backend_snapshot_list_time_7d run3: http=200 code=503 5.223s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:42]   [ps10] backend_fee_list_time_7d run1: http=200 code=503 5.220s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:47]   [ps10] backend_fee_list_time_7d run2: http=200 code=503 5.224s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:55:47]   [ps10] backend_fee_list_time_7d 遇到 CIRCUIT_OPEN，sleep 31s 等待半开恢复后重试...
+[20:56:23]   [ps10] backend_fee_list_time_7d run3: http=200 code=503 5.224s total=0 rows=0 msg=数据服务暂不可用(TIMEOUT)，请稍后重试
+[20:56:25] DONE -> perf-results.json.backend_lists_ps10（熔断安全版）

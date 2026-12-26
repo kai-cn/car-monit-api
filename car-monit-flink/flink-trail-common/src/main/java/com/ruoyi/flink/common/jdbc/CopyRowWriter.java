@@ -244,7 +244,7 @@ public final class CopyRowWriter implements Closeable {
                 ensure(1);
                 buffer[position++] = '\t';
             }
-            writeValue(payload.getSlot(slots[i]));
+            writeTextValue(payload.getSlot(slots[i]), tags[i]);
         }
         ensure(1);
         buffer[position++] = '\n';
@@ -268,7 +268,7 @@ public final class CopyRowWriter implements Closeable {
                 ensure(1);
                 buffer[position++] = '\t';
             }
-            writeValue(values[i]);
+            writeTextValue(values[i], tags[i]);
         }
         for (int i = count; i < columnCount; i++) {
             ensure(1);
@@ -380,6 +380,20 @@ public final class CopyRowWriter implements Closeable {
                     ensure(1);
                     buffer[position++] = (byte) (asBoolean(value) ? 1 : 0);
                     break;
+                case TableSchema.TAG_BYTEA: {
+                    byte[] bytes = value instanceof byte[] ? (byte[]) value : parseByteaText(String.valueOf(value));
+                    ensure(bytes.length);
+                    System.arraycopy(bytes, 0, buffer, position, bytes.length);
+                    position += bytes.length;
+                    break;
+                }
+                case TableSchema.TAG_UUID: {
+                    byte[] uuid = uuidBytes(value);
+                    ensure(16);
+                    System.arraycopy(uuid, 0, buffer, position, 16);
+                    position += 16;
+                    break;
+                }
                 default:
                     writeString(value instanceof CharSequence ? value.toString() : String.valueOf(value));
             }
@@ -657,6 +671,21 @@ public final class CopyRowWriter implements Closeable {
         }
     }
 
+    private void writeTextValue(Object value, byte tag) throws IOException {
+        if (value != null && tag == TableSchema.TAG_BYTEA) {
+            if (value instanceof byte[]) {
+                writeBytea((byte[]) value);
+                return;
+            }
+            String s = value.toString().trim();
+            if (s.startsWith("\\x") || s.startsWith("\\X")) {
+                writeBytea(parseByteaText(s));
+                return;
+            }
+        }
+        writeValue(value);
+    }
+
     private void writeValue(Object value) throws IOException {
         if (value == null) {
             writeNull();
@@ -664,6 +693,10 @@ public final class CopyRowWriter implements Closeable {
         }
         if (value instanceof String) {
             writeString((String) value);
+            return;
+        }
+        if (value instanceof byte[]) {
+            writeBytea((byte[]) value);
             return;
         }
         if (value instanceof Integer || value instanceof Short || value instanceof Byte) {
@@ -692,6 +725,75 @@ public final class CopyRowWriter implements Closeable {
             return;
         }
         writeString(String.valueOf(value));
+    }
+
+    private void writeBytea(byte[] bytes) {
+        // COPY TEXT 协议中反斜杠自身是转义符，bytea hex 前缀 \x 中的 '\' 必须再转义为 '\\'，
+        // 否则 \x0a 会被 COPY 解析器直接吃成换行字节。
+        ensure(bytes.length * 2 + 3);
+        buffer[position++] = '\\';
+        buffer[position++] = '\\';
+        buffer[position++] = 'x';
+        for (byte b : bytes) {
+            int v = b & 0xFF;
+            buffer[position++] = (byte) HEX_DIGITS[v >>> 4];
+            buffer[position++] = (byte) HEX_DIGITS[v & 0x0F];
+        }
+    }
+
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
+
+    /** 解析 \\xHEX 或纯 hex 文本为字节数组。 */
+    private static byte[] parseByteaText(String text) {
+        String hex = text.trim();
+        if (hex.startsWith("\\x") || hex.startsWith("\\X")) {
+            hex = hex.substring(2);
+        }
+        if ((hex.length() & 1) != 0) {
+            throw new IllegalArgumentException("bytea 十六进制长度必须为偶数: " + hex.length());
+        }
+        byte[] out = new byte[hex.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            int hi = Character.digit(hex.charAt(i * 2), 16);
+            int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
+            if (hi < 0 || lo < 0) {
+                throw new IllegalArgumentException("bytea 含非法十六进制字符");
+            }
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
+    }
+
+    /** uuid 值转 16 字节：接受 java.util.UUID、byte[16]、带/不带连字符的 32 位 hex。 */
+    private static byte[] uuidBytes(Object value) {
+        if (value instanceof java.util.UUID) {
+            java.util.UUID u = (java.util.UUID) value;
+            byte[] out = new byte[16];
+            long msb = u.getMostSignificantBits();
+            long lsb = u.getLeastSignificantBits();
+            for (int i = 0; i < 8; i++) {
+                out[i] = (byte) (msb >>> (56 - i * 8));
+                out[8 + i] = (byte) (lsb >>> (56 - i * 8));
+            }
+            return out;
+        }
+        if (value instanceof byte[] && ((byte[]) value).length == 16) {
+            return (byte[]) value;
+        }
+        String hex = String.valueOf(value).replace("-", "").trim();
+        if (hex.length() != 32) {
+            throw new IllegalArgumentException("非法 uuid 值: " + value);
+        }
+        byte[] out = new byte[16];
+        for (int i = 0; i < 16; i++) {
+            int hi = Character.digit(hex.charAt(i * 2), 16);
+            int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
+            if (hi < 0 || lo < 0) {
+                throw new IllegalArgumentException("非法 uuid 值: " + value);
+            }
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
     }
 
     private void writeNull() {

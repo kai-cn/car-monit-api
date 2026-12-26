@@ -257,7 +257,20 @@ public final class Opt2OdsMapper {
      */
     public Row map(StateType type, Map<String, Object> payload, long captureMs,
                    Map<String, TableSchema> extSchemas) {
-        Map<String, Object> lower = lowerKeys(payload);
+        return mapLower(type, lowerKeys(payload), captureMs, extSchemas);
+    }
+
+    /**
+     * 映射一条<b>已全小写键</b>的 legacy payload（造数热路径用）。
+     *
+     * <p>批量造数每行都要过 {@code lowerKeys} 拷贝一份 40+ 键的 HashMap，
+     * 2500 万行下是数亿次无用分配；模拟器 EventFactory 产出的字段名本就全小写
+     * （除 BORDER_WEIGHING 的驼峰键），可直接跳过拷贝。</p>
+     *
+     * @param lower 键已小写的 payload（调用方保证不改写）
+     */
+    public Row mapLower(StateType type, Map<String, Object> lower, long captureMs,
+                        Map<String, TableSchema> extSchemas) {
         Map<String, Object> m = new LinkedHashMap<String, Object>();
         String dedupeKey = dedupeKeyOf(type, lower);
         long bigId = deterministicBigId(captureMs, type.name() + ":" + dedupeKey);
@@ -407,7 +420,7 @@ public final class Opt2OdsMapper {
                 m.put("rate_version", dict.code("fee_rate_version", str(lower.get("rateversion"))));
                 m.put("grade_level", i16(first(lower, "grade_level", "gradelevel"), true));
                 m.put("plate", plate16(beforeUnderscore(vehicleplate != null ? vehicleplate : str(lower.get("platenumber")))));
-                m.put("vehicle_class", i16(lower.get("vehicleclass"), true));
+                m.put("vehicle_class", i16(first(lower, "vehicleclass", "feevehicletype"), true));
                 m.put("vehicle_type", i16(lower.get("vehicletype"), true));
                 m.put("trans_fee", i32Round(lower.get("transfee")));
                 m.put("terminal_no", hexBigint(lower.get("terminalno")));

@@ -1,0 +1,8 @@
+[20:49:44] === 71. 补测剩余轻量 trailfitting 修复后项 ===
+[20:49:57]   [warm1] fitting_envehicleid_partial_like_7d_after: http=200 13.373s total=428 rows=10
+[20:49:58]   [warm2] fitting_envehicleid_partial_like_7d_after: http=200 0.500s total=428 rows=10
+[20:49:58]   [warm3] fitting_envehicleid_partial_like_7d_after: http=200 0.493s total=428 rows=10
+[20:53:18]   [warm1] fitting_exvehicleid_like_7d_after: http=200 199.351s total=6 rows=6
+[20:53:22]   [warm2] fitting_exvehicleid_like_7d_after: http=200 4.283s total=6 rows=6
+[20:53:22] 90d envehicleid LIKE plan: Merge Append PK 分区数=91
+[20:53:22] DONE -> trail_fix_after 已写入 perf-results.json

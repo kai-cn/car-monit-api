@@ -1,0 +1,32 @@
+SET
+Timing is on.
+CREATE INDEX
+Time: 127800.618 ms (02:07.801)
+CREATE INDEX
+Time: 89735.940 ms (01:29.736)
+CREATE INDEX
+Time: 157691.135 ms (02:37.691)
+CREATE INDEX
+Time: 99159.214 ms (01:39.159)
+CREATE INDEX
+Time: 89382.965 ms (01:29.383)
+CREATE INDEX
+Time: 97590.217 ms (01:37.590)
+CREATE INDEX
+Time: 44605.493 ms (00:44.605)
+CREATE INDEX
+Time: 84760.481 ms (01:24.760)
+CREATE INDEX
+Time: 62231.265 ms (01:02.231)
+CREATE INDEX
+Time: 258551.780 ms (04:18.552)
+CREATE INDEX
+Time: 190059.737 ms (03:10.060)
+CREATE INDEX
+Time: 161869.624 ms (02:41.870)
+DO
+Time: 160627.804 ms (02:40.628)
+psql:/workspace/car-monit-api/deploy/repro/65_opt2_25m_postload.sql:45: ERROR:  canceling statement due to user request
+CONTEXT:  while scanning block 622111 of relation "jl_data01.ods_rt_szdn_snapshot_flow_addcode"
+Time: 146012.807 ms (02:26.013)
+exit=3

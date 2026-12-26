@@ -1,0 +1,41 @@
+{
+  "note": "清理所有孤儿查询、PG 空闲单发执行的 EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)，SET statement_timeout=120s",
+  "visibility_map": [
+    {
+      "table": "ods_rt_szdn_snapshot_flow_addcode",
+      "relpages": 717944,
+      "relallvisible": 622112,
+      "pct_allvisible": 86.7
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "relpages": 454608,
+      "relallvisible": 29089,
+      "pct_allvisible": 6.4
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01_ext",
+      "relpages": 1666699,
+      "relallvisible": 0,
+      "pct_allvisible": 0.0
+    }
+  ],
+  "snapshot_7d_count": {
+    "execution_ms": 2821.033,
+    "planning_ms": 21.453,
+    "node": "Index Only Scan using ix_opt2_flow_gantry_time_btree",
+    "heap_fetches": 258463,
+    "rows": 1943883,
+    "note": "5 张 LEFT JOIN 维表全部被 Join Elimination 消除"
+  },
+  "fee_7d_count": {
+    "execution_ms": 42874.63,
+    "planning_ms": 1.337,
+    "node": "Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 using ix_opt2_flow_fee_time",
+    "rows": 1948875,
+    "heap_blocks_exact": 191351,
+    "buffers_hit": 51668,
+    "buffers_read": 143038,
+    "note": "8 个 LEFT JOIN 维表（含 fee_ext）全部被 Join Elimination 消除，但时间范围 195 万行触发 Bitmap Heap Scan 访问 19.1 万堆块"
+  }
+}

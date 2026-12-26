@@ -396,6 +396,8 @@ public class EventFactory {
         p.put("obuvehicletype", String.valueOf(vehicle.getVehicleClass()));
         p.put("obuvehicleplate", vehicle.getPlateCore());
         p.put("feevehicletype", String.valueOf(vehicle.getVehicleClass()));
+        p.put("vehicleclass", vehicle.getVehicleClass());
+        p.put("vehicletype", vehicle.getVehicleTypeCode());
         p.put("cpuvehicleplate", vehicle.getPlateCore());
         p.put("cpuvehicletype", String.valueOf(vehicle.getVehicleClass()));
         p.put("obuid", vehicle.getObuId());

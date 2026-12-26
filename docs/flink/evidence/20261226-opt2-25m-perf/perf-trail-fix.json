@@ -1,0 +1,199 @@
+{
+  "trail_plate": "浙KZKCX8",
+  "trail_sample_cid": "2f77faa082aa070246ef097a5f8b69b5",
+  "cases": [
+    {
+      "name": "fitting_detail_by_cid_after",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.014,
+          "cid": "2f77faa082aa070246ef097a5f8b69b5",
+          "bigId": 730000000009712192
+        },
+        {
+          "http": 200,
+          "seconds": 0.011,
+          "cid": "2f77faa082aa070246ef097a5f8b69b5",
+          "bigId": 730000000009712192
+        },
+        {
+          "http": 200,
+          "seconds": 0.011,
+          "cid": "2f77faa082aa070246ef097a5f8b69b5",
+          "bigId": 730000000009712192
+        }
+      ],
+      "warm_median_seconds": 0.011,
+      "warm_min_seconds": 0.011,
+      "warm_max_seconds": 0.014,
+      "expected_cid": "2f77faa082aa070246ef097a5f8b69b5",
+      "all_cid_matched": true
+    },
+    {
+      "name": "fitting_detail_by_big_id_after",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.027,
+          "cid": "56d1792d28a356ed2933aecffda83a55",
+          "bigId": 730000000025001074
+        },
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "cid": "56d1792d28a356ed2933aecffda83a55",
+          "bigId": 730000000025001074
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "cid": "56d1792d28a356ed2933aecffda83a55",
+          "bigId": 730000000025001074
+        }
+      ],
+      "warm_median_seconds": 0.017,
+      "warm_min_seconds": 0.016,
+      "warm_max_seconds": 0.027,
+      "expected_cid": "56d1792d28a356ed2933aecffda83a55",
+      "all_cid_matched": true
+    },
+    {
+      "name": "fitting_envehicleid_like_7d_after",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 6.122,
+          "total": 6,
+          "rows": 6
+        },
+        {
+          "http": 200,
+          "seconds": 3.258,
+          "total": 6,
+          "rows": 6
+        },
+        {
+          "http": 200,
+          "seconds": 1.471,
+          "total": 6,
+          "rows": 6
+        }
+      ],
+      "cold_attempts": [
+        {
+          "attempt": 1,
+          "http": 500
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 79.022,
+        "total": 6,
+        "rows": 6
+      },
+      "warm_median_seconds": 3.258,
+      "warm_min_seconds": 1.471,
+      "warm_max_seconds": 6.122
+    },
+    {
+      "name": "fitting_envehicleid_like_90d_after",
+      "runs": [
+        {
+          "http": -1,
+          "seconds": 600.071,
+          "total": null,
+          "rows": null,
+          "error": "urllib read timeout after 600s on warm1; PG 端 Merge Append 查询在客户端断开后仍继续执行"
+        }
+      ],
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "envehicleid": "浙KZKCX8",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "note": "69 配置 cold=False, warm_runs=2：20:31:05 发起 warm1，20:41:05 客户端 600.071s 超时；随后自动发起的 warm2 与 warm1 孤儿查询叠加，人工终止 69 并 pg_cancel_backend 清理，故无 warm2 记录。warm_median_seconds 不统计非 200 请求。"
+    },
+    {
+      "name": "fitting_envehicleid_partial_like_7d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "CX8",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 13.373,
+          "total": 428,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.5,
+          "total": 428,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.493,
+          "total": 428,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.5,
+      "warm_min_seconds": 0.493,
+      "warm_max_seconds": 13.373
+    },
+    {
+      "name": "fitting_exvehicleid_like_7d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "exvehicleid": "浙KZKCX8",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 199.351,
+          "total": 6,
+          "rows": 6
+        },
+        {
+          "http": 200,
+          "seconds": 4.283,
+          "total": 6,
+          "rows": 6
+        }
+      ],
+      "warm_median_seconds": 101.817,
+      "warm_min_seconds": 4.283,
+      "warm_max_seconds": 199.351
+    }
+  ],
+  "explain_90d_like_no_exec": {
+    "merge_append_pkeys": 91,
+    "sort_key_big_id_desc": true,
+    "plan_head": [
+      "Limit  (cost=41.11..136290.84 rows=10 width=8)",
+      "  ->  Merge Append  (cost=41.11..34321348.05 rows=2519 width=8)",
+      "        Sort Key: t.big_id DESC",
+      "        ->  Index Scan Backward using zdata_trail_fitting_p20250901_pkey on zdata_trail_fitting_p20250901 t_1  (cost=0.12..8.15 rows=1 width=8)",
+      "              Index Cond: ((extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))",
+      "              Filter: ((plate)::text ~~ '%浙KZKCX8%'::text)",
+      "        ->  Index Scan Backward using zdata_trail_fitting_p20250902_pkey on zdata_trail_fitting_p20250902 t_2  (cost=0.42..363674.88 rows=26 width=8)",
+      "              Index Cond: ((extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))"
+    ]
+  },
+  "explain_detail_after": {
+    "sql": "WHERE t.cid = decode('2f77faa082aa070246ef097a5f8b69b5','hex')",
+    "plan_text": "Append  (cost=0.00..768.37 rows=94 width=33) (actual time=11.250..1086.344 rows=1.00 loops=1)\n  Buffers: shared hit=1 read=272\n  ->  Seq Scan on zdata_trail_fitting_p20250901 t_1  (cost=0.00..0.00 rows=1 width=48) (actual time=0.008..0.009 rows=0.00 loops=1)\n        Filter: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n  ->  Index Scan using zdata_trail_fitting_p20250902_cid_extime_key on zdata_trail_fitting_p20250902 t_2  (cost=0.42..8.44 rows=1 width=33) (actual time=11.240..11.242 rows=1.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared hit=1 read=3\n  ->  Index Scan using zdata_trail_fitting_p20250903_cid_extime_key on zdata_trail_fitting_p20250903 t_3  (cost=0.42..8.44 rows=1 width=33) (actual time=12.598..12.598 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250904_cid_extime_key on zdata_trail_fitting_p20250904 t_4  (cost=0.42..8.44 rows=1 width=33) (actual time=12.606..12.606 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250905_cid_extime_key on zdata_trail_fitting_p20250905 t_5  (cost=0.42..8.44 rows=1 width=33) (actual time=12.691..12.691 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250906_cid_extime_key on zdata_trail_fitting_p20250906 t_6  (cost=0.42..8.44 rows=1 width=33) (actual time=7.007..7.008 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250907_cid_extime_key on zdata_trail_fitting_p20250907 t_7  (cost=0.42..8.44 rows=1 width=33) (actual time=12.693..12.693 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250908_cid_extime_key on zdata_trail_fitting_p20250908 t_8  (cost=0.42..8.44 rows=1 width=33) (actual time=3.837..3.838 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250909_cid_extime_key on zdata_trail_fitting_p20250909 t_9  (cost=0.42..8.44 rows=1 width=33) (actual time=5.071..5.071 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250910_cid_extime_key on zdata_trail_fitting_p20250910 t_10  (cost=0.42..8.44 rows=1 width=33) (actual time=11.802..11.802 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250911_cid_extime_key on zdata_trail_fitting_p20250911 t_11  (cost=0.42..8.44 rows=1 width=33) (actual time=12.641..12.641 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250912_cid_extime_key on zdata_trail_fitting_p20250912 t_12  (cost=0.42..8.44 rows=1 width=33) (actual time=12.590..12.590 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250913_cid_extime_key on zdata_trail_fitting_p20250913 t_13  (cost=0.42..8.44 rows=1 width=33) (actual time=14.666..14.666 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250914_cid_extime_key on zdata_trail_fitting_p20250914 t_14  (cost=0.42..8.44 rows=1 width=33) (actual time=12.686..12.686 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250915_cid_extime_key on zdata_trail_fitting_p20250915 t_15  (cost=0.42..8.44 rows=1 width=33) (actual time=12.633..12.634 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250916_cid_extime_key on zdata_trail_fitting_p20250916 t_16  (cost=0.42..8.44 rows=1 width=33) (actual time=10.530..10.530 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250917_cid_extime_key on zdata_trail_fitting_p20250917 t_17  (cost=0.42..8.44 rows=1 width=33) (actual time=12.609..12.609 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250918_cid_extime_key on zdata_trail_fitting_p20250918 t_18  (cost=0.42..8.44 rows=1 width=33) (actual time=12.640..12.641 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250919_cid_extime_key on zdata_trail_fitting_p20250919 t_19  (cost=0.42..8.44 rows=1 width=33) (actual time=12.662..12.662 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250920_cid_extime_key on zdata_trail_fitting_p20250920 t_20  (cost=0.42..8.44 rows=1 width=33) (actual time=12.602..12.602 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250921_cid_extime_key on zdata_trail_fitting_p20250921 t_21  (cost=0.42..8.44 rows=1 width=33) (actual time=12.668..12.668 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250922_cid_extime_key on zdata_trail_fitting_p20250922 t_22  (cost=0.42..8.44 rows=1 width=33) (actual time=12.596..12.596 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250923_cid_extime_key on zdata_trail_fitting_p20250923 t_23  (cost=0.42..8.44 rows=1 width=33) (actual time=12.610..12.610 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250924_cid_extime_key on zdata_trail_fitting_p20250924 t_24  (cost=0.42..8.44 rows=1 width=33) (actual time=12.577..12.577 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250925_cid_extime_key on zdata_trail_fitting_p20250925 t_25  (cost=0.42..8.44 rows=1 width=33) (actual time=11.676..11.676 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250926_cid_extime_key on zdata_trail_fitting_p20250926 t_26  (cost=0.42..8.44 rows=1 width=33) (actual time=12.776..12.776 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250927_cid_extime_key on zdata_trail_fitting_p20250927 t_27  (cost=0.42..8.44 rows=1 width=33) (actual time=12.655..12.655 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250928_cid_extime_key on zdata_trail_fitting_p20250928 t_28  (cost=0.42..8.44 rows=1 width=33) (actual time=12.582..12.582 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250929_cid_extime_key on zdata_trail_fitting_p20250929 t_29  (cost=0.42..8.44 rows=1 width=33) (actual time=12.609..12.609 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20250930_cid_extime_key on zdata_trail_fitting_p20250930 t_30  (cost=0.42..8.44 rows=1 width=33) (actual time=12.754..12.754 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251001_cid_extime_key on zdata_trail_fitting_p20251001 t_31  (cost=0.42..8.44 rows=1 width=33) (actual time=12.649..12.649 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251002_cid_extime_key on zdata_trail_fitting_p20251002 t_32  (cost=0.42..8.44 rows=1 width=33) (actual time=12.540..12.540 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251003_cid_extime_key on zdata_trail_fitting_p20251003 t_33  (cost=0.42..8.44 rows=1 width=33) (actual time=12.585..12.585 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251004_cid_extime_key on zdata_trail_fitting_p20251004 t_34  (cost=0.42..8.44 rows=1 width=33) (actual time=12.571..12.572 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251005_cid_extime_key on zdata_trail_fitting_p20251005 t_35  (cost=0.42..8.44 rows=1 width=33) (actual time=12.598..12.598 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251006_cid_extime_key on zdata_trail_fitting_p20251006 t_36  (cost=0.42..8.44 rows=1 width=33) (actual time=12.643..12.643 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251007_cid_extime_key on zdata_trail_fitting_p20251007 t_37  (cost=0.42..8.44 rows=1 width=33) (actual time=12.565..12.566 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251008_cid_extime_key on zdata_trail_fitting_p20251008 t_38  (cost=0.42..8.44 rows=1 width=33) (actual time=12.624..12.625 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251009_cid_extime_key on zdata_trail_fitting_p20251009 t_39  (cost=0.42..8.44 rows=1 width=33) (actual time=11.707..11.707 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251010_cid_extime_key on zdata_trail_fitting_p20251010 t_40  (cost=0.42..8.44 rows=1 width=33) (actual time=12.880..12.880 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251011_cid_extime_key on zdata_trail_fitting_p20251011 t_41  (cost=0.42..8.44 rows=1 width=33) (actual time=12.551..12.551 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251012_cid_extime_key on zdata_trail_fitting_p20251012 t_42  (cost=0.42..8.44 rows=1 width=33) (actual time=12.595..12.595 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251013_cid_extime_key on zdata_trail_fitting_p20251013 t_43  (cost=0.42..8.44 rows=1 width=33) (actual time=9.799..9.800 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251014_cid_extime_key on zdata_trail_fitting_p20251014 t_44  (cost=0.42..8.44 rows=1 width=33) (actual time=12.667..12.667 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251015_cid_extime_key on zdata_trail_fitting_p20251015 t_45  (cost=0.42..8.44 rows=1 width=33) (actual time=12.587..12.587 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251016_cid_extime_key on zdata_trail_fitting_p20251016 t_46  (cost=0.42..8.44 rows=1 width=33) (actual time=10.580..10.580 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251017_cid_extime_key on zdata_trail_fitting_p20251017 t_47  (cost=0.42..8.44 rows=1 width=33) (actual time=12.696..12.697 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251018_cid_extime_key on zdata_trail_fitting_p20251018 t_48  (cost=0.42..8.44 rows=1 width=33) (actual time=12.594..12.595 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251019_cid_extime_key on zdata_trail_fitting_p20251019 t_49  (cost=0.42..8.44 rows=1 width=33) (actual time=8.455..8.455 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251020_cid_extime_key on zdata_trail_fitting_p20251020 t_50  (cost=0.42..8.44 rows=1 width=33) (actual time=12.671..12.671 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251021_cid_extime_key on zdata_trail_fitting_p20251021 t_51  (cost=0.42..8.44 rows=1 width=33) (actual time=12.588..12.588 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251022_cid_extime_key on zdata_trail_fitting_p20251022 t_52  (cost=0.42..8.44 rows=1 width=33) (actual time=12.667..12.668 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251023_cid_extime_key on zdata_trail_fitting_p20251023 t_53  (cost=0.42..8.44 rows=1 width=33) (actual time=12.609..12.609 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251024_cid_extime_key on zdata_trail_fitting_p20251024 t_54  (cost=0.42..8.44 rows=1 width=33) (actual time=12.766..12.767 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251025_cid_extime_key on zdata_trail_fitting_p20251025 t_55  (cost=0.42..8.44 rows=1 width=33) (actual time=12.613..12.613 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251026_cid_extime_key on zdata_trail_fitting_p20251026 t_56  (cost=0.42..8.44 rows=1 width=33) (actual time=10.604..10.604 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251027_cid_extime_key on zdata_trail_fitting_p20251027 t_57  (cost=0.42..8.44 rows=1 width=33) (actual time=12.710..12.710 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251028_cid_extime_key on zdata_trail_fitting_p20251028 t_58  (cost=0.42..8.44 rows=1 width=33) (actual time=12.601..12.602 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251029_cid_extime_key on zdata_trail_fitting_p20251029 t_59  (cost=0.42..8.44 rows=1 width=33) (actual time=12.598..12.598 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251030_cid_extime_key on zdata_trail_fitting_p20251030 t_60  (cost=0.42..8.44 rows=1 width=33) (actual time=14.696..14.696 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251031_cid_extime_key on zdata_trail_fitting_p20251031 t_61  (cost=0.42..8.44 rows=1 width=33) (actual time=12.583..12.583 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251101_cid_extime_key on zdata_trail_fitting_p20251101 t_62  (cost=0.42..8.44 rows=1 width=33) (actual time=12.591..12.592 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251102_cid_extime_key on zdata_trail_fitting_p20251102 t_63  (cost=0.42..8.44 rows=1 width=33) (actual time=12.645..12.645 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251103_cid_extime_key on zdata_trail_fitting_p20251103 t_64  (cost=0.42..8.44 rows=1 width=33) (actual time=12.667..12.668 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251104_cid_extime_key on zdata_trail_fitting_p20251104 t_65  (cost=0.42..8.44 rows=1 width=33) (actual time=12.689..12.689 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251105_cid_extime_key on zdata_trail_fitting_p20251105 t_66  (cost=0.42..8.44 rows=1 width=33) (actual time=12.608..12.609 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251106_cid_extime_key on zdata_trail_fitting_p20251106 t_67  (cost=0.42..8.44 rows=1 width=33) (actual time=12.608..12.608 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251107_cid_extime_key on zdata_trail_fitting_p20251107 t_68  (cost=0.42..8.44 rows=1 width=33) (actual time=12.697..12.697 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251108_cid_extime_key on zdata_trail_fitting_p20251108 t_69  (cost=0.42..8.44 rows=1 width=33) (actual time=12.647..12.647 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251109_cid_extime_key on zdata_trail_fitting_p20251109 t_70  (cost=0.42..8.44 rows=1 width=33) (actual time=12.613..12.613 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251110_cid_extime_key on zdata_trail_fitting_p20251110 t_71  (cost=0.42..8.44 rows=1 width=33) (actual time=12.706..12.707 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251111_cid_extime_key on zdata_trail_fitting_p20251111 t_72  (cost=0.42..8.44 rows=1 width=33) (actual time=5.829..5.830 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251112_cid_extime_key on zdata_trail_fitting_p20251112 t_73  (cost=0.42..8.44 rows=1 width=33) (actual time=12.612..12.612 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251113_cid_extime_key on zdata_trail_fitting_p20251113 t_74  (cost=0.42..8.44 rows=1 width=33) (actual time=8.698..8.698 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251114_cid_extime_key on zdata_trail_fitting_p20251114 t_75  (cost=0.42..8.44 rows=1 width=33) (actual time=3.701..3.701 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251115_cid_extime_key on zdata_trail_fitting_p20251115 t_76  (cost=0.42..8.44 rows=1 width=33) (actual time=10.594..10.594 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251116_cid_extime_key on zdata_trail_fitting_p20251116 t_77  (cost=0.42..8.44 rows=1 width=33) (actual time=12.601..12.601 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251117_cid_extime_key on zdata_trail_fitting_p20251117 t_78  (cost=0.42..8.44 rows=1 width=33) (actual time=12.599..12.599 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251118_cid_extime_key on zdata_trail_fitting_p20251118 t_79  (cost=0.42..8.44 rows=1 width=33) (actual time=12.560..12.560 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251119_cid_extime_key on zdata_trail_fitting_p20251119 t_80  (cost=0.42..8.44 rows=1 width=33) (actual time=12.626..12.626 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251120_cid_extime_key on zdata_trail_fitting_p20251120 t_81  (cost=0.42..8.44 rows=1 width=33) (actual time=10.619..10.619 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251121_cid_extime_key on zdata_trail_fitting_p20251121 t_82  (cost=0.42..8.44 rows=1 width=33) (actual time=12.578..12.578 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251122_cid_extime_key on zdata_trail_fitting_p20251122 t_83  (cost=0.42..8.44 rows=1 width=33) (actual time=12.594..12.594 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251123_cid_extime_key on zdata_trail_fitting_p20251123 t_84  (cost=0.42..8.44 rows=1 width=33) (actual time=12.618..12.618 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251124_cid_extime_key on zdata_trail_fitting_p20251124 t_85  (cost=0.42..8.44 rows=1 width=33) (actual time=12.578..12.579 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251125_cid_extime_key on zdata_trail_fitting_p20251125 t_86  (cost=0.42..8.44 rows=1 width=33) (actual time=12.568..12.568 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251126_cid_extime_key on zdata_trail_fitting_p20251126 t_87  (cost=0.42..8.44 rows=1 width=33) (actual time=12.592..12.592 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251127_cid_extime_key on zdata_trail_fitting_p20251127 t_88  (cost=0.42..8.44 rows=1 width=33) (actual time=12.617..12.617 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251128_cid_extime_key on zdata_trail_fitting_p20251128 t_89  (cost=0.42..8.44 rows=1 width=33) (actual time=12.600..12.601 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251129_cid_extime_key on zdata_trail_fitting_p20251129 t_90  (cost=0.42..8.44 rows=1 width=33) (actual time=12.596..12.596 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251130_cid_extime_key on zdata_trail_fitting_p20251130 t_91  (cost=0.42..8.44 rows=1 width=33) (actual time=12.562..12.562 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=3\n  ->  Index Scan using zdata_trail_fitting_p20251201_cid_extime_key on zdata_trail_fitting_p20251201 t_92  (cost=0.29..8.30 rows=1 width=33) (actual time=8.427..8.427 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n        Index Searches: 1\n        Buffers: shared read=2\n  ->  Seq Scan on zdata_trail_fitting_p20251202 t_93  (cost=0.00..0.00 rows=1 width=48) (actual time=0.018..0.018 rows=0.00 loops=1)\n        Filter: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\n  ->  Seq Scan on zdata_trail_fitting_pdefault t_94  (cost=0.00..0.00 rows=1 width=48) (actual time=0.006..0.006 rows=0.00 loops=1)\n        Filter: (cid = '\\x2f77faa082aa070246ef097a5f8b69b5'::bytea)\nPlanning:\n  Buffers: shared hit=10484 read=7\nPlanning Time: 41.142 ms\nExecution Time: 1087.170 ms"
+  }
+}

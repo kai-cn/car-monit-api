@@ -1,0 +1,166 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R560010590000",
+    "section_label": "G60温厚",
+    "section_name_substr": null,
+    "gantry_code": "G006036028000620010",
+    "gantry_name": "向塘互通-黄马互通门架1",
+    "count_90d": 47043
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R560010590000",
+        "section_label": "G60温厚",
+        "section_name_substr": null,
+        "gantry_code": "G006036028000620010",
+        "gantry_name": "向塘互通-黄马互通门架1",
+        "count_90d": 47043
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "snapshot_page_open",
+      "url": "http://127.0.0.1:8080/check/snapshotflow",
+      "has_plate_input": true
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "seconds": 0.198,
+      "http": 200,
+      "code": 200,
+      "total": 206,
+      "page_rows": 10,
+      "total_text": "共 206 条"
+    },
+    {
+      "name": "snapshot_time_7d",
+      "seconds": 5.269,
+      "http": 200,
+      "code": 503,
+      "total": 0,
+      "page_rows": 10,
+      "total_text": "共 206 条"
+    },
+    {
+      "name": "snapshot_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60温厚 gantry=向塘互通-黄马互通门架1"
+    },
+    {
+      "name": "snapshot_gantry_section_90d",
+      "seconds": 5.266,
+      "http": 200,
+      "code": 503,
+      "total": 0,
+      "page_rows": 10,
+      "total_text": "共 206 条",
+      "first_row": "\t | 1 | \t | 都九高速 | \t | 九景 | \t | 黄色 | \t | 浙KZKCX8 | \t | 20 | \t | 湖口枢纽-均桥互通门架1 | \t | 下行 | \t | 2025-11-29 16:27:03 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_export_ui_skipped",
+      "reason": "query total=0 or error"
+    },
+    {
+      "name": "fee_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee_plate_90d",
+      "seconds": 0.278,
+      "http": 200,
+      "code": 200,
+      "total": 183,
+      "page_rows": 10,
+      "total_text": "共 183 条"
+    },
+    {
+      "name": "fee_time_7d",
+      "seconds": 5.268,
+      "http": 200,
+      "code": 503,
+      "total": 0,
+      "page_rows": 10,
+      "total_text": "共 183 条"
+    },
+    {
+      "name": "fee_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60温厚 gantry=向塘互通-黄马互通门架1"
+    },
+    {
+      "name": "fee_gantry_section_90d",
+      "seconds": 5.256,
+      "http": 200,
+      "code": 503,
+      "total": 0,
+      "page_rows": 10,
+      "total_text": "共 183 条",
+      "first_row": "\t | 1 | \t | \t | S22九景 | \t | 浙KZKCX8 | \t | 2 | \t | \t | \t | 2 | \t | \t | 2025-11-29 15:48:19 | \t | 三里互通-湖口站门架1 | \t | 2025-11-29 16:20:41 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee_export_ui_skipped",
+      "reason": "query total=0 or error"
+    },
+    {
+      "name": "routeinfo_plate_90d",
+      "seconds": 6.063,
+      "http": 200,
+      "code": 200,
+      "total": 0,
+      "rows": 0,
+      "trail_list_counts": [],
+      "raod_list_counts": [],
+      "markers_list_count": 0,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_7d",
+      "seconds": 0.261,
+      "http": 200,
+      "code": 200,
+      "total": 6,
+      "rows": 6,
+      "trail_list_counts": [
+        27,
+        20,
+        44,
+        5,
+        10,
+        7
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 6,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

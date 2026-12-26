@@ -37,6 +37,10 @@ public class TableSchema {
     public static final byte TAG_NUMERIC = 5;
     public static final byte TAG_TIMESTAMP = 6;
     public static final byte TAG_BOOLEAN = 7;
+    /** bytea 列：文本 COPY 写 \\xHEX，二进制 COPY 写原始字节。 */
+    public static final byte TAG_BYTEA = 8;
+    /** uuid 列：文本 COPY 写标准字符串，二进制 COPY 写 16 字节原始值。 */
+    public static final byte TAG_UUID = 9;
 
     /** 列定义。 */
     public static class Column {
@@ -272,6 +276,12 @@ public class TableSchema {
          */
         public byte tag() {
             String type = dataType.toLowerCase(Locale.ROOT);
+            if (type.contains("bytea")) {
+                return TAG_BYTEA;
+            }
+            if (type.equals("uuid")) {
+                return TAG_UUID;
+            }
             if (type.contains("timestamp")) {
                 return TAG_TIMESTAMP;
             }

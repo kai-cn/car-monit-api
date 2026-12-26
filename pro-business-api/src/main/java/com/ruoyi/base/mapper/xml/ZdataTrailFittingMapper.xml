@@ -62,16 +62,16 @@ FROM jl_data01.zdata_trail_fitting t
             <if test="enaxlecount != null"> and (t.en_axle_count) = #{enaxlecount}</if>
             <if test="entime != null"> and (t.entime) = #{entime}</if>
             <if test="entollstationid != null and entollstationid != ''"> and et.toll_code = #{entollstationid}</if>
-            <if test="entollstationname != null and entollstationname != ''"> and et.toll_name like concat('%', #{entollstationname}, '%')</if>
+            <if test="entollstationname != null and entollstationname != ''"> and et.toll_name like concat('%', CAST(#{entollstationname} AS varchar), '%')</if>
             <if test="envehicleclass != null"> and (t.en_vehicle_class) = #{envehicleclass}</if>
-            <if test="envehicleid != null and envehicleid != ''"> and t.plate like concat('%', #{envehicleid}, '%')</if>
+            <if test="envehicleid != null and envehicleid != ''"> and t.plate like concat('%', CAST(#{envehicleid} AS varchar), '%')</if>
             <if test="envehicletype != null"> and (t.en_vehicle_type) = #{envehicletype}</if>
             <if test="enweight != null"> and (t.en_weight) = #{enweight}</if>
             <if test="extime != null"> and (t.extime) = #{extime}</if>
             <if test="extollstationid != null and extollstationid != ''"> and xt.toll_code = #{extollstationid}</if>
-            <if test="extollstationname != null and extollstationname != ''"> and xt.toll_name like concat('%', #{extollstationname}, '%')</if>
+            <if test="extollstationname != null and extollstationname != ''"> and xt.toll_name like concat('%', CAST(#{extollstationname} AS varchar), '%')</if>
             <if test="exvehicleclass != null"> and (t.ex_vehicle_class) = #{exvehicleclass}</if>
-            <if test="exvehicleid != null and exvehicleid != ''"> and t.plate like concat('%', #{exvehicleid}, '%')</if>
+            <if test="exvehicleid != null and exvehicleid != ''"> and t.plate like concat('%', CAST(#{exvehicleid} AS varchar), '%')</if>
             <if test="exvehicletype != null"> and (t.ex_vehicle_type) = #{exvehicletype}</if>
             <if test="exweight != null"> and (t.ex_weight) = #{exweight}</if>
             <if test="startTime != null and startTime != ''"> and t.extime &gt;= to_timestamp(#{startTime},'yyyy-mm-dd HH24:MI:SS')</if>
@@ -85,9 +85,18 @@ FROM jl_data01.zdata_trail_fitting t
         <include refid="selectZdataTrailFittingVo"/>
         <include refid="opt2From"/>
         <where>
-            t.big_id::text = CAST(#{_parameter} AS text)
-            or t.cid = CASE WHEN replace(CAST(#{_parameter} AS text), '-', '') ~* '^[0-9a-f]{32}$'
-                            THEN decode(replace(CAST(#{_parameter} AS text), '-', ''), 'hex') END
+            <!-- 避免 big_id::text OR cid 导致全分区 Seq Scan：按入参形态二选一，走分区 PK(big_id) 或 cid btree -->
+            <choose>
+                <when test="_parameter != null and _parameter.matches('^[0-9]{1,19}$')">
+                    t.big_id = CAST(#{_parameter} AS bigint)
+                </when>
+                <when test="_parameter != null and _parameter.matches('(?i)^([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$')">
+                    t.cid = decode(replace(CAST(#{_parameter} AS text), '-', ''), 'hex')
+                </when>
+                <otherwise>
+                    1 = 0
+                </otherwise>
+            </choose>
         </where>
     </select>
 

@@ -1,0 +1,16 @@
+[20:29:09] === F. 修复后 trailfitting 接口复测 ===
+[20:29:31]   [fitting_detail_by_cid_after] run1: http=200 0.014s cid=2f77faa082aa070246ef097a5f8b69b5 bigId=730000000009712192
+[20:29:31]   [fitting_detail_by_cid_after] run2: http=200 0.011s cid=2f77faa082aa070246ef097a5f8b69b5 bigId=730000000009712192
+[20:29:31]   [fitting_detail_by_cid_after] run3: http=200 0.011s cid=2f77faa082aa070246ef097a5f8b69b5 bigId=730000000009712192
+[20:29:31]   [fitting_detail_by_big_id_after] run1: http=200 0.027s cid=56d1792d28a356ed2933aecffda83a55 bigId=730000000025001074
+[20:29:31]   [fitting_detail_by_big_id_after] run2: http=200 0.017s cid=56d1792d28a356ed2933aecffda83a55 bigId=730000000025001074
+[20:29:31]   [fitting_detail_by_big_id_after] run3: http=200 0.016s cid=56d1792d28a356ed2933aecffda83a55 bigId=730000000025001074
+[20:29:31] [API list after] fitting_envehicleid_like_7d_after
+[20:29:34]   [cold] pg restart 3.3s
+[20:29:34]   [cold] attempt 1 failed http=500 body={"timestamp":"2026-12-26T20:29:34.958+08:00","status":500,"error":"Internal Server Error","path":"/api/v1/internal/base/fitting/list"}
+[20:30:54]   [cold] fitting_envehicleid_like_7d_after: http=200 79.022s total=6 rows=6
+[20:31:01]   [warm1] fitting_envehicleid_like_7d_after: http=200 6.122s total=6 rows=6
+[20:31:04]   [warm2] fitting_envehicleid_like_7d_after: http=200 3.258s total=6 rows=6
+[20:31:05]   [warm3] fitting_envehicleid_like_7d_after: http=200 1.471s total=6 rows=6
+[20:31:05] [API list after] fitting_envehicleid_like_90d_after
+[20:41:05]   [warm1] fitting_envehicleid_like_90d_after: http=-1 600.071s total=None rows=None

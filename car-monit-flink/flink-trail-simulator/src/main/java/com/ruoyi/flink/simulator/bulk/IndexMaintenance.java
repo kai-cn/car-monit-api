@@ -227,13 +227,22 @@ public final class IndexMaintenance {
         return out;
     }
 
-    /** 在常见相对路径中定位 03-indexes.sql。 */
+    /** 在常见相对路径中定位 03-indexes.sql（legacy）。 */
     public static File resolveIndexScript() {
+        return resolveIndexScript(false);
+    }
+
+    /**
+     * 定位索引重建脚本：legacy 用 {@code deploy/sql/03-indexes.sql}，
+     * opt2 用 {@code deploy/sql/opt2/03-indexes.sql}（列名/约束名完全不同，不能混用）。
+     */
+    public static File resolveIndexScript(boolean opt2) {
+        String script = opt2 ? "deploy/sql/opt2/03-indexes.sql" : "deploy/sql/03-indexes.sql";
         String[] candidates = {
-                "deploy/sql/03-indexes.sql",
-                "car-monit-flink/deploy/sql/03-indexes.sql",
-                "../deploy/sql/03-indexes.sql",
-                "../../deploy/sql/03-indexes.sql"
+                script,
+                "car-monit-flink/" + script,
+                "../" + script,
+                "../../" + script
         };
         for (String candidate : candidates) {
             File file = new File(candidate);

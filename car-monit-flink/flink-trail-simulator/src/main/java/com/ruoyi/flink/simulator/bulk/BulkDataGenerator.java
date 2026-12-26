@@ -8,9 +8,12 @@
  */
 package com.ruoyi.flink.simulator.bulk;
 
+import com.ruoyi.flink.common.codec.TrailPointBinaryCodec;
 import com.ruoyi.flink.common.codec.TrailPointCodec;
 import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.id.SnowflakeIdGenerator;
 import com.ruoyi.flink.common.jdbc.CopyRowWriter;
+import com.ruoyi.flink.common.jdbc.Opt2OdsMapper;
 import com.ruoyi.flink.common.jdbc.PipelinedCopyTarget;
 import com.ruoyi.flink.common.jdbc.Payload;
 import com.ruoyi.flink.common.jdbc.TableSchema;
@@ -32,17 +35,22 @@ import org.slf4j.LoggerFactory;
 import java.lang.management.ManagementFactory;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -81,6 +89,11 @@ public class BulkDataGenerator {
         TABLE_ALIASES.put("exit", "ods_lwzxsfsj_fee_station_exit_01");
         TABLE_ALIASES.put("weight", "ods_szdn_province_border_vehicle_weight_newstructure");
         TABLE_ALIASES.put("service", "ods_cxzt_fwqclls");
+        // opt2 扩展表（1:1 随主表写入）
+        TABLE_ALIASES.put("prov_ext", "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext");
+        TABLE_ALIASES.put("fee_ext", "ods_lwzxsfsj_fee_records_01_ext");
+        TABLE_ALIASES.put("enter_ext", "ods_lwzxsfsj_fee_station_enter_01_ext");
+        TABLE_ALIASES.put("exit_ext", "ods_lwzxsfsj_fee_station_exit_01_ext");
     }
 
     /**
@@ -169,6 +182,25 @@ public class BulkDataGenerator {
 
     /** 跳过造数后的 ANALYZE（基准测试用；ANALYZE 大 text[] 表可能耗时数十秒）。 */
     private boolean skipAnalyze = false;
+
+    /**
+     * opt2 模式：按 opt2 表结构写入（小写列名、维表数值 id、金额分口径、码表短码），
+     * 并按同一 big_id 1:1 写入 4 张 {@code *_ext} 扩展表（39 号设计）。
+     * 轨迹表同步改为 opt2 布局（trailpoints_bin codec v2 + cid bytea）。
+     */
+    private boolean opt2 = false;
+
+    /** bulk 模式只造指定来源表（--tables=gantry,fee），null 表示全部主表。 */
+    private String bulkTablesSpec;
+
+    /** opt2 主键雪花 workerId 发号（避开 Flink 默认 0 号 subtask）。 */
+    private final AtomicInteger opt2SnowflakeWorkerSeq = new AtomicInteger(100);
+
+    /** opt2 上下文（映射器 / ext 表结构 / 维表字典），generate 阶段加载一次，多 worker 只读共享。 */
+    private Opt2Context opt2Context;
+
+    /** opt2 轨迹表 big_id 发号器（跨 worker 唯一）。 */
+    private final AtomicLong opt2TrailIdSeq = new AtomicLong(730000000000000000L);
 
     /**
      * COPY 协议：{@code text}（默认）或 {@code binary}。
@@ -360,6 +392,18 @@ public class BulkDataGenerator {
         return this;
     }
 
+    /** 限制 bulk 模式只生成指定来源主表（逗号分隔短名或表名），ext 仍随主表 1:1。 */
+    public BulkDataGenerator withBulkTables(String spec) {
+        this.bulkTablesSpec = spec == null || spec.trim().isEmpty() ? null : spec.trim();
+        return this;
+    }
+
+    /** 启用 opt2 表结构造数（含 4 张 *_ext 扩展表 1:1 写入）。 */
+    public BulkDataGenerator withOpt2(boolean enabled) {
+        this.opt2 = enabled;
+        return this;
+    }
+
     /**
      * 构造固定车辆池：车牌唯一，车型/轴数/载重固定。
      *
@@ -417,7 +461,19 @@ public class BulkDataGenerator {
         }
         Map<String, AtomicLong> counters = new LinkedHashMap<String, AtomicLong>();
         List<String> tables = new ArrayList<String>();
+        java.util.Set<String> selectedMain = new java.util.HashSet<String>();
+        if (bulkTablesSpec != null) {
+            for (String item : bulkTablesSpec.split(",")) {
+                String key = item.trim();
+                if (!key.isEmpty()) {
+                    selectedMain.add(TABLE_ALIASES.containsKey(key) ? TABLE_ALIASES.get(key) : key);
+                }
+            }
+        }
         for (StateType type : PRIMARY_KEYS.keySet()) {
+            if (!selectedMain.isEmpty() && !selectedMain.contains(type.table())) {
+                continue;
+            }
             tables.add(type.table());
             counters.put(type.table(), new AtomicLong());
         }
@@ -432,6 +488,31 @@ public class BulkDataGenerator {
         }
         if (!tableTargets.isEmpty()) {
             LOG.info("按表目标行数覆盖: {}", tableTargets);
+        }
+        if (opt2) {
+            if (freezeCopy || freezePipeline) {
+                throw new IllegalArgumentException("opt2 造数暂不支持 --freeze/--freeze-pipeline（ext 表需与主表同事务 1:1 写入）");
+            }
+            // ext 表随主表 1:1 写入：默认目标 = 主表目标，可被 --table-rows=fee_ext=... 显式覆盖
+            List<String> extTables = new ArrayList<String>();
+            for (StateType type : PRIMARY_KEYS.keySet()) {
+                String extTable = Opt2OdsMapper.extTableOf(type);
+                if (extTable != null && tables.contains(type.table()) && !tables.contains(extTable)) {
+                    extTables.add(extTable);
+                }
+            }
+            for (String extTable : extTables) {
+                String mainTable = extTable.substring(0, extTable.length() - "_ext".length());
+                tables.add(extTable);
+                counters.put(extTable, new AtomicLong());
+                targets.put(extTable, tableTargets.containsKey(extTable)
+                        ? tableTargets.get(extTable) : targetOf(targets, mainTable));
+            }
+            opt2Context = loadOpt2Context();
+            opt2TrailIdSeq.set(730000000000000000L);
+            opt2SnowflakeWorkerSeq.set(100);
+            LOG.info("opt2 造数模式：扩展表 {} 张（{}），轨迹使用 codec v2 二进制布局",
+                    extTables.size(), extTables);
         }
 
         if (resume) {
@@ -531,7 +612,7 @@ public class BulkDataGenerator {
                 String.format("%.0f", writtenRows / writeSeconds));
         if (bulkIndexMode && !dryRun) {
             try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
-                IndexMaintenance.recreateFromScript(conn, IndexMaintenance.resolveIndexScript());
+                IndexMaintenance.recreateFromScript(conn, IndexMaintenance.resolveIndexScript(opt2));
             }
         }
         if (!dryRun && !skipAnalyze) {
@@ -765,7 +846,9 @@ public class BulkDataGenerator {
 
         Map<StateType, RowTarget> channels = new EnumMap<StateType, RowTarget>(StateType.class);
         final RowTarget[] trailChannel = new RowTarget[1];
-        TrailRowBuilder trailRowBuilder = seedTrails ? new TrailRowBuilder(trailSchema) : null;
+        final Opt2RowWriter opt2Writer = opt2 ? new Opt2RowWriter(opt2Context, counters, targets) : null;
+        TrailRowBuilder trailRowBuilder = seedTrails
+                ? new TrailRowBuilder(trailSchema, opt2, opt2Context, opt2TrailIdSeq) : null;
 
         Random random = new Random(workerSeed);
         TripPlanner planner = new TripPlanner(network);
@@ -774,6 +857,10 @@ public class BulkDataGenerator {
         Instant start = end.minusSeconds(days * 86400L);
 
         EventFactory.EventSink sink = (type, payload) -> {
+            if (opt2Writer != null) {
+                opt2Writer.write(type, payload);
+                return;
+            }
             AtomicLong counter = counters.get(type.table());
             if (counter == null) {
                 return;
@@ -842,6 +929,15 @@ public class BulkDataGenerator {
                     }
                 }
             }
+            if (opt2Writer != null) {
+                try {
+                    opt2Writer.close();
+                } catch (Exception e) {
+                    if (failure == null) {
+                        failure = e;
+                    }
+                }
+            }
             if (failure != null) {
                 throw failure;
             }
@@ -859,21 +955,36 @@ public class BulkDataGenerator {
         /** 列顺序固定校验：DDL 漂移时立即失败，而不是把 JSON 写进错误的列。 */
         private final int trailPointsIndex;
 
+        /** opt2 轨迹行按列名写入（trailpoints_bin / cid bytea / big_id）。 */
+        private final boolean opt2;
+        private final Opt2Context opt2Context;
+        private final AtomicLong opt2IdSeq;
+        private Payload opt2Payload;
+
         private final List<TrailPoint> points = new ArrayList<TrailPoint>();
         private TrailPoint[] pool = new TrailPoint[0];
 
-        private TrailRowBuilder(TableSchema trailSchema) {
+        private TrailRowBuilder(TableSchema trailSchema, boolean opt2, Opt2Context opt2Context,
+                                AtomicLong opt2IdSeq) {
             List<TableSchema.Column> columns = trailSchema.getColumns();
+            String pointsColumn = opt2 ? "trailpoints_bin" : "trailpoints";
             int index = -1;
             for (int i = 0; i < columns.size(); i++) {
-                if ("trailpoints".equalsIgnoreCase(columns.get(i).getName())) {
+                if (pointsColumn.equalsIgnoreCase(columns.get(i).getName())) {
                     index = i;
                 }
             }
             if (index < 0) {
-                throw new IllegalStateException("zdata_trail_fitting 缺少 trailpoints 列");
+                throw new IllegalStateException("zdata_trail_fitting 缺少 " + pointsColumn + " 列"
+                        + (opt2 ? "（当前是 legacy 结构，请加 --opt2=true 或检查迁移）" : ""));
             }
             this.trailPointsIndex = index;
+            this.opt2 = opt2;
+            this.opt2Context = opt2Context;
+            this.opt2IdSeq = opt2IdSeq;
+            if (opt2) {
+                this.opt2Payload = new Payload("zdata_trail_fitting");
+            }
         }
 
         private TrailPoint pointAt(int index) {
@@ -925,6 +1036,9 @@ public class BulkDataGenerator {
             }
             String firstUuid = points.get(0).getPointUuid();
             String cid = Hashing.trailCid(plan.getVehicle().getPlateCore(), firstUuid);
+            if (opt2) {
+                return writeOpt2(writer, plan, cid);
+            }
 
             writer.beginRow();
             writer.column(cid);
@@ -948,6 +1062,69 @@ public class BulkDataGenerator {
             writer.columnPgArray(TrailPointCodec.encodeAll(points));
             writer.column(trailTypeOf(plan));
             writer.endRow();
+            return true;
+        }
+
+        /**
+         * opt2 轨迹行：按列名写入 {@code zdata_trail_fitting}（19 列），
+         * 轨迹点走 codec v2（delta + varint）二进制，cid 为 16 字节原始 md5。
+         */
+        private boolean writeOpt2(CopyRowWriter writer, TripPlan plan, String cid) throws Exception {
+            long rowId = opt2IdSeq.incrementAndGet();
+            // 主键/唯一键防撞：cid 叠加全局唯一 rowId 摘要，避免同车同秒行程重复导致 COPY 唯一约束失败
+            byte[] cidBytes = TrailPointBinaryCodec.parseUuid16(
+                    Hashing.md5Hex(cid + "|" + rowId));
+            if (cidBytes == null) {
+                return false;
+            }
+            byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV2(points,
+                    new TrailPointBinaryCodec.LocationResolver() {
+                        @Override
+                        public TrailPointBinaryCodec.ResolvedLocation resolve(TrailPoint point) {
+                            String lid = point.getLocationId();
+                            String code = point.getLocationCode();
+                            TrailPointBinaryCodec.ResolvedLocation loc =
+                                    lid != null ? opt2Context.locByCode.get(lid) : null;
+                            if (loc == null && code != null) {
+                                loc = opt2Context.locByCode.get(code);
+                            }
+                            if (loc == null && lid != null) {
+                                loc = opt2Context.locByName.get(lid);
+                            }
+                            if (loc == null && code != null) {
+                                loc = opt2Context.locByName.get(code);
+                            }
+                            // 与 Flink TrailFittingJdbcSink 一致：维表解析不到的点跳过
+                            return loc;
+                        }
+                    });
+            int pointCount = blob.length > 1 ? (blob[1] & 0xFF) : 0;
+            if (pointCount < 2) {
+                return false;
+            }
+            VehicleProfile vehicle = plan.getVehicle();
+            Payload p = opt2Payload;
+            p.reset();
+            p.put("big_id", rowId);
+            p.put("extime", plan.getExitTime());
+            p.put("entime", plan.getEntryTime());
+            p.put("en_station_id", opt2Context.tollByCode.get(plan.getEntryToll().getCode()));
+            p.put("ex_station_id", opt2Context.tollByCode.get(plan.getExitToll().getCode()));
+            p.put("en_lane_id", (short) (1 + Math.floorMod(plan.getSalt(), 6L)));
+            p.put("ex_lane_id", (short) (1 + Math.floorMod(plan.getSalt() / 7L, 6L)));
+            p.put("en_axle_count", (short) vehicle.getAxleCount());
+            p.put("en_vehicle_class", (short) vehicle.getVehicleClass());
+            p.put("ex_vehicle_class", (short) vehicle.getVehicleClass());
+            p.put("en_vehicle_type", (short) vehicle.getVehicleTypeCode());
+            p.put("ex_vehicle_type", (short) vehicle.getVehicleTypeCode());
+            p.put("en_weight", vehicle.getWeightKg());
+            p.put("ex_weight", vehicle.getWeightKg());
+            p.put("trail_type", (short) trailTypeOf(plan));
+            p.put("point_count", (short) pointCount);
+            p.put("plate", vehicle.getPlateNumber());
+            p.put("trailpoints_bin", blob);
+            p.put("cid", cidBytes);
+            writer.write(p);
             return true;
         }
 
@@ -1070,6 +1247,232 @@ public class BulkDataGenerator {
         LOG.debug("会话参数在目标库均不存在，已跳过: {}", java.util.Arrays.toString(nameValuePairs));
     }
 
+    // ------------------------------------------------------------------
+    // opt2 造数支持（主表 + 4 张 *_ext 扩展表 1:1）
+    // ------------------------------------------------------------------
+
+    /** opt2 造数上下文：映射器 / 扩展表结构 / 维表字典（generate 阶段加载一次，多 worker 只读共享）。 */
+    static final class Opt2Context {
+        final Opt2OdsMapper mapper;
+        final Map<String, TableSchema> extSchemas;
+        final Map<String, Integer> tollByCode;
+        final Map<String, TrailPointBinaryCodec.ResolvedLocation> locByCode;
+        final Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName;
+
+        Opt2Context(Opt2OdsMapper mapper, Map<String, TableSchema> extSchemas,
+                    Map<String, Integer> tollByCode,
+                    Map<String, TrailPointBinaryCodec.ResolvedLocation> locByCode,
+                    Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName) {
+            this.mapper = mapper;
+            this.extSchemas = extSchemas;
+            this.tollByCode = tollByCode;
+            this.locByCode = locByCode;
+            this.locByName = locByName;
+        }
+    }
+
+    /** 加载 opt2 映射字典（dim_* / opt2_code_map）、4 张 ext 表结构、收费站与位置映射。 */
+    private Opt2Context loadOpt2Context() throws Exception {
+        try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
+            Opt2OdsMapper.Dictionaries dict = Opt2OdsMapper.Dictionaries.load(conn, schema);
+            Opt2OdsMapper mapper = new Opt2OdsMapper(dict);
+            Map<String, TableSchema> extSchemas = new LinkedHashMap<String, TableSchema>();
+            for (String extTable : new String[]{
+                    "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext",
+                    "ods_lwzxsfsj_fee_records_01_ext",
+                    "ods_lwzxsfsj_fee_station_enter_01_ext",
+                    "ods_lwzxsfsj_fee_station_exit_01_ext"}) {
+                try {
+                    extSchemas.put(extTable, TableSchema.load(conn, schema, extTable, "big_id"));
+                } catch (SQLException e) {
+                    LOG.warn("opt2 ext 表不可用，跳过该扩展表: {} ({})", extTable, e.getMessage());
+                }
+            }
+            Map<String, Integer> tollByCode = new HashMap<String, Integer>();
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
+                while (rs.next()) {
+                    if (rs.getString(1) != null) {
+                        tollByCode.put(rs.getString(1), rs.getInt(2));
+                    }
+                }
+            }
+            Map<String, TrailPointBinaryCodec.ResolvedLocation> locByCode =
+                    new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
+            Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName =
+                    new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery(
+                         "SELECT location_code, name, location_id, lon, lat FROM " + schema + ".dim_location")) {
+                while (rs.next()) {
+                    String code = rs.getString(1);
+                    String name = rs.getString(2);
+                    Integer lon = rs.getObject(4) == null ? null : rs.getInt(4);
+                    Integer lat = rs.getObject(5) == null ? null : rs.getInt(5);
+                    TrailPointBinaryCodec.ResolvedLocation loc =
+                            new TrailPointBinaryCodec.ResolvedLocation(rs.getInt(3), lon, lat);
+                    if (code != null && !locByCode.containsKey(code)) {
+                        locByCode.put(code, loc);
+                    }
+                    if (name != null && !locByName.containsKey(name)) {
+                        locByName.put(name, loc);
+                    }
+                }
+            }
+            LOG.info("opt2 上下文就绪：ext 表 {} 张，收费站映射 {} 条，位置 code/name 映射 {} 条，码表域 {} 个",
+                    extSchemas.size(), tollByCode.size(), locByCode.size() + locByName.size(), dict.codeMap.size());
+            return new Opt2Context(mapper, extSchemas, tollByCode, locByCode, locByName);
+        }
+    }
+
+    /** 取一条 legacy payload 的业务采集时间（epoch 毫秒），与 Flink 侧 captureMs 口径一致。 */
+    private static long captureMsOf(StateType type, Map<String, Object> payload) {
+        Object v;
+        switch (type) {
+            case GANTRY_CAPTURE:
+            case STATION_CAPTURE:
+                v = payload.get("snapshottimeunix");
+                break;
+            case PROV_CAPTURE:
+                v = payload.get("headcapturetimeunix");
+                break;
+            case FEE_RECORD:
+                v = payload.get("transtime");
+                break;
+            case FEE_STATION_ENTER:
+                v = payload.get("entime");
+                break;
+            case FEE_STATION_EXIT:
+                v = payload.get("extime");
+                break;
+            case BORDER_WEIGHING:
+                v = payload.get("checktime");
+                break;
+            case SERVICE_AREA_CAPTURE:
+                v = payload.get("crosstime");
+                break;
+            default:
+                v = null;
+        }
+        if (v instanceof Number) {
+            return ((Number) v).longValue() * 1000L;
+        }
+        if (v != null) {
+            Instant inst = TimeSupport.parse(v.toString());
+            if (inst != null) {
+                return inst.toEpochMilli();
+            }
+        }
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * opt2 行写入器：legacy payload → opt2 主表行 + ext 行（同一 big_id），
+     * 按表名维护 COPY 通道与可复用 Payload，每个 worker 独占一个实例。
+     */
+    private final class Opt2RowWriter implements AutoCloseable {
+
+        private final Opt2Context ctx;
+        private final Map<String, AtomicLong> counters;
+        private final Map<String, Long> targets;
+        private final Map<String, TableSchema> schemas = new LinkedHashMap<String, TableSchema>();
+        private final Map<String, RowTarget> channels = new LinkedHashMap<String, RowTarget>();
+        private final Map<String, Payload> scratch = new LinkedHashMap<String, Payload>();
+        private final SnowflakeIdGenerator snowflake;
+
+        private Opt2RowWriter(Opt2Context ctx, Map<String, AtomicLong> counters, Map<String, Long> targets)
+                throws Exception {
+            this.ctx = ctx;
+            this.counters = counters;
+            this.targets = targets;
+            this.snowflake = new SnowflakeIdGenerator(opt2SnowflakeWorkerSeq.getAndIncrement());
+            try (Connection meta = DriverManager.getConnection(jdbcUrl, user, password)) {
+                for (String table : counters.keySet()) {
+                    String pk = table.contains("weight") ? "datauuid"
+                            : ("zdata_trail_fitting".equals(table) ? "cid" : "big_id");
+                    try {
+                        schemas.put(table, TableSchema.load(meta, schema, table, pk));
+                    } catch (SQLException e) {
+                        LOG.warn("opt2 表结构加载失败，跳过该表: {} ({})", table, e.getMessage());
+                    }
+                }
+            }
+        }
+
+        private void write(StateType type, Map<String, Object> payload) throws Exception {
+            long captureMs = captureMsOf(type, payload);
+            Opt2OdsMapper.Row row = type == StateType.BORDER_WEIGHING
+                    ? ctx.mapper.map(type, payload, captureMs, ctx.extSchemas)
+                    : ctx.mapper.mapLower(type, payload, captureMs, ctx.extSchemas);
+            // 用真实雪花发号替代 Opt2OdsMapper 的毫秒哈希低 22 位确定性 id：
+            // 千万级 COPY 无 ON CONFLICT 兜底，哈希碰撞会触发主键冲突并回滚整批事务。
+            long uniqueBigId = snowflake.nextId();
+            row.main.put("big_id", uniqueBigId);
+            String mainTable = type.table();
+            AtomicLong mainCounter = counters.get(mainTable);
+            if (mainCounter == null) {
+                return;
+            }
+            if (!reserve(mainCounter, targetOf(targets, mainTable))) {
+                return;
+            }
+            String extTable = Opt2OdsMapper.extTableOf(type);
+            AtomicLong extCounter = extTable == null ? null : counters.get(extTable);
+            if (extCounter != null && !reserve(extCounter, targetOf(targets, extTable))) {
+                mainCounter.decrementAndGet();
+                return;
+            }
+            writeRow(mainTable, row.main);
+            if (extCounter != null) {
+                Map<String, Object> ext = Opt2ExtFiller.fill(extTable, uniqueBigId, row.main);
+                if (row.ext != null) {
+                    ext.putAll(row.ext);
+                }
+                ext.put("big_id", uniqueBigId);
+                writeRow(extTable, ext);
+            }
+        }
+
+        private void writeRow(String table, Map<String, Object> values) throws Exception {
+            Payload p = scratch.get(table);
+            if (p == null) {
+                p = new Payload(table);
+                scratch.put(table, p);
+            } else {
+                p.reset();
+            }
+            for (Map.Entry<String, Object> e : values.entrySet()) {
+                if (e.getValue() != null) {
+                    p.put(e.getKey(), e.getValue());
+                }
+            }
+            RowTarget channel = channels.get(table);
+            if (channel == null) {
+                channel = openChannel(table, schemas.get(table));
+                channels.put(table, channel);
+            }
+            channel.write(p);
+        }
+
+        @Override
+        public void close() throws Exception {
+            Exception failure = null;
+            for (RowTarget channel : channels.values()) {
+                try {
+                    channel.close();
+                } catch (Exception e) {
+                    if (failure == null) {
+                        failure = e;
+                    }
+                }
+            }
+            channels.clear();
+            if (failure != null) {
+                throw failure;
+            }
+        }
+    }
+
     private boolean coreReached(Map<String, AtomicLong> counters, Map<String, Long> targets) {
         for (StateType type : CORE_TYPES) {
             AtomicLong counter = counters.get(type.table());
@@ -1123,7 +1526,7 @@ public class BulkDataGenerator {
                 final int slot = k;
                 futures.add(pool.submit(() -> {
                     try {
-                        fillSparseTable(type, network, target, counter, slot);
+                        fillSparseTable(type, network, targets, counters, target, counter, slot);
                     } catch (Exception e) {
                         throw new IllegalStateException("稀疏表补数失败: " + type.table(), e);
                     }
@@ -1137,7 +1540,8 @@ public class BulkDataGenerator {
         }
     }
 
-    private void fillSparseTable(StateType type, RoadNetwork network, long target, AtomicLong counter, int slot)
+    private void fillSparseTable(StateType type, RoadNetwork network, Map<String, Long> targets,
+                                 Map<String, AtomicLong> counters, long target, AtomicLong counter, int slot)
             throws Exception {
         if (dryRun) {
             Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
@@ -1157,6 +1561,10 @@ public class BulkDataGenerator {
                 generated++;
             }
             LOG.info("稀疏表补数完成(DRY-RUN): {} 新增 {} 行", type.table(), generated);
+            return;
+        }
+        if (opt2) {
+            fillSparseTableOpt2(type, network, targets, counters, counter, slot);
             return;
         }
         if (pipelined) {
@@ -1213,6 +1621,40 @@ public class BulkDataGenerator {
             conn.commit();
             LOG.info("稀疏表补数完成: {} 新增 {} 行", type.table(), generated);
         }
+    }
+
+    /** opt2 稀疏表补数：走与主循环相同的 Opt2RowWriter（主表 + ext 1:1）。 */
+    private void fillSparseTableOpt2(StateType type, RoadNetwork network, Map<String, Long> targets,
+                                     Map<String, AtomicLong> counters, AtomicLong counter, int slot)
+            throws Exception {
+        Random random = new Random(seed ^ (type.ordinal() * 0x9E3779B97F4A7C15L) ^ (slot * 0x2545F4914F6CDD1DL));
+        EventFactory factory = new EventFactory();
+        Instant end = dataEnd == null ? Instant.now().minusSeconds(12 * 3600L) : dataEnd;
+        Instant start = end.minusSeconds(days * 86400L);
+        long generated = 0L;
+        long lastLog = System.currentTimeMillis();
+        try (Opt2RowWriter ow = new Opt2RowWriter(opt2Context, counters, targets)) {
+            while (counter.get() < targetOf(targets, type.table())) {
+                Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
+                SimEvent event = sparseEvent(type, network, factory, random, time, end);
+                if (event == null) {
+                    continue;
+                }
+                long before = counter.get();
+                ow.write(type, event.getPayload());
+                if (counter.get() > before) {
+                    generated++;
+                } else {
+                    break;
+                }
+                if (System.currentTimeMillis() - lastLog > 30000L) {
+                    LOG.info("稀疏表(opt2) {} 已生成 {} 行（目标 {}）",
+                            type.table(), counter.get(), targetOf(targets, type.table()));
+                    lastLog = System.currentTimeMillis();
+                }
+            }
+        }
+        LOG.info("稀疏表补数完成(opt2): {} 新增 {} 行", type.table(), generated);
     }
 
     /**

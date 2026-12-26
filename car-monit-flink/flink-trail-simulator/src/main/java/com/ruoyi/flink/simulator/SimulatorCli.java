@@ -135,6 +135,8 @@ public final class SimulatorCli {
                     intOrNull(options.get("columnar-chunk-group-row-limit")));
             generator.withSkipAnalyze(Boolean.parseBoolean(options.getOrDefault("skip-analyze", "false")));
             generator.withDryRun(Boolean.parseBoolean(options.getOrDefault("dry-run", "false")));
+            generator.withOpt2(Boolean.parseBoolean(options.getOrDefault("opt2", "false")));
+            generator.withBulkTables(options.get("tables"));
             generator.withCopyFormat(options.getOrDefault("copy-format", "text"));
             generator.withFreeze(Boolean.parseBoolean(options.getOrDefault("freeze", "false")));
             generator.withFreezePipeline(
