@@ -148,15 +148,13 @@ public final class EsBackfillCli {
         }
         if ("trail".equals(spec.logicalName())) {
             // 轨迹文档要 point_count/首末点时间，但只需要数组长度和两端，不读整列
-            cols.append("coalesce(array_length(trailpoints,1),0) as point_count,")
-                    .append("(trailpoints[1]::json->>'captureTime') as first_capture_time,")
-                    .append("(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_capture_time,");
+            cols.append(Opt2ProjectionSource.trailSummarySelect());
         }
         for (String c : needed) {
             cols.append(quote(c)).append(',');
         }
         cols.setLength(cols.length() - 1);
-        String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        String sql = "SELECT " + cols + " FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ?";
         if ("trail".equals(spec.logicalName())) {
             // 轨迹表按 cid 正常只有一行（幂等 upsert），但历史数据/跨月修订可能留下多行。

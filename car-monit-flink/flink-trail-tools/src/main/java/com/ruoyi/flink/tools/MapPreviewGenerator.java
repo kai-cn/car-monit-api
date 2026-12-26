@@ -67,9 +67,10 @@ public final class MapPreviewGenerator {
 
     private static List<Track> loadTracks(Connection conn, String schema, int limit) throws Exception {
         List<Track> tracks = new ArrayList<Track>();
-        String sql = "SELECT cid, envehicleid, exvehicleid, entime, extime, trailtype, trailpoints"
+        String sql = "SELECT encode(cid, 'hex'), plate, plate, entime, extime, trail_type,"
+                + " jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)"
                 + " FROM " + schema + ".zdata_trail_fitting"
-                + " WHERE array_length(trailpoints, 1) >= 2 ORDER BY extime DESC LIMIT " + limit;
+                + " WHERE point_count >= 2 AND trailpoints_bin IS NOT NULL ORDER BY extime DESC LIMIT " + limit;
         try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 Track track = new Track();
@@ -78,7 +79,12 @@ public final class MapPreviewGenerator {
                 track.enterTime = String.valueOf(rs.getTimestamp(4));
                 track.exitTime = String.valueOf(rs.getTimestamp(5));
                 track.trailType = rs.getInt(6);
-                String[] elements = (String[]) rs.getArray(7).getArray();
+                String decoded = rs.getString(7);
+                com.fasterxml.jackson.databind.JsonNode arr = com.ruoyi.flink.common.util.Json.readTree(decoded);
+                String[] elements = new String[arr.size()];
+                for (int i = 0; i < arr.size(); i++) {
+                    elements[i] = arr.get(i).toString();
+                }
                 for (TrailPoint point : TrailPointCodec.decodeAll(elements)) {
                     if (point.getLon() != null && point.getLat() != null) {
                         track.points.add(point);

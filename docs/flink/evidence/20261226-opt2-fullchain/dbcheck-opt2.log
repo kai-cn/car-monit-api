@@ -1,0 +1,24 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/root/.m2/repository/com/ruoyi/flink-trail-simulator/1.0.0/flink-trail-simulator-1.0.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/root/.m2/repository/org/apache/logging/log4j/log4j-slf4j-impl/2.20.0/log4j-slf4j-impl-2.20.0.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-26 09:18:59.737 INFO  [main] DbCompatCli - 目标库: PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-26 09:18:59.739 INFO  [main] DbCompatCli - 数据库=traffic, 用户=postgres, 临时 schema=trail_check_1798247939477
+2026-12-26 09:18:59.749 INFO  [main] DbCompatCli - [OK] 创建临时 schema
+2026-12-26 09:18:59.810 INFO  [main] DbCompatCli - [OK] 复制 opt2 表结构到临时 schema
+2026-12-26 09:18:59.898 INFO  [main] DbCompatCli - [OK] codec v2 bytea 写入与 opt2_trailpoints_json 解码
+2026-12-26 09:18:59.906 INFO  [main] DbCompatCli - [OK] ON CONFLICT 幂等 upsert（opt2 ODS big_id）
+2026-12-26 09:18:59.915 INFO  [main] DbCompatCli - [OK] smallint 码表 outbox + jsonb 扩展列
+2026-12-26 09:18:59.917 INFO  [main] DbCompatCli - [OK] DELETE+INSERT 幂等（opt2 轨迹表）
+2026-12-26 09:18:59.924 INFO  [main] DbCompatCli - 临时 schema 已清理: trail_check_1798247939477
+
+==================== 目标库兼容性自检 ====================
+  [OK] 创建临时 schema
+  [OK] 复制 opt2 表结构到临时 schema
+  [OK] codec v2 bytea 写入与 opt2_trailpoints_json 解码
+  [OK] ON CONFLICT 幂等 upsert（opt2 ODS big_id）
+  [OK] smallint 码表 outbox + jsonb 扩展列
+  [OK] DELETE+INSERT 幂等（opt2 轨迹表）
+结论: PASS

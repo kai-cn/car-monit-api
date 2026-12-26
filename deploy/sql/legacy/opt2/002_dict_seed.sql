@@ -336,3 +336,16 @@ SELECT DISTINCT 'head_scene_type', headscenetype, headscenetypecode, '车头拍�
 FROM ods_rt_szdn_snapshot_flow_provcapture_addcode
 WHERE headscenetype IS NOT NULL AND headscenetypecode IS NOT NULL
 ON CONFLICT (domain, raw_value) DO NOTHING;
+
+-- 归档表码表域（ods_raw_event_archive 的 source_table / kafka_topic smallint 码）
+INSERT INTO opt2_code_map (domain, raw_value, code, note) VALUES
+  ('archive_source_table', 'ods_rt_szdn_snapshot_flow_addcode', 1, '门架抓拍'),
+  ('archive_source_table', 'ods_rt_szdn_snapshot_flow_provcapture_addcode', 2, '省界抓拍'),
+  ('archive_source_table', 'ods_rt_szdn_snapshot_flow_stationcapture_addcode', 3, '收费站抓拍'),
+  ('archive_source_table', 'ods_lwzxsfsj_fee_records_01', 4, '收费流水'),
+  ('archive_source_table', 'ods_lwzxsfsj_fee_station_enter_01', 5, '入口站流水'),
+  ('archive_source_table', 'ods_lwzxsfsj_fee_station_exit_01', 6, '出口站流水'),
+  ('archive_source_table', 'ods_szdn_province_border_vehicle_weight_newstructure', 7, '省界称重'),
+  ('archive_source_table', 'ods_cxzt_fwqclls', 8, '服务区流水'),
+  ('archive_kafka_topic', 'device-raw-data', 1, '默认原始数据 topic')
+ON CONFLICT DO NOTHING;

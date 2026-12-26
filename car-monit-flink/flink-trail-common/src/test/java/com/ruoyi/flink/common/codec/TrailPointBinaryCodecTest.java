@@ -171,6 +171,30 @@ class TrailPointBinaryCodecTest {
     }
 
     @Test
+    void nonUuidBusinessKeyFoldsDeterministicallyWithoutDroppingPoints() {
+        byte[] hex = TrailPointBinaryCodec.pointUuid16("a9735934-c7a2-4151-9fc8-d15fbe6a2c76");
+        assertThat(hex).isEqualTo(new byte[]{
+                (byte) 0xa9, (byte) 0x73, 0x59, 0x34, (byte) 0xc7, (byte) 0xa2, 0x41, 0x51,
+                (byte) 0x9f, (byte) 0xc8, (byte) 0xd1, 0x5f, (byte) 0xbe, 0x6a, (byte) 0x2c, 0x76});
+        byte[] folded1 = TrailPointBinaryCodec.pointUuid16("1029052209");
+        byte[] folded2 = TrailPointBinaryCodec.pointUuid16("1029052209");
+        byte[] other = TrailPointBinaryCodec.pointUuid16("E12345");
+        assertThat(folded1).hasSize(16).isEqualTo(folded2).isNotEqualTo(other);
+        assertThat(TrailPointBinaryCodec.parseUuid16("1029052209")).isNull(); // 严格 hex 解析保持原语义
+
+        TrailPoint p = new TrailPoint();
+        p.setPointUuid("1029052209");
+        p.setStateType(StateType.FEE_RECORD);
+        p.setCaptureTime(Instant.parse("2025-10-01T03:00:00Z"));
+        p.setLocationCode("gantry:G151736058000810010");
+        byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV2(
+                java.util.Collections.singletonList(p),
+                point -> new ResolvedLocation(1394, 115950411, 28823753));
+        assertThat(TrailPointBinaryCodec.decodeV2(blob)).hasSize(1);
+        assertThat(TrailPointBinaryCodec.decodeV2(blob).get(0).getUuid16()).isEqualTo(folded1);
+    }
+
+    @Test
     void rejectsBadInput() {
         assertThatThrownBy(() -> TrailPointBinaryCodec.decodeAny(new byte[]{9, 0}))
                 .isInstanceOf(IllegalArgumentException.class);

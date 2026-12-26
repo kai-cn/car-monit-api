@@ -222,7 +222,7 @@ public final class ConsistencyCli {
         String rowsExpr = "count(*)";
         String sql = "SELECT date_trunc('hour', " + quote(timeColumn) + ") AS bucket, " + countExpr
                 + " AS c, " + rowsExpr + " AS r FROM "
-                + quote(schema) + "." + quote(spec.physicalTable())
+                + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ? AND "
                 + quote(pk) + " IS NOT NULL GROUP BY 1";
         Map<Long, Long> dbBuckets = new TreeMap<Long, Long>();
@@ -303,7 +303,7 @@ public final class ConsistencyCli {
     /** 窗口内主键为空的行数：这些行永远进不了 ES，必须单列。 */
     private static long countUnsyncable(Connection conn, TableSpec spec, String schema,
                                         Instant from, Instant to) throws Exception {
-        String sql = "SELECT count(*) FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        String sql = "SELECT count(*) FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ? AND "
                 + quote(spec.keyColumn()) + " IS NULL";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -329,7 +329,7 @@ public final class ConsistencyCli {
         String select = "trail".equals(spec.logicalName())
                 ? "SELECT DISTINCT " + quote(pk)
                 : "SELECT " + quote(pk);
-        String sql = select + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        String sql = select + " FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(timeColumn) + " >= ? AND " + quote(timeColumn) + " < ?";
         long dbTotal = 0L;
         long nullKeys = 0L;
@@ -362,7 +362,7 @@ public final class ConsistencyCli {
         report.unsyncable = nullKeys > 0 ? countUnsyncable(conn, spec, schema, from, to) : 0L;
 
         // ---------- 反向：ES → DB ----------
-        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
+        String pkType = Opt2ProjectionSource.pkType(spec);
         long esTotal = reverseScan(client, conn, spec, schema, indexPattern, from, to, batch, report, maxDiff, pkType);
         report.esCount = esTotal;
         return report;
@@ -557,8 +557,7 @@ public final class ConsistencyCli {
         if (keys.isEmpty()) {
             return;
         }
-        String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + quote(schema) + "."
-                + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
+        String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + Opt2ProjectionSource.fromClause(spec, schema) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
         Set<String> existing = new LinkedHashSet<String>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setArray(1, (java.sql.Array) ("bigint".equals(pkType)
@@ -668,16 +667,14 @@ public final class ConsistencyCli {
             needed.add(spec.plateColumn());
         }
         if ("trail".equals(spec.logicalName())) {
-            cols.append("coalesce(array_length(trailpoints,1),0) as point_count,")
-                    .append("(trailpoints[1]::json->>'captureTime') as first_capture_time,")
-                    .append("(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_capture_time,");
+            cols.append(Opt2ProjectionSource.trailSummarySelect());
         }
         for (String c : needed) {
             cols.append(quote(c)).append(',');
         }
         cols.setLength(cols.length() - 1);
         // 上下界都必须有：只写下界会取到窗口之外的第一行，那些行本来就没回灌，会报成假缺失
-        String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        String sql = "SELECT " + cols + " FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(spec.timeColumn()) + " >= ? AND " + quote(spec.timeColumn()) + " < ?"
                 + " ORDER BY " + quote(spec.timeColumn()) + " LIMIT 1";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -834,16 +831,14 @@ public final class ConsistencyCli {
             needed.add(spec.plateColumn());
         }
         if ("trail".equals(spec.logicalName())) {
-            cols.append("coalesce(array_length(trailpoints,1),0) as point_count,")
-                    .append("(trailpoints[1]::json->>'captureTime') as first_capture_time,")
-                    .append("(trailpoints[array_length(trailpoints,1)]::json->>'captureTime') as last_capture_time,");
+            cols.append(Opt2ProjectionSource.trailSummarySelect());
         }
         for (String c : needed) {
             cols.append(quote(c)).append(',');
         }
         cols.setLength(cols.length() - 1);
-        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
-        String sql = "SELECT " + cols + " FROM " + quote(schema) + "." + quote(spec.physicalTable())
+        String pkType = Opt2ProjectionSource.pkType(spec);
+        String sql = "SELECT " + cols + " FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
         StringBuilder bulk = new StringBuilder(keys.size() * 512);
         List<String> docIds = new ArrayList<String>(keys.size());
@@ -972,9 +967,8 @@ public final class ConsistencyCli {
      */
     private static int deleteExtraDocs(EsHttpClient client, Connection conn, TableSpec spec, String schema,
                                        List<String> ids) throws Exception {
-        String pkType = pkType(conn, schema, spec.physicalTable(), spec.keyColumn());
-        String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + quote(schema) + "."
-                + quote(spec.physicalTable()) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
+        String pkType = Opt2ProjectionSource.pkType(spec);
+        String sql = "SELECT " + quote(spec.keyColumn()) + "::text FROM " + Opt2ProjectionSource.fromClause(spec, schema) + " WHERE " + quote(spec.keyColumn()) + " = ANY(?)";
         Set<String> stillExists = new LinkedHashSet<String>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setArray(1, (java.sql.Array) ("bigint".equals(pkType)

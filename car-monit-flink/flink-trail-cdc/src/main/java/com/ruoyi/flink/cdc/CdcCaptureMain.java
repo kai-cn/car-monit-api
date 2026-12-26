@@ -1,7 +1,7 @@
 /*
  * @description CDC 采集进程入口。两种模式：
  *              cdc    —— Debezium + pgoutput，监听 8 张 ODS 流水表；
- *              outbox —— 轮询 search_sync_outbox_v2，适用于 GaussDB 不支持逻辑解码的环境。
+ *              outbox —— 轮询 search_sync_outbox，适用于 GaussDB 不支持逻辑解码的环境。
  *              两种模式产出同一 v2 契约、同一组 Kafka topic。
  * @author deepseek-v4.1-flash
  * @date 2026-12-05

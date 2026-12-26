@@ -374,7 +374,7 @@ public final class TrailPointBinaryCodec {
                 if (loc == null) {
                     continue;
                 }
-                byte[] uuid = parseUuid16(point.getPointUuid());
+                byte[] uuid = pointUuid16(point.getPointUuid());
                 if (uuid == null) {
                     continue;
                 }
@@ -446,6 +446,31 @@ public final class TrailPointBinaryCodec {
                 return null;
             }
             out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
+    }
+
+    /**
+     * 轨迹点唯一键 → 16 字节：合法 32 位 hex（含连字符 UUID）原样解析，与离线迁移逐字节一致；
+     * 非 UUID 形态的业务主键（如收费流水 big_id、入口站 id=E12345）用确定性 MD5 折叠，
+     * 避免实时链路因 codec v2 固定 16 字节而静默丢点。
+     */
+    public static byte[] pointUuid16(String value) {
+        byte[] direct = parseUuid16(value);
+        if (direct != null) {
+            return direct;
+        }
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        java.util.UUID folded = java.util.UUID.nameUUIDFromBytes(
+                value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        byte[] out = new byte[16];
+        long hi = folded.getMostSignificantBits();
+        long lo = folded.getLeastSignificantBits();
+        for (int i = 0; i < 8; i++) {
+            out[i] = (byte) (hi >>> (56 - 8 * i));
+            out[8 + i] = (byte) (lo >>> (56 - 8 * i));
         }
         return out;
     }

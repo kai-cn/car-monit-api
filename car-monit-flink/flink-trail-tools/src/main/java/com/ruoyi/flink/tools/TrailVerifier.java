@@ -82,16 +82,20 @@ public class TrailVerifier {
                 + ".zdata_trail_fitting" + window + " GROUP BY cid HAVING count(*) > 1) t");
         report.incompleteRows = count("SELECT count(*) FROM " + schema
                 + ".zdata_trail_fitting" + (window.isEmpty() ? " WHERE" : window + " AND")
-                + " (trailpoints IS NULL OR array_length(trailpoints, 1) < 1)");
-        report.typeDistribution = distribution("SELECT trailtype, count(*) FROM " + schema
-                + ".zdata_trail_fitting" + window + " GROUP BY trailtype");
+                + " (trailpoints_bin IS NULL OR point_count IS NULL OR point_count < 1)");
+        report.typeDistribution = distribution("SELECT trail_type, count(*) FROM " + schema
+                + ".zdata_trail_fitting" + window + " GROUP BY trail_type");
         report.archiveCount = safeCount("SELECT count(*) FROM " + schema + ".ods_raw_event_archive");
         // v2 口径：v2 outbox 与轨迹行同事务写入，事件只承载轨迹表变更，可按 table_name 精确过滤。
         // 注意 safeCount 会把「表不存在」吞成 -1，因此调用方必须区分「0 行」和「表缺失」。
+        String trailOutboxFilter = " WHERE table_name = (SELECT code FROM " + schema
+                + ".opt2_code_map WHERE domain='outbox_table' AND raw_value='zdata_trail_fitting' LIMIT 1)";
         report.outboxCount = safeCount("SELECT count(*) FROM " + schema
-                + ".search_sync_outbox_v2 WHERE table_name = 'zdata_trail_fitting'");
+                + ".search_sync_outbox" + trailOutboxFilter);
         report.outboxPending = safeCount("SELECT count(*) FROM " + schema
-                + ".search_sync_outbox_v2 WHERE table_name = 'zdata_trail_fitting' AND status = 'PENDING'");
+                + ".search_sync_outbox" + trailOutboxFilter
+                + " AND status = (SELECT code FROM " + schema
+                + ".opt2_code_map WHERE domain='outbox_status' AND raw_value='PENDING' LIMIT 1)");
 
         verifyRows(report);
         buildChecks(report);
@@ -102,7 +106,8 @@ public class TrailVerifier {
         String where = recentMinutes > 0
                 ? " WHERE extime >= now() - interval '" + recentMinutes + " minutes'"
                 : "";
-        String sql = "SELECT cid, entime, extime, entollstationid, extollstationid, trailtype, trailpoints"
+        String sql = "SELECT encode(cid, 'hex'), entime, extime, en_station_id::text, ex_station_id::text,"
+                + " trail_type, jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)"
                 + " FROM " + schema + ".zdata_trail_fitting" + where + " ORDER BY extime";
         // 逐行流式读取：默认 fetchSize=0 会把整个结果集（含 text[] 轨迹点）读进堆，
         // 1000 万行时必然 OOM。autocommit=false 是 PG 驱动启用游标的必要条件。
@@ -117,20 +122,26 @@ public class TrailVerifier {
             while (rs.next()) {
                 trails++;
                 String cid = rs.getString(1);
-                String[] elements = (String[]) rs.getArray(7).getArray();
-                totalPoints += elements.length;
-                if (elements.length == 0) {
-                    addError(report, "EMPTY_TRAILPOINTS", cid + " 的 trailpoints 为空数组");
+                String decoded = rs.getString(7);
+                JsonNode arrayNode;
+                try {
+                    arrayNode = decoded == null ? null : Json.readTree(decoded);
+                } catch (Exception e) {
+                    addError(report, "BAD_POINT_JSON", cid + " opt2_trailpoints_json 输出非 JSON: " + cid);
                     continue;
                 }
-                if (elements.length > 0 && elements[0].trim().startsWith("[")) {
-                    addError(report, "NESTED_JSON_ARRAY", cid + " 把整个 JSON 数组塞进了单个数组元素");
+                if (arrayNode == null || !arrayNode.isArray() || arrayNode.size() == 0) {
+                    addError(report, "EMPTY_TRAILPOINTS", cid + " 的轨迹点数组为空");
+                    continue;
                 }
-                List<TrailPoint> points = new ArrayList<TrailPoint>(elements.length);
-                for (String element : elements) {
+                int elementCount = arrayNode.size();
+                totalPoints += elementCount;
+                List<TrailPoint> points = new ArrayList<TrailPoint>(elementCount);
+                for (JsonNode nodeEl : arrayNode) {
+                    String element = nodeEl.toString();
                     JsonNode node = null;
                     try {
-                        node = Json.readTree(element);
+                        node = nodeEl.isObject() ? nodeEl : Json.readTree(element);
                     } catch (Exception e) {
                         addError(report, "BAD_POINT_JSON", cid + " 元素不是合法 JSON: " + preview(element));
                         continue;
@@ -258,6 +269,9 @@ public class TrailVerifier {
             // 各 ODS 表的时间列名不同（snapshottime / transtime / entime / extime / ...），
             // 统一用表上的主时间列过滤；没有时间列的表退化为全表计数（当前 8 张表都有）。
             String col = type.eventTimeField();
+            if ("checkTime".equals(col)) {
+                col = "check_time"; // opt2 列名为小写下划线
+            }
             // checkTime 这类驼峰列名在 DDL 里是带引号建的，不加引号会被折成 checktime 而报列不存在
             // （BUG-12：windowed 计数曾因此静默返回 -1）。
             String ref = col == null ? null

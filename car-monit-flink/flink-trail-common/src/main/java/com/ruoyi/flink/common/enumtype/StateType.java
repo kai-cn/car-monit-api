@@ -89,6 +89,8 @@ public enum StateType {
             int idx = prefix.indexOf(':');
             byPrefix.put((idx >= 0 ? prefix.substring(idx + 1) : prefix).toLowerCase(), type);
         }
+        // 历史兼容：SQL 解码函数早期输出 ZdTrails:ServiceArea，规范存储态为 ZdTrails:ServiceAreaCapture
+        byPrefix.put("servicearea", SERVICE_AREA_CAPTURE);
         BY_CODE = Collections.unmodifiableMap(byCode);
         BY_POINT_PREFIX = Collections.unmodifiableMap(byPrefix);
     }

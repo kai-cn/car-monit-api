@@ -149,7 +149,7 @@ BEGIN
       WHEN 2 THEN 'ZdTrails:StationCapture'
       WHEN 3 THEN 'ZdTrails:ProvCapture'
       WHEN 4 THEN 'ZdTrails:BorderWeighing'
-      WHEN 5 THEN 'ZdTrails:ServiceArea'
+      WHEN 5 THEN 'ZdTrails:ServiceAreaCapture'
       ELSE 'ZdTrails:GantryCapture' END;
 
     loc_code := NULL;

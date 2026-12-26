@@ -1,15 +1,18 @@
 /*
- * @description 原始流水入库 Sink。按 information_schema 自省列结构，把 payload 中同名列写入对应 ODS 表，
- *              并追加一份全量 JSON 归档（ods_raw_event_archive），解决两个生产问题：
- *              1) ODS 表列会随厂商升级增删，硬编码列清单必然失效；
- *              2) Kafka 保留期有限，超出保留期的回放/补算需要原始事件归档。
+ * @description 原始流水入库 Sink（opt2 表结构 + 39 号扩展表 + opt2 归档表）。
+ *              Kafka 报文的 legacy payload 先经 Opt2OdsMapper 转成 opt2 列值：
+ *              1) 8 张 ODS 主表按业务自然键幂等写入（先删后插）；
+ *              2) 4 张 *_ext 扩展表以同一确定性 big_id 1:1 按需写入（全空行不写），与主表同事务提交；
+ *              3) 原始事件以 zlib 压缩写入 ods_raw_event_archive（payload_z，payload_codec=1）。
+ *              保留原有「批量预校验 → 整批写 → 失败降级逐条隔离 + DLQ + 拒绝率熔断」容错机制。
  * @author deepseek-v4.1-flash
- * @date 2026-12-02
+ * @date 2026-12-02（2026-12-26 opt2 / 39 号全链路适配）
  */
 package com.ruoyi.flink.job.sink;
 
 import com.ruoyi.flink.common.config.PipelineOptions;
 import com.ruoyi.flink.common.enumtype.StateType;
+import com.ruoyi.flink.common.jdbc.Opt2OdsMapper;
 import com.ruoyi.flink.common.jdbc.TableSchema;
 import com.ruoyi.flink.common.model.StandardEvent;
 import com.ruoyi.flink.common.util.Json;
@@ -25,32 +28,32 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * ODS 原始流水写入。
+ * ODS 原始流水写入（opt2）。
  */
 public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardEvent> {
 
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(RawOdsJdbcSink.class);
 
-    private static final Map<StateType, String> PRIMARY_KEYS = new EnumMap<StateType, String>(StateType.class);
+    private static final List<StateType> OPT2_SOURCES = new ArrayList<StateType>();
 
     static {
-        PRIMARY_KEYS.put(StateType.GANTRY_CAPTURE, "big_id");
-        PRIMARY_KEYS.put(StateType.PROV_CAPTURE, "big_id");
-        PRIMARY_KEYS.put(StateType.STATION_CAPTURE, "big_id");
-        PRIMARY_KEYS.put(StateType.FEE_RECORD, "big_id");
-        PRIMARY_KEYS.put(StateType.FEE_STATION_ENTER, "big_id");
-        PRIMARY_KEYS.put(StateType.FEE_STATION_EXIT, "big_id");
-        PRIMARY_KEYS.put(StateType.BORDER_WEIGHING, "datauuid");
-        PRIMARY_KEYS.put(StateType.SERVICE_AREA_CAPTURE, "big_id");
+        OPT2_SOURCES.add(StateType.GANTRY_CAPTURE);
+        OPT2_SOURCES.add(StateType.PROV_CAPTURE);
+        OPT2_SOURCES.add(StateType.STATION_CAPTURE);
+        OPT2_SOURCES.add(StateType.FEE_RECORD);
+        OPT2_SOURCES.add(StateType.FEE_STATION_ENTER);
+        OPT2_SOURCES.add(StateType.FEE_STATION_EXIT);
+        OPT2_SOURCES.add(StateType.BORDER_WEIGHING);
+        OPT2_SOURCES.add(StateType.SERVICE_AREA_CAPTURE);
     }
 
     private final PipelineOptions options;
@@ -58,24 +61,24 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
     private final long flushIntervalMs;
 
     private transient Connection connection;
+    private transient Opt2OdsMapper mapper;
     private transient Map<StateType, TableSchema> schemas;
     private transient Map<StateType, PreparedStatement> statements;
-    /**
-     * 幂等删除语句：仅对「列存历史 + 行存热区」的表启用。
-     * <p>这类表父表没有唯一索引（columnar 分区建不了），ON CONFLICT 会直接报
-     * 「there is no unique or exclusion constraint matching the ON CONFLICT specification」，
-     * 整批事件被拒、归档为 0。改为「按主键 + 热区下界先删后插」。
-     */
     private transient Map<StateType, PreparedStatement> deleteStatements;
+    private transient Map<String, TableSchema> extSchemas;
+    private transient Map<String, PreparedStatement> extStatements;
+    private transient Map<String, PreparedStatement> extDeleteStatements;
+    private transient Map<StateType, PreparedStatement> extNaturalDeletes;
     private transient PreparedStatement archiveStmt;
     private transient List<StandardEvent> buffer;
+    private transient Map<StandardEvent, Opt2OdsMapper.Row> preparedRows;
+    private transient Map<StandardEvent, Object[]> preparedMainValues;
+    private transient Map<StandardEvent, Object[]> preparedExtValues;
     private transient long lastFlushAt;
     private transient Counter writtenCounter;
     private transient Counter rejectedCounter;
     private transient boolean archiveEnabled;
-    /** BUG-06 第二层：拒绝率滑窗熔断（预校验与数据库级拒绝都计入）。 */
     private transient RejectionCircuitBreaker breaker;
-    /** BUG-06 收尾：入库侧拒绝记录落 DLQ topic（不再只写日志/指标）。 */
     private transient DlqPublisher dlqPublisher;
 
     public RawOdsJdbcSink(PipelineOptions options) {
@@ -103,63 +106,137 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
     }
 
     private void init(WriterInitContext context) throws Exception {
-        Class.forName("org.postgresql.Driver");
-        connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
-        connection.setAutoCommit(false);
-        schemas = new LinkedHashMap<StateType, TableSchema>();
-        statements = new LinkedHashMap<StateType, PreparedStatement>();
-        deleteStatements = new LinkedHashMap<StateType, PreparedStatement>();
-        for (Map.Entry<StateType, String> entry : PRIMARY_KEYS.entrySet()) {
-            try {
-                TableSchema schema = TableSchema.load(connection, options.schema(),
-                        entry.getKey().table(), entry.getValue());
-                schemas.put(entry.getKey(), schema);
-                statements.put(entry.getKey(), connection.prepareStatement(schema.insertSql()));
-                if (!schema.upsertSupported()) {
-                    deleteStatements.put(entry.getKey(), connection.prepareStatement(schema.deleteSql()));
-                    LOG.info("表 {}.{} 不支持 ON CONFLICT（分区表无唯一索引，列存分区限制），改走 DELETE+INSERT，热区下界={}",
-                            options.schema(), entry.getKey().table(), schema.getHotFloor());
-                }
-            } catch (SQLException e) {
-                // 单表缺失不应阻断整条链路：其余来源仍可入库与拼接
-                LOG.warn("ODS 表不可用，跳过该来源: {} ({})", entry.getKey().table(), e.getMessage());
-            }
-        }
-        if (statements.isEmpty()) {
-            throw new IllegalStateException("没有任何 ODS 表可用，请检查 schema 与建表脚本");
-        }
-        archiveEnabled = options.getBoolean("sink.raw.archive.enabled");
-        if (archiveEnabled) {
-            try {
-                archiveStmt = connection.prepareStatement(
-                        "INSERT INTO " + options.schema() + ".ods_raw_event_archive"
-                                + " (event_id, state_type, source_table, plate_key, plate_raw, capture_time,"
-                                + " ingest_time, location_code, payload, kafka_topic, kafka_partition, kafka_offset)"
-                                + " VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?,?) ON CONFLICT (event_id) DO NOTHING");
-            } catch (SQLException e) {
-                LOG.warn("原始归档表不可用，归档关闭: {}", e.getMessage());
-                archiveEnabled = false;
-            }
-        }
-        buffer = new ArrayList<StandardEvent>(batchSize);
-        lastFlushAt = System.currentTimeMillis();
+        initCore();
         writtenCounter = context.metricGroup().counter("raw.rows.written");
         rejectedCounter = context.metricGroup().counter("raw.rows.rejected");
-        breaker = new RejectionCircuitBreaker(
-                Integer.parseInt(options.get("sink.circuit.window", "1000")),
-                Integer.parseInt(options.get("sink.circuit.min-events", "200")),
-                Double.parseDouble(options.get("sink.circuit.reject-ratio", "0.5")));
         String dlqTopic = options.get("kafka.topic.dlq", "trail-invalid-dlq");
         if (Boolean.parseBoolean(options.get("sink.reject.dlq.enabled", "true")) && dlqTopic != null && !dlqTopic.isEmpty()) {
             dlqPublisher = new DlqPublisher(options.kafkaBootstrap(), dlqTopic,
                     "ods-reject-dlq-" + context.getTaskInfo().getIndexOfThisSubtask());
             dlqPublisher.open();
         } else {
-            LOG.warn("入库侧拒绝记录不落 DLQ（sink.reject.dlq.enabled=false 或未配置 topic）——拒绝将只有日志/指标痕迹");
+            LOG.warn("入库侧拒绝记录不落 DLQ（sink.reject.dlq.enabled=false）");
         }
     }
 
-    /** cancel/close 阶段的限时 flush：超时即放弃在途批次，绝不让 task 关闭线程无限阻塞。 */
+    /** 集成测试入口：不走 Flink WriterInitContext，直接连真实库初始化。 */
+    void initForTest(int subtask) throws Exception {
+        initCore();
+    }
+
+    private void initCore() throws Exception {
+        Class.forName("org.postgresql.Driver");
+        connection = DriverManager.getConnection(options.jdbcUrl(), options.jdbcUser(), options.jdbcPassword());
+        connection.setAutoCommit(false);
+        String schemaName = options.schema();
+
+        Opt2OdsMapper.Dictionaries dict = Opt2OdsMapper.Dictionaries.load(connection, schemaName);
+        mapper = new Opt2OdsMapper(dict);
+
+        schemas = new EnumMap<StateType, TableSchema>(StateType.class);
+        statements = new EnumMap<StateType, PreparedStatement>(StateType.class);
+        deleteStatements = new EnumMap<StateType, PreparedStatement>(StateType.class);
+        for (StateType type : OPT2_SOURCES) {
+            try {
+                TableSchema ts = TableSchema.load(connection, schemaName, type.table(), "big_id");
+                schemas.put(type, ts);
+                statements.put(type, connection.prepareStatement(ts.insertSql()));
+                deleteStatements.put(type, connection.prepareStatement(naturalDeleteSql(schemaName, type)));
+            } catch (SQLException e) {
+                LOG.warn("opt2 ODS 表不可用，跳过该来源: {} ({})", type.table(), e.getMessage());
+            }
+        }
+        if (statements.isEmpty()) {
+            throw new IllegalStateException("没有任何 opt2 ODS 表可用，请检查 schema 与迁移结果");
+        }
+
+        extSchemas = new HashMap<String, TableSchema>();
+        extStatements = new HashMap<String, PreparedStatement>();
+        extDeleteStatements = new HashMap<String, PreparedStatement>();
+        extNaturalDeletes = new EnumMap<StateType, PreparedStatement>(StateType.class);
+        for (String extTable : new String[]{
+                "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext",
+                "ods_lwzxsfsj_fee_records_01_ext",
+                "ods_lwzxsfsj_fee_station_enter_01_ext",
+                "ods_lwzxsfsj_fee_station_exit_01_ext"}) {
+            try {
+                TableSchema es = TableSchema.load(connection, schemaName, extTable, "big_id");
+                extSchemas.put(extTable, es);
+                extStatements.put(extTable, connection.prepareStatement(es.insertSql()));
+                extDeleteStatements.put(extTable, connection.prepareStatement(
+                        "DELETE FROM " + schemaName + "." + extTable + " WHERE big_id = ?"));
+            } catch (SQLException e) {
+                LOG.warn("opt2 ext 表不可用，跳过该扩展表写入: {} ({})", extTable, e.getMessage());
+            }
+        }
+
+        // 主表按业务自然键重放时 big_id 可能变化，需先清掉旧主行关联的同 big_id 扩展行，避免孤儿 ext。
+        for (StateType type : new StateType[]{
+                StateType.PROV_CAPTURE, StateType.FEE_RECORD,
+                StateType.FEE_STATION_ENTER, StateType.FEE_STATION_EXIT}) {
+            String extTable = Opt2OdsMapper.extTableOf(type);
+            if (extSchemas.containsKey(extTable)) {
+                extNaturalDeletes.put(type, connection.prepareStatement(
+                        "DELETE FROM " + schemaName + "." + extTable + " WHERE big_id IN ("
+                                + "SELECT big_id FROM " + schemaName + "." + type.table()
+                                + naturalDeleteSql(schemaName, type).substring(("DELETE FROM " + schemaName + "." + type.table()).length())
+                                + ")"));
+            }
+        }
+
+        archiveEnabled = options.getBoolean("sink.raw.archive.enabled");
+        if (archiveEnabled) {
+            try {
+                archiveStmt = connection.prepareStatement(
+                        "INSERT INTO " + schemaName + ".ods_raw_event_archive"
+                                + " (big_id, capture_time, ingest_time, created_at, kafka_offset, location_code,"
+                                + " state_type, source_table, payload_codec, kafka_topic, kafka_partition,"
+                                + " plate_raw, payload_z, event_id)"
+                                + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?::uuid) ON CONFLICT (event_id) DO NOTHING");
+            } catch (SQLException e) {
+                LOG.warn("原始归档表不可用，归档关闭: {}", e.getMessage());
+                archiveEnabled = false;
+            }
+        }
+        buffer = new ArrayList<StandardEvent>(batchSize);
+        preparedRows = new HashMap<StandardEvent, Opt2OdsMapper.Row>();
+        preparedMainValues = new HashMap<StandardEvent, Object[]>();
+        preparedExtValues = new HashMap<StandardEvent, Object[]>();
+        lastFlushAt = System.currentTimeMillis();
+        breaker = new RejectionCircuitBreaker(
+                Integer.parseInt(options.get("sink.circuit.window", "1000")),
+                Integer.parseInt(options.get("sink.circuit.min-events", "200")),
+                Double.parseDouble(options.get("sink.circuit.reject-ratio", "0.5")));
+        LOG.info("ODS Sink 就绪（opt2）: 主表 {} 张，ext 表 {} 张，归档={}", schemas.size(), extStatements.size(), archiveEnabled);
+    }
+
+    /** 主表业务自然键幂等删除 SQL（重放/订正同一业务记录时先删后插，不产生重复行）。 */
+    private static String naturalDeleteSql(String schemaName, StateType type) {
+        String from = "DELETE FROM " + schemaName + "." + type.table();
+        switch (type) {
+            case FEE_RECORD:
+                return from + " WHERE plate = ? AND transtime = ?::timestamp";
+            case FEE_STATION_ENTER:
+                return from + " WHERE plate = ? AND entime = ?::timestamp";
+            case FEE_STATION_EXIT:
+                return from + " WHERE plate = ? AND extime = ?::timestamp";
+            default:
+                return from + " WHERE datauuid = ?::uuid";
+        }
+    }
+
+    private void bindNaturalDelete(PreparedStatement del, StateType type, Map<String, Object> main)
+            throws SQLException {
+        if (type == StateType.FEE_RECORD || type == StateType.FEE_STATION_ENTER || type == StateType.FEE_STATION_EXIT) {
+            del.setObject(1, main.get("plate"));
+            Object time = type == StateType.FEE_RECORD ? main.get("transtime")
+                    : (type == StateType.FEE_STATION_ENTER ? main.get("entime") : main.get("extime"));
+            del.setObject(2, time);
+        } else {
+            del.setObject(1, main.get("datauuid"));
+        }
+    }
+
     private void flushWithTimeout() throws Exception {
         if (buffer.isEmpty()) {
             return;
@@ -189,20 +266,6 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         }
     }
 
-    /**
-     * 低流量尾批兜底：invoke 的定时 flush 只有在「下一条消息到达」时才会检查
-     * （{@code now - lastFlushAt >= flushIntervalMs}）。当一批数据不足 batchSize 且
-     * 后续长时间没有新消息时，这批数据会一直留在内存里，表现为「Kafka lag=0、
-     * DLQ 正常，但 ODS/归档查不到」——2026-12-07 实测 131 条对抗消息只落库 2 条。
-     *
-     * <p>checkpoint 每 30s 一次，在 snapshotState 里同步 flush，可保证尾批最迟
-     * 一个 checkpoint 周期内可见；失败会抛给作业，由 checkpoint 回放，不会静默丢失。</p>
-     */
-    /**
-     * checkpoint 前由 runtime 调用（{@code SinkWriterOperator.prepareSnapshotPreBarrier}），
-     * 与 1.x 的 {@code CheckpointedFunction.snapshotState} 等价：尾批必须在 barrier 之前落库，
-     * 否则「Kafka lag=0 但库里查不到」。
-     */
     @Override
     public void flush(boolean endOfInput) throws IOException {
         try {
@@ -218,24 +281,23 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         }
         List<StandardEvent> pending = new ArrayList<StandardEvent>(buffer);
         buffer.clear();
+        clearPrepared();
 
-        // ---------- BUG-06 第一层：入库前类型预校验 ----------
-        // 类型垃圾（如 big_id 收到非数字串）在进数据库之前就隔离出来，
-        // 不再依赖 executeBatch 报错才发现——后者会拖垮整批 200 条正常流水，
-        // 且 checkpoint 回放必然把同一毒丸再次读出（无限失败循环的根源）。
         List<StandardEvent> writable = new ArrayList<StandardEvent>(pending.size());
-        int preRejected = 0;
         for (StandardEvent event : pending) {
             TableSchema schema = schemas.get(event.getStateType());
             if (schema == null) {
-                // 该来源的表不可用（open 时已告警跳过），保留原行为：不计熔断
-                writable.add(event);
                 continue;
             }
-            String err = schema.validate(schema.values(event.getPayload()));
+            Opt2OdsMapper.Row row = mapper.map(event.getStateType(), event.getPayload(),
+                    event.getCaptureTime() == null ? System.currentTimeMillis() : event.getCaptureTime().toEpochMilli(),
+                    extSchemas);
+            Object[] mainValues = schema.fitLength(schema.values(row.main));
+            String err = schema.validate(mainValues);
             if (err != null) {
-                preRejected++;
-                rejectedCounter.inc();
+                if (rejectedCounter != null) {
+                    rejectedCounter.inc();
+                }
                 breaker.recordReject();
                 publishDlq(event, "PREVALIDATE_TYPE_MISMATCH", err);
                 LOG.error("原始流水预校验拒绝（不入库）: eventId={}, stateType={}, kafka={}-{}, err={}",
@@ -243,10 +305,28 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
                         event.getKafkaTopic(), event.getKafkaOffset(), err);
                 continue;
             }
+            Object[] extValues = null;
+            String extTable = Opt2OdsMapper.extTableOf(event.getStateType());
+            if (row.ext != null && extTable != null && extSchemas.get(extTable) != null) {
+                TableSchema es = extSchemas.get(extTable);
+                extValues = es.fitLength(es.values(row.ext));
+                String extErr = es.validate(extValues);
+                if (extErr != null) {
+                    LOG.warn("ext 行预校验失败，仅写主表（保留主行不丢数据）: eventId={}, ext={}, err={}",
+                            event.getEventId(), extTable, extErr);
+                    extValues = null;
+                }
+            }
+            preparedRows.put(event, row);
+            preparedMainValues.put(event, mainValues);
+            if (extValues != null) {
+                preparedExtValues.put(event, extValues);
+            }
             writable.add(event);
         }
         if (writable.isEmpty()) {
             lastFlushAt = System.currentTimeMillis();
+            clearPrepared();
             tripIfNeeded("预校验");
             return;
         }
@@ -254,20 +334,16 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         try {
             writeBatch(writable);
             connection.commit();
-            writtenCounter.inc(writable.size());
+            if (writtenCounter != null) {
+                writtenCounter.inc(writable.size());
+            }
             for (int i = 0; i < writable.size(); i++) {
                 breaker.recordOk();
             }
             lastFlushAt = System.currentTimeMillis();
         } catch (SQLException e) {
-            // 批量写入失败：整批已随事务回滚。此处**不能**直接抛出让作业失败——
-            // 只要一条脏数据（例如字段超长、越界值漏网）就能让整批 200 条正常流水一起丢，
-            // 且 checkpoint 回放会把同一条毒丸再次读出，形成无限失败循环（实测 BUG-06）。
-            // 降级为逐条写入：把坏记录隔离出来，好记录照常入库。
             LOG.error("原始流水批量写入失败，降级逐条重试: size={}, err={}", writable.size(), e.getMessage());
             safeRollback();
-            // executeBatch 失败后语句里的批次仍然存在，必须清空：
-            // 否则下一轮 addBatch 会把这条毒丸一起带上，形成"每 200 条重试一次"的慢性死亡。
             clearBatches();
             int ok = 0;
             int rejected = 0;
@@ -280,30 +356,45 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
                 } catch (SQLException one) {
                     rejected++;
                     safeRollback();
-                    rejectedCounter.inc();
+                    if (rejectedCounter != null) {
+                        rejectedCounter.inc();
+                    }
                     breaker.recordReject();
-                    // 拒绝记录必须落 DLQ（可回放、可聚合告警），日志只是辅助痕迹
                     publishDlq(event, "JDBC_WRITE_REJECTED", one.getMessage());
-                    LOG.error("原始流水被拒绝（已隔离+进DLQ，不影响同批其他记录）: eventId={}, stateType={}, plate={}, kafka={}-{}, err={}",
-                            event.getEventId(), event.getStateType(), event.getPlateRaw(),
-                            event.getKafkaTopic(), event.getKafkaOffset(), one.getMessage());
+                    LOG.error("原始流水被拒绝（已隔离+进DLQ，不影响同批其他记录）: eventId={}, stateType={}, plate={}, err={}",
+                            event.getEventId(), event.getStateType(), event.getPlateRaw(), one.getMessage());
                 }
             }
-            writtenCounter.inc(ok);
+            if (writtenCounter != null) {
+                writtenCounter.inc(ok);
+            }
             lastFlushAt = System.currentTimeMillis();
             if (rejected > 0 && ok == 0) {
-                // 整批都是脏数据时仍然失败：这不是单条毒丸，而是系统性错误（表结构漂移/权限/连接）
                 throw new IllegalStateException("原始流水整批写入失败，请检查表结构与权限", e);
             }
             LOG.warn("原始流水降级写入完成: 成功={}, 拒绝={}", ok, rejected);
+        } finally {
+            clearPrepared();
         }
-        // ---------- BUG-06 第二层：毒丸熔断 ----------
-        // 本批处理完后统一检查：拒绝率（预校验 + DB 级）超阈值即熔断，
-        // 宁可作业变红让人介入，也不能静默丢弃大面积数据。
         tripIfNeeded("入库");
     }
 
-    /** 熔断检查：触发即抛异常，作业失败 → checkpoint 重启 → 告警介入。 */
+    private void clearPrepared() {
+        if (preparedRows != null) {
+            preparedRows.clear();
+        }
+        if (preparedMainValues != null) {
+            preparedMainValues.clear();
+        }
+        if (preparedExtValues != null) {
+            preparedExtValues.clear();
+        }
+    }
+
+    private Opt2OdsMapper.Row rowOf(StandardEvent event) {
+        return preparedRows.get(event);
+    }
+
     private void tripIfNeeded(String phase) {
         if (breaker.tripped()) {
             throw new IllegalStateException(String.format(
@@ -314,7 +405,6 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         }
     }
 
-    /** 拒绝记录发 DLQ topic；发送失败即抛（与 KafkaDlqSink 同语义：不静默丢拒绝记录）。 */
     private void publishDlq(StandardEvent event, String errorCode, String message) {
         if (dlqPublisher == null) {
             return;
@@ -333,121 +423,120 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
     }
 
     private void writeBatch(List<StandardEvent> events) throws SQLException {
-        Map<StateType, List<StandardEvent>> grouped = new EnumMap<StateType, List<StandardEvent>>(StateType.class);
+        Map<StateType, List<StandardEvent>> grouped =
+                new EnumMap<StateType, List<StandardEvent>>(StateType.class);
         for (StandardEvent event : events) {
-            grouped.computeIfAbsent(event.getStateType(), k -> new ArrayList<StandardEvent>()).add(event);
+            if (statements.containsKey(event.getStateType()) && rowOf(event) != null) {
+                grouped.computeIfAbsent(event.getStateType(), k -> new ArrayList<StandardEvent>()).add(event);
+            }
         }
         for (Map.Entry<StateType, List<StandardEvent>> entry : grouped.entrySet()) {
-            PreparedStatement ps = statements.get(entry.getKey());
-            TableSchema schema = schemas.get(entry.getKey());
-            if (ps == null) {
-                continue;
-            }
-            PreparedStatement del = deleteStatements == null ? null : deleteStatements.get(entry.getKey());
-            int pkIndex = schema.primaryKeyIndex();
+            StateType type = entry.getKey();
+            PreparedStatement ps = statements.get(type);
+            PreparedStatement del = deleteStatements.get(type);
+            String extTable = Opt2OdsMapper.extTableOf(type);
+            PreparedStatement extPs = extTable == null ? null : extStatements.get(extTable);
+            PreparedStatement extDel = extTable == null ? null : extDeleteStatements.get(extTable);
+            PreparedStatement extNaturalDel = extNaturalDeletes.get(type);
+            int extBatchCount = 0;
+
             for (StandardEvent event : entry.getValue()) {
-                Object[] values = schema.values(event.getPayload());
-                if (del != null && pkIndex >= 0) {
-                    bindDelete(del, schema, values[pkIndex]);
-                    del.addBatch();
+                Opt2OdsMapper.Row row = rowOf(event);
+                if (extNaturalDel != null) {
+                    bindNaturalDelete(extNaturalDel, type, row.main);
+                    extNaturalDel.addBatch();
                 }
-                bind(ps, values);
+                bindNaturalDelete(del, type, row.main);
+                del.addBatch();
+                bind(ps, preparedMainValues.get(event));
                 ps.addBatch();
+                if (extPs != null && preparedExtValues.get(event) != null) {
+                    extDel.setLong(1, row.bigId);
+                    extDel.addBatch();
+                    bind(extPs, preparedExtValues.get(event));
+                    extPs.addBatch();
+                    extBatchCount++;
+                }
                 if (archiveEnabled) {
                     bindArchive(event);
                 }
             }
-            // 先删后插：同一事务内，重复投递/重放不会产生第二份行
-            if (del != null) {
-                del.executeBatch();
+            if (extNaturalDel != null) {
+                extNaturalDel.executeBatch();
             }
+            del.executeBatch();
             ps.executeBatch();
+            if (extPs != null && extBatchCount > 0) {
+                extDel.executeBatch();
+                extPs.executeBatch();
+            }
         }
-        if (archiveEnabled) {
+        if (archiveEnabled && archiveStmt != null) {
             archiveStmt.executeBatch();
         }
     }
 
-    /** 单条写入（降级路径）。归档表同样单条写，避免归档失败连带业务行回滚。 */
     private void writeOne(StandardEvent event) throws SQLException {
         PreparedStatement ps = statements.get(event.getStateType());
-        TableSchema schema = schemas.get(event.getStateType());
         if (ps == null) {
             return;
         }
-        Object[] values = schema.values(event.getPayload());
-        PreparedStatement del = deleteStatements == null ? null : deleteStatements.get(event.getStateType());
-        int pkIndex = schema.primaryKeyIndex();
-        if (del != null && pkIndex >= 0) {
-            bindDelete(del, schema, values[pkIndex]);
-            del.executeUpdate();
+        Opt2OdsMapper.Row row = rowOf(event);
+        Object[] mainValues = preparedMainValues.get(event);
+        PreparedStatement del = deleteStatements.get(event.getStateType());
+        PreparedStatement extNaturalDel = extNaturalDeletes.get(event.getStateType());
+        if (extNaturalDel != null) {
+            bindNaturalDelete(extNaturalDel, event.getStateType(), row.main);
+            extNaturalDel.executeUpdate();
         }
-        bind(ps, values);
+        bindNaturalDelete(del, event.getStateType(), row.main);
+        del.executeUpdate();
+        bind(ps, mainValues);
         ps.executeUpdate();
+
+        String extTable = Opt2OdsMapper.extTableOf(event.getStateType());
+        Object[] extValues = preparedExtValues.get(event);
+        if (extTable != null && row.ext != null && extValues != null && extStatements.get(extTable) != null) {
+            PreparedStatement extDel = extDeleteStatements.get(extTable);
+            extDel.setLong(1, row.bigId);
+            extDel.executeUpdate();
+            bind(extStatements.get(extTable), extValues);
+            extStatements.get(extTable).executeUpdate();
+        }
         if (archiveEnabled) {
             bindArchive(event);
             archiveStmt.executeBatch();
         }
     }
 
-    /** 绑定幂等删除参数：主键 + （分区表）热区下界，后者保证 columnar 分区被裁剪掉。 */
-    private void bindDelete(PreparedStatement ps, TableSchema schema, Object pkValue) throws SQLException {
-        ps.setObject(1, pkValue);
-        if (schema.getPartitionColumn() != null) {
-            ps.setTimestamp(2, schema.getHotFloor() == null
-                    ? new java.sql.Timestamp(0L) : schema.getHotFloor());
-        }
-    }
-
-    private void safeRollback() {
-        try {
-            connection.rollback();
-        } catch (SQLException ignore) {
-            // 连接已断开时由上层重启恢复，这里不再二次抛出
-        }
-    }
-
-    /** 清空所有语句的待执行批次，用于 executeBatch 失败后的降级路径。 */
-    private void clearBatches() {
-        for (PreparedStatement ps : statements.values()) {
-            try {
-                ps.clearBatch();
-            } catch (SQLException ignore) {
-                // 单条语句清空失败不影响其他语句
-            }
-        }
-        if (deleteStatements != null) {
-            for (PreparedStatement ps : deleteStatements.values()) {
-                try {
-                    ps.clearBatch();
-                } catch (SQLException ignore) {
-                    // 同上
-                }
-            }
-        }
-        if (archiveStmt != null) {
-            try {
-                archiveStmt.clearBatch();
-            } catch (SQLException ignore) {
-                // 同上
-            }
-        }
-    }
-
     private void bindArchive(StandardEvent event) throws SQLException {
-        archiveStmt.setString(1, event.getEventId());
-        archiveStmt.setString(2, event.getStateType().code());
-        archiveStmt.setString(3, event.getSourceTable());
-        archiveStmt.setString(4, event.getPlateKey());
-        archiveStmt.setString(5, event.getPlateRaw());
-        archiveStmt.setTimestamp(6, Timestamp.from(event.getCaptureTime()));
-        archiveStmt.setTimestamp(7, Timestamp.from(event.getIngestTime() == null
-                ? java.time.Instant.now() : event.getIngestTime()));
-        archiveStmt.setString(8, event.getLocationCode());
-        archiveStmt.setString(9, Json.write(event.getPayload()));
-        archiveStmt.setString(10, event.getKafkaTopic() == null ? options.rawTopic() : event.getKafkaTopic());
-        archiveStmt.setInt(11, event.getKafkaPartition());
-        archiveStmt.setLong(12, event.getKafkaOffset());
+        long captureMs = event.getCaptureTime() == null ? System.currentTimeMillis() : event.getCaptureTime().toEpochMilli();
+        long ingestMs = event.getIngestTime() == null ? System.currentTimeMillis() : event.getIngestTime().toEpochMilli();
+        Map<String, Object> a = mapper.archiveRow(event.getStateType(), event.getPayload(), captureMs, ingestMs,
+                event.getKafkaTopic(), event.getKafkaPartition(), event.getKafkaOffset(),
+                event.getLocationCode(), event.getEventId());
+        archiveStmt.setLong(1, ((Number) a.get("big_id")).longValue());
+        archiveStmt.setObject(2, a.get("capture_time"));
+        archiveStmt.setObject(3, a.get("ingest_time"));
+        archiveStmt.setObject(4, a.get("created_at"));
+        archiveStmt.setLong(5, ((Number) a.get("kafka_offset")).longValue());
+        if (a.get("location_code") == null) {
+            archiveStmt.setNull(6, Types.INTEGER);
+        } else {
+            archiveStmt.setInt(6, ((Number) a.get("location_code")).intValue());
+        }
+        archiveStmt.setShort(7, ((Number) a.get("state_type")).shortValue());
+        archiveStmt.setShort(8, ((Number) a.get("source_table")).shortValue());
+        archiveStmt.setShort(9, ((Number) a.get("payload_codec")).shortValue());
+        archiveStmt.setShort(10, ((Number) a.get("kafka_topic")).shortValue());
+        archiveStmt.setShort(11, ((Number) a.get("kafka_partition")).shortValue());
+        if (a.get("plate_raw") == null) {
+            archiveStmt.setNull(12, Types.VARCHAR);
+        } else {
+            archiveStmt.setString(12, String.valueOf(a.get("plate_raw")));
+        }
+        archiveStmt.setBytes(13, (byte[]) a.get("payload_z"));
+        archiveStmt.setString(14, String.valueOf(a.get("event_id")));
         archiveStmt.addBatch();
     }
 
@@ -457,32 +546,85 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         }
     }
 
+    private void safeRollback() {
+        try {
+            connection.rollback();
+        } catch (SQLException ignore) {
+            // 忽略
+        }
+    }
+
+    private void clearBatches() {
+        clearBatchGroup(statements);
+        clearBatchGroup(deleteStatements);
+        clearBatchGroup(extStatements);
+        clearBatchGroup(extDeleteStatements);
+        clearBatchGroup(extNaturalDeletes);
+        if (archiveStmt != null) {
+            try {
+                archiveStmt.clearBatch();
+            } catch (SQLException ignore) {
+                // 忽略
+            }
+        }
+    }
+
+    private static void clearBatchGroup(Map<?, PreparedStatement> map) {
+        if (map == null) {
+            return;
+        }
+        for (PreparedStatement ps : map.values()) {
+            try {
+                ps.clearBatch();
+            } catch (SQLException ignore) {
+                // 忽略
+            }
+        }
+    }
+
     @Override
     public void close() throws Exception {
         try {
-            // cancel 阶段的最后一次 flush 必须限时：DB 慢或连接僵死时若让 task 线程阻塞在
-            // flush 上，slot 永不释放，后续作业会因 slot 不足整体停摆（2026-12-07 实测卡死 3 分钟以上，
-            // 且被清库的数据会在数分钟后复活，污染对抗断言）。
-            // 在途数据由 checkpoint 恢复 + 幂等 upsert 兜底，放弃的只是最后一次未提交批次。
             flushWithTimeout();
         } finally {
-            if (statements != null) {
-                for (PreparedStatement ps : statements.values()) {
-                    try {
-                        ps.close();
-                    } catch (SQLException ignored) {
-                        // 关闭阶段忽略
-                    }
-                }
-            }
-            if (archiveStmt != null) {
-                archiveStmt.close();
-            }
-            if (dlqPublisher != null) {
-                dlqPublisher.close();
-            }
-            if (connection != null) {
+            closeQuietly();
+        }
+    }
+
+    private void closeQuietly() {
+        closeGroup(statements);
+        closeGroup(deleteStatements);
+        closeGroup(extStatements);
+        closeGroup(extDeleteStatements);
+        closeGroup(extNaturalDeletes);
+        closeQuietly(archiveStmt);
+        if (dlqPublisher != null) {
+            dlqPublisher.close();
+        }
+        if (connection != null) {
+            try {
                 connection.close();
+            } catch (SQLException ignore) {
+                // 忽略
+            }
+        }
+    }
+
+    private static void closeGroup(Map<?, PreparedStatement> map) {
+        if (map == null) {
+            return;
+        }
+        for (PreparedStatement ps : map.values()) {
+            closeQuietly(ps);
+        }
+    }
+
+    private static void closeQuietly(PreparedStatement ps) {
+        if (ps != null) {
+            try {
+                ps.close();
+            } catch (SQLException ignore) {
+                // 忽略
             }
         }
     }

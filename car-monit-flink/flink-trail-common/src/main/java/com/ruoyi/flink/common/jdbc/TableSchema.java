@@ -111,6 +111,19 @@ public class TableSchema {
             if (value == null) {
                 return nullable ? null : "非空列[" + name + "]值缺失";
             }
+            String t0 = dataType.toLowerCase(Locale.ROOT);
+            if (t0.contains("bytea")) {
+                return value instanceof byte[] ? null : "二进制列[" + name + "]收到非 byte[] 值";
+            }
+            if (t0.equals("uuid")) {
+                if (value instanceof String && value.toString().matches("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")) {
+                    return null;
+                }
+                return "UUID列[" + name + "]收到非法 UUID: " + String.valueOf(value);
+            }
+            if (t0.equals("jsonb") || t0.equals("json")) {
+                return null;
+            }
             // 长度预校验：varchar(n) 超长会让 PostgreSQL 拒绝整批，且毒丸会在 checkpoint
             // 回放时反复出现。文本列按字符数比较（与 PostgreSQL varchar 语义一致）。
             if (maxLength > 0) {
@@ -218,6 +231,15 @@ public class TableSchema {
         /** PostgreSQL/GaussDB 显式类型转换，避免 setString 写入整型列时报类型不匹配。 */
         public String castType() {
             String type = dataType.toLowerCase(Locale.ROOT);
+            if (type.contains("bytea")) {
+                return "bytea";
+            }
+            if (type.contains("jsonb") || type.equals("json")) {
+                return "jsonb";
+            }
+            if (type.equals("uuid")) {
+                return "uuid";
+            }
             if (type.contains("timestamp")) {
                 return "timestamp";
             }
@@ -661,6 +683,21 @@ public class TableSchema {
                 value = lookupIgnoreCase(payload, column.getName());
             }
             values[i] = normalize(value);
+        }
+        return values;
+    }
+
+    /** 按列声明的 varchar(n) 最大长度截断超长文本，避免批量 INSERT 因超长整批失败。 */
+    public Object[] fitLength(Object[] values) {
+        if (values == null) {
+            return null;
+        }
+        for (int i = 0; i < Math.min(values.length, columns.size()); i++) {
+            Object v = values[i];
+            Column c = columns.get(i);
+            if (v instanceof String && c.maxLength > 0 && ((String) v).length() > c.maxLength) {
+                values[i] = ((String) v).substring(0, c.maxLength);
+            }
         }
         return values;
     }

@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.sql.Array;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.Timestamp;
@@ -48,6 +49,7 @@ public final class DbCompatCli {
         String sqlDir = opts.getOrDefault("sql-dir", "deploy/sql");
         boolean keep = Boolean.parseBoolean(opts.getOrDefault("keep-schema", "false"));
         boolean embedded = Boolean.parseBoolean(opts.getOrDefault("embedded", "false"));
+        boolean opt2 = Boolean.parseBoolean(opts.getOrDefault("opt2", "false"));
         if (embedded) {
             // 无目标库凭据时用内嵌 PG 自检工具链本身（CI 与本地都能跑），
             // 但它只能证明 DDL 在 PostgreSQL 方言下成立，不能替代 GaussDB 验证
@@ -56,7 +58,7 @@ public final class DbCompatCli {
                 copy.put("jdbc-url", pg.jdbcUrl());
                 copy.put("jdbc-user", "postgres");
                 copy.put("jdbc-password", "");
-                return check(copy, sqlDir, keep);
+                return check(copy, sqlDir, keep, opt2);
             } catch (Exception e) {
                 System.err.println("内嵌库启动失败: " + e.getMessage());
                 return 1;
@@ -67,10 +69,10 @@ public final class DbCompatCli {
             System.err.println("或用 --embedded=true 在本机内嵌 PG 上自检工具链");
             return 2;
         }
-        return check(opts, sqlDir, keep);
+        return check(opts, sqlDir, keep, opt2);
     }
 
-    private static int check(Map<String, String> opts, String sqlDir, boolean keep) {
+    private static int check(Map<String, String> opts, String sqlDir, boolean keep, boolean opt2) {
         String url = opts.get("jdbc-url");
         String user = opts.getOrDefault("jdbc-user", "gaussdb");
         String password = opts.getOrDefault("jdbc-password", "");
@@ -96,13 +98,25 @@ public final class DbCompatCli {
                         st.execute("CREATE SCHEMA " + schema);
                     }
                 });
-                ok &= record(results, "执行 deploy/sql 全部 DDL", () -> applyDdl(conn, sqlDir, schema));
-                ok &= record(results, "text[] 数组写入与回读", () -> probeTextArray(conn, schema));
-                ok &= record(results, "ON CONFLICT 幂等 upsert（ODS big_id）", () -> probeUpsert(conn, schema));
-                ok &= record(results, "DELETE+INSERT 幂等（轨迹表无唯一键）", () -> probeDeleteInsert(conn, schema));
-                ok &= record(results, "RANGE 分区创建与裁剪", () -> probePartition(conn, schema));
-                ok &= record(results, "unnest + json 取值（API 侧逃费分析用法）", () -> probeUnnestJson(conn, schema));
-                ok &= record(results, "array_length / md5 / interval 函数", () -> probeFunctions(conn, schema));
+                if (opt2) {
+                    ok &= record(results, "复制 opt2 表结构到临时 schema", () -> applyOpt2Ddl(conn, schema));
+                    ok &= record(results, "codec v2 bytea 写入与 opt2_trailpoints_json 解码",
+                            () -> probeOpt2Codec(conn, schema));
+                    ok &= record(results, "ON CONFLICT 幂等 upsert（opt2 ODS big_id）",
+                            () -> probeOpt2Upsert(conn, schema));
+                    ok &= record(results, "smallint 码表 outbox + jsonb 扩展列",
+                            () -> probeOpt2OutboxAndJsonb(conn, schema));
+                    ok &= record(results, "DELETE+INSERT 幂等（opt2 轨迹表）",
+                            () -> probeOpt2DeleteInsert(conn, schema));
+                } else {
+                    ok &= record(results, "执行 deploy/sql 全部 DDL", () -> applyDdl(conn, sqlDir, schema));
+                    ok &= record(results, "text[] 数组写入与回读", () -> probeTextArray(conn, schema));
+                    ok &= record(results, "ON CONFLICT 幂等 upsert（ODS big_id）", () -> probeUpsert(conn, schema));
+                    ok &= record(results, "DELETE+INSERT 幂等（轨迹表无唯一键）", () -> probeDeleteInsert(conn, schema));
+                    ok &= record(results, "RANGE 分区创建与裁剪", () -> probePartition(conn, schema));
+                    ok &= record(results, "unnest + json 取值（API 侧逃费分析用法）", () -> probeUnnestJson(conn, schema));
+                    ok &= record(results, "array_length / md5 / interval 函数", () -> probeFunctions(conn, schema));
+                }
             } finally {
                 if (!keep) {
                     try (Statement st = conn.createStatement()) {
@@ -167,6 +181,109 @@ public final class DbCompatCli {
         }
     }
 
+    /** opt2 模式：从 jl_data01 复制表结构（含主键、索引），不触碰业务数据。 */
+    private static void applyOpt2Ddl(Connection conn, String schema) throws Exception {
+        String[] tables = {
+                "dim_location", "dim_section", "dim_toll", "opt2_code_map",
+                "ods_rt_szdn_snapshot_flow_addcode", "ods_lwzxsfsj_fee_station_exit_01_ext",
+                "zdata_trail_fitting", "search_sync_outbox"
+        };
+        try (Statement st = conn.createStatement()) {
+            for (String t : tables) {
+                st.execute("CREATE TABLE " + schema + "." + t + " (LIKE jl_data01." + t + " INCLUDING ALL)");
+            }
+            st.execute("INSERT INTO " + schema + ".opt2_code_map SELECT * FROM jl_data01.opt2_code_map");
+            st.execute("INSERT INTO " + schema + ".dim_location SELECT * FROM jl_data01.dim_location");
+            st.execute("INSERT INTO " + schema + ".dim_section SELECT * FROM jl_data01.dim_section");
+        }
+    }
+
+    /** codec v2 字节流写入与 SQL 解码函数回环（probe 点取 dim_location 第一行）。 */
+    private static void probeOpt2Codec(Connection conn, String schema) throws Exception {
+        int locId;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT location_id FROM " + schema + ".dim_location ORDER BY location_id LIMIT 1")) {
+            if (!rs.next()) {
+                throw new IllegalStateException("dim_location 为空");
+            }
+            locId = rs.getInt(1);
+        }
+        byte[] blob = com.ruoyi.flink.common.codec.TrailPointBinaryCodec.encodeV2(
+                java.util.Collections.singletonList(
+                        new com.ruoyi.flink.common.codec.TrailPointBinaryCodec.BinaryPoint(
+                                1760000000000L, new byte[16], locId, 116017576, 26701669, 66, 1, 1, 0)));
+        try (PreparedStatement ps = conn.prepareStatement("INSERT INTO " + schema
+                + ".zdata_trail_fitting (big_id, cid, extime, trail_type, point_count, plate, trailpoints_bin)"
+                + " VALUES (223273958768640000, decode('00112233445566778899aabbccddeeff','hex'), TIMESTAMP '2026-12-02 12:00:00', 1, 1, '赣A12345', ?)")) {
+            ps.setBytes(1, blob);
+            ps.executeUpdate();
+        }
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT point_count, jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)"
+                     + " FROM " + schema + ".zdata_trail_fitting")) {
+            if (!rs.next() || rs.getInt(1) != 1) {
+                throw new IllegalStateException("codec v2 写入回读失败");
+            }
+            com.fasterxml.jackson.databind.JsonNode arr = com.ruoyi.flink.common.util.Json.readTree(rs.getString(2));
+            if (!arr.isArray() || arr.size() != 1 || arr.get(0).path("stateType").asText().indexOf("ZdTrails:") != 0) {
+                throw new IllegalStateException("SQL 解码输出不符: " + rs.getString(2));
+            }
+        }
+    }
+
+    private static void probeOpt2Upsert(Connection conn, String schema) throws Exception {
+        String sql = "INSERT INTO " + schema + ".ods_rt_szdn_snapshot_flow_addcode "
+                + "(big_id, snapshottime, plate, gantry_id) VALUES (223273958768640001, TIMESTAMP '2026-12-02 10:00:00', '赣A12345', 101) "
+                + "ON CONFLICT (big_id) DO UPDATE SET plate = EXCLUDED.plate, gantry_id = EXCLUDED.gantry_id";
+        try (Statement st = conn.createStatement()) {
+            st.execute(sql);
+            st.execute(sql.replace("'赣A12345'", "'赣B67890'"));
+            try (ResultSet rs = st.executeQuery("SELECT count(*), max(plate) FROM "
+                    + schema + ".ods_rt_szdn_snapshot_flow_addcode WHERE big_id = 223273958768640001")) {
+                rs.next();
+                if (rs.getInt(1) != 1 || !"赣B67890".equals(rs.getString(2))) {
+                    throw new IllegalStateException("opt2 upsert 回读不符");
+                }
+            }
+        }
+    }
+
+    private static void probeOpt2OutboxAndJsonb(Connection conn, String schema) throws Exception {
+        try (Statement st = conn.createStatement()) {
+            st.execute("INSERT INTO " + schema + ".ods_lwzxsfsj_fee_station_exit_01_ext "
+                    + "(big_id, split_province) VALUES (1, '[{\"province\":\"36\"}]'::jsonb)");
+            st.execute("INSERT INTO " + schema + ".search_sync_outbox "
+                    + "(id, event_time, created_at, table_name, op, schema_version, status, pk, payload) "
+                    + "SELECT 1, now(), now(), code, "
+                    + "(SELECT code FROM " + schema + ".opt2_code_map WHERE domain='outbox_op' AND raw_value='U' LIMIT 1), "
+                    + "2, (SELECT code FROM " + schema + ".opt2_code_map WHERE domain='outbox_status' AND raw_value='PENDING' LIMIT 1), "
+                    + "'probe', '{}' FROM " + schema + ".opt2_code_map "
+                    + "WHERE domain='outbox_table' AND raw_value='zdata_trail_fitting' LIMIT 1");
+            try (ResultSet rs = st.executeQuery("SELECT o.table_name, o.status, "
+                    + "(SELECT code FROM " + schema + ".opt2_code_map WHERE domain='outbox_status' AND raw_value='PENDING'), "
+                    + "e.split_province->0->>'province' "
+                    + "FROM " + schema + ".search_sync_outbox o, " + schema + ".ods_lwzxsfsj_fee_station_exit_01_ext e")) {
+                if (!rs.next() || rs.getShort(1) != 2 || rs.getShort(2) != rs.getShort(3) || !"36".equals(rs.getString(4))) {
+                    throw new IllegalStateException("opt2 outbox 码表或 jsonb 回读不符");
+                }
+            }
+        }
+    }
+
+    private static void probeOpt2DeleteInsert(Connection conn, String schema) throws Exception {
+        String delete = "DELETE FROM " + schema + ".zdata_trail_fitting "
+                + "WHERE cid = decode('00112233445566778899aabbccddeeff','hex')";
+        try (Statement st = conn.createStatement()) {
+            st.execute(delete);
+            try (ResultSet rs = st.executeQuery("SELECT count(*) FROM " + schema + ".zdata_trail_fitting")) {
+                rs.next();
+                if (rs.getInt(1) != 0) {
+                    throw new IllegalStateException("opt2 按 cid 删除失败");
+                }
+            }
+        }
+    }
+
     private static void probeTextArray(Connection conn, String schema) throws Exception {
         String json1 = "{\"captureTime\":\"2026-12-02T10:00:00.000+08:00\",\"stateType\":\"ZdTrails:FeeRecord\","
                 + "\"platenumber\":\"赣A12345\",\"pointUuid\":\"p1\",\"lon\":\"115.9\",\"lat\":\"28.6\"}";
@@ -199,7 +316,7 @@ public final class DbCompatCli {
      */
     private static void probeUpsert(Connection conn, String schema) throws Exception {
         String sql = "INSERT INTO " + schema + ".ods_rt_szdn_snapshot_flow_addcode "
-                + "(big_id, platenumber, gantrycode) VALUES ('probe-big-id', '赣A12345', 'G0001') "
+                + "(big_id, platenumber, gantrycode) VALUES (223273958768640001, '赣A12345', 'G0001') "
                 + "ON CONFLICT (big_id) DO UPDATE SET platenumber = EXCLUDED.platenumber, "
                 + "gantrycode = EXCLUDED.gantrycode";
         try (Statement st = conn.createStatement()) {
@@ -208,7 +325,7 @@ public final class DbCompatCli {
         }
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery("SELECT count(*), max(platenumber) FROM "
-                     + schema + ".ods_rt_szdn_snapshot_flow_addcode WHERE big_id = 'probe-big-id'")) {
+                     + schema + ".ods_rt_szdn_snapshot_flow_addcode WHERE big_id = 223273958768640001")) {
             rs.next();
             if (rs.getInt(1) != 1) {
                 throw new IllegalStateException("upsert 后行数=" + rs.getInt(1) + "，应为 1");

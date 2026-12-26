@@ -1,6 +1,6 @@
 /*
- * @description Outbox Relay（v2）：轮询 search_sync_outbox_v2，发 Kafka，成功后置 SENT。
- *              与 legacy 的 OutboxRelayService 物理隔离（不同表），避免两个 relay 抢单。
+ * @description Outbox Relay（opt2）：轮询 opt2 search_sync_outbox（smallint 码表），发 Kafka，成功后置 SENT。
+ *              table_name/op/status 经 opt2_code_map 反查/映射；幂等键为确定性 UUID event_id，id 作版本序。
  *              至少一次：先 send().get() 成功，再更新状态；崩溃重放由版本幂等吸收。
  * @author deepseek-v4.1-flash
  * @date 2026-12-05
@@ -55,7 +55,7 @@ public final class OutboxRelay implements AutoCloseable {
     }
 
     public void run() throws Exception {
-        LOG.info("Outbox relay(v2) 已启动，batch={}", batch);
+        LOG.info("Outbox relay(opt2) 已启动，batch={}", batch);
         while (running) {
             int n;
             inPoll = true;
@@ -74,20 +74,20 @@ public final class OutboxRelay implements AutoCloseable {
                 Thread.sleep(200);
             }
         }
-        LOG.info("Outbox relay(v2) 已停止");
+        LOG.info("Outbox relay(opt2) 已停止");
     }
 
     @SuppressWarnings("unchecked")
     private int pollOnce() throws Exception {
-        // version 一起读出来：版本号在**写入侧**由 DEFAULT nextval(version_seq) 分配，
-        // relay 只透传、绝不自取。为什么必须这样——
-        // ① 若在 relay 取号：FOR UPDATE SKIP LOCKED 把一批行切给多个实例后，取号顺序
-        //    与提交顺序无关，同一 pk 的 id=6 可能拿到比 id=5 更小的版本，旧内容覆盖新内容；
-        // ② 若用 epoch*10^12+id：outbox 表被 TRUNCATE/DROP 重建后 id 从 1 重来，
-        //    版本原地重复，ES 全 409 且被并进 dedup_drop，零告警；
-        // ③ 写入侧分配则天然与事务提交同序，且序列不随表重建重置。
-        String sql = "SELECT id,event_id,table_name,pk,op,event_time,payload,\"version\" FROM " + schema
-                + ".search_sync_outbox_v2 WHERE status='PENDING' ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED";
+        // opt2 search_sync_outbox：table_name/op/status 为 smallint 码，经 opt2_code_map 反查原始值；
+        // id 为写入侧分配的雪花 ID（单调且唯一），直接作为 external version 与 sourceSeq。
+        String sql = "SELECT o.id, o.event_id::text, tm.raw_value, o.pk, om.raw_value, o.event_time, o.payload, o.id"
+                + " FROM " + schema + ".search_sync_outbox o"
+                + " JOIN " + schema + ".opt2_code_map tm ON tm.domain='outbox_table' AND tm.code=o.table_name"
+                + " LEFT JOIN " + schema + ".opt2_code_map om ON om.domain='outbox_op' AND om.code=o.op"
+                + " WHERE o.status = (SELECT cm.code FROM " + schema
+                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='PENDING' LIMIT 1)"
+                + " ORDER BY o.id LIMIT ? FOR UPDATE OF o SKIP LOCKED";
         List<Object[]> rows = new ArrayList<Object[]>();
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, batch);
@@ -160,7 +160,9 @@ public final class OutboxRelay implements AutoCloseable {
 
     private void markSent(long id) throws Exception {
         try (PreparedStatement ps = connection.prepareStatement("UPDATE " + schema
-                + ".search_sync_outbox_v2 SET status='SENT', sent_at=now() WHERE id=?")) {
+                + ".search_sync_outbox SET status=(SELECT cm.code FROM " + schema
+                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='SENT' LIMIT 1),"
+                + " sent_at=now(), retry_count=0, last_error=NULL WHERE id=?")) {
             ps.setLong(1, id);
             ps.executeUpdate();
         }
@@ -168,8 +170,10 @@ public final class OutboxRelay implements AutoCloseable {
 
     private void markFailed(long id, String error) throws Exception {
         try (PreparedStatement ps = connection.prepareStatement("UPDATE " + schema
-                + ".search_sync_outbox_v2 SET status='FAILED', retry_count=retry_count+1, last_error=? WHERE id=?")) {
-            ps.setString(1, error.length() > 480 ? error.substring(0, 480) : error);
+                + ".search_sync_outbox SET status=(SELECT cm.code FROM " + schema
+                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='FAILED' LIMIT 1),"
+                + " retry_count=retry_count+1, last_error=? WHERE id=?")) {
+            ps.setString(1, error.length() > 180 ? error.substring(0, 180) : error);
             ps.setLong(2, id);
             ps.executeUpdate();
         }
