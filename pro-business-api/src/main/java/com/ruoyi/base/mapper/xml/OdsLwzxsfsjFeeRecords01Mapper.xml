@@ -309,7 +309,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
             <if test="ratefitcount != null"> and (t.rate_fit_count) = #{ratefitcount}</if>
             <if test="rateversion != null and rateversion != ''"> and (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) = #{rateversion}</if>
             <if test="gradeLevel != null"> and (t.grade_level) = #{gradeLevel}</if>
-            <if test="vehicleplate != null and vehicleplate != ''"> and t.plate like concat('%', #{vehicleplate}, '%')</if>
+            <if test="vehicleplate != null and vehicleplate != ''"> and t.plate = #{vehicleplate}</if>
             <if test="vehicleclass != null and vehicleclass != ''"> and (t.vehicle_class::text) = #{vehicleclass}</if>
             <if test="vehicletype != null and vehicletype != ''"> and (t.vehicle_type::text) = #{vehicletype}</if>
             <if test="transfee != null"> and (t.trans_fee) = #{transfee}</if>

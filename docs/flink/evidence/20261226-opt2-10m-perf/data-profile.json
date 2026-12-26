@@ -1,0 +1,39 @@
+{
+  "snapshot_rows": 10000000,
+  "fee_rows": 10000000,
+  "trail_rows": 1000000,
+  "time_range": [
+    "2025-09-01 00:00:00",
+    "2025-11-30 23:59:59"
+  ],
+  "counts": {
+    "snapshot_total": 10000936,
+    "snapshot_generated": 10000000,
+    "fee_total": 10001016,
+    "fee_generated": 10000000,
+    "fee_ext_total": 10001016,
+    "fee_ext_generated": 10000000,
+    "trail_total": 1000682,
+    "trail_generated": 1000000
+  },
+  "sample": {
+    "plate": "浙A00005",
+    "plate_snapshot_rows_90d": 100,
+    "plate_fee_rows_90d": 100,
+    "trail_rows_for_plate": 10,
+    "gantry_code": "G003536007000110010",
+    "gantry_name": "赣皖界桃墅站-桃墅枢纽门架1",
+    "section_code": "200R500350695000",
+    "section_name": "景鹰",
+    "gantry_snapshot_rows_90d": 6447,
+    "gantry_fee_rows_90d": 6447
+  },
+  "elapsed_seconds": {
+    "snapshot_generation": 266.5,
+    "fee_main_generation": 175.2,
+    "fee_ext_generation": 317.8,
+    "trail_generation": 43.0,
+    "total_generation_wall": 802.5
+  },
+  "note": "snapshot/fee/fee_ext 各 1000 万行（另含基准夹具 936/1016 行）；trail 为 100 万行（原计划 1000 万，因 zdata_trail_fitting 按日分区 + trailpoints_bin 二进制写入过慢，单日 1 万行 × 31 天约 43s/100 万，主动降为 100 万并如实记录）"
+}

@@ -1,0 +1,114 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "results": [
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "snapshot_route",
+      "path": "/check/snapshotflow",
+      "url": "http://127.0.0.1:8080/check/snapshotflow",
+      "title": "吉安东管理中心重点车辆监测平台",
+      "has_form": true
+    },
+    {
+      "name": "snapshot_query_plate_90d",
+      "seconds": 0.107,
+      "http": 200,
+      "total": 100,
+      "rows": 10,
+      "total_text": "共 100 条",
+      "first_row": "\t | 1 | \t | 宁定高速 | \t | 安定 | \t | 蓝色 | \t | 浙A00005 | \t | 6 | \t | 安远南互通-三百山互通门架1 | \t | 下行 | \t | 2025-11-30 12:20:05 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=景鹰 gantry=万年互通-万年西站门架1"
+    },
+    {
+      "name": "snapshot_query_gantry_section_90d",
+      "seconds": 0.126,
+      "http": 200,
+      "total": 6447,
+      "rows": 10,
+      "total_text": "共 6447 条",
+      "first_row": "\t | 1 | \t | 济广高速 | \t | 景鹰 | \t | 白色 | \t | 湘D00840 | \t | 13 | \t | 万年互通-万年西站门架1 | \t | 上行 | \t | 2025-11-30 23:33:52 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_export_ui_gantry_90d",
+      "seconds": 1.44,
+      "bytes": 269903,
+      "xlsx_rows": 6447,
+      "file": "exports/front-snapshotflow-gantry-90d.xlsx"
+    },
+    {
+      "name": "fee_query_plate_90d",
+      "seconds": 0.089,
+      "http": 200,
+      "total": 100,
+      "rows": 10,
+      "total_text": "共 100 条",
+      "first_row": "\t | 1 | \t | \t | S89萍洪 | \t | 浙A00005 | \t | 黄色 | \t | \t | \t | 3 | \t | \t | 2025-11-30 21:38:21 | \t | 福田互通-福田站门架1 | \t | 2025-11-30 22:41:46 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=景鹰 gantry=万年互通-万年西站门架1"
+    },
+    {
+      "name": "fee_query_gantry_section_90d",
+      "seconds": 0.196,
+      "http": 200,
+      "total": 6447,
+      "rows": 10,
+      "total_text": "共 6447 条",
+      "first_row": "\t | 1 | \t | \t | G35景鹰 | \t | 苏C176DE | \t | 2 | \t | 客三 | \t | 普通收费车 | \t | 4 | \t | \t | 2025-11-30 21:12:03 | \t | 万年互通-万年西站门架1 | \t | 2025-11-30 23:54:49 | \t | 成功 | \t"
+    },
+    {
+      "name": "fee_export_ui_gantry_90d",
+      "seconds": 1.74,
+      "bytes": 569850,
+      "xlsx_rows": 6447,
+      "file": "exports/front-feerecords-gantry-90d.xlsx"
+    },
+    {
+      "name": "routeinfo_query_plate_90d",
+      "seconds": 0.301,
+      "http": 200,
+      "total": 10,
+      "rows": 10,
+      "trail_list_counts": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "marker_items": 10,
+      "has_map_canvas": true,
+      "body_text": "进入大屏 管理员 首页 车辆管理 重点车辆库 车辆历史轨迹 预警分析 辅助核查 统计分析 数据同步 系统管理 系统工具 系统监控 首页车辆历史轨迹  车牌号 通行时间 - 搜索 重置 + – 轨迹列表 列表展开  序号 车牌号 起点 终点 1 浙A00005 高田收费站 2025-11-17 05:50:29 湖南新桥"
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

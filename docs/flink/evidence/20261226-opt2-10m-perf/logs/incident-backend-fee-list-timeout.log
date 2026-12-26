@@ -1,0 +1,4 @@
+1353:17:09:48.727 [http-nio-9989-exec-44] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/base/feerecords/list, IP=127.0.0.1, ContentType=null, TraceId=18d675f59da14c1ab1d820234e40e116
+1357:17:09:53.956 [http-nio-9989-exec-44] WARN  [] c.r.w.c.b.OdsLwzxsfsjFeeRecords01Controller - [收费流水] 查询失败 code=TIMEOUT msg=api 读超时: feePage
+1358:17:09:53.957 [http-nio-9989-exec-44] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/base/feerecords/list, Status=200, 耗时=5230ms, TraceId=18d675f59da14c1ab1d820234e40e116
+1359:17:09:53.958 [http-nio-9989-exec-44] WARN  [] c.r.c.c.f.TraceIdFilter - [慢请求告警] Path=/base/feerecords/list, 耗时=5231ms, Method=GET, IP=127.0.0.1, TraceId=18d675f59da14c1ab1d820234e40e116

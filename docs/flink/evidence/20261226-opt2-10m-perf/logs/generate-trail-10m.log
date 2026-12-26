@@ -1,0 +1,10 @@
+[gen] connected, snapshot=0 fee=0 trail=10000000
+[gen] vehicle pool ready (100000) in 0.6s
+Traceback (most recent call last):
+  File "/workspace/car-monit-api/deploy/repro/60_generate_10m_opt2.py", line 410, in <module>
+    main()
+  File "/workspace/car-monit-api/deploy/repro/60_generate_10m_opt2.py", line 301, in main
+    cur.execute("""
+  File "/root/.pyenv/versions/3.11.1/lib/python3.11/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.QueryCanceled: canceling statement due to user request

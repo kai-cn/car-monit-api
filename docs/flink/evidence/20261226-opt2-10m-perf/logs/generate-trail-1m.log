@@ -1,0 +1,34 @@
+[gen] connected, snapshot=0 fee=0 trail=1000000
+[gen] vehicle pool ready (100000) in 0.5s
+[gen] trail 1000000 rows in 43.0s
+{
+  "snapshot_rows": 0,
+  "fee_rows": 0,
+  "trail_rows": 1000000,
+  "time_range": [
+    "2025-09-01 00:00:00",
+    "2025-11-30 23:59:59"
+  ],
+  "counts": {
+    "snapshot_total": 10000936,
+    "snapshot_generated": 10000000,
+    "fee_total": 10001016,
+    "fee_generated": 10000000,
+    "fee_ext_generated": 10000000,
+    "trail_total": 1000682,
+    "trail_generated": 1000000
+  },
+  "sample": {
+    "plate": "浙A00005",
+    "plate_snapshot_rows_90d": 100,
+    "plate_fee_rows_90d": 100,
+    "trail_rows_for_plate": 10,
+    "gantry_code": "G003536007000110010",
+    "gantry_name": "赣皖界桃墅站-桃墅枢纽门架1",
+    "section_code": "200R500350695000",
+    "section_name": "景鹰",
+    "gantry_snapshot_rows_90d": 6447,
+    "gantry_fee_rows_90d": 6447
+  },
+  "elapsed_seconds": 159.6
+}
