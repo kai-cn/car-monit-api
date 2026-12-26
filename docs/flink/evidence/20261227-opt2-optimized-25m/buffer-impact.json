@@ -1,0 +1,391 @@
+{
+  "note": "每次切换 shared_buffers 均重建容器并清理 OS page cache；同一组 EXPLAIN ANALYZE SQL 冷态+2次热态",
+  "samples": {
+    "plate": "赣G2M6B3",
+    "gantry": "G006036028000520010",
+    "section": "200R560010590000"
+  },
+  "settings": {
+    "1GB": {
+      "pg_settings": {
+        "effective_cache_size": "786432",
+        "max_parallel_workers_per_gather": "2",
+        "random_page_cost": "1.1",
+        "shared_buffers": "131072",
+        "work_mem": "131072"
+      },
+      "mem_available_after_start": "6.0Gi",
+      "queries": {
+        "snapshot_90d_count": {
+          "cold": {
+            "seconds": 5.589,
+            "wall_seconds": 5.673,
+            "shared_hit_blocks": 22980227,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 1.679,
+              "wall_seconds": 1.68,
+              "shared_hit_blocks": 23023228,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 1.889,
+              "wall_seconds": 1.891,
+              "shared_hit_blocks": 23023223,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 1.679
+        },
+        "fee_7d_count": {
+          "cold": {
+            "seconds": 0.48,
+            "wall_seconds": 0.498,
+            "shared_hit_blocks": 1730000,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.1,
+              "wall_seconds": 0.101,
+              "shared_hit_blocks": 1733367,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.099,
+              "wall_seconds": 0.1,
+              "shared_hit_blocks": 1733368,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.099
+        },
+        "fee_gantry_90d_top10": {
+          "cold": {
+            "seconds": 28.854,
+            "wall_seconds": 28.898,
+            "shared_hit_blocks": 757,
+            "shared_read_blocks": 25
+          },
+          "warm": [
+            {
+              "seconds": 0.041,
+              "wall_seconds": 0.042,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.036,
+              "wall_seconds": 0.037,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.036
+        },
+        "snapshot_plate_90d_count": {
+          "cold": {
+            "seconds": 0.008,
+            "wall_seconds": 0.009,
+            "shared_hit_blocks": 16,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.0,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        },
+        "trail_plate_90d_top10": {
+          "cold": {
+            "seconds": 0.034,
+            "wall_seconds": 0.12,
+            "shared_hit_blocks": 824,
+            "shared_read_blocks": 24
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        }
+      }
+    },
+    "3GB": {
+      "pg_settings": {
+        "effective_cache_size": "786432",
+        "max_parallel_workers_per_gather": "2",
+        "random_page_cost": "1.1",
+        "shared_buffers": "393216",
+        "work_mem": "131072"
+      },
+      "mem_available_after_start": "6.0Gi",
+      "queries": {
+        "snapshot_90d_count": {
+          "cold": {
+            "seconds": 5.177,
+            "wall_seconds": 5.238,
+            "shared_hit_blocks": 22980207,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 1.076,
+              "wall_seconds": 1.077,
+              "shared_hit_blocks": 23023224,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 1.092,
+              "wall_seconds": 1.093,
+              "shared_hit_blocks": 23023229,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 1.076
+        },
+        "fee_7d_count": {
+          "cold": {
+            "seconds": 0.511,
+            "wall_seconds": 0.529,
+            "shared_hit_blocks": 1729996,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.099,
+              "wall_seconds": 0.1,
+              "shared_hit_blocks": 1733367,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.101,
+              "wall_seconds": 0.102,
+              "shared_hit_blocks": 1733359,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.099
+        },
+        "fee_gantry_90d_top10": {
+          "cold": {
+            "seconds": 28.664,
+            "wall_seconds": 28.709,
+            "shared_hit_blocks": 757,
+            "shared_read_blocks": 25
+          },
+          "warm": [
+            {
+              "seconds": 0.043,
+              "wall_seconds": 0.045,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.041,
+              "wall_seconds": 0.043,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.041
+        },
+        "snapshot_plate_90d_count": {
+          "cold": {
+            "seconds": 0.007,
+            "wall_seconds": 0.009,
+            "shared_hit_blocks": 16,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        },
+        "trail_plate_90d_top10": {
+          "cold": {
+            "seconds": 0.028,
+            "wall_seconds": 0.109,
+            "shared_hit_blocks": 824,
+            "shared_read_blocks": 24
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        }
+      }
+    },
+    "4GB": {
+      "pg_settings": {
+        "effective_cache_size": "786432",
+        "max_parallel_workers_per_gather": "2",
+        "random_page_cost": "1.1",
+        "shared_buffers": "524288",
+        "work_mem": "131072"
+      },
+      "mem_available_after_start": "6.0Gi",
+      "queries": {
+        "snapshot_90d_count": {
+          "cold": {
+            "seconds": 5.283,
+            "wall_seconds": 5.344,
+            "shared_hit_blocks": 22980233,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 1.054,
+              "wall_seconds": 1.055,
+              "shared_hit_blocks": 23023231,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 1.039,
+              "wall_seconds": 1.04,
+              "shared_hit_blocks": 23023234,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 1.039
+        },
+        "fee_7d_count": {
+          "cold": {
+            "seconds": 0.452,
+            "wall_seconds": 0.468,
+            "shared_hit_blocks": 1729997,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.096,
+              "wall_seconds": 0.097,
+              "shared_hit_blocks": 1733363,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.095,
+              "wall_seconds": 0.096,
+              "shared_hit_blocks": 1733364,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.095
+        },
+        "fee_gantry_90d_top10": {
+          "cold": {
+            "seconds": 27.988,
+            "wall_seconds": 28.029,
+            "shared_hit_blocks": 757,
+            "shared_read_blocks": 25
+          },
+          "warm": [
+            {
+              "seconds": 0.056,
+              "wall_seconds": 0.057,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.047,
+              "wall_seconds": 0.048,
+              "shared_hit_blocks": 43329,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.047
+        },
+        "snapshot_plate_90d_count": {
+          "cold": {
+            "seconds": 0.004,
+            "wall_seconds": 0.005,
+            "shared_hit_blocks": 16,
+            "shared_read_blocks": 0
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.0,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        },
+        "trail_plate_90d_top10": {
+          "cold": {
+            "seconds": 0.027,
+            "wall_seconds": 0.098,
+            "shared_hit_blocks": 824,
+            "shared_read_blocks": 24
+          },
+          "warm": [
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            {
+              "seconds": 0.0,
+              "wall_seconds": 0.001,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            }
+          ],
+          "warm_min": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "counts": {
+    "snapshot": 25000000,
+    "fee": 25000000,
+    "fee_ext": 25000000,
+    "trail": 25000000
+  },
+  "ranges": {
+    "snapshot": [
+      "2025-09-02 00:01:17",
+      "2025-12-01 05:24:08"
+    ],
+    "fee": [
+      "2025-09-02 00:01:44",
+      "2025-12-01 05:24:10"
+    ],
+    "trail": [
+      "2025-09-02 00:13:58.144000",
+      "2025-12-01 05:45:38.692000"
+    ]
+  },
+  "ext_check": {
+    "sample_size": 932,
+    "fee_to_ext_hit": 932,
+    "total_fee": 25000000,
+    "total_fee_ext": 25000000
+  },
+  "samples": {
+    "trail_plate": "赣G2M6B3",
+    "hot_gantry": {
+      "gantry_id": 309,
+      "gantry_code": "G006036006002220010",
+      "section_id": 39,
+      "section_code": "200R500600576000",
+      "section_name": "昌樟",
+      "hour_count": 41,
+      "snap_count_90d": 52367,
+      "fee_count_90d": 52240
+    },
+    "typical_gantry": {
+      "gantry_id": 383,
+      "gantry_code": "G006036028000520010",
+      "section_id": 79,
+      "section_code": "200R560010590000",
+      "section_name": "温厚",
+      "hour_count": 29,
+      "snap_count_90d": 43164,
+      "fee_count_90d": 43134
+    },
+    "snapshot_plate_color": 1,
+    "snapshot_car_type": 9,
+    "plate": "赣G2M6B3",
+    "plate2": "皖FZUBDL",
+    "plates_at_typical_top5": [
+      "浙FWY2XU",
+      "苏IBT3KV",
+      "赣G2M6B3",
+      "浙KZKCX8",
+      "皖FZUBDL"
+    ],
+    "fee_plate_color": "1",
+    "fee_trade_type": "1",
+    "trail_sample_cid": "32f5b917e09fe3ae1f1419dd47bb7ab5",
+    "trail_entoll_code": "G76360725F0020",
+    "trail_hot_plate": "皖HL7PTB",
+    "trail_hot_plate_30d_count": 72
+  }
+}

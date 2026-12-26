@@ -180,7 +180,7 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
 
     @GetMapping("/listToExport")
     public List<OdsRtSzdnSnapshotFlowAddcode> listToExport(OdsRtSzdnSnapshotFlowAddcode odsRtSzdnSnapshotFlowAddcode) {
-        startPage();
+        startPageNoCount(); // 导出不需要 total，跳过全量 count(0)
 
         // 路段
         String sectionCodeStr = odsRtSzdnSnapshotFlowAddcode.getSectionCodeStr();

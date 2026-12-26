@@ -211,8 +211,32 @@ def try_section_gantry(page, section_label, gantry_name):
         return False, 'exception: ' + str(e)[:200]
 
 
-def ui_export(page, tag, timeout_ms=75000):
+def _close_export_dialog(page, dlg=None):
+    """导出成功/失败后都必须关闭弹窗，否则遮挡后续日期/查询控件点击。"""
+    for _ in range(2):
+        try:
+            target = dlg if (dlg is not None and dlg.is_visible()) else None
+            if target is None and page.locator('.el-dialog:visible').count() > 0:
+                target = page.locator('.el-dialog:visible').first
+            if target is None:
+                return
+            cancel = target.locator('button:has-text("取 消"), button:has-text("取消")')
+            if cancel.count() > 0:
+                cancel.first.click(timeout=3000)
+            else:
+                page.keyboard.press('Escape')
+            page.wait_for_timeout(400)
+        except Exception:
+            try:
+                page.keyboard.press('Escape')
+            except Exception:
+                pass
+
+
+def ui_export(page, tag, timeout_ms=45000):
     wait_mask(page)
+    dlg = None
+    t0 = time.time()
     try:
         page.click('button:has-text("导出")')
         page.wait_for_selector('.el-dialog:visible', timeout=15000)
@@ -224,21 +248,30 @@ def ui_export(page, tag, timeout_ms=75000):
         page.keyboard.press('Enter')
         page.wait_for_timeout(300)
         page.screenshot(path=os.path.join(SHOTS, f'{tag}-export-dialog.png'))
-        t0 = time.time()
-        http_st, ctype, resp_preview = None, None, None
-        try:
-            with page.expect_download(timeout=timeout_ms) as di, \
-                 page.expect_response(lambda r: '/export' in r.url and r.request.method == 'GET',
-                                      timeout=timeout_ms) as ri:
-                dlg.locator('button:has-text("确 定"), button:has-text("确定")').first.click()
+        downloads = []
+        page.once('download', lambda d: downloads.append(d))
+        with page.expect_response(lambda r: '/export' in r.url and r.request.method == 'GET',
+                                  timeout=timeout_ms) as ri:
+            dlg.locator('button:has-text("确 定"), button:has-text("确定")').first.click()
+        resp = ri.value
+        http_st, ctype = resp.status, resp.headers.get('content-type', '')
+        if http_st != 200 or 'json' in ctype.lower():
+            # 后端已明确返回错误（如 504 TIMEOUT），不必再等 download 事件
+            try:
+                body = resp.text()[:300]
+            except Exception:
+                body = ''
+            return {'download_ok': False, 'seconds': round(time.time() - t0, 3),
+                    'http': http_st, 'content_type': ctype, 'error_body': body}
+        if downloads:
+            download = downloads[0]
+        else:
+            with page.expect_download(timeout=15000) as di:
+                pass
             download = di.value
-            path = os.path.join(EXPORTS, f'front-{tag}.xlsx')
-            download.save_as(path)
-            secs = time.time() - t0
-        except Exception as e:
-            # 下载未触发但接口响应已返回（如 JSON 超时报错）
-            http_st, ctype, resp_preview = None, None, str(e)[:200]
-            return {'download_ok': False, 'seconds': round(time.time() - t0, 3), 'error': resp_preview}
+        path = os.path.join(EXPORTS, f'front-{tag}.xlsx')
+        download.save_as(path)
+        secs = time.time() - t0
 
         size = os.path.getsize(path)
         rec = {'download_ok': True, 'seconds': round(secs, 3), 'bytes': size,
@@ -252,20 +285,12 @@ def ui_export(page, tag, timeout_ms=75000):
         except Exception as ex:
             rec['xlsx_rows'] = None
             rec['parse_error'] = str(ex)[:160]
-        # 关闭可能还开着的弹窗
-        try:
-            if dlg.is_visible():
-                dlg.locator('button:has-text("取 消"), button:has-text("取消")').first.click()
-                page.wait_for_timeout(500)
-        except Exception:
-            pass
         return rec
     except Exception as e:
-        try:
-            page.keyboard.press('Escape')
-        except Exception:
-            pass
-        return {'download_ok': False, 'error': str(e)[:200]}
+        return {'download_ok': False, 'seconds': round(time.time() - t0, 3),
+                'error': str(e)[:200]}
+    finally:
+        _close_export_dialog(page, dlg)
 
 
 def run_menu(page, menu_path, api_part, tag, plate, sec_info):

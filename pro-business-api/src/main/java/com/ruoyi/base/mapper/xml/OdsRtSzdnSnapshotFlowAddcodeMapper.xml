@@ -151,10 +151,18 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
             <if test="applyTime1 != null and applyTime1 != ''"> and t.snapshottime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
             <if test="applyTime2 != null and applyTime2 != ''"> and t.snapshottime &lt;= to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
             <if test="codeList != null and codeList.size() > 0">
-                and dg.gantry_code in
-                <foreach collection="codeList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+                <!-- 单门架用标量子查询引导 (gantry_id, snapshottime) 复合索引，减少 join filter 扫描 -->
+                <choose>
+                    <when test="codeList.size() == 1">
+                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
+                    </when>
+                    <otherwise>
+                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
+                        <foreach collection="codeList" open="(" separator="," close=")" item="item">
+                            #{item}
+                        </foreach>)
+                    </otherwise>
+                </choose>
             </if>
             <if test="sectionList != null and sectionList.size() > 0">
                 and ds.section_code in

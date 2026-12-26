@@ -393,8 +393,8 @@ public final class MutationSimulator {
         if (opt2) {
             long bigId = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
                     ts.getTime(), "mutate-late:" + plate + ":" + random.nextLong());
-            String datauuid = java.util.UUID.nameUUIDFromBytes(("mutate-late:" + bigId)
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            String datauuid = com.ruoyi.flink.common.util.UuidV7.fromSeed(
+                    ts.getTime(), "mutate-late:" + bigId).toString();
             try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
                     + ".ods_rt_szdn_snapshot_flow_addcode (big_id,snapshottime,plate,plate_color,"
                     + "datauuid,datasource) values (?,?,?,?,?,?)")) {
@@ -489,7 +489,7 @@ public final class MutationSimulator {
 
     /**
      * 轨迹变更必须与 DML 同事务写 outbox：轨迹不走 CDC，缺这一行 ES 就永远看不到。
-     * opt2 模式写 search_sync_outbox（smallint 码表 + 雪花 id + 确定性 UUID event_id）；
+     * opt2 模式写 search_sync_outbox（smallint 码表 + 雪花 id + 确定性 UUIDv7 event_id）；
      * legacy 模式沿用 search_sync_outbox_v2（version_seq 由数据库分配）。
      */
     private void outboxTrail(Connection conn, String cid, Timestamp extime, String op) throws Exception {
@@ -501,8 +501,7 @@ public final class MutationSimulator {
         if (opt2) {
             long eventMillis = SearchDocumentMapper.toEpochMillis(extime);
             String eventIdSeed = OutboxEventId.of(cid, eventMillis, op, payload);
-            java.util.UUID eventId = java.util.UUID.nameUUIDFromBytes(
-                    eventIdSeed.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.util.UUID eventId = com.ruoyi.flink.common.util.UuidV7.fromSeed(eventMillis, eventIdSeed);
             long id = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
                     extime.getTime(), "mutate-outbox:" + eventIdSeed);
             try (PreparedStatement ps = conn.prepareStatement("insert into " + schema

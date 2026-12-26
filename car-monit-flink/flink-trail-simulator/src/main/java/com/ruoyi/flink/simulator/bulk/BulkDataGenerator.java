@@ -1134,9 +1134,12 @@ public class BulkDataGenerator {
             tp.setStateType(stateTypeOf(point));
             // 加入行程盐（进站毫秒）：只用车牌+时刻+类型时，同一辆车在同一天同一秒进入同一站的两个行程
             // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
-            tp.setPointUuid(Hashing.stableUuid(plan.getVehicle().getPlateCore()
-                    + "|" + plan.getSalt()
-                    + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()));
+            // UUIDv7（fromSeed 保留轨迹点幂等性）：高 48 位嵌入抓拍毫秒时间，
+            // 低 74 位由车牌/行程盐/时刻/类型哈希得到，重放一致且时间有序。
+            tp.setPointUuid(com.ruoyi.flink.common.util.UuidV7.fromSeed(
+                    point.getTime().toEpochMilli(),
+                    plan.getVehicle().getPlateCore() + "|" + plan.getSalt()
+                            + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()).toString());
             tp.setLocationCode(locationCodeOf(point));
             tp.setLocationId(locationIdOf(point));
             tp.setSectionCode(sectionOf(point));

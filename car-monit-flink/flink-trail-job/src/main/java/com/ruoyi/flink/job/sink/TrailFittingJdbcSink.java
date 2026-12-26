@@ -394,7 +394,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         connection.commit();
     }
 
-    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 由幂等键确定性生成 UUID）。 */
+    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 使用事件时间 UUIDv7）。 */
     private void bindOutbox(PreparedStatement ps, String cidHex, Instant eventTime, String op,
                             String payload, String eventIdSeed) throws SQLException {
         ps.setLong(1, snowflake.nextId());
@@ -404,7 +404,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         ps.setShort(5, (short) ("D".equals(op) ? outboxOpDeleteCode : outboxOpUpdateCode));
         ps.setShort(6, (short) 2);
         ps.setShort(7, (short) outboxStatusPendingCode);
-        UUID eventId = UUID.nameUUIDFromBytes(eventIdSeed.getBytes(StandardCharsets.UTF_8));
+        UUID eventId = com.ruoyi.flink.common.util.UuidV7.fromSeed(eventTime.toEpochMilli(), eventIdSeed);
         ps.setObject(8, eventId);
         ps.setString(9, cidHex);
         if (payload == null) {

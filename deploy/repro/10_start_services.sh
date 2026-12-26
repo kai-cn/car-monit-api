@@ -22,7 +22,8 @@ fi
 echo "[start] api :9902"
 (cd "$API_ROOT" && \
   JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
-  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified' \
+  # options 注入 statement_timeout=30s：与 backend 导出读超时对齐，防止客户端放弃后 PG 孤儿查询长期占用 4 核
+  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified&options=-c%20statement_timeout%3D30000' \
   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=postgres \
   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD=pg-test-2026 \
   TRAFFIC_INTERNAL_TOKEN='cmt-internal-token-2026-opt2' \

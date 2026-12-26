@@ -262,6 +262,65 @@
         e.verify_code::text AS verifycode
     </sql>
 
+    <!-- 列表/导出专用 SELECT：不取 fee_ext 74 列，PG 可消除 LEFT JOIN fee_ext，
+         避免千万级宽表随机回表；扩展字段仍由 selectOdsLwzxsfsjFeeRecords01ById 提供，
+         且 opt2From 保留使依赖 e.* 的过滤条件继续生效 -->
+    <sql id="selectOdsLwzxsfsjFeeRecords01ListVo">
+        t.big_id AS "bigId",
+        t.transtime AS transtime,
+        t.entime AS entime,
+        t.receivetime AS receivetime,
+        t.lastgantrytime AS lastgantrytime,
+        t.load_time AS "loadTime",
+        dg.gantry_code AS gantryid,
+        t.gantry_type::text AS gantrytype,
+        t.gantry_order_num AS gantryordernum,
+        t.entry_lane_id::text AS entolllaneid,
+        t.plate_color::text AS "plateColor",
+        t.media_type::text AS mediatype,
+        t.trade_type::text AS tradetype,
+        t.trans_type::text AS transtype,
+        t.service_type::text AS servicetype,
+        t.axle_count AS axlecount,
+        t.total_weight AS totalweight,
+        t.fee AS fee,
+        t.pay_fee AS payfee,
+        t.discount_fee AS discountfee,
+        t.fee_mileage AS feemileage,
+        t.path_fit_flag::text AS pathfitflag,
+        t.match_status::text AS matchstatus,
+        t.deal_status::text AS dealstatus,
+        t.pass_state::text AS passstate,
+        t.obu_pass_state::text AS obupassstate,
+        t.trade_result::text AS traderesult,
+        t.obu_trade_result::text AS obutraderesult,
+        t.rate_fit_count AS ratefitcount,
+        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) AS rateversion,
+        t.grade_level AS "gradeLevel",
+        t.plate AS vehicleplate,
+        t.vehicle_class::text AS vehicleclass,
+        t.vehicle_type::text AS vehicletype,
+        t.trans_fee AS transfee,
+        lpad(upper(to_hex(t.terminal_no)), 12, '0') AS terminalno,
+        lpad(upper(to_hex(t.terminal_trans_no)), 8, '0') AS terminaltransno,
+        lpad(upper(to_hex((t.entry_lane_type)::int)), 2, '0') AS enlanetype,
+        t.cid AS cid,
+        t.vehicle_type::text AS feevehicletype,
+        dg.gantry_name AS "gantryName",
+        ds.section_code AS sectioncode,
+        ds.section_name AS sectionname,
+        dr.road_code AS roadcode,
+        dr.road_name AS roadname,
+        dor.org_code AS orgcode,
+        dor.org_name AS orgname,
+        dt.toll_code AS tollcode,
+        dt.toll_name AS tollname,
+        dg.hex_code AS gantryhex,
+        dt.hex_code AS entollstationhex,
+        ob.obu_sn AS obusn,
+        encode(ob.obu_mac,'hex') AS obumac
+    </sql>
+
     <sql id="opt2From">
 FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
         LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id
@@ -275,7 +334,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
 
     <select id="selectOdsLwzxsfsjFeeRecords01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
         SELECT
-        <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
+        <include refid="selectOdsLwzxsfsjFeeRecords01ListVo"/>
         <include refid="opt2From"/>
         <where>
             <if test="bigId != null"> and t.big_id = #{bigId}</if>
@@ -401,10 +460,19 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
                 </foreach>
             </if>
             <if test="codeList != null and codeList.size() > 0">
-                and dg.gantry_code in
-                <foreach collection="codeList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+                <!-- 单门架用标量子查询让 PG 走 (gantry_id, transtime) 复合索引倒序取前 N 行，
+                     避免时间索引倒序扫描全部匹配行再 JOIN fee_ext 74 列（实测 21.9s -> 0.0008s） -->
+                <choose>
+                    <when test="codeList.size() == 1">
+                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
+                    </when>
+                    <otherwise>
+                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
+                        <foreach collection="codeList" open="(" separator="," close=")" item="item">
+                            #{item}
+                        </foreach>)
+                    </otherwise>
+                </choose>
             </if>
             <if test="sectionList != null and sectionList.size() > 0">
                 and ds.section_code in

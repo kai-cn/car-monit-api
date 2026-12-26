@@ -14,7 +14,7 @@ bash "$ROOT/deploy/repro/00_start_containers.sh"
 (cd "$ROOT/car-monit-flink" && JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
   mvn -o -q -pl flink-trail-simulator -am -DskipTests package)
 
-# 1. 清空旧数据、删除非 PK 二级索引（COPY 提速 40 倍的关键）、重建日分区
+# 1. 清空旧数据、删除非 PK 二级索引（COPY 提速 40 倍的关键）、重建月分区
 psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 <<'SQL'
 TRUNCATE TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode,
                jl_data01.ods_lwzxsfsj_fee_records_01,
@@ -34,17 +34,19 @@ DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_time;
 DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_plate_time;
 DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_cid;
 DO $$
-DECLARE r record; d date;
+DECLARE r record; m date; v_start date; v_end date;
 BEGIN
   FOR r IN SELECT c.relname FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid
            WHERE i.inhparent='jl_data01.zdata_trail_fitting'::regclass
   LOOP
     EXECUTE format('DROP TABLE IF EXISTS jl_data01.%I', r.relname);
   END LOOP;
-  FOR d IN SELECT generate_series('2025-09-01'::date, '2025-12-02'::date, interval '1 day')::date
+  FOR m IN SELECT generate_series('2025-08-01'::date, '2026-01-01'::date, interval '1 month')::date
   LOOP
+    v_start := date_trunc('month', m)::date;
+    v_end   := (v_start + interval '1 month')::date;
     EXECUTE format('CREATE TABLE jl_data01.%I PARTITION OF jl_data01.zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
-                   'zdata_trail_fitting_p' || to_char(d,'YYYYMMDD'), d::text, (d+1)::text);
+                   'zdata_trail_fitting_p' || to_char(v_start,'YYYYMM'), v_start::text, v_end::text);
   END LOOP;
 END $$;
 CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_fitting_pdefault

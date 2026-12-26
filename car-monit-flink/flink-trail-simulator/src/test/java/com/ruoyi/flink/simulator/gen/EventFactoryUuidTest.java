@@ -24,9 +24,10 @@ class EventFactoryUuidTest {
         EventFactory factory = new EventFactory();
         Set<String> seen = new HashSet<String>();
         for (int i = 0; i < 50000; i++) {
-            String uuid = factory.fastUuid();
+            String uuid = factory.fastUuid(1_760_000_000_000L + i / 3);
             assertEquals(36, uuid.length(), uuid);
             assertTrue(UUID_FORMAT.matcher(uuid).matches(), uuid);
+            assertTrue(com.ruoyi.flink.common.util.UuidV7.isV7(uuid), "must be UUIDv7: " + uuid);
             assertTrue(seen.add(uuid), "duplicate uuid: " + uuid);
         }
     }

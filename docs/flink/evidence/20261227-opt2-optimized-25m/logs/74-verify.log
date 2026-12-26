@@ -1,0 +1,142 @@
+{
+  "partitions": [
+    {
+      "name": "zdata_trail_fitting_p202508",
+      "bound": "FOR VALUES FROM ('2025-08-01 00:00:00') TO ('2025-09-01 00:00:00')",
+      "est_rows": 0,
+      "size": "48 kB"
+    },
+    {
+      "name": "zdata_trail_fitting_p202509",
+      "bound": "FOR VALUES FROM ('2025-09-01 00:00:00') TO ('2025-10-01 00:00:00')",
+      "est_rows": 8052679,
+      "size": "5216 MB"
+    },
+    {
+      "name": "zdata_trail_fitting_p202510",
+      "bound": "FOR VALUES FROM ('2025-10-01 00:00:00') TO ('2025-11-01 00:00:00')",
+      "est_rows": 8613464,
+      "size": "5584 MB"
+    },
+    {
+      "name": "zdata_trail_fitting_p202511",
+      "bound": "FOR VALUES FROM ('2025-11-01 00:00:00') TO ('2025-12-01 00:00:00')",
+      "est_rows": 8333556,
+      "size": "5406 MB"
+    },
+    {
+      "name": "zdata_trail_fitting_p202512",
+      "bound": "FOR VALUES FROM ('2025-12-01 00:00:00') TO ('2026-01-01 00:00:00')",
+      "est_rows": 12929,
+      "size": "11 MB"
+    },
+    {
+      "name": "zdata_trail_fitting_p202601",
+      "bound": "FOR VALUES FROM ('2026-01-01 00:00:00') TO ('2026-02-01 00:00:00')",
+      "est_rows": 0,
+      "size": "48 kB"
+    },
+    {
+      "name": "zdata_trail_fitting_pdefault",
+      "bound": "DEFAULT",
+      "est_rows": 0,
+      "size": "48 kB"
+    }
+  ],
+  "partition_count": 7,
+  "monthly_partition_count": 6,
+  "table_comment": null,
+  "pruning": {
+    "1d": {
+      "scanned_partitions": [
+        "202511"
+      ],
+      "count": 1,
+      "plan_head": "Limit  (cost=2.09..11.33 rows=10 width=16)\n  ->  Merge Append  (cost=2.09..230846.07 rows=250014 width=16)\n        Sort Key: t.extime DESC\n        Subplans Removed: 6\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_extime_idx on zdata_trail_fitting_p202511 t_1  (cost=0.44..226071.63 rows=250008 width=16)\n              Index Cond: ((extime >= to_timestamp('2025-11-15 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (extime <= to_timestamp('2025-11-15 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))"
+    },
+    "7d": {
+      "scanned_partitions": [
+        "202511"
+      ],
+      "count": 1,
+      "plan_head": "Limit  (cost=2.09..8.38 rows=10 width=16)\n  ->  Merge Append  (cost=2.09..1205710.33 rows=1916725 width=16)\n        Sort Key: t.extime DESC\n        Subplans Removed: 6\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_extime_idx on zdata_trail_fitting_p202511 t_1  (cost=0.44..1169207.09 rows=1916719 width=16)\n              Index Cond: ((extime >= to_timestamp('2025-11-24 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (extime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))"
+    },
+    "90d": {
+      "scanned_partitions": [
+        "202509",
+        "202510",
+        "202511"
+      ],
+      "count": 3,
+      "plan_head": "Limit  (cost=2.09..7.99 rows=10 width=16)\n  ->  Merge Append  (cost=2.09..14693818.97 rows=24916367 width=16)\n        Sort Key: t.extime DESC\n        Subplans Removed: 4\n        ->  Index Scan Backward using zdata_trail_fitting_p202509_extime_idx on zdata_trail_fitting_p202509 t_1  (cost=0.44..4592954.95 rows=8052679 width=16)\n              Index Cond: ((extime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (extime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n        ->  Index Scan Backward using zdata_trail_fitting_p202510_extime_idx on zdata_trail_fitting_p202510 t_2  (cost=0.44..4917558.49 rows=8613464 width=16)\n              Index Cond: ((extime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (extime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_extime_idx on zdata_trail_fitting_p202511 t_3  (cost=0.44..4708968.60 rows=8250220 width=16)\n              Index Cond: ((extime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (extime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))"
+    },
+    "no_window": {
+      "scanned_partitions": [
+        "202508",
+        "202509",
+        "202510",
+        "202511",
+        "202512",
+        "202601",
+        "default"
+      ],
+      "count": 7,
+      "plan_head": "Limit  (cost=2.06..7.91 rows=10 width=16)\n  ->  Merge Append  (cost=2.06..14624484.23 rows=25012631 width=16)\n        Sort Key: t.extime DESC\n        ->  Index Scan Backward using zdata_trail_fitting_p202508_extime_idx on zdata_trail_fitting_p202508 t_1  (cost=0.12..2.34 rows=1 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_p202509_extime_idx on zdata_trail_fitting_p202509 t_2  (cost=0.43..4552691.55 rows=8052679 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_p202510_extime_idx on zdata_trail_fitting_p202510 t_3  (cost=0.43..4874491.17 rows=8613464 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_extime_idx on zdata_trail_fitting_p202511 t_4  (cost=0.43..4713876.32 rows=8333556 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_p202512_extime_idx on zdata_trail_fitting_p202512 t_5  (cost=0.29..7258.26 rows=12929 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_p202601_extime_idx on zdata_trail_fitting_p202601 t_6  (cost=0.12..2.34 rows=1 width=16)\n        ->  Index Scan Backward using zdata_trail_fitting_pdefault_extime_idx on zdata_trail_fitting_pdefault t_7  (cost=0.12..2.34 rows=1 width=16)"
+    }
+  },
+  "row_counts": {
+    "ods_rt_szdn_snapshot_flow_addcode": 25000000,
+    "ods_lwzxsfsj_fee_records_01": 25000000,
+    "ods_lwzxsfsj_fee_records_01_ext": 25000000,
+    "zdata_trail_fitting": 25000000
+  },
+  "uuidv7_check": {
+    "gantry_datauuid": {
+      "sample": 500,
+      "uuidv7": 500,
+      "pct": 100.0
+    },
+    "gantry_datauuid_random": {
+      "sample": 500,
+      "uuidv7": 500,
+      "pct": 100.0
+    }
+  },
+  "trail_point_uuidv7_check": {
+    "sample": 200,
+    "uuidv7": 200,
+    "pct": 100.0
+  },
+  "visibility_map": [
+    [
+      "ods_lwzxsfsj_fee_records_01",
+      480836,
+      480776,
+      "100.0"
+    ],
+    [
+      "ods_lwzxsfsj_fee_records_01_ext",
+      1666680,
+      1666671,
+      "100.0"
+    ],
+    [
+      "ods_rt_szdn_snapshot_flow_addcode",
+      717890,
+      717878,
+      "100.0"
+    ]
+  ],
+  "fee_field_completeness": [
+    275626,
+    275626,
+    275626,
+    275626
+  ],
+  "fee_ext_field_completeness": [
+    5000,
+    5000,
+    5000
+  ]
+}
+saved /workspace/car-monit-api/docs/flink/evidence/20261227-opt2-optimized-25m/verify-ddl-uuid.json

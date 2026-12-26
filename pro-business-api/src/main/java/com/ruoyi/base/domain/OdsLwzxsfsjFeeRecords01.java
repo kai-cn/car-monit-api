@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.Custom;
 import lombok.Data;
@@ -24,6 +25,7 @@ import java.util.List;
  * @date 2025-08-29
  */
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL) // 导出/列表省略 74 个未查询的 fee_ext null 字段，JSON 体积降 ~70%
 @TableName("ods_lwzxsfsj_fee_records_01")
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)

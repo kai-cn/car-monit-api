@@ -19,8 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 把行程计划展开成多源流水事件。
@@ -79,14 +77,10 @@ public class EventFactory {
     private String loadTimeText;
 
     /**
-     * datauuid/guid 只需要「合法 UUID 形态 + JVM 内唯一」，不需要密码学随机。
-     * {@link UUID#randomUUID()} 每次调用都走 SecureRandom（实测 ~1 µs），
-     * 门架 2 亿行仅此一项就要 200 秒 CPU。这里用「单调序列 + 纳秒混合」生成
-     * 32 位十六进制，格式与 UUID 完全一致，唯一性由 AtomicLong 保证。
+     * datauuid/guid 全部使用 RFC 9562 UUIDv7（高 48 位嵌入事件毫秒时间 + 毫秒内单调序列 +
+     * 62 位线程随机）。相比旧「纳秒混合伪 UUID」，UUIDv7 时间有序、PG uuid 唯一索引插入
+     * 局部性更好，且保证跨进程唯一；生成只用 SplittableRandom，开销与旧实现相当。
      */
-    private static final AtomicLong UUID_SEQUENCE = new AtomicLong(System.nanoTime());
-    /** EventFactory 实例按 worker 独占，用实例缓冲即可，省掉 ThreadLocal 查表。 */
-    private final char[] uuidChars = new char[36];
 
     /** 流式消费回调。 */
     public interface EventSink {
@@ -345,7 +339,7 @@ public class EventFactory {
         p.put("snappicturepath", picture("GantryHuawei", gantry.getIp(), time));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", fastUuid());
+        p.put("datauuid", fastUuid(time.toEpochMilli()));
         p.put("reserve3", null);
 
         SimEvent event = base(StateType.GANTRY_CAPTURE, String.valueOf(bigId), p, time, now);
@@ -384,7 +378,7 @@ public class EventFactory {
         p.put("payfee", fee);
         p.put("discountfee", 0);
         p.put("feemileage", Math.round(plan.getDistanceKm() * 100D) / 100D);
-        p.put("mediatype", "OBU");
+        p.put("mediatype", "1"); // 1=OBU（数值编码，Opt2OdsMapper.i16 可解析；旧值 "OBU" 导致 media_type 全 NULL）
         p.put("tradetype", "1");
         p.put("transtype", "1");
         p.put("servicetype", "1");
@@ -484,8 +478,8 @@ public class EventFactory {
         p.put("uploadtime", FastTime.dbTime(head.plusSeconds(5)));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("guid", fastUuid());
-        p.put("datauuid", fastUuid());
+        p.put("guid", fastUuid(head.toEpochMilli()));
+        p.put("datauuid", fastUuid(head.toEpochMilli()));
         p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
 
         SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
@@ -535,7 +529,7 @@ public class EventFactory {
         p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
         p.put("load_time", loadTime(now));
         p.put("grade_level", 1);
-        p.put("datauuid", fastUuid());
+        p.put("datauuid", fastUuid(time.toEpochMilli()));
 
         SimEvent event = base(StateType.BORDER_WEIGHING, String.valueOf(p.get("datauuid")), p, time, now);
         event.setPointUuid(String.valueOf(p.get("datauuid")));
@@ -584,7 +578,7 @@ public class EventFactory {
         p.put("snappicturepath", picture("StationCapture", toll.getIp(), time));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", fastUuid());
+        p.put("datauuid", fastUuid(time.toEpochMilli()));
         p.put("maindirection", entry ? "1" : "0");
         p.put("maindirectionname", entry ? "入口" : "出口");
 
@@ -623,7 +617,7 @@ public class EventFactory {
         p.put("enaxlecount", vehicle.getAxleCount());
         p.put("enweight", vehicle.getWeightKg());
         p.put("axlecount", vehicle.getAxleCount());
-        p.put("mediatype", "ETC");
+        p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
         p.put("lanetype", "入口");
         p.put("transfee", 0);
         p.put("transtype", "1");
@@ -684,7 +678,7 @@ public class EventFactory {
         p.put("discountfee", 0);
         p.put("feemileage", (int) Math.round(plan.getDistanceKm()));
         p.put("feerate", 0.45D);
-        p.put("mediatype", "ETC");
+        p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
         p.put("lanetype", "出口");
         p.put("transtype", "1");
         p.put("transpaytype", "1");
@@ -716,7 +710,7 @@ public class EventFactory {
         long bigId = nextId();
         Payload p = payload(StateType.SERVICE_AREA_CAPTURE);
         p.put("big_id", bigId);
-        p.put("datauuid", fastUuid());
+        p.put("datauuid", fastUuid(point.getTime().toEpochMilli()));
         p.put("plateno", vehicle.getPlateNumber());
         p.put("servicename", service.getName());
         p.put("lon", service.getLon());
@@ -828,46 +822,15 @@ public class EventFactory {
         return loadTimeText;
     }
 
-    /**
-     * 与 {@link java.util.UUID} 同构的 8-4-4-4-12 小写十六进制串。
-     * 唯一性由进程内 AtomicLong 保证，随机性只用于避免不同进程碰撞。
-     */
+    /** 使用当前时钟生成 UUIDv7（8-4-4-4-12 小写十六进制串）。 */
     /** package-private 仅为单测验证 UUID 形态与唯一性。 */
     String fastUuid() {
-        long seq = UUID_SEQUENCE.incrementAndGet();
-        long mix = seq * 0x9E3779B97F4A7C15L ^ System.nanoTime();
-        char[] chars = uuidChars;
-        writeHex8(chars, 0, (int) (mix >>> 32));
-        chars[8] = '-';
-        writeHex8(chars, 9, (int) mix);
-        chars[13] = '-';
-        writeHex8(chars, 14, (int) (seq >>> 32));
-        chars[18] = '-';
-        writeHex8(chars, 19, (int) seq);
-        chars[23] = '-';
-        writeHex8(chars, 24, (int) (mix >>> 16));
-        writeHex4(chars, 32, (int) (seq ^ mix));
-        return new String(chars);
+        return com.ruoyi.flink.common.util.UuidV7.nextString();
     }
 
-    private static final char[] HEX = "0123456789abcdef".toCharArray();
-
-    private static void writeHex8(char[] out, int offset, int value) {
-        out[offset] = HEX[(value >>> 28) & 0xF];
-        out[offset + 1] = HEX[(value >>> 24) & 0xF];
-        out[offset + 2] = HEX[(value >>> 20) & 0xF];
-        out[offset + 3] = HEX[(value >>> 16) & 0xF];
-        out[offset + 4] = HEX[(value >>> 12) & 0xF];
-        out[offset + 5] = HEX[(value >>> 8) & 0xF];
-        out[offset + 6] = HEX[(value >>> 4) & 0xF];
-        out[offset + 7] = HEX[value & 0xF];
-    }
-
-    private static void writeHex4(char[] out, int offset, int value) {
-        out[offset] = HEX[(value >>> 12) & 0xF];
-        out[offset + 1] = HEX[(value >>> 8) & 0xF];
-        out[offset + 2] = HEX[(value >>> 4) & 0xF];
-        out[offset + 3] = HEX[value & 0xF];
+    /** 以事件毫秒时间生成 UUIDv7，使 UUID 顺序与业务/分区时间对齐。 */
+    String fastUuid(long epochMillis) {
+        return com.ruoyi.flink.common.util.UuidV7.stringForTimestamp(epochMillis);
     }
 
     /**

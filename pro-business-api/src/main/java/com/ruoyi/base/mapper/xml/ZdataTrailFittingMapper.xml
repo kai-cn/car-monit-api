@@ -64,20 +64,40 @@ FROM jl_data01.zdata_trail_fitting t
             <if test="entollstationid != null and entollstationid != ''"> and et.toll_code = #{entollstationid}</if>
             <if test="entollstationname != null and entollstationname != ''"> and et.toll_name like concat('%', CAST(#{entollstationname} AS varchar), '%')</if>
             <if test="envehicleclass != null"> and (t.en_vehicle_class) = #{envehicleclass}</if>
-            <if test="envehicleid != null and envehicleid != ''"> and t.plate like concat('%', CAST(#{envehicleid} AS varchar), '%')</if>
+            <if test="envehicleid != null and envehicleid != ''">
+              <choose>
+                <!-- 完整车牌（7~10 字符）走 (plate, extime) 索引精确匹配；仅短片段才降级 LIKE -->
+                <when test="envehicleid.trim().length() >= 7 and envehicleid.trim().length() &lt;= 10">
+                  and t.plate = CAST(#{envehicleid} AS varchar)
+                </when>
+                <otherwise>
+                  and t.plate like concat('%', CAST(#{envehicleid} AS varchar), '%')
+                </otherwise>
+              </choose>
+            </if>
             <if test="envehicletype != null"> and (t.en_vehicle_type) = #{envehicletype}</if>
             <if test="enweight != null"> and (t.en_weight) = #{enweight}</if>
             <if test="extime != null"> and (t.extime) = #{extime}</if>
             <if test="extollstationid != null and extollstationid != ''"> and xt.toll_code = #{extollstationid}</if>
             <if test="extollstationname != null and extollstationname != ''"> and xt.toll_name like concat('%', CAST(#{extollstationname} AS varchar), '%')</if>
             <if test="exvehicleclass != null"> and (t.ex_vehicle_class) = #{exvehicleclass}</if>
-            <if test="exvehicleid != null and exvehicleid != ''"> and t.plate like concat('%', CAST(#{exvehicleid} AS varchar), '%')</if>
+            <if test="exvehicleid != null and exvehicleid != ''">
+              <choose>
+                <when test="exvehicleid.trim().length() >= 7 and exvehicleid.trim().length() &lt;= 10">
+                  and t.plate = CAST(#{exvehicleid} AS varchar)
+                </when>
+                <otherwise>
+                  and t.plate like concat('%', CAST(#{exvehicleid} AS varchar), '%')
+                </otherwise>
+              </choose>
+            </if>
             <if test="exvehicletype != null"> and (t.ex_vehicle_type) = #{exvehicletype}</if>
             <if test="exweight != null"> and (t.ex_weight) = #{exweight}</if>
             <if test="startTime != null and startTime != ''"> and t.extime &gt;= to_timestamp(#{startTime},'yyyy-mm-dd HH24:MI:SS')</if>
             <if test="endTime != null and endTime != ''"> and t.extime &lt;= to_timestamp(#{endTime},'yyyy-mm-dd HH24:MI:SS')</if>
         </where>
-        order by t.big_id desc
+        <!-- 按月分区 + extime 索引：避免 ORDER BY big_id 触发 94 分区 PK 逆序 Merge Append 随机回表 -->
+        order by t.extime desc
     </select>
 
     <select id="selectZdataTrailFittingById" parameterType="String" resultMap="ZdataTrailFittingResult">

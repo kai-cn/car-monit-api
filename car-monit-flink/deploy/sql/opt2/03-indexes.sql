@@ -114,8 +114,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_cxzt_datauuid ON "ods_cxzt_fwqcll
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_cxzt_plate_time ON "ods_cxzt_fwqclls" (plate, crosstime);
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_cxzt_time ON "ods_cxzt_fwqclls" (crosstime);
 
--- 轨迹聚合表（按 extime 日分区，父表上建分区索引）
+-- 轨迹聚合表（按 extime 月分区，父表建分区索引并自动下发至全部月分区）
 
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_opt2_trail_fitting') THEN
+    ALTER TABLE "zdata_trail_fitting" ADD CONSTRAINT pk_opt2_trail_fitting PRIMARY KEY (big_id, extime);
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_opt2_trail_fitting_cid_extime') THEN
+    ALTER TABLE "zdata_trail_fitting" ADD CONSTRAINT uq_opt2_trail_fitting_cid_extime UNIQUE (cid, extime);
+  END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_time ON "zdata_trail_fitting" (extime);
 CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_time ON "zdata_trail_fitting" (plate, extime);
 CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_cid ON "zdata_trail_fitting" (cid);

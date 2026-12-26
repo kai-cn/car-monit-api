@@ -55,6 +55,12 @@ public class BaseController
         PageUtils.startPage();
     }
 
+    /** 导出专用分页：不执行全量 count(0)，避免宽时间导出的重复扫描。 */
+    protected void startPageNoCount()
+    {
+        PageUtils.startPageNoCount();
+    }
+
     /**
      * 设置请求排序数据
      */

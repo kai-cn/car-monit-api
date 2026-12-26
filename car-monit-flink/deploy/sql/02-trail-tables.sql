@@ -42,32 +42,43 @@ CREATE TABLE IF NOT EXISTS zdata_trail_fitting (
 CREATE TABLE IF NOT EXISTS zdata_trail_fitting_default
   PARTITION OF zdata_trail_fitting DEFAULT;
 
-COMMENT ON TABLE zdata_trail_fitting IS '车辆出入口拟合轨迹表（日分区，按 extime 分区）';
+COMMENT ON TABLE zdata_trail_fitting IS '车辆出入口拟合轨迹表（按月分区，按 extime 分区）';
 COMMENT ON COLUMN zdata_trail_fitting.cid IS '轨迹唯一标识（cid）';
 COMMENT ON COLUMN zdata_trail_fitting.trailpoints IS '拟合轨迹点集合，每个元素一条 JSON 字符串';
 COMMENT ON COLUMN zdata_trail_fitting.trailtype IS '轨迹类型：0=不完整，1=完整';
 
 -- ---------------------------------------------------------------------------
--- 日分区维护函数：由调度任务每日调用，把数据从默认分区迁入正式分区
+-- 月分区维护函数：调度任务按日调用 ensure_trail_partition(date)，实际映射到所在月分区
 -- ---------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION ensure_trail_partition(p_day date) RETURNS void AS $$
+CREATE OR REPLACE FUNCTION ensure_trail_partition_month(p_month date) RETURNS void AS $$
 DECLARE
-  part_name text := 'zdata_trail_fitting_p' || to_char(p_day, 'YYYYMMDD');
+  v_start date := date_trunc('month', p_month)::date;
+  v_end   date := (date_trunc('month', p_month) + interval '1 month')::date;
+  part_name text := 'zdata_trail_fitting_p' || to_char(v_start, 'YYYYMM');
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = part_name) THEN
     EXECUTE format(
       'CREATE TABLE %I PARTITION OF zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
-      part_name, p_day::timestamp, (p_day + 1)::timestamp);
+      part_name, v_start::timestamp, v_end::timestamp);
   END IF;
 END;
 $$ LANGUAGE plpgsql;
 
--- 预建最近 7 天与未来 3 天分区（可重复执行）
-DO $$
-DECLARE d date;
+CREATE OR REPLACE FUNCTION ensure_trail_partition(p_day date) RETURNS void AS $$
 BEGIN
-  FOR d IN SELECT generate_series(current_date - 7, current_date + 3, interval '1 day')::date LOOP
-    PERFORM ensure_trail_partition(d);
+  PERFORM ensure_trail_partition_month(p_day);
+END;
+$$ LANGUAGE plpgsql;
+
+-- 预建当月与前后各 1 个月分区（可重复执行）
+DO $$
+DECLARE m date;
+BEGIN
+  FOR m IN SELECT generate_series(date_trunc('month', current_date - interval '1 month')::date,
+                                  date_trunc('month', current_date + interval '1 month')::date,
+                                  interval '1 month')::date
+  LOOP
+    PERFORM ensure_trail_partition_month(m);
   END LOOP;
 END $$;
 

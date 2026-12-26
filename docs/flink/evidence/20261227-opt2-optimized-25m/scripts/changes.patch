@@ -1,0 +1,1737 @@
+diff --git a/car-monit-flink/deploy/sql/02-trail-tables.sql b/car-monit-flink/deploy/sql/02-trail-tables.sql
+index a8e19064..83aa0af8 100644
+--- a/car-monit-flink/deploy/sql/02-trail-tables.sql
++++ b/car-monit-flink/deploy/sql/02-trail-tables.sql
+@@ -42,32 +42,43 @@ CREATE TABLE IF NOT EXISTS zdata_trail_fitting (
+ CREATE TABLE IF NOT EXISTS zdata_trail_fitting_default
+   PARTITION OF zdata_trail_fitting DEFAULT;
+ 
+-COMMENT ON TABLE zdata_trail_fitting IS '车辆出入口拟合轨迹表（日分区，按 extime 分区）';
++COMMENT ON TABLE zdata_trail_fitting IS '车辆出入口拟合轨迹表（按月分区，按 extime 分区）';
+ COMMENT ON COLUMN zdata_trail_fitting.cid IS '轨迹唯一标识（cid）';
+ COMMENT ON COLUMN zdata_trail_fitting.trailpoints IS '拟合轨迹点集合，每个元素一条 JSON 字符串';
+ COMMENT ON COLUMN zdata_trail_fitting.trailtype IS '轨迹类型：0=不完整，1=完整';
+ 
+ -- ---------------------------------------------------------------------------
+--- 日分区维护函数：由调度任务每日调用，把数据从默认分区迁入正式分区
++-- 月分区维护函数：调度任务按日调用 ensure_trail_partition(date)，实际映射到所在月分区
+ -- ---------------------------------------------------------------------------
+-CREATE OR REPLACE FUNCTION ensure_trail_partition(p_day date) RETURNS void AS $$
++CREATE OR REPLACE FUNCTION ensure_trail_partition_month(p_month date) RETURNS void AS $$
+ DECLARE
+-  part_name text := 'zdata_trail_fitting_p' || to_char(p_day, 'YYYYMMDD');
++  v_start date := date_trunc('month', p_month)::date;
++  v_end   date := (date_trunc('month', p_month) + interval '1 month')::date;
++  part_name text := 'zdata_trail_fitting_p' || to_char(v_start, 'YYYYMM');
+ BEGIN
+   IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = part_name) THEN
+     EXECUTE format(
+       'CREATE TABLE %I PARTITION OF zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
+-      part_name, p_day::timestamp, (p_day + 1)::timestamp);
++      part_name, v_start::timestamp, v_end::timestamp);
+   END IF;
+ END;
+ $$ LANGUAGE plpgsql;
+ 
+--- 预建最近 7 天与未来 3 天分区（可重复执行）
++CREATE OR REPLACE FUNCTION ensure_trail_partition(p_day date) RETURNS void AS $$
++BEGIN
++  PERFORM ensure_trail_partition_month(p_day);
++END;
++$$ LANGUAGE plpgsql;
++
++-- 预建当月与前后各 1 个月分区（可重复执行）
+ DO $$
+-DECLARE d date;
++DECLARE m date;
+ BEGIN
+-  FOR d IN SELECT generate_series(current_date - 7, current_date + 3, interval '1 day')::date LOOP
+-    PERFORM ensure_trail_partition(d);
++  FOR m IN SELECT generate_series(date_trunc('month', current_date - interval '1 month')::date,
++                                  date_trunc('month', current_date + interval '1 month')::date,
++                                  interval '1 month')::date
++  LOOP
++    PERFORM ensure_trail_partition_month(m);
+   END LOOP;
+ END $$;
+ 
+diff --git a/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql b/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql
+index 5d0809f9..dc845118 100644
+--- a/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql
++++ b/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql
+@@ -2,7 +2,10 @@
+ -- opt2（第十四轮）轨迹聚合表、ES Outbox、原始归档：最终 DDL
+ -- 依据：docs/flink/33-流水表与轨迹表全链路优化v2-25M实测.md
+ -- 说明：
+---   1) zdata_trail_fitting 生产按 extime 日分区；25M 基准用未分区单表。
++--   1) zdata_trail_fitting 按 extime 月分区（2026-12-26 改造：原日分区 94 个，
++--      月分区后 90 天窗口只需 4 个分区，规划/裁剪/索引维护开销显著下降）；
++--      ensure_trail_partition_month(p_month) 建月分区，ensure_trail_partition(p_day)
++--      保留同名入参并路由到该日所在月份，兼容历史调度任务。
+ --      trailpoints_bin 为 codec v2（delta + varint，约 26 B/点，版本号 0x02），
+ --      布局见 car-monit-lakehouse/scripts/pg18-flow-opt.py encode_trailpoints_v2。
+ --   2) search_sync_outbox：PK(id) + 仅 PENDING 的部分索引；payload 为 v4 紧凑
+@@ -12,7 +15,7 @@
+ -- ============================================================================
+ SET search_path TO jl_data01;
+ 
+--- 车辆出入口拟合轨迹表（18 列，生产按 extime 日分区）
++-- 车辆出入口拟合轨迹表（18 列，按 extime 月分区）
+ CREATE TABLE IF NOT EXISTS "zdata_trail_fitting" (
+   "extime" timestamp(6),
+   "entime" timestamp(6),
+@@ -33,7 +36,42 @@ CREATE TABLE IF NOT EXISTS "zdata_trail_fitting" (
+   "trailpoints_bin" bytea,
+   "cid" bytea
+ ) PARTITION BY RANGE ("extime");
+-COMMENT ON TABLE "zdata_trail_fitting" IS '车辆出入口拟合轨迹表（日分区，按 extime；opt2 紧凑字段 + 轨迹点 codec v2）';
++COMMENT ON TABLE "zdata_trail_fitting" IS '车辆出入口拟合轨迹表（按月分区，按 extime；opt2 紧凑字段 + 轨迹点 codec v2）';
++
++-- 月分区维护函数：入参为月内任意日期，统一建 [当月1日, 次月1日) 的月分区。
++CREATE OR REPLACE FUNCTION ensure_trail_partition_month(p_month date) RETURNS void AS $$
++DECLARE
++  v_start date := date_trunc('month', p_month)::date;
++  v_end   date := (date_trunc('month', p_month) + interval '1 month')::date;
++  part_name text := 'zdata_trail_fitting_p' || to_char(v_start, 'YYYYMM');
++BEGIN
++  IF NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
++                 WHERE n.nspname = 'jl_data01' AND c.relname = part_name) THEN
++    EXECUTE format(
++      'CREATE TABLE IF NOT EXISTS jl_data01.%I PARTITION OF jl_data01.zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
++      part_name, v_start::timestamp, v_end::timestamp);
++  END IF;
++END;
++$$ LANGUAGE plpgsql;
++
++-- 兼容旧调用方：调度任务按日调用 ensure_trail_partition(date)，实际映射到所在月分区。
++CREATE OR REPLACE FUNCTION ensure_trail_partition(p_day date) RETURNS void AS $$
++BEGIN
++  PERFORM jl_data01.ensure_trail_partition_month(p_day);
++END;
++$$ LANGUAGE plpgsql;
++
++-- 预建当月与前后各 1 个月分区（可重复执行）
++DO $$
++DECLARE m date;
++BEGIN
++  FOR m IN SELECT generate_series(date_trunc('month', current_date - interval '1 month')::date,
++                                  date_trunc('month', current_date + interval '1 month')::date,
++                                  interval '1 month')::date
++  LOOP
++    PERFORM jl_data01.ensure_trail_partition_month(m);
++  END LOOP;
++END $$;
+ COMMENT ON COLUMN "zdata_trail_fitting".trailpoints_bin IS '轨迹点二进制编码 v2：byte0=0x02, byte1=N, 每点 delta-varint 时间/坐标 + 16B uuid + varint loc + 1B speed + 1B flags';
+ COMMENT ON COLUMN "zdata_trail_fitting".cid IS '轨迹唯一标识（原始 16 字节 md5）';
+ 
+diff --git a/car-monit-flink/deploy/sql/opt2/03-indexes.sql b/car-monit-flink/deploy/sql/opt2/03-indexes.sql
+index 2dce525b..7cd9873f 100644
+--- a/car-monit-flink/deploy/sql/opt2/03-indexes.sql
++++ b/car-monit-flink/deploy/sql/opt2/03-indexes.sql
+@@ -114,8 +114,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_cxzt_datauuid ON "ods_cxzt_fwqcll
+ CREATE INDEX IF NOT EXISTS ix_opt2_flow_cxzt_plate_time ON "ods_cxzt_fwqclls" (plate, crosstime);
+ CREATE INDEX IF NOT EXISTS ix_opt2_flow_cxzt_time ON "ods_cxzt_fwqclls" (crosstime);
+ 
+--- 轨迹聚合表（按 extime 日分区，父表上建分区索引）
++-- 轨迹聚合表（按 extime 月分区，父表建分区索引并自动下发至全部月分区）
+ 
++DO $$ BEGIN
++  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_opt2_trail_fitting') THEN
++    ALTER TABLE "zdata_trail_fitting" ADD CONSTRAINT pk_opt2_trail_fitting PRIMARY KEY (big_id, extime);
++  END IF;
++END $$;
++DO $$ BEGIN
++  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_opt2_trail_fitting_cid_extime') THEN
++    ALTER TABLE "zdata_trail_fitting" ADD CONSTRAINT uq_opt2_trail_fitting_cid_extime UNIQUE (cid, extime);
++  END IF;
++END $$;
+ CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_time ON "zdata_trail_fitting" (extime);
+ CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_time ON "zdata_trail_fitting" (plate, extime);
+ CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_cid ON "zdata_trail_fitting" (cid);
+diff --git a/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/jdbc/Opt2OdsMapper.java b/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/jdbc/Opt2OdsMapper.java
+index 4c1af079..90e39553 100644
+--- a/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/jdbc/Opt2OdsMapper.java
++++ b/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/jdbc/Opt2OdsMapper.java
+@@ -32,6 +32,7 @@ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+ import java.util.UUID;
++import com.ruoyi.flink.common.util.UuidV7;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ import java.util.zip.Deflater;
+@@ -277,7 +278,7 @@ public final class Opt2OdsMapper {
+         m.put("big_id", bigId);
+         String datauuid = uuidOrNull(lower.get("datauuid"));
+         if (datauuid == null) {
+-            datauuid = deterministicUuid("datauuid:" + type.name() + ":" + dedupeKey);
++            datauuid = deterministicUuid("datauuid:" + type.name() + ":" + dedupeKey, captureMs);
+         }
+ 
+         switch (type) {
+@@ -351,7 +352,7 @@ public final class Opt2OdsMapper {
+                 m.put("grade_level", i16(first(lower, "gradelevel", "grade_level"), true));
+                 m.put("plate", plate16(str(lower.get("platenumber"))));
+                 m.put("tail_plate", plate16(str(lower.get("tailplatenumber"))));
+-                m.put("guid", guidUuid(lower.get("guid"), dedupeKey));
++                m.put("guid", guidUuid(lower.get("guid"), dedupeKey, captureMs));
+                 m.put("datauuid", datauuid);
+                 m.put("special_vehicle", i16(lower.get("specialvehicle"), true));
+                 m.put("side_scene_type", i16(lower.get("sidescenetypecode"), true));
+@@ -645,7 +646,7 @@ public final class Opt2OdsMapper {
+         Map<String, Object> lowerPayload = lowerKeys(payload);
+         a.put("plate_raw", left(first(lowerPayload, "platenumber", "plateno", "vehicleplate", "plate"), 16));
+         a.put("payload_z", deflate(rawJson.getBytes(StandardCharsets.UTF_8)));
+-        UUID eid = UUID.nameUUIDFromBytes(String.valueOf(eventId).getBytes(StandardCharsets.UTF_8));
++        UUID eid = UuidV7.fromSeed(captureMs, "archive:" + eventId);
+         a.put("event_id", eid.toString());
+         return a;
+     }
+@@ -880,7 +881,7 @@ public final class Opt2OdsMapper {
+         return s.length() > max ? s.substring(0, max) : s;
+     }
+ 
+-    private static String guidUuid(Object raw, String dedupeKey) {
++    private static String guidUuid(Object raw, String dedupeKey, long captureMs) {
+         String s = str(raw);
+         if (s != null) {
+             int p = s.indexOf('_');
+@@ -894,7 +895,7 @@ public final class Opt2OdsMapper {
+                 return s;
+             }
+         }
+-        return deterministicUuid("guid:" + dedupeKey);
++        return deterministicUuid("guid:" + dedupeKey, captureMs);
+     }
+ 
+     private static String uuidOrNull(Object v) {
+@@ -905,8 +906,12 @@ public final class Opt2OdsMapper {
+         return UUID_RE.matcher(s).matches() ? s.toLowerCase(Locale.ROOT) : null;
+     }
+ 
+-    private static String deterministicUuid(String seed) {
+-        return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).toString();
++    /**
++     * payload 缺少 uuid 时的兜底生成：使用 UUIDv7 并以事件毫秒时间为前缀。
++     * seed 仅用于保持方法语义（不再用 MD5 折叠为 UUIDv3），唯一性由 UuidV7 保证。
++     */
++    private static String deterministicUuid(String seed, long epochMillis) {
++        return UuidV7.fromSeed(epochMillis, seed).toString();
+     }
+ 
+     private static Integer orgId(Dictionaries dict, String orgCode, boolean lpad9) {
+diff --git a/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/util/UuidV7.java b/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/util/UuidV7.java
+new file mode 100644
+index 00000000..e24a90d0
+--- /dev/null
++++ b/car-monit-flink/flink-trail-common/src/main/java/com/ruoyi/flink/common/util/UuidV7.java
+@@ -0,0 +1,134 @@
++/*
++ * @description RFC 9562 UUIDv7 生成器：48 位毫秒时间戳 + 12 位毫秒内单调序列 + 62 位随机，
++ *              时间有序、无锁、无 SecureRandom 开销，可替代 UUIDv4 用于全部 uuid 列
++ *              （datauuid / guid / event_id），并显著改善 uuid 唯一索引的插入局部性。
++ * @date 2026-12-26
++ */
++package com.ruoyi.flink.common.util;
++
++import java.util.UUID;
++import java.util.concurrent.ThreadLocalRandom;
++
++/**
++ * UUIDv7（RFC 9562 §5.7）生成与校验工具。
++ *
++ * <p>布局（大端 128 bit）：
++ * <pre>
++ *  unix_ts_ms (48) | ver=0111 (4) | rand_a / seq (12) | variant=10 (2) | rand_b (62)
++ * </pre>
++ * 每个线程持有独立状态，避免 AtomicLong/Synchronized 成为亿级造数瓶颈；
++ * 同线程内时间戳单调不回退，同一毫秒内 rand_a 递增（超过 4095 时推进 1ms），
++ * 跨线程通过独立的 62 位随机数避免碰撞。
++ */
++public final class UuidV7 {
++
++    private static final long PROCESS_SALT = ThreadLocalRandom.current().nextLong();
++
++    private static final ThreadLocal<State> STATE = new ThreadLocal<State>() {
++        @Override
++        protected State initialValue() {
++            return new State();
++        }
++    };
++
++    private UuidV7() {
++    }
++
++    private static final class State {
++        /** 上一次使用的毫秒时间戳（保证单调）。 */
++        long lastMs = Long.MIN_VALUE;
++        /** 毫秒内 12 位计数器。 */
++        int seq;
++        /** 每线程独立的随机源。 */
++        final java.util.SplittableRandom rand =
++                new java.util.SplittableRandom(PROCESS_SALT ^ Thread.currentThread().hashCode() ^ System.nanoTime());
++    }
++
++    /** 使用当前系统时钟生成 UUIDv7。 */
++    public static UUID next() {
++        return next(System.currentTimeMillis());
++    }
++
++    /** 使用当前系统时钟生成 36 字符标准形态的 UUIDv7 字符串。 */
++    public static String nextString() {
++        return next().toString();
++    }
++
++    /**
++     * 以指定事件时间（epoch millis）生成 UUIDv7，并把该时间嵌入高 48 位。
++     * 历史数据回灌时推荐传入事件时间，使 UUID 与业务时间同序，且分区/索引局部性更好。
++     * 若同一线程内传入的时间早于上一次调用，则取上一次时间以保证单调。
++     */
++    public static UUID next(long epochMillis) {
++        State s = STATE.get();
++        long ms = Math.max(epochMillis, s.lastMs);
++        int seq;
++        if (ms == s.lastMs) {
++            seq = s.seq + 1;
++            if (seq > 0xFFF) {
++                ms = s.lastMs + 1;
++                seq = s.rand.nextInt(1 << 12);
++            }
++        } else {
++            seq = s.rand.nextInt(1 << 12);
++        }
++        s.lastMs = ms;
++        s.seq = seq;
++        long msb = ((ms & 0xFFFF_FFFF_FFFFL) << 16) | 0x7000L | (seq & 0xFFFL);
++        long lsb = 0x8000_0000_0000_0000L | (s.rand.nextLong() & 0x3FFF_FFFF_FFFF_FFFFL);
++        return new UUID(msb, lsb);
++    }
++
++    /** 以指定事件时间生成 36 字符标准形态的 UUIDv7 字符串。 */
++    public static String stringForTimestamp(long epochMillis) {
++        return next(epochMillis).toString();
++    }
++
++    /**
++     * 确定性 UUIDv7：高 48 位仍为事件毫秒时间、版本仍为 7、变体仍为 RFC 4122，
++     * 但 rand_a/rand_b 由 seed 快速哈希得到。适用于需要「同幂等键 + 同事件时间 → 同 UUID」
++     * 的 CDC / Outbox / 归档写入（ON CONFLICT (event_id) DO NOTHING 依赖此幂等性）。
++     */
++    public static UUID fromSeed(long epochMillis, String seed) {
++        String key = seed == null ? "" : seed;
++        long h1 = 0xcbf2_9ce4_8422_2325L;
++        long h2 = 0x9e37_79b9_7f4a_7c15L ^ epochMillis;
++        for (int i = 0; i < key.length(); i++) {
++            int c = key.charAt(i);
++            h1 = (h1 ^ c) * 0x0100_0000_01b3L;
++            h2 = (h2 + c) * 0x9e37_79b9_7f4a_7c15L;
++            h2 ^= h2 >>> 29;
++        }
++        h1 ^= h1 >>> 33;
++        h1 *= 0xff51_afd7_ed55_8ccdL;
++        h1 ^= h1 >>> 33;
++        h2 *= 0xc4ce_b9fe_1a85_ec53L;
++        h2 ^= h2 >>> 31;
++        long msb = ((epochMillis & 0xFFFF_FFFF_FFFFL) << 16) | 0x7000L | (h1 & 0xFFFL);
++        long lsb = 0x8000_0000_0000_0000L | (h2 & 0x3FFF_FFFF_FFFF_FFFFL);
++        return new UUID(msb, lsb);
++    }
++
++    public static boolean isV7(UUID u) {
++        return u != null && u.version() == 7 && u.variant() == 2;
++    }
++
++    public static boolean isV7(String s) {
++        if (s == null) {
++            return false;
++        }
++        try {
++            return isV7(UUID.fromString(s));
++        } catch (IllegalArgumentException e) {
++            return false;
++        }
++    }
++
++    /** 提取 UUIDv7 高 48 位嵌入的毫秒时间戳。 */
++    public static long timestampMillis(UUID u) {
++        if (!isV7(u)) {
++            throw new IllegalArgumentException("不是 UUIDv7: " + u);
++        }
++        return u.getMostSignificantBits() >>> 16;
++    }
++}
+diff --git a/car-monit-flink/flink-trail-common/src/test/java/com/ruoyi/flink/common/util/UuidV7Test.java b/car-monit-flink/flink-trail-common/src/test/java/com/ruoyi/flink/common/util/UuidV7Test.java
+new file mode 100644
+index 00000000..2a910ccb
+--- /dev/null
++++ b/car-monit-flink/flink-trail-common/src/test/java/com/ruoyi/flink/common/util/UuidV7Test.java
+@@ -0,0 +1,56 @@
++/*
++ * @description UUIDv7 生成器回归：版本/变体、时间有序、毫秒单调、确定性 fromSeed。
++ */
++package com.ruoyi.flink.common.util;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.HashSet;
++import java.util.Set;
++import java.util.UUID;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++class UuidV7Test {
++
++    @Test
++    void nextProducesMonotonicTimeOrderedV7() {
++        long base = 1_760_000_000_000L;
++        Set<UUID> seen = new HashSet<UUID>();
++        UUID prev = null;
++        for (int i = 0; i < 20000; i++) {
++            UUID u = UuidV7.next(base + i / 3);
++            assertTrue(UuidV7.isV7(u), "must be v7: " + u);
++            assertEquals(7, u.version());
++            assertEquals(2, u.variant());
++            assertTrue(seen.add(u), "duplicate uuid: " + u);
++            assertTrue(UuidV7.timestampMillis(u) >= base, "embedded timestamp: " + u);
++            if (prev != null) {
++                assertTrue(u.compareTo(prev) >= 0, "must be monotonic: " + prev + " -> " + u);
++            }
++            prev = u;
++        }
++    }
++
++    @Test
++    void fromSeedIsDeterministicAndStillV7() {
++        long ms = 1_760_000_000_000L;
++        UUID a = UuidV7.fromSeed(ms, "cid|op|payload");
++        UUID b = UuidV7.fromSeed(ms, "cid|op|payload");
++        UUID c = UuidV7.fromSeed(ms, "cid|op|other");
++        assertEquals(a, b);
++        assertFalse(a.equals(c));
++        assertTrue(UuidV7.isV7(a));
++        assertEquals(ms, UuidV7.timestampMillis(a));
++    }
++
++    @Test
++    void helperRejectsV4() {
++        UUID v4 = UUID.randomUUID();
++        assertFalse(UuidV7.isV7(v4));
++        assertFalse(UuidV7.isV7((String) null));
++        assertFalse(UuidV7.isV7("not-a-uuid"));
++    }
++}
+diff --git a/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java b/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java
+index f5f6ff82..3901a601 100644
+--- a/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java
++++ b/car-monit-flink/flink-trail-job/src/main/java/com/ruoyi/flink/job/sink/TrailFittingJdbcSink.java
+@@ -394,7 +394,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
+         connection.commit();
+     }
+ 
+-    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 由幂等键确定性生成 UUID）。 */
++    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 使用事件时间 UUIDv7）。 */
+     private void bindOutbox(PreparedStatement ps, String cidHex, Instant eventTime, String op,
+                             String payload, String eventIdSeed) throws SQLException {
+         ps.setLong(1, snowflake.nextId());
+@@ -404,7 +404,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
+         ps.setShort(5, (short) ("D".equals(op) ? outboxOpDeleteCode : outboxOpUpdateCode));
+         ps.setShort(6, (short) 2);
+         ps.setShort(7, (short) outboxStatusPendingCode);
+-        UUID eventId = UUID.nameUUIDFromBytes(eventIdSeed.getBytes(StandardCharsets.UTF_8));
++        UUID eventId = com.ruoyi.flink.common.util.UuidV7.fromSeed(eventTime.toEpochMilli(), eventIdSeed);
+         ps.setObject(8, eventId);
+         ps.setString(9, cidHex);
+         if (payload == null) {
+diff --git a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/BulkDataGenerator.java b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/BulkDataGenerator.java
+index b058b130..fa34cfee 100644
+--- a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/BulkDataGenerator.java
++++ b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/BulkDataGenerator.java
+@@ -1134,9 +1134,12 @@ public class BulkDataGenerator {
+             tp.setStateType(stateTypeOf(point));
+             // 加入行程盐（进站毫秒）：只用车牌+时刻+类型时，同一辆车在同一天同一秒进入同一站的两个行程
+             // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
+-            tp.setPointUuid(Hashing.stableUuid(plan.getVehicle().getPlateCore()
+-                    + "|" + plan.getSalt()
+-                    + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()));
++            // UUIDv7（fromSeed 保留轨迹点幂等性）：高 48 位嵌入抓拍毫秒时间，
++            // 低 74 位由车牌/行程盐/时刻/类型哈希得到，重放一致且时间有序。
++            tp.setPointUuid(com.ruoyi.flink.common.util.UuidV7.fromSeed(
++                    point.getTime().toEpochMilli(),
++                    plan.getVehicle().getPlateCore() + "|" + plan.getSalt()
++                            + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()).toString());
+             tp.setLocationCode(locationCodeOf(point));
+             tp.setLocationId(locationIdOf(point));
+             tp.setSectionCode(sectionOf(point));
+diff --git a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/PartitionMaintenance.java b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/PartitionMaintenance.java
+index d1ece0dd..8bcd7691 100644
+--- a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/PartitionMaintenance.java
++++ b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/bulk/PartitionMaintenance.java
+@@ -1,7 +1,8 @@
+ /*
+- * @description 轨迹表分区维护。zdata_trail_fitting 按 extime 日分区，历史造数/回放如果只写默认分区，
+- *              查询无法分区裁剪，10 年数据会退化成单表扫描。造数前必须按时间范围预建日分区。
+- *              生产由调度任务每日调用 ensure_trail_partition()，本类用于批量场景一次性补齐。
++ * @description 轨迹表分区维护。zdata_trail_fitting 按 extime 月分区（原日分区改造于 2026-12-26），
++ *              历史造数/回放如果只写默认分区，查询无法分区裁剪，10 年数据会退化成单表扫描。
++ *              造数前必须按时间范围预建月分区；生产调度仍可调用 ensure_trail_partition(date)，
++ *              该函数已路由到 ensure_trail_partition_month(date)。
+  * @author deepseek-v4.1-flash
+  * @date 2026-12-02
+  */
+@@ -26,40 +27,49 @@ public final class PartitionMaintenance {
+     }
+ 
+     /**
+-     * 预建 [start, end] 的日分区。依赖 02-trail-tables.sql 中的 ensure_trail_partition(date) 函数。
++     * 预建 [start, end] 覆盖到的全部月分区。依赖 02-trail-tables.sql 中的
++     * ensure_trail_partition_month(date) 函数（幂等）。
+      *
+-     * @return 创建/确认的分区数
++     * @return 创建/确认的月分区数
+      */
+-    public static int ensureDailyPartitions(Connection conn, LocalDate start, LocalDate end) throws Exception {
+-        int days = 0;
++    public static int ensureMonthlyPartitions(Connection conn, LocalDate start, LocalDate end) throws Exception {
++        LocalDate cursor = dateTruncMonth(start);
++        LocalDate last = dateTruncMonth(end);
++        int months = 0;
+         try (Statement st = conn.createStatement()) {
+-            // ensure_trail_partition() 函数体里对 zdata_trail_fitting 的引用是无限定名，
+-            // 依赖会话 search_path；不设置时 CREATE TABLE ... PARTITION OF 会报 relation does not exist。
+             st.execute("SET search_path TO jl_data01, public");
+-            LocalDate cursor = start;
+-            while (!cursor.isAfter(end)) {
+-                st.execute("SELECT jl_data01.ensure_trail_partition('" + cursor + "'::date)");
+-                cursor = cursor.plusDays(1);
+-                days++;
++            while (!cursor.isAfter(last)) {
++                st.execute("SELECT jl_data01.ensure_trail_partition_month('" + cursor + "'::date)");
++                cursor = cursor.plusMonths(1);
++                months++;
+             }
+         } catch (java.sql.SQLException e) {
+             // openGauss 没有声明式分区目录（pg_partitioned_table），02-trail-tables.sql 里的
+-            // ensure_trail_partition() 建不出来，这里退化为「不预建分区」而不是中断造数（BUG-27）。
++            // ensure_trail_partition_month() 建不出来，这里退化为「不预建分区」而不是中断造数（BUG-27）。
+             // openGauss 侧轨迹表由 deploy/sql/og/11-trail-table.sql 建成单张列存表，
+             // 不依赖分区也能写入与按 cid 删除。
+             LOG.warn("预建轨迹分区失败，按「目标库不支持声明式分区」处理，继续造数: {}",
+                     e.getMessage());
+-            return days;
++            return months;
+         }
+-        LOG.info("轨迹日分区已就绪: {} ~ {}，共 {} 个", start, end, days);
+-        return days;
++        LOG.info("轨迹月分区已就绪: {} ~ {}，共 {} 个", dateTruncMonth(start), last, months);
++        return months;
++    }
++
++    /** 兼容旧调用名：语义已切换为按月分区。 */
++    public static int ensureDailyPartitions(Connection conn, LocalDate start, LocalDate end) throws Exception {
++        return ensureMonthlyPartitions(conn, start, end);
++    }
++
++    private static LocalDate dateTruncMonth(LocalDate d) {
++        return d.withDayOfMonth(1);
+     }
+ 
+-    /** 按数据时间范围推算需要预建的分区（含前后各 2 天缓冲）。 */
++    /** 按数据时间范围推算需要预建的分区（含前后各 1 个月缓冲）。 */
+     public static int ensureAround(Connection conn, java.time.Instant from, java.time.Instant to) throws Exception {
+         ZoneId zone = ZoneId.of("Asia/Shanghai");
+-        LocalDate start = from.atZone(zone).toLocalDate().minusDays(2);
+-        LocalDate end = to.atZone(zone).toLocalDate().plusDays(2);
+-        return ensureDailyPartitions(conn, start, end);
++        LocalDate start = dateTruncMonth(from.atZone(zone).toLocalDate()).minusMonths(1);
++        LocalDate end = dateTruncMonth(to.atZone(zone).toLocalDate()).plusMonths(1);
++        return ensureMonthlyPartitions(conn, start, end);
+     }
+ }
+diff --git a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/gen/EventFactory.java b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/gen/EventFactory.java
+index 8cc0c17a..8cf6ac8d 100644
+--- a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/gen/EventFactory.java
++++ b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/gen/EventFactory.java
+@@ -19,8 +19,6 @@ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Random;
+-import java.util.UUID;
+-import java.util.concurrent.atomic.AtomicLong;
+ 
+ /**
+  * 把行程计划展开成多源流水事件。
+@@ -79,14 +77,10 @@ public class EventFactory {
+     private String loadTimeText;
+ 
+     /**
+-     * datauuid/guid 只需要「合法 UUID 形态 + JVM 内唯一」，不需要密码学随机。
+-     * {@link UUID#randomUUID()} 每次调用都走 SecureRandom（实测 ~1 µs），
+-     * 门架 2 亿行仅此一项就要 200 秒 CPU。这里用「单调序列 + 纳秒混合」生成
+-     * 32 位十六进制，格式与 UUID 完全一致，唯一性由 AtomicLong 保证。
++     * datauuid/guid 全部使用 RFC 9562 UUIDv7（高 48 位嵌入事件毫秒时间 + 毫秒内单调序列 +
++     * 62 位线程随机）。相比旧「纳秒混合伪 UUID」，UUIDv7 时间有序、PG uuid 唯一索引插入
++     * 局部性更好，且保证跨进程唯一；生成只用 SplittableRandom，开销与旧实现相当。
+      */
+-    private static final AtomicLong UUID_SEQUENCE = new AtomicLong(System.nanoTime());
+-    /** EventFactory 实例按 worker 独占，用实例缓冲即可，省掉 ThreadLocal 查表。 */
+-    private final char[] uuidChars = new char[36];
+ 
+     /** 流式消费回调。 */
+     public interface EventSink {
+@@ -345,7 +339,7 @@ public class EventFactory {
+         p.put("snappicturepath", picture("GantryHuawei", gantry.getIp(), time));
+         p.put("loadtime", loadTime(now));
+         p.put("gradelevel", 1);
+-        p.put("datauuid", fastUuid());
++        p.put("datauuid", fastUuid(time.toEpochMilli()));
+         p.put("reserve3", null);
+ 
+         SimEvent event = base(StateType.GANTRY_CAPTURE, String.valueOf(bigId), p, time, now);
+@@ -384,7 +378,7 @@ public class EventFactory {
+         p.put("payfee", fee);
+         p.put("discountfee", 0);
+         p.put("feemileage", Math.round(plan.getDistanceKm() * 100D) / 100D);
+-        p.put("mediatype", "OBU");
++        p.put("mediatype", "1"); // 1=OBU（数值编码，Opt2OdsMapper.i16 可解析；旧值 "OBU" 导致 media_type 全 NULL）
+         p.put("tradetype", "1");
+         p.put("transtype", "1");
+         p.put("servicetype", "1");
+@@ -484,8 +478,8 @@ public class EventFactory {
+         p.put("uploadtime", FastTime.dbTime(head.plusSeconds(5)));
+         p.put("loadtime", loadTime(now));
+         p.put("gradelevel", 1);
+-        p.put("guid", fastUuid());
+-        p.put("datauuid", fastUuid());
++        p.put("guid", fastUuid(head.toEpochMilli()));
++        p.put("datauuid", fastUuid(head.toEpochMilli()));
+         p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
+ 
+         SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
+@@ -535,7 +529,7 @@ public class EventFactory {
+         p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
+         p.put("load_time", loadTime(now));
+         p.put("grade_level", 1);
+-        p.put("datauuid", fastUuid());
++        p.put("datauuid", fastUuid(time.toEpochMilli()));
+ 
+         SimEvent event = base(StateType.BORDER_WEIGHING, String.valueOf(p.get("datauuid")), p, time, now);
+         event.setPointUuid(String.valueOf(p.get("datauuid")));
+@@ -584,7 +578,7 @@ public class EventFactory {
+         p.put("snappicturepath", picture("StationCapture", toll.getIp(), time));
+         p.put("loadtime", loadTime(now));
+         p.put("gradelevel", 1);
+-        p.put("datauuid", fastUuid());
++        p.put("datauuid", fastUuid(time.toEpochMilli()));
+         p.put("maindirection", entry ? "1" : "0");
+         p.put("maindirectionname", entry ? "入口" : "出口");
+ 
+@@ -623,7 +617,7 @@ public class EventFactory {
+         p.put("enaxlecount", vehicle.getAxleCount());
+         p.put("enweight", vehicle.getWeightKg());
+         p.put("axlecount", vehicle.getAxleCount());
+-        p.put("mediatype", "ETC");
++        p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
+         p.put("lanetype", "入口");
+         p.put("transfee", 0);
+         p.put("transtype", "1");
+@@ -684,7 +678,7 @@ public class EventFactory {
+         p.put("discountfee", 0);
+         p.put("feemileage", (int) Math.round(plan.getDistanceKm()));
+         p.put("feerate", 0.45D);
+-        p.put("mediatype", "ETC");
++        p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
+         p.put("lanetype", "出口");
+         p.put("transtype", "1");
+         p.put("transpaytype", "1");
+@@ -716,7 +710,7 @@ public class EventFactory {
+         long bigId = nextId();
+         Payload p = payload(StateType.SERVICE_AREA_CAPTURE);
+         p.put("big_id", bigId);
+-        p.put("datauuid", fastUuid());
++        p.put("datauuid", fastUuid(point.getTime().toEpochMilli()));
+         p.put("plateno", vehicle.getPlateNumber());
+         p.put("servicename", service.getName());
+         p.put("lon", service.getLon());
+@@ -828,46 +822,15 @@ public class EventFactory {
+         return loadTimeText;
+     }
+ 
+-    /**
+-     * 与 {@link java.util.UUID} 同构的 8-4-4-4-12 小写十六进制串。
+-     * 唯一性由进程内 AtomicLong 保证，随机性只用于避免不同进程碰撞。
+-     */
++    /** 使用当前时钟生成 UUIDv7（8-4-4-4-12 小写十六进制串）。 */
+     /** package-private 仅为单测验证 UUID 形态与唯一性。 */
+     String fastUuid() {
+-        long seq = UUID_SEQUENCE.incrementAndGet();
+-        long mix = seq * 0x9E3779B97F4A7C15L ^ System.nanoTime();
+-        char[] chars = uuidChars;
+-        writeHex8(chars, 0, (int) (mix >>> 32));
+-        chars[8] = '-';
+-        writeHex8(chars, 9, (int) mix);
+-        chars[13] = '-';
+-        writeHex8(chars, 14, (int) (seq >>> 32));
+-        chars[18] = '-';
+-        writeHex8(chars, 19, (int) seq);
+-        chars[23] = '-';
+-        writeHex8(chars, 24, (int) (mix >>> 16));
+-        writeHex4(chars, 32, (int) (seq ^ mix));
+-        return new String(chars);
+-    }
+-
+-    private static final char[] HEX = "0123456789abcdef".toCharArray();
+-
+-    private static void writeHex8(char[] out, int offset, int value) {
+-        out[offset] = HEX[(value >>> 28) & 0xF];
+-        out[offset + 1] = HEX[(value >>> 24) & 0xF];
+-        out[offset + 2] = HEX[(value >>> 20) & 0xF];
+-        out[offset + 3] = HEX[(value >>> 16) & 0xF];
+-        out[offset + 4] = HEX[(value >>> 12) & 0xF];
+-        out[offset + 5] = HEX[(value >>> 8) & 0xF];
+-        out[offset + 6] = HEX[(value >>> 4) & 0xF];
+-        out[offset + 7] = HEX[value & 0xF];
+-    }
+-
+-    private static void writeHex4(char[] out, int offset, int value) {
+-        out[offset] = HEX[(value >>> 12) & 0xF];
+-        out[offset + 1] = HEX[(value >>> 8) & 0xF];
+-        out[offset + 2] = HEX[(value >>> 4) & 0xF];
+-        out[offset + 3] = HEX[value & 0xF];
++        return com.ruoyi.flink.common.util.UuidV7.nextString();
++    }
++
++    /** 以事件毫秒时间生成 UUIDv7，使 UUID 顺序与业务/分区时间对齐。 */
++    String fastUuid(long epochMillis) {
++        return com.ruoyi.flink.common.util.UuidV7.stringForTimestamp(epochMillis);
+     }
+ 
+     /**
+diff --git a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/mutate/MutationSimulator.java b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/mutate/MutationSimulator.java
+index e2644dff..3efd1d87 100644
+--- a/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/mutate/MutationSimulator.java
++++ b/car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/mutate/MutationSimulator.java
+@@ -393,8 +393,8 @@ public final class MutationSimulator {
+         if (opt2) {
+             long bigId = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
+                     ts.getTime(), "mutate-late:" + plate + ":" + random.nextLong());
+-            String datauuid = java.util.UUID.nameUUIDFromBytes(("mutate-late:" + bigId)
+-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
++            String datauuid = com.ruoyi.flink.common.util.UuidV7.fromSeed(
++                    ts.getTime(), "mutate-late:" + bigId).toString();
+             try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
+                     + ".ods_rt_szdn_snapshot_flow_addcode (big_id,snapshottime,plate,plate_color,"
+                     + "datauuid,datasource) values (?,?,?,?,?,?)")) {
+@@ -489,7 +489,7 @@ public final class MutationSimulator {
+ 
+     /**
+      * 轨迹变更必须与 DML 同事务写 outbox：轨迹不走 CDC，缺这一行 ES 就永远看不到。
+-     * opt2 模式写 search_sync_outbox（smallint 码表 + 雪花 id + 确定性 UUID event_id）；
++     * opt2 模式写 search_sync_outbox（smallint 码表 + 雪花 id + 确定性 UUIDv7 event_id）；
+      * legacy 模式沿用 search_sync_outbox_v2（version_seq 由数据库分配）。
+      */
+     private void outboxTrail(Connection conn, String cid, Timestamp extime, String op) throws Exception {
+@@ -501,8 +501,7 @@ public final class MutationSimulator {
+         if (opt2) {
+             long eventMillis = SearchDocumentMapper.toEpochMillis(extime);
+             String eventIdSeed = OutboxEventId.of(cid, eventMillis, op, payload);
+-            java.util.UUID eventId = java.util.UUID.nameUUIDFromBytes(
+-                    eventIdSeed.getBytes(java.nio.charset.StandardCharsets.UTF_8));
++            java.util.UUID eventId = com.ruoyi.flink.common.util.UuidV7.fromSeed(eventMillis, eventIdSeed);
+             long id = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
+                     extime.getTime(), "mutate-outbox:" + eventIdSeed);
+             try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
+diff --git a/car-monit-flink/flink-trail-simulator/src/test/java/com/ruoyi/flink/simulator/gen/EventFactoryUuidTest.java b/car-monit-flink/flink-trail-simulator/src/test/java/com/ruoyi/flink/simulator/gen/EventFactoryUuidTest.java
+index 884a7141..93d47715 100644
+--- a/car-monit-flink/flink-trail-simulator/src/test/java/com/ruoyi/flink/simulator/gen/EventFactoryUuidTest.java
++++ b/car-monit-flink/flink-trail-simulator/src/test/java/com/ruoyi/flink/simulator/gen/EventFactoryUuidTest.java
+@@ -24,9 +24,10 @@ class EventFactoryUuidTest {
+         EventFactory factory = new EventFactory();
+         Set<String> seen = new HashSet<String>();
+         for (int i = 0; i < 50000; i++) {
+-            String uuid = factory.fastUuid();
++            String uuid = factory.fastUuid(1_760_000_000_000L + i / 3);
+             assertEquals(36, uuid.length(), uuid);
+             assertTrue(UUID_FORMAT.matcher(uuid).matches(), uuid);
++            assertTrue(com.ruoyi.flink.common.util.UuidV7.isV7(uuid), "must be UUIDv7: " + uuid);
+             assertTrue(seen.add(uuid), "duplicate uuid: " + uuid);
+         }
+     }
+diff --git a/deploy/repro/10_start_services.sh b/deploy/repro/10_start_services.sh
+index 6bb83664..c5b4d916 100644
+--- a/deploy/repro/10_start_services.sh
++++ b/deploy/repro/10_start_services.sh
+@@ -22,7 +22,8 @@ fi
+ echo "[start] api :9902"
+ (cd "$API_ROOT" && \
+   JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
+-  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified' \
++  # options 注入 statement_timeout=30s：与 backend 导出读超时对齐，防止客户端放弃后 PG 孤儿查询长期占用 4 核
++  SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified&options=-c%20statement_timeout%3D30000' \
+   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=postgres \
+   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD=pg-test-2026 \
+   TRAFFIC_INTERNAL_TOKEN='cmt-internal-token-2026-opt2' \
+diff --git a/deploy/repro/65_opt2_25m_postload.sql b/deploy/repro/65_opt2_25m_postload.sql
+index f3388d25..0714b75c 100644
+--- a/deploy/repro/65_opt2_25m_postload.sql
++++ b/deploy/repro/65_opt2_25m_postload.sql
+@@ -26,7 +26,14 @@ CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_plate_time
+ CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_gantry_time
+     ON jl_data01.ods_lwzxsfsj_fee_records_01 (gantry_id, transtime);
+ 
+--- 3. 拟合轨迹表（父表建索引自动下发到全部日分区；PK 已存在）
++-- 3. 拟合轨迹表（父表建索引自动下发到全部月分区）
++DO $$
++BEGIN
++  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_opt2_trail_fitting') THEN
++    ALTER TABLE jl_data01.zdata_trail_fitting
++        ADD CONSTRAINT pk_opt2_trail_fitting PRIMARY KEY (big_id, extime);
++  END IF;
++END $$;
+ CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_time
+     ON jl_data01.zdata_trail_fitting (extime);
+ CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_time
+diff --git a/deploy/repro/67_frontend_25m.py b/deploy/repro/67_frontend_25m.py
+index 6579f3be..9fe26a82 100644
+--- a/deploy/repro/67_frontend_25m.py
++++ b/deploy/repro/67_frontend_25m.py
+@@ -211,8 +211,32 @@ def try_section_gantry(page, section_label, gantry_name):
+         return False, 'exception: ' + str(e)[:200]
+ 
+ 
+-def ui_export(page, tag, timeout_ms=75000):
++def _close_export_dialog(page, dlg=None):
++    """导出成功/失败后都必须关闭弹窗，否则遮挡后续日期/查询控件点击。"""
++    for _ in range(2):
++        try:
++            target = dlg if (dlg is not None and dlg.is_visible()) else None
++            if target is None and page.locator('.el-dialog:visible').count() > 0:
++                target = page.locator('.el-dialog:visible').first
++            if target is None:
++                return
++            cancel = target.locator('button:has-text("取 消"), button:has-text("取消")')
++            if cancel.count() > 0:
++                cancel.first.click(timeout=3000)
++            else:
++                page.keyboard.press('Escape')
++            page.wait_for_timeout(400)
++        except Exception:
++            try:
++                page.keyboard.press('Escape')
++            except Exception:
++                pass
++
++
++def ui_export(page, tag, timeout_ms=45000):
+     wait_mask(page)
++    dlg = None
++    t0 = time.time()
+     try:
+         page.click('button:has-text("导出")')
+         page.wait_for_selector('.el-dialog:visible', timeout=15000)
+@@ -224,21 +248,30 @@ def ui_export(page, tag, timeout_ms=75000):
+         page.keyboard.press('Enter')
+         page.wait_for_timeout(300)
+         page.screenshot(path=os.path.join(SHOTS, f'{tag}-export-dialog.png'))
+-        t0 = time.time()
+-        http_st, ctype, resp_preview = None, None, None
+-        try:
+-            with page.expect_download(timeout=timeout_ms) as di, \
+-                 page.expect_response(lambda r: '/export' in r.url and r.request.method == 'GET',
+-                                      timeout=timeout_ms) as ri:
+-                dlg.locator('button:has-text("确 定"), button:has-text("确定")').first.click()
++        downloads = []
++        page.once('download', lambda d: downloads.append(d))
++        with page.expect_response(lambda r: '/export' in r.url and r.request.method == 'GET',
++                                  timeout=timeout_ms) as ri:
++            dlg.locator('button:has-text("确 定"), button:has-text("确定")').first.click()
++        resp = ri.value
++        http_st, ctype = resp.status, resp.headers.get('content-type', '')
++        if http_st != 200 or 'json' in ctype.lower():
++            # 后端已明确返回错误（如 504 TIMEOUT），不必再等 download 事件
++            try:
++                body = resp.text()[:300]
++            except Exception:
++                body = ''
++            return {'download_ok': False, 'seconds': round(time.time() - t0, 3),
++                    'http': http_st, 'content_type': ctype, 'error_body': body}
++        if downloads:
++            download = downloads[0]
++        else:
++            with page.expect_download(timeout=15000) as di:
++                pass
+             download = di.value
+-            path = os.path.join(EXPORTS, f'front-{tag}.xlsx')
+-            download.save_as(path)
+-            secs = time.time() - t0
+-        except Exception as e:
+-            # 下载未触发但接口响应已返回（如 JSON 超时报错）
+-            http_st, ctype, resp_preview = None, None, str(e)[:200]
+-            return {'download_ok': False, 'seconds': round(time.time() - t0, 3), 'error': resp_preview}
++        path = os.path.join(EXPORTS, f'front-{tag}.xlsx')
++        download.save_as(path)
++        secs = time.time() - t0
+ 
+         size = os.path.getsize(path)
+         rec = {'download_ok': True, 'seconds': round(secs, 3), 'bytes': size,
+@@ -252,20 +285,12 @@ def ui_export(page, tag, timeout_ms=75000):
+         except Exception as ex:
+             rec['xlsx_rows'] = None
+             rec['parse_error'] = str(ex)[:160]
+-        # 关闭可能还开着的弹窗
+-        try:
+-            if dlg.is_visible():
+-                dlg.locator('button:has-text("取 消"), button:has-text("取消")').first.click()
+-                page.wait_for_timeout(500)
+-        except Exception:
+-            pass
+         return rec
+     except Exception as e:
+-        try:
+-            page.keyboard.press('Escape')
+-        except Exception:
+-            pass
+-        return {'download_ok': False, 'error': str(e)[:200]}
++        return {'download_ok': False, 'seconds': round(time.time() - t0, 3),
++                'error': str(e)[:200]}
++    finally:
++        _close_export_dialog(page, dlg)
+ 
+ 
+ def run_menu(page, menu_path, api_part, tag, plate, sec_info):
+diff --git a/deploy/repro/68_repro_25m.sh b/deploy/repro/68_repro_25m.sh
+index b17dbcc1..04b0a745 100644
+--- a/deploy/repro/68_repro_25m.sh
++++ b/deploy/repro/68_repro_25m.sh
+@@ -14,7 +14,7 @@ bash "$ROOT/deploy/repro/00_start_containers.sh"
+ (cd "$ROOT/car-monit-flink" && JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
+   mvn -o -q -pl flink-trail-simulator -am -DskipTests package)
+ 
+-# 1. 清空旧数据、删除非 PK 二级索引（COPY 提速 40 倍的关键）、重建日分区
++# 1. 清空旧数据、删除非 PK 二级索引（COPY 提速 40 倍的关键）、重建月分区
+ psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 <<'SQL'
+ TRUNCATE TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode,
+                jl_data01.ods_lwzxsfsj_fee_records_01,
+@@ -34,17 +34,19 @@ DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_time;
+ DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_plate_time;
+ DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_cid;
+ DO $$
+-DECLARE r record; d date;
++DECLARE r record; m date; v_start date; v_end date;
+ BEGIN
+   FOR r IN SELECT c.relname FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid
+            WHERE i.inhparent='jl_data01.zdata_trail_fitting'::regclass
+   LOOP
+     EXECUTE format('DROP TABLE IF EXISTS jl_data01.%I', r.relname);
+   END LOOP;
+-  FOR d IN SELECT generate_series('2025-09-01'::date, '2025-12-02'::date, interval '1 day')::date
++  FOR m IN SELECT generate_series('2025-08-01'::date, '2026-01-01'::date, interval '1 month')::date
+   LOOP
++    v_start := date_trunc('month', m)::date;
++    v_end   := (v_start + interval '1 month')::date;
+     EXECUTE format('CREATE TABLE jl_data01.%I PARTITION OF jl_data01.zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
+-                   'zdata_trail_fitting_p' || to_char(d,'YYYYMMDD'), d::text, (d+1)::text);
++                   'zdata_trail_fitting_p' || to_char(v_start,'YYYYMM'), v_start::text, v_end::text);
+   END LOOP;
+ END $$;
+ CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_fitting_pdefault
+diff --git a/deploy/repro/72_rebuild_optimized_25m.sh b/deploy/repro/72_rebuild_optimized_25m.sh
+new file mode 100755
+index 00000000..dd5f9934
+--- /dev/null
++++ b/deploy/repro/72_rebuild_optimized_25m.sh
+@@ -0,0 +1,82 @@
++#!/usr/bin/env bash
++# 2026-12-26 优化改造后 2500 万四表重建：
++#   - trail_fitting 改为按月分区（4 个业务月分区 + default）
++#   - 所有 uuid 列使用 UUIDv7（模拟器 EventFactory / Opt2OdsMapper / 轨迹点 uuid）
++#   - 造数后重建索引 + VACUUM (ANALYZE) 修复 fee/fee_ext visibility map
++# 注意：会清空 snapshot / fee / fee_ext / trail 四表旧数据！
++set -euo pipefail
++ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
++SIM_JAR="$ROOT/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar"
++OUT="$ROOT/docs/flink/evidence/20261227-opt2-optimized-25m"
++export PGPASSWORD=pg-test-2026
++mkdir -p "$OUT"/{logs,scripts,screenshots,exports}
++
++# 0. 构建最新模拟器（含 UUIDv7 + 月分区维护）
++(cd "$ROOT/car-monit-flink" && JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
++  mvn -o -q -pl flink-trail-common,flink-trail-simulator -am package -DskipTests) \
++  >"$OUT/logs/build-simulator.log" 2>&1
++
++# 1. 清空旧数据、删除非 PK 二级索引与唯一约束、重建月分区
++psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 <<'SQL'
++TRUNCATE TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode,
++               jl_data01.ods_lwzxsfsj_fee_records_01,
++               jl_data01.ods_lwzxsfsj_fee_records_01_ext,
++               jl_data01.zdata_trail_fitting;
++DROP INDEX IF EXISTS jl_data01.uq_opt2_flow_gantry_datauuid;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_gantry_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_gantry_time_btree;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_gantry_gantry_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_gantry_plate_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_gantry_section_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_fee_plate_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_fee_gantry_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_flow_fee_time;
++ALTER TABLE jl_data01.zdata_trail_fitting DROP CONSTRAINT IF EXISTS pk_opt2_trail_fitting;
++ALTER TABLE jl_data01.zdata_trail_fitting DROP CONSTRAINT IF EXISTS uq_opt2_trail_fitting_cid_extime;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_plate_time;
++DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_cid;
++DO $$
++DECLARE r record; m date; v_start date; v_end date;
++BEGIN
++  FOR r IN SELECT c.relname FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid
++           WHERE i.inhparent='jl_data01.zdata_trail_fitting'::regclass
++  LOOP
++    EXECUTE format('DROP TABLE IF EXISTS jl_data01.%I', r.relname);
++  END LOOP;
++  FOR m IN SELECT generate_series('2025-08-01'::date, '2026-01-01'::date, interval '1 month')::date
++  LOOP
++    v_start := date_trunc('month', m)::date;
++    v_end   := (v_start + interval '1 month')::date;
++    EXECUTE format('CREATE TABLE jl_data01.%I PARTITION OF jl_data01.zdata_trail_fitting FOR VALUES FROM (%L) TO (%L)',
++                   'zdata_trail_fitting_p' || to_char(v_start,'YYYYMM'), v_start::text, v_end::text);
++  END LOOP;
++END $$;
++CREATE TABLE IF NOT EXISTS jl_data01.zdata_trail_fitting_pdefault
++    PARTITION OF jl_data01.zdata_trail_fitting DEFAULT;
++SQL
++
++# 2. 批量造数（UUIDv7 + 月分区）
++(cd "$ROOT/car-monit-flink" && JAVA_HOME=/opt/jdks/jdk21 /opt/jdks/jdk21/bin/java -Xmx2g \
++  -jar "$SIM_JAR" \
++  --mode=bulk --opt2=true --tables=gantry,fee --seed-trails=true \
++  --table-rows=gantry=25000000,fee=25000000,trail=25000000 --rows=25000000 \
++  --days=90 --end=2025-11-30T15:59:59Z \
++  --threads=8 --vehicle-pool=200000 --copy-format=binary --commit-rows=200000 --skip-analyze=true \
++  --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user=postgres --jdbc-password=pg-test-2026 \
++  --schema=jl_data01) 2>&1 | tee "$OUT/logs/generate-25m-simulator.log"
++
++# 3. 重建索引（65 已含 trail PK 幂等重建）
++psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -f "$ROOT/deploy/repro/65_opt2_25m_postload.sql" \
++  2>&1 | tee "$OUT/logs/postload-indexes.log"
++
++# 4. 全量 VACUUM (ANALYZE)：修复 fee/fee_ext visibility map（上次实测 P0 建议）
++#    VACUUM 不能在事务块内执行，因此用 PGOPTIONS 注入 maintenance_work_mem，每表单条 -c
++for tbl in ods_rt_szdn_snapshot_flow_addcode ods_lwzxsfsj_fee_records_01 \
++           ods_lwzxsfsj_fee_records_01_ext zdata_trail_fitting; do
++  echo "=== VACUUM (ANALYZE) $tbl ==="
++  PGOPTIONS='-c maintenance_work_mem=1GB' psql -h 127.0.0.1 -p 5433 -U postgres -d traffic \
++    -v ON_ERROR_STOP=1 -c "VACUUM (ANALYZE) jl_data01.$tbl;"
++done 2>&1 | tee "$OUT/logs/vacuum-analyze.log"
++
++echo "[72_rebuild_optimized_25m] DONE"
+diff --git a/deploy/repro/73_buffer_impact.py b/deploy/repro/73_buffer_impact.py
+new file mode 100644
+index 00000000..83c135c8
+--- /dev/null
++++ b/deploy/repro/73_buffer_impact.py
+@@ -0,0 +1,118 @@
++#!/usr/bin/env python3
++# PG shared_buffers 敏感性实测（2026-12-26 优化改造）
++# 每次切换 shared_buffers 重建 cmt-pg18 容器（复用 /workspace/pgdata），并清理 OS page cache，
++# 对同一组代表性 SQL 测冷态/热态 Execution Time 与 shared hit/read 缓冲区统计。
++import json, os, re, subprocess, sys, time
++import psycopg
++
++OUT = '/workspace/car-monit-api/docs/flink/evidence/20261227-opt2-optimized-25m'
++PG = dict(host='127.0.0.1', port=5433, user='postgres', password='pg-test-2026', dbname='traffic')
++S = json.load(open(os.path.join(OUT, 'discover-cache.json')))['samples'] if os.path.exists(os.path.join(OUT, 'discover-cache.json')) \
++    else json.load(open('/workspace/car-monit-api/docs/flink/evidence/20261226-opt2-25m-perf/discover-cache.json'))['samples']
++PLATE = S['trail_plate']
++GANTRY = S['typical_gantry']['gantry_code']
++SEC = S['typical_gantry']['section_code']
++T0, T1 = '2025-09-01 00:00:00', '2025-11-30 23:59:59'
++W0, W1 = '2025-11-24 00:00:00', '2025-11-30 23:59:59'
++
++QUERIES = {
++    'snapshot_90d_count': f"""SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
++        WHERE t.snapshottime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
++          AND t.snapshottime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')""",
++    'fee_7d_count': f"""SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
++        WHERE t.transtime >= to_timestamp('{W0}','yyyy-mm-dd HH24:MI:SS')
++          AND t.transtime <= to_timestamp('{W1}','yyyy-mm-dd HH24:MI:SS')""",
++    'fee_gantry_90d_top10': f"""SELECT t.big_id, t.fee, dg.gantry_name
++        FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
++        LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id
++        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
++        LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id
++        WHERE dg.gantry_code = '{GANTRY}' AND ds.section_code = '{SEC}'
++          AND t.transtime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
++          AND t.transtime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')
++        ORDER BY t.transtime DESC LIMIT 10""",
++    'snapshot_plate_90d_count': f"""SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
++        WHERE t.plate = '{PLATE}'
++          AND t.snapshottime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
++          AND t.snapshottime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')""",
++    'trail_plate_90d_top10': f"""SELECT t.big_id, t.extime FROM jl_data01.zdata_trail_fitting t
++        WHERE t.plate = '{PLATE}'
++          AND t.extime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
++          AND t.extime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')
++        ORDER BY t.extime DESC LIMIT 10""",
++}
++
++def restart_pg(shared_buffers):
++    # 优雅停止，避免崩溃恢复；容器重建只换 -c 参数，数据目录 /workspace/pgdata 不变
++    subprocess.run(['docker', 'stop', '-t', '30', 'cmt-pg18'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    subprocess.run(['docker', 'rm', '-f', 'cmt-pg18'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    cmd = ['docker', 'run', '-d', '--name', 'cmt-pg18', '-p', '5433:5432', '--shm-size=1g', '--memory=7g',
++           '-v', '/workspace/pgdata:/var/lib/postgresql',
++           '-e', 'POSTGRES_PASSWORD=pg-test-2026', '-e', 'POSTGRES_DB=traffic', '-e', 'TZ=Asia/Shanghai',
++           'postgres:18',
++           '-c', 'shared_preload_libraries=pg_stat_statements', '-c', 'dynamic_shared_memory_type=posix',
++           '-c', f'shared_buffers={shared_buffers}', '-c', 'effective_cache_size=6GB',
++           '-c', 'work_mem=128MB', '-c', 'maintenance_work_mem=768MB',
++           '-c', 'max_wal_size=8GB', '-c', 'checkpoint_timeout=30min',
++           '-c', 'max_parallel_maintenance_workers=2', '-c', 'max_parallel_workers_per_gather=2',
++           '-c', 'random_page_cost=1.1', '-c', 'effective_io_concurrency=200',
++           '-c', 'synchronous_commit=off']
++    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
++    for _ in range(60):
++        try:
++            with psycopg.connect(**PG, connect_timeout=2) as c:
++                c.execute('SELECT 1')
++            break
++        except Exception:
++            time.sleep(1)
++    time.sleep(2)
++    # 清理 OS page cache，保证每次 shared_buffers 测量的冷态起点一致
++    subprocess.run(['sh', '-c', 'echo 3 > /proc/sys/vm/drop_caches'], check=False)
++    time.sleep(1)
++
++def free_avail():
++    out = subprocess.check_output(['free', '-h'], text=True).splitlines()[1]
++    return out.split()[-1]
++
++def explain(conn, sql):
++    t0 = time.time()
++    conn.execute('SET statement_timeout = 0')
++    rows = conn.execute('EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) ' + sql).fetchall()
++    wall = time.time() - t0
++    text = '\n'.join(r[0] for r in rows)
++    m = re.search(r'Execution Time:\s*([\d.]+)\s*ms', text)
++    exec_s = round(float(m.group(1)) / 1000, 3) if m else None
++    mh = re.search(r'shared hit=(\d+)', text)
++    mr = re.search(r'shared read=(\d+)', text)
++    hit = int(mh.group(1)) if mh else 0
++    read = int(mr.group(1)) if mr else 0
++    return {'seconds': exec_s if exec_s is not None else round(wall, 3),
++            'wall_seconds': round(wall, 3), 'shared_hit_blocks': hit, 'shared_read_blocks': read}
++
++def main():
++    settings = sys.argv[1:] or ['1GB', '3GB', '4GB']
++    result = {'note': '每次切换 shared_buffers 均重建容器并清理 OS page cache；同一组 EXPLAIN ANALYZE SQL 冷态+2次热态',
++              'samples': {'plate': PLATE, 'gantry': GANTRY, 'section': SEC}, 'settings': {}}
++    path = os.path.join(OUT, 'buffer-impact.json')
++    for sb in settings:
++        print(f'=== shared_buffers={sb} restart ===', flush=True)
++        restart_pg(sb)
++        with psycopg.connect(**PG, autocommit=True) as conn:
++            params = {r[0]: r[1] for r in conn.execute(
++                "SELECT name, setting FROM pg_settings WHERE name IN "
++                "('shared_buffers','effective_cache_size','work_mem','max_parallel_workers_per_gather','random_page_cost')").fetchall()}
++            available = free_avail()
++            rec = {'pg_settings': params, 'mem_available_after_start': available, 'queries': {}}
++            for name, sql in QUERIES.items():
++                cold = explain(conn, sql)
++                warm = [explain(conn, sql) for _ in range(2)]
++                rec['queries'][name] = {'cold': cold, 'warm': warm,
++                                        'warm_min': min(w['seconds'] for w in warm)}
++                print(f"  {name:28s} cold={cold['seconds']}s(hit={cold['shared_hit_blocks']},read={cold['shared_read_blocks']}) "
++                      f"warm={[w['seconds'] for w in warm]}", flush=True)
++            result['settings'][sb] = rec
++            json.dump(result, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
++    print('saved', path, flush=True)
++
++if __name__ == '__main__':
++    main()
+diff --git a/deploy/repro/74_verify_ddl_uuid.py b/deploy/repro/74_verify_ddl_uuid.py
+new file mode 100644
+index 00000000..22dd7b5d
+--- /dev/null
++++ b/deploy/repro/74_verify_ddl_uuid.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++# 改造验收：月分区定义/裁剪、UUIDv7 格式与有序性、VACUUM visibility map、数据质量
++import json, os, re
++import psycopg
++
++OUT = '/workspace/car-monit-api/docs/flink/evidence/20261227-opt2-optimized-25m'
++PG = dict(host='127.0.0.1', port=5433, user='postgres', password='pg-test-2026', dbname='traffic')
++UUID7_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
++
++def main():
++    report = {}
++    with psycopg.connect(**PG, autocommit=True) as c:
++        # 1. 月分区清单与行数
++        parts = c.execute("""
++            SELECT c.relname, pg_get_expr(c.relpartbound, c.oid), c.reltuples::bigint,
++                   pg_size_pretty(pg_total_relation_size(c.oid))
++            FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
++            WHERE i.inhparent = 'jl_data01.zdata_trail_fitting'::regclass
++            ORDER BY 1""").fetchall()
++        report['partitions'] = [{'name': a, 'bound': b, 'est_rows': d, 'size': e} for a, b, d, e in parts]
++        report['partition_count'] = len(parts)
++        report['monthly_partition_count'] = sum(1 for p in report['partitions'] if 'pdefault' not in p['name'])
++        report['table_comment'] = c.execute("SELECT obj_description('jl_data01.zdata_trail_fitting'::regclass)").fetchone()[0]
++
++        # 2. 分区裁剪：EXPLAIN (无执行) 检查不同时间窗扫描到的分区数
++        pruning = {}
++        for label, lo, hi in [('1d', '2025-11-15 00:00:00', '2025-11-15 23:59:59'),
++                              ('7d', '2025-11-24 00:00:00', '2025-11-30 23:59:59'),
++                              ('90d', '2025-09-01 00:00:00', '2025-11-30 23:59:59'),
++                              ('no_window', None, None)]:
++            where = ''
++            if lo:
++                where = f"WHERE t.extime >= to_timestamp('{lo}','yyyy-mm-dd HH24:MI:SS') AND t.extime <= to_timestamp('{hi}','yyyy-mm-dd HH24:MI:SS')"
++            plan = '\n'.join(r[0] for r in c.execute(
++                f"EXPLAIN SELECT t.big_id FROM jl_data01.zdata_trail_fitting t {where} ORDER BY t.extime DESC LIMIT 10").fetchall())
++            scanned = sorted(set(re.findall(r'zdata_trail_fitting_p(\d{6}|default)', plan)))
++            pruning[label] = {'scanned_partitions': scanned, 'count': len(scanned), 'plan_head': '\n'.join(plan.splitlines()[:12])}
++        report['pruning'] = pruning
++
++        # 3. 精确行数与 UUIDv7 校验
++        counts = {}
++        for tbl in ['ods_rt_szdn_snapshot_flow_addcode', 'ods_lwzxsfsj_fee_records_01',
++                    'ods_lwzxsfsj_fee_records_01_ext', 'zdata_trail_fitting']:
++            counts[tbl] = c.execute(f"SELECT count(*) FROM jl_data01.{tbl}").fetchone()[0]
++        report['row_counts'] = counts
++
++        # 用样本方式验证（避免 25M 全表正则扫描耗时）
++        uuid_check = {}
++        samples = {
++            'gantry_datauuid': "SELECT datauuid FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode WHERE snapshottime >= '2025-11-15' AND snapshottime < '2025-11-16' ORDER BY snapshottime LIMIT 500",
++            'gantry_datauuid_random': "SELECT datauuid FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode WHERE snapshottime >= '2025-09-10' AND snapshottime < '2025-09-11' LIMIT 500",
++        }
++        for name, sql in samples.items():
++            vals = [r[0] for r in c.execute(sql).fetchall() if r[0]]
++            v7 = sum(1 for v in vals if UUID7_RE.match(str(v)))
++            uuid_check[name] = {'sample': len(vals), 'uuidv7': v7, 'pct': round(100.0 * v7 / max(1, len(vals)), 2)}
++        report['uuidv7_check'] = uuid_check
++
++        # 轨迹点二进制 v2 中的 pointUuid 版本位：byte0=0x02, byte1=N，
++        # 首点 dt_ms 为 uvarint(zigzag)，其后紧接 16 字节 point_uuid
++        def first_point_uuid(blob):
++            if not blob or len(blob) < 4 or blob[0] != 2:
++                return None
++            off, shift = 2, 0
++            while off < len(blob):
++                b = blob[off]
++                off += 1
++                shift += 7
++                if not (b & 0x80):
++                    break
++            u = blob[off:off + 16]
++            return u if len(u) == 16 else None
++
++        blob_rows = c.execute("""SELECT trailpoints_bin FROM jl_data01.zdata_trail_fitting
++                                 WHERE extime >= '2025-11-15' AND extime < '2025-11-16' LIMIT 200""").fetchall()
++        point_v7 = 0
++        for (b,) in blob_rows:
++            u = first_point_uuid(b)
++            if u and (u[6] & 0xF0) == 0x70 and (u[8] & 0xC0) == 0x80:
++                point_v7 += 1
++        report['trail_point_uuidv7_check'] = {'sample': len(blob_rows), 'uuidv7': point_v7,
++                                              'pct': round(100.0 * point_v7 / max(1, len(blob_rows)), 2)}
++
++        # 4. visibility map
++        report['visibility_map'] = c.execute("""
++            SELECT relname, relpages, relallvisible,
++                   CASE WHEN relpages>0 THEN round(100.0*relallvisible/relpages,1) END
++            FROM pg_class WHERE oid IN (
++              'jl_data01.ods_rt_szdn_snapshot_flow_addcode'::regclass,
++              'jl_data01.ods_lwzxsfsj_fee_records_01'::regclass,
++              'jl_data01.ods_lwzxsfsj_fee_records_01_ext'::regclass)
++            ORDER BY 1""").fetchall()
++
++        # 5. 上次 NULL 字段的修复情况
++        report['fee_field_completeness'] = c.execute("""
++            SELECT count(*) AS n,
++                   count(vehicle_class) AS vehicle_class,
++                   count(vehicle_type) AS vehicle_type,
++                   count(media_type) AS media_type
++            FROM jl_data01.ods_lwzxsfsj_fee_records_01
++            WHERE transtime >= '2025-11-15' AND transtime < '2025-11-16'""").fetchone()
++        report['fee_ext_field_completeness'] = c.execute("""
++            SELECT count(*) AS n, count(big_id) AS big_id, count(consume_time) AS consume_time
++            FROM jl_data01.ods_lwzxsfsj_fee_records_01_ext
++            WHERE big_id IN (SELECT big_id FROM jl_data01.ods_lwzxsfsj_fee_records_01
++                             WHERE transtime >= '2025-11-15' AND transtime < '2025-11-16' LIMIT 5000)""").fetchone()
++
++    os.makedirs(OUT, exist_ok=True)
++    path = os.path.join(OUT, 'verify-ddl-uuid.json')
++    json.dump(report, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2, default=str)
++    print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
++    print('saved', path)
++
++if __name__ == '__main__':
++    main()
+diff --git "a/docs/flink/04-\351\200\240\346\225\260\344\270\216\345\216\213\346\265\213.md" "b/docs/flink/04-\351\200\240\346\225\260\344\270\216\345\216\213\346\265\213.md"
+index fa9db1fe..ca41f864 100644
+--- "a/docs/flink/04-\351\200\240\346\225\260\344\270\216\345\216\213\346\265\213.md"
++++ "b/docs/flink/04-\351\200\240\346\225\260\344\270\216\345\216\213\346\265\213.md"
+@@ -17,7 +17,7 @@
+ - 抓拍会缺失（设备漏拍/遮挡），轨迹必须能容忍合理缺失；
+ - 长途行程会在服务区停留。
+ 
+-随机字段无法通过任何合理性校验，也无法用于验证 Flink 的拼接能力。本项目的生成器按
++随机字段无法通过任何合理性校验，也无法用于验证 Flink 的拼接能力。本项目的生成器按  
+ 「路网 → 行程规划 → 多源展开」三步生成，同一行程在 8 张表中的数据完全自洽。
+ 
+ ### 1.2 路网
+@@ -37,7 +37,7 @@
+ 
+ ### 1.4 车辆池（决定「按车牌查询」是否真实）
+ 
+-早期版本每趟行程都随机生成一块新车牌，结果是：1000 万行轨迹里**每块车牌只有一条记录**，
++早期版本每趟行程都随机生成一块新车牌，结果是：1000 万行轨迹里**每块车牌只有一条记录**，  
+ 而真实高速上一块车牌 90 天会跑十几到上百趟。这会带来两个后果：
+ 
+ 1. 按车牌查询的选择性被高估约一个数量级，压测出来的毫秒数不可信；
+@@ -47,7 +47,7 @@
+ 
+ - 车牌唯一，车型/轴数/载重/限速固定（同一辆车在不同表里不会打架）；
+ - 1000 万行程 ÷ 20 万车 ≈ 50 趟/车/90 天（≈0.55 趟/天），与 402 门架的路网规模相称；
+-- 实测（10 万行/表、池 2000）：轨迹表 100,000 行 / 2,000 块车牌 = **50 趟/车**，
++- 实测（10 万行/表、池 2000）：轨迹表 100,000 行 / 2,000 块车牌 = **50 趟/车**，  
+   门架表 54.6 行/车牌（≈2.7 趟 × 20 门架），收费表 53.2 行/车牌。
+ 
+ ### 1.5 写入
+@@ -89,14 +89,15 @@ java -jar flink-trail-tools-1.0.0.jar gen-local --rows=200000 --threads=2 --seed
+ - 键可用短名（`gantry/fee/trail/prov/station/enter/exit/weight/service`）或完整表名；
+ - 未指定的表回落到 `--rows`；
+ - 主循环以「核心表 + 轨迹表」全部达标为停止条件，稀疏表（称重/服务区）在主循环后按行补齐；
+-- **为什么需要它**：九张表都造 1000 万行时，门架表只覆盖约 50 万个行程（10M ÷ 20），
++- **为什么需要它**：九张表都造 1000 万行时，门架表只覆盖约 50 万个行程（10M ÷ 20），  
+   而轨迹表覆盖 1000 万个，按车牌查询的选择性被高估约 20 倍；真实比值应是 20:1。
+ 
+ 建议：
+-1. 大批量导入用 `--bulk-index-mode=true`（自动删/重建二级索引），比 `SET UNLOGGED` 更稳，
++
++1. 大批量导入用 `--bulk-index-mode=true`（自动删/重建二级索引），比 `SET UNLOGGED` 更稳，  
+    因为后者在 GaussDB 上跨版本行为不一致；
+ 2. 导入完成后必须 `ANALYZE`，否则查询计划会严重偏离（见 3.3）；
+-3. 轨迹表按 `extime` 日分区，造数会预建 ±2 天分区，跨月跑批需用
++3. 轨迹表按 `extime` 日分区，造数会预建 ±2 天分区，跨月跑批需用  
+    `SELECT ensure_trail_partition(d);` 补建；
+ 4. 生产导入请评估 WAL 与磁盘：1 亿行宽表约数十 GB；
+ 5. 跑批前确认磁盘剩余 > 数据量的 1.5 倍（索引重建 + WAL + 临时文件）。
+@@ -123,48 +124,47 @@ java -Xmx2g -jar flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar \
+ - `--seed-trails=true`：为选中主表对应行程生成 opt2 轨迹（`trailpoints_bin` 用 `TrailPointBinaryCodec.encodeTrailPointsV2`，站点名/编码从 `dim_location` / `dim_toll` 解析，解析不到的位置点跳过）。
+ - `--opt2` 下的索引脚本默认取 `car-monit-flink/deploy/sql/opt2/03-indexes.sql`（可用 `--bulk-index-mode=true` 在导入前自动删非 PK 索引、导入后重建）。实测带 2500 万存量数据 + 非 PK 索引直接 COPY 只有约 3.1k 行/s，清空表并先删非 PK 索引后可达 **9.6 万行/s**，大批量灌数强烈建议先删非 PK 索引。
+ 
+-
+ ---
+ 
+ ## 3. 实测吞吐
+ 
+-环境：Ubuntu 22.04 沙箱 / 32 vCPU / **cgroup `memory.max` = 8 GB（硬限）** /
+-PostgreSQL 15.4（`shared_buffers=768MB`、`fsync=off`、`wal_level=minimal`）/ JDK 11。
++环境：Ubuntu 22.04 沙箱 / 32 vCPU / **cgroup `memory.max` = 8 GB（硬限）** /  
++PostgreSQL 15.4（`shared_buffers=768MB`、`fsync=off`、`wal_level=minimal`）/ JDK 11。  
+ **这是一个刻意压低配置的环境**，数字用于说明「8 GB 能跑到什么程度」，不是容量承诺。
+ 
+-| 场景 | 行数 | 并行度 | 耗时 | 吞吐 |
+-|---|---:|---:|---:|---:|
+-| 每表 10 万，含轨迹表（默认 fsync） | 90 万 | 1 | 193 s | ≈ 4,665 行/s |
+-| 每表 20 万，含轨迹表（fsync=off + 5k 攒批） | 180 万 | 2 | 112 s | ≈ 16,057 行/s |
+-| 每表 100 万，含轨迹表（+ 批量索引模式） | 900 万 | 8 | 412.7 s | **≈ 21,805 行/s** |
+-| 每表 1000 万，含轨迹表（+ 断点续跑） | 9,000 万 | 8 | 见 `08-实机全链路与千万级压测报告.md` | 见 08 报告 |
+-| **门架 2 亿 + 轨迹 1000 万（按 20:1 定额）** | **≥ 2.54 亿** | 8 | 见 08 报告 §5 | 库容 **191 GB** |
++| 场景                                |           行数 | 并行度 |                      耗时 |               吞吐 |
++| --------------------------------- | -----------: | --: | ----------------------: | ---------------: |
++| 每表 10 万，含轨迹表（默认 fsync）            |         90 万 |   1 |                   193 s |      ≈ 4,665 行/s |
++| 每表 20 万，含轨迹表（fsync=off + 5k 攒批）   |        180 万 |   2 |                   112 s |     ≈ 16,057 行/s |
++| 每表 100 万，含轨迹表（+ 批量索引模式）           |        900 万 |   8 |                 412.7 s | **≈ 21,805 行/s** |
++| 每表 1000 万，含轨迹表（+ 断点续跑）            |      9,000 万 |   8 | 见 `08-实机全链路与千万级压测报告.md` |          见 08 报告 |
++| **门架 2 亿 + 轨迹 1000 万（按 20:1 定额）** | **≥ 2.54 亿** |   8 |              见 08 报告 §5 |    库容 **191 GB** |
+ 
+ ### 3.1 四个必须落地的工程细节
+ 
+ 这四条不是优化项，是「能不能跑完」的分界线：
+ 
+-1. **`--bulk-index-mode=true`**：COPY 前 `DROP` 全部二级索引，COPY 完按 `deploy/sql/03-indexes.sql`
++1. **`--bulk-index-mode=true`**：COPY 前 `DROP` 全部二级索引，COPY 完按 `deploy/sql/03-indexes.sql`  
+    重建。不这么做，索引随机 IO 会让单表 COPY 越跑越慢（实测后 1/3 时间花在索引维护上）；
+-2. **`--resume=true`**：启动时对每张表 `count(*)`，从已有行数续跑。10M 级别跑批一旦被 OOM kill
++2. **`--resume=true`**：启动时对每张表 `count(*)`，从已有行数续跑。10M 级别跑批一旦被 OOM kill  
+    或超时中断，没有续跑就只能从头再来；每 5,000 行提交一次，中断最多丢一个批次；
+-3. **稀疏表按行补数**：服务区抓拍约 0.2 行/行程、称重约 0.7 行/行程。若按行程凑 1000 万行，
++3. **稀疏表按行补数**：服务区抓拍约 0.2 行/行程、称重约 0.7 行/行程。若按行程凑 1000 万行，  
+    需要数千万行程，时间全花在「生成了但用不上」的 payload 上。改为：
+-   - `EventFactory.build(plan, random, now, needed)` 接收「还缺哪些类型」，
++   - `EventFactory.build(plan, random, now, needed)` 接收「还缺哪些类型」，  
+      饱和的类型直接跳过构造；
+    - 稀疏表由独立线程按行补数，复用同一 payload 工厂，车牌/车型/称重/位置仍然自洽；
+-4. **`reserve()` 而不是 `if (count >= target) break`**：8 个线程各自判断再自增，必然超发几十行。
++4. **`reserve()` 而不是 `if (count >= target) break`**：8 个线程各自判断再自增，必然超发几十行。  
+    改成 `getAndIncrement` 预留、超目标时 `decrementAndGet` 归还，实测行数精确等于目标。
+ 
+ ### 3.2 内存是硬约束（8 GB 环境的踩坑记录）
+ 
+-| 配置 | 结果 |
+-|---|---|
++| 配置                                                           | 结果                          |
++| ------------------------------------------------------------ | --------------------------- |
+ | PG `shared_buffers=4GB` + JM 2048m + TM 3072m + 生成器 `-Xmx3g` | 生成器 `exit 137`，`oom_kill 3` |
+-| PG 1GB / JM 1024m / TM 2048m / 生成器 `-Xmx1800m`（容器内跑） | 稳定，21,805 行/s |
++| PG 1GB / JM 1024m / TM 2048m / 生成器 `-Xmx1800m`（容器内跑）         | 稳定，21,805 行/s               |
+ 
+-`docker` 容器共享宿主 cgroup，把生成器放进容器并不能绕过内存上限。
+-生产环境按 32 GB+ 内存、NVMe 存储跑，`shared_buffers` 可给到 8~16 GB，`maintenance_work_mem` 2 GB，
++`docker` 容器共享宿主 cgroup，把生成器放进容器并不能绕过内存上限。  
++生产环境按 32 GB+ 内存、NVMe 存储跑，`shared_buffers` 可给到 8~16 GB，`maintenance_work_mem` 2 GB，  
+ 吞吐应显著高于上表——**以目标环境实测为准**。
+ 
+ ### 3.3 导入后必做
+@@ -180,7 +180,6 @@ ANALYZE jl_data01.zdata_trail_fitting;
+ SELECT jl_data01.ensure_trail_partition(d::date) FROM generate_series('2026-12-01'::date, '2027-03-01'::date, '1 day') d;
+ ```
+ 
+-
+ ---
+ 
+ ## 4. 接口压测
+@@ -195,14 +194,14 @@ SELECT jl_data01.ensure_trail_partition(d::date) FROM generate_series('2026-12-0
+ ./scripts/api-loadtest.sh --base-url='http://127.0.0.1:8080' --token='<jwt>'
+ ```
+ 
+-矩阵由脚本自动展开，`${plate}` 会被替换成车牌池里的随机车牌（`赣<字母><5 位数字>`），
++矩阵由脚本自动展开，`${plate}` 会被替换成车牌池里的随机车牌（`赣<字母><5 位数字>`），  
+ 结果写到 `car-monit-flink/target/loadtest/<stamp>/`：
+ 
+-| 文件 | 内容 |
+-|---|---|
++| 文件            | 内容                                 |
++| ------------- | ---------------------------------- |
+ | `summary.csv` | 每个用例一行：QPS / P50 / P95 / P99 / 错误率 |
+-| `<case>.csv` | 该用例的时间线（每秒 QPS 与延迟），可画拐点 |
+-| `<case>.json` | 完整报告：状态码分布、业务码分布、错误样本前 5 条 |
++| `<case>.csv`  | 该用例的时间线（每秒 QPS 与延迟），可画拐点           |
++| `<case>.json` | 完整报告：状态码分布、业务码分布、错误样本前 5 条         |
+ 
+ ### 4.2 单次调用（零依赖 Java 压测器）
+ 
+@@ -227,13 +226,13 @@ API 压测失败时无法区分「API 层问题」还是「SQL 层问题」，
+ ./scripts/perf-sql.sh            # 输出到 target/perf-sql/<stamp>/
+ ```
+ 
+-覆盖 7 个用例：精确车牌 1 天、`LIKE '%x%'` 1 天、纯时间 7 天、收费 31 天、轨迹 31 天、
+-分区裁剪验证（`EXPLAIN` 是否只扫目标分区）、分区清单。
++覆盖 7 个用例：精确车牌 1 天、`LIKE '%x%'` 1 天、纯时间 7 天、收费 31 天、轨迹 31 天、  
++分区裁剪验证（`EXPLAIN` 是否只扫目标分区）、分区清单。  
+ 每个用例输出 `EXPLAIN (ANALYZE, BUFFERS)` 全文 + 顶层耗时，用于判断：
+ 
+ - 是否走分区裁剪（`Append` 下只出现 1~2 个分区）；
+ - 是否走索引（`Index Scan` / `Bitmap Index Scan`）还是 `Seq Scan`；
+-- 全模糊查询的真实代价——如果 `LIKE '%x%'` 在 1000 万行上要 8 s，那它就不该由 GaussDB 承担，
++- 全模糊查询的真实代价——如果 `LIKE '%x%'` 在 1000 万行上要 8 s，那它就不该由 GaussDB 承担，  
+   必须走 ES（这正是 8 亿级架构把模糊查询放 ES 的原因）。
+ 
+ ### 4.4 k6（趋势指标）
+@@ -246,14 +245,14 @@ k6 run -e BASE_URL=http://127.0.0.1:9902 -e PLATE=赣 car-monit-flink/scripts/k6
+ 
+ ### 4.5 压测矩阵建议
+ 
+-| 维度 | 取值 | 目的 |
+-|---|---|---|
+-| 时间范围 | 1 天 / 1 月 / 1 年 | 验证 ES 路由与 GaussDB 分区裁剪 |
+-| 车牌 | 精确 / 片段 / 空 | 验证 ngram 与全表扫描防护 |
+-| 名称字段 | 精确 / 片段 / 多条件组合 | 验证码表 contains → terms 下推 |
+-| 分页 | 前 10 页 / 深分页 | 验证 PIT + search_after，禁止 from+size > 10000 |
+-| 导出 | 展示字段 / 全字段 | 验证 ES 游标 vs GaussDB 分区游标 |
+-| 并发 | 8 / 32 / 128 | 找拐点与连接池上限 |
++| 维度   | 取值              | 目的                                         |
++| ---- | --------------- | ------------------------------------------ |
++| 时间范围 | 1 天 / 1 月 / 1 年 | 验证 ES 路由与 GaussDB 分区裁剪                     |
++| 车牌   | 精确 / 片段 / 空     | 验证 ngram 与全表扫描防护                           |
++| 名称字段 | 精确 / 片段 / 多条件组合 | 验证码表 contains → terms 下推                   |
++| 分页   | 前 10 页 / 深分页    | 验证 PIT + search_after，禁止 from+size > 10000 |
++| 导出   | 展示字段 / 全字段      | 验证 ES 游标 vs GaussDB 分区游标                   |
++| 并发   | 8 / 32 / 128    | 找拐点与连接池上限                                  |
+ 
+ ### 4.6 判定口径
+ 
+diff --git a/pro-base-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java b/pro-base-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java
+index a0c50071..b039124f 100644
+--- a/pro-base-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java
++++ b/pro-base-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java
+@@ -55,6 +55,12 @@ public class BaseController
+         PageUtils.startPage();
+     }
+ 
++    /** 导出专用分页：不执行全量 count(0)，避免宽时间导出的重复扫描。 */
++    protected void startPageNoCount()
++    {
++        PageUtils.startPageNoCount();
++    }
++
+     /**
+      * 设置请求排序数据
+      */
+diff --git a/pro-base-common/src/main/java/com/ruoyi/common/utils/PageUtils.java b/pro-base-common/src/main/java/com/ruoyi/common/utils/PageUtils.java
+index 70e9b08f..df54bb35 100644
+--- a/pro-base-common/src/main/java/com/ruoyi/common/utils/PageUtils.java
++++ b/pro-base-common/src/main/java/com/ruoyi/common/utils/PageUtils.java
+@@ -25,6 +25,21 @@ public class PageUtils extends PageHelper
+         PageHelper.startPage(pageNum, pageSize, orderBy).setReasonable(reasonable);
+     }
+ 
++    /**
++     * 导出专用分页：跳过全量 count(0)。
++     * 亿级宽表导出时 count 与取数同量级（实测 13~52s），而前端只消费 JSON 数组，
++     * 无需 total，因此 count=false 可直接省去一次全表扫描。
++     */
++    public static void startPageNoCount()
++    {
++        PageDomain pageDomain = TableSupport.buildPageRequest();
++        Integer pageNum = pageDomain.getPageNum();
++        Integer pageSize = pageDomain.getPageSize();
++        String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
++        Boolean reasonable = pageDomain.getReasonable();
++        PageHelper.startPage(pageNum, pageSize, orderBy).setCount(false).setReasonable(reasonable);
++    }
++
+     /**
+      * 清理分页的线程变量
+      */
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsLwzxsfsjFeeRecords01Controller.java b/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsLwzxsfsjFeeRecords01Controller.java
+index 467bf332..38897b04 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsLwzxsfsjFeeRecords01Controller.java
++++ b/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsLwzxsfsjFeeRecords01Controller.java
+@@ -212,7 +212,7 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
+ 
+     @GetMapping("/listToExport")
+     public List<OdsLwzxsfsjFeeRecords01> listToExport(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
+-        startPage();
++        startPageNoCount(); // 导出不需要 total，跳过全量 count(0)
+ 
+         String sectionCodeStr = odsLwzxsfsjFeeRecords01.getSectionCodeStr();
+         if (CommonUtil.isNotBlank(sectionCodeStr)) {
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsRtSzdnSnapshotFlowAddcodeController.java b/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsRtSzdnSnapshotFlowAddcodeController.java
+index 4672452e..bdbd51c2 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsRtSzdnSnapshotFlowAddcodeController.java
++++ b/pro-business-api/src/main/java/com/ruoyi/base/controller/OdsRtSzdnSnapshotFlowAddcodeController.java
+@@ -180,7 +180,7 @@ public class OdsRtSzdnSnapshotFlowAddcodeController extends BaseController {
+ 
+     @GetMapping("/listToExport")
+     public List<OdsRtSzdnSnapshotFlowAddcode> listToExport(OdsRtSzdnSnapshotFlowAddcode odsRtSzdnSnapshotFlowAddcode) {
+-        startPage();
++        startPageNoCount(); // 导出不需要 total，跳过全量 count(0)
+ 
+         // 路段
+         String sectionCodeStr = odsRtSzdnSnapshotFlowAddcode.getSectionCodeStr();
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/domain/OdsLwzxsfsjFeeRecords01.java b/pro-business-api/src/main/java/com/ruoyi/base/domain/OdsLwzxsfsjFeeRecords01.java
+index d5511a10..6471b979 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/domain/OdsLwzxsfsjFeeRecords01.java
++++ b/pro-business-api/src/main/java/com/ruoyi/base/domain/OdsLwzxsfsjFeeRecords01.java
+@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
+ import tools.jackson.databind.ser.std.ToStringSerializer;
+ import tools.jackson.databind.annotation.JsonSerialize;
+ import com.fasterxml.jackson.annotation.JsonFormat;
++import com.fasterxml.jackson.annotation.JsonInclude;
+ import com.ruoyi.common.annotation.Excel;
+ import com.ruoyi.common.core.domain.Custom;
+ import lombok.Data;
+@@ -24,6 +25,7 @@ import java.util.List;
+  * @date 2025-08-29
+  */
+ @Data
++@JsonInclude(JsonInclude.Include.NON_NULL) // 导出/列表省略 74 个未查询的 fee_ext null 字段，JSON 体积降 ~70%
+ @TableName("ods_lwzxsfsj_fee_records_01")
+ @Accessors(chain = true)
+ @EqualsAndHashCode(callSuper = false)
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsLwzxsfsjFeeRecords01Mapper.xml b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsLwzxsfsjFeeRecords01Mapper.xml
+index d3d2c03b..4fd8009d 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsLwzxsfsjFeeRecords01Mapper.xml
++++ b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsLwzxsfsjFeeRecords01Mapper.xml
+@@ -262,6 +262,65 @@
+         e.verify_code::text AS verifycode
+     </sql>
+ 
++    <!-- 列表/导出专用 SELECT：不取 fee_ext 74 列，PG 可消除 LEFT JOIN fee_ext，
++         避免千万级宽表随机回表；扩展字段仍由 selectOdsLwzxsfsjFeeRecords01ById 提供，
++         且 opt2From 保留使依赖 e.* 的过滤条件继续生效 -->
++    <sql id="selectOdsLwzxsfsjFeeRecords01ListVo">
++        t.big_id AS "bigId",
++        t.transtime AS transtime,
++        t.entime AS entime,
++        t.receivetime AS receivetime,
++        t.lastgantrytime AS lastgantrytime,
++        t.load_time AS "loadTime",
++        dg.gantry_code AS gantryid,
++        t.gantry_type::text AS gantrytype,
++        t.gantry_order_num AS gantryordernum,
++        t.entry_lane_id::text AS entolllaneid,
++        t.plate_color::text AS "plateColor",
++        t.media_type::text AS mediatype,
++        t.trade_type::text AS tradetype,
++        t.trans_type::text AS transtype,
++        t.service_type::text AS servicetype,
++        t.axle_count AS axlecount,
++        t.total_weight AS totalweight,
++        t.fee AS fee,
++        t.pay_fee AS payfee,
++        t.discount_fee AS discountfee,
++        t.fee_mileage AS feemileage,
++        t.path_fit_flag::text AS pathfitflag,
++        t.match_status::text AS matchstatus,
++        t.deal_status::text AS dealstatus,
++        t.pass_state::text AS passstate,
++        t.obu_pass_state::text AS obupassstate,
++        t.trade_result::text AS traderesult,
++        t.obu_trade_result::text AS obutraderesult,
++        t.rate_fit_count AS ratefitcount,
++        (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) AS rateversion,
++        t.grade_level AS "gradeLevel",
++        t.plate AS vehicleplate,
++        t.vehicle_class::text AS vehicleclass,
++        t.vehicle_type::text AS vehicletype,
++        t.trans_fee AS transfee,
++        lpad(upper(to_hex(t.terminal_no)), 12, '0') AS terminalno,
++        lpad(upper(to_hex(t.terminal_trans_no)), 8, '0') AS terminaltransno,
++        lpad(upper(to_hex((t.entry_lane_type)::int)), 2, '0') AS enlanetype,
++        t.cid AS cid,
++        t.vehicle_type::text AS feevehicletype,
++        dg.gantry_name AS "gantryName",
++        ds.section_code AS sectioncode,
++        ds.section_name AS sectionname,
++        dr.road_code AS roadcode,
++        dr.road_name AS roadname,
++        dor.org_code AS orgcode,
++        dor.org_name AS orgname,
++        dt.toll_code AS tollcode,
++        dt.toll_name AS tollname,
++        dg.hex_code AS gantryhex,
++        dt.hex_code AS entollstationhex,
++        ob.obu_sn AS obusn,
++        encode(ob.obu_mac,'hex') AS obumac
++    </sql>
++
+     <sql id="opt2From">
+ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+         LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id
+@@ -275,7 +334,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+ 
+     <select id="selectOdsLwzxsfsjFeeRecords01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
+         SELECT
+-        <include refid="selectOdsLwzxsfsjFeeRecords01Vo"/>
++        <include refid="selectOdsLwzxsfsjFeeRecords01ListVo"/>
+         <include refid="opt2From"/>
+         <where>
+             <if test="bigId != null"> and t.big_id = #{bigId}</if>
+@@ -401,10 +460,19 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
+                 </foreach>
+             </if>
+             <if test="codeList != null and codeList.size() > 0">
+-                and dg.gantry_code in
+-                <foreach collection="codeList" open="(" separator="," close=")" item="item">
+-                    #{item}
+-                </foreach>
++                <!-- 单门架用标量子查询让 PG 走 (gantry_id, transtime) 复合索引倒序取前 N 行，
++                     避免时间索引倒序扫描全部匹配行再 JOIN fee_ext 74 列（实测 21.9s -> 0.0008s） -->
++                <choose>
++                    <when test="codeList.size() == 1">
++                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
++                    </when>
++                    <otherwise>
++                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
++                        <foreach collection="codeList" open="(" separator="," close=")" item="item">
++                            #{item}
++                        </foreach>)
++                    </otherwise>
++                </choose>
+             </if>
+             <if test="sectionList != null and sectionList.size() > 0">
+                 and ds.section_code in
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml
+index 8178390a..14aa21c6 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml
++++ b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/OdsRtSzdnSnapshotFlowAddcodeMapper.xml
+@@ -151,10 +151,18 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
+             <if test="applyTime1 != null and applyTime1 != ''"> and t.snapshottime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
+             <if test="applyTime2 != null and applyTime2 != ''"> and t.snapshottime &lt;= to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS')</if>
+             <if test="codeList != null and codeList.size() > 0">
+-                and dg.gantry_code in
+-                <foreach collection="codeList" open="(" separator="," close=")" item="item">
+-                    #{item}
+-                </foreach>
++                <!-- 单门架用标量子查询引导 (gantry_id, snapshottime) 复合索引，减少 join filter 扫描 -->
++                <choose>
++                    <when test="codeList.size() == 1">
++                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
++                    </when>
++                    <otherwise>
++                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
++                        <foreach collection="codeList" open="(" separator="," close=")" item="item">
++                            #{item}
++                        </foreach>)
++                    </otherwise>
++                </choose>
+             </if>
+             <if test="sectionList != null and sectionList.size() > 0">
+                 and ds.section_code in
+diff --git a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml
+index b63764b2..12170e60 100644
+--- a/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml
++++ b/pro-business-api/src/main/java/com/ruoyi/base/mapper/xml/ZdataTrailFittingMapper.xml
+@@ -64,20 +64,40 @@ FROM jl_data01.zdata_trail_fitting t
+             <if test="entollstationid != null and entollstationid != ''"> and et.toll_code = #{entollstationid}</if>
+             <if test="entollstationname != null and entollstationname != ''"> and et.toll_name like concat('%', CAST(#{entollstationname} AS varchar), '%')</if>
+             <if test="envehicleclass != null"> and (t.en_vehicle_class) = #{envehicleclass}</if>
+-            <if test="envehicleid != null and envehicleid != ''"> and t.plate like concat('%', CAST(#{envehicleid} AS varchar), '%')</if>
++            <if test="envehicleid != null and envehicleid != ''">
++              <choose>
++                <!-- 完整车牌（7~10 字符）走 (plate, extime) 索引精确匹配；仅短片段才降级 LIKE -->
++                <when test="envehicleid.trim().length() >= 7 and envehicleid.trim().length() &lt;= 10">
++                  and t.plate = CAST(#{envehicleid} AS varchar)
++                </when>
++                <otherwise>
++                  and t.plate like concat('%', CAST(#{envehicleid} AS varchar), '%')
++                </otherwise>
++              </choose>
++            </if>
+             <if test="envehicletype != null"> and (t.en_vehicle_type) = #{envehicletype}</if>
+             <if test="enweight != null"> and (t.en_weight) = #{enweight}</if>
+             <if test="extime != null"> and (t.extime) = #{extime}</if>
+             <if test="extollstationid != null and extollstationid != ''"> and xt.toll_code = #{extollstationid}</if>
+             <if test="extollstationname != null and extollstationname != ''"> and xt.toll_name like concat('%', CAST(#{extollstationname} AS varchar), '%')</if>
+             <if test="exvehicleclass != null"> and (t.ex_vehicle_class) = #{exvehicleclass}</if>
+-            <if test="exvehicleid != null and exvehicleid != ''"> and t.plate like concat('%', CAST(#{exvehicleid} AS varchar), '%')</if>
++            <if test="exvehicleid != null and exvehicleid != ''">
++              <choose>
++                <when test="exvehicleid.trim().length() >= 7 and exvehicleid.trim().length() &lt;= 10">
++                  and t.plate = CAST(#{exvehicleid} AS varchar)
++                </when>
++                <otherwise>
++                  and t.plate like concat('%', CAST(#{exvehicleid} AS varchar), '%')
++                </otherwise>
++              </choose>
++            </if>
+             <if test="exvehicletype != null"> and (t.ex_vehicle_type) = #{exvehicletype}</if>
+             <if test="exweight != null"> and (t.ex_weight) = #{exweight}</if>
+             <if test="startTime != null and startTime != ''"> and t.extime &gt;= to_timestamp(#{startTime},'yyyy-mm-dd HH24:MI:SS')</if>
+             <if test="endTime != null and endTime != ''"> and t.extime &lt;= to_timestamp(#{endTime},'yyyy-mm-dd HH24:MI:SS')</if>
+         </where>
+-        order by t.big_id desc
++        <!-- 按月分区 + extime 索引：避免 ORDER BY big_id 触发 94 分区 PK 逆序 Merge Append 随机回表 -->
++        order by t.extime desc
+     </select>
+ 
+     <select id="selectZdataTrailFittingById" parameterType="String" resultMap="ZdataTrailFittingResult">
+diff --git a/pro-business-api/src/main/resources/application.yml b/pro-business-api/src/main/resources/application.yml
+index 72dd155e..0f29fc82 100644
+--- a/pro-business-api/src/main/resources/application.yml
++++ b/pro-business-api/src/main/resources/application.yml
+@@ -36,7 +36,7 @@ spring:
+         minEvictableIdleTimeMillis: 300000
+         validationQuery: SELECT version()
+         testWhileIdle: true
+-        testOnBorrow: false
++        testOnBorrow: true
+         testOnReturn: false
+         # 打开PSCache，并且指定每个连接上PSCache的大小
+         poolPreparedStatements: true

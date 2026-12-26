@@ -212,7 +212,7 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
 
     @GetMapping("/listToExport")
     public List<OdsLwzxsfsjFeeRecords01> listToExport(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
-        startPage();
+        startPageNoCount(); // 导出不需要 total，跳过全量 count(0)
 
         String sectionCodeStr = odsLwzxsfsjFeeRecords01.getSectionCodeStr();
         if (CommonUtil.isNotBlank(sectionCodeStr)) {

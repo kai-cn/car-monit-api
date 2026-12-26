@@ -26,7 +26,14 @@ CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_plate_time
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_gantry_time
     ON jl_data01.ods_lwzxsfsj_fee_records_01 (gantry_id, transtime);
 
--- 3. 拟合轨迹表（父表建索引自动下发到全部日分区；PK 已存在）
+-- 3. 拟合轨迹表（父表建索引自动下发到全部月分区）
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_opt2_trail_fitting') THEN
+    ALTER TABLE jl_data01.zdata_trail_fitting
+        ADD CONSTRAINT pk_opt2_trail_fitting PRIMARY KEY (big_id, extime);
+  END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_time
     ON jl_data01.zdata_trail_fitting (extime);
 CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_time

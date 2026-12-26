@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import com.ruoyi.flink.common.util.UuidV7;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.Deflater;
@@ -277,7 +278,7 @@ public final class Opt2OdsMapper {
         m.put("big_id", bigId);
         String datauuid = uuidOrNull(lower.get("datauuid"));
         if (datauuid == null) {
-            datauuid = deterministicUuid("datauuid:" + type.name() + ":" + dedupeKey);
+            datauuid = deterministicUuid("datauuid:" + type.name() + ":" + dedupeKey, captureMs);
         }
 
         switch (type) {
@@ -351,7 +352,7 @@ public final class Opt2OdsMapper {
                 m.put("grade_level", i16(first(lower, "gradelevel", "grade_level"), true));
                 m.put("plate", plate16(str(lower.get("platenumber"))));
                 m.put("tail_plate", plate16(str(lower.get("tailplatenumber"))));
-                m.put("guid", guidUuid(lower.get("guid"), dedupeKey));
+                m.put("guid", guidUuid(lower.get("guid"), dedupeKey, captureMs));
                 m.put("datauuid", datauuid);
                 m.put("special_vehicle", i16(lower.get("specialvehicle"), true));
                 m.put("side_scene_type", i16(lower.get("sidescenetypecode"), true));
@@ -645,7 +646,7 @@ public final class Opt2OdsMapper {
         Map<String, Object> lowerPayload = lowerKeys(payload);
         a.put("plate_raw", left(first(lowerPayload, "platenumber", "plateno", "vehicleplate", "plate"), 16));
         a.put("payload_z", deflate(rawJson.getBytes(StandardCharsets.UTF_8)));
-        UUID eid = UUID.nameUUIDFromBytes(String.valueOf(eventId).getBytes(StandardCharsets.UTF_8));
+        UUID eid = UuidV7.fromSeed(captureMs, "archive:" + eventId);
         a.put("event_id", eid.toString());
         return a;
     }
@@ -880,7 +881,7 @@ public final class Opt2OdsMapper {
         return s.length() > max ? s.substring(0, max) : s;
     }
 
-    private static String guidUuid(Object raw, String dedupeKey) {
+    private static String guidUuid(Object raw, String dedupeKey, long captureMs) {
         String s = str(raw);
         if (s != null) {
             int p = s.indexOf('_');
@@ -894,7 +895,7 @@ public final class Opt2OdsMapper {
                 return s;
             }
         }
-        return deterministicUuid("guid:" + dedupeKey);
+        return deterministicUuid("guid:" + dedupeKey, captureMs);
     }
 
     private static String uuidOrNull(Object v) {
@@ -905,8 +906,12 @@ public final class Opt2OdsMapper {
         return UUID_RE.matcher(s).matches() ? s.toLowerCase(Locale.ROOT) : null;
     }
 
-    private static String deterministicUuid(String seed) {
-        return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).toString();
+    /**
+     * payload 缺少 uuid 时的兜底生成：使用 UUIDv7 并以事件毫秒时间为前缀。
+     * seed 仅用于保持方法语义（不再用 MD5 折叠为 UUIDv3），唯一性由 UuidV7 保证。
+     */
+    private static String deterministicUuid(String seed, long epochMillis) {
+        return UuidV7.fromSeed(epochMillis, seed).toString();
     }
 
     private static Integer orgId(Dictionaries dict, String orgCode, boolean lpad9) {

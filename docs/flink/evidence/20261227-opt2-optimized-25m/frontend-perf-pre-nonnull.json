@@ -1,0 +1,223 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R560010590000",
+    "section_label": "G60温厚",
+    "section_name_substr": null,
+    "gantry_code": "G006036028000520010",
+    "gantry_name": "黄马互通-黄马站门架1",
+    "count_90d": 43164
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R560010590000",
+        "section_label": "G60温厚",
+        "section_name_substr": null,
+        "gantry_code": "G006036028000520010",
+        "gantry_name": "黄马互通-黄马站门架1",
+        "count_90d": 43164
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "snapshot_page_open",
+      "url": "http://127.0.0.1:8080/check/snapshotflow",
+      "has_plate_input": true
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "seconds": 0.078,
+      "http": 200,
+      "code": 200,
+      "total": 261,
+      "page_rows": 10,
+      "total_text": "共 261 条"
+    },
+    {
+      "name": "snapshot_time_7d",
+      "seconds": 0.216,
+      "http": 200,
+      "code": 200,
+      "total": 1945054,
+      "page_rows": 10,
+      "total_text": "共 1945054 条"
+    },
+    {
+      "name": "snapshot_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60温厚 gantry=黄马互通-黄马站门架1"
+    },
+    {
+      "name": "snapshot_gantry_section_90d",
+      "seconds": 0.152,
+      "http": 200,
+      "code": 200,
+      "total": 43164,
+      "page_rows": 10,
+      "total_text": "共 43164 条",
+      "first_row": "\t | 1 | \t | 沪昆高速 | \t | 温厚 | \t | 黄色 | \t | 湘JYYU4P | \t | 31 | \t | 黄马互通-黄马站门架1 | \t | 下行 | \t | 2025-11-30 23:52:36 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 2.158,
+      "bytes": 406918,
+      "file": "exports/front-snapshot-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "fee_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee_plate_90d",
+      "seconds": 0.094,
+      "http": 200,
+      "code": 200,
+      "total": 216,
+      "page_rows": 10,
+      "total_text": "共 216 条"
+    },
+    {
+      "name": "fee_time_7d",
+      "seconds": 0.2,
+      "http": 200,
+      "code": 200,
+      "total": 1948682,
+      "page_rows": 10,
+      "total_text": "共 1948682 条"
+    },
+    {
+      "name": "fee_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60温厚 gantry=黄马互通-黄马站门架1"
+    },
+    {
+      "name": "fee_gantry_section_90d",
+      "seconds": 0.128,
+      "http": 200,
+      "code": 200,
+      "total": 43134,
+      "page_rows": 10,
+      "total_text": "共 43134 条",
+      "first_row": "\t | 1 | \t | \t | G60温厚 | \t | 粤GBYZZU | \t | 黄色 | \t | \t | \t | 2 | \t | \t | 2025-11-30 22:42:46 | \t | 黄马互通-黄马站门架1 | \t | 2025-11-30 23:52:38 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee_export_ui_gantry_90d",
+      "download_ok": false,
+      "seconds": 31.025,
+      "http": 504,
+      "content_type": "application/json;charset=UTF-8",
+      "error_body": "{\"msg\":\"数据服务暂不可用(TIMEOUT)，请稍后重试\",\"code\":500}"
+    },
+    {
+      "name": "fee_gantry_section_1d_for_export",
+      "seconds": 0.105,
+      "http": 200,
+      "total": 480
+    },
+    {
+      "name": "fee_export_ui_gantry_1d",
+      "download_ok": true,
+      "seconds": 1.181,
+      "bytes": 45138,
+      "file": "exports/front-fee-gantry-1d.xlsx",
+      "xlsx_rows": 480
+    },
+    {
+      "name": "routeinfo_plate_90d",
+      "seconds": 0.345,
+      "http": 200,
+      "code": 200,
+      "total": 129,
+      "rows": 10,
+      "trail_list_counts": [
+        32,
+        19,
+        15,
+        43,
+        13,
+        8,
+        11,
+        19,
+        3,
+        26
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_7d",
+      "seconds": 0.221,
+      "http": 200,
+      "code": 200,
+      "total": 9,
+      "rows": 9,
+      "trail_list_counts": [
+        20,
+        11,
+        9,
+        5,
+        11,
+        10,
+        3,
+        6,
+        12
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 9,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 1,
+      "items": [
+        [
+          504,
+          "/base/feerecords/export?pageNum=1&pageSize=10000&vehicleplate=&inApplyTime1=2025-09-01%2000%3A00%3A00&inApplyTime2=2025-11-30%2023%3A59%3A59"
+        ]
+      ]
+    },
+    {
+      "name": "console_errors",
+      "count": 1,
+      "items": [
+        "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
+      ]
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}
