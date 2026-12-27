@@ -1,0 +1,90 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R500700553000",
+    "section_label": "G70昌九",
+    "section_name_substr": null,
+    "gantry_code": "ZGA0136064000120010",
+    "gantry_name": "昌北机场互通-昌北枢纽门架1",
+    "count_90d": 364898
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R500700553000",
+        "section_label": "G70昌九",
+        "section_name_substr": null,
+        "gantry_code": "ZGA0136064000120010",
+        "gantry_name": "昌北机场互通-昌北枢纽门架1",
+        "count_90d": 364898
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "fee-freeze-retest_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee-freeze-retest_plate_90d",
+      "seconds": 0.075,
+      "http": 200,
+      "code": 200,
+      "total": 1002,
+      "page_rows": 10,
+      "total_text": "共 1002 条"
+    },
+    {
+      "name": "fee-freeze-retest_time_7d",
+      "seconds": 1.034,
+      "http": 200,
+      "code": 200,
+      "total": 15561873,
+      "page_rows": 10,
+      "total_text": "共 15561873 条"
+    },
+    {
+      "name": "fee-freeze-retest_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G70昌九 gantry=昌北机场互通-昌北枢纽门架1"
+    },
+    {
+      "name": "fee-freeze-retest_gantry_section_90d",
+      "seconds": 0.135,
+      "http": 200,
+      "code": 200,
+      "total": 364898,
+      "page_rows": 10,
+      "total_text": "共 364898 条",
+      "first_row": "\t | 1 | \t | \t | G70昌九 | \t | 粤JRFVQ7 | \t | 黄色 | \t | \t | \t | 2 | \t | \t | 2025-11-30 23:05:23 | \t | 昌北机场互通-昌北枢纽门架1 | \t | 2025-11-30 23:59:56 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee-freeze-retest_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 3.902,
+      "bytes": 749056,
+      "file": "exports/front-fee-freeze-retest-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

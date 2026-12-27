@@ -1,0 +1,56 @@
+[00:28:00] === S. 数据画像与样本自动发现 ===
+[00:28:11]   fee: count=200000000 range=['2025-09-02 00:00:38', '2025-12-01 06:12:08']
+[00:28:21]   fee_ext: count=200000000 range=None
+[00:28:24]   fee ↔ fee_ext 1:1 抽样 sample=7543 hit=7543 总行数相等=True (3.2s)
+[00:28:25]   热门门架: {'gantry_id': 288, 'gantry_code': 'G006036006000910010', 'section_id': 39, 'section_code': '200R500600576000', 'section_name': '昌樟', 'hour_count': 210, 'fee_count_90d': 402920}
+[00:28:25]   典型门架: {'gantry_id': 1549, 'gantry_code': 'ZGA0136064000120010', 'section_id': 44, 'section_code': '200R500700553000', 'section_name': '昌九', 'hour_count': 186, 'fee_count_90d': 364898}
+[00:29:14] === TAG=baseline OUT=/workspace/car-monit-api/docs/flink/evidence/20261227-opt2-200m-perf/freeze/retest gantry=ZGA0136064000120010 section=200R500700553000 hot=G006036006000910010 plate=闽EJWGVT color=1 trade=1 vclass=1 vtype=9 ===
+[00:29:14] === A. API list ===
+[00:29:14] [API list][cold] fee_time_90d
+[00:30:03] [API list][cold] fee_time_7d
+[00:30:10]   [list] fee_time_1d run1: http=200 code=200 0.167s total=2229991 rows=10
+[00:30:10]   [list] fee_time_1d run2: http=200 code=200 0.145s total=2229991 rows=10
+[00:30:10]   [list] fee_time_1d run3: http=200 code=200 0.154s total=2229991 rows=10
+[00:30:10] [API list][cold] fee_plate_90d
+[00:30:13]   [list] fee_plate_1d run1: http=200 code=200 0.019s total=14 rows=10
+[00:30:13]   [list] fee_plate_1d run2: http=200 code=200 0.017s total=14 rows=10
+[00:30:13]   [list] fee_plate_1d run3: http=200 code=200 0.017s total=14 rows=10
+[00:30:13] [API list][cold] fee_typ_gantry_section_90d
+[00:30:16]   [list] fee_typ_gantry_section_1d run1: http=200 code=200 0.026s total=4028 rows=10
+[00:30:16]   [list] fee_typ_gantry_section_1d run2: http=200 code=200 0.020s total=4028 rows=10
+[00:30:16]   [list] fee_typ_gantry_section_1d run3: http=200 code=200 0.020s total=4028 rows=10
+[00:30:16]   [list] fee_hot_gantry_90d run1: http=200 code=200 0.075s total=402920 rows=10
+[00:30:16]   [list] fee_hot_gantry_90d run2: http=200 code=200 0.057s total=402920 rows=10
+[00:30:16]   [list] fee_hot_gantry_90d run3: http=200 code=200 0.052s total=402920 rows=10
+[00:30:16]   [list] fee_gantry_plate_90d run1: http=200 code=200 0.073s total=9 rows=9
+[00:30:16]   [list] fee_gantry_plate_90d run2: http=200 code=200 0.020s total=9 rows=9
+[00:30:16]   [list] fee_gantry_plate_90d run3: http=200 code=200 0.024s total=9 rows=9
+[00:30:16] [API list][cold] fee_gantry_platecolor_tradetype_90d
+[00:30:19]   [list] fee_gantry_vehicleclass_vehicletype_90d run1: http=200 code=200 0.095s total=226770 rows=10
+[00:30:20]   [list] fee_gantry_vehicleclass_vehicletype_90d run2: http=200 code=200 0.092s total=226770 rows=10
+[00:30:20]   [list] fee_gantry_vehicleclass_vehicletype_90d run3: http=200 code=200 0.111s total=226770 rows=10
+[00:30:31]   [list] fee_time_90d_page100 run1: http=200 code=200 11.273s total=199918696 rows=10
+[00:30:43]   [list] fee_time_90d_page100 run2: http=200 code=200 11.856s total=199918696 rows=10
+[00:30:53]   [list] fee_time_90d_page100 run3: http=200 code=200 10.570s total=199918696 rows=10
+[00:30:53] === B. API listToExport ===
+[00:31:06] backend login ok token_len=184
+[00:31:07]   [be list] backend_fee_list_plate_90d run1: http=200 code=200 0.594s total=1002 rows=10
+[00:31:07]   [be list] backend_fee_list_plate_90d run2: http=200 code=200 0.103s total=1002 rows=10
+[00:31:07]   [be list] backend_fee_list_plate_90d run3: http=200 code=200 0.040s total=1002 rows=10
+[00:31:07]   [be list] backend_fee_list_typ_gantry_90d run1: http=200 code=200 0.089s total=364898 rows=10
+[00:31:07]   [be list] backend_fee_list_typ_gantry_90d run2: http=200 code=200 0.089s total=364898 rows=10
+[00:31:07]   [be list] backend_fee_list_typ_gantry_90d run3: http=200 code=200 0.083s total=364898 rows=10
+[00:31:08]   [be list] backend_fee_list_time_7d run1: http=200 code=200 0.990s total=15561873 rows=10
+[00:31:09]   [be list] backend_fee_list_time_7d run2: http=200 code=200 0.990s total=15561873 rows=10
+[00:31:10]   [be list] backend_fee_list_time_7d run3: http=200 code=200 0.884s total=15561873 rows=10
+[00:31:10]   [be list] backend_fee_list_gantry_platecolor_tradetype_90d run1: http=200 code=200 0.087s total=321281 rows=10
+[00:31:10]   [be list] backend_fee_list_gantry_platecolor_tradetype_90d run2: http=200 code=200 0.086s total=321281 rows=10
+[00:31:11]   [be list] backend_fee_list_gantry_platecolor_tradetype_90d run3: http=200 code=200 0.096s total=321281 rows=10
+[00:31:11] === C2. Backend export ===
+[00:31:28] === D. SQL EXPLAIN (ANALYZE, BUFFERS) ===
+[00:31:54]   [sql] fee_time_90d_count: runs=[13.233, 12.998] median=13.116s idxonly=True fee_ext=False
+[00:31:56]   [sql] fee_time_7d_count: runs=[1.087, 1.002] median=1.044s idxonly=True fee_ext=False
+[00:31:56]   [sql] fee_typ_gantry_section_90d_list10: runs=[0.0, 0.0] median=0.0s idxonly=False fee_ext=False
+[00:31:56]   [sql] fee_multi_condition_90d_list10: runs=[0.0, 0.0] median=0.0s idxonly=False fee_ext=False
+[00:31:56]   [sql] fee_plate_90d_list10: runs=[0.0, 0.0] median=0.0s idxonly=False fee_ext=False
+[00:31:56]   [sql] fee_typ_gantry_export10k: runs=[0.016] median=0.016s idxonly=False fee_ext=False
