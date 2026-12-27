@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-27",
+  "environment": "4 vCPU / 8GB cgroup / 256GB disk / PostgreSQL 18.7 (cmt-pg18, port 5433), Redis/API/Backend/frontend stopped",
+  "schema": "jl_verify (cloned dictionaries and empty fee/fee_ext tables from jl_data01)",
+  "common_args": "--mode=bulk --opt2=true --tables=fee --days=90 --end=2025-11-30T15:59:59Z --vehicle-pool=200000 --copy-format=binary --skip-analyze=true",
+  "equivalence": {
+    "method": "Old HEAD jar (544c3c04) vs new jar, same 3 input payload variants, column-complete typed dump of 41 main + 75 ext columns",
+    "lines_compared": 357,
+    "diff_lines": 0,
+    "column_nonnull_sample": "jl_data01 vs jl_verify 2000 rows: 41 main + 75 ext columns, 0 diff",
+    "unit_tests": "20 tests passed (Opt2OdsMapperTest, Opt2ExtFillerTest, PayloadLayoutTest, CopyRowWriterByteaUuidTest)"
+  },
+  "ab_1m_pairs": {
+    "old": {"threads": 8, "commit_rows": 200000, "elapsed_s": 32.89, "gen_elapsed_s": 32.0, "rows_per_s": 62453, "client_cpu_s": 111.4, "maxrss_kb": 890720},
+    "new": {"threads": 8, "commit_rows": 200000, "elapsed_s": 13.07, "gen_elapsed_s": 12.2, "rows_per_s": 163332, "client_cpu_s": 21.9, "maxrss_kb": 598956},
+    "speedup": 2.62
+  },
+  "ab_5m_pairs": {
+    "old": {"threads": 8, "commit_rows": 200000, "elapsed_s": 156.06, "gen_elapsed_s": 155.2, "rows_per_s": 64430, "client_cpu_s": 479.7, "maxrss_kb": 695032},
+    "new": {"threads": 8, "commit_rows": 200000, "elapsed_s": 53.18, "gen_elapsed_s": 52.3, "rows_per_s": 191267, "client_cpu_s": 59.1, "maxrss_kb": 846968},
+    "speedup": 2.97
+  },
+  "pg_tuning_5m_new_jar": [
+    {"label": "wal_compression=off, commit=200k", "gen_elapsed_s": 49.8, "rows_per_s": 200969, "client_cpu_s": 68.4, "wal_mb": 3810.7},
+    {"label": "wal_compression=zstd, commit=200k", "gen_elapsed_s": 65.3, "rows_per_s": 153184, "client_cpu_s": 69.2, "wal_mb": 3810.0},
+    {"label": "wal_compression=zstd, commit=1M", "gen_elapsed_s": 57.8, "rows_per_s": 172927, "client_cpu_s": 68.2, "wal_mb": 3808.3},
+    {"label": "wal_compression=off, commit=1M", "gen_elapsed_s": 55.7, "rows_per_s": 179549, "client_cpu_s": 63.0, "wal_mb": 3808.6},
+    {"label": "wal_compression=off, commit=500k", "gen_elapsed_s": 54.0, "rows_per_s": 185134, "client_cpu_s": 61.0, "wal_mb": 3809.8},
+    {"label": "UNLOGGED load + SET LOGGED", "gen_elapsed_s": 46.5, "rows_per_s": 215234, "wal_mb": 0.0, "set_logged_s": 33.49, "note": "net slower; SET LOGGED rewrites whole table"},
+    {"label": "COPY FREEZE + wal_level=replica, threads=1", "gen_elapsed_s": 40.4, "rows_per_s": 247703, "wal_mb": 3744.9, "note": "PK index WAL still logged"},
+    {"label": "COPY FREEZE + wal_level=minimal, threads=1", "gen_elapsed_s": 40.0, "rows_per_s": 249913, "wal_mb": 0.0, "note": "zero WAL including PK index"}
+  ],
+  "dry_run_java_ceiling_1m_pairs": [
+    {"threads": 1, "rows_per_s": 281136},
+    {"threads": 2, "rows_per_s": 466309},
+    {"threads": 4, "rows_per_s": 461787},
+    {"threads": 8, "rows_per_s": 381607}
+  ],
+  "freeze_20m_end_to_end": {
+    "load_elapsed_s": 151.5,
+    "load_rows_per_s": 263997,
+    "index_elapsed_s": 52.88,
+    "index_breakdown_s": {"transtime": 6.69, "plate_transtime": 32.40, "gantry_time_covering": 12.78},
+    "analyze_elapsed_s": 5.44,
+    "total_wal_mb": 0.1,
+    "vacuum_needed": false,
+    "visibility_after_freeze": {"relpages": 96208, "relallvisible": 96154, "pct": 99.94, "index_only_scan_heap_fetches": 0},
+    "index_concurrent_3_sessions_s": 47.80
+  }
+}

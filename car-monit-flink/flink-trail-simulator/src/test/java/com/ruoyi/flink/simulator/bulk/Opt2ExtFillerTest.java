@@ -3,6 +3,7 @@ package com.ruoyi.flink.simulator.bulk;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ruoyi.flink.common.jdbc.Opt2ExtMappings;
+import com.ruoyi.flink.common.jdbc.Payload;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -68,6 +69,21 @@ class Opt2ExtFillerTest {
             int v = ((Number) ext.get(col)).intValue();
             assertThat(v).as(col).isBetween((int) Short.MIN_VALUE, (int) Short.MAX_VALUE);
         }
+    }
+
+    @Test
+    void fastFillIntoMatchesFillColumnByColumn() {
+        String extTable = "ods_lwzxsfsj_fee_records_01_ext";
+        Map<String, Object> main = sampleMain();
+        Map<String, Object> reference = Opt2ExtFiller.fill(extTable, 710000000000000123L, main);
+        Payload fast = new Payload(extTable);
+        Opt2ExtFiller.fillInto(fast, extTable, 710000000000000123L, main);
+        for (Map.Entry<String, Object> e : reference.entrySet()) {
+            assertThat(fast.get(e.getKey()))
+                    .as("fillInto 列 %s 与通用路径一致", e.getKey())
+                    .isEqualTo(e.getValue());
+        }
+        assertThat(fast.size()).isEqualTo(reference.size());
     }
 
     private static Map<String, Object> sampleMain() {

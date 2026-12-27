@@ -1,0 +1,102 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-27 23:19:26.433 WARN  [main] DbRoadNetworkLoader - 读取 zdata_location_dict 失败，将仅依赖 IP 表: ERROR: relation "jl_verify.zdata_location_dict" does not exist
+  Position: 102
+2026-12-27 23:19:26.461 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 321 条，跳过无效 0 条
+2026-12-27 23:19:26.493 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1526 条，跳过无效 0 条
+2026-12-27 23:19:26.497 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 0 条，跳过无效 218 条
+2026-12-27 23:19:26.500 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1526 门架 / 321 收费站 / 0 服务区 / 85 路段
+2026-12-27 23:19:26.506 INFO  [main] SimulatorCli - 批次设置: commitRows=200000, columnarCompression=库默认, skipAnalyze=true, dryRun=false, copyFormat=binary, freeze=false, freezePipeline=false
+2026-12-27 23:19:26.507 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_lwzxsfsj_fee_records_01=1000000}
+2026-12-27 23:19:26.603 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.610 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.615 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.620 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.626 INFO  [main] BulkDataGenerator - opt2 上下文就绪：ext 表 4 张，收费站映射 912 条，位置 code/name 映射 3924 条，码表域 17 个
+2026-12-27 23:19:26.626 INFO  [main] BulkDataGenerator - opt2 造数模式：扩展表 1 张（[ods_lwzxsfsj_fee_records_01_ext]），轨迹使用 codec v2 二进制布局
+2026-12-27 23:19:26.787 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-27 23:19:26.788 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 0 / 非省界 1526
+2026-12-27 23:19:26.889 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.889 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.890 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.890 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.891 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.891 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.891 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.893 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.894 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.895 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.896 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.896 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.896 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.896 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.897 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.899 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.900 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.901 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.901 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.901 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.902 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.902 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.902 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.904 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.905 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.905 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.906 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.906 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.907 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.907 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.908 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.909 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.910 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.911 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.911 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.911 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.913 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.913 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.913 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.913 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.916 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.916 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.916 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.916 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.918 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.918 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.919 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.919 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.920 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.920 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.921 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.921 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.923 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.923 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.924 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.924 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.925 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.926 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.926 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.926 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.928 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.928 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.989 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:26.991 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.009 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.011 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.011 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.015 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.015 INFO  [pool-2-thread-8] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.015 INFO  [pool-2-thread-7] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.015 INFO  [pool-2-thread-5] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.016 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.018 INFO  [pool-2-thread-6] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.018 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:27.018 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:19:38.873 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=2000000, 写入耗时=12.2s, 写入吞吐=163332 行/s（不含索引重建/ANALYZE）
+2026-12-27 23:19:38.874 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=8, 总行数=2000000, 耗时=12.2s, 吞吐=163305 行/s
+2026-12-27 23:19:38.874 INFO  [main] BulkDataGenerator - 客户端 CPU: 21.9s（平均 1.79 核 / 配额 4 核）
+2026-12-27 23:19:38.874 INFO  [main] BulkDataGenerator - 各表行数: {ods_lwzxsfsj_fee_records_01=1000000, ods_lwzxsfsj_fee_records_01_ext=1000000}
+ELAPSED=13.07 USER=21.02 SYS=0.91 MAXRSS=598956KB

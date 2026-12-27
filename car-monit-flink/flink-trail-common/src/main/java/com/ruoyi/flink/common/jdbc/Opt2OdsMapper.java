@@ -270,9 +270,60 @@ public final class Opt2OdsMapper {
      *
      * @param lower 键已小写的 payload（调用方保证不改写）
      */
+    /**
+     * 填充收费流水主表列（不含 big_id）。
+     *
+     * <p>批量造数热路径直接写入复用的 {@link Payload}，避免每行构造 LinkedHashMap
+     * 及「Map → Payload」二次拷贝；实时链路与单测仍走 {@link #mapLower} 的 Map 版本。</p>
+     */
+    public void mapFeeFields(Map<String, Object> lower, Map<String, Object> m) {
+
+        String vehicleplate = str(lower.get("vehicleplate"));
+        m.put("transtime", ts(first(lower, "transtime", "transtimeunix")));
+        m.put("entime", ts(first(lower, "entime", "entimeunix")));
+        m.put("receivetime", ts(first(lower, "receivetime", "receivetimeunix")));
+        m.put("lastgantrytime", ts(first(lower, "lastgantrytime", "lastgantrytimeunix")));
+        m.put("load_time", ts(first(lower, "load_time", "loadtime")));
+        m.put("gantry_id", dict.gantryByCode.get(str(first(lower, "gantryid", "gantrycode"))));
+        m.put("gantry_type", i16(lower.get("gantrytype"), true));
+        m.put("gantry_order_num", i32(lower.get("gantryordernum")));
+        m.put("entry_station_id", dict.tollByCode.get(str(first(lower, "entollstationhex", "entollstationid"))));
+        m.put("entry_lane_id", i16(lower.get("entolllaneid"), true));
+        m.put("plate_color", plateColorOf(vehicleplate, lower.get("platecolorcode")));
+        m.put("media_type", i16(lower.get("mediatype"), true));
+        m.put("trade_type", i16(lower.get("tradetype"), true));
+        m.put("trans_type", i16(lower.get("transtype"), true));
+        m.put("service_type", i16(lower.get("servicetype"), true));
+        m.put("axle_count", i16(lower.get("axlecount"), true));
+        m.put("total_weight", i32Round(lower.get("totalweight")));
+        m.put("obu_id", obuId(dict, lower));
+        m.put("fee", i32Round(lower.get("fee")));
+        m.put("pay_fee", i32Round(lower.get("payfee")));
+        m.put("discount_fee", i32Round(lower.get("discountfee")));
+        m.put("fee_mileage", i32Round(lower.get("feemileage")));
+        m.put("path_fit_flag", i16(lower.get("pathfitflag"), true));
+        m.put("match_status", i16(lower.get("matchstatus"), true));
+        m.put("deal_status", i16(lower.get("dealstatus"), true));
+        m.put("pass_state", i16(lower.get("passstate"), true));
+        m.put("obu_pass_state", i16(lower.get("obupassstate"), true));
+        m.put("trade_result", i16(lower.get("traderesult"), true));
+        m.put("obu_trade_result", i16(lower.get("obutraderesult"), true));
+        m.put("rate_fit_count", i16(lower.get("ratefitcount"), true));
+        m.put("rate_version", dict.code("fee_rate_version", str(lower.get("rateversion"))));
+        m.put("grade_level", i16(first(lower, "grade_level", "gradelevel"), true));
+        m.put("plate", plate16(beforeUnderscore(vehicleplate != null ? vehicleplate : str(lower.get("platenumber")))));
+        m.put("vehicle_class", i16(first(lower, "vehicleclass", "feevehicletype"), true));
+        m.put("vehicle_type", i16(lower.get("vehicletype"), true));
+        m.put("trans_fee", i32Round(lower.get("transfee")));
+        m.put("terminal_no", hexBigint(lower.get("terminalno")));
+        m.put("terminal_trans_no", hexBigint(lower.get("terminaltransno")));
+        m.put("entry_lane_type", hexLaneType(lower.get("enlanetype")));
+        m.put("cid", left(btrim(lower.get("cid")), 36));
+    }
+
     public Row mapLower(StateType type, Map<String, Object> lower, long captureMs,
                         Map<String, TableSchema> extSchemas) {
-        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        Map<String, Object> m = new LinkedHashMap<String, Object>(64);
         String dedupeKey = dedupeKeyOf(type, lower);
         long bigId = deterministicBigId(captureMs, type.name() + ":" + dedupeKey);
         m.put("big_id", bigId);
@@ -386,50 +437,9 @@ public final class Opt2OdsMapper {
                 m.put("datauuid", datauuid);
                 m.put("snap_picture_path", left(lower.get("snappicturepath"), 512));
                 break;
-            case FEE_RECORD: {
-                String vehicleplate = str(lower.get("vehicleplate"));
-                m.put("transtime", ts(first(lower, "transtime", "transtimeunix")));
-                m.put("entime", ts(first(lower, "entime", "entimeunix")));
-                m.put("receivetime", ts(first(lower, "receivetime", "receivetimeunix")));
-                m.put("lastgantrytime", ts(first(lower, "lastgantrytime", "lastgantrytimeunix")));
-                m.put("load_time", ts(first(lower, "load_time", "loadtime")));
-                m.put("gantry_id", dict.gantryByCode.get(str(first(lower, "gantryid", "gantrycode"))));
-                m.put("gantry_type", i16(lower.get("gantrytype"), true));
-                m.put("gantry_order_num", i32(lower.get("gantryordernum")));
-                m.put("entry_station_id", dict.tollByCode.get(str(first(lower, "entollstationhex", "entollstationid"))));
-                m.put("entry_lane_id", i16(lower.get("entolllaneid"), true));
-                m.put("plate_color", plateColorOf(vehicleplate, lower.get("platecolorcode")));
-                m.put("media_type", i16(lower.get("mediatype"), true));
-                m.put("trade_type", i16(lower.get("tradetype"), true));
-                m.put("trans_type", i16(lower.get("transtype"), true));
-                m.put("service_type", i16(lower.get("servicetype"), true));
-                m.put("axle_count", i16(lower.get("axlecount"), true));
-                m.put("total_weight", i32Round(lower.get("totalweight")));
-                m.put("obu_id", obuId(dict, lower));
-                m.put("fee", i32Round(lower.get("fee")));
-                m.put("pay_fee", i32Round(lower.get("payfee")));
-                m.put("discount_fee", i32Round(lower.get("discountfee")));
-                m.put("fee_mileage", i32Round(lower.get("feemileage")));
-                m.put("path_fit_flag", i16(lower.get("pathfitflag"), true));
-                m.put("match_status", i16(lower.get("matchstatus"), true));
-                m.put("deal_status", i16(lower.get("dealstatus"), true));
-                m.put("pass_state", i16(lower.get("passstate"), true));
-                m.put("obu_pass_state", i16(lower.get("obupassstate"), true));
-                m.put("trade_result", i16(lower.get("traderesult"), true));
-                m.put("obu_trade_result", i16(lower.get("obutraderesult"), true));
-                m.put("rate_fit_count", i16(lower.get("ratefitcount"), true));
-                m.put("rate_version", dict.code("fee_rate_version", str(lower.get("rateversion"))));
-                m.put("grade_level", i16(first(lower, "grade_level", "gradelevel"), true));
-                m.put("plate", plate16(beforeUnderscore(vehicleplate != null ? vehicleplate : str(lower.get("platenumber")))));
-                m.put("vehicle_class", i16(first(lower, "vehicleclass", "feevehicletype"), true));
-                m.put("vehicle_type", i16(lower.get("vehicletype"), true));
-                m.put("trans_fee", i32Round(lower.get("transfee")));
-                m.put("terminal_no", hexBigint(lower.get("terminalno")));
-                m.put("terminal_trans_no", hexBigint(lower.get("terminaltransno")));
-                m.put("entry_lane_type", hexLaneType(lower.get("enlanetype")));
-                m.put("cid", left(btrim(lower.get("cid")), 36));
+            case FEE_RECORD:
+                mapFeeFields(lower, m);
                 break;
-            }
             case FEE_STATION_ENTER:
                 m.put("entime", ts(first(lower, "entime", "entimeunix")));
                 m.put("receivetime", ts(first(lower, "receivetime", "receivetimeunix")));
@@ -976,11 +986,35 @@ public final class Opt2OdsMapper {
 
     private static Integer plateColorOf(String vehicleplate, Object fallback) {
         if (vehicleplate != null) {
-            String[] parts = vehicleplate.split("_");
-            if (parts.length >= 2) {
-                String p = parts[1].trim();
-                if (p.matches("\\d+")) {
-                    return i32(p);
+            int us = vehicleplate.indexOf('_');
+            if (us >= 0 && us + 1 < vehicleplate.length()) {
+                int len = vehicleplate.length();
+                int i = us + 1;
+                while (i < len && vehicleplate.charAt(i) <= ' ') {
+                    i++;
+                }
+                int end = len;
+                while (end > i && vehicleplate.charAt(end - 1) <= ' ') {
+                    end--;
+                }
+                if (end > i) {
+                    int value = 0;
+                    boolean ok = true;
+                    for (int k = i; k < end; k++) {
+                        char c = vehicleplate.charAt(k);
+                        if (c < '0' || c > '9') {
+                            ok = false;
+                            break;
+                        }
+                        value = value * 10 + (c - '0');
+                        if (value > 2147483647L) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if (ok) {
+                        return Integer.valueOf(value);
+                    }
                 }
             }
         }
@@ -1005,10 +1039,19 @@ public final class Opt2OdsMapper {
             return null;
         }
         String s = v.toString().trim();
-        if (!s.matches("(?i)^[0-9a-f]{1,2}$")) {
+        int len = s.length();
+        if (len == 0 || len > 2) {
             return null;
         }
-        return Integer.valueOf(Integer.parseInt(s, 16));
+        int value = 0;
+        for (int i = 0; i < len; i++) {
+            int d = Character.digit(s.charAt(i), 16);
+            if (d < 0) {
+                return null;
+            }
+            value = (value << 4) | d;
+        }
+        return Integer.valueOf(value);
     }
 
     private static Integer feerate(Object v) {
@@ -1076,10 +1119,19 @@ public final class Opt2OdsMapper {
             return null;
         }
         String s = v.toString().trim();
-        if (!s.matches("(?i)^[0-9a-f]{1,12}$")) {
+        int len = s.length();
+        if (len == 0 || len > 12) {
             return null;
         }
-        return new BigInteger(s, 16).longValue();
+        long value = 0L;
+        for (int i = 0; i < len; i++) {
+            int d = Character.digit(s.charAt(i), 16);
+            if (d < 0) {
+                return null;
+            }
+            value = (value << 4) | d;
+        }
+        return Long.valueOf(value);
     }
 
     private static BigDecimal decimal(Object v) {
@@ -1117,15 +1169,48 @@ public final class Opt2OdsMapper {
         if (v == null) {
             return null;
         }
-        String s = v.toString().trim();
-        if (!s.matches("^-?\\d+$")) {
+        if (v instanceof Integer || v instanceof Short || v instanceof Byte) {
+            return Integer.valueOf(((Number) v).intValue());
+        }
+        if (v instanceof Long) {
+            long l = ((Long) v).longValue();
+            return l < Integer.MIN_VALUE || l > Integer.MAX_VALUE ? null : Integer.valueOf((int) l);
+        }
+        String s = v.toString();
+        int len = s.length();
+        int i = 0;
+        while (i < len && s.charAt(i) <= ' ') {
+            i++;
+        }
+        while (len > i && s.charAt(len - 1) <= ' ') {
+            len--;
+        }
+        if (i >= len) {
             return null;
         }
-        try {
-            return Integer.valueOf(s);
-        } catch (NumberFormatException e) {
-            return null;
+        boolean negative = false;
+        if (s.charAt(i) == '-') {
+            negative = true;
+            i++;
+            if (i >= len) {
+                return null;
+            }
         }
+        long value = 0L;
+        for (; i < len; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return null;
+            }
+            value = value * 10L + (c - '0');
+            if (value > 2147483648L) {
+                return null;
+            }
+        }
+        if (negative) {
+            return value > 2147483648L ? null : Integer.valueOf((int) -value);
+        }
+        return value > 2147483647L ? null : Integer.valueOf((int) value);
     }
 
     private static Integer i32(Object v) {
@@ -1133,6 +1218,27 @@ public final class Opt2OdsMapper {
     }
 
     private static Integer i32Round(Object v) {
+        if (v == null) {
+            return null;
+        }
+        if (v instanceof Integer || v instanceof Short || v instanceof Byte) {
+            return Integer.valueOf(((Number) v).intValue());
+        }
+        if (v instanceof Long) {
+            long l = ((Long) v).longValue();
+            return l < Integer.MIN_VALUE || l > Integer.MAX_VALUE ? null : Integer.valueOf((int) l);
+        }
+        if (v instanceof Number) {
+            double d = ((Number) v).doubleValue();
+            if (Double.isNaN(d) || Double.isInfinite(d)) {
+                return null;
+            }
+            double r = d >= 0D ? Math.floor(d + 0.5D) : Math.ceil(d - 0.5D);
+            if (r > Integer.MAX_VALUE || r < Integer.MIN_VALUE) {
+                return null;
+            }
+            return Integer.valueOf((int) r);
+        }
         BigDecimal bd = decimal(v);
         try {
             return bd == null ? null : bd.setScale(0, RoundingMode.HALF_UP).intValueExact();
@@ -1178,14 +1284,23 @@ public final class Opt2OdsMapper {
             return Timestamp.from(inst);
         }
         String s = v.toString().trim();
-        if (s.isEmpty()) {
+        int len = s.length();
+        if (len == 0) {
             return null;
         }
-        if (s.matches("^\\d+$")) {
+        boolean allDigits = true;
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                allDigits = false;
+                break;
+            }
+        }
+        if (allDigits) {
             long n = Long.parseLong(s);
             Instant inst = n < 100_000_000_000L ? Instant.ofEpochSecond(n) : Instant.ofEpochMilli(n);
             return Timestamp.from(inst);
         }
-        return s.replace('T', ' ');
+        return s.indexOf('T') < 0 ? s : s.replace('T', ' ');
     }
 }

@@ -35,8 +35,11 @@ public final class Payload extends AbstractMap<String, Object> {
      * 列名都是字符串常量，identity 唯一，因此用 {@code System.identityHashCode}
      * 定位 + {@code ==} 比较即可命中；Payload 实例每 worker 独占，无并发写。</p>
      */
-    private final String[] keyCache = new String[128];
-    private final int[] slotCache = new int[128];
+    private static final int CACHE_SIZE = 2048;
+    private static final int CACHE_MASK = CACHE_SIZE - 1;
+
+    private final String[] keyCache = new String[CACHE_SIZE];
+    private final int[] slotCache = new int[CACHE_SIZE];
 
     public Payload(PayloadLayout layout) {
         this.layout = layout;
@@ -46,20 +49,24 @@ public final class Payload extends AbstractMap<String, Object> {
         this(PayloadLayout.of(table));
     }
 
+    /** identity 缓存定位列槽位；列名都是常量，命中时退化为两次数组访问。 */
+    private int slotOfKey(String key) {
+        int index = System.identityHashCode(key) & CACHE_MASK;
+        if (keyCache[index] == key) {
+            return slotCache[index];
+        }
+        int slot = layout.slotOf(key);
+        if (slot < 0) {
+            slot = layout.register(key);
+        }
+        slotCache[index] = slot;
+        keyCache[index] = key;
+        return slot;
+    }
+
     @Override
     public Object put(String key, Object value) {
-        int index = System.identityHashCode(key) & 127;
-        int slot;
-        if (keyCache[index] == key) {
-            slot = slotCache[index];
-        } else {
-            slot = layout.slotOf(key);
-            if (slot < 0) {
-                slot = layout.register(key);
-            }
-            slotCache[index] = slot;
-            keyCache[index] = key;
-        }
+        int slot = slotOfKey(key);
         Object previous = values[slot];
         values[slot] = value;
         return previous;
@@ -67,6 +74,20 @@ public final class Payload extends AbstractMap<String, Object> {
 
     @Override
     public Object get(Object key) {
+        if (key instanceof String) {
+            String k = (String) key;
+            int index = System.identityHashCode(k) & CACHE_MASK;
+            if (keyCache[index] == k) {
+                return values[slotCache[index]];
+            }
+            int slot = layout.slotOf(k);
+            if (slot < 0) {
+                return null;
+            }
+            keyCache[index] = k;
+            slotCache[index] = slot;
+            return values[slot];
+        }
         int slot = layout.slotOf(String.valueOf(key));
         return slot < 0 ? null : values[slot];
     }

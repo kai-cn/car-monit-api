@@ -1,0 +1,60 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-27 23:33:35.399 WARN  [main] DbRoadNetworkLoader - 读取 zdata_location_dict 失败，将仅依赖 IP 表: ERROR: relation "jl_verify.zdata_location_dict" does not exist
+  Position: 102
+2026-12-27 23:33:35.428 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 321 条，跳过无效 0 条
+2026-12-27 23:33:35.451 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1526 条，跳过无效 0 条
+2026-12-27 23:33:35.455 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 0 条，跳过无效 218 条
+2026-12-27 23:33:35.459 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1526 门架 / 321 收费站 / 0 服务区 / 85 路段
+2026-12-27 23:33:35.466 INFO  [main] SimulatorCli - 批次设置: commitRows=0, columnarCompression=库默认, skipAnalyze=true, dryRun=false, copyFormat=binary, freeze=true, freezePipeline=false
+2026-12-27 23:33:35.467 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_lwzxsfsj_fee_records_01=5000000}
+2026-12-27 23:33:35.536 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.544 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-27 23:33:35.548 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.553 INFO  [main] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.561 INFO  [main] BulkDataGenerator - opt2 上下文就绪：ext 表 4 张，收费站映射 912 条，位置 code/name 映射 3924 条，码表域 17 个
+2026-12-27 23:33:35.562 INFO  [main] BulkDataGenerator - opt2 造数模式：扩展表 1 张（[ods_lwzxsfsj_fee_records_01_ext]），轨迹使用 codec v2 二进制布局
+2026-12-27 23:33:35.721 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-27 23:33:35.722 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 0 / 非省界 1526
+2026-12-27 23:33:35.743 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.749 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.753 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.757 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.763 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.771 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-27 23:33:35.777 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.784 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-27 23:33:35.808 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-27 23:33:35.814 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_verify.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=false，热区下界=null
+2026-12-27 23:33:37.583 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 20000 个行程
+2026-12-27 23:33:38.931 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 40000 个行程
+2026-12-27 23:33:40.273 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 60000 个行程
+2026-12-27 23:33:41.536 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 80000 个行程
+2026-12-27 23:33:42.777 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 100000 个行程
+2026-12-27 23:33:44.046 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 120000 个行程
+2026-12-27 23:33:45.301 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 140000 个行程
+2026-12-27 23:33:46.520 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 160000 个行程
+2026-12-27 23:33:47.745 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 180000 个行程
+2026-12-27 23:33:48.947 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 200000 个行程
+2026-12-27 23:33:50.200 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 220000 个行程
+2026-12-27 23:33:51.465 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 240000 个行程
+2026-12-27 23:33:52.726 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 260000 个行程
+2026-12-27 23:33:53.954 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 280000 个行程
+2026-12-27 23:33:55.209 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 300000 个行程
+2026-12-27 23:33:56.476 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 320000 个行程
+2026-12-27 23:34:09.795 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 340000 个行程
+2026-12-27 23:34:11.164 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 360000 个行程
+2026-12-27 23:34:12.348 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 380000 个行程
+2026-12-27 23:34:13.534 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 400000 个行程
+2026-12-27 23:34:14.709 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 420000 个行程
+2026-12-27 23:34:15.953 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 440000 个行程
+2026-12-27 23:34:17.193 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 460000 个行程
+2026-12-27 23:34:18.406 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 480000 个行程
+2026-12-27 23:34:19.629 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 500000 个行程
+2026-12-27 23:34:20.829 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 520000 个行程
+2026-12-27 23:34:22.025 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 540000 个行程
+2026-12-27 23:34:23.212 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 560000 个行程
+2026-12-27 23:34:23.828 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=10000000, 写入耗时=48.3s, 写入吞吐=207189 行/s（不含索引重建/ANALYZE）
+2026-12-27 23:34:23.828 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=10000000, 耗时=48.3s, 吞吐=207185 行/s
+2026-12-27 23:34:23.829 INFO  [main] BulkDataGenerator - 客户端 CPU: 42.8s（平均 0.89 核 / 配额 4 核）
+2026-12-27 23:34:23.829 INFO  [main] BulkDataGenerator - 各表行数: {ods_lwzxsfsj_fee_records_01=5000000, ods_lwzxsfsj_fee_records_01_ext=5000000}
+ELAPSED=49.06 USER=40.72 SYS=2.10

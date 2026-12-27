@@ -195,6 +195,49 @@ class Opt2OdsMapperTest {
     }
 
     @Test
+    void feeFastPathMatchesMapLowerColumnByColumn() {
+        Map<String, Object> p = new HashMap<String, Object>();
+        p.put("vehicleplate", "鲁H63V17_ 1 ");
+        p.put("fee", "694.5");
+        p.put("payfee", 730);
+        p.put("discountfee", 36);
+        p.put("transfee", 694);
+        p.put("feemileage", 23.45);
+        p.put("totalweight", "18500.6");
+        p.put("terminalno", "21360007FE91");
+        p.put("terminaltransno", "3D65A4");
+        p.put("enlanetype", " 0f ");
+        p.put("transtime", "2025-10-01T11:00:00");
+        p.put("gantrytype", "1");
+        p.put("gantryordernum", " 42 ");
+        p.put("rateversion", "2025.1");
+        p.put("tax", "unused");
+
+        Opt2OdsMapper mapper = new Opt2OdsMapper(dict());
+        Opt2OdsMapper.Row row = mapper.map(StateType.FEE_RECORD, p,
+                1760000000000L, extSchemas());
+        Payload fast = new Payload(StateType.FEE_RECORD.table());
+        fast.put("big_id", 710000000000000123L);
+        mapper.mapFeeFields(p, fast);
+
+        for (Map.Entry<String, Object> e : row.main.entrySet()) {
+            if ("big_id".equals(e.getKey())) {
+                continue;
+            }
+            assertThat(fast.get(e.getKey()))
+                    .as("mapFeeFields 列 %s 与通用路径一致", e.getKey())
+                    .isEqualTo(e.getValue());
+        }
+        long nonNull = 0;
+        for (Object v : row.main.values()) {
+            if (v != null) {
+                nonNull++;
+            }
+        }
+        assertThat(fast.size()).isEqualTo(nonNull);
+    }
+
+    @Test
     void deterministicBigIdIsStableAndSnowflakeShaped() {
         long t1 = 1760000000000L;
         long a1 = Opt2OdsMapper.deterministicBigId(t1, "k1");

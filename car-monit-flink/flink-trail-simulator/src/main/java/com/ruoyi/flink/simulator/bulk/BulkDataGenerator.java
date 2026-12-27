@@ -490,9 +490,6 @@ public class BulkDataGenerator {
             LOG.info("按表目标行数覆盖: {}", tableTargets);
         }
         if (opt2) {
-            if (freezeCopy || freezePipeline) {
-                throw new IllegalArgumentException("opt2 造数暂不支持 --freeze/--freeze-pipeline（ext 表需与主表同事务 1:1 写入）");
-            }
             // ext 表随主表 1:1 写入：默认目标 = 主表目标，可被 --table-rows=fee_ext=... 显式覆盖
             List<String> extTables = new ArrayList<String>();
             for (StateType type : PRIMARY_KEYS.keySet()) {
@@ -541,9 +538,9 @@ public class BulkDataGenerator {
         this.borderGantries = borders;
         this.nonBorderGantries = nonBorders;
         LOG.info("稀疏表门架索引就绪：省界 {} / 非省界 {}", borders.size(), nonBorders.size());
-        if (freezeCopy && (commitRows > 0 || dryRun)) {
-            throw new IllegalArgumentException("--freeze 只能配合单事务（commit-rows=0）使用："
-                    + "FREEZE 要求表在当前事务内被 TRUNCATE，分批提交会破坏该前提");
+        if (freezeCopy && (commitRows > 0 || dryRun || resume)) {
+            throw new IllegalArgumentException("--freeze 只能配合单事务（commit-rows=0）且不能使用断点续跑："
+                    + "FREEZE 要求表在当前事务内被 TRUNCATE，分批提交/续跑会破坏该前提");
         }
         Instant rangeEnd = this.dataEnd == null
                 ? Instant.now().minusSeconds(12 * 3600L) : this.dataEnd;
@@ -569,7 +566,7 @@ public class BulkDataGenerator {
                         + "多 worker 会各自 TRUNCATE 同一张表，导致数据互相覆盖或锁等待；"
                         + "确需并行请加 --freeze-pipeline=true（每表单写线程，实测非分区表无收益）");
             }
-            openPipelines(workers);
+            openPipelines(workers, tables);
         }
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         List<Future<?>> futures = new ArrayList<Future<?>>();
@@ -649,13 +646,25 @@ public class BulkDataGenerator {
      * 一直持有到装载结束提交，因此期间该表不能被其他会话访问——造数场景可接受，
      * 但必须保证此时没有 Flink 作业在写同一张表。</p>
      */
-    private void openPipelines(int workers) throws Exception {
+    private void openPipelines(int workers, java.util.Collection<String> tables) throws Exception {
         int queueDepth = Math.max(8, workers * 4);
         int poolSize = workers * 2 + 2;
         try (Connection meta = DriverManager.getConnection(jdbcUrl, user, password)) {
             for (StateType type : PRIMARY_KEYS.keySet()) {
+                if (!tables.contains(type.table())) {
+                    continue;
+                }
                 TableSchema tableSchema = TableSchema.load(meta, schema, type.table(), PRIMARY_KEYS.get(type));
                 pipelines.put(type.table(), newPipeline(tableSchema, queueDepth, poolSize));
+            }
+            if (opt2) {
+                // opt2 扩展表与主表各自独立 COPY 流，同样需要 FREEZE 流水线通道
+                for (String table : tables) {
+                    if (table.endsWith("_ext") && !pipelines.containsKey(table)) {
+                        TableSchema extSchema = TableSchema.load(meta, schema, table, "big_id");
+                        pipelines.put(table, newPipeline(extSchema, queueDepth, poolSize));
+                    }
+                }
             }
             if (seedTrails) {
                 TableSchema trailSchema = TableSchema.load(meta, schema, "zdata_trail_fitting", "cid");
@@ -1382,6 +1391,11 @@ public class BulkDataGenerator {
         private final Map<String, RowTarget> channels = new LinkedHashMap<String, RowTarget>();
         private final Map<String, Payload> scratch = new LinkedHashMap<String, Payload>();
         private final SnowflakeIdGenerator snowflake;
+        /** 收费流水热路径：主表/扩展表各一个复用 Payload 与写入通道，避免每行 Map 分配与拷贝。 */
+        private Payload fastMainPayload;
+        private Payload fastExtPayload;
+        private RowTarget fastMainChannel;
+        private RowTarget fastExtChannel;
 
         private Opt2RowWriter(Opt2Context ctx, Map<String, AtomicLong> counters, Map<String, Long> targets)
                 throws Exception {
@@ -1403,6 +1417,10 @@ public class BulkDataGenerator {
         }
 
         private void write(StateType type, Map<String, Object> payload) throws Exception {
+            if (type == StateType.FEE_RECORD) {
+                writeFeeFast(payload);
+                return;
+            }
             long captureMs = captureMsOf(type, payload);
             Opt2OdsMapper.Row row = type == StateType.BORDER_WEIGHING
                     ? ctx.mapper.map(type, payload, captureMs, ctx.extSchemas)
@@ -1433,6 +1451,60 @@ public class BulkDataGenerator {
                 }
                 ext.put("big_id", uniqueBigId);
                 writeRow(extTable, ext);
+            }
+        }
+
+        /**
+         * 收费流水主表 + ext 表热路径：直接写复用 Payload，零 LinkedHashMap 分配。
+         *
+         * <p>与通用路径语义一致：先按行数上限占位，主/扩展表任一未占到位就回退；
+         * ext 表所有 74 个业务列由 {@link Opt2ExtFiller} 全覆盖（批量造数 payload 不含
+         * 这些 legacy 字段，buildExt 原本必返回 null）。</p>
+         */
+        private void writeFeeFast(Map<String, Object> payload) throws Exception {
+            long uniqueBigId = snowflake.nextId();
+            String mainTable = StateType.FEE_RECORD.table();
+            AtomicLong mainCounter = counters.get(mainTable);
+            if (mainCounter == null) {
+                return;
+            }
+            if (!reserve(mainCounter, targetOf(targets, mainTable))) {
+                return;
+            }
+            String extTable = Opt2OdsMapper.extTableOf(StateType.FEE_RECORD);
+            AtomicLong extCounter = extTable == null ? null : counters.get(extTable);
+            if (extCounter != null && !reserve(extCounter, targetOf(targets, extTable))) {
+                mainCounter.decrementAndGet();
+                return;
+            }
+            Payload mainPayload = fastMainPayload;
+            if (mainPayload == null) {
+                mainPayload = new Payload(mainTable);
+                fastMainPayload = mainPayload;
+            } else {
+                mainPayload.reset();
+            }
+            mainPayload.put("big_id", uniqueBigId);
+            ctx.mapper.mapFeeFields(payload, mainPayload);
+            if (fastMainChannel == null) {
+                fastMainChannel = openChannel(mainTable, schemas.get(mainTable));
+                channels.put(mainTable, fastMainChannel);
+            }
+            fastMainChannel.write(mainPayload);
+            if (extCounter != null) {
+                Payload extPayload = fastExtPayload;
+                if (extPayload == null) {
+                    extPayload = new Payload(extTable);
+                    fastExtPayload = extPayload;
+                } else {
+                    extPayload.reset();
+                }
+                Opt2ExtFiller.fillInto(extPayload, extTable, uniqueBigId, mainPayload);
+                if (fastExtChannel == null) {
+                    fastExtChannel = openChannel(extTable, schemas.get(extTable));
+                    channels.put(extTable, fastExtChannel);
+                }
+                fastExtChannel.write(extPayload);
             }
         }
 

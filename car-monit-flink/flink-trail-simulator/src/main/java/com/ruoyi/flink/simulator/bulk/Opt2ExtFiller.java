@@ -13,6 +13,8 @@
  */
 package com.ruoyi.flink.simulator.bulk;
 
+import com.ruoyi.flink.common.jdbc.Payload;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -59,6 +61,26 @@ public final class Opt2ExtFiller {
         return out;
     }
 
+    /**
+     * 直接把一行 ext 列值写入可复用的 {@link Payload}。
+     *
+     * <p>批量造数热路径用它替代「fill() 新建 LinkedHashMap → writeRow 再逐列拷贝」，
+     * 每行省掉 75 个 LinkedHashMap.Node 与 75 次哈希写入。</p>
+     */
+    public static void fillInto(Payload out, String extTable, long bigId, Map<String, Object> main) {
+        out.put("big_id", bigId);
+        long h = mix(bigId);
+        if (FEE_EXT.equals(extTable)) {
+            fillFeeExt(out, h, main);
+        } else if (ENTER_EXT.equals(extTable)) {
+            fillEnterExt(out, h, main);
+        } else if (EXIT_EXT.equals(extTable)) {
+            fillExitExt(out, h, main);
+        } else if (PROV_EXT.equals(extTable)) {
+            fillProvExt(out, h, main);
+        }
+    }
+
     private static void fillFeeExt(Map<String, Object> out, long h, Map<String, Object> main) {
         int fee = intOf(main.get("fee"), 100);
         int payFee = intOf(main.get("pay_fee"), fee - fee / 20);
@@ -67,6 +89,7 @@ public final class Opt2ExtFiller {
         int vehicleType = intOf(main.get("vehicle_type"), 1);
         int axleCount = intOf(main.get("axle_count"), 2);
         String transtime = textOf(main.get("transtime"));
+        String transtimeT = transtime.indexOf(' ') < 0 ? transtime : transtime.replace(' ', 'T');
 
         long balanceBefore = 2_000_000_000L - (positive(h) % 100_000_000L);
         out.put("algorithm_identifier", 1);
@@ -90,8 +113,8 @@ public final class Opt2ExtFiller {
         out.put("fee_calc_specials", 0);
         out.put("fee_group", "0|234|126");
         out.put("fee_info1", "G:G003536" + digits(gantryId, 12)
-                + "|T:" + transtime.replace(' ', 'T')
-                + "|ES:3601290F|ET:" + transtime.replace(' ', 'T')
+                + "|T:" + transtimeT
+                + "|ES:3601290F|ET:" + transtimeT
                 + "|VT:" + vehicleType + "|AC:" + axleCount);
         out.put("fee_info2", "0|0|0");
         out.put("fee_info3", digits((positive(h) >>> 3) % 999_999L, 1));
@@ -233,34 +256,34 @@ public final class Opt2ExtFiller {
     /** 定长十进制串（左补零）。 */
     private static String digits(long value, int width) {
         String s = Long.toString(value);
-        if (s.length() >= width) {
+        int len = s.length();
+        if (len >= width) {
             return s;
         }
-        StringBuilder sb = new StringBuilder(width);
-        for (int i = s.length(); i < width; i++) {
-            sb.append('0');
+        char[] c = new char[width];
+        for (int i = 0; i < width - len; i++) {
+            c[i] = '0';
         }
-        sb.append(s);
-        return sb.toString();
+        s.getChars(0, len, c, width - len);
+        return new String(c);
     }
 
     private static String hex16(long h) {
-        return digits0(Long.toHexString(h & 0xFFFFFFFFFFFFL), 16);
+        return hexFixed(h & 0xFFFFFFFFFFFFL, 16);
     }
 
     private static String hex8(long h) {
-        return digits0(Long.toHexString(h & 0xFFFFFFFFL), 8);
+        return hexFixed(h, 8);
     }
 
-    private static String digits0(String s, int width) {
-        if (s.length() >= width) {
-            return s.substring(s.length() - width).toUpperCase(java.util.Locale.ROOT);
+    /** 定长大写十六进制串（取低位，左补零）。 */
+    private static String hexFixed(long value, int width) {
+        char[] c = new char[width];
+        for (int i = width - 1; i >= 0; i--) {
+            int d = (int) (value & 0xFL);
+            c[i] = (char) (d < 10 ? '0' + d : 'A' + d - 10);
+            value >>>= 4;
         }
-        StringBuilder sb = new StringBuilder(width);
-        for (int i = s.length(); i < width; i++) {
-            sb.append('0');
-        }
-        sb.append(s);
-        return sb.toString().toUpperCase(java.util.Locale.ROOT);
+        return new String(c);
     }
 }

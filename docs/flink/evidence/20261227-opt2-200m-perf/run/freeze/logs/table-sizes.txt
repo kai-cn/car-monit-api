@@ -1,0 +1,12 @@
+    t    |  heap  |   idx   | total  
+---------+--------+---------+--------
+ fee     | 29 GB  | 22 GB   | 52 GB
+ fee_ext | 102 GB | 4284 MB | 106 GB
+(2 rows)
+
+             relname             | relpages | relallvisible | pct_visible 
+---------------------------------+----------+---------------+-------------
+ ods_lwzxsfsj_fee_records_01     |  3846160 |       3846154 |      100.00
+ ods_lwzxsfsj_fee_records_01_ext | 13333376 |      13333334 |      100.00
+(2 rows)
+
