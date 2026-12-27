@@ -827,6 +827,7 @@ components:
           type: array
           minItems: 1
           maxItems: 40
+          description: 按 dataset 受 04-接口设计.md §5.12 的导出字段白名单约束；敏感字段（plateNumber/longitude/latitude）需 plate:export scope + approvalToken
           items: { type: string }
         format: { type: string, enum: [CSV, PARQUET] }
         compress: { type: boolean, default: true }
