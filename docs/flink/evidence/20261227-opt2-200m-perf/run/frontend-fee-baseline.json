@@ -1,0 +1,90 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R500600576000",
+    "section_label": "G60昌樟",
+    "section_name_substr": null,
+    "gantry_code": "G006036006001420010",
+    "gantry_name": "胡家坊互通-泉港互通门架1",
+    "count_90d": 415241
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R500600576000",
+        "section_label": "G60昌樟",
+        "section_name_substr": null,
+        "gantry_code": "G006036006001420010",
+        "gantry_name": "胡家坊互通-泉港互通门架1",
+        "count_90d": 415241
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "fee-baseline_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee-baseline_plate_90d",
+      "seconds": 0.26,
+      "http": 200,
+      "code": 200,
+      "total": 1278,
+      "page_rows": 10,
+      "total_text": "共 1278 条"
+    },
+    {
+      "name": "fee-baseline_time_7d",
+      "seconds": 1.167,
+      "http": 200,
+      "code": 200,
+      "total": 15575582,
+      "page_rows": 10,
+      "total_text": "共 15575582 条"
+    },
+    {
+      "name": "fee-baseline_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60昌樟 gantry=胡家坊互通-泉港互通门架1"
+    },
+    {
+      "name": "fee-baseline_gantry_section_90d",
+      "seconds": 0.158,
+      "http": 200,
+      "code": 200,
+      "total": 415241,
+      "page_rows": 10,
+      "total_text": "共 415241 条",
+      "first_row": "\t | 1 | \t | \t | G60昌樟 | \t | 粤C985ZD | \t | 黄色 | \t | \t | \t | 2 | \t | \t | 2025-11-30 23:45:07 | \t | 胡家坊互通-泉港互通门架1 | \t | 2025-11-30 23:59:56 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee-baseline_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 8.533,
+      "bytes": 716783,
+      "file": "exports/front-fee-baseline-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

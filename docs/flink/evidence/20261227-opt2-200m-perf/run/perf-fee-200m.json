@@ -1,0 +1,915 @@
+{
+  "tag": "baseline",
+  "time": "2026-12-27 18:19:43",
+  "data_counts": {
+    "fee": 200000000,
+    "fee_ext": 200000000
+  },
+  "data_time_ranges": {
+    "fee": [
+      "2025-09-02 00:00:35",
+      "2025-12-01 05:48:22"
+    ]
+  },
+  "fee_ext_1to1_sample_check": {
+    "sample_size": 7738,
+    "fee_to_ext_hit": 7738,
+    "total_fee": 200000000,
+    "total_fee_ext": 200000000
+  },
+  "samples": {
+    "hot_gantry": {
+      "gantry_id": 430,
+      "gantry_code": "G006036032003520010",
+      "section_id": 41,
+      "section_code": "200R500600657000",
+      "section_name": "昌金",
+      "hour_count": 238,
+      "fee_count_90d": 408369
+    },
+    "typical_gantry": {
+      "gantry_id": 297,
+      "gantry_code": "G006036006001420010",
+      "section_id": 39,
+      "section_code": "200R500600576000",
+      "section_name": "昌樟",
+      "hour_count": 185,
+      "fee_count_90d": 415241
+    },
+    "plate": "赣IDDB7Q",
+    "plate_color": "1",
+    "trade_type": "1",
+    "vehicle_class": "1",
+    "vehicle_type": "9",
+    "top_plates": [
+      "闽KWYJX0",
+      "闽D2M16Z",
+      "赣IDDB7Q",
+      "鄂GRFHKQ",
+      "浙E1JCEF"
+    ]
+  },
+  "api_list": [
+    {
+      "name": "fee_time_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 11.025,
+          "total": 199920239,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 11.678,
+          "total": 199920239,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 10.719,
+          "total": 199920239,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 3.0,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 10.939
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 10.939,
+        "total": 199920239,
+        "rows": 10
+      },
+      "warm_median_seconds": 11.025,
+      "warm_min_seconds": 10.719,
+      "warm_max_seconds": 11.678
+    },
+    {
+      "name": "fee_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.884,
+          "total": 15575582,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 1.003,
+          "total": 15575582,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.956,
+          "total": 15575582,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.91,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.984
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.984,
+        "total": 15575582,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.956,
+      "warm_min_seconds": 0.884,
+      "warm_max_seconds": 1.003
+    },
+    {
+      "name": "fee_time_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        0.189,
+        0.13,
+        0.158
+      ],
+      "median_seconds": 0.158,
+      "http": 200,
+      "code": 200,
+      "total": 2233485,
+      "rows": 10
+    },
+    {
+      "name": "fee_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.018,
+          "total": 1278,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.018,
+          "total": 1278,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "total": 1278,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.75,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.045
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.045,
+        "total": 1278,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.018,
+      "warm_min_seconds": 0.017,
+      "warm_max_seconds": 0.018
+    },
+    {
+      "name": "fee_plate_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "runs": [
+        0.018,
+        0.018,
+        0.016
+      ],
+      "median_seconds": 0.018,
+      "http": 200,
+      "code": 200,
+      "total": 13,
+      "rows": 10
+    },
+    {
+      "name": "fee_typ_gantry_section_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.051,
+          "total": 415241,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.054,
+          "total": 415241,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.057,
+          "total": 415241,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.74,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.074
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.074,
+        "total": 415241,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.054,
+      "warm_min_seconds": 0.051,
+      "warm_max_seconds": 0.057
+    },
+    {
+      "name": "fee_typ_gantry_section_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "runs": [
+        0.027,
+        0.018,
+        0.018
+      ],
+      "median_seconds": 0.018,
+      "http": 200,
+      "code": 200,
+      "total": 4696,
+      "rows": 10
+    },
+    {
+      "name": "fee_hot_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036032003520010"
+      },
+      "runs": [
+        0.079,
+        0.055,
+        0.05
+      ],
+      "median_seconds": 0.055,
+      "http": 200,
+      "code": 200,
+      "total": 408369,
+      "rows": 10
+    },
+    {
+      "name": "fee_gantry_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "runs": [
+        0.124,
+        0.019,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "http": 200,
+      "code": 200,
+      "total": 13,
+      "rows": 10
+    },
+    {
+      "name": "fee_gantry_platecolor_tradetype_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010",
+        "plateColor": "1",
+        "tradetype": "1"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.063,
+          "total": 365371,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.061,
+          "total": 365371,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.065,
+          "total": 365371,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.73,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.077
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.077,
+        "total": 365371,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.063,
+      "warm_min_seconds": 0.061,
+      "warm_max_seconds": 0.065
+    },
+    {
+      "name": "fee_gantry_vehicleclass_vehicletype_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010",
+        "vehicleclass": "1",
+        "vehicletype": "9"
+      },
+      "runs": [
+        0.065,
+        0.086,
+        0.063
+      ],
+      "median_seconds": 0.065,
+      "http": 200,
+      "code": 200,
+      "total": 257443,
+      "rows": 10
+    },
+    {
+      "name": "fee_time_90d_page100",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 100,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        11.34,
+        11.191,
+        11.199
+      ],
+      "median_seconds": 11.199,
+      "http": 200,
+      "code": 200,
+      "total": 199920239,
+      "rows": 10
+    }
+  ],
+  "api_exports": [
+    {
+      "name": "fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "http": 200,
+      "seconds": 2.627,
+      "rows": 10000,
+      "json_bytes": 11286977
+    },
+    {
+      "name": "fee_export_typ_gantry_1d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "http": 200,
+      "seconds": 3.709,
+      "rows": 4696,
+      "json_bytes": 5299621
+    },
+    {
+      "name": "fee_export_plate_90d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "http": 200,
+      "seconds": 0.056,
+      "rows": 1278,
+      "json_bytes": 1451987
+    },
+    {
+      "name": "fee_export_hot_gantry_90d_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036032003520010"
+      },
+      "http": 200,
+      "seconds": 2.985,
+      "rows": 10000,
+      "json_bytes": 11313833
+    },
+    {
+      "name": "fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 2.718,
+      "rows": 10000,
+      "json_bytes": 11420083
+    },
+    {
+      "name": "fee_export_time_90d_req50k_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 50000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 5.905,
+      "rows": 50000,
+      "json_bytes": 57102284
+    }
+  ],
+  "backend_lists": [
+    {
+      "name": "backend_fee_list_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "runs": [
+        0.053,
+        0.097,
+        0.028
+      ],
+      "median_seconds": 0.053,
+      "http": 200,
+      "code": 200,
+      "total": 1278,
+      "rows": 10
+    },
+    {
+      "name": "backend_fee_list_typ_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "runs": [
+        0.086,
+        0.083,
+        0.081
+      ],
+      "median_seconds": 0.083,
+      "http": 200,
+      "code": 200,
+      "total": 415241,
+      "rows": 10
+    },
+    {
+      "name": "backend_fee_list_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        0.937,
+        0.917,
+        0.928
+      ],
+      "median_seconds": 0.928,
+      "http": 200,
+      "code": 200,
+      "total": 15575582,
+      "rows": 10
+    },
+    {
+      "name": "backend_fee_list_gantry_platecolor_tradetype_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010",
+        "plateColor": "1",
+        "tradetype": "1"
+      },
+      "runs": [
+        0.1,
+        0.088,
+        0.09
+      ],
+      "median_seconds": 0.09,
+      "http": 200,
+      "code": 200,
+      "total": 365371,
+      "rows": 10
+    }
+  ],
+  "backend_exports": [
+    {
+      "name": "backend_fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "http": 200,
+      "seconds": 2.339,
+      "bytes": 716783,
+      "file": "exports/fee-typ-baseline.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G60昌樟",
+          "粤C985ZD",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_typ_gantry_1d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600576000",
+        "code": "G006036006001420010"
+      },
+      "http": 200,
+      "seconds": 1.17,
+      "bytes": 340127,
+      "file": "exports/fee-typ-1d-baseline.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 4696,
+        "first_row_sample": [
+          "",
+          "G60昌樟",
+          "浙FCW0ZU",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_hot_gantry_90d_cap",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036032003520010"
+      },
+      "http": 200,
+      "seconds": 2.548,
+      "bytes": 718397,
+      "file": "exports/fee-hot-baseline.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G60昌金",
+          "浙KPVPGGP",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 2.725,
+      "bytes": 694108,
+      "file": "exports/fee-time-baseline.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G70乐温",
+          "赣GXCFRN",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_plate_90d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣IDDB7Q"
+      },
+      "http": 200,
+      "seconds": 0.348,
+      "bytes": 90684,
+      "file": "exports/fee-plate-baseline.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 1278,
+        "first_row_sample": [
+          "",
+          "G56九景",
+          "赣IDDB7Q",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    }
+  ],
+  "sql_explain": [
+    {
+      "label": "fee_time_90d_count",
+      "runs": [
+        13.32,
+        13.746
+      ],
+      "sql": "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01 t WHERE t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS')",
+      "plan_text": "Finalize Aggregate  (cost=3334456.53..3334456.54 rows=1 width=8) (actual time=13233.345..13303.635 rows=1.00 loops=1)\n  Buffers: shared hit=179320058\n  ->  Gather  (cost=3334456.11..3334456.52 rows=4 width=8) (actual time=13233.277..13303.622 rows=5.00 loops=1)\n        Workers Planned: 4\n        Workers Launched: 4\n        Buffers: shared hit=179320058\n        ->  Partial Aggregate  (cost=3333456.11..3333456.12 rows=1 width=8) (actual time=13216.003..13216.004 rows=1.00 loops=5)\n              Buffers: shared hit=179320058\n              ->  Parallel Index Only Scan using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..3209070.24 rows=49754347 width=0) (actual time=92.560..11638.135 rows=39984047.80 loops=5)\n                    Index Cond: ((transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                    Heap Fetches: 3960\n                    Index Searches: 1\n                    Buffers: shared hit=179320058\nPlanning:\n  Buffers: shared hit=180\nPlanning Time: 1.095 ms\nJIT:\n  Functions: 27\n  Options: Inlining true, Optimization true, Expressions true, Deforming true\n  Timing: Generation 1.426 ms (Deform 0.000 ms), Inlining 351.623 ms, Optimization 50.991 ms, Emission 59.533 ms, Total 463.573 ms\nExecution Time: 13320.219 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": true,
+      "median_seconds": 13.533
+    },
+    {
+      "label": "fee_time_7d_count",
+      "runs": [
+        1.063,
+        0.936
+      ],
+      "sql": "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n WHERE t.transtime >= to_timestamp('2025-11-24 00:00:00','yyyy-mm-dd HH24:MI:SS') AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS')",
+      "plan_text": "Finalize Aggregate  (cost=252646.43..252646.44 rows=1 width=8) (actual time=1050.822..1062.677 rows=1.00 loops=1)\n  Buffers: shared hit=13968272\n  ->  Gather  (cost=252646.01..252646.42 rows=4 width=8) (actual time=1050.392..1062.666 rows=5.00 loops=1)\n        Workers Planned: 4\n        Workers Launched: 4\n        Buffers: shared hit=13968272\n        ->  Partial Aggregate  (cost=251646.01..251646.02 rows=1 width=8) (actual time=1032.337..1032.337 rows=1.00 loops=5)\n              Buffers: shared hit=13968272\n              ->  Parallel Index Only Scan using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..242265.01 rows=3752400 width=0) (actual time=4.160..911.560 rows=3115116.40 loops=5)\n                    Index Cond: ((transtime >= to_timestamp('2025-11-24 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                    Heap Fetches: 421\n                    Index Searches: 1\n                    Buffers: shared hit=13968272\nPlanning:\n  Buffers: shared hit=5\nPlanning Time: 0.152 ms\nJIT:\n  Functions: 27\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 1.735 ms (Deform 0.000 ms), Inlining 0.000 ms, Optimization 0.958 ms, Emission 19.321 ms, Total 22.014 ms\nExecution Time: 1063.070 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": true,
+      "median_seconds": 1.0
+    },
+    {
+      "label": "fee_typ_gantry_section_90d_list10",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "sql": "SELECT t.big_id, t.transtime, t.plate, t.fee, t.pay_fee, dg.gantry_name, ds.section_code\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id\n WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036006001420010')\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS') ORDER BY t.transtime DESC LIMIT 10",
+      "plan_text": "Limit  (cost=3.50..14.93 rows=10 width=87) (actual time=0.068..0.092 rows=10.00 loops=1)\n  Buffers: shared hit=22\n  InitPlan 1\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.016..0.017 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036006001420010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=1.01..193412.28 rows=169232 width=87) (actual time=0.067..0.090 rows=10.00 loops=1)\n        Buffers: shared hit=22\n        ->  Nested Loop Left Join  (cost=0.85..189205.17 rows=169232 width=71) (actual time=0.062..0.081 rows=10.00 loops=1)\n              Buffers: shared hit=20\n              ->  Index Scan Backward using ix_opt2_flow_fee_gantry_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..187087.28 rows=169232 width=36) (actual time=0.054..0.069 rows=10.00 loops=1)\n                    Index Cond: ((gantry_id = (InitPlan 1).col1) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                    Index Searches: 1\n                    Buffers: shared hit=17\n              ->  Materialize  (cost=0.28..2.50 rows=1 width=39) (actual time=0.001..0.001 rows=1.00 loops=10)\n                    Storage: Memory  Maximum Storage: 17kB\n                    Buffers: shared hit=3\n                    ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=39) (actual time=0.005..0.005 rows=1.00 loops=1)\n                          Index Cond: (gantry_id = (InitPlan 1).col1)\n                          Index Searches: 1\n                          Buffers: shared hit=3\n        ->  Memoize  (cost=0.15..2.37 rows=1 width=20) (actual time=0.001..0.001 rows=1.00 loops=10)\n              Cache Key: dg.section_id\n              Cache Mode: logical\n              Hits: 9  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB\n              Buffers: shared hit=2\n              ->  Index Scan using dim_section_pkey on dim_section ds  (cost=0.14..2.36 rows=1 width=20) (actual time=0.002..0.002 rows=1.00 loops=1)\n                    Index Cond: (section_id = dg.section_id)\n                    Index Searches: 1\n                    Buffers: shared hit=2\nPlanning:\n  Buffers: shared hit=325\nPlanning Time: 1.384 ms\nExecution Time: 0.128 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": false,
+      "median_seconds": 0.0
+    },
+    {
+      "label": "fee_multi_condition_90d_list10",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "sql": "SELECT t.big_id, t.transtime, t.plate, t.fee, dg.gantry_name\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036006001420010')\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS')\n AND t.plate_color=1::smallint AND t.trade_type=1::smallint ORDER BY t.transtime DESC LIMIT 10",
+      "plan_text": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=0.051..0.064 rows=10.00 loops=1)\n  Buffers: shared hit=20\n  InitPlan 1\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.009..0.010 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036006001420010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=0.85..189808.07 rows=149771 width=65) (actual time=0.050..0.063 rows=10.00 loops=1)\n        Buffers: shared hit=20\n        ->  Index Scan Backward using ix_opt2_flow_fee_gantry_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..187933.44 rows=149771 width=32) (actual time=0.044..0.052 rows=10.00 loops=1)\n              Index Cond: ((gantry_id = (InitPlan 1).col1) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n              Filter: ((plate_color = '1'::smallint) AND (trade_type = '1'::smallint))\n              Index Searches: 1\n              Buffers: shared hit=17\n        ->  Materialize  (cost=0.28..2.50 rows=1 width=37) (actual time=0.001..0.001 rows=1.00 loops=10)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=3\n              ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=37) (actual time=0.003..0.003 rows=1.00 loops=1)\n                    Index Cond: (gantry_id = (InitPlan 1).col1)\n                    Index Searches: 1\n                    Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.238 ms\nExecution Time: 0.086 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": false,
+      "median_seconds": 0.0
+    },
+    {
+      "label": "fee_plate_90d_list10",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "sql": "SELECT t.big_id, t.transtime, t.plate, t.fee, dg.gantry_name\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n WHERE t.plate='赣IDDB7Q'\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS') ORDER BY t.transtime DESC LIMIT 10",
+      "plan_text": "Limit  (cost=0.86..20.30 rows=10 width=65) (actual time=0.083..0.110 rows=10.00 loops=1)\n  Buffers: shared hit=32\n  ->  Nested Loop Left Join  (cost=0.86..4885.70 rows=2513 width=65) (actual time=0.082..0.109 rows=10.00 loops=1)\n        Buffers: shared hit=32\n        ->  Index Scan Backward using ix_opt2_flow_fee_plate_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..2834.54 rows=2513 width=32) (actual time=0.068..0.072 rows=10.00 loops=1)\n              Index Cond: (((plate)::text = '赣IDDB7Q'::text) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n              Index Searches: 1\n              Buffers: shared hit=11\n        ->  Memoize  (cost=0.29..1.93 rows=1 width=37) (actual time=0.003..0.003 rows=1.00 loops=10)\n              Cache Key: t.gantry_id\n              Cache Mode: logical\n              Hits: 3  Misses: 7  Evictions: 0  Overflows: 0  Memory Usage: 1kB\n              Buffers: shared hit=21\n              ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..1.92 rows=1 width=37) (actual time=0.003..0.003 rows=1.00 loops=7)\n                    Index Cond: (gantry_id = t.gantry_id)\n                    Index Searches: 7\n                    Buffers: shared hit=21\nPlanning:\n  Buffers: shared hit=27\nPlanning Time: 0.226 ms\nExecution Time: 0.127 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": false,
+      "median_seconds": 0.0
+    },
+    {
+      "label": "fee_typ_gantry_export10k",
+      "runs": [
+        0.016
+      ],
+      "sql": "SELECT t.big_id, t.transtime, t.plate, t.plate_color, t.trade_type, t.fee, t.pay_fee,\n t.vehicle_class, t.vehicle_type, dg.gantry_name, ds.section_code\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id\n WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036006001420010')\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS') ORDER BY t.transtime DESC LIMIT 10000",
+      "plan_text": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.051..15.567 rows=10000.00 loops=1)\n  Buffers: shared hit=10071\n  InitPlan 1\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.005..0.006 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036006001420010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=3.08..189207.30 rows=169232 width=95) (actual time=0.051..15.160 rows=10000.00 loops=1)\n        Buffers: shared hit=10071\n        ->  Index Scan Backward using ix_opt2_flow_fee_gantry_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..187087.28 rows=169232 width=44) (actual time=0.030..12.174 rows=10000.00 loops=1)\n              Index Cond: ((gantry_id = (InitPlan 1).col1) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n              Index Searches: 1\n              Buffers: shared hit=10067\n        ->  Materialize  (cost=2.51..4.62 rows=1 width=55) (actual time=0.000..0.000 rows=1.00 loops=10000)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=4\n              ->  Hash Right Join  (cost=2.51..4.62 rows=1 width=55) (actual time=0.018..0.025 rows=1.00 loops=1)\n                    Hash Cond: (ds.section_id = dg.section_id)\n                    Buffers: shared hit=4\n                    ->  Seq Scan on dim_section ds  (cost=0.00..1.87 rows=87 width=20) (actual time=0.008..0.010 rows=87.00 loops=1)\n                          Buffers: shared hit=1\n                    ->  Hash  (cost=2.50..2.50 rows=1 width=39) (actual time=0.004..0.005 rows=1.00 loops=1)\n                          Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                          Buffers: shared hit=3\n                          ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=39) (actual time=0.002..0.003 rows=1.00 loops=1)\n                                Index Cond: (gantry_id = (InitPlan 1).col1)\n                                Index Searches: 1\n                                Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=24\nPlanning Time: 0.276 ms\nExecution Time: 15.813 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "has_index_only": false,
+      "median_seconds": 0.016
+    }
+  ]
+}

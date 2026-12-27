@@ -1,0 +1,50 @@
+SET
+Timing is on.
+CREATE EXTENSION
+Time: 82.810 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:12: NOTICE:  relation "ix_opt2_flow_gantry_time" already exists, skipping
+CREATE INDEX
+Time: 4.705 ms
+CREATE INDEX
+Time: 11.337 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:16: NOTICE:  relation "ix_opt2_flow_gantry_plate_time" already exists, skipping
+CREATE INDEX
+Time: 0.492 ms
+CREATE INDEX
+Time: 3.542 ms
+CREATE INDEX
+Time: 0.990 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:24: NOTICE:  relation "uq_opt2_flow_gantry_datauuid" already exists, skipping
+CREATE INDEX
+Time: 1.017 ms
+CREATE INDEX
+Time: 107983.118 ms (01:47.983)
+CREATE INDEX
+Time: 315345.056 ms (05:15.345)
+CREATE INDEX
+Time: 187557.582 ms (03:07.558)
+DO
+Time: 53.060 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:45: NOTICE:  relation "ix_opt2_trail_fitting_time" already exists, skipping
+CREATE INDEX
+Time: 10.006 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:47: NOTICE:  relation "ix_opt2_trail_fitting_plate_time" already exists, skipping
+CREATE INDEX
+Time: 0.434 ms
+psql:deploy/repro/65_opt2_25m_postload.sql:49: NOTICE:  relation "ix_opt2_trail_fitting_cid" already exists, skipping
+CREATE INDEX
+Time: 0.335 ms
+CREATE INDEX
+Time: 110.253 ms
+DO
+Time: 1.424 ms
+ANALYZE
+Time: 41.062 ms
+ANALYZE
+Time: 10279.951 ms (00:10.280)
+ANALYZE
+Time: 28584.627 ms (00:28.585)
+ANALYZE
+Time: 47.975 ms
+Timing is off.
+EXIT=0

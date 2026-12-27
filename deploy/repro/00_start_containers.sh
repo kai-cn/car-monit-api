@@ -21,9 +21,10 @@ if ! docker ps -a --format '{{.Names}}' | grep -qx cmt-pg18; then
     -v "$PGDATA_HOST:/var/lib/postgresql" \
     -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai \
     "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements -c dynamic_shared_memory_type=posix \
-    -c shared_buffers="$PG_SHARED_BUFFERS" -c work_mem=128MB -c maintenance_work_mem=768MB \
-    -c effective_cache_size=6GB -c max_wal_size=8GB -c checkpoint_timeout=30min \
-    -c max_parallel_maintenance_workers=2 -c max_parallel_workers_per_gather=2 \
+    -c shared_buffers="$PG_SHARED_BUFFERS" -c work_mem=128MB -c maintenance_work_mem=1GB \
+    -c effective_cache_size=6GB -c max_wal_size=16GB -c checkpoint_timeout=60min \
+    -c max_parallel_maintenance_workers=4 -c max_parallel_workers_per_gather=4 \
+    -c max_worker_processes=16 -c max_parallel_workers=16 \
     -c random_page_cost=1.1 -c effective_io_concurrency=200 -c synchronous_commit=off
 fi
 docker start cmt-pg18 >/dev/null

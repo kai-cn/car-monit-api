@@ -344,39 +344,39 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
             <if test="lastgantrytime != null"> and (t.lastgantrytime) = #{lastgantrytime}</if>
             <if test="loadTime != null"> and (t.load_time) = #{loadTime}</if>
             <if test="gantryid != null and gantryid != ''"> and dg.gantry_code = #{gantryid}</if>
-            <if test="gantrytype != null and gantrytype != ''"> and (t.gantry_type::text) = #{gantrytype}</if>
+            <if test="gantrytype != null and gantrytype != ''"> and t.gantry_type = (CASE WHEN #{gantrytype} ~ '^[0-9]+$' THEN #{gantrytype}::smallint END)</if>
             <if test="gantryordernum != null"> and (t.gantry_order_num) = #{gantryordernum}</if>
             <if test="entolllaneid != null and entolllaneid != ''"> and (t.entry_lane_id::text) = #{entolllaneid}</if>
-            <if test="plateColor != null and plateColor != ''"> and t.plate_color::text = #{plateColor}</if>
-            <if test="mediatype != null and mediatype != ''"> and (t.media_type::text) = #{mediatype}</if>
-            <if test="tradetype != null and tradetype != ''"> and (t.trade_type::text) = #{tradetype}</if>
-            <if test="transtype != null and transtype != ''"> and (t.trans_type::text) = #{transtype}</if>
-            <if test="servicetype != null and servicetype != ''"> and (t.service_type::text) = #{servicetype}</if>
+            <if test="plateColor != null and plateColor != ''"> and t.plate_color = (CASE WHEN #{plateColor} ~ '^[0-9]+$' THEN #{plateColor}::smallint END)</if>
+            <if test="mediatype != null and mediatype != ''"> and t.media_type = (CASE WHEN #{mediatype} ~ '^[0-9]+$' THEN #{mediatype}::smallint END)</if>
+            <if test="tradetype != null and tradetype != ''"> and t.trade_type = (CASE WHEN #{tradetype} ~ '^[0-9]+$' THEN #{tradetype}::smallint END)</if>
+            <if test="transtype != null and transtype != ''"> and t.trans_type = (CASE WHEN #{transtype} ~ '^[0-9]+$' THEN #{transtype}::smallint END)</if>
+            <if test="servicetype != null and servicetype != ''"> and t.service_type = (CASE WHEN #{servicetype} ~ '^[0-9]+$' THEN #{servicetype}::smallint END)</if>
             <if test="axlecount != null"> and (t.axle_count) = #{axlecount}</if>
             <if test="totalweight != null"> and (t.total_weight) = #{totalweight}</if>
             <if test="fee != null"> and (t.fee) = #{fee}</if>
             <if test="payfee != null"> and (t.pay_fee) = #{payfee}</if>
             <if test="discountfee != null"> and (t.discount_fee) = #{discountfee}</if>
             <if test="feemileage != null"> and (t.fee_mileage) = #{feemileage}</if>
-            <if test="pathfitflag != null and pathfitflag != ''"> and (t.path_fit_flag::text) = #{pathfitflag}</if>
-            <if test="matchstatus != null and matchstatus != ''"> and (t.match_status::text) = #{matchstatus}</if>
-            <if test="dealstatus != null and dealstatus != ''"> and (t.deal_status::text) = #{dealstatus}</if>
-            <if test="passstate != null and passstate != ''"> and (t.pass_state::text) = #{passstate}</if>
-            <if test="obupassstate != null and obupassstate != ''"> and (t.obu_pass_state::text) = #{obupassstate}</if>
-            <if test="traderesult != null and traderesult != ''"> and (t.trade_result::text) = #{traderesult}</if>
-            <if test="obutraderesult != null and obutraderesult != ''"> and (t.obu_trade_result::text) = #{obutraderesult}</if>
+            <if test="pathfitflag != null and pathfitflag != ''"> and t.path_fit_flag = (CASE WHEN #{pathfitflag} ~ '^[0-9]+$' THEN #{pathfitflag}::smallint END)</if>
+            <if test="matchstatus != null and matchstatus != ''"> and t.match_status = (CASE WHEN #{matchstatus} ~ '^[0-9]+$' THEN #{matchstatus}::smallint END)</if>
+            <if test="dealstatus != null and dealstatus != ''"> and t.deal_status = (CASE WHEN #{dealstatus} ~ '^[0-9]+$' THEN #{dealstatus}::smallint END)</if>
+            <if test="passstate != null and passstate != ''"> and t.pass_state = (CASE WHEN #{passstate} ~ '^[0-9]+$' THEN #{passstate}::smallint END)</if>
+            <if test="obupassstate != null and obupassstate != ''"> and t.obu_pass_state = (CASE WHEN #{obupassstate} ~ '^[0-9]+$' THEN #{obupassstate}::smallint END)</if>
+            <if test="traderesult != null and traderesult != ''"> and t.trade_result = (CASE WHEN #{traderesult} ~ '^[0-9]+$' THEN #{traderesult}::smallint END)</if>
+            <if test="obutraderesult != null and obutraderesult != ''"> and t.obu_trade_result = (CASE WHEN #{obutraderesult} ~ '^[0-9]+$' THEN #{obutraderesult}::smallint END)</if>
             <if test="ratefitcount != null"> and (t.rate_fit_count) = #{ratefitcount}</if>
             <if test="rateversion != null and rateversion != ''"> and (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) = #{rateversion}</if>
             <if test="gradeLevel != null"> and (t.grade_level) = #{gradeLevel}</if>
             <if test="vehicleplate != null and vehicleplate != ''"> and t.plate = #{vehicleplate}</if>
-            <if test="vehicleclass != null and vehicleclass != ''"> and (t.vehicle_class::text) = #{vehicleclass}</if>
-            <if test="vehicletype != null and vehicletype != ''"> and (t.vehicle_type::text) = #{vehicletype}</if>
+            <if test="vehicleclass != null and vehicleclass != ''"> and t.vehicle_class = (CASE WHEN #{vehicleclass} ~ '^[0-9]+$' THEN #{vehicleclass}::smallint END)</if>
+            <if test="vehicletype != null and vehicletype != ''"> and t.vehicle_type = (CASE WHEN #{vehicletype} ~ '^[0-9]+$' THEN #{vehicletype}::smallint END)</if>
             <if test="transfee != null"> and (t.trans_fee) = #{transfee}</if>
             <if test="terminalno != null and terminalno != ''"> and t.terminal_no = jl_data01.opt2_hex2bigint(#{terminalno})</if>
             <if test="terminaltransno != null and terminaltransno != ''"> and t.terminal_trans_no = jl_data01.opt2_hex2bigint(#{terminaltransno})</if>
             <if test="enlanetype != null and enlanetype != ''"> and lpad(upper(to_hex(t.entry_lane_type::int)), 2, '0') = upper(#{enlanetype})</if>
             <if test="cid != null and cid != ''"> and t.cid = #{cid}</if>
-            <if test="feevehicletype != null and feevehicletype != ''"> and (t.vehicle_type::text) = #{feevehicletype}</if>
+            <if test="feevehicletype != null and feevehicletype != ''"> and t.vehicle_type = (CASE WHEN #{feevehicletype} ~ '^[0-9]+$' THEN #{feevehicletype}::smallint END)</if>
             <if test="algorithmidentifier != null and algorithmidentifier != ''"> and (e.algorithm_identifier::text) = #{algorithmidentifier}</if>
             <if test="antennaid != null and antennaid != ''"> and (e.antenna_id::text) = #{antennaid}</if>
             <if test="balanceafter != null"> and (e.balance_after) = #{balanceafter}</if>

@@ -1,0 +1,251 @@
+{
+  "samples": {
+    "gantry": "G006036006001420010",
+    "section": "200R500600576000",
+    "plate_color": "1",
+    "trade_type": "1"
+  },
+  "time": "2026-12-27 18:31:59",
+  "results": [
+    {
+      "combo": "default",
+      "query": "count_90d",
+      "runs": [
+        13.595,
+        13.923
+      ],
+      "median_seconds": 13.759,
+      "plan_head": "Finalize Aggregate  (cost=3334456.53..3334456.54 rows=1 width=8) (actual time=13325.434..13519.245 rows=1.00 loops=1) | Buffers: shared hit=179320072 | ->  Gather  (cost=3334456.11..3334456.52 rows=4 width=8) (actual time=13320.548..13519.223 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "default",
+      "query": "count_7d",
+      "runs": [
+        1.161,
+        0.945
+      ],
+      "median_seconds": 1.053,
+      "plan_head": "Finalize Aggregate  (cost=252646.43..252646.44 rows=1 width=8) (actual time=1127.848..1158.164 rows=1.00 loops=1) | Buffers: shared hit=13968263 | ->  Gather  (cost=252646.01..252646.42 rows=4 width=8) (actual time=1127.817..1158.143 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "default",
+      "query": "list10_multi",
+      "runs": [
+        0.002,
+        0.0
+      ],
+      "median_seconds": 0.001,
+      "plan_head": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=1.932..1.957 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=1.860..1.861 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "default",
+      "query": "export10k_typ",
+      "runs": [
+        0.023,
+        0.011
+      ],
+      "median_seconds": 0.017,
+      "plan_head": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.062..23.103 rows=10000.00 loops=1) | Buffers: shared hit=10071 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.007..0.008 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "jit_off",
+      "query": "count_90d",
+      "runs": [
+        13.578,
+        13.437
+      ],
+      "median_seconds": 13.508,
+      "plan_head": "Finalize Aggregate  (cost=3334456.53..3334456.54 rows=1 width=8) (actual time=13517.689..13577.898 rows=1.00 loops=1) | Buffers: shared hit=179320058 | ->  Gather  (cost=3334456.11..3334456.52 rows=4 width=8) (actual time=13517.561..13577.889 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "jit_off",
+      "query": "count_7d",
+      "runs": [
+        0.978,
+        0.995
+      ],
+      "median_seconds": 0.986,
+      "plan_head": "Finalize Aggregate  (cost=252646.43..252646.44 rows=1 width=8) (actual time=966.778..977.941 rows=1.00 loops=1) | Buffers: shared hit=13968264 | ->  Gather  (cost=252646.01..252646.42 rows=4 width=8) (actual time=966.759..977.934 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "jit_off",
+      "query": "list10_multi",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "plan_head": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=0.081..0.099 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.020..0.021 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "jit_off",
+      "query": "export10k_typ",
+      "runs": [
+        0.012,
+        0.01
+      ],
+      "median_seconds": 0.011,
+      "plan_head": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.078..11.420 rows=10000.00 loops=1) | Buffers: shared hit=10071 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.010..0.011 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "parallel_0",
+      "query": "count_90d",
+      "runs": [
+        30.509,
+        30.657
+      ],
+      "median_seconds": 30.583,
+      "plan_head": "Aggregate  (cost=5199244.11..5199244.12 rows=1 width=8) (actual time=30508.321..30508.322 rows=1.00 loops=1) | Buffers: shared hit=179318960 | ->  Index Only Scan using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..4701700.64 rows=199017387 width=0) (actual time=49.000..24417.1"
+    },
+    {
+      "combo": "parallel_0",
+      "query": "count_7d",
+      "runs": [
+        2.571,
+        2.475
+      ],
+      "median_seconds": 2.523,
+      "plan_head": "Aggregate  (cost=392361.01..392361.02 rows=1 width=8) (actual time=2570.511..2570.512 rows=1.00 loops=1) | Buffers: shared hit=13968156 | ->  Index Only Scan using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..354837.01 rows=15009600 width=0) (actual time=2.481..1977.025 rows=1"
+    },
+    {
+      "combo": "parallel_0",
+      "query": "list10_multi",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "plan_head": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=0.058..0.072 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.014..0.014 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "parallel_0",
+      "query": "export10k_typ",
+      "runs": [
+        0.011,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "plan_head": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.055..10.458 rows=10000.00 loops=1) | Buffers: shared hit=10071 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.006..0.007 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "parallel_4",
+      "query": "count_90d",
+      "runs": [
+        13.772,
+        13.418
+      ],
+      "median_seconds": 13.595,
+      "plan_head": "Finalize Aggregate  (cost=3334456.53..3334456.54 rows=1 width=8) (actual time=13518.919..13759.022 rows=1.00 loops=1) | Buffers: shared hit=179320071 | ->  Gather  (cost=3334456.11..3334456.52 rows=4 width=8) (actual time=13495.295..13758.994 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "parallel_4",
+      "query": "count_7d",
+      "runs": [
+        1.081,
+        1.141
+      ],
+      "median_seconds": 1.111,
+      "plan_head": "Finalize Aggregate  (cost=252646.43..252646.44 rows=1 width=8) (actual time=1040.028..1078.079 rows=1.00 loops=1) | Buffers: shared hit=13968267 | ->  Gather  (cost=252646.01..252646.42 rows=4 width=8) (actual time=1039.682..1078.069 rows=5.00 loops=1) | Workers Planned: 4"
+    },
+    {
+      "combo": "parallel_4",
+      "query": "list10_multi",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "plan_head": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=0.071..0.086 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.023..0.024 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "parallel_4",
+      "query": "export10k_typ",
+      "runs": [
+        0.011,
+        0.011
+      ],
+      "median_seconds": 0.011,
+      "plan_head": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.066..10.728 rows=10000.00 loops=1) | Buffers: shared hit=10071 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.010..0.012 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "work_mem_256",
+      "query": "count_90d",
+      "runs": [
+        16.152,
+        16.377
+      ],
+      "median_seconds": 16.264,
+      "plan_head": "Finalize Aggregate  (cost=3749075.88..3749075.89 rows=1 width=8) (actual time=16039.433..16151.415 rows=1.00 loops=1) | Buffers: shared hit=179319643 | ->  Gather  (cost=3749075.66..3749075.87 rows=2 width=8) (actual time=16021.820..16151.370 rows=3.00 loops=1) | Workers Planned: 2"
+    },
+    {
+      "combo": "work_mem_256",
+      "query": "count_7d",
+      "runs": [
+        0.989,
+        1.281
+      ],
+      "median_seconds": 1.135,
+      "plan_head": "Finalize Aggregate  (cost=283916.23..283916.24 rows=1 width=8) (actual time=979.711..988.450 rows=1.00 loops=1) | Buffers: shared hit=13968234 | ->  Gather  (cost=283916.01..283916.22 rows=2 width=8) (actual time=979.699..988.439 rows=3.00 loops=1) | Workers Planned: 2"
+    },
+    {
+      "combo": "work_mem_256",
+      "query": "list10_multi",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "plan_head": "Limit  (cost=3.35..16.02 rows=10 width=65) (actual time=0.061..0.076 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.015..0.016 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "work_mem_256",
+      "query": "export10k_typ",
+      "runs": [
+        0.011,
+        0.011
+      ],
+      "median_seconds": 0.011,
+      "plan_head": "Limit  (cost=5.58..11185.75 rows=10000 width=95) (actual time=0.057..10.798 rows=10000.00 loops=1) | Buffers: shared hit=10071 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.006..0.007 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "rpc_4.0",
+      "query": "count_90d",
+      "runs": [
+        16.061,
+        15.996
+      ],
+      "median_seconds": 16.029,
+      "plan_head": "Finalize Aggregate  (cost=5650822.71..5650822.72 rows=1 width=8) (actual time=15911.921..16060.138 rows=1.00 loops=1) | Buffers: shared hit=179319663 | ->  Gather  (cost=5650822.50..5650822.71 rows=2 width=8) (actual time=15880.801..16060.090 rows=3.00 loops=1) | Workers Planned: 2"
+    },
+    {
+      "combo": "rpc_4.0",
+      "query": "count_7d",
+      "runs": [
+        1.337,
+        1.303
+      ],
+      "median_seconds": 1.32,
+      "plan_head": "Finalize Aggregate  (cost=427978.82..427978.83 rows=1 width=8) (actual time=1327.587..1336.034 rows=1.00 loops=1) | Buffers: shared hit=13968230 | ->  Gather  (cost=427978.60..427978.81 rows=2 width=8) (actual time=1327.417..1336.023 rows=3.00 loops=1) | Workers Planned: 2"
+    },
+    {
+      "combo": "rpc_4.0",
+      "query": "list10_multi",
+      "runs": [
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "plan_head": "Limit  (cost=9.15..54.08 rows=10 width=65) (actual time=0.087..0.106 rows=10.00 loops=1) | Buffers: shared hit=20 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..8.29 rows=1 width=2) (actual time=0.027..0.028 rows=1.00 loops=1)"
+    },
+    {
+      "combo": "rpc_4.0",
+      "query": "export10k_typ",
+      "runs": [
+        0.014,
+        0.013
+      ],
+      "median_seconds": 0.013,
+      "plan_head": "Limit  (cost=9.30..39991.00 rows=10000 width=95) (actual time=0.063..13.745 rows=10000.00 loops=1) | Buffers: shared hit=10072 | InitPlan 1 | ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..8.29 rows=1 width=2) (actual time=0.011..0.011 rows=1.00 loops=1)"
+    }
+  ]
+}

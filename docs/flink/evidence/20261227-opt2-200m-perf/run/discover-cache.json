@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "fee": 200000000,
+    "fee_ext": 200000000
+  },
+  "ranges": {
+    "fee": [
+      "2025-09-02 00:00:35",
+      "2025-12-01 05:48:22"
+    ]
+  },
+  "ext_check": {
+    "sample_size": 7738,
+    "fee_to_ext_hit": 7738,
+    "total_fee": 200000000,
+    "total_fee_ext": 200000000
+  },
+  "samples": {
+    "hot_gantry": {
+      "gantry_id": 430,
+      "gantry_code": "G006036032003520010",
+      "section_id": 41,
+      "section_code": "200R500600657000",
+      "section_name": "昌金",
+      "hour_count": 238,
+      "fee_count_90d": 408369
+    },
+    "typical_gantry": {
+      "gantry_id": 297,
+      "gantry_code": "G006036006001420010",
+      "section_id": 39,
+      "section_code": "200R500600576000",
+      "section_name": "昌樟",
+      "hour_count": 185,
+      "fee_count_90d": 415241
+    },
+    "plate": "赣IDDB7Q",
+    "plate_color": "1",
+    "trade_type": "1",
+    "vehicle_class": "1",
+    "vehicle_type": "9",
+    "top_plates": [
+      "闽KWYJX0",
+      "闽D2M16Z",
+      "赣IDDB7Q",
+      "鄂GRFHKQ",
+      "浙E1JCEF"
+    ]
+  }
+}

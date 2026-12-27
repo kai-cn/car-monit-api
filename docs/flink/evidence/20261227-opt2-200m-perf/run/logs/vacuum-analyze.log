@@ -1,0 +1,7 @@
+=== VACUUM (ANALYZE) ods_lwzxsfsj_fee_records_01 ===
+VACUUM
+ELAPSED=224.20s
+=== VACUUM (ANALYZE) ods_lwzxsfsj_fee_records_01_ext ===
+VACUUM
+ELAPSED=842.97s
+DONE
