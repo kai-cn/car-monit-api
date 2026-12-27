@@ -1,0 +1,225 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R500600657000",
+    "section_label": "G60昌金",
+    "section_name_substr": null,
+    "gantry_code": "G006036032000520010",
+    "gantry_name": "罗坊互通-罗坊站门架1",
+    "count_90d": 47042
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R500600657000",
+        "section_label": "G60昌金",
+        "section_name_substr": null,
+        "gantry_code": "G006036032000520010",
+        "gantry_name": "罗坊互通-罗坊站门架1",
+        "count_90d": 47042
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "snapshot_page_open",
+      "url": "http://127.0.0.1:8080/check/snapshotflow",
+      "has_plate_input": true
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "seconds": 0.325,
+      "http": 200,
+      "code": 200,
+      "total": 186,
+      "page_rows": 10,
+      "total_text": "共 186 条"
+    },
+    {
+      "name": "snapshot_time_7d",
+      "seconds": 0.696,
+      "http": 200,
+      "code": 200,
+      "total": 1945013,
+      "page_rows": 10,
+      "total_text": "共 1945013 条"
+    },
+    {
+      "name": "snapshot_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60昌金 gantry=罗坊互通-罗坊站门架1"
+    },
+    {
+      "name": "snapshot_gantry_section_90d",
+      "seconds": 3.186,
+      "http": 200,
+      "code": 200,
+      "total": 47042,
+      "page_rows": 10,
+      "total_text": "共 47042 条",
+      "first_row": "\t | 1 | \t | 沪昆高速 | \t | 昌金 | \t | 蓝色 | \t | 赣BHZR8P | \t | 11 | \t | 罗坊互通-罗坊站门架1 | \t | 下行 | \t | 2025-11-30 23:55:25 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 4.99,
+      "bytes": 402110,
+      "file": "exports/front-snapshot-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "fee_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee_plate_90d",
+      "seconds": 0.29,
+      "http": 200,
+      "code": 200,
+      "total": 191,
+      "page_rows": 10,
+      "total_text": "共 191 条"
+    },
+    {
+      "name": "fee_time_7d",
+      "seconds": 0.891,
+      "http": 200,
+      "code": 200,
+      "total": 1949435,
+      "page_rows": 10,
+      "total_text": "共 1949435 条"
+    },
+    {
+      "name": "fee_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60昌金 gantry=罗坊互通-罗坊站门架1"
+    },
+    {
+      "name": "fee_gantry_section_90d",
+      "seconds": 0.148,
+      "http": 200,
+      "code": 200,
+      "total": 46716,
+      "page_rows": 10,
+      "total_text": "共 46716 条",
+      "first_row": "\t | 1 | \t | \t | G60昌金 | \t | 粤BC4SXW | \t | 黄色 | \t | \t | \t | 2 | \t | \t | 2025-11-30 23:03:15 | \t | 罗坊互通-罗坊站门架1 | \t | 2025-11-30 23:58:18 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee_export_ui_gantry_90d",
+      "download_ok": false,
+      "seconds": 31.079,
+      "http": 504,
+      "content_type": "application/json;charset=UTF-8",
+      "error_body": "{\"msg\":\"数据服务暂不可用(UPSTREAM_ERROR)，请稍后重试\",\"code\":500}"
+    },
+    {
+      "name": "fee_gantry_section_1d_for_export",
+      "seconds": 0.107,
+      "http": 200,
+      "total": 495
+    },
+    {
+      "name": "fee_export_ui_gantry_1d",
+      "download_ok": true,
+      "seconds": 1.429,
+      "bytes": 46365,
+      "file": "exports/front-fee-gantry-1d.xlsx",
+      "xlsx_rows": 495
+    },
+    {
+      "name": "routeinfo_plate_90d",
+      "seconds": 3.328,
+      "http": 200,
+      "code": 200,
+      "total": 139,
+      "rows": 10,
+      "trail_list_counts": [
+        3,
+        19,
+        11,
+        11,
+        21,
+        9,
+        9,
+        27,
+        2,
+        11
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_7d",
+      "seconds": 2.533,
+      "http": 200,
+      "code": 200,
+      "total": 13,
+      "rows": 10,
+      "trail_list_counts": [
+        6,
+        8,
+        30,
+        46,
+        6,
+        11,
+        10,
+        4,
+        6,
+        11
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 1,
+      "items": [
+        [
+          504,
+          "/base/feerecords/export?pageNum=1&pageSize=10000&vehicleplate=&inApplyTime1=2025-09-01%2000%3A00%3A00&inApplyTime2=2025-11-30%2023%3A59%3A59"
+        ]
+      ]
+    },
+    {
+      "name": "console_errors",
+      "count": 1,
+      "items": [
+        "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
+      ]
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

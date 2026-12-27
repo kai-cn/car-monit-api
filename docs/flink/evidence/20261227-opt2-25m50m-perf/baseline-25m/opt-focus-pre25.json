@@ -1,0 +1,597 @@
+{
+  "tag": "pre25",
+  "time": "2026-12-27 02:07:27",
+  "samples": {
+    "plate": "赣CAFBCF",
+    "typical_gantry": "G006036032000520010",
+    "typical_section": "200R500600657000",
+    "hot_gantry": "G006036006002220010"
+  },
+  "api_list": [
+    {
+      "name": "snapshot_time_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        11.119,
+        2.215,
+        2.542
+      ],
+      "median_seconds": 2.542,
+      "http": 200,
+      "code": 200,
+      "total": 24990320,
+      "rows": 10
+    },
+    {
+      "name": "snapshot_time_7d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        0.171,
+        0.17,
+        0.167
+      ],
+      "median_seconds": 0.17,
+      "http": 200,
+      "code": 200,
+      "total": 1945013,
+      "rows": 10
+    },
+    {
+      "name": "snapshot_typ_gantry_section_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "runs": [
+        30.024
+      ],
+      "median_seconds": 30.024,
+      "http": 500,
+      "code": null,
+      "total": null,
+      "rows": null,
+      "error": "{\"timestamp\":\"2026-12-27T02:08:14.361+08:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/v1/internal/base/snapshotflow/list\"}"
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣CAFBCF"
+      },
+      "runs": [
+        0.016,
+        0.014,
+        0.013
+      ],
+      "median_seconds": 0.014,
+      "http": 200,
+      "code": 200,
+      "total": 186,
+      "rows": 10
+    },
+    {
+      "name": "fee_time_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        8.073,
+        1.168,
+        1.029
+      ],
+      "median_seconds": 1.168,
+      "http": 200,
+      "code": 200,
+      "total": 24990529,
+      "rows": 10
+    },
+    {
+      "name": "fee_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        0.114,
+        0.112,
+        0.111
+      ],
+      "median_seconds": 0.112,
+      "http": 200,
+      "code": 200,
+      "total": 1949435,
+      "rows": 10
+    },
+    {
+      "name": "fee_typ_gantry_section_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "runs": [
+        0.029,
+        0.023,
+        0.022
+      ],
+      "median_seconds": 0.023,
+      "http": 200,
+      "code": 200,
+      "total": 46716,
+      "rows": 10
+    },
+    {
+      "name": "fee_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣CAFBCF"
+      },
+      "runs": [
+        0.017,
+        0.016,
+        0.015
+      ],
+      "median_seconds": 0.016,
+      "http": 200,
+      "code": 200,
+      "total": 191,
+      "rows": 10
+    },
+    {
+      "name": "fitting_time_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        1.095,
+        0.129,
+        0.176
+      ],
+      "median_seconds": 0.176,
+      "http": 200,
+      "code": 200,
+      "total": 1944661,
+      "rows": 10
+    }
+  ],
+  "api_exports": [
+    {
+      "name": "snapshot_export_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "http": 200,
+      "seconds": 0.348,
+      "rows": 10000,
+      "json_bytes": 14951872
+    },
+    {
+      "name": "snapshot_export_time_90d_cap",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 0.294,
+      "rows": 10000,
+      "json_bytes": 15129313
+    },
+    {
+      "name": "fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "http": 200,
+      "seconds": 0.42,
+      "rows": 10000,
+      "json_bytes": 11234935
+    },
+    {
+      "name": "fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 0.282,
+      "rows": 10000,
+      "json_bytes": 11417389
+    }
+  ],
+  "backend_lists": [
+    {
+      "name": "backend_snapshot_list_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "runs": [
+        5.028
+      ],
+      "median_seconds": 5.028,
+      "http": 200,
+      "code": 503,
+      "total": 0,
+      "rows": 0,
+      "error": "{'total': 0, 'rows': [], 'code': 503, 'msg': '数据服务暂不可用(TIMEOUT)，请稍后重试'}"
+    },
+    {
+      "name": "backend_fee_list_typ_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "runs": [
+        0.055,
+        0.044,
+        0.037
+      ],
+      "median_seconds": 0.044,
+      "http": 200,
+      "code": 200,
+      "total": 46716,
+      "rows": 10
+    },
+    {
+      "name": "backend_snapshot_list_time_7d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        0.12,
+        0.11,
+        0.109
+      ],
+      "median_seconds": 0.11,
+      "http": 200,
+      "code": 200,
+      "total": 1945013,
+      "rows": 10
+    },
+    {
+      "name": "backend_fee_list_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        0.117,
+        0.112,
+        0.111
+      ],
+      "median_seconds": 0.112,
+      "http": 200,
+      "code": 200,
+      "total": 1949435,
+      "rows": 10
+    }
+  ],
+  "backend_exports": [
+    {
+      "name": "backend_snapshot_export_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "http": 200,
+      "seconds": 1.659,
+      "bytes": 402110,
+      "file": "exports/snapshot-typ-pre25.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "沪昆高速",
+          "昌金",
+          "蓝色",
+          "赣BHZR8P",
+          "11",
+          "罗坊互通-罗坊站门架1",
+          "下行",
+          "2025-11-30 23:55:25"
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032000520010"
+      },
+      "http": 200,
+      "seconds": 2.046,
+      "bytes": 764366,
+      "file": "exports/fee-typ-pre25.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G60昌金",
+          "粤BC4SXW",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_snapshot_export_time_90d_cap",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 1.121,
+      "bytes": 380831,
+      "file": "exports/snapshot-time-pre25.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "沪昆高速",
+          "梨温",
+          "蓝色",
+          "浙F8M7YK",
+          "11",
+          "杨梅岭站-杨梅岭互通门架1",
+          "上行",
+          "2025-11-30 23:59:59"
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 2.18,
+      "bytes": 684393,
+      "file": "exports/fee-time-pre25.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G76赣崇",
+          "皖FA2GM3",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    }
+  ],
+  "trail_fragment": [
+    {
+      "name": "fitting_envehicleid_suffix3_7d",
+      "suffix": "BCF",
+      "http": 500,
+      "seconds": 38.987,
+      "total": null,
+      "rows": null,
+      "error": "{\"timestamp\":\"2026-12-27T02:09:23.384+08:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/v1/internal/base/fitting/list\"}"
+    },
+    {
+      "name": "fitting_envehicleid_suffix3_90d",
+      "suffix": "BCF",
+      "http": 200,
+      "seconds": 29.713,
+      "total": 4174,
+      "rows": 10
+    }
+  ],
+  "sql_ab": [
+    {
+      "label": "snapshot_export10k_subquery",
+      "runs": [
+        0.08,
+        0.072
+      ],
+      "sql": "SELECT t.big_id, COALESCE((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='datasource' AND cm.code=t.datasource LIMIT 1), t.datasource::text) AS datasource,\n COALESCE((SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='cameratype' AND cm.code=t.cameratype LIMIT 1), t.cameratype::text) AS cameratype,\n (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='car_brand' AND cm.code=t.car_brand LIMIT 1) AS carbrand,\n t.plate, t.snapshottime, dg.gantry_name, ds.section_code FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n LEFT JOIN jl_data01.dim_section ds ON ds.section_id = COALESCE(t.section_id, dg.section_id) WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036032000520010')\n AND ds.section_code IN ('200R500600657000') AND t.snapshottime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.snapshottime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS') ORDER BY t.snapshottime DESC LIMIT 10000",
+      "plan_text": "Limit  (cost=3.34..24791.86 rows=106 width=175) (actual time=0.138..78.573 rows=10000.00 loops=1)\n  Buffers: shared hit=70052\n  InitPlan 4\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.020..0.021 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036032000520010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop  (cost=0.84..24789.36 rows=106 width=175) (actual time=0.136..76.433 rows=10000.00 loops=1)\n        Join Filter: (ds.section_id = COALESCE(t.section_id, dg.section_id))\n        Buffers: shared hit=70052\n        ->  Nested Loop Left Join  (cost=0.84..23717.49 rows=21110 width=71) (actual time=0.077..24.047 rows=10000.00 loops=1)\n              Buffers: shared hit=10051\n              ->  Index Scan Backward using ix_opt2_flow_gantry_gantry_time on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.57..23451.12 rows=21110 width=36) (actual time=0.065..17.654 rows=10000.00 loops=1)\n                    Index Cond: ((gantry_id = (InitPlan 4).col1) AND (snapshottime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (snapshottime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                    Index Searches: 1\n                    Buffers: shared hit=10048\n              ->  Materialize  (cost=0.28..2.50 rows=1 width=39) (actual time=0.000..0.000 rows=1.00 loops=10000)\n                    Storage: Memory  Maximum Storage: 17kB\n                    Buffers: shared hit=3\n                    ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=39) (actual time=0.006..0.007 rows=1.00 loops=1)\n                          Index Cond: (gantry_id = (InitPlan 4).col1)\n                          Index Searches: 1\n                          Buffers: shared hit=3\n        ->  Materialize  (cost=0.00..2.09 rows=1 width=20) (actual time=0.000..0.000 rows=1.00 loops=10000)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=1\n              ->  Seq Scan on dim_section ds  (cost=0.00..2.09 rows=1 width=20) (actual time=0.015..0.015 rows=1.00 loops=1)\n                    Filter: ((section_code)::text = '200R500600657000'::text)\n                    Rows Removed by Filter: 40\n                    Buffers: shared hit=1\n        SubPlan 1\n          ->  Limit  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                Buffers: shared hit=20000\n                ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                      Index Cond: ((domain = 'datasource'::text) AND (code = t.datasource))\n                      Index Searches: 10000\n                      Buffers: shared hit=20000\n        SubPlan 2\n          ->  Limit  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                Buffers: shared hit=20000\n                ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm_1  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                      Index Cond: ((domain = 'cameratype'::text) AND (code = t.cameratype))\n                      Index Searches: 10000\n                      Buffers: shared hit=20000\n        SubPlan 3\n          ->  Limit  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                Buffers: shared hit=20000\n                ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm_2  (cost=0.14..2.36 rows=1 width=11) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                      Index Cond: ((domain = 'car_brand'::text) AND (code = t.car_brand))\n                      Index Searches: 10000\n                      Buffers: shared hit=20000\nPlanning:\n  Buffers: shared hit=483\nPlanning Time: 6.724 ms\nExecution Time: 79.752 ms",
+      "has_subplan": true,
+      "has_fee_ext_node": false,
+      "median_seconds": 0.076
+    },
+    {
+      "label": "snapshot_export10k_joincodemap",
+      "runs": [
+        0.152,
+        0.152
+      ],
+      "sql": "SELECT t.big_id, COALESCE(cm_ds.raw_value, t.datasource::text) AS datasource,\n COALESCE(cm_ct.raw_value, t.cameratype::text) AS cameratype,\n cm_cb.raw_value AS carbrand,\n t.plate, t.snapshottime, dg.gantry_name, ds.section_code FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n LEFT JOIN jl_data01.dim_section ds ON ds.section_id = COALESCE(t.section_id, dg.section_id)\n LEFT JOIN jl_data01.opt2_code_map cm_ds ON cm_ds.domain='datasource' AND cm_ds.code=t.datasource\n LEFT JOIN jl_data01.opt2_code_map cm_ct ON cm_ct.domain='cameratype' AND cm_ct.code=t.cameratype\n LEFT JOIN jl_data01.opt2_code_map cm_cb ON cm_cb.domain='car_brand' AND cm_cb.code=t.car_brand WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036032000520010')\n AND ds.section_code IN ('200R500600657000') AND t.snapshottime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.snapshottime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS') ORDER BY t.snapshottime DESC LIMIT 10000",
+      "plan_text": "Limit  (cost=3.63..24232.97 rows=106 width=154) (actual time=0.238..150.920 rows=10000.00 loops=1)\n  Buffers: shared hit=50050 read=1\n  InitPlan 1\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.015..0.016 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036032000520010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=1.14..24230.48 rows=106 width=154) (actual time=0.237..148.751 rows=10000.00 loops=1)\n        Join Filter: (cm_cb.code = t.car_brand)\n        Rows Removed by Join Filter: 417726\n        Buffers: shared hit=50050 read=1\n        ->  Nested Loop Left Join  (cost=1.14..24071.08 rows=106 width=107) (actual time=0.120..47.782 rows=10000.00 loops=1)\n              Buffers: shared hit=50049\n              ->  Nested Loop Left Join  (cost=0.99..24053.66 rows=106 width=96) (actual time=0.116..34.682 rows=10000.00 loops=1)\n                    Buffers: shared hit=30049\n                    ->  Nested Loop  (cost=0.84..24036.23 rows=106 width=85) (actual time=0.109..22.081 rows=10000.00 loops=1)\n                          Join Filter: (ds.section_id = COALESCE(t.section_id, dg.section_id))\n                          Buffers: shared hit=10049\n                          ->  Nested Loop Left Join  (cost=0.84..23717.49 rows=21110 width=71) (actual time=0.077..17.061 rows=10000.00 loops=1)\n                                Buffers: shared hit=10048\n                                ->  Index Scan Backward using ix_opt2_flow_gantry_gantry_time on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.57..23451.12 rows=21110 width=36) (actual time=0.066..11.220 rows=10000.00 loops=1)\n                                      Index Cond: ((gantry_id = (InitPlan 1).col1) AND (snapshottime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (snapshottime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                                      Index Searches: 1\n                                      Buffers: shared hit=10045\n                                ->  Materialize  (cost=0.28..2.50 rows=1 width=39) (actual time=0.000..0.000 rows=1.00 loops=10000)\n                                      Storage: Memory  Maximum Storage: 17kB\n                                      Buffers: shared hit=3\n                                      ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=39) (actual time=0.006..0.006 rows=1.00 loops=1)\n                                            Index Cond: (gantry_id = (InitPlan 1).col1)\n                                            Index Searches: 1\n                                            Buffers: shared hit=3\n                          ->  Materialize  (cost=0.00..2.09 rows=1 width=20) (actual time=0.000..0.000 rows=1.00 loops=10000)\n                                Storage: Memory  Maximum Storage: 17kB\n                                Buffers: shared hit=1\n                                ->  Seq Scan on dim_section ds  (cost=0.00..2.09 rows=1 width=20) (actual time=0.028..0.028 rows=1.00 loops=1)\n                                      Filter: ((section_code)::text = '200R500600657000'::text)\n                                      Rows Removed by Filter: 40\n                                      Buffers: shared hit=1\n                    ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm_ds  (cost=0.14..0.17 rows=1 width=13) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                          Index Cond: ((domain = 'datasource'::text) AND (code = t.datasource))\n                          Index Searches: 10000\n                          Buffers: shared hit=20000\n              ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm_ct  (cost=0.14..0.17 rows=1 width=13) (actual time=0.001..0.001 rows=1.00 loops=10000)\n                    Index Cond: ((domain = 'cameratype'::text) AND (code = t.cameratype))\n                    Index Searches: 10000\n                    Buffers: shared hit=20000\n        ->  Materialize  (cost=0.00..4.20 rows=98 width=13) (actual time=0.000..0.005 rows=42.77 loops=10000)\n              Storage: Memory  Maximum Storage: 20kB\n              Buffers: shared hit=1 read=1\n              ->  Seq Scan on opt2_code_map cm_cb  (cost=0.00..3.71 rows=98 width=13) (actual time=0.098..0.110 rows=84.00 loops=1)\n                    Filter: (domain = 'car_brand'::text)\n                    Rows Removed by Filter: 22\n                    Buffers: shared hit=1 read=1\nPlanning:\n  Buffers: shared hit=22\nPlanning Time: 8.479 ms\nExecution Time: 152.249 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "median_seconds": 0.152
+    },
+    {
+      "label": "fee_export10k_subquery",
+      "runs": [
+        0.033,
+        0.022
+      ],
+      "sql": "SELECT t.big_id, (SELECT cm.raw_value FROM jl_data01.opt2_code_map cm WHERE cm.domain='fee_rate_version' AND cm.code=t.rate_version LIMIT 1) AS rateversion,\n t.plate, t.fee, t.pay_fee, t.transtime, dg.gantry_name\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036032000520010')\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS')\n ORDER BY t.transtime DESC LIMIT 10000",
+      "plan_text": "Limit  (cost=3.34..34810.72 rows=10000 width=101) (actual time=0.069..32.023 rows=10000.00 loops=1)\n  Buffers: shared hit=10048\n  InitPlan 2\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.010..0.011 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036032000520010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=0.84..73552.33 rows=21131 width=101) (actual time=0.068..29.920 rows=10000.00 loops=1)\n        Buffers: shared hit=10048\n        ->  Index Scan Backward using ix_opt2_flow_fee_gantry_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..23310.88 rows=21131 width=38) (actual time=0.055..18.674 rows=10000.00 loops=1)\n              Index Cond: ((gantry_id = (InitPlan 2).col1) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n              Index Searches: 1\n              Buffers: shared hit=10045\n        ->  Materialize  (cost=0.28..2.50 rows=1 width=37) (actual time=0.000..0.000 rows=1.00 loops=10000)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=3\n              ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=37) (actual time=0.005..0.006 rows=1.00 loops=1)\n                    Index Cond: (gantry_id = (InitPlan 2).col1)\n                    Index Searches: 1\n                    Buffers: shared hit=3\n        SubPlan 1\n          ->  Limit  (cost=0.14..2.36 rows=1 width=11) (actual time=0.000..0.000 rows=0.00 loops=10000)\n                ->  Index Scan using uq_opt2_code_map_code on opt2_code_map cm  (cost=0.14..2.36 rows=1 width=11) (actual time=0.000..0.000 rows=0.00 loops=10000)\n                      Index Cond: ((domain = 'fee_rate_version'::text) AND (code = t.rate_version))\n                      Index Searches: 0\nPlanning:\n  Buffers: shared hit=181\nPlanning Time: 0.700 ms\nExecution Time: 33.162 ms",
+      "has_subplan": true,
+      "has_fee_ext_node": false,
+      "median_seconds": 0.028
+    },
+    {
+      "label": "fee_export10k_joincodemap",
+      "runs": [
+        0.03,
+        0.03
+      ],
+      "sql": "SELECT t.big_id, cm_rv.raw_value AS rateversion,\n t.plate, t.fee, t.pay_fee, t.transtime, dg.gantry_name\n FROM jl_data01.ods_lwzxsfsj_fee_records_01 t\n LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id\n LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id\n LEFT JOIN jl_data01.opt2_code_map cm_rv ON cm_rv.domain='fee_rate_version' AND cm_rv.code=t.rate_version WHERE t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code='G006036032000520010')\n AND t.transtime >= to_timestamp('2025-09-01 00:00:00','yyyy-mm-dd HH24:MI:SS')\n AND t.transtime <= to_timestamp('2025-11-30 23:59:59','yyyy-mm-dd HH24:MI:SS')\n ORDER BY t.transtime DESC LIMIT 10000",
+      "plan_text": "Limit  (cost=4.62..11762.98 rows=10000 width=80) (actual time=0.072..28.554 rows=10000.00 loops=1)\n  Buffers: shared hit=10050\n  InitPlan 1\n    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry  (cost=0.28..2.50 rows=1 width=2) (actual time=0.010..0.011 rows=1.00 loops=1)\n          Index Cond: ((gantry_code)::text = 'G006036032000520010'::text)\n          Index Searches: 1\n          Buffers: shared hit=3\n  ->  Nested Loop Left Join  (cost=2.12..24848.71 rows=21131 width=80) (actual time=0.071..26.502 rows=10000.00 loops=1)\n        Join Filter: (cm_rv.code = t.rate_version)\n        Rows Removed by Join Filter: 40000\n        Buffers: shared hit=10050\n        ->  Nested Loop Left Join  (cost=0.84..23577.51 rows=21131 width=71) (actual time=0.049..12.878 rows=10000.00 loops=1)\n              Buffers: shared hit=10048\n              ->  Index Scan Backward using ix_opt2_flow_fee_gantry_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.57..23310.88 rows=21131 width=38) (actual time=0.042..7.484 rows=10000.00 loops=1)\n                    Index Cond: ((gantry_id = (InitPlan 1).col1) AND (transtime >= to_timestamp('2025-09-01 00:00:00'::text, 'yyyy-mm-dd HH24:MI:SS'::text)) AND (transtime <= to_timestamp('2025-11-30 23:59:59'::text, 'yyyy-mm-dd HH24:MI:SS'::text)))\n                    Index Searches: 1\n                    Buffers: shared hit=10045\n              ->  Materialize  (cost=0.28..2.50 rows=1 width=37) (actual time=0.000..0.000 rows=1.00 loops=10000)\n                    Storage: Memory  Maximum Storage: 17kB\n                    Buffers: shared hit=3\n                    ->  Index Scan using dim_gantry_pkey on dim_gantry dg  (cost=0.28..2.50 rows=1 width=37) (actual time=0.004..0.004 rows=1.00 loops=1)\n                          Index Cond: (gantry_id = (InitPlan 1).col1)\n                          Index Searches: 1\n                          Buffers: shared hit=3\n        ->  Materialize  (cost=1.28..3.35 rows=4 width=13) (actual time=0.000..0.001 rows=4.00 loops=10000)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=2\n              ->  Bitmap Heap Scan on opt2_code_map cm_rv  (cost=1.28..3.33 rows=4 width=13) (actual time=0.016..0.018 rows=4.00 loops=1)\n                    Recheck Cond: (domain = 'fee_rate_version'::text)\n                    Heap Blocks: exact=1\n                    Buffers: shared hit=2\n                    ->  Bitmap Index Scan on uq_opt2_code_map_code  (cost=0.00..1.28 rows=4 width=0) (actual time=0.005..0.006 rows=4.00 loops=1)\n                          Index Cond: (domain = 'fee_rate_version'::text)\n                          Index Searches: 1\n                          Buffers: shared hit=1\nPlanning:\n  Buffers: shared hit=8\nPlanning Time: 0.346 ms\nExecution Time: 29.610 ms",
+      "has_subplan": false,
+      "has_fee_ext_node": false,
+      "median_seconds": 0.03
+    },
+    {
+      "label": "snapshot_90d_count_jit_on",
+      "runs": [
+        5.306,
+        2.958
+      ],
+      "median_seconds": 4.132
+    },
+    {
+      "label": "snapshot_90d_count_jit_off",
+      "runs": [
+        4.307,
+        5.413
+      ],
+      "median_seconds": 4.86
+    }
+  ]
+}

@@ -7,6 +7,8 @@ PG_PASS="${PG_PASS:-pg-test-2026}"
 PG_IMAGE="${PG_IMAGE:-postgres:18}"
 PGDATA_HOST="${PGDATA_HOST:-/workspace/pgdata}"
 REDIS_IMAGE="${REDIS_IMAGE:-redis:7}"
+# 2026-12-27 优化后参数（56 号文档）：3GB shared_buffers 为 8.2GB 内存下的收益拐点
+PG_SHARED_BUFFERS="${PG_SHARED_BUFFERS:-3GB}"
 
 if ! docker image inspect "$PG_IMAGE" >/dev/null 2>&1; then docker pull "$PG_IMAGE"; fi
 if ! docker image inspect "$REDIS_IMAGE" >/dev/null 2>&1; then docker pull "$REDIS_IMAGE"; fi
@@ -15,13 +17,14 @@ if ! docker ps -a --format '{{.Names}}' | grep -qx cmt-pg18; then
   # 数据目录落到 /workspace 大磁盘（沙箱 /var/lib/docker 仅 9.8G，千万级数据会写满）
   mkdir -p "$PGDATA_HOST"
   chown 999:999 "$PGDATA_HOST" 2>/dev/null || true
-  docker run -d --name cmt-pg18 -p 5433:5432 --shm-size=1g \
+  docker run -d --name cmt-pg18 -p 5433:5432 --shm-size=1g --memory=7g \
     -v "$PGDATA_HOST:/var/lib/postgresql" \
     -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai \
     "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements -c dynamic_shared_memory_type=posix \
-    -c shared_buffers=1GB -c work_mem=64MB -c maintenance_work_mem=512MB \
-    -c effective_cache_size=3GB -c max_wal_size=8GB -c checkpoint_timeout=30min \
-    -c max_parallel_maintenance_workers=4 -c max_parallel_workers_per_gather=0
+    -c shared_buffers="$PG_SHARED_BUFFERS" -c work_mem=128MB -c maintenance_work_mem=768MB \
+    -c effective_cache_size=6GB -c max_wal_size=8GB -c checkpoint_timeout=30min \
+    -c max_parallel_maintenance_workers=2 -c max_parallel_workers_per_gather=2 \
+    -c random_page_cost=1.1 -c effective_io_concurrency=200 -c synchronous_commit=off
 fi
 docker start cmt-pg18 >/dev/null
 for i in $(seq 1 40); do

@@ -1,0 +1,222 @@
+{
+  "trail_plate": "赣CAFBCF",
+  "trail_sample_cid": "c69865e68e364e0af2ec660d8783afbe",
+  "cases": [
+    {
+      "name": "fitting_detail_by_cid_after",
+      "path": "/base/fitting/c69865e68e364e0af2ec660d8783afbe",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.073,
+          "has_data": true,
+          "cid": "c69865e68e364e0af2ec660d8783afbe",
+          "bigId": "730000000003649547"
+        },
+        {
+          "http": 200,
+          "seconds": 0.007,
+          "has_data": true,
+          "cid": "c69865e68e364e0af2ec660d8783afbe",
+          "bigId": "730000000003649547"
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "has_data": true,
+          "cid": "c69865e68e364e0af2ec660d8783afbe",
+          "bigId": "730000000003649547"
+        }
+      ],
+      "median_seconds": 0.007,
+      "expected_cid": "c69865e68e364e0af2ec660d8783afbe"
+    },
+    {
+      "name": "fitting_detail_by_big_id_after",
+      "path": "/base/fitting/730000000019186891",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.026,
+          "has_data": true,
+          "cid": "5c3d7db44badbe94a2917fbe39ebb356",
+          "bigId": "730000000019186891"
+        },
+        {
+          "http": 200,
+          "seconds": 0.007,
+          "has_data": true,
+          "cid": "5c3d7db44badbe94a2917fbe39ebb356",
+          "bigId": "730000000019186891"
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "has_data": true,
+          "cid": "5c3d7db44badbe94a2917fbe39ebb356",
+          "bigId": "730000000019186891"
+        }
+      ],
+      "median_seconds": 0.007
+    },
+    {
+      "name": "fitting_envehicleid_like_7d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "赣CAFBCF",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.029,
+          "total": 13,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.027,
+          "total": 13,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.026,
+          "total": 13,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.97,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.319
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.319,
+        "total": 13,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.027,
+      "warm_min_seconds": 0.026,
+      "warm_max_seconds": 0.029
+    },
+    {
+      "name": "fitting_envehicleid_like_90d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "赣CAFBCF",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.082,
+          "total": 139,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.028,
+          "total": 139,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.055,
+      "warm_min_seconds": 0.028,
+      "warm_max_seconds": 0.082
+    },
+    {
+      "name": "fitting_envehicleid_partial_like_7d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "BCF",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 500,
+          "seconds": 39.956,
+          "total": null,
+          "rows": null
+        },
+        {
+          "http": 500,
+          "seconds": 30.364,
+          "total": null,
+          "rows": null
+        },
+        {
+          "http": 200,
+          "seconds": 18.198,
+          "total": 327,
+          "rows": 10
+        }
+      ],
+      "error": "{\"timestamp\":\"2026-12-27T10:29:33.321+08:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/v1/internal/base/fitting/list\"}",
+      "warm_median_seconds": 18.198,
+      "warm_min_seconds": 18.198,
+      "warm_max_seconds": 18.198
+    },
+    {
+      "name": "fitting_exvehicleid_like_7d_after",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "exvehicleid": "赣CAFBCF",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.039,
+          "total": 13,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.031,
+          "total": 13,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.035,
+      "warm_min_seconds": 0.031,
+      "warm_max_seconds": 0.039
+    }
+  ],
+  "sample_big_id": "730000000019186891",
+  "explain_after": [
+    {
+      "label": "after_detail_cid_btree",
+      "sql": "SELECT t.big_id, t.cid, t.extime FROM jl_data01.zdata_trail_fitting t WHERE t.cid = decode('c69865e68e364e0af2ec660d8783afbe', 'hex')",
+      "summary": {
+        "planning_ms": 1.777,
+        "execution_ms": 0.307
+      },
+      "plan_text": "Append  (cost=0.00..10.87 rows=7 width=39) (actual time=0.097..0.239 rows=1.00 loops=1)\n  Buffers: shared read=15\n  ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=48) (actual time=0.010..0.010 rows=0.00 loops=1)\n        Filter: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n  ->  Index Scan using zdata_trail_fitting_p202509_cid_extime_key on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=33) (actual time=0.087..0.088 rows=1.00 loops=1)\n        Index Cond: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n        Index Searches: 1\n        Buffers: shared read=5\n  ->  Index Scan using zdata_trail_fitting_p202510_cid_extime_key on zdata_trail_fitting_p202510 t_3  (cost=0.56..2.78 rows=1 width=33) (actual time=0.055..0.055 rows=0.00 loops=1)\n        Index Cond: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n        Index Searches: 1\n        Buffers: shared read=4\n  ->  Index Scan using zdata_trail_fitting_p202511_cid_extime_key on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=33) (actual time=0.042..0.042 rows=0.00 loops=1)\n        Index Cond: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n        Index Searches: 1\n        Buffers: shared read=4\n  ->  Index Scan using zdata_trail_fitting_p202512_cid_extime_key on zdata_trail_fitting_p202512 t_5  (cost=0.29..2.50 rows=1 width=33) (actual time=0.027..0.027 rows=0.00 loops=1)\n        Index Cond: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n        Index Searches: 1\n        Buffers: shared read=2\n  ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=48) (actual time=0.008..0.008 rows=0.00 loops=1)\n        Filter: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\n  ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=48) (actual time=0.006..0.006 rows=0.00 loops=1)\n        Filter: (cid = '\\xc69865e68e364e0af2ec660d8783afbe'::bytea)\nPlanning:\n  Buffers: shared hit=919\nPlanning Time: 1.777 ms\nExecution Time: 0.307 ms"
+    },
+    {
+      "label": "after_envehicleid_like_7d_count",
+      "sql": "SELECT count(0) FROM jl_data01.zdata_trail_fitting t WHERE t.plate LIKE '%BCF%' AND t.extime >= '2025-11-24 00:00:00' AND t.extime <= '2025-11-30 23:59:59'",
+      "summary": {
+        "planning_ms": 0.234,
+        "execution_ms": 289.888
+      },
+      "plan_text": "Finalize Aggregate  (cost=139928.06..139928.07 rows=1 width=8) (actual time=263.504..277.457 rows=1.00 loops=1)\n  Buffers: shared hit=1861523\n  ->  Gather  (cost=139927.85..139928.06 rows=2 width=8) (actual time=263.340..277.444 rows=3.00 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=1861523\n        ->  Partial Aggregate  (cost=138927.85..138927.86 rows=1 width=8) (actual time=250.541..250.542 rows=1.00 loops=3)\n              Buffers: shared hit=1861523\n              ->  Parallel Index Only Scan using zdata_trail_fitting_p202511_plate_extime_idx on zdata_trail_fitting_p202511 t  (cost=0.56..138927.65 rows=80 width=0) (actual time=10.299..250.462 rows=109.00 loops=3)\n                    Index Cond: ((extime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n                    Filter: ((plate)::text ~~ '%BCF%'::text)\n                    Rows Removed by Filter: 648111\n                    Heap Fetches: 0\n                    Index Searches: 1\n                    Buffers: shared hit=1861523\nPlanning:\n  Buffers: shared hit=70\nPlanning Time: 0.234 ms\nJIT:\n  Functions: 17\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 0.796 ms (Deform 0.000 ms), Inlining 0.000 ms, Optimization 0.433 ms, Emission 7.518 ms, Total 8.746 ms\nExecution Time: 289.888 ms"
+    }
+  ]
+}

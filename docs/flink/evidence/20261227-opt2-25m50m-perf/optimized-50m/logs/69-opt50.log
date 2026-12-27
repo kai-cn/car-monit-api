@@ -1,0 +1,47 @@
+[13:45:32] === F. 修复后 trailfitting 接口复测 ===
+[13:45:42]   [fitting_detail_by_cid_after] run1: http=200 0.044s cid=45b8eead52eab111b77b3837218dcca3 bigId=730000000024823436
+[13:45:42]   [fitting_detail_by_cid_after] run2: http=200 0.006s cid=45b8eead52eab111b77b3837218dcca3 bigId=730000000024823436
+[13:45:42]   [fitting_detail_by_cid_after] run3: http=200 0.005s cid=45b8eead52eab111b77b3837218dcca3 bigId=730000000024823436
+[13:45:42]   [fitting_detail_by_big_id_after] run1: http=200 0.031s cid=478e09e1267e4927a6dca17b7056b8e8 bigId=730000000027484084
+[13:45:42]   [fitting_detail_by_big_id_after] run2: http=200 0.006s cid=478e09e1267e4927a6dca17b7056b8e8 bigId=730000000027484084
+[13:45:42]   [fitting_detail_by_big_id_after] run3: http=200 0.005s cid=478e09e1267e4927a6dca17b7056b8e8 bigId=730000000027484084
+[13:45:42] [API list after] fitting_envehicleid_like_7d_after
+[13:45:45]   [cold] pg restart 3.6s
+[13:45:46]   [cold] fitting_envehicleid_like_7d_after: http=200 0.521s total=18 rows=10
+[13:45:46]   [warm1] fitting_envehicleid_like_7d_after: http=200 0.020s total=18 rows=10
+[13:45:46]   [warm2] fitting_envehicleid_like_7d_after: http=200 0.020s total=18 rows=10
+[13:45:46]   [warm3] fitting_envehicleid_like_7d_after: http=200 0.020s total=18 rows=10
+[13:45:46] [API list after] fitting_envehicleid_like_90d_after
+[13:45:46]   [warm1] fitting_envehicleid_like_90d_after: http=200 0.116s total=273 rows=10
+[13:45:46]   [warm2] fitting_envehicleid_like_90d_after: http=200 0.028s total=273 rows=10
+[13:45:46] [API list after] fitting_envehicleid_partial_like_7d_after
+[13:45:48]   [warm1] fitting_envehicleid_partial_like_7d_after: http=200 1.545s total=450 rows=10
+[13:45:48]   [warm2] fitting_envehicleid_partial_like_7d_after: http=200 0.033s total=450 rows=10
+[13:45:48]   [warm3] fitting_envehicleid_partial_like_7d_after: http=200 0.031s total=450 rows=10
+[13:45:48] [API list after] fitting_exvehicleid_like_7d_after
+[13:45:48]   [warm1] fitting_exvehicleid_like_7d_after: http=200 0.025s total=18 rows=10
+[13:45:48]   [warm2] fitting_exvehicleid_like_7d_after: http=200 0.019s total=18 rows=10
+[13:45:48] [EXPLAIN] after_detail_cid_btree: exec=20.998ms
+[13:45:48]    Buffers: shared read=15
+[13:45:48]    ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=48) (actual time=0.022..0.022 rows=0.00 loops=1)
+[13:45:48]    ->  Index Scan using zdata_trail_fitting_p202509_cid_extime_key on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=33) (actual time=9.315..9.316 rows=1.00 loops=1)
+[13:45:48]    Buffers: shared read=5
+[13:45:48]    ->  Index Scan using zdata_trail_fitting_p202510_cid_extime_key on zdata_trail_fitting_p202510 t_3  (cost=0.56..2.78 rows=1 width=33) (actual time=4.675..4.676 rows=0.00 loops=1)
+[13:45:48]    Buffers: shared read=4
+[13:45:48]    ->  Index Scan using zdata_trail_fitting_p202511_cid_extime_key on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=33) (actual time=4.616..4.616 rows=0.00 loops=1)
+[13:45:48]    Buffers: shared read=4
+[13:45:48]    ->  Index Scan using zdata_trail_fitting_p202512_cid_extime_key on zdata_trail_fitting_p202512 t_5  (cost=0.29..2.51 rows=1 width=33) (actual time=2.282..2.282 rows=0.00 loops=1)
+[13:45:48]    Buffers: shared read=2
+[13:45:48]    ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=48) (actual time=0.010..0.010 rows=0.00 loops=1)
+[13:45:48]    ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=48) (actual time=0.006..0.006 rows=0.00 loops=1)
+[13:45:48]    Buffers: shared hit=1017
+[13:45:48] [EXPLAIN] after_envehicleid_like_7d_count: exec=3.43ms
+[13:45:48]    Buffers: shared hit=2072
+[13:45:48]    ->  Bitmap Heap Scan on zdata_trail_fitting_p202511 t  (cost=15.13..1867.91 rows=392 width=0) (actual time=0.494..3.294 rows=450.00 loops=1)
+[13:45:48]    Rows Removed by Filter: 1622
+[13:45:48]    Buffers: shared hit=2072
+[13:45:48]    ->  Bitmap Index Scan on zdata_trail_fitting_p202511_plate_idx  (cost=0.00..15.03 rows=1665 width=0) (actual time=0.274..0.274 rows=2072.00 loops=1)
+[13:45:48]    Buffers: shared hit=5
+[13:45:48]    Buffers: shared hit=80
+[13:45:48] DONE -> perf-trail-fix.json 与 perf-results.json.trail_fix_after
+69 exit=0

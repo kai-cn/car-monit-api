@@ -1,0 +1,204 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "ui_section_gantry": {
+    "section_code": "200R500600657000",
+    "section_label": "G60昌金",
+    "section_name_substr": null,
+    "gantry_code": "G006036032003210010",
+    "gantry_name": "新分宜站-新分宜互通门架1",
+    "count_90d": 82611
+  },
+  "results": [
+    {
+      "name": "ui_section_gantry_choice",
+      "choice": {
+        "section_code": "200R500600657000",
+        "section_label": "G60昌金",
+        "section_name_substr": null,
+        "gantry_code": "G006036032003210010",
+        "gantry_name": "新分宜站-新分宜互通门架1",
+        "count_90d": 82611
+      }
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "snapshot_page_open",
+      "url": "http://127.0.0.1:8080/check/snapshotflow",
+      "has_plate_input": true
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "seconds": 0.193,
+      "http": 200,
+      "code": 200,
+      "total": 357,
+      "page_rows": 10,
+      "total_text": "共 357 条"
+    },
+    {
+      "name": "snapshot_time_7d",
+      "seconds": 1.427,
+      "http": 200,
+      "code": 200,
+      "total": 3895412,
+      "page_rows": 10,
+      "total_text": "共 3895412 条"
+    },
+    {
+      "name": "snapshot_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60昌金 gantry=新分宜站-新分宜互通门架1"
+    },
+    {
+      "name": "snapshot_gantry_section_90d",
+      "seconds": 0.141,
+      "http": 200,
+      "code": 200,
+      "total": 82611,
+      "page_rows": 10,
+      "total_text": "共 82611 条",
+      "first_row": "\t | 1 | \t | 沪昆高速 | \t | 昌金 | \t | 蓝色 | \t | 苏CVF36D | \t | 9 | \t | 新分宜站-新分宜互通门架1 | \t | 上行 | \t | 2025-11-30 23:58:56 | \t | 查看附件"
+    },
+    {
+      "name": "snapshot_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 15.955,
+      "bytes": 400598,
+      "file": "exports/front-snapshot-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "fee_page_open",
+      "url": "http://127.0.0.1:8080/check/feerecords",
+      "has_plate_input": true
+    },
+    {
+      "name": "fee_plate_90d",
+      "seconds": 0.178,
+      "http": 200,
+      "code": 200,
+      "total": 366,
+      "page_rows": 10,
+      "total_text": "共 366 条"
+    },
+    {
+      "name": "fee_time_7d",
+      "seconds": 1.165,
+      "http": 200,
+      "code": 200,
+      "total": 3896510,
+      "page_rows": 10,
+      "total_text": "共 3896510 条"
+    },
+    {
+      "name": "fee_section_gantry_ui_select",
+      "ok": true,
+      "detail": "selected section=G60昌金 gantry=新分宜站-新分宜互通门架1"
+    },
+    {
+      "name": "fee_gantry_section_90d",
+      "seconds": 0.216,
+      "http": 200,
+      "code": 200,
+      "total": 82592,
+      "page_rows": 10,
+      "total_text": "共 82592 条",
+      "first_row": "\t | 1 | \t | \t | G60昌金 | \t | 苏CVF36D | \t | 黄色 | \t | \t | \t | 2 | \t | \t | 2025-11-30 21:14:22 | \t | 新分宜站-新分宜互通门架1 | \t | 2025-11-30 23:58:57 | \t | 成功 | \t | 成功"
+    },
+    {
+      "name": "fee_export_ui_gantry_90d",
+      "download_ok": true,
+      "seconds": 15.032,
+      "bytes": 761365,
+      "file": "exports/front-fee-gantry-90d.xlsx",
+      "xlsx_rows": 10000
+    },
+    {
+      "name": "routeinfo_plate_90d",
+      "seconds": 0.322,
+      "http": 200,
+      "code": 200,
+      "total": 273,
+      "rows": 10,
+      "trail_list_counts": [
+        5,
+        8,
+        11,
+        6,
+        5,
+        12,
+        34,
+        8,
+        9,
+        5
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_7d",
+      "seconds": 0.235,
+      "http": 200,
+      "code": 200,
+      "total": 18,
+      "rows": 10,
+      "trail_list_counts": [
+        10,
+        10,
+        4,
+        17,
+        9,
+        6,
+        7,
+        4,
+        17,
+        13
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

@@ -1,0 +1,2724 @@
+{
+  "data_counts": {
+    "snapshot": 50000000,
+    "fee": 50000000,
+    "fee_ext": 50000000,
+    "trail": 50000000
+  },
+  "data_time_ranges": {
+    "snapshot": [
+      "2025-09-02 00:01:17",
+      "2025-12-01 05:24:08"
+    ],
+    "fee": [
+      "2025-09-02 00:01:14",
+      "2025-12-01 05:24:10"
+    ],
+    "trail": [
+      "2025-09-02 00:14:55.321000",
+      "2025-12-01 05:54:18.210000"
+    ]
+  },
+  "fee_ext_1to1_sample_check": {
+    "sample_size": 1965,
+    "fee_to_ext_hit": 1965,
+    "total_fee": 50000000,
+    "total_fee_ext": 50000000
+  },
+  "samples": {
+    "trail_plate": "赣E38KEA",
+    "hot_gantry": {
+      "gantry_id": 309,
+      "gantry_code": "G006036006002220010",
+      "section_id": 39,
+      "section_code": "200R500600576000",
+      "section_name": "昌樟",
+      "hour_count": 63,
+      "snap_count_90d": 104874,
+      "fee_count_90d": 105055
+    },
+    "typical_gantry": {
+      "gantry_id": 425,
+      "gantry_code": "G006036032003210010",
+      "section_id": 41,
+      "section_code": "200R500600657000",
+      "section_name": "昌金",
+      "hour_count": 51,
+      "snap_count_90d": 82611,
+      "fee_count_90d": 82592
+    },
+    "snapshot_plate_color": 1,
+    "snapshot_car_type": 9,
+    "plate": "赣E38KEA",
+    "plate2": "赣D9PM01",
+    "plates_at_typical_top5": [
+      "赣G2BX30",
+      "赣KDWTZZ",
+      "赣E38KEA",
+      "赣CXKT3Y",
+      "赣D9PM01"
+    ],
+    "fee_plate_color": "1",
+    "fee_trade_type": "1",
+    "trail_sample_cid": "45b8eead52eab111b77b3837218dcca3",
+    "trail_entoll_code": "G0321361130F0030",
+    "trail_hot_plate": "闽K2DQT1",
+    "trail_hot_plate_30d_count": 131
+  },
+  "api_list": [
+    {
+      "name": "snapshot_time_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 2.156,
+          "total": 49980249,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 3.17,
+          "total": 49980249,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 3.573,
+          "total": 49980249,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 5.44,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 14.39
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 14.39,
+        "total": 49980249,
+        "rows": 10
+      },
+      "warm_median_seconds": 3.17,
+      "warm_min_seconds": 2.156,
+      "warm_max_seconds": 3.573
+    },
+    {
+      "name": "snapshot_time_30d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 1.223,
+          "total": 16658713,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.701,
+          "total": 16658713,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 1.201,
+          "total": 16658713,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 1.201,
+      "warm_min_seconds": 0.701,
+      "warm_max_seconds": 1.223
+    },
+    {
+      "name": "snapshot_time_7d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.255,
+          "total": 3895412,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.306,
+          "total": 3895412,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.27,
+          "total": 3895412,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.27,
+      "warm_min_seconds": 0.255,
+      "warm_max_seconds": 0.306
+    },
+    {
+      "name": "snapshot_time_1d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.103,
+          "total": 560332,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.068,
+          "total": 560332,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.072,
+          "total": 560332,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.072,
+      "warm_min_seconds": 0.068,
+      "warm_max_seconds": 0.103
+    },
+    {
+      "name": "snapshot_plate_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.019,
+          "total": 357,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "total": 357,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.015,
+          "total": 357,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.72,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.048
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.048,
+        "total": 357,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.017,
+      "warm_min_seconds": 0.015,
+      "warm_max_seconds": 0.019
+    },
+    {
+      "name": "snapshot_plate_1d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "platenumber": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.01,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.013,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.012,
+          "total": 0,
+          "rows": 0
+        }
+      ],
+      "warm_median_seconds": 0.012,
+      "warm_min_seconds": 0.01,
+      "warm_max_seconds": 0.013
+    },
+    {
+      "name": "snapshot_plate2_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣D9PM01"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.023,
+          "total": 363,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "total": 363,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 363,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.017,
+      "warm_min_seconds": 0.016,
+      "warm_max_seconds": 0.023
+    },
+    {
+      "name": "snapshot_typ_gantry_section_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.039,
+          "total": 82611,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.04,
+          "total": 82611,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.04,
+          "total": 82611,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.64,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.166
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.166,
+        "total": 82611,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.04,
+      "warm_min_seconds": 0.039,
+      "warm_max_seconds": 0.04
+    },
+    {
+      "name": "snapshot_typ_gantry_section_1d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.041,
+          "total": 945,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.018,
+          "total": 945,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 945,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.018,
+      "warm_min_seconds": 0.016,
+      "warm_max_seconds": 0.041
+    },
+    {
+      "name": "snapshot_hot_gantry_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.163,
+          "total": 104874,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.028,
+          "total": 104874,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.026,
+          "total": 104874,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.028,
+      "warm_min_seconds": 0.026,
+      "warm_max_seconds": 0.163
+    },
+    {
+      "name": "snapshot_gantry_plate_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010",
+        "platenumber": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.088,
+          "total": 5,
+          "rows": 5
+        },
+        {
+          "http": 200,
+          "seconds": 0.015,
+          "total": 5,
+          "rows": 5
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 5,
+          "rows": 5
+        }
+      ],
+      "warm_median_seconds": 0.016,
+      "warm_min_seconds": 0.015,
+      "warm_max_seconds": 0.088
+    },
+    {
+      "name": "snapshot_gantry_platecolor_cartype_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010",
+        "platecolorcode": 1,
+        "cartypecode": 9
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.037,
+          "total": 51181,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.033,
+          "total": 51181,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.034,
+          "total": 51181,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.034,
+      "warm_min_seconds": 0.033,
+      "warm_max_seconds": 0.037
+    },
+    {
+      "name": "fee_time_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 4.728,
+          "total": 49980533,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 4.788,
+          "total": 49980533,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 3.363,
+          "total": 49980533,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.66,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 15.371
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 15.371,
+        "total": 49980533,
+        "rows": 10
+      },
+      "warm_median_seconds": 4.728,
+      "warm_min_seconds": 3.363,
+      "warm_max_seconds": 4.788
+    },
+    {
+      "name": "fee_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.297,
+          "total": 3896510,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.296,
+          "total": 3896510,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.298,
+          "total": 3896510,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.297,
+      "warm_min_seconds": 0.296,
+      "warm_max_seconds": 0.298
+    },
+    {
+      "name": "fee_time_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.096,
+          "total": 560091,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.069,
+          "total": 560091,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.073,
+          "total": 560091,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.073,
+      "warm_min_seconds": 0.069,
+      "warm_max_seconds": 0.096
+    },
+    {
+      "name": "fee_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.019,
+          "total": 366,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.02,
+          "total": 366,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.019,
+          "total": 366,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.72,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.057
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.057,
+        "total": 366,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.019,
+      "warm_min_seconds": 0.019,
+      "warm_max_seconds": 0.02
+    },
+    {
+      "name": "fee_plate_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "vehicleplate": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.009,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "total": 0,
+          "rows": 0
+        }
+      ],
+      "warm_median_seconds": 0.006,
+      "warm_min_seconds": 0.006,
+      "warm_max_seconds": 0.009
+    },
+    {
+      "name": "fee_typ_gantry_section_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.03,
+          "total": 82592,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.031,
+          "total": 82592,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.032,
+          "total": 82592,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.68,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.162
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.162,
+        "total": 82592,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.031,
+      "warm_min_seconds": 0.03,
+      "warm_max_seconds": 0.032
+    },
+    {
+      "name": "fee_typ_gantry_section_1d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.038,
+          "total": 930,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.019,
+          "total": 930,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.039,
+          "total": 930,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.038,
+      "warm_min_seconds": 0.019,
+      "warm_max_seconds": 0.039
+    },
+    {
+      "name": "fee_hot_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.18,
+          "total": 105055,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.031,
+          "total": 105055,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.029,
+          "total": 105055,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.031,
+      "warm_min_seconds": 0.029,
+      "warm_max_seconds": 0.18
+    },
+    {
+      "name": "fee_gantry_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010",
+        "vehicleplate": "赣E38KEA"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.1,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 4,
+          "rows": 4
+        }
+      ],
+      "warm_median_seconds": 0.016,
+      "warm_min_seconds": 0.016,
+      "warm_max_seconds": 0.1
+    },
+    {
+      "name": "fee_gantry_platecolor_tradetype_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010",
+        "plateColor": "1",
+        "tradetype": "1"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.249,
+          "total": 72644,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.261,
+          "total": 72644,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.238,
+          "total": 72644,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.249,
+      "warm_min_seconds": 0.238,
+      "warm_max_seconds": 0.261
+    },
+    {
+      "name": "fitting_time_1d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-10-15 00:00:00",
+        "endTime": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.639,
+          "total": 556277,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.052,
+          "total": 556277,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.07,
+          "total": 556277,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.07,
+      "warm_min_seconds": 0.052,
+      "warm_max_seconds": 0.639
+    },
+    {
+      "name": "fitting_time_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.336,
+          "total": 3888527,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.333,
+          "total": 3888527,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.203,
+          "total": 3888527,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.67,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 1.847
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 1.847,
+        "total": 3888527,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.333,
+      "warm_min_seconds": 0.203,
+      "warm_max_seconds": 0.336
+    },
+    {
+      "name": "fitting_envehicleid_like_90d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "赣E38KEA",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.023,
+          "total": 273,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 273,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.7,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.138
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.138,
+        "total": 273,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.022,
+      "warm_min_seconds": 0.021,
+      "warm_max_seconds": 0.023
+    },
+    {
+      "name": "fitting_envehicleid_like_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "赣E38KEA",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.02,
+          "total": 18,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 18,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.025,
+          "total": 18,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.021,
+      "warm_min_seconds": 0.02,
+      "warm_max_seconds": 0.025
+    },
+    {
+      "name": "fitting_entoll_time_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "entollstationid": "G0321361130F0030",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 500,
+          "seconds": 30.938,
+          "total": null,
+          "rows": null
+        },
+        {
+          "http": 500,
+          "seconds": 30.231,
+          "total": null,
+          "rows": null
+        },
+        {
+          "http": 500,
+          "seconds": 30.317,
+          "total": null,
+          "rows": null
+        }
+      ],
+      "error": "{\"timestamp\":\"2026-12-27T13:39:16.704+08:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/v1/internal/base/fitting/list\"}"
+    },
+    {
+      "name": "trackByCarNo_plate_1d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "赣E38KEA",
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.83,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.138,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.1,
+          "total": 4,
+          "rows": 4
+        }
+      ],
+      "warm_median_seconds": 0.138,
+      "warm_min_seconds": 0.1,
+      "warm_max_seconds": 0.83
+    },
+    {
+      "name": "trackByCarNo_plate_7d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "赣E38KEA",
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.255,
+          "total": 18,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.196,
+          "total": 18,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.193,
+          "total": 18,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.196,
+      "warm_min_seconds": 0.193,
+      "warm_max_seconds": 0.255
+    },
+    {
+      "name": "trackByCarNo_plate_90d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "赣E38KEA",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.18,
+          "total": 273,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.173,
+          "total": 273,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.173,
+          "total": 273,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 3.49,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.635
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.635,
+        "total": 273,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.173,
+      "warm_min_seconds": 0.173,
+      "warm_max_seconds": 0.18
+    },
+    {
+      "name": "trackByCarNo_hot_plate_90d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "闽K2DQT1",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.235,
+          "total": 276,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.199,
+          "total": 276,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.191,
+          "total": 276,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.199,
+      "warm_min_seconds": 0.191,
+      "warm_max_seconds": 0.235
+    },
+    {
+      "name": "fitting_detail_by_cid",
+      "endpoint": "/base/fitting/45b8eead52eab111b77b3837218dcca3",
+      "params": {},
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.054,
+          "total": null,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.007,
+          "total": null,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "seconds": 0.004,
+          "total": null,
+          "rows": 0
+        }
+      ],
+      "warm_median_seconds": 0.007,
+      "warm_min_seconds": 0.004,
+      "warm_max_seconds": 0.054
+    }
+  ],
+  "api_exports": [
+    {
+      "name": "snapshot_export_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 12.407,
+      "rows": 10000,
+      "json_bytes": 14971674
+    },
+    {
+      "name": "snapshot_export_typ_gantry_1d",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 1.116,
+      "rows": 945,
+      "json_bytes": 1414878
+    },
+    {
+      "name": "snapshot_export_plate_90d",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣E38KEA"
+      },
+      "http": 200,
+      "seconds": 0.104,
+      "rows": 357,
+      "json_bytes": 538963
+    },
+    {
+      "name": "snapshot_export_hot_gantry_90d_cap",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "http": 200,
+      "seconds": 12.079,
+      "rows": 10000,
+      "json_bytes": 15151820
+    },
+    {
+      "name": "snapshot_export_time_90d_cap",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 3.787,
+      "rows": 10000,
+      "json_bytes": 15131164
+    },
+    {
+      "name": "snapshot_export_time_90d_req50k_cap",
+      "endpoint": "/base/snapshotflow/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 50000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 7.005,
+      "rows": 50000,
+      "json_bytes": 75653731
+    },
+    {
+      "name": "fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 12.194,
+      "rows": 10000,
+      "json_bytes": 11297683
+    },
+    {
+      "name": "fee_export_typ_gantry_1d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 1.128,
+      "rows": 930,
+      "json_bytes": 1050498
+    },
+    {
+      "name": "fee_export_plate_90d",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣E38KEA"
+      },
+      "http": 200,
+      "seconds": 0.103,
+      "rows": 366,
+      "json_bytes": 416374
+    },
+    {
+      "name": "fee_export_hot_gantry_90d_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "http": 200,
+      "seconds": 11.67,
+      "rows": 10000,
+      "json_bytes": 11254204
+    },
+    {
+      "name": "fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/listToExport",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 3.976,
+      "rows": 10000,
+      "json_bytes": 11419227
+    }
+  ],
+  "backend_exports": [
+    {
+      "name": "backend_snapshot_export_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 4.154,
+      "bytes": 400598,
+      "file": "exports/backend-snapshotflow-typ-gantry-90d.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "沪昆高速",
+          "昌金",
+          "蓝色",
+          "苏CVF36D",
+          "9",
+          "新分宜站-新分宜互通门架1",
+          "上行",
+          "2025-11-30 23:58:56"
+        ]
+      }
+    },
+    {
+      "name": "backend_snapshot_export_typ_gantry_1d",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 0.268,
+      "bytes": 45199,
+      "file": "exports/backend-snapshotflow-typ-gantry-1d.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 945,
+        "first_row_sample": [
+          "沪昆高速",
+          "昌金",
+          "蓝色",
+          "闽E07RLM",
+          "30",
+          "新分宜站-新分宜互通门架1",
+          "上行",
+          "2025-10-15 23:59:01"
+        ]
+      }
+    },
+    {
+      "name": "backend_snapshot_export_hot_gantry_90d_cap",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "http": 200,
+      "seconds": 1.293,
+      "bytes": 399625,
+      "file": "exports/backend-snapshotflow-hot-gantry-90d-cap.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "沪昆高速",
+          "昌樟",
+          "蓝色",
+          "浙AXB46M",
+          "30",
+          "昌傅枢纽-临江互通门架1",
+          "下行",
+          "2025-11-30 23:59:16"
+        ]
+      }
+    },
+    {
+      "name": "backend_snapshot_export_time_90d_cap",
+      "endpoint": "/base/snapshotflow/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 1.412,
+      "bytes": 380360,
+      "file": "exports/backend-snapshotflow-time-90d-cap.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 9,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌颜色",
+          "车牌号",
+          "车辆类型",
+          "门架",
+          "方向",
+          "抓拍时间",
+          ""
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "沪昆高速",
+          "梨温",
+          "蓝色",
+          "浙F8M7YK",
+          "11",
+          "杨梅岭站-杨梅岭互通门架1",
+          "上行",
+          "2025-11-30 23:59:59"
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_typ_gantry_90d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 2.09,
+      "bytes": 761365,
+      "file": "exports/backend-feerecords-typ-gantry-90d.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G60昌金",
+          "苏CVF36D",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_typ_gantry_1d",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-10-15 00:00:00",
+        "inApplyTime2": "2025-10-15 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "http": 200,
+      "seconds": 0.26,
+      "bytes": 78665,
+      "file": "exports/backend-feerecords-typ-gantry-1d.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 930,
+        "first_row_sample": [
+          "",
+          "G60昌金",
+          "闽E07RLM",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_hot_gantry_90d_cap",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "code": "G006036006002220010"
+      },
+      "http": 200,
+      "seconds": 1.925,
+      "bytes": 759056,
+      "file": "exports/backend-feerecords-hot-gantry-90d-cap.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G60昌樟",
+          "浙AXB46M",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "backend_fee_export_time_90d_cap",
+      "endpoint": "/base/feerecords/export",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "http": 200,
+      "seconds": 2.13,
+      "bytes": 688207,
+      "file": "exports/backend-feerecords-time-90d-cap.xlsx",
+      "xlsx": {
+        "sheet": "Sheet1",
+        "header_cols": 17,
+        "header_sample": [
+          "路线名称",
+          "路段名称",
+          "车牌号",
+          "车牌颜色",
+          "车型",
+          "车种",
+          "车轴数",
+          "通行ID",
+          "驶入时间",
+          "门架"
+        ],
+        "data_rows": 10000,
+        "first_row_sample": [
+          "",
+          "G76赣崇",
+          "皖FA2GM3",
+          "黄色",
+          "",
+          "",
+          "2",
+          ""
+        ]
+      }
+    }
+  ],
+  "backend_lists": [
+    {
+      "name": "backend_snapshot_list_plate_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣E38KEA"
+      },
+      "runs": [
+        0.018
+      ],
+      "median_seconds": 0.018,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 400,
+      "error": "{'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}"
+    },
+    {
+      "name": "backend_snapshot_list_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        0.008
+      ],
+      "median_seconds": 0.008,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 400,
+      "error": "{'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}"
+    },
+    {
+      "name": "backend_snapshot_list_time_7d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        1.176,
+        0.2,
+        0.194
+      ],
+      "median_seconds": 0.2,
+      "http": 200,
+      "total": 3895412,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_fee_list_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣E38KEA"
+      },
+      "runs": [
+        0.011
+      ],
+      "median_seconds": 0.011,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 400,
+      "error": "{'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}"
+    },
+    {
+      "name": "backend_fee_list_typ_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10000,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "runs": [
+        0.008
+      ],
+      "median_seconds": 0.008,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 400,
+      "error": "{'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}"
+    },
+    {
+      "name": "backend_fee_list_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        1.203,
+        0.195,
+        0.188
+      ],
+      "median_seconds": 0.195,
+      "http": 200,
+      "total": 3896510,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_1d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        1.559,
+        0.086,
+        0.084
+      ],
+      "median_seconds": 0.086,
+      "http": 200,
+      "total": 4,
+      "rows": 4,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_7d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        2.063,
+        0.191,
+        0.166
+      ],
+      "median_seconds": 0.191,
+      "http": 200,
+      "total": 18,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_90d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        2.302,
+        0.18,
+        0.179
+      ],
+      "median_seconds": 0.18,
+      "http": 200,
+      "total": 273,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_no_time",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.042,
+        0.015,
+        0.015
+      ],
+      "median_seconds": 0.015,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_hot_plate_90d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "闽K2DQT1",
+        "plateKey": "闽K2DQT1",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        2.164,
+        0.178,
+        0.182
+      ],
+      "median_seconds": 0.182,
+      "http": 200,
+      "total": 276,
+      "rows": 10,
+      "code": 200
+    }
+  ],
+  "explain": [
+    {
+      "label": "snapshot_typ_gantry_time_limit10",
+      "sql": "select t.big_id from jl_data01.ods_rt_szdn_snapshot_flow_addcode t\n             join jl_data01.dim_gantry dg on dg.gantry_id = t.gantry_id\n             where t.snapshottime >= '2025-09-01 00:00:00' and t.snapshottime <= '2025-11-30 23:59:59' and dg.gantry_code = 'G006036032003210010'\n             order by t.snapshottime desc limit 10",
+      "summary": {
+        "planning_ms": 1.022,
+        "execution_ms": 7.365
+      },
+      "plan_text": "Limit  (cost=0.72..8779.91 rows=10 width=16) (actual time=1.104..7.331 rows=10.00 loops=1)\n  Buffers: shared hit=4406\n  ->  Nested Loop  (cost=0.72..28242666.92 rows=32170 width=16) (actual time=1.102..7.326 rows=10.00 loops=1)\n        Join Filter: (t.gantry_id = dg.gantry_id)\n        Rows Removed by Join Filter: 4408\n        Buffers: shared hit=4406\n        ->  Index Scan Backward using ix_opt2_flow_gantry_time_btree on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.44..27494240.65 rows=49894918 width=18) (actual time=0.042..4.652 rows=4418.00 loops=1)\n              Index Cond: ((snapshottime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (snapshottime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=4403\n        ->  Materialize  (cost=0.28..2.50 rows=1 width=2) (actual time=0.000..0.000 rows=1.00 loops=4418)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=3\n              ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry dg  (cost=0.28..2.50 rows=1 width=2) (actual time=0.018..0.019 rows=1.00 loops=1)\n                    Index Cond: ((gantry_code)::text = 'G006036032003210010'::text)\n                    Index Searches: 1\n                    Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=413\nPlanning Time: 1.022 ms\nExecution Time: 7.365 ms"
+    },
+    {
+      "label": "snapshot_plate_time_limit10",
+      "sql": "select t.big_id from jl_data01.ods_rt_szdn_snapshot_flow_addcode t\n             where t.plate = '赣E38KEA' and t.snapshottime >= '2025-09-01 00:00:00' and t.snapshottime <= '2025-11-30 23:59:59'\n             order by t.snapshottime desc limit 10",
+      "summary": {
+        "planning_ms": 0.128,
+        "execution_ms": 0.057
+      },
+      "plan_text": "Limit  (cost=0.56..11.84 rows=10 width=16) (actual time=0.035..0.046 rows=10.00 loops=1)\n  Buffers: shared hit=7\n  ->  Index Scan Backward using ix_opt2_flow_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.56..907.44 rows=804 width=16) (actual time=0.034..0.043 rows=10.00 loops=1)\n        Index Cond: (((plate)::text = '赣E38KEA'::text) AND (snapshottime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (snapshottime <= '2025-11-30 23:59:59'::timestamp without time zone))\n        Index Searches: 1\n        Buffers: shared hit=7\nPlanning:\n  Buffers: shared hit=9\nPlanning Time: 0.128 ms\nExecution Time: 0.057 ms"
+    },
+    {
+      "label": "snapshot_time_7d_limit10",
+      "sql": "select t.big_id from jl_data01.ods_rt_szdn_snapshot_flow_addcode t\n             where t.snapshottime >= '2025-11-24 00:00:00' and t.snapshottime <= '2025-11-30 23:59:59'\n             order by t.snapshottime desc limit 10",
+      "summary": {
+        "planning_ms": 0.062,
+        "execution_ms": 0.027
+      },
+      "plan_text": "Limit  (cost=0.44..6.64 rows=10 width=16) (actual time=0.009..0.019 rows=10.00 loops=1)\n  Buffers: shared hit=13\n  ->  Index Scan Backward using ix_opt2_flow_gantry_time_btree on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.44..2431931.94 rows=3922359 width=16) (actual time=0.009..0.017 rows=10.00 loops=1)\n        Index Cond: ((snapshottime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2025-11-30 23:59:59'::timestamp without time zone))\n        Index Searches: 1\n        Buffers: shared hit=13\nPlanning:\n  Buffers: shared hit=5\nPlanning Time: 0.062 ms\nExecution Time: 0.027 ms"
+    },
+    {
+      "label": "fee_typ_gantry_time_limit10",
+      "sql": "select t.big_id from jl_data01.ods_lwzxsfsj_fee_records_01 t\n             join jl_data01.dim_gantry dg on dg.gantry_id = t.gantry_id\n             where t.transtime >= '2025-09-01 00:00:00' and t.transtime <= '2025-11-30 23:59:59' and dg.gantry_code = 'G006036032003210010'\n             order by t.transtime desc limit 10",
+      "summary": {
+        "planning_ms": 0.42,
+        "execution_ms": 7.118
+      },
+      "plan_text": "Limit  (cost=0.72..4718.31 rows=10 width=16) (actual time=0.887..7.098 rows=10.00 loops=1)\n  Buffers: shared hit=4542\n  ->  Nested Loop  (cost=0.72..15177431.24 rows=32172 width=16) (actual time=0.886..7.094 rows=10.00 loops=1)\n        Join Filter: (t.gantry_id = dg.gantry_id)\n        Rows Removed by Join Filter: 4543\n        Buffers: shared hit=4542\n        ->  Index Scan Backward using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.44..14428938.20 rows=49899369 width=18) (actual time=0.023..4.426 rows=4553.00 loops=1)\n              Index Cond: ((transtime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (transtime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=4539\n        ->  Materialize  (cost=0.28..2.50 rows=1 width=2) (actual time=0.000..0.000 rows=1.00 loops=4553)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=3\n              ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry dg  (cost=0.28..2.50 rows=1 width=2) (actual time=0.008..0.008 rows=1.00 loops=1)\n                    Index Cond: ((gantry_code)::text = 'G006036032003210010'::text)\n                    Index Searches: 1\n                    Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=118\nPlanning Time: 0.420 ms\nExecution Time: 7.118 ms"
+    },
+    {
+      "label": "fee_plate_ext_join_limit10",
+      "sql": "select t.big_id, e.algorithm_identifier from jl_data01.ods_lwzxsfsj_fee_records_01 t\n             left join jl_data01.ods_lwzxsfsj_fee_records_01_ext e on e.big_id = t.big_id\n             where t.plate = '赣E38KEA' and t.transtime >= '2025-09-01 00:00:00' and t.transtime <= '2025-11-30 23:59:59'\n             order by t.transtime desc limit 10",
+      "summary": {
+        "planning_ms": 25.96,
+        "execution_ms": 23.824
+      },
+      "plan_text": "Limit  (cost=1.13..40.22 rows=10 width=18) (actual time=5.559..23.799 rows=10.00 loops=1)\n  Buffers: shared hit=44 read=15\n  ->  Nested Loop Left Join  (cost=1.13..2397.59 rows=613 width=18) (actual time=5.558..23.795 rows=10.00 loops=1)\n        Buffers: shared hit=44 read=15\n        ->  Index Scan Backward using ix_opt2_flow_fee_plate_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.56..693.02 rows=613 width=16) (actual time=0.031..0.040 rows=10.00 loops=1)\n              Index Cond: (((plate)::text = '赣E38KEA'::text) AND (transtime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (transtime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=9\n        ->  Index Scan using pk_opt2_fee_ext on ods_lwzxsfsj_fee_records_01_ext e  (cost=0.56..2.78 rows=1 width=10) (actual time=2.374..2.374 rows=1.00 loops=10)\n              Index Cond: (big_id = t.big_id)\n              Index Searches: 10\n              Buffers: shared hit=35 read=15\nPlanning:\n  Buffers: shared hit=123 read=17 dirtied=1\nPlanning Time: 25.960 ms\nExecution Time: 23.824 ms"
+    },
+    {
+      "label": "trail_plate_time_limit10",
+      "sql": "select t.big_id from jl_data01.zdata_trail_fitting t\n             where t.plate = '赣E38KEA' and t.extime >= '2025-09-01 00:00:00' and t.extime <= '2025-11-30 23:59:59'\n             order by t.extime limit 10",
+      "summary": {
+        "planning_ms": 1.712,
+        "execution_ms": 0.123
+      },
+      "plan_text": "Limit  (cost=1.68..13.09 rows=10 width=16) (actual time=0.050..0.100 rows=10.00 loops=1)\n  Buffers: shared hit=14\n  ->  Append  (cost=1.68..287.98 rows=251 width=16) (actual time=0.048..0.095 rows=10.00 loops=1)\n        Buffers: shared hit=14\n        ->  Index Scan using zdata_trail_fitting_p202509_plate_extime_idx on zdata_trail_fitting_p202509 t_1  (cost=0.56..94.83 rows=83 width=16) (actual time=0.048..0.091 rows=10.00 loops=1)\n              Index Cond: (((plate)::text = '赣E38KEA'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=14\n        ->  Index Scan using zdata_trail_fitting_p202510_plate_extime_idx on zdata_trail_fitting_p202510 t_2  (cost=0.56..97.07 rows=85 width=16) (never executed)\n              Index Cond: (((plate)::text = '赣E38KEA'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 0\n        ->  Index Scan using zdata_trail_fitting_p202511_plate_extime_idx on zdata_trail_fitting_p202511 t_3  (cost=0.56..94.83 rows=83 width=16) (never executed)\n              Index Cond: (((plate)::text = '赣E38KEA'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 0\nPlanning:\n  Buffers: shared hit=593\nPlanning Time: 1.712 ms\nExecution Time: 0.123 ms"
+    },
+    {
+      "label": "trail_time_1d_limit10",
+      "sql": "select t.big_id from jl_data01.zdata_trail_fitting t\n             where t.extime >= '2025-10-15 00:00:00' and t.extime <= '2025-10-15 23:59:59'\n             order by t.extime limit 10",
+      "summary": {
+        "planning_ms": 0.088,
+        "execution_ms": 26.821
+      },
+      "plan_text": "Limit  (cost=0.44..9.33 rows=10 width=16) (actual time=7.392..26.809 rows=10.00 loops=1)\n  Buffers: shared hit=1 read=12\n  ->  Index Scan using zdata_trail_fitting_p202510_extime_idx on zdata_trail_fitting_p202510 t  (cost=0.44..499574.30 rows=561795 width=16) (actual time=7.391..26.804 rows=10.00 loops=1)\n        Index Cond: ((extime >= '2025-10-15 00:00:00'::timestamp without time zone) AND (extime <= '2025-10-15 23:59:59'::timestamp without time zone))\n        Index Searches: 1\n        Buffers: shared hit=1 read=12\nPlanning Time: 0.088 ms\nExecution Time: 26.821 ms"
+    }
+  ],
+  "backend_lists_ps10": [
+    {
+      "name": "backend_snapshot_list_plate_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "platenumber": "赣E38KEA"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.033,
+          "total": 357,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.027,
+          "total": 357,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.026,
+          "total": 357,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.026,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_snapshot_list_typ_gantry_90d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.05,
+          "total": 82611,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.048,
+          "total": 82611,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.047,
+          "total": 82611,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.048,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_fee_list_plate_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "vehicleplate": "赣E38KEA"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.03,
+          "total": 366,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.027,
+          "total": 366,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.026,
+          "total": 366,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.026,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_fee_list_typ_gantry_90d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-09-01 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59",
+        "sectionCodeStr": "200R500600657000",
+        "code": "G006036032003210010"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.047,
+          "total": 82592,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.043,
+          "total": 82592,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.045,
+          "total": 82592,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.044,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_trail_plate_1d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.105,
+          "total": 4,
+          "rows": 4,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.107,
+          "total": 4,
+          "rows": 4,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.082,
+          "total": 4,
+          "rows": 4,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.095,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_trail_plate_7d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.18,
+          "total": 18,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.162,
+          "total": 18,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.171,
+          "total": 18,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.167,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_trail_plate_90d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.162,
+          "total": 273,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 5
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.158,
+          "total": 273,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 5
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.159,
+          "total": 273,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 5
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.159,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_trail_plate_no_time",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "赣E38KEA",
+        "plateKey": "赣E38KEA",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.018,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.013,
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.011,
+          "total": 0,
+          "rows": 0
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.012,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_trail_hot_plate_90d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "闽K2DQT1",
+        "plateKey": "闽K2DQT1",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.176,
+          "total": 276,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 20
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.197,
+          "total": 276,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 20
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.186,
+          "total": 276,
+          "rows": 10,
+          "raodTrailList_len": 1,
+          "trailList_len": 20
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.192,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_snapshot_list_time_7d",
+      "endpoint": "/base/snapshotflow/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.204,
+          "total": 3895412,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.189,
+          "total": 3895412,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.188,
+          "total": 3895412,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.189,
+      "all_ok_count": 3
+    },
+    {
+      "name": "backend_fee_list_time_7d",
+      "endpoint": "/base/feerecords/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "inApplyTime1": "2025-11-24 00:00:00",
+        "inApplyTime2": "2025-11-30 23:59:59"
+      },
+      "all_runs": [
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.201,
+          "total": 3896510,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.189,
+          "total": 3896510,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "code": 200,
+          "seconds": 0.191,
+          "total": 3896510,
+          "rows": 10
+        }
+      ],
+      "circuit_open_events": 0,
+      "warm_median_seconds": 0.19,
+      "all_ok_count": 3
+    }
+  ],
+  "trail_fix_after": {
+    "trail_plate": "赣E38KEA",
+    "trail_sample_cid": "45b8eead52eab111b77b3837218dcca3",
+    "cases": [
+      {
+        "name": "fitting_detail_by_cid_after",
+        "path": "/base/fitting/45b8eead52eab111b77b3837218dcca3",
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 0.044,
+            "has_data": true,
+            "cid": "45b8eead52eab111b77b3837218dcca3",
+            "bigId": "730000000024823436"
+          },
+          {
+            "http": 200,
+            "seconds": 0.006,
+            "has_data": true,
+            "cid": "45b8eead52eab111b77b3837218dcca3",
+            "bigId": "730000000024823436"
+          },
+          {
+            "http": 200,
+            "seconds": 0.005,
+            "has_data": true,
+            "cid": "45b8eead52eab111b77b3837218dcca3",
+            "bigId": "730000000024823436"
+          }
+        ],
+        "median_seconds": 0.006,
+        "expected_cid": "45b8eead52eab111b77b3837218dcca3"
+      },
+      {
+        "name": "fitting_detail_by_big_id_after",
+        "path": "/base/fitting/730000000027484084",
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 0.031,
+            "has_data": true,
+            "cid": "478e09e1267e4927a6dca17b7056b8e8",
+            "bigId": "730000000027484084"
+          },
+          {
+            "http": 200,
+            "seconds": 0.006,
+            "has_data": true,
+            "cid": "478e09e1267e4927a6dca17b7056b8e8",
+            "bigId": "730000000027484084"
+          },
+          {
+            "http": 200,
+            "seconds": 0.005,
+            "has_data": true,
+            "cid": "478e09e1267e4927a6dca17b7056b8e8",
+            "bigId": "730000000027484084"
+          }
+        ],
+        "median_seconds": 0.006
+      },
+      {
+        "name": "fitting_envehicleid_like_7d_after",
+        "endpoint": "/base/fitting/list",
+        "params": {
+          "pageNum": 1,
+          "pageSize": 10,
+          "envehicleid": "赣E38KEA",
+          "startTime": "2025-11-24 00:00:00",
+          "endTime": "2025-11-30 23:59:59"
+        },
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 0.02,
+            "total": 18,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.02,
+            "total": 18,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.02,
+            "total": 18,
+            "rows": 10
+          }
+        ],
+        "pg_restart_seconds": 3.64,
+        "cold_attempts": [
+          {
+            "http": 200,
+            "seconds": 0.521
+          }
+        ],
+        "cold": {
+          "http": 200,
+          "seconds": 0.521,
+          "total": 18,
+          "rows": 10
+        },
+        "warm_median_seconds": 0.02,
+        "warm_min_seconds": 0.02,
+        "warm_max_seconds": 0.02
+      },
+      {
+        "name": "fitting_envehicleid_like_90d_after",
+        "endpoint": "/base/fitting/list",
+        "params": {
+          "pageNum": 1,
+          "pageSize": 10,
+          "envehicleid": "赣E38KEA",
+          "startTime": "2025-09-01 00:00:00",
+          "endTime": "2025-11-30 23:59:59"
+        },
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 0.116,
+            "total": 273,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.028,
+            "total": 273,
+            "rows": 10
+          }
+        ],
+        "warm_median_seconds": 0.072,
+        "warm_min_seconds": 0.028,
+        "warm_max_seconds": 0.116
+      },
+      {
+        "name": "fitting_envehicleid_partial_like_7d_after",
+        "endpoint": "/base/fitting/list",
+        "params": {
+          "pageNum": 1,
+          "pageSize": 10,
+          "envehicleid": "KEA",
+          "startTime": "2025-11-24 00:00:00",
+          "endTime": "2025-11-30 23:59:59"
+        },
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 1.545,
+            "total": 450,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.033,
+            "total": 450,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.031,
+            "total": 450,
+            "rows": 10
+          }
+        ],
+        "warm_median_seconds": 0.033,
+        "warm_min_seconds": 0.031,
+        "warm_max_seconds": 1.545
+      },
+      {
+        "name": "fitting_exvehicleid_like_7d_after",
+        "endpoint": "/base/fitting/list",
+        "params": {
+          "pageNum": 1,
+          "pageSize": 10,
+          "exvehicleid": "赣E38KEA",
+          "startTime": "2025-11-24 00:00:00",
+          "endTime": "2025-11-30 23:59:59"
+        },
+        "runs": [
+          {
+            "http": 200,
+            "seconds": 0.025,
+            "total": 18,
+            "rows": 10
+          },
+          {
+            "http": 200,
+            "seconds": 0.019,
+            "total": 18,
+            "rows": 10
+          }
+        ],
+        "warm_median_seconds": 0.022,
+        "warm_min_seconds": 0.019,
+        "warm_max_seconds": 0.025
+      }
+    ],
+    "sample_big_id": "730000000027484084",
+    "explain_after": [
+      {
+        "label": "after_detail_cid_btree",
+        "sql": "SELECT t.big_id, t.cid, t.extime FROM jl_data01.zdata_trail_fitting t WHERE t.cid = decode('45b8eead52eab111b77b3837218dcca3', 'hex')",
+        "summary": {
+          "planning_ms": 1.672,
+          "execution_ms": 20.998
+        },
+        "plan_text": "Append  (cost=0.00..10.88 rows=7 width=39) (actual time=9.339..20.933 rows=1.00 loops=1)\n  Buffers: shared read=15\n  ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=48) (actual time=0.022..0.022 rows=0.00 loops=1)\n        Filter: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n  ->  Index Scan using zdata_trail_fitting_p202509_cid_extime_key on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=33) (actual time=9.315..9.316 rows=1.00 loops=1)\n        Index Cond: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n        Index Searches: 1\n        Buffers: shared read=5\n  ->  Index Scan using zdata_trail_fitting_p202510_cid_extime_key on zdata_trail_fitting_p202510 t_3  (cost=0.56..2.78 rows=1 width=33) (actual time=4.675..4.676 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n        Index Searches: 1\n        Buffers: shared read=4\n  ->  Index Scan using zdata_trail_fitting_p202511_cid_extime_key on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=33) (actual time=4.616..4.616 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n        Index Searches: 1\n        Buffers: shared read=4\n  ->  Index Scan using zdata_trail_fitting_p202512_cid_extime_key on zdata_trail_fitting_p202512 t_5  (cost=0.29..2.51 rows=1 width=33) (actual time=2.282..2.282 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n        Index Searches: 1\n        Buffers: shared read=2\n  ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=48) (actual time=0.010..0.010 rows=0.00 loops=1)\n        Filter: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\n  ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=48) (actual time=0.006..0.006 rows=0.00 loops=1)\n        Filter: (cid = '\\x45b8eead52eab111b77b3837218dcca3'::bytea)\nPlanning:\n  Buffers: shared hit=1017\nPlanning Time: 1.672 ms\nExecution Time: 20.998 ms"
+      },
+      {
+        "label": "after_envehicleid_like_7d_count",
+        "sql": "SELECT count(0) FROM jl_data01.zdata_trail_fitting t WHERE t.plate LIKE '%KEA%' AND t.extime >= '2025-11-24 00:00:00' AND t.extime <= '2025-11-30 23:59:59'",
+        "summary": {
+          "planning_ms": 0.767,
+          "execution_ms": 3.43
+        },
+        "plan_text": "Aggregate  (cost=1868.89..1868.90 rows=1 width=8) (actual time=3.357..3.359 rows=1.00 loops=1)\n  Buffers: shared hit=2072\n  ->  Bitmap Heap Scan on zdata_trail_fitting_p202511 t  (cost=15.13..1867.91 rows=392 width=0) (actual time=0.494..3.294 rows=450.00 loops=1)\n        Recheck Cond: ((plate)::text ~~ '%KEA%'::text)\n        Filter: ((extime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n        Rows Removed by Filter: 1622\n        Heap Blocks: exact=2067\n        Buffers: shared hit=2072\n        ->  Bitmap Index Scan on zdata_trail_fitting_p202511_plate_idx  (cost=0.00..15.03 rows=1665 width=0) (actual time=0.274..0.274 rows=2072.00 loops=1)\n              Index Cond: ((plate)::text ~~ '%KEA%'::text)\n              Index Searches: 1\n              Buffers: shared hit=5\nPlanning:\n  Buffers: shared hit=80\nPlanning Time: 0.767 ms\nExecution Time: 3.430 ms"
+      }
+    ]
+  }
+}

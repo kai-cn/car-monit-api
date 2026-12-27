@@ -1,0 +1,276 @@
+[13:32:05] === S. 数据画像与样本自动发现 ===
+[13:32:20]   snapshot: count=50000000 range=['2025-09-02 00:01:17', '2025-12-01 05:24:08']
+[13:32:32]   fee: count=50000000 range=['2025-09-02 00:01:14', '2025-12-01 05:24:10']
+[13:34:17]   fee_ext: count=50000000 range=None
+[13:34:26]   trail: count=50000000 range=['2025-09-02 00:14:55.321000', '2025-12-01 05:54:18.210000']
+[13:34:28]   fee ↔ fee_ext 1:1 抽样校验 sample=1965 hit=1965，总行数相等=True（耗时 2.30s）
+[13:34:32]   热门门架: {'gantry_id': 309, 'gantry_code': 'G006036006002220010', 'section_id': 39, 'section_code': '200R500600576000', 'section_name': '昌樟', 'hour_count': 63, 'snap_count_90d': 104874, 'fee_count_90d': 105055}
+[13:34:32]   典型门架: {'gantry_id': 425, 'gantry_code': 'G006036032003210010', 'section_id': 41, 'section_code': '200R500600657000', 'section_name': '昌金', 'hour_count': 51, 'snap_count_90d': 82611, 'fee_count_90d': 82592}
+[13:36:17]   samples: {"trail_plate": "赣E38KEA", "hot_gantry": {"gantry_id": 309, "gantry_code": "G006036006002220010", "section_id": 39, "section_code": "200R500600576000", "section_name": "昌樟", "hour_count": 63, "snap_count_90d": 104874, "fee_count_90d": 105055}, "typical_gantry": {"gantry_id": 425, "gantry_code": "G006036032003210010", "section_id": 41, "section_code": "200R500600657000", "section_name": "昌金", "hour_count": 51, "snap_count_90d": 82611, "fee_count_90d": 82592}, "snapshot_plate_color": 1, "snapshot_car_type": 9, "plate": "赣E38KEA", "plate2": "赣D9PM01", "plates_at_typical_top5": ["赣G2BX30", "赣KDWTZZ", "赣E38KEA", "赣CXKT3Y", "赣D9PM01"], "fee_plate_color": "1", "fee_trade_type": "1", "trail_sample_cid": "45b8eead52eab111b77b3837218dcca3", "trail_entoll_code": "G0321361130F0030", "trail_hot_plate": "闽K2DQT1", "trail_hot_plate_30d_count": 131}
+[13:36:17] === A. API list 查询实测 ===
+[13:36:17] [API list] snapshot_time_90d
+[13:36:23]   [cold] pg restart 5.4s
+[13:36:37]   [cold] snapshot_time_90d: http=200 14.390s total=49980249 rows=10
+[13:36:39]   [warm1] snapshot_time_90d: http=200 2.156s total=49980249 rows=10
+[13:36:42]   [warm2] snapshot_time_90d: http=200 3.170s total=49980249 rows=10
+[13:36:46]   [warm3] snapshot_time_90d: http=200 3.573s total=49980249 rows=10
+[13:36:46] [API list] snapshot_time_30d
+[13:36:47]   [warm1] snapshot_time_30d: http=200 1.223s total=16658713 rows=10
+[13:36:48]   [warm2] snapshot_time_30d: http=200 0.701s total=16658713 rows=10
+[13:36:49]   [warm3] snapshot_time_30d: http=200 1.201s total=16658713 rows=10
+[13:36:49] [API list] snapshot_time_7d
+[13:36:49]   [warm1] snapshot_time_7d: http=200 0.255s total=3895412 rows=10
+[13:36:50]   [warm2] snapshot_time_7d: http=200 0.306s total=3895412 rows=10
+[13:36:50]   [warm3] snapshot_time_7d: http=200 0.270s total=3895412 rows=10
+[13:36:50] [API list] snapshot_time_1d
+[13:36:50]   [warm1] snapshot_time_1d: http=200 0.103s total=560332 rows=10
+[13:36:50]   [warm2] snapshot_time_1d: http=200 0.068s total=560332 rows=10
+[13:36:50]   [warm3] snapshot_time_1d: http=200 0.072s total=560332 rows=10
+[13:36:50] [API list] snapshot_plate_90d
+[13:36:53]   [cold] pg restart 2.7s
+[13:36:53]   [cold] snapshot_plate_90d: http=200 0.048s total=357 rows=10
+[13:36:53]   [warm1] snapshot_plate_90d: http=200 0.019s total=357 rows=10
+[13:36:53]   [warm2] snapshot_plate_90d: http=200 0.017s total=357 rows=10
+[13:36:53]   [warm3] snapshot_plate_90d: http=200 0.015s total=357 rows=10
+[13:36:53] [API list] snapshot_plate_1d
+[13:36:53]   [warm1] snapshot_plate_1d: http=200 0.010s total=0 rows=0
+[13:36:53]   [warm2] snapshot_plate_1d: http=200 0.013s total=0 rows=0
+[13:36:53]   [warm3] snapshot_plate_1d: http=200 0.012s total=0 rows=0
+[13:36:53] [API list] snapshot_plate2_90d
+[13:36:53]   [warm1] snapshot_plate2_90d: http=200 0.023s total=363 rows=10
+[13:36:53]   [warm2] snapshot_plate2_90d: http=200 0.017s total=363 rows=10
+[13:36:53]   [warm3] snapshot_plate2_90d: http=200 0.016s total=363 rows=10
+[13:36:53] [API list] snapshot_typ_gantry_section_90d
+[13:36:56]   [cold] pg restart 2.6s
+[13:36:56]   [cold] snapshot_typ_gantry_section_90d: http=200 0.166s total=82611 rows=10
+[13:36:56]   [warm1] snapshot_typ_gantry_section_90d: http=200 0.039s total=82611 rows=10
+[13:36:56]   [warm2] snapshot_typ_gantry_section_90d: http=200 0.040s total=82611 rows=10
+[13:36:56]   [warm3] snapshot_typ_gantry_section_90d: http=200 0.040s total=82611 rows=10
+[13:36:56] [API list] snapshot_typ_gantry_section_1d
+[13:36:56]   [warm1] snapshot_typ_gantry_section_1d: http=200 0.041s total=945 rows=10
+[13:36:56]   [warm2] snapshot_typ_gantry_section_1d: http=200 0.018s total=945 rows=10
+[13:36:56]   [warm3] snapshot_typ_gantry_section_1d: http=200 0.016s total=945 rows=10
+[13:36:56] [API list] snapshot_hot_gantry_90d
+[13:36:56]   [warm1] snapshot_hot_gantry_90d: http=200 0.163s total=104874 rows=10
+[13:36:56]   [warm2] snapshot_hot_gantry_90d: http=200 0.028s total=104874 rows=10
+[13:36:56]   [warm3] snapshot_hot_gantry_90d: http=200 0.026s total=104874 rows=10
+[13:36:56] [API list] snapshot_gantry_plate_90d
+[13:36:56]   [warm1] snapshot_gantry_plate_90d: http=200 0.088s total=5 rows=5
+[13:36:56]   [warm2] snapshot_gantry_plate_90d: http=200 0.015s total=5 rows=5
+[13:36:56]   [warm3] snapshot_gantry_plate_90d: http=200 0.016s total=5 rows=5
+[13:36:56] [API list] snapshot_gantry_platecolor_cartype_90d
+[13:36:56]   [warm1] snapshot_gantry_platecolor_cartype_90d: http=200 0.037s total=51181 rows=10
+[13:36:57]   [warm2] snapshot_gantry_platecolor_cartype_90d: http=200 0.033s total=51181 rows=10
+[13:36:57]   [warm3] snapshot_gantry_platecolor_cartype_90d: http=200 0.034s total=51181 rows=10
+[13:36:57] [API list] fee_time_90d
+[13:36:59]   [cold] pg restart 2.7s
+[13:37:15]   [cold] fee_time_90d: http=200 15.371s total=49980533 rows=10
+[13:37:19]   [warm1] fee_time_90d: http=200 4.728s total=49980533 rows=10
+[13:37:24]   [warm2] fee_time_90d: http=200 4.788s total=49980533 rows=10
+[13:37:27]   [warm3] fee_time_90d: http=200 3.363s total=49980533 rows=10
+[13:37:27] [API list] fee_time_7d
+[13:37:28]   [warm1] fee_time_7d: http=200 0.297s total=3896510 rows=10
+[13:37:28]   [warm2] fee_time_7d: http=200 0.296s total=3896510 rows=10
+[13:37:28]   [warm3] fee_time_7d: http=200 0.298s total=3896510 rows=10
+[13:37:28] [API list] fee_time_1d
+[13:37:28]   [warm1] fee_time_1d: http=200 0.096s total=560091 rows=10
+[13:37:29]   [warm2] fee_time_1d: http=200 0.069s total=560091 rows=10
+[13:37:29]   [warm3] fee_time_1d: http=200 0.073s total=560091 rows=10
+[13:37:29] [API list] fee_plate_90d
+[13:37:31]   [cold] pg restart 2.7s
+[13:37:31]   [cold] fee_plate_90d: http=200 0.057s total=366 rows=10
+[13:37:31]   [warm1] fee_plate_90d: http=200 0.019s total=366 rows=10
+[13:37:31]   [warm2] fee_plate_90d: http=200 0.020s total=366 rows=10
+[13:37:31]   [warm3] fee_plate_90d: http=200 0.019s total=366 rows=10
+[13:37:31] [API list] fee_plate_1d
+[13:37:31]   [warm1] fee_plate_1d: http=200 0.009s total=0 rows=0
+[13:37:31]   [warm2] fee_plate_1d: http=200 0.006s total=0 rows=0
+[13:37:31]   [warm3] fee_plate_1d: http=200 0.006s total=0 rows=0
+[13:37:31] [API list] fee_typ_gantry_section_90d
+[13:37:34]   [cold] pg restart 2.7s
+[13:37:34]   [cold] fee_typ_gantry_section_90d: http=200 0.162s total=82592 rows=10
+[13:37:34]   [warm1] fee_typ_gantry_section_90d: http=200 0.030s total=82592 rows=10
+[13:37:34]   [warm2] fee_typ_gantry_section_90d: http=200 0.031s total=82592 rows=10
+[13:37:34]   [warm3] fee_typ_gantry_section_90d: http=200 0.032s total=82592 rows=10
+[13:37:34] [API list] fee_typ_gantry_section_1d
+[13:37:34]   [warm1] fee_typ_gantry_section_1d: http=200 0.038s total=930 rows=10
+[13:37:34]   [warm2] fee_typ_gantry_section_1d: http=200 0.019s total=930 rows=10
+[13:37:34]   [warm3] fee_typ_gantry_section_1d: http=200 0.039s total=930 rows=10
+[13:37:34] [API list] fee_hot_gantry_90d
+[13:37:35]   [warm1] fee_hot_gantry_90d: http=200 0.180s total=105055 rows=10
+[13:37:35]   [warm2] fee_hot_gantry_90d: http=200 0.031s total=105055 rows=10
+[13:37:35]   [warm3] fee_hot_gantry_90d: http=200 0.029s total=105055 rows=10
+[13:37:35] [API list] fee_gantry_plate_90d
+[13:37:35]   [warm1] fee_gantry_plate_90d: http=200 0.100s total=4 rows=4
+[13:37:35]   [warm2] fee_gantry_plate_90d: http=200 0.016s total=4 rows=4
+[13:37:35]   [warm3] fee_gantry_plate_90d: http=200 0.016s total=4 rows=4
+[13:37:35] [API list] fee_gantry_platecolor_tradetype_90d
+[13:37:35]   [warm1] fee_gantry_platecolor_tradetype_90d: http=200 0.249s total=72644 rows=10
+[13:37:35]   [warm2] fee_gantry_platecolor_tradetype_90d: http=200 0.261s total=72644 rows=10
+[13:37:36]   [warm3] fee_gantry_platecolor_tradetype_90d: http=200 0.238s total=72644 rows=10
+[13:37:36] [API list] fitting_time_1d
+[13:37:36]   [warm1] fitting_time_1d: http=200 0.639s total=556277 rows=10
+[13:37:36]   [warm2] fitting_time_1d: http=200 0.052s total=556277 rows=10
+[13:37:36]   [warm3] fitting_time_1d: http=200 0.070s total=556277 rows=10
+[13:37:36] [API list] fitting_time_7d
+[13:37:39]   [cold] pg restart 2.7s
+[13:37:41]   [cold] fitting_time_7d: http=200 1.847s total=3888527 rows=10
+[13:37:41]   [warm1] fitting_time_7d: http=200 0.336s total=3888527 rows=10
+[13:37:42]   [warm2] fitting_time_7d: http=200 0.333s total=3888527 rows=10
+[13:37:42]   [warm3] fitting_time_7d: http=200 0.203s total=3888527 rows=10
+[13:37:42] [API list] fitting_envehicleid_like_90d
+[13:37:44]   [cold] pg restart 2.7s
+[13:37:45]   [cold] fitting_envehicleid_like_90d: http=200 0.138s total=273 rows=10
+[13:37:45]   [warm1] fitting_envehicleid_like_90d: http=200 0.023s total=273 rows=10
+[13:37:45]   [warm2] fitting_envehicleid_like_90d: http=200 0.021s total=273 rows=10
+[13:37:45] [API list] fitting_envehicleid_like_7d
+[13:37:45]   [warm1] fitting_envehicleid_like_7d: http=200 0.020s total=18 rows=10
+[13:37:45]   [warm2] fitting_envehicleid_like_7d: http=200 0.021s total=18 rows=10
+[13:37:45]   [warm3] fitting_envehicleid_like_7d: http=200 0.025s total=18 rows=10
+[13:37:45] [API list] fitting_entoll_time_7d
+[13:38:16]   [warm1] fitting_entoll_time_7d: http=500 30.938s total=None rows=None
+[13:38:46]   [warm2] fitting_entoll_time_7d: http=500 30.231s total=None rows=None
+[13:39:16]   [warm3] fitting_entoll_time_7d: http=500 30.317s total=None rows=None
+[13:39:16] [API list] trackByCarNo_plate_1d
+[13:39:17]   [warm1] trackByCarNo_plate_1d: http=200 0.830s total=4 rows=4
+[13:39:17]   [warm2] trackByCarNo_plate_1d: http=200 0.138s total=4 rows=4
+[13:39:17]   [warm3] trackByCarNo_plate_1d: http=200 0.100s total=4 rows=4
+[13:39:17] [API list] trackByCarNo_plate_7d
+[13:39:18]   [warm1] trackByCarNo_plate_7d: http=200 0.255s total=18 rows=10
+[13:39:18]   [warm2] trackByCarNo_plate_7d: http=200 0.196s total=18 rows=10
+[13:39:18]   [warm3] trackByCarNo_plate_7d: http=200 0.193s total=18 rows=10
+[13:39:18] [API list] trackByCarNo_plate_90d
+[13:39:21]   [cold] pg restart 3.5s
+[13:39:22]   [cold] trackByCarNo_plate_90d: http=200 0.635s total=273 rows=10
+[13:39:22]   [warm1] trackByCarNo_plate_90d: http=200 0.180s total=273 rows=10
+[13:39:22]   [warm2] trackByCarNo_plate_90d: http=200 0.173s total=273 rows=10
+[13:39:23]   [warm3] trackByCarNo_plate_90d: http=200 0.173s total=273 rows=10
+[13:39:23] [API list] trackByCarNo_hot_plate_90d
+[13:39:23]   [warm1] trackByCarNo_hot_plate_90d: http=200 0.235s total=276 rows=10
+[13:39:23]   [warm2] trackByCarNo_hot_plate_90d: http=200 0.199s total=276 rows=10
+[13:39:23]   [warm3] trackByCarNo_hot_plate_90d: http=200 0.191s total=276 rows=10
+[13:39:23]   [warm1] fitting_detail_by_cid: http=200 0.054s total=None rows=0
+[13:39:23]   [warm2] fitting_detail_by_cid: http=200 0.007s total=None rows=0
+[13:39:23]   [warm3] fitting_detail_by_cid: http=200 0.004s total=None rows=0
+[13:39:23] === B. API listToExport 实测 ===
+[13:39:23] [API export] snapshot_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:39:36]   snapshot_export_typ_gantry_90d: http=200 12.407s rows=10000 bytes=14971674
+[13:39:36] [API export] snapshot_export_typ_gantry_1d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-10-15 00:00:00', 'applyTime2': '2025-10-15 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:39:37]   snapshot_export_typ_gantry_1d: http=200 1.116s rows=945 bytes=1414878
+[13:39:37] [API export] snapshot_export_plate_90d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'platenumber': '赣E38KEA'}
+[13:39:37]   snapshot_export_plate_90d: http=200 0.104s rows=357 bytes=538963
+[13:39:37] [API export] snapshot_export_hot_gantry_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'code': 'G006036006002220010'}
+[13:39:49]   snapshot_export_hot_gantry_90d_cap: http=200 12.079s rows=10000 bytes=15151820
+[13:39:49] [API export] snapshot_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59'}
+[13:39:53]   snapshot_export_time_90d_cap: http=200 3.787s rows=10000 bytes=15131164
+[13:39:53] [API export] snapshot_export_time_90d_req50k_cap params={'pageNum': 1, 'pageSize': 50000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59'}
+[13:40:01]   snapshot_export_time_90d_req50k_cap: http=200 7.005s rows=50000 bytes=75653731
+[13:40:01] [API export] fee_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:14]   fee_export_typ_gantry_90d: http=200 12.194s rows=10000 bytes=11297683
+[13:40:14] [API export] fee_export_typ_gantry_1d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-10-15 00:00:00', 'inApplyTime2': '2025-10-15 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:15]   fee_export_typ_gantry_1d: http=200 1.128s rows=930 bytes=1050498
+[13:40:15] [API export] fee_export_plate_90d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'vehicleplate': '赣E38KEA'}
+[13:40:15]   fee_export_plate_90d: http=200 0.103s rows=366 bytes=416374
+[13:40:15] [API export] fee_export_hot_gantry_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'code': 'G006036006002220010'}
+[13:40:27]   fee_export_hot_gantry_90d_cap: http=200 11.670s rows=10000 bytes=11254204
+[13:40:27] [API export] fee_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59'}
+[13:40:31]   fee_export_time_90d_cap: http=200 3.976s rows=10000 bytes=11419227
+[13:40:33] backend login ok token_len=184
+[13:40:33] === C. Backend export 实测 ===
+[13:40:33] [Backend export] backend_snapshot_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:37]   backend_snapshot_export_typ_gantry_90d: http=200 4.154s bytes=400598 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 10000, 'first_row_sample': ['沪昆高速', '昌金', '蓝色', '苏CVF36D', '9', '新分宜站-新分宜互通门架1', '上行', '2025-11-30 23:58:56']}
+[13:40:37] [Backend export] backend_snapshot_export_typ_gantry_1d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-10-15 00:00:00', 'applyTime2': '2025-10-15 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:38]   backend_snapshot_export_typ_gantry_1d: http=200 0.268s bytes=45199 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 945, 'first_row_sample': ['沪昆高速', '昌金', '蓝色', '闽E07RLM', '30', '新分宜站-新分宜互通门架1', '上行', '2025-10-15 23:59:01']}
+[13:40:38] [Backend export] backend_snapshot_export_hot_gantry_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'code': 'G006036006002220010'}
+[13:40:39]   backend_snapshot_export_hot_gantry_90d_cap: http=200 1.293s bytes=399625 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 10000, 'first_row_sample': ['沪昆高速', '昌樟', '蓝色', '浙AXB46M', '30', '昌傅枢纽-临江互通门架1', '下行', '2025-11-30 23:59:16']}
+[13:40:39] [Backend export] backend_snapshot_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59'}
+[13:40:41]   backend_snapshot_export_time_90d_cap: http=200 1.412s bytes=380360 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 10000, 'first_row_sample': ['沪昆高速', '梨温', '蓝色', '浙F8M7YK', '11', '杨梅岭站-杨梅岭互通门架1', '上行', '2025-11-30 23:59:59']}
+[13:40:41] [Backend export] backend_fee_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:44]   backend_fee_export_typ_gantry_90d: http=200 2.090s bytes=761365 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 10000, 'first_row_sample': ['', 'G60昌金', '苏CVF36D', '黄色', '', '', '2', '']}
+[13:40:44] [Backend export] backend_fee_export_typ_gantry_1d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-10-15 00:00:00', 'inApplyTime2': '2025-10-15 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032003210010'}
+[13:40:45]   backend_fee_export_typ_gantry_1d: http=200 0.260s bytes=78665 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 930, 'first_row_sample': ['', 'G60昌金', '闽E07RLM', '黄色', '', '', '2', '']}
+[13:40:45] [Backend export] backend_fee_export_hot_gantry_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'code': 'G006036006002220010'}
+[13:40:47]   backend_fee_export_hot_gantry_90d_cap: http=200 1.925s bytes=759056 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 10000, 'first_row_sample': ['', 'G60昌樟', '浙AXB46M', '黄色', '', '', '2', '']}
+[13:40:47] [Backend export] backend_fee_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59'}
+[13:40:50]   backend_fee_export_time_90d_cap: http=200 2.130s bytes=688207 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 10000, 'first_row_sample': ['', 'G76赣崇', '皖FA2GM3', '黄色', '', '', '2', '']}
+[13:40:50] === D. Backend 列表与历史轨迹端到端实测 ===
+[13:40:50]   backend_snapshot_list_plate_90d run1: http=200 code=400 0.018s total=0 rows=0
+[13:40:50]      body={'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}
+[13:40:50]   backend_snapshot_list_typ_gantry_90d run1: http=200 code=400 0.008s total=0 rows=0
+[13:40:50]      body={'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}
+[13:40:52]   backend_snapshot_list_time_7d run1: http=200 code=200 1.176s total=3895412 rows=10
+[13:40:52]   backend_snapshot_list_time_7d run2: http=200 code=200 0.200s total=3895412 rows=10
+[13:40:52]   backend_snapshot_list_time_7d run3: http=200 code=200 0.194s total=3895412 rows=10
+[13:40:52]   backend_fee_list_plate_90d run1: http=200 code=400 0.011s total=0 rows=0
+[13:40:52]      body={'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}
+[13:40:52]   backend_fee_list_typ_gantry_90d run1: http=200 code=400 0.008s total=0 rows=0
+[13:40:52]      body={'total': 0, 'rows': [], 'code': 400, 'msg': '查询条件非法: pageSize 不能超过 100: 10000'}
+[13:40:53]   backend_fee_list_time_7d run1: http=200 code=200 1.203s total=3896510 rows=10
+[13:40:53]   backend_fee_list_time_7d run2: http=200 code=200 0.195s total=3896510 rows=10
+[13:40:54]   backend_fee_list_time_7d run3: http=200 code=200 0.188s total=3896510 rows=10
+[13:40:55]   backend_trail_plate_1d run1: http=200 code=200 1.559s total=4 rows=4
+[13:40:55]   backend_trail_plate_1d run2: http=200 code=200 0.086s total=4 rows=4
+[13:40:55]   backend_trail_plate_1d run3: http=200 code=200 0.084s total=4 rows=4
+[13:40:57]   backend_trail_plate_7d run1: http=200 code=200 2.063s total=18 rows=10
+[13:40:58]   backend_trail_plate_7d run2: http=200 code=200 0.191s total=18 rows=10
+[13:40:58]   backend_trail_plate_7d run3: http=200 code=200 0.166s total=18 rows=10
+[13:41:00]   backend_trail_plate_90d run1: http=200 code=200 2.302s total=273 rows=10
+[13:41:00]   backend_trail_plate_90d run2: http=200 code=200 0.180s total=273 rows=10
+[13:41:00]   backend_trail_plate_90d run3: http=200 code=200 0.179s total=273 rows=10
+[13:41:00]   backend_trail_plate_no_time run1: http=200 code=200 0.042s total=0 rows=0
+[13:41:00]   backend_trail_plate_no_time run2: http=200 code=200 0.015s total=0 rows=0
+[13:41:00]   backend_trail_plate_no_time run3: http=200 code=200 0.015s total=0 rows=0
+[13:41:03]   backend_trail_hot_plate_90d run1: http=200 code=200 2.164s total=276 rows=10
+[13:41:03]   backend_trail_hot_plate_90d run2: http=200 code=200 0.178s total=276 rows=10
+[13:41:03]   backend_trail_hot_plate_90d run3: http=200 code=200 0.182s total=276 rows=10
+[13:41:03] === E. PG EXPLAIN (ANALYZE, BUFFERS) ===
+[13:41:03] [EXPLAIN] snapshot_typ_gantry_time_limit10: exec=7.365ms
+[13:41:03]    Buffers: shared hit=4406
+[13:41:03]    Rows Removed by Join Filter: 4408
+[13:41:03]    Buffers: shared hit=4406
+[13:41:03]    ->  Index Scan Backward using ix_opt2_flow_gantry_time_btree on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.44..27494240.65 rows=49894918 width=18) (actual time=0.042..4.652 rows=4418.00 loops=1)
+[13:41:03]    Buffers: shared hit=4403
+[13:41:03]    Buffers: shared hit=3
+[13:41:03]    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry dg  (cost=0.28..2.50 rows=1 width=2) (actual time=0.018..0.019 rows=1.00 loops=1)
+[13:41:03]    Buffers: shared hit=3
+[13:41:03]    Buffers: shared hit=413
+[13:41:03] [EXPLAIN] snapshot_plate_time_limit10: exec=0.057ms
+[13:41:03]    Buffers: shared hit=7
+[13:41:03]    ->  Index Scan Backward using ix_opt2_flow_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.56..907.44 rows=804 width=16) (actual time=0.034..0.043 rows=10.00 loops=1)
+[13:41:03]    Buffers: shared hit=7
+[13:41:03]    Buffers: shared hit=9
+[13:41:03] [EXPLAIN] snapshot_time_7d_limit10: exec=0.027ms
+[13:41:03]    Buffers: shared hit=13
+[13:41:03]    ->  Index Scan Backward using ix_opt2_flow_gantry_time_btree on ods_rt_szdn_snapshot_flow_addcode t  (cost=0.44..2431931.94 rows=3922359 width=16) (actual time=0.009..0.017 rows=10.00 loops=1)
+[13:41:03]    Buffers: shared hit=13
+[13:41:03]    Buffers: shared hit=5
+[13:41:03] [EXPLAIN] fee_typ_gantry_time_limit10: exec=7.118ms
+[13:41:03]    Buffers: shared hit=4542
+[13:41:03]    Rows Removed by Join Filter: 4543
+[13:41:03]    Buffers: shared hit=4542
+[13:41:03]    ->  Index Scan Backward using ix_opt2_flow_fee_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.44..14428938.20 rows=49899369 width=18) (actual time=0.023..4.426 rows=4553.00 loops=1)
+[13:41:03]    Buffers: shared hit=4539
+[13:41:03]    Buffers: shared hit=3
+[13:41:03]    ->  Index Scan using dim_gantry_gantry_code_key on dim_gantry dg  (cost=0.28..2.50 rows=1 width=2) (actual time=0.008..0.008 rows=1.00 loops=1)
+[13:41:03]    Buffers: shared hit=3
+[13:41:03]    Buffers: shared hit=118
+[13:41:03] [EXPLAIN] fee_plate_ext_join_limit10: exec=23.824ms
+[13:41:03]    Buffers: shared hit=44 read=15
+[13:41:03]    Buffers: shared hit=44 read=15
+[13:41:03]    ->  Index Scan Backward using ix_opt2_flow_fee_plate_time on ods_lwzxsfsj_fee_records_01 t  (cost=0.56..693.02 rows=613 width=16) (actual time=0.031..0.040 rows=10.00 loops=1)
+[13:41:03]    Buffers: shared hit=9
+[13:41:03]    ->  Index Scan using pk_opt2_fee_ext on ods_lwzxsfsj_fee_records_01_ext e  (cost=0.56..2.78 rows=1 width=10) (actual time=2.374..2.374 rows=1.00 loops=10)
+[13:41:03]    Buffers: shared hit=35 read=15
+[13:41:03]    Buffers: shared hit=123 read=17 dirtied=1
+[13:41:03] [EXPLAIN] trail_plate_time_limit10: exec=0.123ms
+[13:41:03]    Buffers: shared hit=14
+[13:41:03]    Buffers: shared hit=14
+[13:41:03]    ->  Index Scan using zdata_trail_fitting_p202509_plate_extime_idx on zdata_trail_fitting_p202509 t_1  (cost=0.56..94.83 rows=83 width=16) (actual time=0.048..0.091 rows=10.00 loops=1)
+[13:41:03]    Buffers: shared hit=14
+[13:41:03]    ->  Index Scan using zdata_trail_fitting_p202510_plate_extime_idx on zdata_trail_fitting_p202510 t_2  (cost=0.56..97.07 rows=85 width=16) (never executed)
+[13:41:03]    ->  Index Scan using zdata_trail_fitting_p202511_plate_extime_idx on zdata_trail_fitting_p202511 t_3  (cost=0.56..94.83 rows=83 width=16) (never executed)
+[13:41:03]    Buffers: shared hit=593
+[13:41:03] [EXPLAIN] trail_time_1d_limit10: exec=26.821ms
+[13:41:03]    Buffers: shared hit=1 read=12
+[13:41:03]    ->  Index Scan using zdata_trail_fitting_p202510_extime_idx on zdata_trail_fitting_p202510 t  (cost=0.44..499574.30 rows=561795 width=16) (actual time=7.391..26.804 rows=10.00 loops=1)
+[13:41:03]    Buffers: shared hit=1 read=12

@@ -1,0 +1,53 @@
+[13:42:57] === TAG=post50 OUT=/workspace/car-monit-api/docs/flink/evidence/20261227-opt2-25m50m-perf/optimized-50m gantry=G006036032003210010 section=200R500600657000 plate=赣E38KEA ===
+[13:42:57] === A. API list（热态） ===
+[13:43:11]   [list] snapshot_time_90d run1: http=200 code=200 14.117s total=49980249 rows=10
+[13:43:13]   [list] snapshot_time_90d run2: http=200 code=200 1.956s total=49980249 rows=10
+[13:43:15]   [list] snapshot_time_90d run3: http=200 code=200 1.955s total=49980249 rows=10
+[13:43:15]   [list] snapshot_time_7d run1: http=200 code=200 0.187s total=3895412 rows=10
+[13:43:16]   [list] snapshot_time_7d run2: http=200 code=200 0.268s total=3895412 rows=10
+[13:43:16]   [list] snapshot_time_7d run3: http=200 code=200 0.299s total=3895412 rows=10
+[13:43:16]   [list] snapshot_typ_gantry_section_90d run1: http=200 code=200 0.103s total=82611 rows=10
+[13:43:16]   [list] snapshot_typ_gantry_section_90d run2: http=200 code=200 0.037s total=82611 rows=10
+[13:43:16]   [list] snapshot_typ_gantry_section_90d run3: http=200 code=200 0.039s total=82611 rows=10
+[13:43:16]   [list] snapshot_plate_90d run1: http=200 code=200 0.015s total=357 rows=10
+[13:43:16]   [list] snapshot_plate_90d run2: http=200 code=200 0.015s total=357 rows=10
+[13:43:16]   [list] snapshot_plate_90d run3: http=200 code=200 0.012s total=357 rows=10
+[13:43:30]   [list] fee_time_90d run1: http=200 code=200 13.788s total=49980533 rows=10
+[13:43:33]   [list] fee_time_90d run2: http=200 code=200 3.328s total=49980533 rows=10
+[13:43:37]   [list] fee_time_90d run3: http=200 code=200 3.298s total=49980533 rows=10
+[13:43:37]   [list] fee_time_7d run1: http=200 code=200 0.334s total=3896510 rows=10
+[13:43:37]   [list] fee_time_7d run2: http=200 code=200 0.405s total=3896510 rows=10
+[13:43:38]   [list] fee_time_7d run3: http=200 code=200 0.419s total=3896510 rows=10
+[13:43:38]   [list] fee_typ_gantry_section_90d run1: http=200 code=200 0.129s total=82592 rows=10
+[13:43:38]   [list] fee_typ_gantry_section_90d run2: http=200 code=200 0.031s total=82592 rows=10
+[13:43:38]   [list] fee_typ_gantry_section_90d run3: http=200 code=200 0.031s total=82592 rows=10
+[13:43:38]   [list] fee_plate_90d run1: http=200 code=200 0.018s total=366 rows=10
+[13:43:38]   [list] fee_plate_90d run2: http=200 code=200 0.018s total=366 rows=10
+[13:43:38]   [list] fee_plate_90d run3: http=200 code=200 0.015s total=366 rows=10
+[13:43:40]   [list] fitting_time_7d run1: http=200 code=200 1.928s total=3888527 rows=10
+[13:43:40]   [list] fitting_time_7d run2: http=200 code=200 0.370s total=3888527 rows=10
+[13:43:41]   [list] fitting_time_7d run3: http=200 code=200 0.341s total=3888527 rows=10
+[13:43:41] === B. API listToExport ===
+[13:43:43] === C. Backend 列表/导出 ===
+[13:43:43]   [be list] backend_snapshot_list_typ_gantry_90d run1: http=200 code=200 0.074s total=82611 rows=10
+[13:43:43]   [be list] backend_snapshot_list_typ_gantry_90d run2: http=200 code=200 0.055s total=82611 rows=10
+[13:43:43]   [be list] backend_snapshot_list_typ_gantry_90d run3: http=200 code=200 0.052s total=82611 rows=10
+[13:43:43]   [be list] backend_fee_list_typ_gantry_90d run1: http=200 code=200 0.049s total=82592 rows=10
+[13:43:43]   [be list] backend_fee_list_typ_gantry_90d run2: http=200 code=200 0.050s total=82592 rows=10
+[13:43:43]   [be list] backend_fee_list_typ_gantry_90d run3: http=200 code=200 0.044s total=82592 rows=10
+[13:43:44]   [be list] backend_snapshot_list_time_7d run1: http=200 code=200 0.361s total=3895412 rows=10
+[13:43:44]   [be list] backend_snapshot_list_time_7d run2: http=200 code=200 0.320s total=3895412 rows=10
+[13:43:44]   [be list] backend_snapshot_list_time_7d run3: http=200 code=200 0.315s total=3895412 rows=10
+[13:43:45]   [be list] backend_fee_list_time_7d run1: http=200 code=200 0.304s total=3896510 rows=10
+[13:43:45]   [be list] backend_fee_list_time_7d run2: http=200 code=200 0.302s total=3896510 rows=10
+[13:43:45]   [be list] backend_fee_list_time_7d run3: http=200 code=200 0.191s total=3896510 rows=10
+[13:43:55] === D. trail 短片段车牌模糊 ===
+[13:43:56]   [frag] fitting_envehicleid_suffix3_7d: http=200 1.525s total=450 rows=10
+[13:43:59]   [frag] fitting_envehicleid_suffix3_90d: http=200 3.182s total=6269 rows=10
+[13:43:59] === E. SQL 层 A/B ===
+[13:44:22]   [sql] snapshot_export10k_subquery: runs=[22.749, 0.205] median=11.477s subplan=True fee_ext=False
+[13:44:23]   [sql] snapshot_export10k_joincodemap: runs=[0.207, 0.209] median=0.208s subplan=False fee_ext=False
+[13:44:23]   [sql] fee_export10k_subquery: runs=[0.03, 0.022] median=0.026s subplan=True fee_ext=False
+[13:44:23]   [sql] fee_export10k_joincodemap: runs=[0.03, 0.03] median=0.03s subplan=False fee_ext=False
+[13:44:35]   [jit=on] snapshot_90d_count runs=[6.274, 6.087]
+[13:45:01]   [jit=off] snapshot_90d_count runs=[14.922, 11.057]

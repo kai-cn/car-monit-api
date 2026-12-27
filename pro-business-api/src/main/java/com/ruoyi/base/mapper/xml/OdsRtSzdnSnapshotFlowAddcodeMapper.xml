@@ -165,10 +165,17 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
                 </choose>
             </if>
             <if test="sectionList != null and sectionList.size() > 0">
-                and ds.section_code in
-                <foreach collection="sectionList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+                <!-- 路段条件下推到主表 section_id：原写法只过滤 ds.section_code（COALESCE 派生列）导致无法与
+                     (gantry_id, time) 索引配合，导出 10000 行时退化为全时间段倒序扫描（实测 90d 导出 20~30s 超时）。
+                     等价语义：COALESCE(t.section_id, dg.section_id) 命中指定路段 -->
+                and (t.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                    <foreach collection="sectionList" open="(" separator="," close=")" item="item">
+                        #{item}
+                    </foreach>)
+                    or (t.section_id is null and dg.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                    <foreach collection="sectionList" open="(" separator="," close=")" item="item">
+                        #{item}
+                    </foreach>)))
             </if>
         </where>
         order by t.snapshottime desc

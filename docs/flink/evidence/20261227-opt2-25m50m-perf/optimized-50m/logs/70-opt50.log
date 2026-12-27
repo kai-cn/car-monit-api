@@ -1,0 +1,35 @@
+[13:45:06]   [ps10] backend_snapshot_list_plate_90d run1: http=200 code=200 0.033s total=357 rows=10
+[13:45:06]   [ps10] backend_snapshot_list_plate_90d run2: http=200 code=200 0.027s total=357 rows=10
+[13:45:06]   [ps10] backend_snapshot_list_plate_90d run3: http=200 code=200 0.026s total=357 rows=10
+[13:45:08]   [ps10] backend_snapshot_list_typ_gantry_90d run1: http=200 code=200 0.050s total=82611 rows=10
+[13:45:08]   [ps10] backend_snapshot_list_typ_gantry_90d run2: http=200 code=200 0.048s total=82611 rows=10
+[13:45:08]   [ps10] backend_snapshot_list_typ_gantry_90d run3: http=200 code=200 0.047s total=82611 rows=10
+[13:45:10]   [ps10] backend_fee_list_plate_90d run1: http=200 code=200 0.030s total=366 rows=10
+[13:45:10]   [ps10] backend_fee_list_plate_90d run2: http=200 code=200 0.027s total=366 rows=10
+[13:45:10]   [ps10] backend_fee_list_plate_90d run3: http=200 code=200 0.026s total=366 rows=10
+[13:45:12]   [ps10] backend_fee_list_typ_gantry_90d run1: http=200 code=200 0.047s total=82592 rows=10
+[13:45:13]   [ps10] backend_fee_list_typ_gantry_90d run2: http=200 code=200 0.043s total=82592 rows=10
+[13:45:13]   [ps10] backend_fee_list_typ_gantry_90d run3: http=200 code=200 0.045s total=82592 rows=10
+[13:45:15]   [ps10] backend_trail_plate_1d run1: http=200 code=200 0.105s total=4 rows=4
+[13:45:15]   [ps10] backend_trail_plate_1d run2: http=200 code=200 0.107s total=4 rows=4
+[13:45:15]   [ps10] backend_trail_plate_1d run3: http=200 code=200 0.082s total=4 rows=4
+[13:45:17]   [ps10] backend_trail_plate_7d run1: http=200 code=200 0.180s total=18 rows=10
+[13:45:17]   [ps10] backend_trail_plate_7d run2: http=200 code=200 0.162s total=18 rows=10
+[13:45:17]   [ps10] backend_trail_plate_7d run3: http=200 code=200 0.171s total=18 rows=10
+[13:45:20]   [ps10] backend_trail_plate_90d run1: http=200 code=200 0.162s total=273 rows=10
+[13:45:20]   [ps10] backend_trail_plate_90d run2: http=200 code=200 0.158s total=273 rows=10
+[13:45:20]   [ps10] backend_trail_plate_90d run3: http=200 code=200 0.159s total=273 rows=10
+[13:45:22]   [ps10] backend_trail_plate_no_time run1: http=200 code=200 0.018s total=0 rows=0
+[13:45:22]   [ps10] backend_trail_plate_no_time run2: http=200 code=200 0.013s total=0 rows=0
+[13:45:22]   [ps10] backend_trail_plate_no_time run3: http=200 code=200 0.011s total=0 rows=0
+[13:45:24]   [ps10] backend_trail_hot_plate_90d run1: http=200 code=200 0.176s total=276 rows=10
+[13:45:24]   [ps10] backend_trail_hot_plate_90d run2: http=200 code=200 0.197s total=276 rows=10
+[13:45:24]   [ps10] backend_trail_hot_plate_90d run3: http=200 code=200 0.186s total=276 rows=10
+[13:45:27]   [ps10] backend_snapshot_list_time_7d run1: http=200 code=200 0.204s total=3895412 rows=10
+[13:45:27]   [ps10] backend_snapshot_list_time_7d run2: http=200 code=200 0.189s total=3895412 rows=10
+[13:45:27]   [ps10] backend_snapshot_list_time_7d run3: http=200 code=200 0.188s total=3895412 rows=10
+[13:45:29]   [ps10] backend_fee_list_time_7d run1: http=200 code=200 0.201s total=3896510 rows=10
+[13:45:29]   [ps10] backend_fee_list_time_7d run2: http=200 code=200 0.189s total=3896510 rows=10
+[13:45:30]   [ps10] backend_fee_list_time_7d run3: http=200 code=200 0.191s total=3896510 rows=10
+[13:45:32] DONE -> perf-results.json.backend_lists_ps10（熔断安全版）
+70 exit=0

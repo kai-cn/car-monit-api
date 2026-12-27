@@ -1,0 +1,152 @@
+== jl_data01 业务表行数（opt2 正式表 + legacy 备份）
+                         table_name                          | rows 
+-------------------------------------------------------------+------
+ dim_gantry                                                  | 1551
+ dim_location                                                | 2298
+ dim_obu                                                     |  382
+ dim_org                                                     |  481
+ dim_plate_color                                             |    8
+ dim_road                                                    |   43
+ dim_section                                                 |   87
+ dim_service_area                                            |  109
+ dim_toll                                                    |  912
+ ods_cxzt_fwqclls                                            |    3
+ ods_cxzt_fwqclls_legacy                                     |    3
+ ods_lwzxsfsj_fee_gantry_fusion_01                           |  200
+ ods_lwzxsfsj_fee_records_01                                 | 1016
+ ods_lwzxsfsj_fee_records_01_ext                             | 1016
+ ods_lwzxsfsj_fee_records_01_legacy                          | 1016
+ ods_lwzxsfsj_fee_station_enter_01                           |  317
+ ods_lwzxsfsj_fee_station_enter_01_ext                       |  317
+ ods_lwzxsfsj_fee_station_enter_01_legacy                    |  317
+ ods_lwzxsfsj_fee_station_exit_01                            |  270
+ ods_lwzxsfsj_fee_station_exit_01_ext                        |  270
+ ods_lwzxsfsj_fee_station_exit_01_legacy                     |  270
+ ods_raw_event_archive                                       |    0
+ ods_rt_szdn_snapshot_flow_addcode                           |  936
+ ods_rt_szdn_snapshot_flow_addcode_legacy                    |  936
+ ods_rt_szdn_snapshot_flow_addcode_null_time_backup          |   36
+ ods_rt_szdn_snapshot_flow_provcapture_addcode               |  356
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_ext           |  356
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy        |  356
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode            |  851
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy     |  851
+ ods_szdn_gantry                                             | 1526
+ ods_szdn_gantry_ip                                          | 1033
+ ods_szdn_province_border_vehicle_weight_newstructure        |  300
+ ods_szdn_province_border_vehicle_weight_newstructure_legacy |  300
+ ods_szdn_section                                            |   85
+ ods_szdn_service                                            |  218
+ ods_szdn_toll                                               |  321
+ ods_szdn_toll_station_ip                                    |  302
+ ods_yhgl_v_base_org                                         |  481
+ zdata_location_dict                                         | 1644
+ zdata_trail_fitting                                         |  682
+ zdata_trail_fitting_legacy                                  |  682
+ zdata_trail_fitting_p20251001                               |  151
+ zdata_trail_fitting_p20251002                               |  101
+ zdata_trail_fitting_p20251003                               |    5
+ zdata_trail_fitting_p20251004                               |    0
+ zdata_trail_fitting_p20251005                               |    2
+ zdata_trail_fitting_p20251006                               |    1
+ zdata_trail_fitting_p20251007                               |    0
+ zdata_trail_fitting_p20251008                               |    0
+ zdata_trail_fitting_p20251009                               |    2
+ zdata_trail_fitting_p20251010                               |    4
+ zdata_trail_fitting_p20251011                               |    2
+ zdata_trail_fitting_p20251012                               |    1
+ zdata_trail_fitting_p20251013                               |    0
+ zdata_trail_fitting_p20251014                               |   50
+ zdata_trail_fitting_p20251015                               |    7
+ zdata_trail_fitting_p20251016                               |    1
+ zdata_trail_fitting_p20251017                               |    2
+ zdata_trail_fitting_p20251018                               |    0
+ zdata_trail_fitting_p20251019                               |    5
+ zdata_trail_fitting_p20251020                               |    2
+ zdata_trail_fitting_p20251021                               |    0
+ zdata_trail_fitting_p20251022                               |    2
+ zdata_trail_fitting_p20251023                               |    5
+ zdata_trail_fitting_p20251024                               |    3
+ zdata_trail_fitting_p20251025                               |    0
+ zdata_trail_fitting_p20251026                               |    1
+ zdata_trail_fitting_p20251027                               |    0
+ zdata_trail_fitting_p20251028                               |    0
+ zdata_trail_fitting_p20251029                               |    1
+ zdata_trail_fitting_p20251030                               |    4
+ zdata_trail_fitting_p20251031                               |    0
+ zdata_trail_fitting_p20251101                               |    0
+ zdata_trail_fitting_p20251102                               |    1
+ zdata_trail_fitting_p20251103                               |    0
+ zdata_trail_fitting_p20251104                               |    0
+ zdata_trail_fitting_p20251105                               |    0
+ zdata_trail_fitting_p20251106                               |    0
+ zdata_trail_fitting_p20251107                               |    1
+ zdata_trail_fitting_p20251108                               |    0
+ zdata_trail_fitting_p20251109                               |    0
+ zdata_trail_fitting_p20251110                               |    2
+ zdata_trail_fitting_p20251111                               |    0
+ zdata_trail_fitting_p20251112                               |    1
+ zdata_trail_fitting_p20251113                               |    2
+ zdata_trail_fitting_p20251114                               |  306
+ zdata_trail_fitting_p20251115                               |    1
+ zdata_trail_fitting_p20251116                               |    3
+ zdata_trail_fitting_p20251117                               |    2
+ zdata_trail_fitting_p20251118                               |    0
+ zdata_trail_fitting_p20251119                               |    1
+ zdata_trail_fitting_p20251120                               |    2
+ zdata_trail_fitting_p20251121                               |    1
+ zdata_trail_fitting_p20251122                               |    1
+ zdata_trail_fitting_p20251123                               |    1
+ zdata_trail_fitting_p20251124                               |    1
+ zdata_trail_fitting_p20251125                               |    2
+ zdata_trail_fitting_p20251126                               |    0
+ zdata_trail_fitting_p20251127                               |    0
+ zdata_trail_fitting_p20251128                               |    2
+ zdata_trail_fitting_pdefault                                |    0
+ zdata_trail_tracks                                          | 1379
+ zdata_trail_unfitting                                       | 1000
+(104 rows)
+
+== opt2 校验汇总
+ passed | count 
+--------+-------
+ t      |   284
+(1 row)
+
+== 雪花 ID 样例（opt2_id_alloc）
+        min         |        max         | count 
+--------------------+--------------------+-------
+ 108492379652096000 | 377851211677698155 |  6890
+(1 row)
+
+== 雪花解码样例（epoch 2024-01-01, 1|41|10|12）
+     new_big_id     |      gen_time       | worker | seq 
+--------------------+---------------------+--------+-----
+ 108492379652096000 | 2024-10-26 17:09:59 |      0 |   0
+ 116030110171136000 | 2024-11-16 12:22:14 |      0 |   0
+ 117147887992832000 | 2024-11-19 14:23:53 |      0 |   0
+ 117584615702528000 | 2024-11-20 19:19:17 |      0 |   0
+ 117588965195776000 | 2024-11-20 19:36:34 |      0 |   0
+(5 rows)
+
+== 收费流水金额分样例
+       big_id       |  plate   | fee | pay_fee | discount_fee | trans_fee |       entime        |      transtime      
+--------------------+----------+-----+---------+--------------+-----------+---------------------+---------------------
+ 248429884211200000 | 鲁H63V17 | 694 |     730 |           36 |         0 | 2025-11-16 12:07:46 | 2025-11-16 20:51:40
+(1 row)
+
+== legacy 保留表
+                         table_name                          
+-------------------------------------------------------------
+ ods_cxzt_fwqclls_legacy
+ ods_lwzxsfsj_fee_records_01_legacy
+ ods_lwzxsfsj_fee_station_enter_01_legacy
+ ods_lwzxsfsj_fee_station_exit_01_legacy
+ ods_rt_szdn_snapshot_flow_addcode_legacy
+ ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy
+ ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy
+ ods_szdn_province_border_vehicle_weight_newstructure_legacy
+ search_sync_outbox_legacy
+ zdata_trail_fitting_legacy
+(10 rows)
+

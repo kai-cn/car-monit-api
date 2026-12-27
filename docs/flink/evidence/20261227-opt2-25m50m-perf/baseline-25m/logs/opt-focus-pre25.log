@@ -1,0 +1,66 @@
+[02:07:27] === TAG=pre25 OUT=/workspace/car-monit-api/docs/flink/evidence/20261227-opt2-25m50m-perf/baseline-25m gantry=G006036032000520010 section=200R500600657000 plate=赣CAFBCF ===
+[02:07:27] === A. API list（热态） ===
+[02:07:39]   [list] snapshot_time_90d run1: http=200 code=200 11.119s total=24990320 rows=10
+[02:07:41]   [list] snapshot_time_90d run2: http=200 code=200 2.215s total=24990320 rows=10
+[02:07:43]   [list] snapshot_time_90d run3: http=200 code=200 2.542s total=24990320 rows=10
+[02:07:44]   [list] snapshot_time_7d run1: http=200 code=200 0.171s total=1945013 rows=10
+[02:07:44]   [list] snapshot_time_7d run2: http=200 code=200 0.170s total=1945013 rows=10
+[02:07:44]   [list] snapshot_time_7d run3: http=200 code=200 0.167s total=1945013 rows=10
+[02:08:14]   [list] snapshot_typ_gantry_section_90d run1: http=500 code=None 30.024s total=None rows=None
+[02:08:14]   [list] snapshot_plate_90d run1: http=200 code=200 0.016s total=186 rows=10
+[02:08:14]   [list] snapshot_plate_90d run2: http=200 code=200 0.014s total=186 rows=10
+[02:08:14]   [list] snapshot_plate_90d run3: http=200 code=200 0.013s total=186 rows=10
+[02:08:22]   [list] fee_time_90d run1: http=200 code=200 8.073s total=24990529 rows=10
+[02:08:23]   [list] fee_time_90d run2: http=200 code=200 1.168s total=24990529 rows=10
+[02:08:24]   [list] fee_time_90d run3: http=200 code=200 1.029s total=24990529 rows=10
+[02:08:24]   [list] fee_time_7d run1: http=200 code=200 0.114s total=1949435 rows=10
+[02:08:24]   [list] fee_time_7d run2: http=200 code=200 0.112s total=1949435 rows=10
+[02:08:25]   [list] fee_time_7d run3: http=200 code=200 0.111s total=1949435 rows=10
+[02:08:25]   [list] fee_typ_gantry_section_90d run1: http=200 code=200 0.029s total=46716 rows=10
+[02:08:25]   [list] fee_typ_gantry_section_90d run2: http=200 code=200 0.023s total=46716 rows=10
+[02:08:25]   [list] fee_typ_gantry_section_90d run3: http=200 code=200 0.022s total=46716 rows=10
+[02:08:25]   [list] fee_plate_90d run1: http=200 code=200 0.017s total=191 rows=10
+[02:08:25]   [list] fee_plate_90d run2: http=200 code=200 0.016s total=191 rows=10
+[02:08:25]   [list] fee_plate_90d run3: http=200 code=200 0.015s total=191 rows=10
+[02:08:26]   [list] fitting_time_7d run1: http=200 code=200 1.095s total=1944661 rows=10
+[02:08:26]   [list] fitting_time_7d run2: http=200 code=200 0.129s total=1944661 rows=10
+[02:08:26]   [list] fitting_time_7d run3: http=200 code=200 0.176s total=1944661 rows=10
+[02:08:26] === B. API listToExport ===
+[02:08:26] [API export] snapshot_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032000520010'}
+[02:08:27]   snapshot_export_typ_gantry_90d: http=200 0.348s rows=10000 bytes=14951872
+[02:08:27] [API export] snapshot_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59'}
+[02:08:27]   snapshot_export_time_90d_cap: http=200 0.294s rows=10000 bytes=15129313
+[02:08:27] [API export] fee_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032000520010'}
+[02:08:28]   fee_export_typ_gantry_90d: http=200 0.420s rows=10000 bytes=11234935
+[02:08:28] [API export] fee_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59'}
+[02:08:28]   fee_export_time_90d_cap: http=200 0.282s rows=10000 bytes=11417389
+[02:08:28] === C. Backend 列表/导出 ===
+[02:08:33]   [be list] backend_snapshot_list_typ_gantry_90d run1: http=200 code=503 5.028s total=0 rows=0
+[02:08:33]   [be list] backend_fee_list_typ_gantry_90d run1: http=200 code=200 0.055s total=46716 rows=10
+[02:08:33]   [be list] backend_fee_list_typ_gantry_90d run2: http=200 code=200 0.044s total=46716 rows=10
+[02:08:34]   [be list] backend_fee_list_typ_gantry_90d run3: http=200 code=200 0.037s total=46716 rows=10
+[02:08:34]   [be list] backend_snapshot_list_time_7d run1: http=200 code=200 0.120s total=1945013 rows=10
+[02:08:34]   [be list] backend_snapshot_list_time_7d run2: http=200 code=200 0.110s total=1945013 rows=10
+[02:08:34]   [be list] backend_snapshot_list_time_7d run3: http=200 code=200 0.109s total=1945013 rows=10
+[02:08:34]   [be list] backend_fee_list_time_7d run1: http=200 code=200 0.117s total=1949435 rows=10
+[02:08:34]   [be list] backend_fee_list_time_7d run2: http=200 code=200 0.112s total=1949435 rows=10
+[02:08:34]   [be list] backend_fee_list_time_7d run3: http=200 code=200 0.111s total=1949435 rows=10
+[02:08:34] [Backend export] backend_snapshot_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032000520010'}
+[02:08:36]   backend_snapshot_export_typ_gantry_90d: http=200 1.659s bytes=402110 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 10000, 'first_row_sample': ['沪昆高速', '昌金', '蓝色', '赣BHZR8P', '11', '罗坊互通-罗坊站门架1', '下行', '2025-11-30 23:55:25']}
+[02:08:36] [Backend export] backend_fee_export_typ_gantry_90d params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59', 'sectionCodeStr': '200R500600657000', 'code': 'G006036032000520010'}
+[02:08:39]   backend_fee_export_typ_gantry_90d: http=200 2.046s bytes=764366 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 10000, 'first_row_sample': ['', 'G60昌金', '粤BC4SXW', '黄色', '', '', '2', '']}
+[02:08:39] [Backend export] backend_snapshot_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'applyTime1': '2025-09-01 00:00:00', 'applyTime2': '2025-11-30 23:59:59'}
+[02:08:41]   backend_snapshot_export_time_90d_cap: http=200 1.121s bytes=380831 xlsx={'sheet': 'Sheet1', 'header_cols': 9, 'header_sample': ['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', ''], 'data_rows': 10000, 'first_row_sample': ['沪昆高速', '梨温', '蓝色', '浙F8M7YK', '11', '杨梅岭站-杨梅岭互通门架1', '上行', '2025-11-30 23:59:59']}
+[02:08:41] [Backend export] backend_fee_export_time_90d_cap params={'pageNum': 1, 'pageSize': 10000, 'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 23:59:59'}
+[02:08:44]   backend_fee_export_time_90d_cap: http=200 2.180s bytes=684393 xlsx={'sheet': 'Sheet1', 'header_cols': 17, 'header_sample': ['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架'], 'data_rows': 10000, 'first_row_sample': ['', 'G76赣崇', '皖FA2GM3', '黄色', '', '', '2', '']}
+[02:08:44] === D. trail 短片段车牌模糊 ===
+[02:09:23]   [frag] fitting_envehicleid_suffix3_7d: http=500 38.987s total=None rows=None
+[02:09:53]   [frag] fitting_envehicleid_suffix3_90d: http=200 29.713s total=4174 rows=10
+[02:09:53] === E. SQL 层 A/B ===
+[02:09:53]   [sql] snapshot_export10k_subquery: runs=[0.08, 0.072] median=0.076s subplan=True fee_ext=False
+[02:09:53]   [sql] snapshot_export10k_joincodemap: runs=[0.152, 0.152] median=0.152s subplan=False fee_ext=False
+[02:09:53]   [sql] fee_export10k_subquery: runs=[0.033, 0.022] median=0.028s subplan=True fee_ext=False
+[02:09:53]   [sql] fee_export10k_joincodemap: runs=[0.03, 0.03] median=0.03s subplan=False fee_ext=False
+[02:10:02]   [jit=on] snapshot_90d_count runs=[5.306, 2.958]
+[02:10:11]   [jit=off] snapshot_90d_count runs=[4.307, 5.413]
+[02:10:11] DONE TAG=pre25

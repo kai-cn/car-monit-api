@@ -475,10 +475,14 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
                 </choose>
             </if>
             <if test="sectionList != null and sectionList.size() > 0">
-                and ds.section_code in
-                <foreach collection="sectionList" open="(" separator="," close=")" item="item">
-                    #{item}
-                </foreach>
+                <!-- 路段条件下推为 gantry_id 集合（fee 表无 section_id 列，ds 仅经 dg.section_id 关联）：
+                     原写法只过滤 ds.section_code 导致无法与 (gantry_id, transtime) 索引配合，
+                     导出 10000 行时退化为全时间段倒序扫描（实测 90d 导出 20~30s 超时） -->
+                and t.gantry_id in (select g.gantry_id from jl_data01.dim_gantry g
+                    where g.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                    <foreach collection="sectionList" open="(" separator="," close=")" item="item">
+                        #{item}
+                    </foreach>))
             </if>
         </where>
         order by t.transtime desc

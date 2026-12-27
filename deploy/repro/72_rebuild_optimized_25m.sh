@@ -7,17 +7,20 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SIM_JAR="$ROOT/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar"
-OUT="$ROOT/docs/flink/evidence/20261227-opt2-optimized-25m"
+OUT="${OUT_DIR:-$ROOT/docs/flink/evidence/20261227-opt2-optimized-25m}"
 export PGPASSWORD=pg-test-2026
 mkdir -p "$OUT"/{logs,scripts,screenshots,exports}
 
 # 0. 构建最新模拟器（含 UUIDv7 + 月分区维护）
 (cd "$ROOT/car-monit-flink" && JAVA_HOME=/opt/jdks/jdk21 PATH=/opt/jdks/jdk21/bin:$PATH \
-  mvn -o -q -pl flink-trail-common,flink-trail-simulator -am package -DskipTests) \
+  mvn -q -pl flink-trail-common,flink-trail-simulator -am package -DskipTests) \
   >"$OUT/logs/build-simulator.log" 2>&1
 
 # 1. 清空旧数据、删除非 PK 二级索引与唯一约束、重建月分区
-psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 <<'SQL'
+#    造数期间关闭 autovacuum：实测 COPY 期间 autovacuum 会与 WAL/IO 竞争（吞吐 36k -> 100k+ 行/s）
+psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 \
+  -c "ALTER SYSTEM SET autovacuum = off;" -c "SELECT pg_reload_conf();" >/dev/null
+psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 <<'SQL' 
 TRUNCATE TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode,
                jl_data01.ods_lwzxsfsj_fee_records_01,
                jl_data01.ods_lwzxsfsj_fee_records_01_ext,
@@ -36,6 +39,7 @@ ALTER TABLE jl_data01.zdata_trail_fitting DROP CONSTRAINT IF EXISTS uq_opt2_trai
 DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_time;
 DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_plate_time;
 DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_cid;
+DROP INDEX IF EXISTS jl_data01.ix_opt2_trail_fitting_plate_trgm;
 DO $$
 DECLARE r record; m date; v_start date; v_end date;
 BEGIN
@@ -78,5 +82,9 @@ for tbl in ods_rt_szdn_snapshot_flow_addcode ods_lwzxsfsj_fee_records_01 \
   PGOPTIONS='-c maintenance_work_mem=1GB' psql -h 127.0.0.1 -p 5433 -U postgres -d traffic \
     -v ON_ERROR_STOP=1 -c "VACUUM (ANALYZE) jl_data01.$tbl;"
 done 2>&1 | tee "$OUT/logs/vacuum-analyze.log"
+
+# 5. 恢复 autovacuum（造数/索引/VACUUM 完成后）
+psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 \
+  -c "ALTER SYSTEM SET autovacuum = on;" -c "SELECT pg_reload_conf();" >/dev/null
 
 echo "[72_rebuild_optimized_25m] DONE"
