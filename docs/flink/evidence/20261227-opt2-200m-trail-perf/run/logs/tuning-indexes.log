@@ -1,0 +1,13 @@
+SET
+SET
+Timing is on.
+CREATE INDEX
+Time: 236970.303 ms (03:56.970)
+CREATE INDEX
+Time: 224520.375 ms (03:44.520)
+CREATE INDEX
+Time: 273161.120 ms (04:33.161)
+ANALYZE
+Time: 24033.932 ms (00:24.034)
+Timing is off.
+ix_zdata_location_dict_standard_code build: 15.9 ms (adhoc, 1644 rows)

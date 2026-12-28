@@ -1,0 +1,121 @@
+[00:34:07] === S. 数据画像与样本自动发现 ===
+[00:34:21]   trail: count=200000000 range=['2025-09-02 00:13:36.944000', '2025-12-01 06:49:25.641000'] (13.9s)
+[00:34:33]   2h 窗口热门车牌 top5: [('浙HWXMK3', 7), ('浙KH1JED', 7), ('浙B638LH', 7), ('浙DJGU8Z', 7), ('皖KQVUPT', 7)]
+[00:34:34]   热门车牌 浙HWXMK3 90d=1030
+[00:34:34]   样本 cid=5ae77f2b83ccd2d521c780407b975123 big_id=730000000087797159 入口站=G76360724F0030/上犹东收费站 出口站=G76360702F0020/赣州西收费站 车型=2 车种=30
+[00:34:35]   多条件 车牌+入口站 90d=5
+[00:34:35]   samples: {"trail_hot_plate": "浙HWXMK3", "trail_hot_plate_90d_count": 1030, "trail_plate": "浙HWXMK3", "trail_sample_cid": "5ae77f2b83ccd2d521c780407b975123", "trail_sample_big_id": "730000000087797159", "en_station_id": 686, "ex_station_id": 681, "entoll_code": "G76360724F0030", "entoll_name": "上犹东收费站", "extoll_code": "G76360702F0020", "extoll_name": "赣州西收费站", "en_vehicle_class": 2, "en_vehicle_type": 30, "plate_entoll_90d_count": 5}
+[00:34:35] === A. API /base/fitting/list（2 亿行）===
+[00:34:35] [API] fitting_time_1d cold=False
+[00:34:36]   [warm1] fitting_time_1d: http=200 0.426s total=2222716 rows=10
+[00:34:36]   [warm2] fitting_time_1d: http=200 0.228s total=2222716 rows=10
+[00:34:36]   [warm3] fitting_time_1d: http=200 0.191s total=2222716 rows=10
+[00:34:36] [API] fitting_time_7d cold=True
+[00:34:40]   [cold] pg restart 4.3s
+[00:34:42]   [cold] fitting_time_7d: http=200 1.249s total=15553321 rows=10
+[00:34:43]   [warm1] fitting_time_7d: http=200 1.141s total=15553321 rows=10
+[00:34:44]   [warm2] fitting_time_7d: http=200 1.141s total=15553321 rows=10
+[00:34:45]   [warm3] fitting_time_7d: http=200 1.090s total=15553321 rows=10
+[00:34:45] [API] fitting_time_90d cold=False
+[00:34:59]   [warm1] fitting_time_90d: http=200 13.713s total=199896503 rows=10
+[00:35:12]   [warm2] fitting_time_90d: http=200 13.599s total=199896503 rows=10
+[00:35:26]   [warm3] fitting_time_90d: http=200 13.579s total=199896503 rows=10
+[00:35:26] [API] fitting_plate_1d cold=False
+[00:35:26]   [warm1] fitting_plate_1d: http=200 0.064s total=7 rows=7
+[00:35:26]   [warm2] fitting_plate_1d: http=200 0.035s total=7 rows=7
+[00:35:26]   [warm3] fitting_plate_1d: http=200 0.036s total=7 rows=7
+[00:35:26] [API] fitting_plate_7d cold=False
+[00:35:26]   [warm1] fitting_plate_7d: http=200 0.045s total=82 rows=10
+[00:35:26]   [warm2] fitting_plate_7d: http=200 0.037s total=82 rows=10
+[00:35:26]   [warm3] fitting_plate_7d: http=200 0.035s total=82 rows=10
+[00:35:26] [API] fitting_plate_30d cold=False
+[00:35:26]   [warm1] fitting_plate_30d: http=200 0.035s total=344 rows=10
+[00:35:26]   [warm2] fitting_plate_30d: http=200 0.035s total=344 rows=10
+[00:35:26]   [warm3] fitting_plate_30d: http=200 0.035s total=344 rows=10
+[00:35:26] [API] fitting_plate_90d cold=True
+[00:35:29]   [cold] pg restart 2.9s
+[00:35:29]   [cold] fitting_plate_90d: http=200 0.069s total=1030 rows=10
+[00:35:29]   [warm1] fitting_plate_90d: http=200 0.038s total=1030 rows=10
+[00:35:29]   [warm2] fitting_plate_90d: http=200 0.037s total=1030 rows=10
+[00:35:29]   [warm3] fitting_plate_90d: http=200 0.037s total=1030 rows=10
+[00:35:29] [API] fitting_plate_short_7d cold=False
+[00:35:30]   [warm1] fitting_plate_short_7d: http=200 0.888s total=1542 rows=10
+[00:35:30]   [warm2] fitting_plate_short_7d: http=200 0.057s total=1542 rows=10
+[00:35:30]   [warm3] fitting_plate_short_7d: http=200 0.053s total=1542 rows=10
+[00:35:30] [API] fitting_entoll_7d cold=False
+[00:35:57]   [warm1] fitting_entoll_7d: http=200 26.990s total=63591 rows=10
+[00:36:20]   [warm2] fitting_entoll_7d: http=200 22.974s total=63591 rows=10
+[00:36:43]   [warm3] fitting_entoll_7d: http=200 22.521s total=63591 rows=10
+[00:36:43] [API] fitting_entoll_90d cold=False
+[00:37:13]   [warm1] fitting_entoll_90d: http=500 30.260s total=None rows=None
+[00:37:43]   [warm2] fitting_entoll_90d: http=500 30.047s total=None rows=None
+[00:37:43] [API] fitting_entoll_extoll_7d cold=False
+[00:38:12]   [warm1] fitting_entoll_extoll_7d: http=200 28.654s total=5753 rows=10
+[00:38:35]   [warm2] fitting_entoll_extoll_7d: http=200 22.904s total=5753 rows=10
+[00:38:57]   [warm3] fitting_entoll_extoll_7d: http=200 22.491s total=5753 rows=10
+[00:38:57] [API] fitting_plate_entoll_90d cold=False
+[00:38:58]   [warm1] fitting_plate_entoll_90d: http=200 0.387s total=5 rows=5
+[00:38:58]   [warm2] fitting_plate_entoll_90d: http=200 0.029s total=5 rows=5
+[00:38:58]   [warm3] fitting_plate_entoll_90d: http=200 0.026s total=5 rows=5
+[00:38:58] [API] fitting_vclass_vtype_7d cold=False
+[00:39:13]   [warm1] fitting_vclass_vtype_7d: http=200 15.046s total=1229916 rows=10
+[00:39:28]   [warm2] fitting_vclass_vtype_7d: http=200 15.177s total=1229916 rows=10
+[00:39:43]   [warm3] fitting_vclass_vtype_7d: http=200 14.650s total=1229916 rows=10
+[00:39:43] [API] fitting_plate_90d_page100 cold=False
+[00:39:45]   [warm1] fitting_plate_90d_page100: http=200 2.385s total=1030 rows=10
+[00:39:47]   [warm2] fitting_plate_90d_page100: http=200 2.427s total=1030 rows=10
+[00:39:50]   [warm3] fitting_plate_90d_page100: http=200 2.480s total=1030 rows=10
+[00:39:50] === B. API 详情 / carTrackQueryByCarNo ===
+[00:39:50]   [fitting_detail_by_cid] run1: http=200 0.416s has_data=True
+[00:39:50]   [fitting_detail_by_cid] run2: http=200 0.008s has_data=True
+[00:39:50]   [fitting_detail_by_cid] run3: http=200 0.007s has_data=True
+[00:39:51]   [fitting_detail_by_big_id] run1: http=200 0.261s has_data=True
+[00:39:51]   [fitting_detail_by_big_id] run2: http=200 0.007s has_data=True
+[00:39:51]   [fitting_detail_by_big_id] run3: http=200 0.006s has_data=True
+[00:39:51] [API] trackByCarNo_plate_1d
+[00:39:51]   [warm1] trackByCarNo_plate_1d: http=200 0.808s total=7 rows=7
+[00:39:52]   [warm2] trackByCarNo_plate_1d: http=200 0.276s total=7 rows=7
+[00:39:52]   [warm3] trackByCarNo_plate_1d: http=200 0.242s total=7 rows=7
+[00:39:52] [API] trackByCarNo_plate_7d
+[00:39:52]   [warm1] trackByCarNo_plate_7d: http=200 0.278s total=82 rows=10
+[00:39:52]   [warm2] trackByCarNo_plate_7d: http=200 0.265s total=82 rows=10
+[00:39:53]   [warm3] trackByCarNo_plate_7d: http=200 0.244s total=82 rows=10
+[00:39:53] [API] trackByCarNo_plate_30d
+[00:39:53]   [warm1] trackByCarNo_plate_30d: http=200 0.244s total=344 rows=10
+[00:39:53]   [warm2] trackByCarNo_plate_30d: http=200 0.241s total=344 rows=10
+[00:39:53]   [warm3] trackByCarNo_plate_30d: http=200 0.235s total=344 rows=10
+[00:39:53] [API] trackByCarNo_plate_90d
+[00:39:54]   [warm1] trackByCarNo_plate_90d: http=200 0.230s total=1030 rows=10
+[00:39:54]   [warm2] trackByCarNo_plate_90d: http=200 0.231s total=1030 rows=10
+[00:39:54]   [warm3] trackByCarNo_plate_90d: http=200 0.232s total=1030 rows=10
+[00:39:54] === C. Backend /manager/cartrackinfo/listByCarByTime ===
+[00:39:58]   backend_trail_plate_1d run1: http=200 code=200 2.848s total=7 rows=7
+[00:39:58]   backend_trail_plate_1d run2: http=200 code=200 0.216s total=7 rows=7
+[00:39:58]   backend_trail_plate_1d run3: http=200 code=200 0.217s total=7 rows=7
+[00:40:00]   backend_trail_plate_7d run1: http=200 code=200 1.974s total=82 rows=10
+[00:40:01]   backend_trail_plate_7d run2: http=200 code=200 0.445s total=82 rows=10
+[00:40:01]   backend_trail_plate_7d run3: http=200 code=200 0.238s total=82 rows=10
+[00:40:03]   backend_trail_plate_30d run1: http=200 code=200 2.109s total=344 rows=10
+[00:40:03]   backend_trail_plate_30d run2: http=200 code=200 0.250s total=344 rows=10
+[00:40:04]   backend_trail_plate_30d run3: http=200 code=200 0.234s total=344 rows=10
+[00:40:05]   backend_trail_plate_90d run1: http=200 code=200 1.822s total=1030 rows=10
+[00:40:06]   backend_trail_plate_90d run2: http=200 code=200 0.227s total=1030 rows=10
+[00:40:06]   backend_trail_plate_90d run3: http=200 code=200 0.237s total=1030 rows=10
+[00:40:06]   backend_trail_plate_no_time run1: http=200 code=200 0.027s total=0 rows=0
+[00:40:06]   backend_trail_plate_no_time run2: http=200 code=200 0.014s total=0 rows=0
+[00:40:06]   backend_trail_plate_no_time run3: http=200 code=200 0.014s total=0 rows=0
+[00:40:06]   backend_trail_empty run1: http=200 code=200 0.009s total=0 rows=0
+[00:40:06]   backend_trail_empty run2: http=200 code=200 0.006s total=0 rows=0
+[00:40:06]   backend_trail_empty run3: http=200 code=200 0.006s total=0 rows=0
+[00:40:08]   backend_trail_plate_90d_page2 run1: http=200 code=200 2.113s total=1030 rows=10
+[00:40:08]   backend_trail_plate_90d_page2 run2: http=200 code=200 0.251s total=1030 rows=10
+[00:40:09]   backend_trail_plate_90d_page2 run3: http=200 code=200 0.263s total=1030 rows=10
+[00:40:09] === D. PG EXPLAIN (ANALYZE, BUFFERS) ===
+[00:40:09] [EXPLAIN ERR] trail_plate_time_90d_limit10: terminating connection due to administrator command
+[00:40:09] [EXPLAIN ERR] trail_plate_time_90d_count: the connection is lost
+[00:40:09] [EXPLAIN ERR] trail_plate_short_like_7d_count: the connection is lost
+[00:40:09] [EXPLAIN ERR] trail_entoll_7d_limit10: the connection is lost
+[00:40:09] [EXPLAIN ERR] trail_time_7d_count: the connection is lost
+[00:40:09] [EXPLAIN ERR] trail_detail_by_cid: the connection is lost
+[00:40:09] [EXPLAIN ERR] trail_detail_by_big_id: the connection is lost
+[00:40:09] DONE -> /workspace/car-monit-api/docs/flink/evidence/20261227-opt2-200m-trail-perf/run/perf-trail-200m.json

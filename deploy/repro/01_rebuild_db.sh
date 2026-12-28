@@ -44,6 +44,6 @@ bash "$HERE/00_init_ctl_dim.sh"
 echo "[9/9] 轨迹链路测试夹具：Redis car_list_jc 重点车 + car_info 样例行"
 docker exec redis-single redis-cli -p 6379 SET 'car_list_jc' \
   '[{"@type":"com.ruoyi.base.domain.CarVO","carId":"opt2test001","carNo":"赣CBR056"}]' >/dev/null
-"${PSQL[@]}" -c "INSERT INTO jl_data01.car_info (id, car_no) VALUES ('opt2test001', '赣CBR056') ON CONFLICT (id) DO NOTHING;"
+"${PSQL[@]}" -c "INSERT INTO carmonit.car_info (id, car_no, status) VALUES ('opt2test001', '赣CBR056', '0') ON CONFLICT (id) DO NOTHING;"
 
 echo "[01_rebuild_db] done"

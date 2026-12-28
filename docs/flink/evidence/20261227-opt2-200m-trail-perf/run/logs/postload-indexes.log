@@ -1,0 +1,20 @@
+SET
+SET
+Timing is on.
+psql:/workspace/car-monit-api/deploy/repro/91_trail_postload.sql:10: NOTICE:  extension "pg_trgm" already exists, skipping
+CREATE EXTENSION
+Time: 1.422 ms
+ALTER TABLE
+Time: 590867.695 ms (09:50.868)
+CREATE INDEX
+Time: 176273.408 ms (02:56.273)
+CREATE INDEX
+Time: 461189.015 ms (07:41.189)
+CREATE INDEX
+Time: 232321.512 ms (03:52.322)
+ALTER TABLE
+Time: 268344.083 ms (04:28.344)
+psql:/workspace/car-monit-api/deploy/repro/91_trail_postload.sql:34: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:/workspace/car-monit-api/deploy/repro/91_trail_postload.sql:34: error: connection to server was lost

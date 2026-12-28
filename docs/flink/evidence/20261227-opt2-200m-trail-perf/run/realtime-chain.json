@@ -1,0 +1,100 @@
+{
+  "steps": [
+    {
+      "step": "seed_car_info",
+      "plates": [
+        "湘D1J1TF",
+        "粤HN89V2",
+        "鄂E9U0TX"
+      ]
+    },
+    {
+      "step": "backend_sync_1_refresh_carlist",
+      "http": 200,
+      "seconds": 0.109
+    },
+    {
+      "step": "api_sync_track",
+      "http": 200,
+      "seconds": 0.21
+    },
+    {
+      "step": "backend_sync_2_update_carinfo",
+      "http": 200,
+      "seconds": 0.047
+    }
+  ],
+  "plates": [
+    "湘D1J1TF",
+    "粤HN89V2",
+    "鄂E9U0TX"
+  ],
+  "live_plate_count": 402,
+  "live_keys": 854,
+  "backend_token_ok": true,
+  "car_curent_trail_keys": 6,
+  "car_info_after": [
+    {
+      "car_no": "粤HN89V2",
+      "status": "1",
+      "last_pass_type": "StationCapture",
+      "lon": 115.831442,
+      "lat": 28.904455,
+      "track_josn_len": 6402
+    },
+    {
+      "car_no": "湘D1J1TF",
+      "status": "1",
+      "last_pass_type": "StationCapture",
+      "lon": 116.382509,
+      "lat": 29.747503,
+      "track_josn_len": 3840
+    },
+    {
+      "car_no": "鄂E9U0TX",
+      "status": "1",
+      "last_pass_type": "GantryCapture",
+      "lon": 115.80365,
+      "lat": 26.736897,
+      "track_josn_len": 4827
+    }
+  ],
+  "carLocation": {
+    "runs": [
+      {
+        "http": 200,
+        "seconds": 0.01,
+        "cars": 6
+      },
+      {
+        "http": 200,
+        "seconds": 0.005,
+        "cars": 6
+      },
+      {
+        "http": 200,
+        "seconds": 0.005,
+        "cars": 6
+      }
+    ],
+    "median_seconds": 0.005
+  },
+  "carLocation_plates_sample": [
+    "粤FRL9L1",
+    "粤HN89V2",
+    "皖KA1ER0",
+    "粤HV571T",
+    "湘D1J1TF",
+    "鄂E9U0TX"
+  ],
+  "carLocation_test_plate_hit": [
+    "粤HN89V2",
+    "湘D1J1TF",
+    "鄂E9U0TX"
+  ],
+  "api_realtime_trail": {
+    "http": 200,
+    "seconds": 0.083,
+    "body_head": "{\"total\":1,\"code\":200,\"msg\":\"查询成功\",\"rows\":[{\"enterTime\":null,\"tracks\":{\"applyTime1\":null,\"applyTime2\":null,\"carNo\":null,\"carNum\":null,\"carType\":\"\",\"carVehicle\":\"\",\"enaxlecount\":2,\"endLat\":\"29.74750258"
+  }
+}

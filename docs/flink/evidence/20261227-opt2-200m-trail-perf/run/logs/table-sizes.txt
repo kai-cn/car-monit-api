@@ -1,0 +1,7 @@
+zdata_trail_fitting_p202508|0 bytes|64 kB|64 kB
+zdata_trail_fitting_p202509|30 GB|13 GB|43 GB
+zdata_trail_fitting_p202510|32 GB|14 GB|46 GB
+zdata_trail_fitting_p202511|31 GB|14 GB|44 GB
+zdata_trail_fitting_p202512|67 MB|25 MB|92 MB
+zdata_trail_fitting_p202601|0 bytes|64 kB|64 kB
+zdata_trail_fitting_pdefault|0 bytes|64 kB|64 kB

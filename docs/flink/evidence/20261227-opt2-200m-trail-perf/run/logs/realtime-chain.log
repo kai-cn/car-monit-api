@@ -1,0 +1,11 @@
+[01:21:36] Redis trail:live 活跃车牌 402 个: ['湘D1J1TF', '粤HN89V2', '鄂E9U0TX', '粤J4N7DN', '皖BZ8TC0']
+[01:21:36] car_info 种子完成: ['湘D1J1TF', '粤HN89V2', '鄂E9U0TX']
+[01:21:36] backend syncCurrentTrack#1 http=200 0.109s body=
+[01:21:37] API syncCurrentTrack http=200 0.21s body=
+[01:21:37] backend syncCurrentTrack#2 http=200 0.047s body=
+[01:21:37] Redis car_curent_trail:* = 6
+[01:21:37] car_info after: [{"car_no": "粤HN89V2", "status": "1", "last_pass_type": "StationCapture", "lon": 115.831442, "lat": 28.904455, "track_josn_len": 6402}, {"car_no": "湘D1J1TF", "status": "1", "last_pass_type": "StationCapture", "lon": 116.382509, "lat": 29.747503, "track_josn_len": 3840}, {"car_no": "鄂E9U0TX", "status": "1", "last_pass_type": "GantryCapture", "lon": 115.80365, "lat": 26.736897, "track_josn_len": 4827}]
+[01:21:37] carLocation run1: http=200 0.01s cars=6
+[01:21:37] carLocation run2: http=200 0.005s cars=6
+[01:21:37] carLocation run3: http=200 0.005s cars=6
+[01:21:37] API carTrackQueryByCarNo http=200 0.083s body={"total":1,"code":200,"msg":"查询成功","rows":[{"enterTime":null,"tracks":{"applyTime1":null,"applyTime2":null,"carNo":null,"carNum":null,"carType":"","carVehicle":

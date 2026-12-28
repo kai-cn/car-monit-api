@@ -1,0 +1,50 @@
+[01:11:33] 从缓存加载样本: /workspace/car-monit-api/docs/flink/evidence/20261227-opt2-200m-trail-perf/run/discover-trail-cache.json
+[01:11:33] === A. API /base/fitting/list（2 亿行）===
+[01:11:33] [API] fitting_time_1d cold=False
+[01:11:33] [API] fitting_time_7d cold=True
+[01:11:40] [API] fitting_time_90d cold=False
+[01:12:21] [API] fitting_plate_1d cold=False
+[01:12:21] [API] fitting_plate_7d cold=False
+[01:12:21] [API] fitting_plate_30d cold=False
+[01:12:21] [API] fitting_plate_90d cold=True
+[01:12:24] [API] fitting_plate_short_7d cold=False
+[01:12:25] [API] fitting_entoll_7d cold=False
+[01:12:26] [API] fitting_entoll_90d cold=False
+[01:12:27] [API] fitting_entoll_extoll_7d cold=False
+[01:12:28] [API] fitting_plate_entoll_90d cold=False
+[01:12:29] [API] fitting_vclass_vtype_7d cold=False
+[01:12:29] [API] fitting_plate_90d_page100 cold=False
+[01:12:31] === B. API 详情 / carTrackQueryByCarNo ===
+[01:12:31]   [fitting_detail_by_cid] run1: http=200 0.016s has_data=True
+[01:12:31]   [fitting_detail_by_cid] run2: http=200 0.005s has_data=True
+[01:12:31]   [fitting_detail_by_cid] run3: http=200 0.005s has_data=True
+[01:12:31]   [fitting_detail_by_big_id] run1: http=200 0.015s has_data=True
+[01:12:31]   [fitting_detail_by_big_id] run2: http=200 0.005s has_data=True
+[01:12:31]   [fitting_detail_by_big_id] run3: http=200 0.006s has_data=True
+[01:12:31] [API] trackByCarNo_plate_1d
+[01:12:32] [API] trackByCarNo_plate_7d
+[01:12:32] [API] trackByCarNo_plate_30d
+[01:12:33] [API] trackByCarNo_plate_90d
+[01:12:33] === C. Backend /manager/cartrackinfo/listByCarByTime ===
+[01:12:34]   backend_trail_plate_1d run1: http=200 code=200 0.155s total=7 rows=7
+[01:12:34]   backend_trail_plate_1d run2: http=200 code=200 0.162s total=7 rows=7
+[01:12:34]   backend_trail_plate_1d run3: http=200 code=200 0.153s total=7 rows=7
+[01:12:34]   backend_trail_plate_7d run1: http=200 code=200 0.208s total=82 rows=10
+[01:12:35]   backend_trail_plate_7d run2: http=200 code=200 0.197s total=82 rows=10
+[01:12:35]   backend_trail_plate_7d run3: http=200 code=200 0.204s total=82 rows=10
+[01:12:35]   backend_trail_plate_30d run1: http=200 code=200 0.201s total=344 rows=10
+[01:12:35]   backend_trail_plate_30d run2: http=200 code=200 0.203s total=344 rows=10
+[01:12:35]   backend_trail_plate_30d run3: http=200 code=200 0.215s total=344 rows=10
+[01:12:36]   backend_trail_plate_90d run1: http=200 code=200 0.208s total=1030 rows=10
+[01:12:36]   backend_trail_plate_90d run2: http=200 code=200 0.205s total=1030 rows=10
+[01:12:36]   backend_trail_plate_90d run3: http=200 code=200 0.213s total=1030 rows=10
+[01:12:36]   backend_trail_plate_no_time run1: http=200 code=200 0.017s total=0 rows=0
+[01:12:36]   backend_trail_plate_no_time run2: http=200 code=200 0.011s total=0 rows=0
+[01:12:36]   backend_trail_plate_no_time run3: http=200 code=200 0.012s total=0 rows=0
+[01:12:36]   backend_trail_empty run1: http=200 code=200 0.004s total=0 rows=0
+[01:12:36]   backend_trail_empty run2: http=200 code=200 0.004s total=0 rows=0
+[01:12:36]   backend_trail_empty run3: http=200 code=200 0.003s total=0 rows=0
+[01:12:36]   backend_trail_plate_90d_page2 run1: http=200 code=200 0.208s total=1030 rows=10
+[01:12:36]   backend_trail_plate_90d_page2 run2: http=200 code=200 0.209s total=1030 rows=10
+[01:12:37]   backend_trail_plate_90d_page2 run3: http=200 code=200 0.217s total=1030 rows=10
+[01:12:37] === D. PG EXPLAIN (ANALYZE, BUFFERS) ===

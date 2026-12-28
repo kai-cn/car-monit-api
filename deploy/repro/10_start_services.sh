@@ -29,7 +29,8 @@ echo "[start] api :9902"
   TRAFFIC_INTERNAL_TOKEN='cmt-internal-token-2026-opt2' \
   SUSPICIOUS_SYNC_SECRET='cmt-suspicious-secret-2026-opt2' \
   SYSBASE_URL='http://127.0.0.1:9989' \
-  nohup /opt/jdks/jdk21/bin/java -Xms512m -Xmx1536m -jar pro-business-api/target/pro-business-api-1.0.jar --server.port=9902 \
+  TRAFFIC_AUTH_ENABLED="${TRAFFIC_AUTH_ENABLED:-false}" \
+  nohup /opt/jdks/jdk21/bin/java -Xms512m -Xmx${API_XMX:-1536m} -jar pro-business-api/target/pro-business-api-1.0.jar --server.port=9902 \
   >"$LOG_DIR/api_run.log" 2>&1 & echo $! >"$LOG_DIR/api.pid")
 
 echo "[start] backend :9989"
@@ -43,12 +44,12 @@ echo "[start] backend :9989"
   SUSPICIOUS_SYNC_SECRET='cmt-suspicious-secret-2026-opt2' \
   EXPORT_DOWNLOAD_SECRET='cmt-export-download-secret-2026-opt2-abcdef' \
   RUOYI_PROFILE='/tmp/ruoyi-upload' \
-  nohup /opt/jdks/jdk8/bin/java -Xms512m -Xmx1536m -jar ruoyi-admin/target/ruoyi-admin.jar --server.port=9989 \
+  nohup /opt/jdks/jdk8/bin/java -Xms512m -Xmx${BACKEND_XMX:-1536m} -jar ruoyi-admin/target/ruoyi-admin.jar --server.port=9989 \
   >"$LOG_DIR/backend_run.log" 2>&1 & echo $! >"$LOG_DIR/backend.pid")
 
 echo "[start] front :8080 (node14 dev server, 代理 /dev-api -> 127.0.0.1:9989)"
 (cd "$FRONT_ROOT" && \
-  PATH=/opt/node14/bin:$PATH BROWSER=none VUE_APP_PROXY_TARGET='http://127.0.0.1:9989' NODE_OPTIONS='--max-old-space-size=3072' \
+  PATH=/opt/node14/bin:$PATH BROWSER=none VUE_APP_PROXY_TARGET='http://127.0.0.1:9989' NODE_OPTIONS="--max-old-space-size=${FRONT_MAX_OLD_SPACE:-3072}" \
   nohup ./node_modules/.bin/vue-cli-service serve --port 8080 \
   >"$LOG_DIR/front_run.log" 2>&1 & echo $! >"$LOG_DIR/front.pid")
 

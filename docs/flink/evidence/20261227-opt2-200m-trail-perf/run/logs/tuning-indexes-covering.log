@@ -1,0 +1,10 @@
+SET
+SET
+Timing is on.
+DROP INDEX
+Time: 18.902 ms
+CREATE INDEX
+Time: 239703.727 ms (03:59.704)
+ANALYZE
+Time: 21536.014 ms (00:21.536)
+Timing is off.

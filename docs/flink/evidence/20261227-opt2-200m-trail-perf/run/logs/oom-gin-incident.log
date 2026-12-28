@@ -1,0 +1,35 @@
+169:2026-12-27 23:17:57.079 CST [1] LOG:  client backend (PID 673) was terminated by signal 9: Killed
+170:2026-12-27 23:17:57.079 CST [1] DETAIL:  Failed process was running: CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_trgm
+171-	    ON jl_data01.zdata_trail_fitting USING gin (plate gin_trgm_ops);
+172:2026-12-27 23:17:57.079 CST [1] LOG:  terminating any other active server processes
+173:2026-12-27 23:17:57.445 CST [1] LOG:  all server processes terminated; reinitializing
+174:2026-12-27 23:17:58.464 CST [772] LOG:  database system was interrupted; last known up at 2026-12-27 23:02:54 CST
+175:2026-12-27 23:17:58.592 CST [772] LOG:  database system was not properly shut down; automatic recovery in progress
+176:2026-12-27 23:17:58.594 CST [772] LOG:  redo starts at 25/D9F13110
+177-2026-12-27 23:18:08.441 CST [775] FATAL:  the database system is not yet accepting connections
+178-2026-12-27 23:18:08.441 CST [775] DETAIL:  Consistent recovery state has not been yet reached.
+179-2026-12-27 23:18:08.484 CST [776] FATAL:  the database system is not yet accepting connections
+180-2026-12-27 23:18:08.484 CST [776] DETAIL:  Consistent recovery state has not been yet reached.
+181-2026-12-27 23:18:08.594 CST [772] LOG:  redo in progress, elapsed time: 10.00 s, current LSN: 26/B7B3AF68
+182-2026-12-27 23:18:13.049 CST [777] FATAL:  the database system is not yet accepting connections
+183-2026-12-27 23:18:13.049 CST [777] DETAIL:  Consistent recovery state has not been yet reached.
+184-2026-12-27 23:18:16.085 CST [778] FATAL:  the database system is not yet accepting connections
+2026-12-27 23:06:53.562 CST [757] ERROR:  function "jl_data01.opt2_trailpoints_json(bytea,varchar)" does not exist at character 27
+2026-12-27 23:06:53.562 CST [757] STATEMENT:  select pg_get_functiondef('jl_data01.opt2_trailpoints_json(bytea,varchar)'::regprocedure);
+2026-12-27 23:17:57.079 CST [1] LOG:  client backend (PID 673) was terminated by signal 9: Killed
+2026-12-27 23:17:57.079 CST [1] DETAIL:  Failed process was running: CREATE INDEX IF NOT EXISTS ix_opt2_trail_fitting_plate_trgm
+	    ON jl_data01.zdata_trail_fitting USING gin (plate gin_trgm_ops);
+2026-12-27 23:17:57.079 CST [1] LOG:  terminating any other active server processes
+2026-12-27 23:17:57.445 CST [1] LOG:  all server processes terminated; reinitializing
+2026-12-27 23:17:58.464 CST [772] LOG:  database system was interrupted; last known up at 2026-12-27 23:02:54 CST
+2026-12-27 23:17:58.592 CST [772] LOG:  database system was not properly shut down; automatic recovery in progress
+--
+2026-12-27 23:18:27.696 CST [773] LOG:  checkpoint complete: wrote 393004 buffers (99.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 111 removed, 326 recycled; write=5.200 s, sync=0.720 s, total=6.923 s; sync files=49, longest=0.699 s, average=0.015 s; distance=7144557 kB, estimate=7144557 kB; lsn=27/8E02E7F8, redo lsn=27/8E02E7F8
+2026-12-27 23:18:27.770 CST [1] LOG:  database system is ready to accept connections
+2026-12-27 23:33:52.452 CST [1] LOG:  checkpointer process (PID 773) was terminated by signal 9: Killed
+2026-12-27 23:33:52.452 CST [1] LOG:  terminating any other active server processes
+2026-12-27 23:33:52.553 CST [1] LOG:  all server processes terminated; reinitializing
+2026-12-27 23:33:53.271 CST [806] LOG:  database system was interrupted; last known up at 2026-12-27 23:18:27 CST
+2026-12-27 23:33:53.271 CST [809] FATAL:  the database system is in recovery mode
+2026-12-27 23:33:53.475 CST [806] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-27 23:33:53.542 CST [806] LOG:  redo starts at 27/8E02E870

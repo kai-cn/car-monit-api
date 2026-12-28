@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "trail": 200000000
+  },
+  "ranges": {
+    "trail": [
+      "2025-09-02 00:13:36.944000",
+      "2025-12-01 06:49:25.641000"
+    ]
+  },
+  "samples": {
+    "trail_hot_plate": "浙HWXMK3",
+    "trail_hot_plate_90d_count": 1030,
+    "trail_plate": "浙HWXMK3",
+    "trail_sample_cid": "5ae77f2b83ccd2d521c780407b975123",
+    "trail_sample_big_id": "730000000087797159",
+    "en_station_id": 686,
+    "ex_station_id": 681,
+    "entoll_code": "G76360724F0030",
+    "entoll_name": "上犹东收费站",
+    "extoll_code": "G76360702F0020",
+    "extoll_name": "赣州西收费站",
+    "en_vehicle_class": 2,
+    "en_vehicle_type": 30,
+    "plate_entoll_90d_count": 5
+  }
+}

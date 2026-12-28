@@ -1,0 +1,10 @@
+SET
+SET
+Timing is on.
+CREATE INDEX
+Time: 1260959.431 ms (21:00.959)
+ANALYZE
+Time: 23600.280 ms (00:23.600)
+VACUUM
+Time: 702239.823 ms (11:42.240)
+Timing is off.
