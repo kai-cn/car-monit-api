@@ -94,6 +94,19 @@ public class ArchiveSink implements Sink<BronzeRow> {
         try {
             Class<?> clazz = Class.forName(impl);
             Catalog catalog = (Catalog) clazz.getDeclaredConstructor().newInstance();
+            // Iceberg 1.12 的 HadoopCatalog 实现 Configurable，initialize() 直接读 this.conf；
+            // 不先 setConf 会以 conf=null 调 Util.getFs → NPE。hadoop 仅在运行时存在，用反射避编译期依赖。
+            try {
+                Class<?> configurable = Class.forName("org.apache.hadoop.conf.Configurable");
+                if (configurable.isInstance(catalog)) {
+                    Object hconf = Class.forName("org.apache.hadoop.conf.Configuration")
+                            .getDeclaredConstructor().newInstance();
+                    configurable.getMethod("setConf", Class.forName("org.apache.hadoop.conf.Configuration"))
+                            .invoke(catalog, hconf);
+                }
+            } catch (ClassNotFoundException ignored) {
+                // 非 hadoop catalog（in-memory 等）没有 Configurable，跳过
+            }
             catalog.initialize(config.catalogName, props);
             return catalog;
         } catch (ReflectiveOperationException e) {

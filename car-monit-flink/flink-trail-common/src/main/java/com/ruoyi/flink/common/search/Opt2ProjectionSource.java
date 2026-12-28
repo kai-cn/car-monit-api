@@ -6,7 +6,7 @@
  * @author WorkBuddy AI
  * @date 2026-12-26
  */
-package com.ruoyi.flink.tools;
+package com.ruoyi.flink.common.search;
 
 import com.ruoyi.flink.common.search.TableSpec;
 
@@ -151,6 +151,7 @@ public final class Opt2ProjectionSource {
                 cols.put("gantryid", "g.gantry_code");
                 cols.put("dealstatus", "t.deal_status");
                 cols.put("passstate", "t.pass_state");
+                cols.put("plate_color", "t.plate_color");
                 joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_gantry g ON g.gantry_id = t.gantry_id");
                 break;
             case "fee_enter":

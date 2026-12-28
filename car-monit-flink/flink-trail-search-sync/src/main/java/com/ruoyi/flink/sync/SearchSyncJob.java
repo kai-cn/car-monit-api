@@ -47,6 +47,11 @@ public final class SearchSyncJob {
         int batch = params.getInt("batch", 500);
         long flushMs = params.getLong("flush-ms", 1000);
         long checkpointMs = params.getLong("checkpoint-ms", 30000);
+        // 整行回查（opt2 投影）：传入 jdbc-url 即启用，CDC 事件 index 前按主键重建完整文档
+        String jdbcUrl = params.get("jdbc-url", "");
+        String jdbcUser = params.get("jdbc-user", "postgres");
+        String jdbcPassword = params.get("jdbc-password", "");
+        String schema = params.get("schema", "jl_data01");
 
         // 新旧链路切换开关：默认写 v2 索引（snapshot-flow-v2-YYYYMM）；
         // 生产切到 v3 时传 --index-prefix snapshot=snapshot-flow,fee=fee-records,trail=trail-fitting，
@@ -80,7 +85,8 @@ public final class SearchSyncJob {
                 .name("parse-validate").uid("parse-validate");
 
         events.keyBy(e -> e.getTable() + ":" + e.getPrimaryKey())
-                .sinkTo(new EsBulkSink(es, esUser, esPassword, bootstrap, dlqTopic, batch, flushMs))
+                .sinkTo(new EsBulkSink(es, esUser, esPassword, bootstrap, dlqTopic, batch, flushMs,
+                        jdbcUrl, jdbcUser, jdbcPassword, schema))
                 .name("es-bulk-sink").uid("es-bulk-sink")
                 .setParallelism(params.getInt("sink-parallelism", 4));
 

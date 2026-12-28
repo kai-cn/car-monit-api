@@ -10,6 +10,7 @@ package com.ruoyi.flink.tools;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
+import com.ruoyi.flink.common.search.Opt2ProjectionSource;
 import com.ruoyi.flink.common.search.TableSpec;
 import com.ruoyi.flink.common.util.Json;
 import org.slf4j.Logger;
@@ -66,6 +67,8 @@ public final class EsBackfillCli {
         //   默认 false：version=0 + external_gte，只补「ES 里还没有」的文档，绝不覆盖 —— 上线期与 capture 并行用；
         //   true（--overwrite）：按「当前 _version + 1」写，用于修复已存在的坏文档。
         boolean overwrite = Boolean.parseBoolean(opts.getOrDefault("overwrite", "false"));
+        // 采样上限（0=不限）：对比测试/小窗口验证时只回填前 N 行，避免为几十万行以外的数据浪费时间
+        long limit = Long.parseLong(opts.getOrDefault("limit", "0"));
         if (overwrite) {
             LOG.warn("已启用 --overwrite：将按「当前 _version+1」覆盖已存在文档。"
                     + "只能在停写窗口使用——与 capture/sync 并行跑会用旧快照盖掉更新的在线写入（§6.5）");
@@ -104,11 +107,15 @@ public final class EsBackfillCli {
                     if (end.isAfter(to)) {
                         end = to;
                     }
+                    long remaining = limit <= 0 ? 0 : limit - totalRows;
                     long[] stat = backfillChunk(client, spec, schema, jdbcUrl, user, password,
-                            day, end, batch, dryRun, overwrite, errors);
+                            day, end, batch, dryRun, overwrite, errors, remaining);
                     totalRows += stat[0];
                     totalErrors += stat[1];
                     LOG.info("  {} [{}, {}) rows={} errors={}", spec.logicalName(), day, end, stat[0], stat[1]);
+                    if (limit > 0 && totalRows >= limit) {
+                        break;
+                    }
                 }
             }
         } finally {
@@ -134,7 +141,7 @@ public final class EsBackfillCli {
     private static long[] backfillChunk(EsHttpClient client, TableSpec spec, String schema,
                                         String jdbcUrl, String user, String password,
                                         LocalDate from, LocalDate to, int batch, boolean dryRun,
-                                        boolean overwrite, Writer errors) throws Exception {
+                                        boolean overwrite, Writer errors, long limit) throws Exception {
         // 标识符必须加双引号：weight 的业务时间列是驼峰 "checkTime"，不加引号 PG 会折叠成 checktime 直接报错。
         // 只取投影需要的列 + 主键/时间列：SELECT * 会把 trailpoints(text[]) 这类大字段整条读回来，
         // 2000 万行下纯属浪费内存和网络。
@@ -145,6 +152,9 @@ public final class EsBackfillCli {
         needed.addAll(spec.fieldMap().keySet());
         if (spec.plateColumn() != null) {
             needed.add(spec.plateColumn());
+        }
+        if (spec.colorCodeColumn() != null) {
+            needed.add(spec.colorCodeColumn());
         }
         if ("trail".equals(spec.logicalName())) {
             // 轨迹文档要 point_count/首末点时间，但只需要数组长度和两端，不读整列
@@ -180,7 +190,7 @@ public final class EsBackfillCli {
                 try (ResultSet rs = ps.executeQuery()) {
                     ResultSetMetaData md = rs.getMetaData();
                     int columns = md.getColumnCount();
-                    while (rs.next()) {
+                    while (rs.next() && (limit <= 0 || rows < limit)) {
                         rows++;
                         Map<String, Object> row = new LinkedHashMap<String, Object>();
                         for (int i = 1; i <= columns; i++) {

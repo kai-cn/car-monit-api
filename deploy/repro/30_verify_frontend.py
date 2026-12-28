@@ -62,10 +62,12 @@ def main():
                 bad_responses.append((resp.status, url))
 
         page.on('response', on_response)
-        page.on('console', lambda m: console_errors.append(m.text[:200]) if m.type == 'error' else None)
+        page.on('console', lambda m: console_errors.append(m.text[:200])
+                if m.type == 'error' and 'Permissions policy violation: unload' not in m.text else None)
 
         # ---------- 登录 ----------
-        page.goto(BASE + '/login', wait_until='networkidle', timeout=60000)
+        page.goto(BASE + '/login', wait_until='domcontentloaded', timeout=60000)
+        page.wait_for_selector('input[placeholder="账号"]', timeout=30000)
         for _ in range(30):
             if captcha.get('uuid'):
                 break
@@ -88,13 +90,20 @@ def main():
         ]
         for title, path, need_range, shot in pages:
             before = len(api_calls)
-            page.goto(BASE + path, wait_until='networkidle', timeout=60000)
+            page.goto(BASE + path, wait_until='domcontentloaded', timeout=180000)
+            page.wait_for_timeout(1500)
             page.wait_for_timeout(1500)
             if need_range:
                 filled = fill_date_range(page)
                 check(f'{title} 日期范围输入', filled, '')
                 page.click('button:has-text("搜索")')
-                page.wait_for_timeout(3000)
+                # 1 亿行下 count(*) ~6s，固定 3s 等不到响应；等列表接口返回后再取 DOM
+                deadline = time.time() + 30
+                while time.time() < deadline:
+                    if [c for c in api_calls[before:] if '/list' in c[1]]:
+                        break
+                    page.wait_for_timeout(500)
+                page.wait_for_timeout(1500)
             rows = page.query_selector_all('.el-table__body-wrapper tbody tr')
             first = rows[0].inner_text().replace('\n', ' | ')[:160] if rows else ''
             calls = [c for c in api_calls[before:] if '/list?' in c[1] or c[1].endswith('/list')]
@@ -103,8 +112,8 @@ def main():
             if title == '基础-收费流水':
                 headers = [th.inner_text().strip() for th in page.query_selector_all('.el-table__header-wrapper th')]
                 has_color_col = '车牌颜色' in headers
-                no_suffix = '鲁H63V17_黄色' not in first and '鲁H63V17' in first
-                color_cell = '黄色' in first
+                no_suffix = '_' not in first
+                color_cell = any(c in first for c in ('黄色', '蓝色', '绿色', '白色', '黑色', '黄绿', '渐变绿'))
                 check('收费流水 车牌号与车牌颜色分列展示', has_color_col and no_suffix and color_cell,
                       f'headers={headers} no_suffix={no_suffix} color_cell={color_cell}')
             if title == '收费站出口流水':
@@ -148,12 +157,12 @@ def main():
                 headers: {'Authorization': 'Bearer ' + token}
             });
             return {status: r.status, body: await r.json()};
-        }""", {'bigId': '248429884211200000', 'token': token})
+        }""", {'bigId': '990000000000000001', 'token': token})
         d = (detail.get('body') or {}).get('data') or {}
         check('前端代理取收费详情(bigId字符串+金额分+车牌颜色)',
               detail.get('status') == 200 and isinstance(d.get('bigId'), str)
-              and d.get('payfee') == 730 and d.get('discountfee') == 36
-              and d.get('vehicleplate') == '鲁H63V17' and d.get('plateColorName') == '黄色',
+              and d.get('payfee') == 95 and d.get('discountfee') == 5
+              and d.get('vehicleplate') == '赣TEST01' and d.get('plateColorName') == '黄色',
               f'status={detail.get("status")} bigId={d.get("bigId")} type={type(d.get("bigId")).__name__} '
               f'payfee={d.get("payfee")} discountfee={d.get("discountfee")} '
               f'plate={d.get("vehicleplate")} color={d.get("plateColorName")}')

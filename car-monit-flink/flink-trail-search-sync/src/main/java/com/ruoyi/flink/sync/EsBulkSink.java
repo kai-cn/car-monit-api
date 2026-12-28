@@ -13,6 +13,7 @@ package com.ruoyi.flink.sync;
 
 import com.ruoyi.flink.common.cdc.ChangeEvent;
 import com.ruoyi.flink.common.search.EsHttpClient;
+import com.ruoyi.flink.common.search.Opt2RowHydrator;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
 import com.ruoyi.flink.common.search.TableSpec;
@@ -64,6 +65,12 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
     private final String dlqTopic;
     private final int batchSize;
     private final long flushIntervalMs;
+    /** 整行回查（opt2 投影）：为空时不启用，退回「事件 payload 即文档」的旧行为。 */
+    private final String jdbcUrl;
+    private final String jdbcUser;
+    private final String jdbcPassword;
+    private final String schema;
+    private transient Opt2RowHydrator hydrator;
 
     private transient EsHttpClient client;
     private transient KafkaProducer<String, String> dlq;
@@ -83,6 +90,13 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
 
     public EsBulkSink(String esUrl, String esUser, String esPassword, String bootstrap, String dlqTopic,
                       int batchSize, long flushIntervalMs) {
+        this(esUrl, esUser, esPassword, bootstrap, dlqTopic, batchSize, flushIntervalMs,
+                null, null, null, null);
+    }
+
+    public EsBulkSink(String esUrl, String esUser, String esPassword, String bootstrap, String dlqTopic,
+                      int batchSize, long flushIntervalMs,
+                      String jdbcUrl, String jdbcUser, String jdbcPassword, String schema) {
         this.esUrl = esUrl;
         this.esUser = esUser;
         this.esPassword = esPassword;
@@ -90,6 +104,10 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
         this.dlqTopic = dlqTopic;
         this.batchSize = batchSize;
         this.flushIntervalMs = flushIntervalMs;
+        this.jdbcUrl = jdbcUrl;
+        this.jdbcUser = jdbcUser;
+        this.jdbcPassword = jdbcPassword;
+        this.schema = schema;
     }
 
     @Override
@@ -127,6 +145,14 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         dlq = new KafkaProducer<String, String>(props);
+        if (jdbcUrl != null && !jdbcUrl.trim().isEmpty()) {
+            try {
+                hydrator = new Opt2RowHydrator(jdbcUrl, jdbcUser, jdbcPassword, schema);
+                LOG.info("整行回查已启用（CDC/Outbox 事件 index 前按主键从 PG 重建完整文档）");
+            } catch (Exception e) {
+                throw new IllegalStateException("初始化整行回查失败: " + e.getMessage(), e);
+            }
+        }
         warmUpIndexCache();
     }
 
@@ -135,6 +161,7 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
         try {
             consumed.inc();
             updateLag(event);
+            hydrate(event);
             buffer.add(event);
             long now = System.currentTimeMillis();
             if (buffer.size() >= batchSize || now - lastFlushAt >= flushIntervalMs) {
@@ -143,6 +170,36 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
             }
         } catch (Exception e) {
             throw new IOException("ES 写入失败: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 整行回查：INSERT/UPDATE 在 index 前用 PG 当前整行重建文档。
+     * 只投影事件 payload 会缺 plate_norm/plate_color_code/payfee/gantryid 等查询字段，
+     * 而 ES 用 index 整文档替换，所以必须回查；查不到（并发删除）保留事件 payload 兜底。
+     */
+    private void hydrate(ChangeEvent event) {
+        if (hydrator == null || event.isDelete()) {
+            return;
+        }
+        TableSpec spec = SearchTables.byLogical(event.getTable());
+        if (spec == null) {
+            return;
+        }
+        try {
+            Map<String, Object> row = hydrator.load(spec, event.getPrimaryKey());
+            if (row == null) {
+                LOG.warn("整行回查未命中（可能已删除）table={} pk={}，沿用事件 payload",
+                        event.getTable(), event.getPrimaryKey());
+                return;
+            }
+            Map<String, Object> doc = SearchDocumentMapper.toDocument(spec, row);
+            if (doc != null) {
+                event.setPayload(doc);
+            }
+        } catch (Exception e) {
+            LOG.warn("整行回查失败 table={} pk={}: {}，沿用事件 payload",
+                    event.getTable(), event.getPrimaryKey(), e.getMessage());
         }
     }
 
@@ -473,6 +530,13 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
         if (dlq != null) {
             dlq.flush();
             dlq.close(java.time.Duration.ofSeconds(5));
+        }
+        if (hydrator != null) {
+            try {
+                hydrator.close();
+            } catch (Exception ignore) {
+                // ignore
+            }
         }
     }
 

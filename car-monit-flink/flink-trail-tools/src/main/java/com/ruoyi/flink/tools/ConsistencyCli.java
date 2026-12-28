@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ruoyi.flink.common.search.EsHttpClient;
 import com.ruoyi.flink.common.search.SearchDocumentMapper;
 import com.ruoyi.flink.common.search.SearchTables;
+import com.ruoyi.flink.common.search.Opt2ProjectionSource;
 import com.ruoyi.flink.common.search.TableSpec;
 import com.ruoyi.flink.common.util.Json;
 import org.slf4j.Logger;

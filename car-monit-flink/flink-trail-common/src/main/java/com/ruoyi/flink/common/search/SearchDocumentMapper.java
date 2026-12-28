@@ -176,6 +176,13 @@ public final class SearchDocumentMapper {
             }
             if (plate.colorCode() != null) {
                 doc.put("plate_color_code", plate.colorCode());
+            } else if (spec.colorCodeColumn() != null && row.get(spec.colorCodeColumn()) != null) {
+                // opt2 流水表车牌与颜色分列存储（plate / plate_color），车牌串里没有 _<color> 后缀：
+                // 颜色码只能从独立列取，否则 plate_color_code 永远缺失，ES 颜色过滤失效。
+                Integer c = toInteger(row.get(spec.colorCodeColumn()));
+                if (c != null) {
+                    doc.put("plate_color_code", String.valueOf(c));
+                }
             }
             return;
         }

@@ -10,6 +10,7 @@
 package com.ruoyi.flink.tools;
 
 import com.ruoyi.flink.common.search.SearchTables;
+import com.ruoyi.flink.common.search.Opt2ProjectionSource;
 import com.ruoyi.flink.common.search.TableSpec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;

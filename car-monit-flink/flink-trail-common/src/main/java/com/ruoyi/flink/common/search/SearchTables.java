@@ -113,7 +113,7 @@ public final class SearchTables {
         // 早先按模板字段名硬映射了 10 个不存在的列，投影时被 null 跳过 → ES 里这些字段永远为空、
         // 且没有任何报错（strict 模板只拒多不拒少）。这里只映射真实存在的列。
         specs.add(spec("fee", "ods_lwzxsfsj_fee_records_01",
-                "big_id", "transtime", "fee-records-v2", "vehicleplate", null,
+                "big_id", "transtime", "fee-records-v2", "vehicleplate", "plate_color",
                 map("big_id", "big_id",
                         "vehicleplate", "vehicleplate",
                         "transtime", "transtime",

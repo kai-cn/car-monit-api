@@ -130,19 +130,25 @@ def main():
           f'http={st} code={body.get("code")} cid={data.get("cid") if isinstance(data, dict) else None}')
 
     # ---------- feerecords 字段映射 ----------
-    cur.execute('''select big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color
-                   from jl_data01.ods_lwzxsfsj_fee_records_01
-                   where fee is not null and entime is not null order by transtime desc limit 1''')
-    big_id, fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color = cur.fetchone()
-    cur.execute("select dict_label from carmonit.sys_dict_data where dict_type='plate_color' and dict_value=%s limit 1",
-                (str(plate_color),))
-    color_row = cur.fetchone()
-    color_label = color_row[0] if color_row else str(plate_color)
+    # 1 亿行下列表按 big_id 排序，不能用 transtime 最新行做首屏期望值：
+    # 先取接口首屏行，再用它的 big_id 回查数据库做字段比对。
     st, body = call('GET', '/base/feerecords/list', token,
                     params={'pageNum': 1, 'pageSize': 10,
                             'inApplyTime1': '2025-09-01 00:00:00', 'inApplyTime2': '2025-11-30 00:00:00'})
     rows = (body or {}).get('rows') or []
-    hit = next((r for r in rows if str(r.get('bigId')) == str(big_id)), rows[0] if rows else {})
+    hit = rows[0] if rows else {}
+    big_id = hit.get('bigId')
+    cur.execute('''select fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color
+                   from jl_data01.ods_lwzxsfsj_fee_records_01 where big_id = %s''', (big_id,))
+    dbrow = cur.fetchone() if big_id is not None else None
+    if dbrow is None:
+        fee = pay_fee = discount_fee = trans_fee = plate = entime = transtime = plate_color = None
+    else:
+        fee, pay_fee, discount_fee, trans_fee, plate, entime, transtime, plate_color = dbrow
+    cur.execute("select dict_label from carmonit.sys_dict_data where dict_type='plate_color' and dict_value=%s limit 1",
+                (str(plate_color),))
+    color_row = cur.fetchone()
+    color_label = color_row[0] if color_row else str(plate_color)
     ok = (bool(hit) and isinstance(hit.get('bigId'), str)
           and hit.get('payfee') == pay_fee and hit.get('fee') in (fee, None)
           and hit.get('vehicleplate') == plate and '_' not in str(hit.get('vehicleplate') or '')
