@@ -141,6 +141,8 @@ public final class SimulatorCli {
             generator.withFreeze(Boolean.parseBoolean(options.getOrDefault("freeze", "false")));
             generator.withFreezePipeline(
                     Boolean.parseBoolean(options.getOrDefault("freeze-pipeline", "false")));
+            generator.withTrailPartitionFreeze(
+                    Boolean.parseBoolean(options.getOrDefault("trail-partition-freeze", "false")));
             String endText = options.get("end");
             if (endText != null && !endText.trim().isEmpty()) {
                 java.time.Instant fixedEnd = com.ruoyi.flink.common.time.TimeSupport.parse(endText);
@@ -149,14 +151,15 @@ public final class SimulatorCli {
                 }
                 generator.withDataEnd(fixedEnd);
             }
-            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}, copyFormat={}, freeze={}, freezePipeline={}",
+            LOG.info("批次设置: commitRows={}, columnarCompression={}, skipAnalyze={}, dryRun={}, copyFormat={}, freeze={}, freezePipeline={}, trailPartitionFreeze={}",
                     options.getOrDefault("commit-rows", "0"),
                     options.getOrDefault("columnar-compression", "库默认"),
                     options.getOrDefault("skip-analyze", "false"),
                     options.getOrDefault("dry-run", "false"),
                     options.getOrDefault("copy-format", "text"),
                     options.getOrDefault("freeze", "false"),
-                    options.getOrDefault("freeze-pipeline", "false"));
+                    options.getOrDefault("freeze-pipeline", "false"),
+                    options.getOrDefault("trail-partition-freeze", "false"));
             if (threads > 0) {
                 generator.generate(rows, network, threads);
             } else {

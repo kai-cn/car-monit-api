@@ -207,4 +207,29 @@ class TrailPointBinaryCodecTest {
         assertThatThrownBy(() -> TrailPointBinaryCodec.encodeV2(tooMany))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void fastScaleCoordAndParseUuidMatchReference() {
+        java.util.Random rnd = new java.util.Random(20261228);
+        for (int i = 0; i < 200000; i++) {
+            // 真实经纬度范围 + 6 位小数及半值边界
+            double lon = 110.0 + rnd.nextDouble() * 20.0;
+            double lat = 24.0 + rnd.nextDouble() * 18.0;
+            if (i % 10 == 0) {
+                lon = Math.round(lon * 1e6 + 0.5) / 1e6 + 0.0000005;
+                lat = -(Math.round(lat * 1e6 + 0.5) / 1e6 + 0.0000005);
+            }
+            assertThat(TrailPointBinaryCodec.scaleCoord(lon))
+                    .as("lon=%s", lon).isEqualTo(TrailPointBinaryCodec.scaleCoordReference(lon));
+            assertThat(TrailPointBinaryCodec.scaleCoord(lat))
+                    .as("lat=%s", lat).isEqualTo(TrailPointBinaryCodec.scaleCoordReference(lat));
+        }
+        // 36 字符标准 UUID 快路径 vs replace("-") 慢路径
+        for (int i = 0; i < 10000; i++) {
+            java.util.UUID u = new java.util.UUID(rnd.nextLong(), rnd.nextLong());
+            String raw = u.toString();
+            assertThat(TrailPointBinaryCodec.parseUuid16(raw))
+                    .isEqualTo(TrailPointBinaryCodec.parseUuid16(raw.replace("-", "").trim()));
+        }
+    }
 }

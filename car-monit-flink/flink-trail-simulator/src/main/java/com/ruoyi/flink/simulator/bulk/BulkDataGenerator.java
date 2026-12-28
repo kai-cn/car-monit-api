@@ -350,6 +350,36 @@ public class BulkDataGenerator {
             new LinkedHashMap<String, PipelinedCopyTarget>();
 
     /**
+     * 分区表直写 COPY FREEZE：PG18 不允许对分区父表执行 COPY FREEZE，
+     * 因此按 extime 路由到 leaf 分区，每分区单事务 TRUNCATE + COPY FREEZE。
+     * 收益：零 WAL、页级 all-visible（免全量 VACUUM），且每分区一条独立 COPY 流可并行写。
+     */
+    private boolean trailPartitionFreeze = false;
+
+    /** leaf 分区路由表（按 extime 下界升序）。 */
+    private final List<TrailPartition> trailPartitions = new ArrayList<TrailPartition>();
+
+    private static final class TrailPartition {
+        final String name;
+        final java.time.LocalDateTime from;
+        final java.time.LocalDateTime to;
+        final boolean isDefault;
+
+        TrailPartition(String name, java.time.LocalDateTime from, java.time.LocalDateTime to, boolean isDefault) {
+            this.name = name;
+            this.from = from;
+            this.to = to;
+            this.isDefault = isDefault;
+        }
+
+        /** 与 pgjdbc binary COPY 写 timestamp without time zone 使用同一 JVM 本地时区。 */
+        boolean contains(java.time.Instant ts) {
+            java.time.LocalDateTime ldt = ts.atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+            return !isDefault && !ldt.isBefore(from) && ldt.isBefore(to);
+        }
+    }
+
+    /**
      * 启用 COPY FREEZE。
      *
      * <p>FREEZE 跳过 WAL 与提交后的 hint-bit 写入，但 PostgreSQL 要求目标表
@@ -372,6 +402,12 @@ public class BulkDataGenerator {
      */
     public BulkDataGenerator withFreezePipeline(boolean enabled) {
         this.freezePipeline = enabled;
+        return this;
+    }
+
+    /** 启用分区表 leaf 直写 COPY FREEZE（仅 --freeze + seedTrails 时生效）。 */
+    public BulkDataGenerator withTrailPartitionFreeze(boolean enabled) {
+        this.trailPartitionFreeze = enabled;
         return this;
     }
 
@@ -667,8 +703,17 @@ public class BulkDataGenerator {
                 }
             }
             if (seedTrails) {
-                TableSchema trailSchema = TableSchema.load(meta, schema, "zdata_trail_fitting", "cid");
-                pipelines.put("zdata_trail_fitting", newPipeline(trailSchema, queueDepth, poolSize));
+                if (trailPartitionFreeze) {
+                    loadTrailPartitions(meta);
+                    for (TrailPartition part : trailPartitions) {
+                        TableSchema leafSchema = TableSchema.load(meta, schema, part.name, "cid");
+                        pipelines.put(part.name, newPipeline(leafSchema, queueDepth, poolSize));
+                    }
+                    LOG.info("分区直写 FREEZE 就绪：{} 个 leaf 分区各 1 条写线程", trailPartitions.size());
+                } else {
+                    TableSchema trailSchema = TableSchema.load(meta, schema, "zdata_trail_fitting", "cid");
+                    pipelines.put("zdata_trail_fitting", newPipeline(trailSchema, queueDepth, poolSize));
+                }
             }
         } catch (Exception e) {
             abortPipelines();
@@ -688,6 +733,46 @@ public class BulkDataGenerator {
         } catch (Exception e) {
             conn.close();
             throw e;
+        }
+    }
+
+    /**
+     * 读取 zdata_trail_fitting 的 leaf 分区边界，把 PostgreSQL 的 timestamp 文本按 JVM 本地时区解析（与 pgjdbc binary COPY 一致）。
+     * 必须与 Binary COPY 写入 timestamp without time zone 的时区口径一致（模拟器内部时间均为 UTC）。
+     */
+    private void loadTrailPartitions(Connection meta) throws Exception {
+        trailPartitions.clear();
+        String sql = "SELECT c.relname, pg_get_expr(c.relpartbound, c.oid) "
+                + "FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid "
+                + "WHERE i.inhparent = '" + schema + ".zdata_trail_fitting'::regclass "
+                + "  AND c.relkind = 'r' ORDER BY c.relname";
+        java.util.regex.Pattern range = java.util.regex.Pattern.compile(
+                "FOR VALUES FROM \\('([^']+)'\\) TO \\('([^']+)'\\)");
+        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss[.SSSSSS]");
+        try (Statement st = meta.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                String name = rs.getString(1);
+                String expr = rs.getString(2);
+                java.util.regex.Matcher m = range.matcher(expr == null ? "" : expr);
+                if (m.find()) {
+                    java.time.LocalDateTime from = java.time.LocalDateTime.parse(m.group(1), fmt);
+                    java.time.LocalDateTime to = java.time.LocalDateTime.parse(m.group(2), fmt);
+                    trailPartitions.add(new TrailPartition(name, from, to, false));
+                } else {
+                    trailPartitions.add(new TrailPartition(name, null, null, true));
+                }
+            }
+        }
+        if (trailPartitions.isEmpty()) {
+            throw new IllegalStateException("未找到 zdata_trail_fitting 的任何 leaf 分区，无法启用分区直写 FREEZE");
+        }
+        trailPartitions.sort((a, b) -> {
+            if (a.isDefault) return 1;
+            if (b.isDefault) return -1;
+            return a.from.compareTo(b.from);
+        });
+        for (TrailPartition p : trailPartitions) {
+            LOG.info("  分区路由: {} -> [{} , {}){}", p.name, p.from, p.to, p.isDefault ? " DEFAULT" : "");
         }
     }
 
@@ -828,6 +913,65 @@ public class BulkDataGenerator {
         }
     }
 
+    /**
+     * 分区直写 FREEZE 通道：每个 worker 持有一组 producer，按行程 extime 路由到对应 leaf 分区。
+     * 行仍由同一个 TrailRowBuilder 编码一次，仅把写目标切到对应分区的 COPY 缓冲。
+     */
+    private final class PartitionFreezeChannel implements RowTarget {
+        private final Map<String, PipelinedCopyTarget.Producer> producers =
+                new LinkedHashMap<String, PipelinedCopyTarget.Producer>();
+
+        private PipelinedCopyTarget.Producer producerFor(java.time.Instant ts) throws Exception {
+            TrailPartition chosen = null;
+            for (TrailPartition p : trailPartitions) {
+                if (p.contains(ts)) {
+                    chosen = p;
+                    break;
+                }
+            }
+            if (chosen == null) {
+                for (TrailPartition p : trailPartitions) {
+                    if (p.isDefault) {
+                        chosen = p;
+                        break;
+                    }
+                }
+            }
+            if (chosen == null) {
+                throw new IllegalStateException("无匹配分区: extime=" + ts);
+            }
+            PipelinedCopyTarget.Producer producer = producers.get(chosen.name);
+            if (producer == null) {
+                producer = pipelines.get(chosen.name).newProducer();
+                producers.put(chosen.name, producer);
+            }
+            return producer;
+        }
+
+        @Override
+        public void write(Payload payload) throws Exception {
+            throw new UnsupportedOperationException("PartitionFreezeChannel 仅用于轨迹行");
+        }
+
+        @Override
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
+            return builder.writeTo(producerFor(plan.getExitTime()).writer(), plan);
+        }
+
+        @Override
+        public void close() throws Exception {
+            Exception failure = null;
+            for (PipelinedCopyTarget.Producer p : producers.values()) {
+                try {
+                    p.close();
+                } catch (Exception e) {
+                    if (failure == null) failure = e;
+                }
+            }
+            if (failure != null) throw failure;
+        }
+    }
+
     /** 按当前模式打开一张表的写入通道：流水线模式不建连接，直连模式一表一连接。 */
     private RowTarget openChannel(String table, TableSchema schema) throws Exception {
         if (pipelined) {
@@ -911,7 +1055,9 @@ public class BulkDataGenerator {
                 if (needTrail && reserve(counters.get("zdata_trail_fitting"),
                         targets.get("zdata_trail_fitting"))) {
                     if (trailChannel[0] == null) {
-                        trailChannel[0] = openChannel("zdata_trail_fitting", trailSchema);
+                        trailChannel[0] = (pipelined && trailPartitionFreeze)
+                                ? new PartitionFreezeChannel()
+                                : openChannel("zdata_trail_fitting", trailSchema);
                     }
                     if (!trailChannel[0].writeTrail(trailRowBuilder, plan)) {
                         // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
@@ -1081,32 +1227,11 @@ public class BulkDataGenerator {
         private boolean writeOpt2(CopyRowWriter writer, TripPlan plan, String cid) throws Exception {
             long rowId = opt2IdSeq.incrementAndGet();
             // 主键/唯一键防撞：cid 叠加全局唯一 rowId 摘要，避免同车同秒行程重复导致 COPY 唯一约束失败
-            byte[] cidBytes = TrailPointBinaryCodec.parseUuid16(
-                    Hashing.md5Hex(cid + "|" + rowId));
+            byte[] cidBytes = Hashing.md5Bytes(cid + "|" + rowId);
             if (cidBytes == null) {
                 return false;
             }
-            byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV2(points,
-                    new TrailPointBinaryCodec.LocationResolver() {
-                        @Override
-                        public TrailPointBinaryCodec.ResolvedLocation resolve(TrailPoint point) {
-                            String lid = point.getLocationId();
-                            String code = point.getLocationCode();
-                            TrailPointBinaryCodec.ResolvedLocation loc =
-                                    lid != null ? opt2Context.locByCode.get(lid) : null;
-                            if (loc == null && code != null) {
-                                loc = opt2Context.locByCode.get(code);
-                            }
-                            if (loc == null && lid != null) {
-                                loc = opt2Context.locByName.get(lid);
-                            }
-                            if (loc == null && code != null) {
-                                loc = opt2Context.locByName.get(code);
-                            }
-                            // 与 Flink TrailFittingJdbcSink 一致：维表解析不到的点跳过
-                            return loc;
-                        }
-                    });
+            byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV2(points, opt2Context.resolver);
             int pointCount = blob.length > 1 ? (blob[1] & 0xFF) : 0;
             if (pointCount < 2) {
                 return false;
@@ -1267,6 +1392,7 @@ public class BulkDataGenerator {
     static final class Opt2Context {
         final Opt2OdsMapper mapper;
         final Map<String, TableSchema> extSchemas;
+        final TrailPointBinaryCodec.LocationResolver resolver;
         final Map<String, Integer> tollByCode;
         final Map<String, TrailPointBinaryCodec.ResolvedLocation> locByCode;
         final Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName;
@@ -1277,6 +1403,16 @@ public class BulkDataGenerator {
                     Map<String, TrailPointBinaryCodec.ResolvedLocation> locByName) {
             this.mapper = mapper;
             this.extSchemas = extSchemas;
+            this.resolver = point -> {
+                String lid = point.getLocationId();
+                String code = point.getLocationCode();
+                TrailPointBinaryCodec.ResolvedLocation loc =
+                        lid != null ? locByCode.get(lid) : null;
+                if (loc == null && code != null) loc = locByCode.get(code);
+                if (loc == null && lid != null) loc = locByName.get(lid);
+                if (loc == null && code != null) loc = locByName.get(code);
+                return loc;
+            };
             this.tollByCode = tollByCode;
             this.locByCode = locByCode;
             this.locByName = locByName;

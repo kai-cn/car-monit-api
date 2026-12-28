@@ -84,6 +84,11 @@ public final class Hashing {
         return md5Hex(plateKey + "|" + firstPointUuid);
     }
 
+    /** 直接返回 16 字节 MD5（供 cid 等二进制主键使用，避免 hex 字符串往返）。 */
+    public static byte[] md5Bytes(String input) {
+        return md5(input);
+    }
+
     private static byte[] md5(String input) {
         MessageDigest digest = MD5.get();
         digest.reset();

@@ -9,6 +9,9 @@ PGDATA_HOST="${PGDATA_HOST:-/workspace/pgdata}"
 REDIS_IMAGE="${REDIS_IMAGE:-redis:7}"
 # 2026-12-27 优化后参数（56 号文档）：3GB shared_buffers 为 8.2GB 内存下的收益拐点
 PG_SHARED_BUFFERS="${PG_SHARED_BUFFERS:-3GB}"
+PG_MAX_WAL_SIZE="${PG_MAX_WAL_SIZE:-16GB}"
+PG_CHECKPOINT_TIMEOUT="${PG_CHECKPOINT_TIMEOUT:-60min}"
+PG_WAL_LEVEL="${PG_WAL_LEVEL:-replica}"
 
 if ! docker image inspect "$PG_IMAGE" >/dev/null 2>&1; then docker pull "$PG_IMAGE"; fi
 if ! docker image inspect "$REDIS_IMAGE" >/dev/null 2>&1; then docker pull "$REDIS_IMAGE"; fi
@@ -22,7 +25,7 @@ if ! docker ps -a --format '{{.Names}}' | grep -qx cmt-pg18; then
     -e POSTGRES_PASSWORD="$PG_PASS" -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai \
     "$PG_IMAGE" -c shared_preload_libraries=pg_stat_statements -c dynamic_shared_memory_type=posix \
     -c shared_buffers="$PG_SHARED_BUFFERS" -c work_mem=128MB -c maintenance_work_mem=1GB \
-    -c effective_cache_size=6GB -c max_wal_size=16GB -c checkpoint_timeout=60min \
+    -c effective_cache_size=6GB -c max_wal_size="$PG_MAX_WAL_SIZE" -c checkpoint_timeout="$PG_CHECKPOINT_TIMEOUT" -c wal_level="$PG_WAL_LEVEL" \
     -c max_parallel_maintenance_workers=4 -c max_parallel_workers_per_gather=4 \
     -c max_worker_processes=16 -c max_parallel_workers=16 \
     -c random_page_cost=1.1 -c effective_io_concurrency=200 -c synchronous_commit=off

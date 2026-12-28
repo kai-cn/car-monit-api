@@ -434,6 +434,21 @@ public final class TrailPointBinaryCodec {
         if (value == null) {
             return null;
         }
+        // 快路径：标准 36 字符 UUID（8-4-4-4-12），免 replace("-") 与 trim() 的两次 String 分配
+        if (value.length() == 36 && value.charAt(8) == '-' && value.charAt(13) == '-'
+                && value.charAt(18) == '-' && value.charAt(23) == '-') {
+            byte[] out = new byte[16];
+            int p = 0;
+            for (int i = 0; i < 36; i++) {
+                char c = value.charAt(i);
+                if (c == '-') continue;
+                int hi = Character.digit(c, 16);
+                int lo = Character.digit(value.charAt(++i), 16);
+                if (hi < 0 || lo < 0) return null;
+                out[p++] = (byte) ((hi << 4) | lo);
+            }
+            return p == 16 ? out : null;
+        }
         String hex = value.replace("-", "").trim();
         if (hex.length() != 32) {
             return null;
@@ -480,7 +495,24 @@ public final class TrailPointBinaryCodec {
         return parseUuid16(value);
     }
 
-    private static int scaleCoord(double value) {
+    /**
+     * 经纬度 ×1e6 四舍五入（HALF_UP），与旧 BigDecimal.valueOf(v).setScale(6, HALF_UP) 等价。
+     * 2 亿行 × 约 10 点 × 2 坐标 = 40 亿次调用：BigDecimal 版本每秒仅能处理约 150 万次，
+     * 且与 encodeTrailPointsV2 共同构成造数客户端 CPU 主热点；纯算术版本快一个数量级且零分配。
+     */
+    static int scaleCoord(double value) {
+        double scaled = value * 1_000_000.0;
+        double frac = Math.abs(scaled - Math.rint(scaled));
+        // 远离 .5 边界的绝大多数坐标走零分配纯算术；精确半值受 IEEE754 乘法误差影响，
+        // 回退 BigDecimal 保证与旧实现逐字节等价（HALF_UP 负数远离零）。
+        if (Math.abs(frac - 0.5) > 1e-6) {
+            return (int) Math.rint(scaled);
+        }
+        return scaleCoordReference(value);
+    }
+
+    /** 保留旧实现仅用于等价性测试。 */
+    static int scaleCoordReference(double value) {
         return BigDecimal.valueOf(value).setScale(6, RoundingMode.HALF_UP)
                 .movePointRight(6).intValueExact();
     }
