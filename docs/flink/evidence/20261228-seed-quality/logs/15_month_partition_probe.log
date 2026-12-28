@@ -1,0 +1,62 @@
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 90000
+ANALYZE
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 90000
+ANALYZE
+== extime 月分区：1 天 extime 查询 ==
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on trail_month_extime_p202510 trail_month_extime
+   Filter: ((extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-11 00:00:00'::timestamp without time zone))
+(2 rows)
+
+== extime 月分区：1 天 entime 查询（无裁剪）==
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Append
+   ->  Seq Scan on trail_month_extime_p202509 trail_month_extime_1
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on trail_month_extime_p202510 trail_month_extime_2
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on trail_month_extime_p202511 trail_month_extime_3
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on trail_month_extime_pdefault trail_month_extime_4
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+(9 rows)
+
+== extime 月分区：当前 DELETE 窗口（dayStart ±8d / +9d，3 天触达）==
+                                                                                                 QUERY PLAN                                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on trail_month_extime
+   Delete on trail_month_extime_p202510 trail_month_extime_1
+   ->  Seq Scan on trail_month_extime_p202510 trail_month_extime_1
+         Filter: ((extime >= '2025-10-07 00:00:00'::timestamp without time zone) AND (extime < '2025-10-13 00:00:00'::timestamp without time zone) AND (cid = '\x9dd4e461268c8034f5c8564e155c67a6'::bytea))
+(4 rows)
+
+== entime 月分区：按 entime 删同 cid（仅 1 分区）==
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Delete on trail_month_entime
+   Delete on trail_month_entime_p202510 trail_month_entime_1
+   ->  Seq Scan on trail_month_entime_p202510 trail_month_entime_1
+         Filter: ((cid = '\x9dd4e461268c8034f5c8564e155c67a6'::bytea) AND (entime = '2025-10-10 09:00:00'::timestamp without time zone))
+(4 rows)
+
+== entime 月分区：extime 1 天查询改写 entime∈[T1-7d,T2]（裁剪 1~2 分区）==
+                                                                                                                                    QUERY PLAN                                                                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on trail_month_entime_p202510 trail_month_entime
+   Filter: ((entime >= '2025-10-03 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone) AND (extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-11 00:00:00'::timestamp without time zone))
+(2 rows)
+

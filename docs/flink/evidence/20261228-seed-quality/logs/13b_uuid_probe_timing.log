@@ -4,47 +4,41 @@ Timing is on.
  2000000
 (1 row)
 
-Time: 48.083 ms
+Time: 29.379 ms
   count  
 ---------
  2000000
 (1 row)
 
-Time: 1035.522 ms (00:01.036)
+Time: 29.972 ms
   count  
 ---------
  2000000
 (1 row)
 
-Time: 656.032 ms
+Time: 28.519 ms
  uuid_hits 
 -----------
        252
 (1 row)
 
-Time: 4.883 ms
+Time: 3.405 ms
  bytea_hits 
 ------------
         252
 (1 row)
 
-Time: 796.541 ms
+Time: 3.368 ms
  bigint_hits 
 -------------
          252
 (1 row)
 
-Time: 336.398 ms
+Time: 1.700 ms
  uuidv7_range 
 --------------
-            0
+         4096
 (1 row)
 
-Time: 0.466 ms
- bytea_range 
--------------
-           0
-(1 row)
-
-Time: 1.078 ms
+Time: 0.522 ms
 Timing is off.

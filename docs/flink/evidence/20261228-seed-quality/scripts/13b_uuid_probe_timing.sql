@@ -21,11 +21,8 @@ SELECT count(plate) AS bigint_hits FROM (
   FROM generate_series(1, 500) g
 ) s;
 
--- 区间扫描：连续 4096 个 UUIDv7（同一毫秒）vs 随机 md5 的等价区间
+-- 区间扫描：连续 4096 个 UUIDv7（同一毫秒，前缀 000d05dacc00）
 SELECT count(*) AS uuidv7_range FROM jl_seedcheck.cid_probe_uuid
- WHERE cid >= '07300000000070000000000000000000'::uuid
-   AND cid <  '07300000000080000000000000000000'::uuid;
-SELECT count(*) AS bytea_range FROM jl_seedcheck.cid_probe_bytea
- WHERE cid >= decode('00000000000000000000000000000000','hex')
-   AND cid <  decode('00000000000010000000000000000000','hex');
+ WHERE cid >= ('000d05dacc00'||'00000000000000000000')::uuid
+   AND cid <  ('000d05dacc01'||'00000000000000000000')::uuid;
 \timing off
