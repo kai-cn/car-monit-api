@@ -14,18 +14,21 @@
 | ods_szdn_province_border_vehicle_weight_newstructure | 5,000 |
 | ods_cxzt_fwqclls | 3,000 |
 
-耗时 6.6s（4 线程，81.5k 行/s），见 `logs/02_generate_10k.log`。
+耗时 5.9s（**单线程**，90.6k 行/s），见 `logs/02_generate_10k.log`。
+
+> 线程数固定为 1：单线程下连续 4 次运行轨迹 cid 校验和一致（`57c197229552ab33723eee5fad53b3a5` / 123,377 点），
+> 证据可逐字节复现；多线程运行时观测到 122,973 / 123,060 两种轨迹点数（差异未定位，见 68 号 §6）。
 
 ## 2. 标识契约（`results/03_identity_matrix.txt`）
 
 | 指标 | 结果 |
 |---|---|
-| 轨迹点数 / 去重后 | 122,973 / 122,973（重复 0） |
-| FeeStationEnter 命中 cid | 9,767 / 9,767 = **100.00%** |
-| FeeStationExit 命中 cid | 9,758 / 9,758 = **100.00%** |
-| GantryCapture 命中 datauuid | 61,620 / 61,620 = **100.00%** |
-| ProvCapture 命中 datauuid | 41,010 / 41,010 = **100.00%** |
-| ServiceAreaCapture 命中 datauuid | 818 / 818 = **100.00%** |
+| 轨迹点数 / 去重后 | 123,377 / 123,377（重复 0） |
+| FeeStationEnter 命中 cid | 9,774 / 9,774 = **100.00%** |
+| FeeStationExit 命中 cid | 9,752 / 9,752 = **100.00%** |
+| GantryCapture 命中 datauuid | 61,973 / 61,973 = **100.00%** |
+| ProvCapture 命中 datauuid | 41,050 / 41,050 = **100.00%** |
+| ServiceAreaCapture 命中 datauuid | 828 / 828 = **100.00%** |
 | 跨表命中（pointUuid 命中别的表业务键） | 0 |
 | guid 命中（设备侧辅键，契约要求 0） | 0 |
 | cid = md5(plateKey \| 最早点 sourceKey) | 10,000 / 10,000 = **100%** |

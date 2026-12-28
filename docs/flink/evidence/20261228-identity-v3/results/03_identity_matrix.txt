@@ -2,22 +2,22 @@ Pager usage is off.
 Timing is off.
 psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:6: NOTICE:  schema "pg_temp" does not exist, skipping
 DROP TABLE
-SELECT 122973
+SELECT 123377
 psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:16: NOTICE:  table "keys" does not exist, skipping
 DROP TABLE
 SELECT 338000
  metric | total  | distinct_pu | dup_pu 
 --------+--------+-------------+--------
- points | 122973 |      122973 |      0
+ points | 123377 |      123377 |      0
 (1 row)
 
             state            | points | hit_own | hit_cross | hit_pct 
 -----------------------------+--------+---------+-----------+---------
- ZdTrails:FeeStationEnter    |   9767 |    9767 |         0 |  100.00
- ZdTrails:FeeStationExit     |   9758 |    9758 |         0 |  100.00
- ZdTrails:GantryCapture      |  61620 |   61620 |         0 |  100.00
- ZdTrails:ProvCapture        |  41010 |   41010 |         0 |  100.00
- ZdTrails:ServiceAreaCapture |    818 |     818 |         0 |  100.00
+ ZdTrails:FeeStationEnter    |   9774 |    9774 |         0 |  100.00
+ ZdTrails:FeeStationExit     |   9752 |    9752 |         0 |  100.00
+ ZdTrails:GantryCapture      |  61973 |   61973 |         0 |  100.00
+ ZdTrails:ProvCapture        |  41050 |   41050 |         0 |  100.00
+ ZdTrails:ServiceAreaCapture |    828 |     828 |         0 |  100.00
 (5 rows)
 
   metric   | hits 

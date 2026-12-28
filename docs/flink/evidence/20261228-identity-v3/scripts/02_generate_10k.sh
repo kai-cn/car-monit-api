@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # 67/68 号标识契约验收造数：1 万条轨迹 + 8 张流水表（opt2 布局 + ext 1:1）
-# 用法：bash 02_generate_10k.sh
+# 用法：PGPASSWORD=... bash 02_generate_10k.sh
+# 线程数固定为 1：单线程连续 4 次运行轨迹 cid 校验和一致（57c197229552ab33723eee5fad53b3a5 / 123377 点），
+# 证据可逐字节复现；多线程运行曾出现 122973 / 123060 两种点数（差异原因未定位，见 68 号 §6 待办）。
 set -euo pipefail
 
 API_ROOT=${API_ROOT:-/workspace/car-monit-api}
 JAVA_HOME=/opt/jdks/jdk21
 JAR="$API_ROOT/car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar"
-PG="postgresql://postgres:pg-test-2026@127.0.0.1:5433/traffic"
+PGUSER=${PGUSER:-postgres}
+PGPASSWORD=${PGPASSWORD:?请先 export PGPASSWORD（本地验证环境口令见 deploy/repro 脚本）}
+export PGPASSWORD
+PG="postgresql://${PGUSER}@127.0.0.1:5433/traffic"
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 LOG="$SCRIPT_DIR/../logs/02_generate_10k.log"
 
@@ -20,6 +25,6 @@ env JAVA_HOME="$JAVA_HOME" "$JAVA_HOME/bin/java" -Xmx2g \
   --rows=10000 \
   --table-rows=gantry=120000,prov=60000,station=20000,service=3000,weight=5000,fee=100000,enter=15000,exit=15000,trail=10000 \
   --seed-trails=true --days=90 --end=2025-11-30T15:59:59Z \
-  --threads=4 --vehicle-pool=200 --copy-format=binary --commit-rows=0 --skip-analyze=true \
-  --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user=postgres --jdbc-password=pg-test-2026 \
+  --threads=1 --vehicle-pool=200 --copy-format=binary --commit-rows=0 --skip-analyze=true \
+  --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user="$PGUSER" --jdbc-password="$PGPASSWORD" \
   --schema=jl_identity 2>&1 | tee "$LOG"

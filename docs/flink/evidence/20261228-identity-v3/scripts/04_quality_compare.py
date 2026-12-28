@@ -18,7 +18,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "/workspace/car-monit-api"
-DSN = "postgresql://postgres:pg-test-2026@127.0.0.1:5433/traffic"
+if not os.environ.get("PGPASSWORD"):
+    sys.exit("请先 export PGPASSWORD（本地验证环境口令见 deploy/repro 脚本）")
+DSN = "postgresql://%s@127.0.0.1:5433/traffic" % os.environ.get("PGUSER", "postgres")
 SQL003 = os.path.join(API, "deploy/sql/legacy/opt2/003_transform_ods.sql")
 
 TABLES = [

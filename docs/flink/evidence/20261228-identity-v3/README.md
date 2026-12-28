@@ -15,16 +15,18 @@ results/   结构化结果（命中矩阵 / 质量对照）
 
 ```bash
 cd /workspace/car-monit-api
-psql "postgresql://postgres:pg-test-2026@127.0.0.1:5433/traffic" -v ON_ERROR_STOP=1 \
+export PGPASSWORD='<测试库口令，见 deploy/repro/10_start_services.sh 或环境变量>'
+psql "postgresql://postgres@127.0.0.1:5433/traffic" -v ON_ERROR_STOP=1 \
      -f docs/flink/evidence/20261228-identity-v3/scripts/01_clone_identity_schema.sql   # 建 jl_identity
 bash docs/flink/evidence/20261228-identity-v3/scripts/02_generate_10k.sh                        # 1 万轨迹 + 8 流水表
-psql "postgresql://postgres:pg-test-2026@127.0.0.1:5433/traffic" -v ON_ERROR_STOP=1 \
+export PGPASSWORD='<测试库口令，见 deploy/repro/10_start_services.sh 或环境变量>'
+psql "postgresql://postgres@127.0.0.1:5433/traffic" -v ON_ERROR_STOP=1 \
      -f docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql                 # 标识命中矩阵
 python3 docs/flink/evidence/20261228-identity-v3/scripts/04_quality_compare.py                  # 造数质量对照
 cd car-monit-flink && mvn -pl flink-trail-job -am test -Dtest=TrailFittingJdbcSinkLiveIT -Dpg.live=true
 ```
 
-前置：`cmt-pg18` 容器（127.0.0.1:5433，postgres/pg-test-2026，库 traffic）；`jl_data01` 已执行
+前置：`cmt-pg18` 容器（127.0.0.1:5433，postgres，库 traffic；口令走环境变量 `PGPASSWORD`）；`jl_data01` 已执行
 `car-monit-flink/deploy/sql/opt2/05-identity-v3.sql`；JDK21 + 可联网/带缓存的 Maven。
 
 ## 结果文件

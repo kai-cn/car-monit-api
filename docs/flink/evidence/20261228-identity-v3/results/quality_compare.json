@@ -70,8 +70,8 @@
         "type": "integer",
         "legacy_column": "deviceip",
         "legacy_derived": false,
-        "seed_nonnull": 68750,
-        "seed_rate": 0.5729,
+        "seed_nonnull": 68880,
+        "seed_rate": 0.574,
         "legacy_nonnull": 900,
         "legacy_rate": 0.9615
       },
@@ -368,8 +368,8 @@
         "type": "integer",
         "legacy_column": "deviceip",
         "legacy_derived": false,
-        "seed_nonnull": 289,
-        "seed_rate": 0.0048,
+        "seed_nonnull": 328,
+        "seed_rate": 0.0055,
         "legacy_nonnull": 356,
         "legacy_rate": 1.0
       },
@@ -718,8 +718,8 @@
         "type": "character varying",
         "legacy_column": "sideimage",
         "legacy_derived": false,
-        "seed_nonnull": 571,
-        "seed_rate": 0.0095,
+        "seed_nonnull": 626,
+        "seed_rate": 0.0104,
         "legacy_nonnull": 3,
         "legacy_rate": 0.0084
       }
@@ -894,7 +894,7 @@
         "type": "integer",
         "legacy_column": "deviceip",
         "legacy_derived": false,
-        "seed_nonnull": 19525,
+        "seed_nonnull": 19524,
         "seed_rate": 0.9762,
         "legacy_nonnull": 851,
         "legacy_rate": 1.0

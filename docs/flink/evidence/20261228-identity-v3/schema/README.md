@@ -11,7 +11,7 @@
 ## 复现命令
 
 ```bash
-docker exec -e PGPASSWORD=pg-test-2026 cmt-pg18 pg_dump \
+docker exec -e PGPASSWORD="$PGPASSWORD" cmt-pg18 pg_dump \
   -h 127.0.0.1 -U postgres -d traffic -n jl_identity \
   --schema-only --no-owner --no-privileges \
   | grep -v -E '^\\(un)?restrict ' \

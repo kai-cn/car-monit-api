@@ -10,7 +10,7 @@
 | loadtime | timestamp without time zone | loadtime | 100.0% | 96.2% | 一致 |
 | lon | integer | lon | 100.0% | 96.2% | 一致 |
 | lat | integer | lat | 100.0% | 96.2% | 一致 |
-| device_ip | integer | deviceip | 57.3% | 96.2% | 一致 |
+| device_ip | integer | deviceip | 57.4% | 96.2% | 一致 |
 | siteid | smallint | siteid | 100.0% | 96.2% | 一致 |
 | gantry_id | smallint | (派生) | 100.0% | 派生 | — |
 | road_id | smallint | (派生) | 100.0% | 派生 | — |
@@ -79,7 +79,7 @@
 | head_scene_type | smallint | headscenetypecode | 100.0% | 100.0% | 一致 |
 | head_image | character varying | headimage | 100.0% | 100.0% | 一致 |
 | plate_image | character varying | plateimage | 100.0% | 100.0% | 一致 |
-| side_image | character varying | sideimage | 0.9% | 0.8% | 一致 |
+| side_image | character varying | sideimage | 1.0% | 0.8% | 一致 |
 
 ## ods_rt_szdn_snapshot_flow_provcapture_addcode_ext（seed 60000 行 / legacy 356 行）
 
