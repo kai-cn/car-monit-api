@@ -1,0 +1,419 @@
+{
+  "v1_tracks": {
+    "rows": 1379,
+    "distinct_uuid": 606,
+    "type_dist": [
+      [
+        "0",
+        "879"
+      ],
+      [
+        "1",
+        "500"
+      ]
+    ],
+    "uuid_format": {
+      "uuid36": 1379
+    },
+    "multi_version_uuid": 265,
+    "max_versions_per_uuid": "25",
+    "points": {
+      "rows": 1379,
+      "points": 8287,
+      "distinct_point_uuid": 3015,
+      "by_state": {
+        "BorderWeighingCapture": {
+          "points": 3,
+          "distinct": 3,
+          "formats": {
+            "uuid36": 3
+          }
+        },
+        "FeeRecord": {
+          "points": 642,
+          "distinct": 297,
+          "formats": {
+            "32hex": 642
+          }
+        },
+        "FeeStationEnter": {
+          "points": 387,
+          "distinct": 149,
+          "formats": {
+            "32hex": 387
+          }
+        },
+        "FeeStationExit": {
+          "points": 153,
+          "distinct": 86,
+          "formats": {
+            "32hex": 153
+          }
+        },
+        "GantryCapture": {
+          "points": 3437,
+          "distinct": 945,
+          "formats": {
+            "uuid36": 3432,
+            "NULL": 5
+          }
+        },
+        "ProvCapture": {
+          "points": 423,
+          "distinct": 171,
+          "formats": {
+            "uuid36": 423
+          }
+        },
+        "ServiceAreaCapture": {
+          "points": 54,
+          "distinct": 0,
+          "formats": {
+            "NULL": 54
+          }
+        },
+        "StationCapture": {
+          "points": 3188,
+          "distinct": 1364,
+          "formats": {
+            "uuid36": 3158,
+            "NULL": 30
+          }
+        }
+      },
+      "keys": [
+        "captureTime",
+        "directionIn",
+        "locationCode",
+        "pointUuid",
+        "stateType"
+      ]
+    }
+  },
+  "v2_fitting": {
+    "rows": 682,
+    "distinct_cid": 682,
+    "cid_format": {
+      "32hex": 641,
+      "uuid36": 41
+    },
+    "trailtype_dist": [
+      [
+        "0",
+        "373"
+      ],
+      [
+        "1",
+        "309"
+      ]
+    ],
+    "points": {
+      "rows": 682,
+      "points": 11139,
+      "distinct_point_uuid": 11130,
+      "by_state": {
+        "ZdTrails:BorderWeighing": {
+          "points": 5,
+          "distinct": 5,
+          "formats": {
+            "uuid36": 5
+          }
+        },
+        "ZdTrails:FeeRecord": {
+          "points": 5769,
+          "distinct": 5765,
+          "formats": {
+            "32hex": 5769
+          }
+        },
+        "ZdTrails:GantryCapture": {
+          "points": 4618,
+          "distinct": 4614,
+          "formats": {
+            "uuid36": 4618
+          }
+        },
+        "ZdTrails:ProvCapture": {
+          "points": 6,
+          "distinct": 6,
+          "formats": {
+            "uuid36": 6
+          }
+        },
+        "ZdTrails:ServiceArea": {
+          "points": 2,
+          "distinct": 2,
+          "formats": {
+            "uuid36": 2
+          }
+        },
+        "ZdTrails:StationCapture": {
+          "points": 739,
+          "distinct": 738,
+          "formats": {
+            "uuid36": 739
+          }
+        }
+      },
+      "keys": [
+        "captureTime",
+        "lat",
+        "locationCode",
+        "locationId",
+        "lon",
+        "orgCode",
+        "pileNo",
+        "platenumber",
+        "pointUuid",
+        "sectionCode",
+        "stateType"
+      ]
+    }
+  },
+  "keys": {
+    "fee_records_01.cid": {
+      "rows_total": 1016,
+      "nonnull": 816,
+      "distinct": 816,
+      "formats": {
+        "32hex": 816
+      },
+      "samples": [
+        "7cd6811160cd4886bb5e85c678d75509",
+        "1bcb5d62c5da425581afdae98b31e205",
+        "b29c91ae837c457db627596144a34f41"
+      ]
+    },
+    "fee_station_enter_01.cid": {
+      "rows_total": 317,
+      "nonnull": 117,
+      "distinct": 117,
+      "formats": {
+        "32hex": 117
+      },
+      "samples": [
+        "08b6066ccfd34b088a32a01baab39a5e",
+        "93496e7ad14f4ff5a20569b8a5c5e641",
+        "3a7a8c3c275044cb85a906bd6b877849"
+      ]
+    },
+    "fee_station_exit_01.cid": {
+      "rows_total": 270,
+      "nonnull": 70,
+      "distinct": 70,
+      "formats": {
+        "32hex": 70
+      },
+      "samples": [
+        "931943d4f03e42c9a1ccaafda47b7e02",
+        "ac4b22f7bde6404c8613b52926832e87",
+        "24b34badeb6a46bfaf6e6964faa522d2"
+      ]
+    },
+    "gantry.datauuid": {
+      "rows_total": 936,
+      "nonnull": 900,
+      "distinct": 900,
+      "formats": {
+        "uuid36": 900
+      },
+      "samples": [
+        "699d8ba9-c265-4e4c-be87-cdac25dcc91a",
+        "2032ee2a-e09a-40f5-80d2-fbcbccb2c85f",
+        "7d34d00a-2536-4509-be09-e438484ffcfb"
+      ]
+    },
+    "prov.datauuid": {
+      "rows_total": 356,
+      "nonnull": 356,
+      "distinct": 356,
+      "formats": {
+        "uuid36": 356
+      },
+      "samples": [
+        "6cf53643-0190-4d06-8db3-6e8d60e23742",
+        "8a0ba0dc-0ea8-4ca3-9742-3b390561df57",
+        "16c880b7-4e0f-4bd2-a376-6f9b4b91e4dd"
+      ]
+    },
+    "prov.guid": {
+      "rows_total": 356,
+      "nonnull": 356,
+      "distinct": 356,
+      "formats": {
+        "other": 356
+      },
+      "samples": [
+        "20250909094657_AC42268DB7F985D85D7BC4F75C5CBAA6",
+        "20250909094701_A48EB1C1316D9BCA47386549BDBF1CAB",
+        "20250909101007_0824A1096A2C2CDE4D51A5ABD3757DB7"
+      ]
+    },
+    "station.datauuid": {
+      "rows_total": 851,
+      "nonnull": 851,
+      "distinct": 851,
+      "formats": {
+        "uuid36": 851
+      },
+      "samples": [
+        "5bd84494-bb87-402d-b020-536de1adbef8",
+        "8584209c-8cc7-41cd-bc0f-74ec99cfaebc",
+        "5db1e5a7-e747-42d8-9a53-3b7baac424fd"
+      ]
+    },
+    "weight.datauuid": {
+      "rows_total": 300,
+      "nonnull": 300,
+      "distinct": 300,
+      "formats": {
+        "uuid36": 300
+      },
+      "samples": [
+        "18f8e2af-6ebe-4b33-8f37-a688f441de37",
+        "7379e7aa-e325-449b-9728-b8f6940c77f1",
+        "67fb6580-6b8a-4649-abd7-632dc71c4799"
+      ]
+    },
+    "service_area.datauuid": {
+      "rows_total": 3,
+      "nonnull": 3,
+      "distinct": 3,
+      "formats": {
+        "other": 3
+      },
+      "samples": [
+        "uuid-fwq-20251023001",
+        "uuid-fwq-20251023002",
+        "uuid-fwq-20251023003"
+      ]
+    }
+  },
+  "v1_version_sample": [
+    [
+      "7",
+      "0",
+      "2025-09-09 21:22:13",
+      "2025-09-09 21:47:58",
+      "2025-09-12 14:23:58.021"
+    ],
+    [
+      "8",
+      "0",
+      "2025-09-09 21:22:13",
+      "2025-09-09 21:47:58",
+      "2025-09-12 14:23:58.021"
+    ],
+    [
+      "9",
+      "0",
+      "2025-09-09 21:22:13",
+      "2025-09-09 21:47:58",
+      "2025-09-12 14:23:58.021"
+    ],
+    [
+      "10",
+      "0",
+      "2025-09-09 21:22:13",
+      "2025-09-09 21:47:58",
+      "2025-09-12 14:23:58.021"
+    ],
+    [
+      "11",
+      "0",
+      "2025-09-09 21:22:13",
+      "2025-09-09 21:47:58",
+      "2025-09-12 14:23:58.021"
+    ]
+  ],
+  "point_uuid_key_hits": {
+    "v1": {
+      "station.datauuid": {
+        "points": 3188,
+        "nonnull": 3158,
+        "hit": 1184,
+        "guid_hit": 0
+      },
+      "gantry.datauuid": {
+        "points": 3437,
+        "nonnull": 3432,
+        "hit": 700,
+        "guid_hit": 0
+      },
+      "prov.datauuid": {
+        "points": 423,
+        "nonnull": 423,
+        "hit": 143,
+        "guid_hit": 0
+      },
+      "weight.datauuid": {
+        "points": 3,
+        "nonnull": 3,
+        "hit": 3,
+        "guid_hit": 0
+      },
+      "fee_records_01.cid": {
+        "points": 642,
+        "nonnull": 642,
+        "hit": 498,
+        "guid_hit": 0
+      },
+      "fee_station_exit_01.cid": {
+        "points": 153,
+        "nonnull": 153,
+        "hit": 124,
+        "guid_hit": 0
+      },
+      "fee_station_enter_01.cid": {
+        "points": 387,
+        "nonnull": 387,
+        "hit": 298,
+        "guid_hit": 0
+      },
+      "service_area.datauuid": {
+        "points": 54,
+        "nonnull": 0,
+        "hit": 0,
+        "guid_hit": 0
+      }
+    },
+    "v2": {
+      "fee_records_01.cid": {
+        "points": 5769,
+        "nonnull": 5769,
+        "hit": 318,
+        "guid_hit": 0
+      },
+      "gantry.datauuid": {
+        "points": 4618,
+        "nonnull": 4618,
+        "hit": 234,
+        "guid_hit": 0
+      },
+      "station.datauuid": {
+        "points": 739,
+        "nonnull": 739,
+        "hit": 90,
+        "guid_hit": 0
+      },
+      "prov.datauuid": {
+        "points": 6,
+        "nonnull": 6,
+        "hit": 0,
+        "guid_hit": 0
+      },
+      "weight.datauuid": {
+        "points": 5,
+        "nonnull": 5,
+        "hit": 0,
+        "guid_hit": 0
+      },
+      "service_area.datauuid": {
+        "points": 2,
+        "nonnull": 2,
+        "hit": 0,
+        "guid_hit": 0
+      }
+    }
+  }
+}
