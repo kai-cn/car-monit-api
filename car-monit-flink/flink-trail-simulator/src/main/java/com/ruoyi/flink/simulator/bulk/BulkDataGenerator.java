@@ -21,6 +21,7 @@ import com.ruoyi.flink.common.model.EnterExitInfo;
 import com.ruoyi.flink.common.model.TrailPoint;
 import com.ruoyi.flink.common.model.TrailTypePolicy;
 import com.ruoyi.flink.common.network.RoadNetwork;
+import com.ruoyi.flink.common.time.FastTime;
 import com.ruoyi.flink.common.time.TimeSupport;
 import com.ruoyi.flink.common.util.Hashing;
 import com.ruoyi.flink.simulator.gen.EventFactory;
@@ -1171,6 +1172,12 @@ public class BulkDataGenerator {
                         && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_EXIT) {
                     continue;
                 }
+                // 省界抓拍 95% 抽样（确定性）：未发生的抓拍不产轨迹点，保证轨迹点必有对应流水
+                if (point.getKind() == com.ruoyi.flink.simulator.gen.TripPoint.Kind.BORDER
+                        && !EventFactory.provCaptured(plan.getVehicle().getPlateCore(),
+                                point.getGantry().getCode(), point.getTime())) {
+                    continue;
+                }
                 TrailPoint tp = pointAt(used++);
                 fill(tp, plan, point);
                 points.add(tp);
@@ -1221,25 +1228,34 @@ public class BulkDataGenerator {
         }
 
         /**
-         * opt2 轨迹行：按列名写入 {@code zdata_trail_fitting}（19 列），
-         * 轨迹点走 codec v2（delta + varint）二进制，cid 为 16 字节原始 md5。
+         * opt2 轨迹行：按列名写入 {@code zdata_trail_fitting}（19 列 + 版本列），
+         * 轨迹点走 codec v3（8 态），cid 为 16 字节原始 md5（= md5(plate|最早点 sourceKey)，
+         * 与实时链路 TraitAggregateFunction 的锚点规则一致，不再叠 |rowId 造成重放漂移）。
          */
-        private boolean writeOpt2(CopyRowWriter writer, TripPlan plan, String cid) throws Exception {
+        private boolean writeOpt2(CopyRowWriter writer, TripPlan plan, String ignoredCid) throws Exception {
             long rowId = opt2IdSeq.incrementAndGet();
-            // 主键/唯一键防撞：cid 叠加全局唯一 rowId 摘要，避免同车同秒行程重复导致 COPY 唯一约束失败
-            byte[] cidBytes = Hashing.md5Bytes(cid + "|" + rowId);
-            if (cidBytes == null) {
-                return false;
-            }
-            byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV2(points, opt2Context.resolver);
+            byte[] blob = TrailPointBinaryCodec.encodeTrailPointsV3(points, opt2Context.resolver);
             int pointCount = blob.length > 1 ? (blob[1] & 0xFF) : 0;
             if (pointCount < 2) {
                 return false;
             }
             VehicleProfile vehicle = plan.getVehicle();
+            // cid 锚点必须取「编码后真正落库的最早一点」：无法定位的点会被编码器丢弃，
+            // 若用丢弃前的首点做锚点，cid 就无法由轨迹点集合复算（实测 233/10000 条对不上）。
+            List<TrailPointBinaryCodec.BinaryPoint> encoded =
+                    TrailPointBinaryCodec.decodeAny(blob);
+            String anchorUuid = anchorUuidOf(encoded.get(0));
+            byte[] cidBytes = TrailPointBinaryCodec.parseUuid16(
+                    Hashing.trailCid(vehicle.getPlateCore(), anchorUuid));
+            if (cidBytes == null) {
+                return false;
+            }
             Payload p = opt2Payload;
             p.reset();
             p.put("big_id", rowId);
+            // 67 号版本管理：批量造数产物为首次发布版本（version_no=1），updated_at 记生成时刻
+            p.put("version_no", (short) 1);
+            p.put("updated_at", Instant.now());
             p.put("extime", plan.getExitTime());
             p.put("entime", plan.getEntryTime());
             p.put("en_station_id", opt2Context.tollByCode.get(plan.getEntryToll().getCode()));
@@ -1265,19 +1281,19 @@ public class BulkDataGenerator {
         private void fill(TrailPoint tp, TripPlan plan, com.ruoyi.flink.simulator.gen.TripPoint point) {
             tp.setCaptureTime(point.getTime());
             tp.setPlateNumber(plan.getVehicle().getPlateNumber());
-            tp.setStateType(stateTypeOf(point));
-            // 加入行程盐（进站毫秒）：只用车牌+时刻+类型时，同一辆车在同一天同一秒进入同一站的两个行程
-            // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
-            // UUIDv7（fromSeed 保留轨迹点幂等性）：高 48 位嵌入抓拍毫秒时间，
-            // 低 74 位由车牌/行程盐/时刻/类型哈希得到，重放一致且时间有序。
+            StateType stateType = stateTypeOf(point);
+            tp.setStateType(stateType);
+            // 标识契约（67/68 号）：轨迹点 pointUuid == 对应流水的业务键（收费三表 cid / 抓拍五表 datauuid），
+            // 与 EventFactory 用同一自然键（类型|车牌|位置|行程点基准时间）推导，不再自造 UUID。
+            String key = stateType.code() + "|" + plan.getVehicle().getPlateCore() + "|"
+                    + eventLocationKey(point) + "|" + FastTime.dbTime(point.getTime());
+            String pointUuid = (stateType == StateType.FEE_STATION_ENTER
+                    || stateType == StateType.FEE_STATION_EXIT || stateType == StateType.FEE_RECORD)
+                    ? Hashing.md5Hex(key)
+                    : com.ruoyi.flink.common.util.UuidV7.fromSeed(
+                            point.getTime().toEpochMilli(), key).toString();
+            tp.setPointUuid(pointUuid);
             String locCode = locationCodeOf(point);
-            // 种子串必须带 locationCode：省界成对门架同一毫秒经过时，仅用
-            // plate|salt|ms|kind 会生成相同 UUID（实测 5654 点里 44 个重复）。
-            tp.setPointUuid(com.ruoyi.flink.common.util.UuidV7.fromSeed(
-                    point.getTime().toEpochMilli(),
-                    plan.getVehicle().getPlateCore() + "|" + plan.getSalt()
-                            + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()
-                            + "|" + locCode).toString());
             tp.setLocationCode(locCode);
             tp.setLocationId(locationIdOf(point));
             tp.setSectionCode(sectionOf(point));
@@ -2039,6 +2055,41 @@ public class BulkDataGenerator {
             default:
                 return StateType.GANTRY_CAPTURE;
         }
+    }
+
+    /** 与 EventFactory 完全一致的位置片段（用于自然键，不含前缀差异与随机量）。 */
+    private String eventLocationKey(com.ruoyi.flink.simulator.gen.TripPoint point) {
+        switch (point.getKind()) {
+            case TOLL_ENTRY:
+                return "s:" + point.getToll().getCode() + "|in";
+            case TOLL_EXIT:
+                return "s:" + point.getToll().getCode() + "|out";
+            case SERVICE:
+                return "sv:" + point.getService().getCode();
+            default:
+                return "g:" + point.getGantry().getCode();
+        }
+    }
+
+    /**
+     * 编码后首点的 sourceKey 文本形态（收费三态 32hex、其余 uuid36），与实时链路 EnvelopeParser 一致。
+     */
+    private static String anchorUuidOf(TrailPointBinaryCodec.BinaryPoint point) {
+        byte[] uuid = point.getUuid16();
+        char[] hex = new char[uuid.length * 2];
+        final char[] digits = "0123456789abcdef".toCharArray();
+        for (int i = 0; i < uuid.length; i++) {
+            int v = uuid[i] & 0xFF;
+            hex[i * 2] = digits[v >>> 4];
+            hex[i * 2 + 1] = digits[v & 0x0F];
+        }
+        String h = new String(hex);
+        int idx = point.getState();
+        if (idx == 0 || idx == 6 || idx == 7) {
+            return h;
+        }
+        return h.substring(0, 8) + "-" + h.substring(8, 12) + "-" + h.substring(12, 16)
+                + "-" + h.substring(16, 20) + "-" + h.substring(20);
     }
 
     private String locationCodeOf(com.ruoyi.flink.simulator.gen.TripPoint point) {

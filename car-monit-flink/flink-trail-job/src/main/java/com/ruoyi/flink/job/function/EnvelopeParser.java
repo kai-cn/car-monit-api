@@ -264,33 +264,32 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         }
     }
 
+    /**
+     * sourceKey（pointUuid 同源，67 号标识契约）：收费三表取 cid，抓拍/称重/服务区取 datauuid；
+     * big_id 是入库时刻的雪花值、guid 是设备侧辅键，均不得作为轨迹点键。
+     * 保留旧字段作兜底只为兼容 cid 非空的 legacy 存量（空值走 DLQ）。
+     */
     private String[] sourceKeyFields(StateType type) {
         switch (type) {
+            case FEE_RECORD:
+                return new String[]{"cid", "tradeid", "passid"};
             case FEE_STATION_ENTER:
             case FEE_STATION_EXIT:
-                return new String[]{"id", "passid"};
-            case BORDER_WEIGHING:
-            case SERVICE_AREA_CAPTURE:
-                return new String[]{"datauuid", "big_id"};
+                return new String[]{"cid", "id", "passid"};
             case PROV_CAPTURE:
-                return new String[]{"big_id", "guid", "datauuid"};
+                return new String[]{"datauuid", "big_id"};
             default:
-                return new String[]{"big_id", "datauuid"};
+                return new String[]{"datauuid", "big_id"};
         }
     }
 
     private String[] pointUuidFields(StateType type) {
         switch (type) {
-            case GANTRY_CAPTURE:
-            case STATION_CAPTURE:
-                return new String[]{"datauuid", "big_id"};
-            case PROV_CAPTURE:
-                return new String[]{"guid", "datauuid", "big_id"};
             case FEE_RECORD:
-                return new String[]{"big_id", "tradeid", "passid"};
+                return new String[]{"cid", "tradeid", "passid"};
             case FEE_STATION_ENTER:
             case FEE_STATION_EXIT:
-                return new String[]{"id", "passid"};
+                return new String[]{"cid", "id", "passid"};
             default:
                 return new String[]{"datauuid", "big_id"};
         }

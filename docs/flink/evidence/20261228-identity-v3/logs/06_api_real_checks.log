@@ -1,0 +1,9 @@
+PASS gantry_capture_list status=200 total=936 rows=5
+PASS gantry_capture_bigid_is_string bigId=248344978915328004
+PASS fee_record_list status=200 total=369 rows=5
+PASS history_trail_list status=200 total=682 rows=5
+PASS history_trail_detail cid=702d90c187764e0fbbfe1ccaf4d32af0 status=200
+PASS trail_point_endpoint status=200
+PASS realtime_trail_query status=200 points=0
+
+7/7 passed

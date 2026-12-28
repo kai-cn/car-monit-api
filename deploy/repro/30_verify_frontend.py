@@ -152,17 +152,29 @@ def main():
 
         # ---------- 详情链路（前端域下走代理取收费流水详情，校验 bigId 字符串与金额分） ----------
         token = next((c['value'] for c in ctx.cookies() if c['name'].endswith('-token')), '')
+        # 从当前列表动态取一条真实 bigId（避免硬编码 ID 在新数据集下 404/空数据）
+        listing = page.evaluate("""async (token) => {
+            const r = await fetch('/dev-api/base/feerecords/list?pageNum=1&pageSize=1'
+                + '&inApplyTime1=' + encodeURIComponent('2025-09-01 00:00:00')
+                + '&inApplyTime2=' + encodeURIComponent('2025-11-30 00:00:00'),
+                {headers: {'Authorization': 'Bearer ' + token}});
+            return await r.json();
+        }""", token)
+        rows = (listing or {}).get('rows') or []
+        big_id_real = str(rows[0].get('bigId')) if rows else ''
         detail = page.evaluate("""async ({bigId, token}) => {
             const r = await fetch('/dev-api/base/feerecords/' + bigId, {
                 headers: {'Authorization': 'Bearer ' + token}
             });
             return {status: r.status, body: await r.json()};
-        }""", {'bigId': '990000000000000001', 'token': token})
+        }""", {'bigId': big_id_real, 'token': token})
         d = (detail.get('body') or {}).get('data') or {}
+        exp = rows[0] if rows else {}
         check('前端代理取收费详情(bigId字符串+金额分+车牌颜色)',
               detail.get('status') == 200 and isinstance(d.get('bigId'), str)
-              and d.get('payfee') == 95 and d.get('discountfee') == 5
-              and d.get('vehicleplate') == '赣TEST01' and d.get('plateColorName') == '黄色',
+              and d.get('payfee') == exp.get('payfee') and d.get('discountfee') == exp.get('discountfee')
+              and d.get('vehicleplate') == exp.get('vehicleplate')
+              and d.get('plateColorName') == exp.get('plateColorName'),
               f'status={detail.get("status")} bigId={d.get("bigId")} type={type(d.get("bigId")).__name__} '
               f'payfee={d.get("payfee")} discountfee={d.get("discountfee")} '
               f'plate={d.get("vehicleplate")} color={d.get("plateColorName")}')

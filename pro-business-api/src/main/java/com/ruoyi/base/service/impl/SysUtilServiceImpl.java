@@ -1234,16 +1234,16 @@ public class SysUtilServiceImpl implements ISysUtilService {
                 stationCaptureUUids += pointUuid + ",";
                 break;
             case FeeRecord:
-                // 卡口流水
-                // feeRecordUUids += pointUuid + ",";
+                // 卡口流水（67 号标识契约：收费三表 pointUuid=cid，已建 cid 唯一索引可回查）
+                feeRecordUUids += pointUuid + ",";
                 break;
             case FeeStationEnter:
                 // 收费站入口流水
-                // feeStationEnterUUids += pointUuid + ",";
+                feeStationEnterUUids += pointUuid + ",";
                 break;
             case FeeStationExit:
                 // 收费站出口流水
-                // feeStationExitUUids += pointUuid + ",";
+                feeStationExitUUids += pointUuid + ",";
                 break;
         }
 

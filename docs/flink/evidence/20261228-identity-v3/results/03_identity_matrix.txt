@@ -1,0 +1,37 @@
+Pager usage is off.
+Timing is off.
+psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:6: NOTICE:  schema "pg_temp" does not exist, skipping
+DROP TABLE
+SELECT 122973
+psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:16: NOTICE:  table "keys" does not exist, skipping
+DROP TABLE
+SELECT 338000
+ metric | total  | distinct_pu | dup_pu 
+--------+--------+-------------+--------
+ points | 122973 |      122973 |      0
+(1 row)
+
+            state            | points | hit_own | hit_cross | hit_pct 
+-----------------------------+--------+---------+-----------+---------
+ ZdTrails:FeeStationEnter    |   9767 |    9767 |         0 |  100.00
+ ZdTrails:FeeStationExit     |   9758 |    9758 |         0 |  100.00
+ ZdTrails:GantryCapture      |  61620 |   61620 |         0 |  100.00
+ ZdTrails:ProvCapture        |  41010 |   41010 |         0 |  100.00
+ ZdTrails:ServiceAreaCapture |    818 |     818 |         0 |  100.00
+(5 rows)
+
+  metric   | hits 
+-----------+------
+ guid_hits |    0
+(1 row)
+
+   metric    | trails | exact_match 
+-------------+--------+-------------
+ cid_formula |  10000 |       10000
+(1 row)
+
+      metric      | version_no | rows  
+------------------+------------+-------
+ version_baseline |          1 | 10000
+(1 row)
+

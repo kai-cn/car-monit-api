@@ -166,7 +166,7 @@ class TrailFittingJdbcSinkLiveIT {
                 }
             }
 
-            // 4) 幂等重写：同 cid 再写一次（带跨月 previousExtime 触发 D 事件），主表仍只有 1 行
+            // 4) 重放同一事件集（点集完全一致）：判 REPLAY —— 不删不插、version_no 不递增、不产空版本
             row.setPreviousExtime(Instant.parse("2025-10-31T02:30:00Z"));
             TrailFittingJdbcSink sink2 = new TrailFittingJdbcSink(options);
             sink2.initForTest(0);
@@ -174,22 +174,72 @@ class TrailFittingJdbcSinkLiveIT {
             sink2.close();
 
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT count(*) FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
+                    "SELECT count(*), max(version_no) FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     assertEquals(1, rs.getInt(1), "同 cid 重写应幂等（旧行先删再插）");
+                    assertEquals(1, rs.getInt(2), "重放不递增版本");
                 }
             }
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT count(*) FROM jl_data01.search_sync_outbox WHERE pk = ? AND op = 3")) {
+                    "SELECT count(*) FROM jl_data01.zdata_trail_fitting_patch WHERE cid = ?::uuid")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
-                    assertEquals(1, rs.getInt(1), "跨月修订应补一条 op=D（码值 3）事件");
+                    assertEquals(0, rs.getInt(1), "REPLAY 不产生 patch 版本");
                 }
             }
             assertTrue(outboxId > 0);
+
+            // 5) 补点（点集为超集）：version_no 1→2、写 patch 增量行（added=1/removed=0）、
+            //    锚点表落行，当前态仍只有 1 行（旧行按锚点窗口删除后重插）
+            String[] withLatePoint = new String[row.getTrailpoints().length + 1];
+            System.arraycopy(row.getTrailpoints(), 0, withLatePoint, 0, row.getTrailpoints().length);
+            withLatePoint[withLatePoint.length - 1] =
+                    "{\"captureTime\":\"2026-12-26T10:25:00.000+08:00\",\"stateType\":\"ZdTrails:StationCapture\","
+                            + "\"platenumber\":\"赣K05828\",\"locationId\":\"G1517360580030\","
+                            + "\"locationCode\":\"station:G1517360580030\","
+                            + "\"pointUuid\":\"1b2c3d4e-5f60-4712-8899-aabbccddeeff\",\"direction\":true}";
+            row.setTrailpoints(withLatePoint);
+            TrailFittingJdbcSink sink3 = new TrailFittingJdbcSink(options);
+            sink3.initForTest(0);
+            sink3.write(row, null);
+            sink3.close();
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT count(*), max(version_no), max(point_count) FROM jl_data01.zdata_trail_fitting"
+                            + " WHERE cid = decode(?, 'hex')")) {
+                ps.setString(1, cidHex);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    assertEquals(1, rs.getInt(1), "补点后当前态仍应只有 1 行");
+                    assertEquals(2, rs.getInt(2), "补点应递增版本号");
+                    assertEquals(3, rs.getInt(3));
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT version_no, reason, removed_count, added_count,"
+                            + " jsonb_array_length(jl_data01.opt2_trailpoints_json(added_points, NULL)::jsonb)"
+                            + " FROM jl_data01.zdata_trail_fitting_patch WHERE cid = ?::uuid")) {
+                ps.setString(1, cidHex);
+                try (ResultSet rs = ps.executeQuery()) {
+                    assertTrue(rs.next(), "补点应写 patch 增量行");
+                    assertEquals(2, rs.getInt(1));
+                    assertEquals("LATE_POINT", rs.getString(2));
+                    assertEquals(0, rs.getInt(3));
+                    assertEquals(1, rs.getInt(4));
+                    assertEquals(1, rs.getInt(5), "patch 只存新增点");
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT count(*) FROM jl_data01.zdata_trail_cid_anchor WHERE cid = ?::uuid")) {
+                ps.setString(1, cidHex);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    assertEquals(1, rs.getInt(1), "锚点表应落一行");
+                }
+            }
         } finally {
             try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
                 cleanup(conn, cidHex);
@@ -226,6 +276,16 @@ class TrailFittingJdbcSinkLiveIT {
         }
         try (PreparedStatement ps = conn.prepareStatement(
                 "DELETE FROM jl_data01.search_sync_outbox WHERE pk = ?")) {
+            ps.setString(1, cidHex);
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM jl_data01.zdata_trail_fitting_patch WHERE cid = ?::uuid")) {
+            ps.setString(1, cidHex);
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM jl_data01.zdata_trail_cid_anchor WHERE cid = ?::uuid")) {
             ps.setString(1, cidHex);
             ps.executeUpdate();
         }

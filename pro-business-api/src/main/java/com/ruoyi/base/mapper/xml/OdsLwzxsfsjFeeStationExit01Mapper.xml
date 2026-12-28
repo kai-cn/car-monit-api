@@ -142,6 +142,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
         <include refid="opt2From"/>
         <where>
             <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="cid != null and cid != ''"> and t.cid = #{cid}::uuid</if>
             <if test="entime != null"> and (t.entime) = #{entime}</if>
             <if test="extime != null"> and (t.extime) = #{extime}</if>
             <if test="receivetime != null"> and (t.receivetime) = #{receivetime}</if>

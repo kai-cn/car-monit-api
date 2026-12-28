@@ -183,7 +183,7 @@ def main():
           and str(d.get('vehicletype')) == str(r[2]) and d.get('transfee') == r[3]
           and d.get('terminalno') == format(int(r[4]), '012X')
           and d.get('terminaltransno') == format(int(r[5]), '08X')
-          and d.get('enlanetype') == format(int(r[6]), '02X') and d.get('cid') == r[7],
+          and d.get('enlanetype') == format(int(r[6]), '02X') and str(d.get('cid')) == str(r[7]),
           f'http={st} code={body.get("code")} api={{vehicleclass:{d.get("vehicleclass")},transfee:{d.get("transfee")},terminalno:{d.get("terminalno")},cid:{d.get("cid")}}}')
 
     cur.execute('''select m.big_id, m.trans_fee, e.card_id, e.tac, e.vcount, e.vehicle_sign, e.vehicle_sign_id

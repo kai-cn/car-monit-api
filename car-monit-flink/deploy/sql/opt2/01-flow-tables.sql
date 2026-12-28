@@ -147,7 +147,8 @@ CREATE TABLE IF NOT EXISTS "ods_lwzxsfsj_fee_records_01" (
   "rate_fit_count" smallint,
   "rate_version" smallint,
   "grade_level" smallint,
-  "plate" varchar(16)
+  "plate" varchar(16),
+  "cid" uuid
 );
 COMMENT ON TABLE "ods_lwzxsfsj_fee_records_01" IS '收费流水（opt2 紧凑字段设计；DDL 见 deploy/sql/opt2/01-flow-tables.sql）';
 
@@ -172,7 +173,8 @@ CREATE TABLE IF NOT EXISTS "ods_lwzxsfsj_fee_station_enter_01" (
   "grade_level" smallint,
   "terminal_no" integer,
   "terminal_trans_no" integer,
-  "plate" varchar(16)
+  "plate" varchar(16),
+  "cid" uuid
 );
 COMMENT ON TABLE "ods_lwzxsfsj_fee_station_enter_01" IS '入口站流水（opt2 紧凑字段设计；DDL 见 deploy/sql/opt2/01-flow-tables.sql）';
 
@@ -209,7 +211,8 @@ CREATE TABLE IF NOT EXISTS "ods_lwzxsfsj_fee_station_exit_01" (
   "prov_trans_count" smallint,
   "terminal_no" integer,
   "terminal_trans_no" integer,
-  "plate" varchar(16)
+  "plate" varchar(16),
+  "cid" uuid
 );
 COMMENT ON TABLE "ods_lwzxsfsj_fee_station_exit_01" IS '出口站流水（opt2 紧凑字段设计；DDL 见 deploy/sql/opt2/01-flow-tables.sql）';
 

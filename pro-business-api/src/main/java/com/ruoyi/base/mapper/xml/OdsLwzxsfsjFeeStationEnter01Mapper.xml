@@ -76,6 +76,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01 t
         <include refid="opt2From"/>
         <where>
             <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="cid != null and cid != ''"> and t.cid = #{cid}::uuid</if>
             <if test="enaxlecount != null"> and (t.axle_count) = #{enaxlecount}</if>
             <if test="entime != null"> and (t.entime) = #{entime}</if>
             <if test="entolllaneid != null and entolllaneid != ''"> and ((t.entry_lane_id::text))::text = #{entolllaneid}</if>

@@ -51,6 +51,9 @@ END $$;
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_time ON "ods_lwzxsfsj_fee_records_01" (transtime);
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_plate_time ON "ods_lwzxsfsj_fee_records_01" (plate, transtime);
 CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_gantry_time ON "ods_lwzxsfsj_fee_records_01" (gantry_id, transtime);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_fee_cid ON "ods_lwzxsfsj_fee_records_01" (cid) WHERE cid IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_enter_cid ON "ods_lwzxsfsj_fee_station_enter_01" (cid) WHERE cid IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_exit_cid ON "ods_lwzxsfsj_fee_station_exit_01" (cid) WHERE cid IS NOT NULL;
 
 -- 入口站流水
 

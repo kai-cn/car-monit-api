@@ -461,6 +461,7 @@ public final class Opt2OdsMapper {
                 m.put("terminal_trans_no", hexBigint(lower.get("terminaltransno")));
                 m.put("plate", plate16(beforeUnderscore(str(firstNonNull(lower,
                         "identifyvehicleid", "vehicleid", "envehicleid", "platenumber")))));
+                m.put("cid", left(btrim(str(lower.get("cid"))), 36));
                 break;
             case FEE_STATION_EXIT:
                 m.put("entime", ts(first(lower, "entime", "entimeunix")));
@@ -497,6 +498,7 @@ public final class Opt2OdsMapper {
                         "exvehicleid", "envehicleid", "identifyvehicleid", "platenumber")))));
                 m.put("en_axle_count", i16(lower.get("enaxlecount"), true));
                 m.put("obu_id", obuId(dict, lower));
+                m.put("cid", left(btrim(str(lower.get("cid"))), 36));
                 break;
             case BORDER_WEIGHING:
                 m.put("datauuid", datauuid);

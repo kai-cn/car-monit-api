@@ -134,12 +134,15 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
     public void processElement(StandardEvent event, Context ctx, Collector<TrailFittingRow> out) throws Exception {
         long now = ctx.timerService().currentProcessingTime();
 
-        Long seen = dedupState.get(event.getPointUuid());
+        // 去重键取「车牌 + sourceKey」：sourceKey 即 pointUuid（收费三表=cid、抓拍五表=datauuid），
+        // 确定性生成，重放同一事件集天然命中；补点是新 sourceKey，不受影响。
+        String dedupKey = event.getPlateKey() + "|" + event.getPointUuid();
+        Long seen = dedupState.get(dedupKey);
         if (seen != null) {
             duplicateCounter.inc();
             return;
         }
-        dedupState.put(event.getPointUuid(), event.getCaptureTime().toEpochMilli());
+        dedupState.put(dedupKey, event.getCaptureTime().toEpochMilli());
 
         TrailMeta meta = metaState.value();
         if (meta == null) {
@@ -227,11 +230,41 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         meta.setPlateKey(event.getPlateKey());
         meta.setPlateNumber(event.getPlateRaw());
         meta.setFirstPointUuid(event.getPointUuid());
-        meta.setCid(Hashing.trailCid(event.getPlateKey(), event.getPointUuid()));
+        // cid 不在此处定型：要按 captureTime 排序后的最小 sourceKey 取锚点（见 publish 的 anchorCid），
+        // 首次发布后冻结，补点/重放不再重算（67 号标识契约）。
         meta.setStartTime(event.getCaptureTime());
         meta.setLastPointTime(event.getCaptureTime());
         meta.setTrailType(0);
         return meta;
+    }
+
+    /**
+     * 行程 cid 锚点：按 captureTime 升序取首点，同时间取 sourceKey 字典序最小；
+     * 与到达顺序无关，因此乱序到达 / 重放得到同一 cid。
+     */
+    private static String anchorCid(TrailMeta meta, List<TrailPoint> points) {
+        TrailPoint anchor = null;
+        for (TrailPoint p : points) {
+            if (p.getCaptureTime() == null) {
+                continue;
+            }
+            if (anchor == null) {
+                anchor = p;
+                continue;
+            }
+            int cmp = p.getCaptureTime().compareTo(anchor.getCaptureTime());
+            if (cmp < 0) {
+                anchor = p;
+            } else if (cmp == 0) {
+                String ua = p.getPointUuid() == null ? "" : p.getPointUuid();
+                String ub = anchor.getPointUuid() == null ? "" : anchor.getPointUuid();
+                if (ua.compareTo(ub) < 0) {
+                    anchor = p;
+                }
+            }
+        }
+        String key = anchor == null ? meta.getFirstPointUuid() : anchor.getPointUuid();
+        return Hashing.trailCid(meta.getPlateKey(), key);
     }
 
     private boolean shouldSplit(TrailMeta meta, StandardEvent event) {
@@ -379,6 +412,10 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         List<TrailPoint> points = readPoints();
         if (points.isEmpty()) {
             return;
+        }
+        // 首次发布定型 cid（锚点=最早点 sourceKey），此后冻结：迟到补点即使时间更早也不改 cid。
+        if (meta.getCid() == null || meta.getPublishedPointCount() == 0) {
+            meta.setCid(anchorCid(meta, points));
         }
         TrailFittingRow row = new TrailFittingRow();
         row.setCid(meta.getCid());

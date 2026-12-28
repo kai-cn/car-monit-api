@@ -1,0 +1,3646 @@
+[
+  {
+    "seed_table": "ods_rt_szdn_snapshot_flow_addcode",
+    "legacy_table": "ods_rt_szdn_snapshot_flow_addcode_legacy",
+    "seed_rows": 120000,
+    "legacy_rows": 936,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "snapshottime",
+        "type": "timestamp without time zone",
+        "legacy_column": "snapshottime",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "receivedtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "receivedtime",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "loadtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "loadtime",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "lon",
+        "type": "integer",
+        "legacy_column": "lon",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "lat",
+        "type": "integer",
+        "legacy_column": "lat",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "device_ip",
+        "type": "integer",
+        "legacy_column": "deviceip",
+        "legacy_derived": false,
+        "seed_nonnull": 68750,
+        "seed_rate": 0.5729,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "siteid",
+        "type": "smallint",
+        "legacy_column": "siteid",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "gantry_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "road_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "section_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "toll_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "org_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "laneid",
+        "type": "smallint",
+        "legacy_column": "laneid",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "plate_color",
+        "type": "smallint",
+        "legacy_column": "platecolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "plate_type",
+        "type": "smallint",
+        "legacy_column": "platetypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "plate_confidence",
+        "type": "smallint",
+        "legacy_column": "plateconfidence",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "car_brand",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "car_color",
+        "type": "smallint",
+        "legacy_column": "carcolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "car_type",
+        "type": "smallint",
+        "legacy_column": "cartypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "direction",
+        "type": "smallint",
+        "legacy_column": "direction",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "gradelevel",
+        "type": "smallint",
+        "legacy_column": "gradelevel",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "datasource",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "cameratype",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "platenumber",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "datauuid",
+        "type": "uuid",
+        "legacy_column": "datauuid",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      },
+      {
+        "column": "snap_picture_path",
+        "type": "character varying",
+        "legacy_column": "snappicturepath",
+        "legacy_derived": false,
+        "seed_nonnull": 120000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 900,
+        "legacy_rate": 0.9615
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+    "legacy_table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy",
+    "seed_rows": 60000,
+    "legacy_rows": 356,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "headcapturetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "headcapturetime",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "sidecapturetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "sidecapturetime",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "tailcapturetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "tailcapturetime",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "uploadtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "uploadtime",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "loadtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "loadtime",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "lon",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "lat",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "device_ip",
+        "type": "integer",
+        "legacy_column": "deviceip",
+        "legacy_derived": false,
+        "seed_nonnull": 289,
+        "seed_rate": 0.0048,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "siteid",
+        "type": "smallint",
+        "legacy_column": "siteid",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "gantry_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "plate_color",
+        "type": "smallint",
+        "legacy_column": "platecolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "tail_plate_color",
+        "type": "smallint",
+        "legacy_column": "tailplatecolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "speed",
+        "type": "smallint",
+        "legacy_column": "speed",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "car_model_code",
+        "type": "smallint",
+        "legacy_column": "carmodelscode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "car_class",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 0,
+        "seed_rate": 0.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "axle_count",
+        "type": "smallint",
+        "legacy_column": "axlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "car_weight",
+        "type": "smallint",
+        "legacy_column": "carweight",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 0,
+        "legacy_rate": 0.0
+      },
+      {
+        "column": "car_length",
+        "type": "smallint",
+        "legacy_column": "carlength",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "car_height",
+        "type": "smallint",
+        "legacy_column": "carhight",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 353,
+        "legacy_rate": 0.9916
+      },
+      {
+        "column": "wheel_base",
+        "type": "smallint",
+        "legacy_column": "wheelbase",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "wheel_count",
+        "type": "smallint",
+        "legacy_column": "wheelcount",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "head_lane",
+        "type": "smallint",
+        "legacy_column": "headlanecode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "tail_lane",
+        "type": "smallint",
+        "legacy_column": "taillanecode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 0,
+        "legacy_rate": 0.0
+      },
+      {
+        "column": "side_lane",
+        "type": "smallint",
+        "legacy_column": "sidelanecode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "head_direction",
+        "type": "smallint",
+        "legacy_column": "headdrivingdirectioncode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "side_direction",
+        "type": "smallint",
+        "legacy_column": "sidedrivingdirectioncode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "datasource",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "result_type",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "cover",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "env_state",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "avg_authority",
+        "type": "smallint",
+        "legacy_column": "averageauthoritative",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "first_authority",
+        "type": "smallint",
+        "legacy_column": "firstauthoritative",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": "gradelevel",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "platenumber",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "tail_plate",
+        "type": "character varying",
+        "legacy_column": "tailplatenumber",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 0,
+        "legacy_rate": 0.0
+      },
+      {
+        "column": "guid",
+        "type": "uuid",
+        "legacy_column": "guid",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "datauuid",
+        "type": "uuid",
+        "legacy_column": "datauuid",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "special_vehicle",
+        "type": "smallint",
+        "legacy_column": "specialvehicle",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "side_scene_type",
+        "type": "smallint",
+        "legacy_column": "sidescenetypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "head_scene_type",
+        "type": "smallint",
+        "legacy_column": "headscenetypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "head_image",
+        "type": "character varying",
+        "legacy_column": "headimage",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_image",
+        "type": "character varying",
+        "legacy_column": "plateimage",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "side_image",
+        "type": "character varying",
+        "legacy_column": "sideimage",
+        "legacy_derived": false,
+        "seed_nonnull": 571,
+        "seed_rate": 0.0095,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_ext",
+    "legacy_table": "ods_rt_szdn_snapshot_flow_provcapture_addcode_legacy",
+    "seed_rows": 60000,
+    "legacy_rows": 356,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "extend_attribute",
+        "type": "jsonb",
+        "legacy_column": "extendattribute",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "attached",
+        "type": "jsonb",
+        "legacy_column": "attached",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 0.0084
+      },
+      {
+        "column": "plate_image_width",
+        "type": "smallint",
+        "legacy_column": "plateimagewidth",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_image_height",
+        "type": "smallint",
+        "legacy_column": "plateimageheight",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "head_image_width",
+        "type": "smallint",
+        "legacy_column": "headimagewidth",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "head_image_height",
+        "type": "smallint",
+        "legacy_column": "headimageheight",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "side_image_width",
+        "type": "smallint",
+        "legacy_column": "sideimagewidth",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "side_image_height",
+        "type": "smallint",
+        "legacy_column": "sideimageheight",
+        "legacy_derived": false,
+        "seed_nonnull": 60000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 356,
+        "legacy_rate": 1.0
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode",
+    "legacy_table": "ods_rt_szdn_snapshot_flow_stationcapture_addcode_legacy",
+    "seed_rows": 20000,
+    "legacy_rows": 851,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "snapshottime",
+        "type": "timestamp without time zone",
+        "legacy_column": "snapshottime",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "receivedtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "receivedtime",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "loadtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "loadtime",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "toll_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "org_id",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "device_ip",
+        "type": "integer",
+        "legacy_column": "deviceip",
+        "legacy_derived": false,
+        "seed_nonnull": 19525,
+        "seed_rate": 0.9762,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "siteid",
+        "type": "smallint",
+        "legacy_column": "siteid",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "laneid",
+        "type": "smallint",
+        "legacy_column": "laneid",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_color",
+        "type": "smallint",
+        "legacy_column": "platecolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_type",
+        "type": "smallint",
+        "legacy_column": "platetypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_confidence",
+        "type": "smallint",
+        "legacy_column": "plateconfidence",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "car_brand",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "car_color",
+        "type": "smallint",
+        "legacy_column": "carcolorcode",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "car_type",
+        "type": "smallint",
+        "legacy_column": "cartypecode",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "cardirection",
+        "type": "smallint",
+        "legacy_column": "cardirectioncode",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "maindirection",
+        "type": "smallint",
+        "legacy_column": "maindirection",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "datasource",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "cameratype",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "gradelevel",
+        "type": "smallint",
+        "legacy_column": "gradelevel",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "platenumber",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "datauuid",
+        "type": "uuid",
+        "legacy_column": "datauuid",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "snap_picture_path",
+        "type": "character varying",
+        "legacy_column": "snappicturepath",
+        "legacy_derived": false,
+        "seed_nonnull": 20000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 851,
+        "legacy_rate": 1.0
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_records_01",
+    "legacy_table": "ods_lwzxsfsj_fee_records_01_legacy",
+    "seed_rows": 100000,
+    "legacy_rows": 1016,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "transtime",
+        "type": "timestamp without time zone",
+        "legacy_column": "transtime",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "entime",
+        "type": "timestamp without time zone",
+        "legacy_column": "entime",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 995,
+        "legacy_rate": 0.9793
+      },
+      {
+        "column": "receivetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "receivetime",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "lastgantrytime",
+        "type": "timestamp without time zone",
+        "legacy_column": "lastgantrytime",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 802,
+        "legacy_rate": 0.7894
+      },
+      {
+        "column": "load_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "load_time",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "gantry_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "gantry_type",
+        "type": "smallint",
+        "legacy_column": "gantrytype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "gantry_order_num",
+        "type": "integer",
+        "legacy_column": "gantryordernum",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "entry_station_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "entry_lane_id",
+        "type": "smallint",
+        "legacy_column": "entolllaneid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 977,
+        "legacy_rate": 0.9616
+      },
+      {
+        "column": "plate_color",
+        "type": "smallint",
+        "legacy_column": "vehicleplate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "media_type",
+        "type": "smallint",
+        "legacy_column": "mediatype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trade_type",
+        "type": "smallint",
+        "legacy_column": "tradetype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_type",
+        "type": "smallint",
+        "legacy_column": "transtype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "service_type",
+        "type": "smallint",
+        "legacy_column": "servicetype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_count",
+        "type": "smallint",
+        "legacy_column": "axlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "total_weight",
+        "type": "integer",
+        "legacy_column": "totalweight",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_id",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "fee",
+        "type": "integer",
+        "legacy_column": "fee",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "pay_fee",
+        "type": "integer",
+        "legacy_column": "payfee",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "discount_fee",
+        "type": "integer",
+        "legacy_column": "discountfee",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_mileage",
+        "type": "integer",
+        "legacy_column": "feemileage",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "path_fit_flag",
+        "type": "smallint",
+        "legacy_column": "pathfitflag",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "match_status",
+        "type": "smallint",
+        "legacy_column": "matchstatus",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "deal_status",
+        "type": "smallint",
+        "legacy_column": "dealstatus",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "pass_state",
+        "type": "smallint",
+        "legacy_column": "passstate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_pass_state",
+        "type": "smallint",
+        "legacy_column": "obupassstate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "trade_result",
+        "type": "smallint",
+        "legacy_column": "traderesult",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_trade_result",
+        "type": "smallint",
+        "legacy_column": "obutraderesult",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "rate_fit_count",
+        "type": "smallint",
+        "legacy_column": "ratefitcount",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "rate_version",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": "grade_level",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "vehicleplate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_class",
+        "type": "smallint",
+        "legacy_column": "vehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_type",
+        "type": "smallint",
+        "legacy_column": "vehicletype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_fee",
+        "type": "integer",
+        "legacy_column": "transfee",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_no",
+        "type": "bigint",
+        "legacy_column": "terminalno",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_trans_no",
+        "type": "bigint",
+        "legacy_column": "terminaltransno",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "entry_lane_type",
+        "type": "smallint",
+        "legacy_column": "enlanetype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 966,
+        "legacy_rate": 0.9508
+      },
+      {
+        "column": "cid",
+        "type": "uuid",
+        "legacy_column": "cid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 816,
+        "legacy_rate": 0.8031
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_records_01_ext",
+    "legacy_table": "ods_lwzxsfsj_fee_records_01_legacy",
+    "seed_rows": 100000,
+    "legacy_rows": 1016,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "algorithm_identifier",
+        "type": "smallint",
+        "legacy_column": "algorithmidentifier",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "antenna_id",
+        "type": "smallint",
+        "legacy_column": "antennaid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "balance_after",
+        "type": "bigint",
+        "legacy_column": "balanceafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "balance_before",
+        "type": "bigint",
+        "legacy_column": "balancebefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "card_fee_sum_after",
+        "type": "bigint",
+        "legacy_column": "cardfeesumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "card_fee_sum_before",
+        "type": "bigint",
+        "legacy_column": "cardfeesumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "computer_order",
+        "type": "smallint",
+        "legacy_column": "computerorder",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "consume_time",
+        "type": "integer",
+        "legacy_column": "consumetime",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "cpu_card_id",
+        "type": "character varying",
+        "legacy_column": "cpucardid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_card_type",
+        "type": "smallint",
+        "legacy_column": "cpucardtype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_end_date",
+        "type": "character varying",
+        "legacy_column": "cpuenddate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_issue_id",
+        "type": "character varying",
+        "legacy_column": "cpuissueid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_net_id",
+        "type": "character varying",
+        "legacy_column": "cpunetid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_start_date",
+        "type": "character varying",
+        "legacy_column": "cpustartdate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "cpu_version",
+        "type": "character varying",
+        "legacy_column": "cpuversion",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "discount_fee_group",
+        "type": "character varying",
+        "legacy_column": "discountfeegroup",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_calc_result",
+        "type": "smallint",
+        "legacy_column": "feecalcresult",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_calc_special",
+        "type": "smallint",
+        "legacy_column": "feecalcspecial",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_calc_specials",
+        "type": "smallint",
+        "legacy_column": "feecalcspecials",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_group",
+        "type": "character varying",
+        "legacy_column": "feegroup",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_info1",
+        "type": "character varying",
+        "legacy_column": "feeinfo1",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_info2",
+        "type": "character varying",
+        "legacy_column": "feeinfo2",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_info3",
+        "type": "character varying",
+        "legacy_column": "feeinfo3",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "fee_prov_begin_hex",
+        "type": "character varying",
+        "legacy_column": "feeprovbeginhex",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_spare1",
+        "type": "character varying",
+        "legacy_column": "feespare1",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_spare2",
+        "type": "character varying",
+        "legacy_column": "feespare2",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "gantry_hex_opposite",
+        "type": "character varying",
+        "legacy_column": "gantryhexopposite",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1015,
+        "legacy_rate": 0.999
+      },
+      {
+        "column": "key_version",
+        "type": "character varying",
+        "legacy_column": "keyversion",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "last_gantry_hex",
+        "type": "character varying",
+        "legacy_column": "lastgantryhex",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 495,
+        "legacy_rate": 0.4872
+      },
+      {
+        "column": "nocard_times_after",
+        "type": "smallint",
+        "legacy_column": "nocardtimesafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "nocard_times_before",
+        "type": "smallint",
+        "legacy_column": "nocardtimesbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_electrical",
+        "type": "smallint",
+        "legacy_column": "obuelectrical",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_end_date",
+        "type": "character varying",
+        "legacy_column": "obuenddate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_fee_sum_after",
+        "type": "integer",
+        "legacy_column": "obufeesumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 443,
+        "legacy_rate": 0.436
+      },
+      {
+        "column": "obu_fee_sum_before",
+        "type": "integer",
+        "legacy_column": "obufeesumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_info_type_read",
+        "type": "smallint",
+        "legacy_column": "obuinfotyperead",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_info_type_write",
+        "type": "smallint",
+        "legacy_column": "obuinfotypewrite",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_issue_id",
+        "type": "character varying",
+        "legacy_column": "obuissueid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_last_gantry_hex",
+        "type": "character varying",
+        "legacy_column": "obulastgantryhex",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 714,
+        "legacy_rate": 0.7028
+      },
+      {
+        "column": "obu_mileage_after",
+        "type": "integer",
+        "legacy_column": "obumileageafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_mileage_before",
+        "type": "integer",
+        "legacy_column": "obumileagebefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_pay_fee_sum_after",
+        "type": "integer",
+        "legacy_column": "obupayfeesumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_pay_fee_sum_before",
+        "type": "integer",
+        "legacy_column": "obupayfeesumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_prov_fee_sum_after",
+        "type": "integer",
+        "legacy_column": "obuprovfeesumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_prov_fee_sum_before",
+        "type": "integer",
+        "legacy_column": "obuprovfeesumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_prov_pay_fee_sum_after",
+        "type": "integer",
+        "legacy_column": "obuprovpayfeesumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_prov_pay_fee_sum_before",
+        "type": "integer",
+        "legacy_column": "obuprovpayfeesumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_prov_trade_succ_num_after",
+        "type": "integer",
+        "legacy_column": "obuprovtradesuccnumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_prov_trade_succ_num_before",
+        "type": "integer",
+        "legacy_column": "obuprovtradesuccnumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_sign",
+        "type": "smallint",
+        "legacy_column": "obusign",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_start_date",
+        "type": "character varying",
+        "legacy_column": "obustartdate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_state",
+        "type": "character varying",
+        "legacy_column": "obustate",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_total_trade_succ_num_after",
+        "type": "integer",
+        "legacy_column": "obutotaltradesuccnumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_total_trade_succ_num_before",
+        "type": "integer",
+        "legacy_column": "obutotaltradesuccnumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "obu_version",
+        "type": "character varying",
+        "legacy_column": "obuversion",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "pay_fee_group",
+        "type": "character varying",
+        "legacy_column": "payfeegroup",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 743,
+        "legacy_rate": 0.7313
+      },
+      {
+        "column": "prov_min_fee",
+        "type": "integer",
+        "legacy_column": "provminfee",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 5,
+        "legacy_rate": 0.0049
+      },
+      {
+        "column": "province_num_after",
+        "type": "smallint",
+        "legacy_column": "provincenumafter",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "province_num_before",
+        "type": "smallint",
+        "legacy_column": "provincenumbefore",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "rate_compute",
+        "type": "smallint",
+        "legacy_column": "ratecompute",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "read_ciphertext_verify",
+        "type": "smallint",
+        "legacy_column": "readciphertextverify",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "tac",
+        "type": "character varying",
+        "legacy_column": "tac",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "toll_interval_id",
+        "type": "text",
+        "legacy_column": "tollintervalid",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "toll_interval_sign",
+        "type": "character varying",
+        "legacy_column": "tollintervalsign",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trade_read_ciphertext",
+        "type": "character varying",
+        "legacy_column": "tradereadciphertext",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 730,
+        "legacy_rate": 0.7185
+      },
+      {
+        "column": "trade_write_ciphertext",
+        "type": "character varying",
+        "legacy_column": "tradewriteciphertext",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 730,
+        "legacy_rate": 0.7185
+      },
+      {
+        "column": "trans_no",
+        "type": "character varying",
+        "legacy_column": "transno",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "vehicle_height",
+        "type": "integer",
+        "legacy_column": "vehiclehight",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_length",
+        "type": "integer",
+        "legacy_column": "vehiclelength",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_seat",
+        "type": "character varying",
+        "legacy_column": "vehicleseat",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "vehicle_sign",
+        "type": "character varying",
+        "legacy_column": "vehiclesign",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_user_type",
+        "type": "smallint",
+        "legacy_column": "vehicleusertype",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 731,
+        "legacy_rate": 0.7195
+      },
+      {
+        "column": "vehicle_width",
+        "type": "integer",
+        "legacy_column": "vehiclewidth",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "verify_code",
+        "type": "character varying",
+        "legacy_column": "verifycode",
+        "legacy_derived": false,
+        "seed_nonnull": 100000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1016,
+        "legacy_rate": 1.0
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_station_enter_01",
+    "legacy_table": "ods_lwzxsfsj_fee_station_enter_01_legacy",
+    "seed_rows": 15000,
+    "legacy_rows": 317,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "entime",
+        "type": "timestamp without time zone",
+        "legacy_column": "entime",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "receivetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "receivetime",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "load_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "load_time",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "entry_station_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "entry_lane_id",
+        "type": "smallint",
+        "legacy_column": "entolllaneid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_class",
+        "type": "smallint",
+        "legacy_column": "vehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_type",
+        "type": "smallint",
+        "legacy_column": "vehicletype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_count",
+        "type": "smallint",
+        "legacy_column": "enaxlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_weight",
+        "type": "integer",
+        "legacy_column": "enweight",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_fee",
+        "type": "integer",
+        "legacy_column": "transfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "media_type",
+        "type": "smallint",
+        "legacy_column": "mediatype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "lane_type",
+        "type": "smallint",
+        "legacy_column": "lanetype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_type",
+        "type": "smallint",
+        "legacy_column": "transtype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "oper_id",
+        "type": "integer",
+        "legacy_column": "operid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "shift",
+        "type": "smallint",
+        "legacy_column": "shift",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": "grade_level",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_no",
+        "type": "bigint",
+        "legacy_column": "terminalno",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_trans_no",
+        "type": "bigint",
+        "legacy_column": "terminaltransno",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "identifyvehicleid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 308,
+        "legacy_rate": 0.9716
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+    "legacy_table": "ods_lwzxsfsj_fee_station_enter_01_legacy",
+    "seed_rows": 15000,
+    "legacy_rows": 317,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "card_id",
+        "type": "character varying",
+        "legacy_column": "cardid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 313,
+        "legacy_rate": 0.9874
+      },
+      {
+        "column": "electrical_percentage",
+        "type": "smallint",
+        "legacy_column": "electricalpercentage",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 316,
+        "legacy_rate": 0.9968
+      },
+      {
+        "column": "special_type",
+        "type": "smallint",
+        "legacy_column": "specialtype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 1,
+        "legacy_rate": 0.0032
+      },
+      {
+        "column": "tac",
+        "type": "character varying",
+        "legacy_column": "tac",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 315,
+        "legacy_rate": 0.9937
+      },
+      {
+        "column": "vcount",
+        "type": "smallint",
+        "legacy_column": "vcount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_sign",
+        "type": "character varying",
+        "legacy_column": "vehiclesign",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 317,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_sign_id",
+        "type": "character varying",
+        "legacy_column": "vehiclesignid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 308,
+        "legacy_rate": 0.9716
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_station_exit_01",
+    "legacy_table": "ods_lwzxsfsj_fee_station_exit_01_legacy",
+    "seed_rows": 15000,
+    "legacy_rows": 270,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "entime",
+        "type": "timestamp without time zone",
+        "legacy_column": "entime",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "extime",
+        "type": "timestamp without time zone",
+        "legacy_column": "extime",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "receivetime",
+        "type": "timestamp without time zone",
+        "legacy_column": "receivetime",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "load_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "load_time",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "entry_station_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "entry_lane_id",
+        "type": "smallint",
+        "legacy_column": "entolllaneid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "exit_station_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "exit_lane_id",
+        "type": "smallint",
+        "legacy_column": "extolllaneid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_class",
+        "type": "smallint",
+        "legacy_column": "exvehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_type",
+        "type": "smallint",
+        "legacy_column": "exvehicletype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_count",
+        "type": "smallint",
+        "legacy_column": "axlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_weight",
+        "type": "integer",
+        "legacy_column": "enweight",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 70,
+        "legacy_rate": 0.2593
+      },
+      {
+        "column": "ex_weight",
+        "type": "integer",
+        "legacy_column": "exweight",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee",
+        "type": "integer",
+        "legacy_column": "fee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "pay_fee",
+        "type": "integer",
+        "legacy_column": "payfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_fee",
+        "type": "integer",
+        "legacy_column": "transfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "discount_fee",
+        "type": "integer",
+        "legacy_column": "discountfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_mileage",
+        "type": "integer",
+        "legacy_column": "feemileage",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_rate",
+        "type": "integer",
+        "legacy_column": "feerate",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "media_type",
+        "type": "smallint",
+        "legacy_column": "mediatype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "lane_type",
+        "type": "smallint",
+        "legacy_column": "lanetype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_type",
+        "type": "smallint",
+        "legacy_column": "transtype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trans_pay_type",
+        "type": "smallint",
+        "legacy_column": "transpaytype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "oper_id",
+        "type": "integer",
+        "legacy_column": "operid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "shift",
+        "type": "smallint",
+        "legacy_column": "shift",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": "grade_level",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "province_count",
+        "type": "smallint",
+        "legacy_column": "provincecount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "prov_trans_count",
+        "type": "smallint",
+        "legacy_column": "provtranscount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_no",
+        "type": "bigint",
+        "legacy_column": "terminalno",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "terminal_trans_no",
+        "type": "bigint",
+        "legacy_column": "terminaltransno",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "exvehicleid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_axle_count",
+        "type": "smallint",
+        "legacy_column": "enaxlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 70,
+        "legacy_rate": 0.2593
+      },
+      {
+        "column": "obu_id",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+    "legacy_table": "ods_lwzxsfsj_fee_station_exit_01_legacy",
+    "seed_rows": 15000,
+    "legacy_rows": 270,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "actual_fee_class",
+        "type": "smallint",
+        "legacy_column": "actualfeeclass",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "electrical_percentage",
+        "type": "smallint",
+        "legacy_column": "electricalpercentage",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_vehicle_class",
+        "type": "smallint",
+        "legacy_column": "envehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "fee_board_play",
+        "type": "smallint",
+        "legacy_column": "feeboardplay",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "identification",
+        "type": "smallint",
+        "legacy_column": "identification",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "media_no",
+        "type": "character varying",
+        "legacy_column": "mediano",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 269,
+        "legacy_rate": 0.9963
+      },
+      {
+        "column": "no_card_count",
+        "type": "smallint",
+        "legacy_column": "nocardcount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_sign",
+        "type": "smallint",
+        "legacy_column": "obusign",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 42,
+        "legacy_rate": 0.1556
+      },
+      {
+        "column": "obu_total_amount",
+        "type": "integer",
+        "legacy_column": "obutotalamount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "obu_total_discount_amount",
+        "type": "integer",
+        "legacy_column": "obutotaldiscountamount",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "pay_card_id",
+        "type": "character varying",
+        "legacy_column": "paycardid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 41,
+        "legacy_rate": 0.1519
+      },
+      {
+        "column": "pay_type",
+        "type": "smallint",
+        "legacy_column": "paytype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "prov_fee",
+        "type": "integer",
+        "legacy_column": "provfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 70,
+        "legacy_rate": 0.2593
+      },
+      {
+        "column": "short_fee",
+        "type": "integer",
+        "legacy_column": "shortfee",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "short_fee_mileage",
+        "type": "integer",
+        "legacy_column": "shortfeemileage",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "spc_rate_version",
+        "type": "character varying",
+        "legacy_column": "spcrateversion",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "special_type",
+        "type": "smallint",
+        "legacy_column": "specialtype",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 2,
+        "legacy_rate": 0.0074
+      },
+      {
+        "column": "split_province",
+        "type": "jsonb",
+        "legacy_column": "splitprovince",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 269,
+        "legacy_rate": 0.9963
+      },
+      {
+        "column": "tac",
+        "type": "character varying",
+        "legacy_column": "tac",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 269,
+        "legacy_rate": 0.9963
+      },
+      {
+        "column": "vehicle_sign",
+        "type": "character varying",
+        "legacy_column": "vehiclesign",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 270,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_sign_id",
+        "type": "character varying",
+        "legacy_column": "vehiclesignid",
+        "legacy_derived": false,
+        "seed_nonnull": 15000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 267,
+        "legacy_rate": 0.9889
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_cxzt_fwqclls",
+    "legacy_table": "ods_cxzt_fwqclls_legacy",
+    "seed_rows": 3000,
+    "legacy_rows": 3,
+    "columns": [
+      {
+        "column": "big_id",
+        "type": "bigint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "crosstime",
+        "type": "timestamp without time zone",
+        "legacy_column": "crosstime",
+        "legacy_derived": false,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 0,
+        "legacy_rate": 0.0
+      },
+      {
+        "column": "load_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "load_time",
+        "legacy_derived": false,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 0,
+        "legacy_rate": 0.0
+      },
+      {
+        "column": "vehicle_brand",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "roll_vehicle_type",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "direction",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "plate_type",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "danger_mark",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "axle_count",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "device_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "ip_address",
+        "type": "integer",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "service_id",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "vehicle_type",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": null,
+        "legacy_derived": true,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": null,
+        "legacy_rate": null
+      },
+      {
+        "column": "datauuid",
+        "type": "uuid",
+        "legacy_column": "datauuid",
+        "legacy_derived": false,
+        "seed_nonnull": 3000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 3,
+        "legacy_rate": 1.0
+      }
+    ]
+  },
+  {
+    "seed_table": "ods_szdn_province_border_vehicle_weight_newstructure",
+    "legacy_table": "ods_szdn_province_border_vehicle_weight_newstructure_legacy",
+    "seed_rows": 5000,
+    "legacy_rows": 300,
+    "columns": [
+      {
+        "column": "datauuid",
+        "type": "uuid",
+        "legacy_column": "datauuid",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "check_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "checkTime",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "load_time",
+        "type": "timestamp without time zone",
+        "legacy_column": "load_time",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "site_id",
+        "type": "smallint",
+        "legacy_column": "siteId",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "location_id",
+        "type": "integer",
+        "legacy_column": "location",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "lane_no",
+        "type": "smallint",
+        "legacy_column": "driveNo",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_color",
+        "type": "smallint",
+        "legacy_column": "plateColorCode",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate_type",
+        "type": "smallint",
+        "legacy_column": "plateTypeCode",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_color",
+        "type": "smallint",
+        "legacy_column": "vehicleColorCode",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_type",
+        "type": "smallint",
+        "legacy_column": "vehicleTypeCode",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_speed",
+        "type": "smallint",
+        "legacy_column": "vehicleSpeed",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "is_overweight",
+        "type": "boolean",
+        "legacy_column": "isOverweight",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_num",
+        "type": "smallint",
+        "legacy_column": "axleNum",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "over_weight",
+        "type": "integer",
+        "legacy_column": "overWeight",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "vehicle_weight",
+        "type": "integer",
+        "legacy_column": "vehicleWeight",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "limit_weight",
+        "type": "integer",
+        "legacy_column": "limitWeight",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_model",
+        "type": "smallint",
+        "legacy_column": "axleModel",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "load_rate",
+        "type": "smallint",
+        "legacy_column": "loadRate",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "grade_level",
+        "type": "smallint",
+        "legacy_column": "grade_level",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "data_source",
+        "type": "smallint",
+        "legacy_column": "dataSource",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "data_type",
+        "type": "smallint",
+        "legacy_column": "dataType",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "plate",
+        "type": "character varying",
+        "legacy_column": "plateNo",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "axle_weights_bin",
+        "type": "bytea",
+        "legacy_column": "axleArray",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "weighing_images",
+        "type": "jsonb",
+        "legacy_column": "weighingImagesArry",
+        "legacy_derived": false,
+        "seed_nonnull": 5000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 300,
+        "legacy_rate": 1.0
+      }
+    ]
+  },
+  {
+    "seed_table": "zdata_trail_fitting",
+    "legacy_table": "zdata_trail_fitting_legacy",
+    "seed_rows": 10000,
+    "legacy_rows": 682,
+    "columns": [
+      {
+        "column": "cid",
+        "type": "bytea",
+        "legacy_column": "cid",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "extime",
+        "type": "timestamp without time zone",
+        "legacy_column": "extime",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "entime",
+        "type": "timestamp without time zone",
+        "legacy_column": "entime",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_axle_count",
+        "type": "smallint",
+        "legacy_column": "enaxlecount",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_vehicle_class",
+        "type": "smallint",
+        "legacy_column": "envehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "ex_vehicle_class",
+        "type": "smallint",
+        "legacy_column": "exvehicleclass",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_vehicle_type",
+        "type": "smallint",
+        "legacy_column": "envehicletype",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "ex_vehicle_type",
+        "type": "smallint",
+        "legacy_column": "exvehicletype",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "en_weight",
+        "type": "integer",
+        "legacy_column": "enweight",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "ex_weight",
+        "type": "integer",
+        "legacy_column": "exweight",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      },
+      {
+        "column": "trail_type",
+        "type": "smallint",
+        "legacy_column": "trailtype",
+        "legacy_derived": false,
+        "seed_nonnull": 10000,
+        "seed_rate": 1.0,
+        "legacy_nonnull": 682,
+        "legacy_rate": 1.0
+      }
+    ]
+  }
+]

@@ -338,6 +338,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
         <include refid="opt2From"/>
         <where>
             <if test="bigId != null"> and t.big_id = #{bigId}</if>
+            <if test="cid != null and cid != ''"> and t.cid = #{cid}::uuid</if>
             <if test="transtime != null"> and (t.transtime) = #{transtime}</if>
             <if test="entime != null"> and (t.entime) = #{entime}</if>
             <if test="receivetime != null"> and (t.receivetime) = #{receivetime}</if>

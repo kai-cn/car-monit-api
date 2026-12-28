@@ -1,0 +1,40 @@
+# 造数质量对照（seedcheck vs legacy 原表）
+
+## ods_rt_szdn_snapshot_flow_addcode（seed 120000 行 / legacy 936 行）
+
+| opt2 列 | 类型 | legacy 原列 | seed 非空率 | legacy 非空率 | 结论 |
+|---|---|---|---|---|---|
+| big_id | bigint | (派生) | 100.0% | 派生 | — |
+| snapshottime | timestamp without time zone | snapshottime | 100.0% | 96.2% | 一致 |
+| receivedtime | timestamp without time zone | receivedtime | 100.0% | 96.2% | 一致 |
+| loadtime | timestamp without time zone | loadtime | 100.0% | 96.2% | 一致 |
+| lon | integer | lon | 100.0% | 96.2% | 一致 |
+| lat | integer | lat | 100.0% | 96.2% | 一致 |
+| device_ip | integer | deviceip | 57.3% | 96.2% | 一致 |
+| siteid | smallint | siteid | 100.0% | 96.2% | 一致 |
+| gantry_id | smallint | (派生) | 100.0% | 派生 | — |
+| road_id | smallint | (派生) | 100.0% | 派生 | — |
+| section_id | smallint | (派生) | 100.0% | 派生 | — |
+| toll_id | smallint | (派生) | 100.0% | 派生 | — |
+| org_id | smallint | (派生) | 100.0% | 派生 | — |
+| laneid | smallint | laneid | 100.0% | 96.2% | 一致 |
+| plate_color | smallint | platecolorcode | 100.0% | 96.2% | 一致 |
+| plate_type | smallint | platetypecode | 100.0% | 96.2% | 一致 |
+| plate_confidence | smallint | plateconfidence | 100.0% | 96.2% | 一致 |
+| car_brand | smallint | (派生) | 100.0% | 派生 | — |
+| car_color | smallint | carcolorcode | 100.0% | 96.2% | 一致 |
+| car_type | smallint | cartypecode | 100.0% | 96.2% | 一致 |
+| direction | smallint | direction | 100.0% | 96.2% | 一致 |
+| gradelevel | smallint | gradelevel | 100.0% | 96.2% | 一致 |
+| datasource | smallint | (派生) | 100.0% | 派生 | — |
+| cameratype | smallint | (派生) | 100.0% | 派生 | — |
+| plate | character varying | platenumber | 100.0% | 96.2% | 一致 |
+| datauuid | uuid | datauuid | 100.0% | 96.2% | 一致 |
+| snap_picture_path | character varying | snappicturepath | 100.0% | 96.2% | 一致 |
+
+## ods_rt_szdn_snapshot_flow_provcapture_addcode（seed 60000 行 / legacy 356 行）
+
+| opt2 列 | 类型 | legacy 原列 | seed 非空率 | legacy 非空率 | 结论 |
+|---|---|---|---|---|---|
+| big_id | bigint | (派生) | 100.0% | 派生 | — |
+| headcapturetime | timestamp without time zone | headcapturetime | 100.0% | 100.0% | 一致 |

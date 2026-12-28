@@ -1,0 +1,17 @@
+PASS frontend 登录(验证码+代理) url=http://127.0.0.1:8080/index
+PASS 门架交易查询 日期范围输入 
+PASS 门架交易查询 页面渲染+有数据 rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=	 | 1 | 	 | 	 | G70昌九 | 	 | 鲁H63V17 | 	 | 黄色 | 	 | 货三 | 	 | 牵引车 | 	 | 6 | 	 | 	 | 2025-11-16 12:07:46 | 	 | 柴桑互通-七里湖枢纽门架1 | 	 | 2025-11-16 20:51:40 | 	 | 成功 | 	
+PASS 门架牌识查询 日期范围输入 
+PASS 门架牌识查询 页面渲染+有数据 rows=10 calls=[(200, '/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2025-09-01%2000%3A00%3A00&applyTi')] first=	 | 1 | 	 | 大广高速 | 	 | 泰赣 | 	 | 黄色 | 	 | 鲁H63V17 | 	 | 11 | 	 | 韶口互通-泰和南互通门架1 | 	 | 下行 | 	 | 2025-11-16 15:14:17 | 	 | 查看附件
+PASS 基础-收费流水 日期范围输入 
+PASS 基础-收费流水 页面渲染+有数据 rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=	 | 1 | 	 | 	 | G70昌九 | 	 | 鲁H63V17 | 	 | 黄色 | 	 | 货三 | 	 | 牵引车 | 	 | 6 | 	 | 	 | 2025-11-16 12:07:46 | 	 | 柴桑互通-七里湖枢纽门架1 | 	 | 2025-11-16 20:51:40 | 	 | 成功 | 	
+PASS 收费流水 车牌号与车牌颜色分列展示 headers=['', '序号', '路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架', '计费交易时间', '通行状态', '交易结果'] no_suffix=True color_cell=True
+PASS 收费站出口流水 页面渲染+有数据 rows=10 calls=[(200, '/base/feestationexit/list?pageNum=1&pageSize=10')] first=	 | 1 | 	 | 231306248060928000 | 	 | 3 | 	 | 2 | 	 | 0 | 	 | 100 | 	 | 2 | 	 | 2025-09-30 | 	 | 	 | 20 | 	 | G0072360300090 | 	 | 江西泰和北站 | 	 | 0 | 	 | 赣D1152E |
+PASS 收费站出口流水 列表金额列(分)+39补列 missing=[] headers_sample=['优惠金额(分)', '费用(分)', '交易金额占比', '0BU 总累计交易金额(分)', 'OBU累计优惠后通行费金额(分)', '应收金额(分)', '本省费用(分)', '最短收费金额(分)', '卡面扣费金额(分)']
+PASS 收费站出口流水 详情金额标签(分) missing=[] placeholder=False labels=['主键', '实际计费方式', '车轴数', '优惠金额(分)', '单片式OBU/CPC卡电量百分比', '入站车轴数', '进站时间', '入口车道hex', '进站收费站车道号', '入口收费站编码', '入口收费站名称', '入口车种', '入口车牌号+车牌类型', '入口车型', '入口称重', '入口操作人员id', '出站时间', '出口车道号编码', '出口收费站编码', '出口收费站名称', '出口车种', '出口车牌号+车牌类型', '出口车型', '费用(分)']
+PASS 前端代理取收费详情(bigId字符串+金额分+车牌颜色) status=200 bigId=248429884211200000 type=str payfee=730 discountfee=36 plate=鲁H63V17 color=黄色
+PASS 头像资源正常加载(无404) avatar={'src': '/static/img/profile.473f5971.jpg', 'complete': True, 'width': 198}
+PASS 无 4xx/5xx 请求 bad=[]
+PASS 无 JS 控制台错误 errors=[]
+
+SUMMARY: 15/15 passed, 0 failed

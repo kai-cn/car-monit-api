@@ -1,0 +1,37 @@
+[
+  {
+    "name": "gantry_capture_list",
+    "ok": true,
+    "detail": "status=200 total=936 rows=5"
+  },
+  {
+    "name": "gantry_capture_bigid_is_string",
+    "ok": true,
+    "detail": "bigId=248344978915328004"
+  },
+  {
+    "name": "fee_record_list",
+    "ok": true,
+    "detail": "status=200 total=369 rows=5"
+  },
+  {
+    "name": "history_trail_list",
+    "ok": true,
+    "detail": "status=200 total=682 rows=5"
+  },
+  {
+    "name": "history_trail_detail",
+    "ok": true,
+    "detail": "cid=702d90c187764e0fbbfe1ccaf4d32af0 status=200"
+  },
+  {
+    "name": "trail_point_endpoint",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "realtime_trail_query",
+    "ok": true,
+    "detail": "status=200 points=0"
+  }
+]

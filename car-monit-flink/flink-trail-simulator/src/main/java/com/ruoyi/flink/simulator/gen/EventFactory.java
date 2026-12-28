@@ -13,6 +13,8 @@ import com.ruoyi.flink.common.jdbc.Payload;
 import com.ruoyi.flink.common.network.RoadNetwork;
 import com.ruoyi.flink.common.time.FastTime;
 import com.ruoyi.flink.common.time.TimeSupport;
+import com.ruoyi.flink.common.util.Hashing;
+import com.ruoyi.flink.common.util.UuidV7;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -44,8 +46,8 @@ public class EventFactory {
         }
     }
 
-    /** 省界抓拍覆盖率。 */
-    private static final double PROV_CAPTURE_RATE = 0.95D;
+    /** 省界抓拍覆盖率（按 车牌|门架|基准时间 哈希确定性抽样，便于轨迹侧复算同一判定）。 */
+    private static final int PROV_CAPTURE_PCT = 95;
 
     /** fee_rate_version 码表原值（opt2_code_map 实测 4 条，含竖线文本无损映射）。 */
     private static final String[] RATE_VERSIONS = {
@@ -230,7 +232,8 @@ public class EventFactory {
                 if (need(needed, StateType.FEE_RECORD)) {
                     emitSuspiciousAwareFee(events, plan, point, random, now, 1.0D);
                 }
-                if (need(needed, StateType.PROV_CAPTURE) && random.nextDouble() < PROV_CAPTURE_RATE) {
+                if (need(needed, StateType.PROV_CAPTURE)
+                        && provCaptured(plan.getVehicle().getPlateCore(), point.getGantry().getCode(), point.getTime())) {
                     addProvCapture(events, plan, point, random, now);
                 }
                 double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
@@ -300,11 +303,42 @@ public class EventFactory {
         return needed == null || needed.contains(type);
     }
 
+    /**
+     * 事件自然键（67/68 号标识契约）：只由业务内容（来源类型 + 车牌 + 位置 + 行程点基准时间）构成，
+     * 不含雪花 big_id / 随机抖动秒 / 入库时间，因此重放、重灌同一事件集得到逐字节相同的标识。
+     * <p>基准时间取 {@code TripPoint#getTime()} 而不是加了随机抖动的落库时间：轨迹点侧同样
+     * 只能看到行程点基准时间，两边按同一 key 推导才能保证「轨迹点 pointUuid == 流水业务键」。</p>
+     */
+    /**
+     * 省界抓拍是否发生：按 车牌|门架编码|基准时间 哈希确定性抽样（95%），
+     * 与轨迹点构造共用同一判定，保证「轨迹点必有对应流水」。
+     */
+    public static boolean provCaptured(String plateKey, String gantryCode, Instant time) {
+        String key = plateKey + "|" + gantryCode + "|" + time.getEpochSecond();
+        return Math.floorMod(key.hashCode(), 100) < PROV_CAPTURE_PCT;
+    }
+
+    private static String naturalKey(StateType type, String plateKey, String location, Instant time) {
+        return type.code() + "|" + plateKey + "|" + location + "|" + FastTime.dbTime(time);
+    }
+
+    /** 抓拍五表 datauuid：确定性 UUIDv7（高 48 位仍为事件毫秒，低位由内容种子哈希得到）。 */
+    private static String stableDataUuid(StateType type, String plateKey, String location, Instant time) {
+        return UuidV7.fromSeed(time.toEpochMilli(), naturalKey(type, plateKey, location, time)).toString();
+    }
+
+    /** 收费三表 cid：32 位小写 md5（与 legacy cid 同形态，PG uuid 可直接 cast，重放稳定）。 */
+    private static String stableCid(StateType type, String plateKey, String location, Instant time) {
+        return Hashing.md5Hex(naturalKey(type, plateKey, location, time));
+    }
+
     private void addGantryCapture(List<SimEvent> events, TripPlan plan, TripPoint point, Random random, Instant now) {
         RoadNetwork.Gantry gantry = point.getGantry();
         VehicleProfile vehicle = plan.getVehicle();
         long bigId = nextId();
         Instant time = point.getTime().plusSeconds(random.nextInt(2));
+        String dataUuid = stableDataUuid(StateType.GANTRY_CAPTURE, vehicle.getPlateCore(),
+                "g:" + gantry.getCode(), point.getTime());
         Payload p = payload(StateType.GANTRY_CAPTURE);
         p.put("big_id", String.valueOf(bigId));
         p.put("datasource", "ZdTrails:GantryCapture");
@@ -347,11 +381,11 @@ public class EventFactory {
         p.put("snappicturepath", picture("GantryHuawei", gantry.getIp(), time));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", fastUuid(time.toEpochMilli()));
+        p.put("datauuid", dataUuid);
         p.put("reserve3", null);
 
-        SimEvent event = base(StateType.GANTRY_CAPTURE, String.valueOf(bigId), p, time, now);
-        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        SimEvent event = base(StateType.GANTRY_CAPTURE, dataUuid, p, time, now);
+        event.setPointUuid(dataUuid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode(gantryLocationCode(gantry));
@@ -368,6 +402,8 @@ public class EventFactory {
         Instant time = point.getTime().plusSeconds(1 + random.nextInt(3));
         String bigId = String.valueOf(nextId());
         double fee = Math.round(plan.getDistanceKm() * random.nextDouble() * 0.45D * 100D) / 100D;
+        String cid = stableCid(StateType.FEE_RECORD, vehicle.getPlateCore(), "g:" + gantry.getCode(),
+                point.getTime());
         Payload p = payload(StateType.FEE_RECORD);
         p.put("big_id", bigId);
         p.put("gantryid", gantry.getCode());
@@ -386,8 +422,9 @@ public class EventFactory {
         p.put("enlanetype", "01"); // 入口车道类型（hex 两位，与 legacy enlanetype 一致）
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        // cid：与 legacy 一致的 32 位小写 md5（流水级唯一标识，供轨迹/流水关联）
-        p.put("cid", com.ruoyi.flink.common.util.Hashing.md5Hex("fee:" + bigId));
+        // cid：32 位小写 md5，由业务内容（来源/车牌/门架/交易时间）确定性派生，重放一致；
+        // 同时作为该收费流水的 pointUuid（67 号契约：收费三表 pointUuid=cid，不再取 big_id）。
+        p.put("cid", cid);
         p.put("fee", fee);
         p.put("payfee", fee);
         p.put("discountfee", 0);
@@ -435,8 +472,8 @@ public class EventFactory {
         p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("params", "{}");
 
-        SimEvent event = base(StateType.FEE_RECORD, bigId, p, time, now);
-        event.setPointUuid(bigId);
+        SimEvent event = base(StateType.FEE_RECORD, cid, p, time, now);
+        event.setPointUuid(cid);
         event.setPlateRaw(vehicle.getPlateCore() + "_" + vehicle.getPlateColorCode());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode("gantry:" + gantry.getCode());
@@ -448,6 +485,10 @@ public class EventFactory {
         VehicleProfile vehicle = plan.getVehicle();
         long bigId = nextId();
         Instant head = point.getTime().plusSeconds(random.nextInt(2));
+        String key = naturalKey(StateType.PROV_CAPTURE, vehicle.getPlateCore(), "g:" + gantry.getCode(),
+                point.getTime());
+        String dataUuid = UuidV7.fromSeed(point.getTime().toEpochMilli(), key).toString();
+        String guid = UuidV7.fromSeed(point.getTime().toEpochMilli(), "guid|" + key).toString();
         Payload p = payload(StateType.PROV_CAPTURE);
         p.put("big_id", bigId);
         p.put("deviceip", gantry.getIp());
@@ -502,8 +543,8 @@ public class EventFactory {
         p.put("uploadtime", FastTime.dbTime(head.plusSeconds(5)));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("guid", fastUuid(head.toEpochMilli()));
-        p.put("datauuid", fastUuid(head.toEpochMilli()));
+        p.put("guid", guid);
+        p.put("datauuid", dataUuid);
         p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
         p.put("plateimage", picture("ProvCapturePlate", gantry.getIp(), head));
         if (random.nextInt(100) < 1) {
@@ -511,8 +552,8 @@ public class EventFactory {
             p.put("sideimage", picture("ProvCaptureSide", gantry.getIp(), head));
         }
 
-        SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
-        event.setPointUuid(String.valueOf(p.get("guid")));
+        SimEvent event = base(StateType.PROV_CAPTURE, dataUuid, p, head, now);
+        event.setPointUuid(dataUuid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode("gantryid:" + gantry.getCode());
@@ -524,6 +565,8 @@ public class EventFactory {
         VehicleProfile vehicle = plan.getVehicle();
         Instant time = point.getTime().plusSeconds(random.nextInt(3));
         int overWeight = Math.max(0, vehicle.getWeightKg() - vehicle.getLimitWeightKg());
+        String dataUuid = stableDataUuid(StateType.BORDER_WEIGHING, vehicle.getPlateCore(),
+                "g:" + gantry.getCode(), point.getTime());
         Payload p = payload(StateType.BORDER_WEIGHING);
         p.put("dataSource", "ZdTrails:BorderWeighing");
         p.put("dataType", "weigh");
@@ -560,10 +603,10 @@ public class EventFactory {
         p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
         p.put("load_time", loadTime(now));
         p.put("grade_level", 1);
-        p.put("datauuid", fastUuid(time.toEpochMilli()));
+        p.put("datauuid", dataUuid);
 
-        SimEvent event = base(StateType.BORDER_WEIGHING, String.valueOf(p.get("datauuid")), p, time, now);
-        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        SimEvent event = base(StateType.BORDER_WEIGHING, dataUuid, p, time, now);
+        event.setPointUuid(dataUuid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode("bwlocation:" + gantry.getCode());
@@ -576,6 +619,8 @@ public class EventFactory {
         VehicleProfile vehicle = plan.getVehicle();
         Instant time = point.getTime().plusSeconds(random.nextInt(3));
         long bigId = nextId();
+        String dataUuid = stableDataUuid(StateType.STATION_CAPTURE, vehicle.getPlateCore(),
+                "s:" + toll.getCode() + (entry ? "|in" : "|out"), point.getTime());
         Payload p = payload(StateType.STATION_CAPTURE);
         p.put("big_id", bigId);
         p.put("datasource", "ZdTrails:StationCapture");
@@ -609,12 +654,12 @@ public class EventFactory {
         p.put("snappicturepath", picture("StationCapture", toll.getIp(), time));
         p.put("loadtime", loadTime(now));
         p.put("gradelevel", 1);
-        p.put("datauuid", fastUuid(time.toEpochMilli()));
+        p.put("datauuid", dataUuid);
         p.put("maindirection", entry ? "1" : "0");
         p.put("maindirectionname", entry ? "入口" : "出口");
 
-        SimEvent event = base(StateType.STATION_CAPTURE, String.valueOf(bigId), p, time, now);
-        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        SimEvent event = base(StateType.STATION_CAPTURE, dataUuid, p, time, now);
+        event.setPointUuid(dataUuid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode(stationLocationCode(toll));
@@ -627,6 +672,8 @@ public class EventFactory {
         VehicleProfile vehicle = plan.getVehicle();
         long bigId = nextId();
         String id = "E" + bigId;
+        String cid = stableCid(StateType.FEE_STATION_ENTER, vehicle.getPlateCore(),
+                "s:" + toll.getCode() + "|in", point.getTime());
         Payload p = payload(StateType.FEE_STATION_ENTER);
         p.put("big_id", bigId);
         p.put("id", id);
@@ -659,13 +706,13 @@ public class EventFactory {
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
         p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
-        p.put("cid", id);
+        p.put("cid", cid);
         p.put("terminalno", vehicle.getTerminalNo());
         p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("tac", vehicle.getTac());
 
-        SimEvent event = base(StateType.FEE_STATION_ENTER, id, p, point.getTime(), now);
-        event.setPointUuid(id);
+        SimEvent event = base(StateType.FEE_STATION_ENTER, cid, p, point.getTime(), now);
+        event.setPointUuid(cid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode("station:" + toll.getCode());
@@ -679,6 +726,8 @@ public class EventFactory {
         VehicleProfile vehicle = plan.getVehicle();
         long bigId = nextId();
         String id = "X" + bigId;
+        String cid = stableCid(StateType.FEE_STATION_EXIT, vehicle.getPlateCore(),
+                "s:" + toll.getCode() + "|out", point.getTime());
         Payload p = payload(StateType.FEE_STATION_EXIT);
         p.put("big_id", String.valueOf(bigId));
         p.put("id", id);
@@ -720,7 +769,7 @@ public class EventFactory {
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
         p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
-        p.put("cid", id);
+        p.put("cid", cid);
         p.put("terminalno", vehicle.getTerminalNo());
         p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("tac", vehicle.getTac());
@@ -730,8 +779,8 @@ public class EventFactory {
         p.put("provtranscount", 1);
         p.put("splitprovince", "[]");
 
-        SimEvent event = base(StateType.FEE_STATION_EXIT, id, p, point.getTime(), now);
-        event.setPointUuid(id);
+        SimEvent event = base(StateType.FEE_STATION_EXIT, cid, p, point.getTime(), now);
+        event.setPointUuid(cid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode("station:" + toll.getCode());
@@ -743,9 +792,11 @@ public class EventFactory {
         RoadNetwork.ServiceArea service = point.getService();
         VehicleProfile vehicle = plan.getVehicle();
         long bigId = nextId();
+        String dataUuid = stableDataUuid(StateType.SERVICE_AREA_CAPTURE, vehicle.getPlateCore(),
+                "sv:" + service.getCode(), point.getTime());
         Payload p = payload(StateType.SERVICE_AREA_CAPTURE);
         p.put("big_id", bigId);
-        p.put("datauuid", fastUuid(point.getTime().toEpochMilli()));
+        p.put("datauuid", dataUuid);
         p.put("plateno", vehicle.getPlateNumber());
         p.put("servicename", service.getName());
         p.put("lon", service.getLon());
@@ -774,9 +825,8 @@ public class EventFactory {
 
         // 服务区的注册表主键是 datauuid（不是 big_id）：传错会导致 sourceKey 与契约推导值
         // 不一致，归档作业判 E006 拒收——实测占全部拒收的 100%。
-        SimEvent event = base(StateType.SERVICE_AREA_CAPTURE,
-                String.valueOf(p.get("datauuid")), p, point.getTime(), now);
-        event.setPointUuid(String.valueOf(p.get("datauuid")));
+        SimEvent event = base(StateType.SERVICE_AREA_CAPTURE, dataUuid, p, point.getTime(), now);
+        event.setPointUuid(dataUuid);
         event.setPlateRaw(vehicle.getPlateNumber());
         event.setPlateKey(vehicle.getPlateCore());
         event.setLocationCode(serviceLocationCode(service));

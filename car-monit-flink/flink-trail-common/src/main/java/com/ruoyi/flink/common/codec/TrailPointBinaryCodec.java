@@ -35,6 +35,8 @@ public final class TrailPointBinaryCodec {
 
     public static final int VERSION_V1 = 1;
     public static final int VERSION_V2 = 2;
+    /** v3：8 态（state3|dir2|flags3），与 SQL opt2_trailpoints_json v3 分支逐字节一致。 */
+    public static final int VERSION_V3 = 3;
 
     private static final int V1_POINT_SIZE = 41;
 
@@ -286,6 +288,194 @@ public final class TrailPointBinaryCodec {
         return out;
     }
 
+
+    // ------------------------------------------------------------------
+    // v3 编码 / 解码（8 态：state 3bit | direction 2bit | flags 3bit）
+    // ------------------------------------------------------------------
+
+    /** 编码为 v3 字节流：布局与 v2 相同，仅 packed 字节重新分位以容纳 8 态。 */
+    public static byte[] encodeV3(List<BinaryPoint> points) {
+        if (points == null) {
+            points = new ArrayList<BinaryPoint>();
+        }
+        if (points.size() > 255) {
+            throw new IllegalArgumentException("codec v3 单条轨迹点数不能超过 255，实际 " + points.size());
+        }
+        ByteArrayBuilder out = new ByteArrayBuilder(2 + points.size() * 32);
+        out.write(VERSION_V3);
+        out.write(points.size());
+        Long prevT = null;
+        int prevLon = 0;
+        int prevLat = 0;
+        for (BinaryPoint p : points) {
+            byte[] uuid = p.getUuid16();
+            if (uuid == null || uuid.length != 16) {
+                throw new IllegalArgumentException("point uuid 必须为 16 字节");
+            }
+            long t = p.getTMs();
+            putUVarint(out, zigzag(prevT == null ? t : t - prevT));
+            out.write(uuid);
+            putUVarint(out, p.getLocId());
+            int lon = p.getLonI();
+            int lat = p.getLatI();
+            putUVarint(out, zigzag(prevT == null ? lon : (long) lon - prevLon));
+            putUVarint(out, zigzag(prevT == null ? lat : (long) lat - prevLat));
+            int spd = p.getSpeed();
+            out.write(spd < 0 ? 255 : Math.min(spd, 254));
+            out.write((p.getState() & 7) | ((p.getDirection() & 3) << 3) | ((p.getFlags() & 7) << 5));
+            prevT = t;
+            prevLon = lon;
+            prevLat = lat;
+        }
+        return out.toByteArray();
+    }
+
+    /** 解码 v3 字节流。 */
+    public static List<BinaryPoint> decodeV3(byte[] blob) {
+        if (blob == null || blob.length < 2 || (blob[0] & 0xFF) != VERSION_V3) {
+            throw new IllegalArgumentException("bad trailpoints v3 codec version");
+        }
+        int n = blob[1] & 0xFF;
+        int[] off = new int[]{2};
+        List<BinaryPoint> out = new ArrayList<BinaryPoint>(n);
+        Long prevT = null;
+        int prevLon = 0;
+        int prevLat = 0;
+        for (int i = 0; i < n; i++) {
+            long dt = unzigzag(getUVarint(blob, off));
+            long t = prevT == null ? dt : prevT + dt;
+            if (off[0] + 16 > blob.length) {
+                throw new IllegalArgumentException("truncated uuid");
+            }
+            byte[] uuid = new byte[16];
+            System.arraycopy(blob, off[0], uuid, 0, 16);
+            off[0] += 16;
+            long loc = getUVarint(blob, off);
+            long dlon = unzigzag(getUVarint(blob, off));
+            long dlat = unzigzag(getUVarint(blob, off));
+            int lon = prevT == null ? (int) dlon : (int) (prevLon + dlon);
+            int lat = prevT == null ? (int) dlat : (int) (prevLat + dlat);
+            if (off[0] + 2 > blob.length) {
+                throw new IllegalArgumentException("truncated point tail");
+            }
+            int spd = blob[off[0]] & 0xFF;
+            int packed = blob[off[0] + 1] & 0xFF;
+            off[0] += 2;
+            BinaryPoint p = new BinaryPoint();
+            p.setTMs(t);
+            p.setUuid16(uuid);
+            p.setLocId(loc);
+            p.setLonI(lon);
+            p.setLatI(lat);
+            p.setSpeed(spd == 255 ? -1 : spd);
+            p.setState(packed & 7);
+            p.setDirection((packed >> 3) & 3);
+            p.setFlags((packed >> 5) & 7);
+            out.add(p);
+            prevT = t;
+            prevLon = lon;
+            prevLat = lat;
+        }
+        if (off[0] != blob.length) {
+            throw new IllegalArgumentException("trailing bytes");
+        }
+        return out;
+    }
+
+    /**
+     * 把轨迹点模型编码为 v3（实时链路/批量造数写库用）。
+     * flags：bit0=坐标缺失，bit1=pointUuid 非标准 uuid 被 MD5 折叠，bit2=补点（由调用方置位）。
+     */
+    public static byte[] encodeTrailPointsV3(List<TrailPoint> points, LocationResolver resolver) {
+        List<BinaryPoint> out = new ArrayList<BinaryPoint>();
+        if (points != null) {
+            for (TrailPoint point : points) {
+                ResolvedLocation loc = resolver == null ? null : resolver.resolve(point);
+                if (loc == null) {
+                    continue;
+                }
+                String pu = point.getPointUuid();
+                byte[] uuid = pointUuid16(pu);
+                if (uuid == null) {
+                    continue;
+                }
+                boolean folded = parseUuid16(pu) == null;
+                int idx = stateIndexV3(point.getStateType());
+                boolean coordMissing = false;
+                int lonI;
+                int latI;
+                if (point.getLon() != null && point.getLat() != null) {
+                    lonI = scaleCoord(point.getLon());
+                    latI = scaleCoord(point.getLat());
+                } else if (loc.getLon1e6() != null && loc.getLat1e6() != null) {
+                    lonI = loc.getLon1e6();
+                    latI = loc.getLat1e6();
+                } else {
+                    lonI = 0;
+                    latI = 0;
+                    coordMissing = true;
+                }
+                int speed = point.getSpeed() == null ? -1 : point.getSpeed();
+                int direction = Boolean.TRUE.equals(point.getDirection()) ? 1 : 0;
+                int flags = (coordMissing ? 1 : 0) | (folded ? 2 : 0);
+                out.add(new BinaryPoint(point.getCaptureTime() == null ? 0L : point.getCaptureTime().toEpochMilli(),
+                        uuid, loc.getLocationId(), lonI, latI, speed, idx & 7, direction & 3, flags & 7));
+            }
+        }
+        return encodeV3(out);
+    }
+
+    /** stateType → v3 8 态索引（0..7，与 SQL v3 分支 CASE 一致）。 */
+    public static int stateIndexV3(StateType type) {
+        if (type == null) {
+            return 1;
+        }
+        switch (type) {
+            case FEE_RECORD:
+                return 0;
+            case GANTRY_CAPTURE:
+                return 1;
+            case STATION_CAPTURE:
+                return 2;
+            case PROV_CAPTURE:
+                return 3;
+            case BORDER_WEIGHING:
+                return 4;
+            case SERVICE_AREA_CAPTURE:
+                return 5;
+            case FEE_STATION_ENTER:
+                return 6;
+            case FEE_STATION_EXIT:
+                return 7;
+            default:
+                return 1;
+        }
+    }
+
+    /** v3 8 态索引 → StateType。 */
+    public static StateType stateTypeOfV3(int idx) {
+        switch (idx) {
+            case 0:
+                return StateType.FEE_RECORD;
+            case 1:
+                return StateType.GANTRY_CAPTURE;
+            case 2:
+                return StateType.STATION_CAPTURE;
+            case 3:
+                return StateType.PROV_CAPTURE;
+            case 4:
+                return StateType.BORDER_WEIGHING;
+            case 5:
+                return StateType.SERVICE_AREA_CAPTURE;
+            case 6:
+                return StateType.FEE_STATION_ENTER;
+            case 7:
+                return StateType.FEE_STATION_EXIT;
+            default:
+                return StateType.GANTRY_CAPTURE;
+        }
+    }
+
     // ------------------------------------------------------------------
     // v1 编码 / 解码（兼容旧行）
     // ------------------------------------------------------------------
@@ -351,6 +541,9 @@ public final class TrailPointBinaryCodec {
         }
         if (version == VERSION_V2) {
             return decodeV2(blob);
+        }
+        if (version == VERSION_V3) {
+            return decodeV3(blob);
         }
         throw new IllegalArgumentException("unsupported trailpoints codec version: " + version);
     }
