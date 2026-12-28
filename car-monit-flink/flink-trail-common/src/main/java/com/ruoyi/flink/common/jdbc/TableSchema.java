@@ -41,6 +41,8 @@ public class TableSchema {
     public static final byte TAG_BYTEA = 8;
     /** uuid 列：文本 COPY 写标准字符串，二进制 COPY 写 16 字节原始值。 */
     public static final byte TAG_UUID = 9;
+    /** jsonb 列：二进制 COPY 需在 UTF-8 JSON 文本前加 1 字节版本号 0x01。 */
+    public static final byte TAG_JSONB = 10;
 
     /** 列定义。 */
     public static class Column {
@@ -281,6 +283,9 @@ public class TableSchema {
             }
             if (type.equals("uuid")) {
                 return TAG_UUID;
+            }
+            if (type.contains("jsonb")) {
+                return TAG_JSONB;
             }
             if (type.contains("timestamp")) {
                 return TAG_TIMESTAMP;

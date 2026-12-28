@@ -54,6 +54,18 @@ public class VehicleProfile implements Serializable {
     private String tac;
 
     /**
+     * OBU 序列号池（来自 dim_obu.obu_sn）。opt2 的 obu_id 是外键，mapper 用 obusn 反查
+     * dim_obu；造数若用随机十进制串，100% 查不到 → obu_id 全 NULL。
+     */
+    private static volatile java.util.List<String> OBU_SN_POOL =
+            java.util.Collections.emptyList();
+
+    public static void setObuSnPool(java.util.List<String> pool) {
+        OBU_SN_POOL = pool == null ? java.util.Collections.<String>emptyList()
+                : java.util.Collections.unmodifiableList(new java.util.ArrayList<String>(pool));
+    }
+
+    /**
      * 按真实车型分布抽样：小客车 62%、SUV 18%、客车 5%、轻型货车 8%、重型货车 7%。
      */
     public static VehicleProfile random(Random random) {
@@ -175,9 +187,16 @@ public class VehicleProfile implements Serializable {
                 (hash >> 24) & 0xFF, (hash >> 16) & 0xFF, (hash >> 8) & 0xFF,
                 hash & 0xFF, (hash * 31) & 0xFF);
         obuId = "OBU" + hash;
-        obuSn = String.valueOf(hash);
-        terminalNo = "T" + (hash % 100000);
-        tac = macAddress.substring(0, 8);
+        java.util.List<String> obuPool = OBU_SN_POOL;
+        if (obuPool.isEmpty()) {
+            obuSn = String.valueOf(hash);
+        } else {
+            obuSn = obuPool.get(hash % obuPool.size());
+        }
+        // terminalno/terminaltransno 在 opt2 里按 12/8 位十六进制串解析（legacy 样本
+        // "21360002B672"），旧值 "T12345" 含非 hex 字符 → terminal_no 全 NULL。
+        terminalNo = String.format("2136%08X", hash);
+        tac = String.format("%08X", hash ^ 0x5A5A5A5A);
     }
 
     /** 生成符合省级简称 + 发牌机关字母 + 5 位序号规则的车牌，新能源车偶发 6 位序号。 */

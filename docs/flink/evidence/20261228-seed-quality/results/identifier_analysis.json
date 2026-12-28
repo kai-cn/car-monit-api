@@ -1,0 +1,236 @@
+{
+  "seed": {
+    "trail_rows": 500,
+    "point_total": 6293,
+    "point_uuid_distinct": 6293,
+    "point_uuid_dup": 0,
+    "state_distribution": {
+      "GantryCapture": 4075,
+      "ProvCapture": 2180,
+      "ServiceAreaCapture": 38
+    },
+    "cid_distinct": 500,
+    "cid_multi_row": 0,
+    "cid_contract_md5_match": {
+      "checked": 500,
+      "matched": 0
+    },
+    "point_uuid_format": {
+      "len32hex": 6293,
+      "len36uuid": 0,
+      "len32_from_uuid": 6293
+    },
+    "point_uuid_match": {
+      "fee_cid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "fee_bigid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "gantry_datauuid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "prov_guid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "station_datauuid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "weight_datauuid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      },
+      "service_datauuid": {
+        "hits": 0,
+        "total": 6293,
+        "rate": 0.0
+      }
+    },
+    "state_match": {
+      "GantryCapture": {
+        "points": 4075,
+        "distinct": 4075,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "ProvCapture": {
+        "points": 2180,
+        "distinct": 2180,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "ServiceAreaCapture": {
+        "points": 38,
+        "distinct": 38,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      }
+    }
+  },
+  "legacy": {
+    "trail_rows": 667,
+    "point_total": 11139,
+    "point_uuid_distinct": 11130,
+    "point_uuid_dup": 9,
+    "state_distribution": {
+      "FeeRecord": 5769,
+      "GantryCapture": 4618,
+      "StationCapture": 739,
+      "ProvCapture": 6,
+      "BorderWeighing": 5,
+      "ServiceArea": 2
+    },
+    "cid_distinct": 667,
+    "cid_multi_row": 0,
+    "cid_contract_md5_match": {
+      "checked": 0,
+      "matched": 0
+    },
+    "point_uuid_format": {
+      "len32hex": 11139,
+      "len36uuid": 5370,
+      "len32_from_uuid": 11139
+    },
+    "point_uuid_match": {
+      "fee_cid": {
+        "hits": 318,
+        "total": 11139,
+        "rate": 0.0285
+      },
+      "fee_bigid": {
+        "hits": 0,
+        "total": 11139,
+        "rate": 0.0
+      },
+      "gantry_datauuid": {
+        "hits": 234,
+        "total": 11139,
+        "rate": 0.021
+      },
+      "prov_guid": {
+        "hits": 0,
+        "total": 11139,
+        "rate": 0.0
+      },
+      "station_datauuid": {
+        "hits": 90,
+        "total": 11139,
+        "rate": 0.0081
+      },
+      "weight_datauuid": {
+        "hits": 0,
+        "total": 11139,
+        "rate": 0.0
+      },
+      "service_datauuid": {
+        "hits": 0,
+        "total": 11139,
+        "rate": 0.0
+      }
+    },
+    "state_match": {
+      "FeeRecord": {
+        "points": 5769,
+        "distinct": 5765,
+        "match_fee_cid": 318,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "GantryCapture": {
+        "points": 4618,
+        "distinct": 4614,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 234,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "StationCapture": {
+        "points": 739,
+        "distinct": 738,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 90,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "ProvCapture": {
+        "points": 6,
+        "distinct": 6,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "BorderWeighing": {
+        "points": 5,
+        "distinct": 5,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      },
+      "ServiceArea": {
+        "points": 2,
+        "distinct": 2,
+        "match_fee_cid": 0,
+        "match_fee_bigid": 0,
+        "match_gantry_datauuid": 0,
+        "match_prov_guid": 0,
+        "match_station_datauuid": 0,
+        "match_weight_datauuid": 0,
+        "match_service_datauuid": 0
+      }
+    }
+  },
+  "cid_join": {
+    "seed_trail_cid_vs_fee_cid": 0,
+    "legacy_trail_cid_vs_fee_cid": 0,
+    "seed_trail_cids": 500,
+    "legacy_trail_cids": 667
+  },
+  "legacy_cid_format": {
+    "len32": 667,
+    "len36": 0
+  }
+}

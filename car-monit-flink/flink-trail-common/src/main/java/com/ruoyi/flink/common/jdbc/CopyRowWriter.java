@@ -394,6 +394,20 @@ public final class CopyRowWriter implements Closeable {
                     position += 16;
                     break;
                 }
+                case TableSchema.TAG_JSONB: {
+                    // PostgreSQL jsonb 二进制协议：版本字节 0x01 + UTF-8 JSON 文本
+                    ensure(1);
+                    buffer[position++] = 1;
+                    if (value instanceof byte[]) {
+                        byte[] bytes = (byte[]) value;
+                        ensure(bytes.length);
+                        System.arraycopy(bytes, 0, buffer, position, bytes.length);
+                        position += bytes.length;
+                    } else {
+                        writeString(value instanceof CharSequence ? value.toString() : String.valueOf(value));
+                    }
+                    break;
+                }
                 default:
                     writeString(value instanceof CharSequence ? value.toString() : String.valueOf(value));
             }

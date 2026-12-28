@@ -1,0 +1,12 @@
+pointUuid16(730000000000000123) = dd8017802cad39aea773698a2846cf72
+pointUuid16(E730000000000000124) = e2a04df0e26439ef910d1e02bbdbaea9
+pointUuid16(X730000000000000125) = b4ef2ccb1b5132aba99f2f7fb1d0bef9
+pointUuid16(7e84bcca-82e2-4e7c-a38c-de2cb6f3611e) = 7e84bcca82e24e7ca38cde2cb6f3611e
+stateIndex(BORDER_WEIGHING) = 4
+stateIndex(GANTRY_CAPTURE) = 1
+stateIndex(PROV_CAPTURE) = 3
+stateIndex(SERVICE_AREA_CAPTURE) = 5
+stateIndex(STATION_CAPTURE) = 2
+stateIndex(FEE_RECORD) = 0
+stateIndex(FEE_STATION_ENTER) = 1
+stateIndex(FEE_STATION_EXIT) = 1

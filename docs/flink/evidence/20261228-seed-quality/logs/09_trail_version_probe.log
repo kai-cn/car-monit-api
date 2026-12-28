@@ -1,0 +1,25 @@
+psql:scripts/09_trail_version_probe.sql:5: NOTICE:  table "trail_version_probe" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+psql:scripts/09_trail_version_probe.sql:7: NOTICE:  constraint "zdata_trail_fitting_cid_extime_key" of relation "trail_version_probe" does not exist, skipping
+ALTER TABLE
+INSERT 0 1
+DELETE 1
+INSERT 0 1
+      step      | rows | cids |    first_extime     |     last_extime     | pc 
+----------------+------+------+---------------------+---------------------+----
+ 覆盖窗口内更新 |    1 |    1 | 2025-11-01 10:05:00 | 2025-11-01 10:05:00 |  9
+(1 row)
+
+DELETE 0
+INSERT 0 1
+        step         | rows | cids |                    versions                    
+---------------------+------+------+------------------------------------------------
+ 窗口外更新(漂移9天) |    2 |    1 | 2025-11-01 10:05:00/9 , 2025-11-10 10:00:00/12
+(1 row)
+
+ version_columns 
+-----------------
+               0
+(1 row)
+

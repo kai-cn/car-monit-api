@@ -102,7 +102,8 @@ public final class DbRoadNetworkLoader {
             // 收费站先加载：门架要回填所属收费站名称
             Map<String, String> tollNames = new LinkedHashMap<String, String>();
             loadTolls(conn, safeSchema, network, tollIps, locations, sections, orgNames, roadNames, tollNames);
-            loadGantries(conn, safeSchema, network, gantryIps, locations, sections, orgNames, roadNames, tollNames);
+            loadGantries(conn, safeSchema, network, gantryIps, locations, sections, orgNames, roadNames, tollNames,
+                    loadBorderLocationName(conn, safeSchema));
             loadServices(conn, safeSchema, network, locations, sections, orgNames, roadNames);
 
             buildRoads(network, sections, roadNames);
@@ -117,6 +118,23 @@ public final class DbRoadNetworkLoader {
                     network.getServices().size(), sections.size());
             return network;
         }
+    }
+
+    /**
+     * 省界称重站点名：dim_location 里 {@code bwlocation:} 前缀的记录（实测只有
+     * 「宜春管理中心金山省界」一条，legacy 称重 300/300 行的 location 都是它）。
+     * 称重表的 location_id 靠这个名称回查 dim_location，用门架名会全部落空。
+     */
+    private static String loadBorderLocationName(Connection conn, String schema) {
+        String sql = "SELECT name FROM " + schema + ".dim_location WHERE location_code LIKE 'bwlocation:%' LIMIT 1";
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+            if (rs.next()) {
+                return trim(rs.getString(1));
+            }
+        } catch (SQLException e) {
+            LOG.warn("读取省界称重站点名失败: {}", e.getMessage());
+        }
+        return null;
     }
 
     private static Map<String, LocationRow> loadLocations(Connection conn, String schema) {
@@ -263,7 +281,8 @@ public final class DbRoadNetworkLoader {
     private static void loadGantries(Connection conn, String schema, RoadNetwork network,
                                      Map<String, String> gantryIps, Map<String, LocationRow> locations,
                                      Map<String, SectionRow> sections, Map<String, String> orgNames,
-                                     Map<String, String> roadNames, Map<String, String> tollNames) {
+                                     Map<String, String> roadNames, Map<String, String> tollNames,
+                                     String borderLocationName) {
         String sql = "SELECT gantry_code, gantry_name, road_code, section_code, toll_code, org_code, hex_code,"
                 + " direction, pile_no, lon, lat, gantry_type, boundary_gantry_type FROM "
                 + schema + ".ods_szdn_gantry";
@@ -332,10 +351,13 @@ public final class DbRoadNetworkLoader {
                 int roadSeq = roadSeqValue == null ? 0 : roadSeqValue;
                 g.setSeq(roadSeq);
                 perRoadSeq.put(roadCode, roadSeq + 1);
-                boolean border = "2".equals(boundaryType) || "2".equals(gantryType);
+                // 字典 sys_dict_data.boundary_gantry_type：0=边界入口门架，1=边界出口门架，
+                // 空=普通门架。旧实现判 "2"（不存在于字典，实测字典 712 条只有 0/1），
+                // 导致省界门架恒为 0 条、省界称重表全部字段落空。
+                boolean border = "0".equals(boundaryType) || "1".equals(boundaryType);
                 g.setBorder(border);
                 if (border) {
-                    g.setBorderName(g.getName());
+                    g.setBorderName(borderLocationName != null ? borderLocationName : g.getName());
                 }
                 network.getGantries().add(g);
                 seq++;

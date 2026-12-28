@@ -1270,11 +1270,15 @@ public class BulkDataGenerator {
             // 会生成相同 UUID → 相同 cid → 轨迹表出现重复主键（实测 1000 万行里 6 对）。
             // UUIDv7（fromSeed 保留轨迹点幂等性）：高 48 位嵌入抓拍毫秒时间，
             // 低 74 位由车牌/行程盐/时刻/类型哈希得到，重放一致且时间有序。
+            String locCode = locationCodeOf(point);
+            // 种子串必须带 locationCode：省界成对门架同一毫秒经过时，仅用
+            // plate|salt|ms|kind 会生成相同 UUID（实测 5654 点里 44 个重复）。
             tp.setPointUuid(com.ruoyi.flink.common.util.UuidV7.fromSeed(
                     point.getTime().toEpochMilli(),
                     plan.getVehicle().getPlateCore() + "|" + plan.getSalt()
-                            + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()).toString());
-            tp.setLocationCode(locationCodeOf(point));
+                            + "|" + point.getTime().toEpochMilli() + "|" + point.getKind()
+                            + "|" + locCode).toString());
+            tp.setLocationCode(locCode);
             tp.setLocationId(locationIdOf(point));
             tp.setSectionCode(sectionOf(point));
             tp.setOrgCode(orgOf(point));
@@ -1437,6 +1441,18 @@ public class BulkDataGenerator {
                 }
             }
             Map<String, Integer> tollByCode = new HashMap<String, Integer>();
+            List<String> obuSns = new ArrayList<String>();
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT obu_sn FROM " + schema + ".dim_obu")) {
+                while (rs.next()) {
+                    if (rs.getString(1) != null) {
+                        obuSns.add(rs.getString(1));
+                    }
+                }
+            } catch (SQLException e) {
+                LOG.warn("dim_obu 不可用，obusn 退回随机串（obu_id 将为 NULL）: {}", e.getMessage());
+            }
+            VehicleProfile.setObuSnPool(obuSns);
             try (Statement st = conn.createStatement();
                  ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
                 while (rs.next()) {
@@ -1467,8 +1483,9 @@ public class BulkDataGenerator {
                     }
                 }
             }
-            LOG.info("opt2 上下文就绪：ext 表 {} 张，收费站映射 {} 条，位置 code/name 映射 {} 条，码表域 {} 个",
-                    extSchemas.size(), tollByCode.size(), locByCode.size() + locByName.size(), dict.codeMap.size());
+            LOG.info("opt2 上下文就绪：ext 表 {} 张，收费站映射 {} 条，位置 code/name 映射 {} 条，码表域 {} 个，OBU 池 {} 条",
+                    extSchemas.size(), tollByCode.size(), locByCode.size() + locByName.size(),
+                    dict.codeMap.size(), obuSns.size());
             return new Opt2Context(mapper, extSchemas, tollByCode, locByCode, locByName);
         }
     }
@@ -1583,7 +1600,14 @@ public class BulkDataGenerator {
             if (extCounter != null) {
                 Map<String, Object> ext = Opt2ExtFiller.fill(extTable, uniqueBigId, row.main);
                 if (row.ext != null) {
-                    ext.putAll(row.ext);
+                    // 只覆盖非空值：buildExt 会为 ext 表每一列都 put（payload 没有的列是 null），
+                    // 直接 putAll 会把 Opt2ExtFiller 已填好的列全部抹成 NULL
+                    // （实测 enter_ext 只剩 tac、exit_ext 只剩 3 列非空）。
+                    for (Map.Entry<String, Object> e : row.ext.entrySet()) {
+                        if (e.getValue() != null) {
+                            ext.put(e.getKey(), e.getValue());
+                        }
+                    }
                 }
                 ext.put("big_id", uniqueBigId);
                 writeRow(extTable, ext);
@@ -1980,7 +2004,7 @@ public class BulkDataGenerator {
             }
         }
         plan.getPoints().add(point);
-        return factory.singleEvent(plan, point, random, now);
+        return factory.singleEvent(type, plan, point, random, now);
     }
 
     /**

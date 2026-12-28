@@ -1,0 +1,605 @@
+{
+  "defect_count": 60,
+  "defects": [
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "special_vehicle",
+      "legacy_column": "specialvehicle",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "EventFactory.addProvCapture 未产出 envstate/specialvehicle/head|sidescenetypecode/plateimage/sideimage，且 envstate 传 \"白天\" 不在 opt2_code_map(env_state) 中"
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "side_scene_type",
+      "legacy_column": "sidescenetypecode",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "EventFactory.addProvCapture 未产出 envstate/specialvehicle/head|sidescenetypecode/plateimage/sideimage，且 envstate 传 \"白天\" 不在 opt2_code_map(env_state) 中"
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "head_scene_type",
+      "legacy_column": "headscenetypecode",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "EventFactory.addProvCapture 未产出 envstate/specialvehicle/head|sidescenetypecode/plateimage/sideimage，且 envstate 传 \"白天\" 不在 opt2_code_map(env_state) 中"
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "plate_image",
+      "legacy_column": "plateimage",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "EventFactory.addProvCapture 未产出 envstate/specialvehicle/head|sidescenetypecode/plateimage/sideimage，且 envstate 传 \"白天\" 不在 opt2_code_map(env_state) 中"
+    },
+    {
+      "table": "ods_rt_szdn_snapshot_flow_provcapture_addcode",
+      "column": "side_image",
+      "legacy_column": "sideimage",
+      "legacy_rate": 0.0084,
+      "before_rate": 0.0,
+      "after_rate": 0.008,
+      "after_nonnull": 4,
+      "root_cause": "EventFactory.addProvCapture 未产出 envstate/specialvehicle/head|sidescenetypecode/plateimage/sideimage，且 envstate 传 \"白天\" 不在 opt2_code_map(env_state) 中"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "load_time",
+      "legacy_column": "load_time",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "entry_lane_id",
+      "legacy_column": "entolllaneid",
+      "legacy_rate": 0.9616,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "grade_level",
+      "legacy_column": "grade_level",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "trans_fee",
+      "legacy_column": "transfee",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "terminal_no",
+      "legacy_column": "terminalno",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "terminal_trans_no",
+      "legacy_column": "terminaltransno",
+      "legacy_rate": 0.7195,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "entry_lane_type",
+      "legacy_column": "enlanetype",
+      "legacy_rate": 0.9508,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_records_01",
+      "column": "cid",
+      "legacy_column": "cid",
+      "legacy_rate": 0.8031,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 2000,
+      "root_cause": "EventFactory.addFeeRecord 缺 enlanetype/gradelevel/transfee/cid/loadtime；entolllaneid 带前缀 G 非数值；terminalno=\"T12345\" 非 hex；rateversion=\"2025.1\" 不在 fee_rate_version 码表；obusn 不在 dim_obu"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "lane_type",
+      "legacy_column": "lanetype",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "lanetype 传中文 \"入口\"、operid 传 \"OP1234\" 均无法数值化；terminalno 非 hex"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "oper_id",
+      "legacy_column": "operid",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "lanetype 传中文 \"入口\"、operid 传 \"OP1234\" 均无法数值化；terminalno 非 hex"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01",
+      "column": "terminal_no",
+      "legacy_column": "terminalno",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "lanetype 传中文 \"入口\"、operid 传 \"OP1234\" 均无法数值化；terminalno 非 hex"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "card_id",
+      "legacy_column": "cardid",
+      "legacy_rate": 0.9874,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "electrical_percentage",
+      "legacy_column": "electricalpercentage",
+      "legacy_rate": 0.9968,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "special_type",
+      "legacy_column": "specialtype",
+      "legacy_rate": 0.0032,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "vcount",
+      "legacy_column": "vcount",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "vehicle_sign",
+      "legacy_column": "vehiclesign",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_enter_01_ext",
+      "column": "vehicle_sign_id",
+      "legacy_column": "vehiclesignid",
+      "legacy_rate": 0.9716,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "BulkDataGenerator.write 用 row.ext.putAll 覆盖了 Opt2ExtFiller 已填的列（buildExt 对每列都 put，缺字段为 null）"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "lane_type",
+      "legacy_column": "lanetype",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter：lanetype/operid/terminalno 取值格式不可数值化"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "oper_id",
+      "legacy_column": "operid",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter：lanetype/operid/terminalno 取值格式不可数值化"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01",
+      "column": "terminal_no",
+      "legacy_column": "terminalno",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter：lanetype/operid/terminalno 取值格式不可数值化"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "actual_fee_class",
+      "legacy_column": "actualfeeclass",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "electrical_percentage",
+      "legacy_column": "electricalpercentage",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "fee_board_play",
+      "legacy_column": "feeboardplay",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "identification",
+      "legacy_column": "identification",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "media_no",
+      "legacy_column": "mediano",
+      "legacy_rate": 0.9963,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "no_card_count",
+      "legacy_column": "nocardcount",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "obu_sign",
+      "legacy_column": "obusign",
+      "legacy_rate": 0.1556,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "obu_total_amount",
+      "legacy_column": "obutotalamount",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "obu_total_discount_amount",
+      "legacy_column": "obutotaldiscountamount",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "pay_card_id",
+      "legacy_column": "paycardid",
+      "legacy_rate": 0.1519,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "pay_type",
+      "legacy_column": "paytype",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "prov_fee",
+      "legacy_column": "provfee",
+      "legacy_rate": 0.2593,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "short_fee",
+      "legacy_column": "shortfee",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "short_fee_mileage",
+      "legacy_column": "shortfeemileage",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "spc_rate_version",
+      "legacy_column": "spcrateversion",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "special_type",
+      "legacy_column": "specialtype",
+      "legacy_rate": 0.0074,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "vehicle_sign",
+      "legacy_column": "vehiclesign",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_lwzxsfsj_fee_station_exit_01_ext",
+      "column": "vehicle_sign_id",
+      "legacy_column": "vehiclesignid",
+      "legacy_rate": 0.9889,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 500,
+      "root_cause": "同 enter_ext：row.ext.putAll 覆盖 filler；且缺 obusn"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "check_time",
+      "legacy_column": "checkTime",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "location_id",
+      "legacy_column": "location",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "lane_no",
+      "legacy_column": "driveNo",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "plate_type",
+      "legacy_column": "plateTypeCode",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicle_color",
+      "legacy_column": "vehicleColorCode",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicle_type",
+      "legacy_column": "vehicleTypeCode",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicle_speed",
+      "legacy_column": "vehicleSpeed",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "is_overweight",
+      "legacy_column": "isOverweight",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "axle_num",
+      "legacy_column": "axleNum",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "over_weight",
+      "legacy_column": "overWeight",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "vehicle_weight",
+      "legacy_column": "vehicleWeight",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "limit_weight",
+      "legacy_column": "limitWeight",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "axle_model",
+      "legacy_column": "axleModel",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "load_rate",
+      "legacy_column": "loadRate",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "data_type",
+      "legacy_column": "dataType",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "axle_weights_bin",
+      "legacy_column": "axleArray",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    },
+    {
+      "table": "ods_szdn_province_border_vehicle_weight_newstructure",
+      "column": "weighing_images",
+      "legacy_column": "weighingImagesArry",
+      "legacy_rate": 1.0,
+      "before_rate": 0.0,
+      "after_rate": 1.0,
+      "after_nonnull": 300,
+      "root_cause": "DbRoadNetworkLoader.isBorder 判 boundary_gantry_type==\"2\"（字典只有 0/1）→ 省界门架 0 条；sparseEvent 按 TripPoint.kind 分派，BORDER_WEIGHING 拿到 kind=GANTRY 的点走到 addProvCapture，把省界抓拍报文写进称重表；location 用门架名回查 dim_location 失败"
+    }
+  ]
+}

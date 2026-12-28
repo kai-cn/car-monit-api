@@ -47,6 +47,14 @@ public class EventFactory {
     /** 省界抓拍覆盖率。 */
     private static final double PROV_CAPTURE_RATE = 0.95D;
 
+    /** fee_rate_version 码表原值（opt2_code_map 实测 4 条，含竖线文本无损映射）。 */
+    private static final String[] RATE_VERSIONS = {
+            "3620240718008|3620241204001",
+            "3620241129001|3620241129001",
+            "3620241216004|3620250928001",
+            "3620241216004|3620251012001"
+    };
+
     /** 省界称重覆盖率：货车必检，客车抽检。 */
     private static final double TRUCK_WEIGH_RATE = 0.85D;
     private static final double CAR_WEIGH_RATE = 0.15D;
@@ -372,8 +380,14 @@ public class EventFactory {
         p.put("transtime", FastTime.dbTime(time));
         p.put("vehicleplate", vehicle.getPlateCore() + "_" + vehicle.getPlateColorCode());
         p.put("entime", FastTime.dbTime(plan.getEntryTime()));
-        p.put("entolllaneid", "G" + plan.getEntryToll().getCode().substring(1) + "01");
+        // 入口车道号：legacy 为两位数字串（"01"/"03"），mapper 用 i16 严格解析，带字母会全 NULL
+        p.put("entolllaneid", String.format("%02d", 1 + random.nextInt(6)));
         p.put("entollstationhex", plan.getEntryToll().getCode());
+        p.put("enlanetype", "01"); // 入口车道类型（hex 两位，与 legacy enlanetype 一致）
+        p.put("loadtime", loadTime(now));
+        p.put("gradelevel", 1);
+        // cid：与 legacy 一致的 32 位小写 md5（流水级唯一标识，供轨迹/流水关联）
+        p.put("cid", com.ruoyi.flink.common.util.Hashing.md5Hex("fee:" + bigId));
         p.put("fee", fee);
         p.put("payfee", fee);
         p.put("discountfee", 0);
@@ -413,7 +427,12 @@ public class EventFactory {
         p.put("traderesult", "1");
         p.put("obutraderesult", "1");
         p.put("ratefitcount", 1);
-        p.put("rateversion", "2025.1");
+        // 费率版本取 opt2_code_map(fee_rate_version) 里真实存在的 4 个原值之一；
+        // 旧值 "2025.1" 不在码表 → rate_version 全 NULL（legacy 1016 行 100% 命中码表）
+        p.put("rateversion", RATE_VERSIONS[random.nextInt(RATE_VERSIONS.length)]);
+        p.put("transfee", fee);
+        p.put("terminalno", vehicle.getTerminalNo());
+        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("params", "{}");
 
         SimEvent event = base(StateType.FEE_RECORD, bigId, p, time, now);
@@ -471,7 +490,12 @@ public class EventFactory {
         p.put("datasource", "ZdTrails:ProvCapture");
         p.put("resulttype", "视频流");
         p.put("cover", "正常");
-        p.put("envstate", "白天");
+        // env_state 码表（opt2_code_map）实测只有 "其他" 一个原值，legacy 356/356 也是 "其他"；
+        // 旧值 "白天" 查不到码表 → env_state 全 NULL
+        p.put("envstate", "其他");
+        p.put("specialvehicle", 1); // legacy 356/356 = 1
+        p.put("headscenetypecode", 0); // legacy 356/356 = 0
+        p.put("sidescenetypecode", 0); // legacy 356/356 = 0
         p.put("averageauthoritative", 90);
         p.put("firstauthoritative", 92);
         p.put("uploadtimeunix", head.plusSeconds(5).getEpochSecond());
@@ -481,6 +505,11 @@ public class EventFactory {
         p.put("guid", fastUuid(head.toEpochMilli()));
         p.put("datauuid", fastUuid(head.toEpochMilli()));
         p.put("headimage", picture("ProvCapture", gantry.getIp(), head));
+        p.put("plateimage", picture("ProvCapturePlate", gantry.getIp(), head));
+        if (random.nextInt(100) < 1) {
+            // legacy 356 行仅 3 行有车身图，保持低频
+            p.put("sideimage", picture("ProvCaptureSide", gantry.getIp(), head));
+        }
 
         SimEvent event = base(StateType.PROV_CAPTURE, String.valueOf(bigId), p, head, now);
         event.setPointUuid(String.valueOf(p.get("guid")));
@@ -509,7 +538,9 @@ public class EventFactory {
         p.put("vehicleColor", vehicle.getColor());
         p.put("vehicleColorCode", "Z");
         p.put("vehicleType", vehicle.getVehicleTypeName());
-        p.put("vehicleTypeCode", "X" + vehicle.getVehicleTypeCode());
+        // vehicle_type 码表（opt2_code_map）实测只有 X99（其他）一个原值，legacy 300/300 行也都是 X99；
+        // 写 "X9"/"X31" 查不到码表 → vehicle_type 全 NULL
+        p.put("vehicleTypeCode", "X99");
         p.put("vehicleSpeed", point.getSpeedKmh());
         p.put("isOverweight", overWeight > 0 ? 1 : 0);
         p.put("axleNum", vehicle.getAxleCount());
@@ -618,17 +649,19 @@ public class EventFactory {
         p.put("enweight", vehicle.getWeightKg());
         p.put("axlecount", vehicle.getAxleCount());
         p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
-        p.put("lanetype", "入口");
+        // lane_type/oper_id 为 smallint/int 列：legacy 取值为 "1"/"3"/"7" 与 1000003；
+        // 旧值 "入口"/"OP1234" 无法数值化 → 两列全 NULL
+        p.put("lanetype", random.nextBoolean() ? "1" : "3");
         p.put("transfee", 0);
         p.put("transtype", "1");
-        p.put("operid", "OP" + (1000 + random.nextInt(9000)));
+        p.put("operid", String.valueOf(1000000 + random.nextInt(100000)));
         p.put("shift", "1");
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
         p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
         p.put("cid", id);
         p.put("terminalno", vehicle.getTerminalNo());
-        p.put("terminaltransno", String.valueOf(nextId() % 1000000));
+        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("tac", vehicle.getTac());
 
         SimEvent event = base(StateType.FEE_STATION_ENTER, id, p, point.getTime(), now);
@@ -679,18 +712,20 @@ public class EventFactory {
         p.put("feemileage", (int) Math.round(plan.getDistanceKm()));
         p.put("feerate", 0.45D);
         p.put("mediatype", "2"); // 2=ETC（数值编码，与 fee 的 1=OBU 一致）
-        p.put("lanetype", "出口");
+        p.put("lanetype", "1");
         p.put("transtype", "1");
         p.put("transpaytype", "1");
-        p.put("operid", "OP" + (1000 + random.nextInt(9000)));
+        p.put("operid", String.valueOf(1000000 + random.nextInt(100000)));
         p.put("shift", "1");
         p.put("receivetime", FastTime.dbTime(point.getTime().plusSeconds(2)));
         p.put("load_time", loadTime(now));
         p.put("grade_level", "1");
         p.put("cid", id);
         p.put("terminalno", vehicle.getTerminalNo());
-        p.put("terminaltransno", String.valueOf(nextId() % 1000000));
+        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
         p.put("tac", vehicle.getTac());
+        p.put("obusn", vehicle.getObuSn());
+        p.put("obuid", vehicle.getObuSn());
         p.put("provincecount", 1);
         p.put("provtranscount", 1);
         p.put("splitprovince", "[]");
@@ -716,14 +751,22 @@ public class EventFactory {
         p.put("lon", service.getLon());
         p.put("lat", service.getLat());
         p.put("ipaddress", service.getIp());
+        p.put("deviceip", service.getIp());
+        p.put("servicecode", service.getCode());
+        p.put("deviceid", service.getSeq());
         p.put("crosstime", FastTime.dbTime(point.getTime()));
+        p.put("direction", plan.getDirection());
         p.put("directionname", plan.getDirection() == 0 ? "上行" : "下行");
-        p.put("vehicletype", vehicle.getVehicleTypeName());
-        p.put("platetype", vehicle.getPlateType());
+        // vehicle_type / plate_type 在 opt2 是数值码列：旧实现写中文名（"小型汽车"）导致 i16 解析失败
+        p.put("vehicletype", vehicle.getVehicleTypeCode());
+        p.put("platetype", vehicle.getPlateTypeCode());
+        p.put("vehiclebrand", 1 + (vehicle.getPlateCore().hashCode() & 0x7FFFFFFF) % 9);
         p.put("devicename", service.getName() + "卡口");
+        p.put("axlecount", vehicle.getAxleCount());
         p.put("axles", String.valueOf(vehicle.getAxleCount()));
+        p.put("rollvehicletype", 1);
         p.put("rollvehiclestype", "1");
-        p.put("dangmark", "0");
+        p.put("dangermark", "0");
         p.put("targetpicurl", picture("ServiceArea", service.getIp(), point.getTime()));
         p.put("platepicurl", picture("ServiceAreaPlate", service.getIp(), point.getTime()));
         p.put("load_time", loadTime(now));
@@ -787,20 +830,53 @@ public class EventFactory {
      * 批量造数需要能按表独立补数；这里复用同一套 payload 逻辑，保证行级字段仍然真实。
      */
     public SimEvent singleEvent(TripPlan plan, TripPoint point, Random random, Instant now) {
-        List<SimEvent> events = new ArrayList<SimEvent>();
+        StateType type;
         switch (point.getKind()) {
             case SERVICE:
-                addServiceArea(events, plan, point, random, now);
+                type = StateType.SERVICE_AREA_CAPTURE;
                 break;
             case BORDER:
-                addBorderWeighing(events, plan, point, random, now);
+                type = StateType.BORDER_WEIGHING;
                 break;
             case GANTRY:
-                addProvCapture(events, plan, point, random, now);
+                type = StateType.PROV_CAPTURE;
                 break;
             case TOLL_ENTRY:
             case TOLL_EXIT:
-                addStationCapture(events, plan, point, random, now, point.getKind() == TripPoint.Kind.TOLL_ENTRY);
+                type = StateType.STATION_CAPTURE;
+                break;
+            default:
+                type = null;
+                break;
+        }
+        return singleEvent(type, plan, point, random, now);
+    }
+
+    /**
+     * 按目标表（而非轨迹点类型）生成一条稀疏表流水。
+     *
+     * <p>旧实现只按 {@code point.getKind()} 分派：省界称重稀疏补数拿到的是普通门架点
+     * （kind=GANTRY），于是落到 {@code addProvCapture}，把省界抓拍报文写进了称重表，
+     * 称重表除 datauuid/plate/site_id 外全部为 NULL。</p>
+     */
+    public SimEvent singleEvent(StateType type, TripPlan plan, TripPoint point, Random random, Instant now) {
+        if (type == null) {
+            return null;
+        }
+        List<SimEvent> events = new ArrayList<SimEvent>();
+        switch (type) {
+            case SERVICE_AREA_CAPTURE:
+                addServiceArea(events, plan, point, random, now);
+                break;
+            case BORDER_WEIGHING:
+                addBorderWeighing(events, plan, point, random, now);
+                break;
+            case PROV_CAPTURE:
+                addProvCapture(events, plan, point, random, now);
+                break;
+            case STATION_CAPTURE:
+                addStationCapture(events, plan, point, random, now,
+                        point.getKind() == TripPoint.Kind.TOLL_ENTRY);
                 break;
             default:
                 break;

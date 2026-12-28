@@ -1,0 +1,5 @@
+single_worker n=5000000 distinct=5000000 dup=0 not_monotonic=0 throughput=6597012 ids/s ns_per_id=151.6
+sample min=234599166771204096 max=234599171888257855 decoded_max(ts=1760000001220 worker=1 seq=2879) logical_span_ms=1220
+bits: timestamp_span_ms=2199023255551 usable_years_from_2024=69.7
+capacity: per_worker_per_ms=4096 1024_workers_per_ms=4194304 1024_workers_per_sec=4194304000
+multi_worker 1024 x 10000 = 10240000 ids distinct=10240000 dup=0 throughput=9143266 ids/s

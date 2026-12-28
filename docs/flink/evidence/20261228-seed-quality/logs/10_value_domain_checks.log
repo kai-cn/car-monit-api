@@ -1,0 +1,41 @@
+== fee.cid 格式与唯一性 ==
+ rows | cid_nonnull | cid_distinct | cid_32hex | cid_bad_format 
+------+-------------+--------------+-----------+----------------
+ 2000 |        2000 |         2000 |      2000 |              0
+(1 row)
+
+== fee 终端号/入口车道/费率版本 ==
+ terminal_no_pos | terminal_trans_no_pos | lane_type_ok | rate_version_ok | min | max | min | max 
+-----------------+-----------------------+--------------+-----------------+-----+-----+-----+-----
+            2000 |                  2000 |         2000 |            2000 |   0 | 207 |   0 | 207
+(1 row)
+
+== 称重：轴重 blob 与 axle_num 一致、图片 JSON 合法、location 命中字典 ==
+ rows | axle_blob_matches | images_ok | location_ok | overweight_consistent | weight_consistent 
+------+-------------------+-----------+-------------+-----------------------+-------------------
+  300 |               300 |       300 |         300 |                   300 |               300
+(1 row)
+
+== 服务区：service_id 命中 dim_service_area ==
+ rows | service_id_nonnull | service_id_valid 
+------+--------------------+------------------
+  100 |                100 |              100
+(1 row)
+
+== 出入口 ext 关键格式 ==
+ enter_ext_rows | card_id_16hex | tac_8hex | elec_ok 
+----------------+---------------+----------+---------
+            500 |           500 |      500 |     500
+(1 row)
+
+ exit_ext_rows | split_ok | tac_8hex | en_class_ok 
+---------------+----------+----------+-------------
+           500 |      500 |      500 |         500
+(1 row)
+
+== 轨迹点分布与唯一性（修复后）==
+ trail_rows | points | too_few_points | cid_distinct 
+------------+--------+----------------+--------------
+        500 |   6293 |              0 |          500
+(1 row)
+
