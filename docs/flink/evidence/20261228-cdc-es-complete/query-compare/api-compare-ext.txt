@@ -1,0 +1,7 @@
+时间窗 only | ES 16.6ms total=10000 (es_count=1114566) | PG-API 89.6ms total=1114566 | PG-SQL(none) 75.3ms total=1114566
+时间窗+颜色=1 | ES 15.8ms total=10000 (es_count=981237) | PG-API 250.0ms total=981237 | PG-SQL(none) 213.8ms total=981237
+时间窗+完整车牌赣CTF0PE | ES 11.6ms total=2 (es_count=2) | PG-API 17.3ms total=2 | PG-SQL(exact) 8.1ms total=2
+时间窗+完整车牌+颜色=1 | ES 10.3ms total=2 (es_count=2) | PG-API 19.8ms total=2 | PG-SQL(exact) 8.4ms total=2
+时间窗+车牌模糊FW8F | ES 12.0ms total=5 (es_count=5) | PG-API 8.6ms total=0 | PG-SQL(like) 18387.1ms total=5
+时间窗+车牌模糊CTF | ES 14.3ms total=252 (es_count=252) | PG-API 8.3ms total=0 | PG-SQL(like) 9558.9ms total=252
+时间窗+车牌模糊CTF+颜色=1 | ES 15.0ms total=238 (es_count=238) | PG-API 10.5ms total=0 | PG-SQL(like) 631.0ms total=238

@@ -1,0 +1,265 @@
+{
+ "note": "ES=9902(TRAFFIC_QUERY_ENGINE=es) PG=9903(legacy); 窗口 2025-11-30 全天(PG 1,114,566 行, ES 同窗 1,114,566 文档); ES API total 受 traffic.query.total-hits-cap=10000 截断",
+ "cases": [
+  {
+   "case": "时间窗 only",
+   "params": {},
+   "es_api": {
+    "median_ms": 16.6,
+    "min_ms": 15.2,
+    "http": 200,
+    "code": 200,
+    "total": 10000,
+    "rows": 10,
+    "first_plate": "皖IGEJ9JF",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 89.6,
+    "min_ms": 86.9,
+    "http": 200,
+    "code": 200,
+    "total": 1114566,
+    "rows": 10,
+    "first_plate": "赣GXCFRN",
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "none",
+    "median_ms": 75.3,
+    "total": 1114566,
+    "rows": 10,
+    "first_plate": "浙FW8FWF"
+   },
+   "es_count": {
+    "ms": 38.2,
+    "total": 1114566
+   }
+  },
+  {
+   "case": "时间窗+颜色=1",
+   "params": {
+    "plateColor": "1"
+   },
+   "es_api": {
+    "median_ms": 15.8,
+    "min_ms": 15.1,
+    "http": 200,
+    "code": 200,
+    "total": 10000,
+    "rows": 10,
+    "first_plate": "皖BXJNSE",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 250.0,
+    "min_ms": 248.6,
+    "http": 200,
+    "code": 200,
+    "total": 981237,
+    "rows": 10,
+    "first_plate": "赣GXCFRN",
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "none",
+    "median_ms": 213.8,
+    "total": 981237,
+    "rows": 10,
+    "first_plate": "浙FW8FWF"
+   },
+   "es_count": {
+    "ms": 27.9,
+    "total": 981237
+   }
+  },
+  {
+   "case": "时间窗+完整车牌赣CTF0PE",
+   "params": {
+    "vehicleplate": "赣CTF0PE"
+   },
+   "es_api": {
+    "median_ms": 11.6,
+    "min_ms": 11.0,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 17.3,
+    "min_ms": 17.1,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE",
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "exact",
+    "median_ms": 8.1,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE"
+   },
+   "es_count": {
+    "ms": 6.2,
+    "total": 2
+   }
+  },
+  {
+   "case": "时间窗+完整车牌+颜色=1",
+   "params": {
+    "vehicleplate": "赣CTF0PE",
+    "plateColor": "1"
+   },
+   "es_api": {
+    "median_ms": 10.3,
+    "min_ms": 9.6,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 19.8,
+    "min_ms": 17.0,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE",
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "exact",
+    "median_ms": 8.4,
+    "total": 2,
+    "rows": 2,
+    "first_plate": "赣CTF0PE"
+   },
+   "es_count": {
+    "ms": 5.9,
+    "total": 2
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊FW8F",
+   "params": {
+    "vehicleplate": "FW8F"
+   },
+   "es_api": {
+    "median_ms": 12.0,
+    "min_ms": 10.2,
+    "http": 200,
+    "code": 200,
+    "total": 5,
+    "rows": 5,
+    "first_plate": "浙FW8FWF",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 8.6,
+    "min_ms": 8.0,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "first_plate": null,
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "like",
+    "median_ms": 18387.1,
+    "total": 5,
+    "rows": 5,
+    "first_plate": "浙FW8FWF"
+   },
+   "es_count": {
+    "ms": 28.3,
+    "total": 5
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊CTF",
+   "params": {
+    "vehicleplate": "CTF"
+   },
+   "es_api": {
+    "median_ms": 14.3,
+    "min_ms": 13.2,
+    "http": 200,
+    "code": 200,
+    "total": 252,
+    "rows": 10,
+    "first_plate": "粤HGFCTF",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 8.3,
+    "min_ms": 7.3,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "first_plate": null,
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "like",
+    "median_ms": 9558.9,
+    "total": 252,
+    "rows": 10,
+    "first_plate": "鄂DCTFBLC"
+   },
+   "es_count": {
+    "ms": 17.5,
+    "total": 252
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊CTF+颜色=1",
+   "params": {
+    "vehicleplate": "CTF",
+    "plateColor": "1"
+   },
+   "es_api": {
+    "median_ms": 15.0,
+    "min_ms": 13.3,
+    "http": 200,
+    "code": 200,
+    "total": 238,
+    "rows": 10,
+    "first_plate": "粤HGFCTF",
+    "err": null
+   },
+   "pg_api": {
+    "median_ms": 10.5,
+    "min_ms": 8.6,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "first_plate": null,
+    "err": null
+   },
+   "pg_sql": {
+    "mode": "like",
+    "median_ms": 631.0,
+    "total": 238,
+    "rows": 10,
+    "first_plate": "鄂DCTFBLC"
+   },
+   "es_count": {
+    "ms": 13.3,
+    "total": 238
+   }
+  }
+ ],
+ "pg_day_rows": 1114566
+}

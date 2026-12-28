@@ -1,0 +1,5 @@
+start_ts=2026-12-28T01:16:33+08:00
+load_rows=100000000 load_elapsed=548s
+ext_rows=100000000
+index_elapsed=303s
+analyze_elapsed=8s total_elapsed=859s

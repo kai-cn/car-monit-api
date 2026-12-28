@@ -1,0 +1,69 @@
+# 2026-12-28 复检：CDC 变更行 ES 文档完整性（fee-records-v2-202511 / 读别名 fee-records-v2-read）
+{
+  "took" : 3,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 14,
+    "successful" : 14,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 2,
+      "relation" : "eq"
+    },
+    "max_score" : 13.604433,
+    "hits" : [
+      {
+        "_index" : "fee-records-v2-202511",
+        "_type" : "_doc",
+        "_id" : "fee:990000000000000001",
+        "_score" : 13.604433,
+        "_source" : {
+          "gantryid" : "G007036013000120010",
+          "plate_core" : "赣TEST01",
+          "discountfee" : 5.0,
+          "plate_color_code" : "1",
+          "vehicleplate" : "赣TEST01",
+          "plate_raw" : "赣TEST01",
+          "fee" : 110.0,
+          "big_id" : 990000000000000001,
+          "plate_norm" : "赣TEST01",
+          "entime" : 1764476700000,
+          "payfee" : 105.0,
+          "transtime" : 1764477000000,
+          "plate_parse_status" : "OK",
+          "source_table" : "fee"
+        }
+      },
+      {
+        "_index" : "fee-records-v2-202511",
+        "_type" : "_doc",
+        "_id" : "fee:990000000000000002",
+        "_score" : 13.604433,
+        "_source" : {
+          "gantryid" : "G007036013000120010",
+          "plate_core" : "赣TEST02",
+          "discountfee" : 10.0,
+          "plate_color_code" : "1",
+          "vehicleplate" : "赣TEST02",
+          "plate_raw" : "赣TEST02",
+          "fee" : 200.0,
+          "big_id" : 990000000000000002,
+          "plate_norm" : "赣TEST02",
+          "entime" : 1764477600000,
+          "dealstatus" : 1,
+          "payfee" : 190.0,
+          "transtime" : 1764477900000,
+          "plate_parse_status" : "OK",
+          "passstate" : 1,
+          "source_table" : "fee"
+        }
+      }
+    ]
+  }
+}
+--- 缺失字段计数（全索引 fee-records-v2-202511）---
+plate_norm missing: {"count":0,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+plate_color_code missing: {"count":0,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}

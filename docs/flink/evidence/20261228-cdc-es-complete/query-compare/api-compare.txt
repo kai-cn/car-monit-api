@@ -1,0 +1,6 @@
+时间窗 only | es 28.3 ms total 10000 | pg 102.3 ms total 1114566
+时间窗+车牌模糊FW8F | es 18.3 ms total 5 | pg 17.4 ms total 0
+时间窗+车牌模糊CTF | es 54.4 ms total 252 | pg 13.1 ms total 0
+时间窗+颜色=1 | es 24.8 ms total 10000 | pg 260.9 ms total 981237
+时间窗+车牌模糊FW8F+颜色=1 | es 18.3 ms total 5 | pg 15.4 ms total 0
+时间窗+完整车牌赣CTF0PE | es 14.7 ms total 2 | pg 22.6 ms total 2

@@ -1,0 +1,83 @@
+{
+ "before": {
+  "990000000000000001": {
+   "big_id": 990000000000000001,
+   "transtime": "2025-11-30T12:30:00",
+   "entime": null,
+   "plate": "赣TEST01",
+   "plate_color": 1,
+   "gantry_id": 525,
+   "fee": 100,
+   "pay_fee": 95,
+   "discount_fee": 5,
+   "trans_fee": 100,
+   "cid": "cdc-e2e-test-0001",
+   "deal_status": null,
+   "pass_state": null
+  },
+  "990000000000000002": null,
+  "395626642330239131": {
+   "big_id": 395626642330239131,
+   "transtime": "2025-11-30T12:00:00",
+   "entime": "2025-11-30T11:32:07",
+   "plate": "赣CTF0PE",
+   "plate_color": 1,
+   "gantry_id": 621,
+   "fee": 11,
+   "pay_fee": 11,
+   "discount_fee": 0,
+   "trans_fee": null,
+   "cid": null,
+   "deal_status": 1,
+   "pass_state": 1
+  }
+ },
+ "after": {
+  "990000000000000001": {
+   "big_id": 990000000000000001,
+   "transtime": "2025-11-30T12:30:00",
+   "entime": "2025-11-30T12:25:00",
+   "plate": "赣TEST01",
+   "plate_color": 1,
+   "gantry_id": 525,
+   "fee": 110,
+   "pay_fee": 105,
+   "discount_fee": 5,
+   "trans_fee": 100,
+   "cid": "cdc-e2e-test-0001",
+   "deal_status": null,
+   "pass_state": null
+  },
+  "990000000000000002": {
+   "big_id": 990000000000000002,
+   "transtime": "2025-11-30T12:45:00",
+   "entime": "2025-11-30T12:40:00",
+   "plate": "赣TEST02",
+   "plate_color": 1,
+   "gantry_id": 525,
+   "fee": 200,
+   "pay_fee": 190,
+   "discount_fee": 10,
+   "trans_fee": 200,
+   "cid": "cdc-e2e-test-0002",
+   "deal_status": 1,
+   "pass_state": 1
+  },
+  "395626642330239131": null
+ },
+ "changes": {
+  "990000000000000001": {
+   "op": "UPDATE",
+   "rowcount": 1
+  },
+  "990000000000000002": {
+   "op": "INSERT",
+   "rowcount": 1
+  },
+  "395626642330239131": {
+   "op": "DELETE",
+   "rowcount": 1
+  }
+ },
+ "ts": "2026-12-28T13:24:44.276109"
+}

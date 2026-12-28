@@ -1,0 +1,4 @@
+total {'value': 3, 'relation': 'eq'}
+fee:395626094235369555 ['big_id', 'entime', 'fee', 'lastgantrytime', 'source_table', 'transtime']
+fee:990000000000000001 ['big_id', 'fee', 'source_table', 'transtime']
+fee:395626204381986900 ['big_id', 'entime', 'fee', 'lastgantrytime', 'source_table', 'transtime']

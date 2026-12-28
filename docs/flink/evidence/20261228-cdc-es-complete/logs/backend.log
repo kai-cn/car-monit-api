@@ -1,0 +1,105 @@
+13:31:53,801 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+13:31:53,802 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml]
+13:31:53,838 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@32a1bec0 - URL [jar:file:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar!/BOOT-INF/classes!/logback.xml] is not of type file
+13:31:54,000 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - debug attribute not set
+13:31:54,016 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+13:31:54,019 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [console]
+13:31:54,031 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:31:54,125 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+13:31:54,129 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_info]
+13:31:54,182 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@580024961 - No compression will be used
+13:31:54,183 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@580024961 - Will use the pattern /home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log for the active file
+13:31:54,186 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@78e03bb5 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log'.
+13:31:54,186 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@78e03bb5 - Roll-over at midnight.
+13:31:54,189 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@78e03bb5 - Setting initial period to Mon Dec 28 11:57:27 CST 2026
+13:31:54,189 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@78e03bb5 - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+13:31:54,189 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@78e03bb5 - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+13:31:54,191 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:31:54,196 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Active log file name: /home/ruoyi/logs/sys-info.log
+13:31:54,196 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - File property is set to [/home/ruoyi/logs/sys-info.log]
+13:31:54,197 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+13:31:54,197 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_error]
+13:31:54,197 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1586270964 - No compression will be used
+13:31:54,197 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1586270964 - Will use the pattern /home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log for the active file
+13:31:54,198 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@61e4705b - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log'.
+13:31:54,198 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@61e4705b - Roll-over at midnight.
+13:31:54,198 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@61e4705b - Setting initial period to Mon Dec 28 01:44:06 CST 2026
+13:31:54,198 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@61e4705b - SizeAndTimeBasedFNATP is deprecated. Use SizeAndTimeBasedRollingPolicy instead
+13:31:54,198 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@61e4705b - For more information see http://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+13:31:54,198 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:31:54,199 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Active log file name: /home/ruoyi/logs/sys-error.log
+13:31:54,199 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - File property is set to [/home/ruoyi/logs/sys-error.log]
+13:31:54,199 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+13:31:54,199 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [file_slow]
+13:31:54,200 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1343441044 - No compression will be used
+13:31:54,200 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1343441044 - Will use the pattern /home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log for the active file
+13:31:54,200 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log'.
+13:31:54,200 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+13:31:54,201 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Mon Dec 28 01:44:06 CST 2026
+13:31:54,201 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:31:54,201 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - Active log file name: /home/ruoyi/logs/sys-slow.log
+13:31:54,201 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - File property is set to [/home/ruoyi/logs/sys-slow.log]
+13:31:54,201 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+13:31:54,201 |-INFO in ch.qos.logback.core.joran.action.AppenderAction - Naming appender as [sys-user]
+13:31:54,202 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@693632176 - No compression will be used
+13:31:54,202 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@693632176 - Will use the pattern /home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log for the active file
+13:31:54,202 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log'.
+13:31:54,202 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+13:31:54,202 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to Mon Dec 28 11:56:27 CST 2026
+13:31:54,202 |-INFO in ch.qos.logback.core.joran.action.NestedComplexPropertyIA - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+13:31:54,203 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - Active log file name: /home/ruoyi/logs/sys-user.log
+13:31:54,203 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - File property is set to [/home/ruoyi/logs/sys-user.log]
+13:31:54,203 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi] to INFO
+13:31:54,203 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi] to false
+13:31:54,203 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[com.ruoyi]
+13:31:54,204 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[com.ruoyi]
+13:31:54,204 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[com.ruoyi]
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to INFO
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to false
+13:31:54,204 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.TraceIdFilter]
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to INFO
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting additivity of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to false
+13:31:54,204 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.SqlLogInterceptor]
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.springframework] to WARN
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [org.mybatis] to INFO
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [com.alibaba.druid] to WARN
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+13:31:54,204 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [console] to Logger[ROOT]
+13:31:54,204 |-INFO in ch.qos.logback.classic.joran.action.RootLoggerAction - Setting level of ROOT logger to INFO
+13:31:54,205 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_info] to Logger[ROOT]
+13:31:54,205 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [file_error] to Logger[ROOT]
+13:31:54,205 |-INFO in ch.qos.logback.classic.joran.action.LoggerAction - Setting level of logger [sys-user] to INFO
+13:31:54,205 |-INFO in ch.qos.logback.core.joran.action.AppenderRefAction - Attaching appender named [sys-user] to Logger[sys-user]
+13:31:54,205 |-INFO in ch.qos.logback.classic.joran.action.ConfigurationAction - End of configuration.
+13:31:54,205 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@1376c05c - Registering current configuration as safe fallback point
+
+Application Version: 3.8.7
+Spring Boot Version: 2.7.18
+13:31:55.151 [main] INFO  [] c.r.RuoYiApplication - Starting RuoYiApplication using Java 1.8.0_514 on b5c1ef42407e with PID 47279 (/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar started by root in /workspace/car-monit-backend)
+13:31:55.155 [main] DEBUG [] c.r.RuoYiApplication - Running with Spring Boot v2.7.18, Spring v5.3.31
+13:31:55.156 [main] INFO  [] c.r.RuoYiApplication - The following 1 profile is active: "druid"
+13:31:55.171 [background-preinit] INFO  [] o.h.v.i.util.Version - HV000001: Hibernate Validator 6.2.5.Final
+13:32:13.444 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsRtSzdnSnapshotFlowAddcodeService' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsRtSzdnSnapshotFlowAddcodeService' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpBaseInfoApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpBaseInfoApiService' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeGantryFusion01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeGantryFusion01Service' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeRecords01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeRecords01Service' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeStationExit01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeStationExit01Service' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpSysUtilApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpSysUtilApiService' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'IHenDaApi' and Proxy of 'com.ruoyi.base.service.forest.IHenDaApi' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'roadPathApi' and Proxy of 'com.ruoyi.base.service.forest.RoadPathApi' client interface
+13:32:13.446 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'fileApi' and Proxy of 'com.ruoyi.system.service.forest.FileApi' client interface
+13:32:16.342 [main] INFO  [] o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-9989"]
+13:32:16.346 [main] INFO  [] o.a.c.c.StandardService - Starting service [Tomcat]
+13:32:16.346 [main] INFO  [] o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/9.0.83]
+13:32:16.433 [main] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring embedded WebApplicationContext
+13:32:16.531 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - 
+╔══════════════════════════════════════════════════════════
+║ 【监控组件】监控系统已启动
+║  慢SQL阈值: 1000 ms
+║  慢方法阈值: 500 ms
+║  TraceId请求头: X-Trace-Id
+╚══════════════════════════════════════════════════════════
+13:32:16.542 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件]TraceIdFilter已注册，优先级=1，拦截路径=/*
+13:32:17.947 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 初始化完成
+13:32:17.947 [main] DEBUG [] c.r.f.s.f.JwtAuthenticationTokenFilter - Filter 'jwtAuthenticationTokenFilter' configured for use
+13:32:17.949 [main] DEBUG [] c.r.f.f.BigScreenResponseFilter - Filter 'bigScreenResponseFilter' configured for use

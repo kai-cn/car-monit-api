@@ -1,0 +1,206 @@
+{
+ "cases": [
+  {
+   "case": "时间窗 only",
+   "params": {},
+   "es": {
+    "median_ms": 28.3,
+    "best_ms": 24.9,
+    "http": 200,
+    "code": 200,
+    "total": 10000,
+    "rows": 10,
+    "ids": [
+     "None",
+     "None",
+     "None"
+    ],
+    "first_plate": "皖IGEJ9JF",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 102.3,
+    "best_ms": 98.6,
+    "http": 200,
+    "code": 200,
+    "total": 1114566,
+    "rows": 10,
+    "ids": [
+     "395626059783356458",
+     "395626080238977055",
+     "395626235822489705"
+    ],
+    "first_plate": "赣GXCFRN",
+    "err": null
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊FW8F",
+   "params": {
+    "vehicleplate": "FW8F"
+   },
+   "es": {
+    "median_ms": 18.3,
+    "best_ms": 17.8,
+    "http": 200,
+    "code": 200,
+    "total": 5,
+    "rows": 5,
+    "ids": [
+     "None",
+     "None",
+     "None"
+    ],
+    "first_plate": "浙FW8FWF",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 17.4,
+    "best_ms": 13.2,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "ids": [],
+    "first_plate": null,
+    "err": null
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊CTF",
+   "params": {
+    "vehicleplate": "CTF"
+   },
+   "es": {
+    "median_ms": 54.4,
+    "best_ms": 23.3,
+    "http": 200,
+    "code": 200,
+    "total": 252,
+    "rows": 10,
+    "ids": [
+     "None",
+     "None",
+     "None"
+    ],
+    "first_plate": "粤HGFCTF",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 13.1,
+    "best_ms": 12.5,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "ids": [],
+    "first_plate": null,
+    "err": null
+   }
+  },
+  {
+   "case": "时间窗+颜色=1",
+   "params": {
+    "plateColor": "1"
+   },
+   "es": {
+    "median_ms": 24.8,
+    "best_ms": 23.1,
+    "http": 200,
+    "code": 200,
+    "total": 10000,
+    "rows": 10,
+    "ids": [
+     "None",
+     "None",
+     "None"
+    ],
+    "first_plate": "皖BXJNSE",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 260.9,
+    "best_ms": 259.4,
+    "http": 200,
+    "code": 200,
+    "total": 981237,
+    "rows": 10,
+    "ids": [
+     "395626059783356458",
+     "395626080238977055",
+     "395626235822489705"
+    ],
+    "first_plate": "赣GXCFRN",
+    "err": null
+   }
+  },
+  {
+   "case": "时间窗+车牌模糊FW8F+颜色=1",
+   "params": {
+    "vehicleplate": "FW8F",
+    "plateColor": "1"
+   },
+   "es": {
+    "median_ms": 18.3,
+    "best_ms": 16.1,
+    "http": 200,
+    "code": 200,
+    "total": 5,
+    "rows": 5,
+    "ids": [
+     "None",
+     "None",
+     "None"
+    ],
+    "first_plate": "浙FW8FWF",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 15.4,
+    "best_ms": 13.1,
+    "http": 200,
+    "code": 200,
+    "total": 0,
+    "rows": 0,
+    "ids": [],
+    "first_plate": null,
+    "err": null
+   }
+  },
+  {
+   "case": "时间窗+完整车牌赣CTF0PE",
+   "params": {
+    "vehicleplate": "赣CTF0PE"
+   },
+   "es": {
+    "median_ms": 14.7,
+    "best_ms": 13.2,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "ids": [
+     "None",
+     "None"
+    ],
+    "first_plate": "赣CTF0PE",
+    "err": null
+   },
+   "pg": {
+    "median_ms": 22.6,
+    "best_ms": 22.2,
+    "http": 200,
+    "code": 200,
+    "total": 2,
+    "rows": 2,
+    "ids": [
+     "395626642330239130",
+     "395626642330239129"
+    ],
+    "first_plate": "赣CTF0PE",
+    "err": null
+   }
+  }
+ ],
+ "note": "ES=9902(traffic.query.engine=es) PG=9903(legacy); 数据窗口 2025-11-30 全天 (PG 1,114,566 行, ES 同窗回填 1,114,566 文档)"
+}
