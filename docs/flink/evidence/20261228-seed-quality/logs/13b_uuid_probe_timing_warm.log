@@ -1,0 +1,50 @@
+Timing is on.
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 36.222 ms
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 37.605 ms
+  count  
+---------
+ 2000000
+(1 row)
+
+Time: 33.137 ms
+ uuid_hits 
+-----------
+       252
+(1 row)
+
+Time: 2.742 ms
+ bytea_hits 
+------------
+        252
+(1 row)
+
+Time: 3.110 ms
+ bigint_hits 
+-------------
+         252
+(1 row)
+
+Time: 1.899 ms
+ uuidv7_range 
+--------------
+            0
+(1 row)
+
+Time: 0.295 ms
+ bytea_range 
+-------------
+           0
+(1 row)
+
+Time: 0.194 ms
+Timing is off.

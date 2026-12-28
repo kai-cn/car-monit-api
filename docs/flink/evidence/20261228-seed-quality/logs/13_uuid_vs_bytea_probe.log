@@ -1,0 +1,38 @@
+psql:scripts/13_uuid_vs_bytea_probe.sql:3: NOTICE:  table "cid_probe_uuid" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 2000000
+CREATE INDEX
+CREATE INDEX
+VACUUM
+     kind     |  heap  | idx_uq | idx_uq_ext | total  
+--------------+--------+--------+------------+--------
+ bytea(md5)   | 146 MB | 77 MB  | 95 MB      | 318 MB
+ uuid(UUIDv7) | 130 MB | 60 MB  | 77 MB      | 268 MB
+ bigint(雪花) | 115 MB | 43 MB  | 60 MB      | 218 MB
+(3 rows)
+
+Timing is on.
+ count 
+-------
+   500
+(1 row)
+
+Time: 0.443 ms
+ count 
+-------
+   500
+(1 row)
+
+Time: 2.033 ms
+ count 
+-------
+   500
+(1 row)
+
+Time: 0.257 ms
+psql:scripts/13_uuid_vs_bytea_probe.sql:56: ERROR:  invalid input syntax for type uuid: "0730000000007000"
+LINE 2:  WHERE cid >= '0730000000007000'::uuid AND cid < '0730000000...
+                      ^
+Time: 0.111 ms
+Timing is off.

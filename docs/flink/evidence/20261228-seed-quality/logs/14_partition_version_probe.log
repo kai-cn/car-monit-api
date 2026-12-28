@@ -1,0 +1,189 @@
+== 当前分区粒度（extime 日分区）==
+ daily_partitions |              min              |             max              
+------------------+-------------------------------+------------------------------
+               60 | zdata_trail_fitting_p20251001 | zdata_trail_fitting_pdefault
+(1 row)
+
+== 1 天 extime 条件：裁剪到 1 个分区 ==
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on zdata_trail_fitting_p20251010 zdata_trail_fitting
+   Filter: ((extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-11 00:00:00'::timestamp without time zone))
+(2 rows)
+
+== 1 天 entime 条件：无法裁剪，扫描全部日分区 ==
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Append
+   ->  Seq Scan on zdata_trail_fitting_p20251001 zdata_trail_fitting_1
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251002 zdata_trail_fitting_2
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251003 zdata_trail_fitting_3
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251004 zdata_trail_fitting_4
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251005 zdata_trail_fitting_5
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251006 zdata_trail_fitting_6
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251007 zdata_trail_fitting_7
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251008 zdata_trail_fitting_8
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251009 zdata_trail_fitting_9
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251010 zdata_trail_fitting_10
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251011 zdata_trail_fitting_11
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251012 zdata_trail_fitting_12
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251013 zdata_trail_fitting_13
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251014 zdata_trail_fitting_14
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251015 zdata_trail_fitting_15
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251016 zdata_trail_fitting_16
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251017 zdata_trail_fitting_17
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251018 zdata_trail_fitting_18
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251019 zdata_trail_fitting_19
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251020 zdata_trail_fitting_20
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251021 zdata_trail_fitting_21
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251022 zdata_trail_fitting_22
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251023 zdata_trail_fitting_23
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251024 zdata_trail_fitting_24
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251025 zdata_trail_fitting_25
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251026 zdata_trail_fitting_26
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251027 zdata_trail_fitting_27
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251028 zdata_trail_fitting_28
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251029 zdata_trail_fitting_29
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251030 zdata_trail_fitting_30
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251031 zdata_trail_fitting_31
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251101 zdata_trail_fitting_32
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251102 zdata_trail_fitting_33
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251103 zdata_trail_fitting_34
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251104 zdata_trail_fitting_35
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251105 zdata_trail_fitting_36
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251106 zdata_trail_fitting_37
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251107 zdata_trail_fitting_38
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251108 zdata_trail_fitting_39
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251109 zdata_trail_fitting_40
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251110 zdata_trail_fitting_41
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251111 zdata_trail_fitting_42
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251112 zdata_trail_fitting_43
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251113 zdata_trail_fitting_44
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251114 zdata_trail_fitting_45
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251115 zdata_trail_fitting_46
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251116 zdata_trail_fitting_47
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251117 zdata_trail_fitting_48
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251118 zdata_trail_fitting_49
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251119 zdata_trail_fitting_50
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251120 zdata_trail_fitting_51
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251121 zdata_trail_fitting_52
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251122 zdata_trail_fitting_53
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251123 zdata_trail_fitting_54
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251124 zdata_trail_fitting_55
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251125 zdata_trail_fitting_56
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251126 zdata_trail_fitting_57
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251127 zdata_trail_fitting_58
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_p20251128 zdata_trail_fitting_59
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+   ->  Seq Scan on zdata_trail_fitting_pdefault zdata_trail_fitting_60
+         Filter: ((entime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (entime < '2025-10-11 00:00:00'::timestamp without time zone))
+(121 rows)
+
+== cid 删除窗口（3 天）触及的分区数 ==
+                                                                                                    QUERY PLAN                                                                                                    
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on zdata_trail_fitting
+   Delete on zdata_trail_fitting_p20251010 zdata_trail_fitting_1
+   Delete on zdata_trail_fitting_p20251011 zdata_trail_fitting_2
+   Delete on zdata_trail_fitting_p20251012 zdata_trail_fitting_3
+   ->  Append
+         ->  Seq Scan on zdata_trail_fitting_p20251010 zdata_trail_fitting_1
+               Filter: ((extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-13 00:00:00'::timestamp without time zone) AND (cid = '\x9dd4e461268c8034f5c8564e155c67a6'::bytea))
+         ->  Seq Scan on zdata_trail_fitting_p20251011 zdata_trail_fitting_2
+               Filter: ((extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-13 00:00:00'::timestamp without time zone) AND (cid = '\x9dd4e461268c8034f5c8564e155c67a6'::bytea))
+         ->  Seq Scan on zdata_trail_fitting_p20251012 zdata_trail_fitting_3
+               Filter: ((extime >= '2025-10-10 00:00:00'::timestamp without time zone) AND (extime < '2025-10-13 00:00:00'::timestamp without time zone) AND (cid = '\x9dd4e461268c8034f5c8564e155c67a6'::bytea))
+(11 rows)
+
+== v2 轨迹 extime-entime 漂移 ==
+ rows | min_lag  |     max_lag     | ge_1d | ge_7d | cross_month 
+------+----------+-----------------+-------+-------+-------------
+  682 | 00:00:00 | 5 days 13:51:20 |    13 |     0 |          18
+(1 row)
+
+== v1 轨迹 exit_time-enter_time 漂移 ==
+ rows |    min    |       max       | ge_1d | ge_7d | cross_month 
+------+-----------+-----------------+-------+-------+-------------
+ 1379 | -04:33:59 | 6 days 20:11:02 |    82 |     0 |           0
+(1 row)
+
+== 轨迹点集合字节大小（seed codec v2 / legacy JSON / outbox）==
+ rows | avg_bin | max_bin 
+------+---------+---------
+  500 |     364 |    1685
+(1 row)
+
+ rows | avg_json 
+------+----------
+  682 |     5765
+(1 row)
+
+ rows | payload_size 
+------+--------------
+ 2159 | 2416 kB
+(1 row)
+
+== 2 亿流水时间跨度与日均量 ==
+         min         |         max         | rows_per_day 
+---------------------+---------------------+--------------
+ 2025-09-02 00:00:38 | 2025-12-01 06:12:08 |      2222222
+(1 row)
+
