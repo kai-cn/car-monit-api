@@ -1,0 +1,65 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "tag": "v2-realtime",
+  "plate": "浙HWXMK3",
+  "results": [
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "index_loaded",
+      "url": "http://127.0.0.1:8080/index",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 9,
+          "url": "/manager/bigScreen/carLocation?sectionCode=&type=&code=&escapedType=&carNoQuery="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "index_reload",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 9,
+          "url": "/manager/bigScreen/carLocation?sectionCode=&type=&code=&escapedType=&carNoQuery="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "bigscreen_loaded",
+      "url": "http://127.0.0.1:8080/bigScreen",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 9,
+          "url": "/manager/bigScreen/carLocation?escapedType=&sectionCode=&code=&carNoQuery=&type="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

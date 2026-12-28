@@ -1,0 +1,7 @@
+[time] leaf 分区 4 个: zdata_trail_fitting_p202510, zdata_trail_fitting_p202511, zdata_trail_fitting_p202509, zdata_trail_fitting_p202512
+  zdata_trail_fitting_p202510: rc=0 126.61s
+  zdata_trail_fitting_p202512: rc=0 0.14s
+  zdata_trail_fitting_p202509: rc=0 140.38s
+  zdata_trail_fitting_p202511: rc=0 144.9s
+  ATTACH parent: rc=0 0.05s
+[time] DONE wall=144.95s -> /workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/time.json

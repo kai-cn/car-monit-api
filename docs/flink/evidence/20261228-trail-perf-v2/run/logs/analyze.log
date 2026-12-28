@@ -1,0 +1,8 @@
+Timing is on.
+NOTICE:  relation "ix_zdata_location_dict_standard_code" already exists, skipping
+CREATE INDEX
+Time: 28.359 ms
+ANALYZE
+Time: 21443.997 ms (00:21.444)
+ANALYZE
+Time: 46.475 ms

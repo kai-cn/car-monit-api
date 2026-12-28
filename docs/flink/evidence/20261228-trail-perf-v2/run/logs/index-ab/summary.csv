@@ -1,0 +1,8 @@
+case,mode,concurrency,mem,workers,elapsed_s,attach_s,valid_children
+btree-serial-512m,serial,1,512MB,2,50,0,0
+btree-par3-512m,parallel,3,512MB,1,38,0.04,4
+btree-par4-512m,parallel,4,512MB,1,38,0.05,4
+gin-serial-512m,serial,1,512MB,0,101,0,0
+gin-par3-512m,parallel,3,512MB,0,37,0.04,4
+gin-par4-512m,parallel,4,512MB,0,36,0.04,4
+gin-par3-1g,parallel,3,1GB,0,37,0.04,4

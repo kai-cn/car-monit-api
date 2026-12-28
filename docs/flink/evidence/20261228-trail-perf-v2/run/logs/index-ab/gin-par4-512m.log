@@ -1,0 +1,7 @@
+[gin-par4-512m] leaf 分区 4 个: zdata_trail_fitting_p202510, zdata_trail_fitting_p202511, zdata_trail_fitting_p202509, zdata_trail_fitting_p202512
+  zdata_trail_fitting_p202512: rc=0 0.12s
+  zdata_trail_fitting_p202509: rc=0 32.9s
+  zdata_trail_fitting_p202511: rc=0 33.77s
+  zdata_trail_fitting_p202510: rc=0 35.12s
+  ATTACH parent: rc=0 0.04s
+[gin-par4-512m] DONE wall=35.16s -> /workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/ab/gin-par4-512m.json

@@ -1,0 +1,21 @@
+   t   | heap  |  idx  | total  | partitions 
+-------+-------+-------+--------+------------
+ trail | 94 GB | 73 GB | 167 GB |          7
+(1 row)
+
+           relname            | relpages | relallvisible | pct_visible 
+------------------------------+----------+---------------+-------------
+ zdata_trail_fitting_p202508  |        0 |             0 |            
+ zdata_trail_fitting_p202509  |  3962046 |       3962009 |      100.00
+ zdata_trail_fitting_p202510  |  4244669 |       4244652 |      100.00
+ zdata_trail_fitting_p202511  |  4107324 |       4107295 |      100.00
+ zdata_trail_fitting_p202512  |     8896 |          8868 |       99.69
+ zdata_trail_fitting_p202601  |        0 |             0 |            
+ zdata_trail_fitting_pdefault |        0 |             0 |            
+(7 rows)
+
+       ?column?       
+----------------------
+ trail_rows=200000000
+(1 row)
+

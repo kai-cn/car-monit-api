@@ -1,0 +1,1 @@
+TOTAL_WAL_MB=0.71

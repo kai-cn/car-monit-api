@@ -1,0 +1,12 @@
+[11:06:42] Redis trail:live 活跃车牌 612 个: ['粤BD4LKZ', '粤EGAVW4', '闽FRNDAT', '赣ERN2MK', '赣F2B3XN']
+[11:06:42] car_info 种子完成: ['粤BD4LKZ', '粤EGAVW4', '闽FRNDAT']
+[11:06:43] backend syncCurrentTrack#1 http=200 0.294s body=
+[11:06:43] API syncCurrentTrack http=200 0.177s body=
+[11:06:43] backend syncCurrentTrack#2 http=200 0.082s body=
+[11:06:43] Redis car_curent_trail:* = 9
+[11:06:43] car_info after: [{"car_no": "粤EGAVW4", "status": "1", "last_pass_type": "FeeStationEnter", "lon": 117.300379, "lat": 28.544377, "track_josn_len": 716}, {"car_no": "闽FRNDAT", "status": "1", "last_pass_type": "StationCapture", "lon": 114.935761, "lat": 27.863258, "track_josn_len": 5421}, {"car_no": "粤BD4LKZ", "status": "1", "last_pass_type": "StationCapture", "lon": 118.015406, "lat": 29.382461, "track_josn_len": 3504}]
+[11:06:43] carLocation run1: http=200 0.007s cars=9
+[11:06:43] carLocation run2: http=200 0.005s cars=9
+[11:06:43] carLocation run3: http=200 0.005s cars=9
+[11:06:43] API carTrackQueryByCarNo http=200 0.036s body={"total":1,"code":200,"msg":"查询成功","rows":[{"enterTime":null,"tracks":{"applyTime1":null,"applyTime2":null,"carNo":null,"carNum":null,"carType":"","carVehicle":
+[11:06:43] DONE -> realtime-chain.json

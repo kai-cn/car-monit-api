@@ -1,0 +1,7 @@
+[trgm] leaf 分区 4 个: zdata_trail_fitting_p202510, zdata_trail_fitting_p202511, zdata_trail_fitting_p202509, zdata_trail_fitting_p202512
+  zdata_trail_fitting_p202509: rc=0 365.19s
+  zdata_trail_fitting_p202512: rc=0 0.81s
+  zdata_trail_fitting_p202511: rc=0 378.42s
+  zdata_trail_fitting_p202510: rc=0 382.51s
+  ATTACH parent: rc=0 0.06s
+[trgm] DONE wall=382.57s -> /workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/trgm.json

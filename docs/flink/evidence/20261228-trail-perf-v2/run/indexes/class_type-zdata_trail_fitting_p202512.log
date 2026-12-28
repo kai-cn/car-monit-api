@@ -1,0 +1,6 @@
+SET
+SET
+Timing is on.
+NOTICE:  identifier "zdata_trail_fitting_p202512_ix_opt2_trail_fitting_class_type_time" will be truncated to "zdata_trail_fitting_p202512_ix_opt2_trail_fitting_class_type_ti"
+CREATE INDEX
+Time: 78.726 ms

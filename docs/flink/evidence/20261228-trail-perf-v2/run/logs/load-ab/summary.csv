@@ -1,0 +1,7 @@
+case,threads,commit_rows,freeze,flush_bytes,rows,elapsed_s,rows_per_sec,wal_mb,cpu_pct,rss_kb
+a-parent-t8-c20000,8,20000,0,default,20000000,211,94787,8870.2,166%,671756
+b-parent-t8-c200000,8,200000,0,default,20000000,162,123457,8869.8,226%,921136
+c-freeze-t4,4,0,1,default,20000000,137,145985,1.9,257%,740052
+d-freeze-t8,8,0,1,default,20000000,131,152672,2.0,296%,1660852
+e-freeze-t8-flush4m,8,0,1,4194304,20000000,134,149254,2.0,302%,1482804
+f-freeze-t8-micro,8,0,1,default,20000000,109,183486,2.0,278%,1046452

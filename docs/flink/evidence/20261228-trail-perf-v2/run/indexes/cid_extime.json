@@ -1,0 +1,41 @@
+{
+  "index_name": "uq_opt2_trail_fitting_cid_extime",
+  "definition": "(cid, extime) UNIQUE",
+  "concurrency": 3,
+  "mem": "512MB",
+  "workers": 1,
+  "partitions": [
+    {
+      "partition": "zdata_trail_fitting_p202509",
+      "index": "zdata_trail_fitting_p202509_uq_opt2_trail_fitting_cid_extime",
+      "rc": 0,
+      "elapsed_s": 216.81,
+      "log": "/workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/cid_extime-zdata_trail_fitting_p202509.log"
+    },
+    {
+      "partition": "zdata_trail_fitting_p202510",
+      "index": "zdata_trail_fitting_p202510_uq_opt2_trail_fitting_cid_extime",
+      "rc": 0,
+      "elapsed_s": 176.03,
+      "log": "/workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/cid_extime-zdata_trail_fitting_p202510.log"
+    },
+    {
+      "partition": "zdata_trail_fitting_p202511",
+      "index": "zdata_trail_fitting_p202511_uq_opt2_trail_fitting_cid_extime",
+      "rc": 0,
+      "elapsed_s": 218.17,
+      "log": "/workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/cid_extime-zdata_trail_fitting_p202511.log"
+    },
+    {
+      "partition": "zdata_trail_fitting_p202512",
+      "index": "zdata_trail_fitting_p202512_uq_opt2_trail_fitting_cid_extime",
+      "rc": 0,
+      "elapsed_s": 0.36,
+      "log": "/workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/indexes/cid_extime-zdata_trail_fitting_p202512.log"
+    }
+  ],
+  "child_build_wall_s": 218.17,
+  "child_build_sum_s": 611.37,
+  "attach": null,
+  "total_wall_s": 218.17
+}

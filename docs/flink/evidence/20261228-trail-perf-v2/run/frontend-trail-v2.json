@@ -1,0 +1,185 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "tag": "v2",
+  "plate": "浙HWXMK3",
+  "results": [
+    {
+      "name": "login",
+      "ok": true,
+      "url": "http://127.0.0.1:8080/index"
+    },
+    {
+      "name": "routeinfo_plate_90d",
+      "seconds": 0.287,
+      "http": 200,
+      "code": 200,
+      "total": 1038,
+      "rows": 10,
+      "trail_list_counts": [
+        3,
+        8,
+        10,
+        7,
+        8,
+        4,
+        2,
+        4,
+        6,
+        37
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_7d",
+      "seconds": 0.25,
+      "http": 200,
+      "code": 200,
+      "total": 83,
+      "rows": 10,
+      "trail_list_counts": [
+        8,
+        7,
+        7,
+        9,
+        22,
+        9,
+        7,
+        7,
+        9,
+        12
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 10,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_plate_1d",
+      "seconds": 0.211,
+      "http": 200,
+      "code": 200,
+      "total": 7,
+      "rows": 7,
+      "trail_list_counts": [
+        9,
+        18,
+        9,
+        8,
+        38,
+        4,
+        30
+      ],
+      "raod_list_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "markers_list_count": 7,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_time_7d",
+      "seconds": 0.058,
+      "http": 200,
+      "code": 200,
+      "total": 0,
+      "rows": 0,
+      "trail_list_counts": [],
+      "raod_list_counts": [],
+      "markers_list_count": 0,
+      "has_map_canvas": true
+    },
+    {
+      "name": "routeinfo_empty",
+      "seconds": 0.061,
+      "http": 200,
+      "code": 200,
+      "total": 0,
+      "rows": 0,
+      "trail_list_counts": [],
+      "raod_list_counts": [],
+      "markers_list_count": 0,
+      "has_map_canvas": true
+    },
+    {
+      "name": "index_loaded",
+      "url": "http://127.0.0.1:8080/index",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 6,
+          "url": "/manager/bigScreen/carLocation?sectionCode=&type=&code=&escapedType=&carNoQuery="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "index_reload",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 6,
+          "url": "/manager/bigScreen/carLocation?sectionCode=&type=&code=&escapedType=&carNoQuery="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "bigscreen_loaded",
+      "url": "http://127.0.0.1:8080/bigScreen",
+      "car_location_responses": [
+        {
+          "status": 200,
+          "cars": 6,
+          "url": "/manager/bigScreen/carLocation?escapedType=&sectionCode=&code=&carNoQuery=&type="
+        }
+      ],
+      "car_location_count": 1,
+      "has_map_canvas": true
+    },
+    {
+      "name": "network_4xx_5xx",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "console_errors",
+      "count": 0,
+      "items": []
+    },
+    {
+      "name": "slow_dev_api_calls",
+      "count": 0,
+      "items": []
+    }
+  ]
+}

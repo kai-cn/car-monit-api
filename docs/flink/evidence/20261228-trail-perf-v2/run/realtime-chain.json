@@ -1,0 +1,103 @@
+{
+  "steps": [
+    {
+      "step": "seed_car_info",
+      "plates": [
+        "粤BD4LKZ",
+        "粤EGAVW4",
+        "闽FRNDAT"
+      ]
+    },
+    {
+      "step": "backend_sync_1_refresh_carlist",
+      "http": 200,
+      "seconds": 0.294
+    },
+    {
+      "step": "api_sync_track",
+      "http": 200,
+      "seconds": 0.177
+    },
+    {
+      "step": "backend_sync_2_update_carinfo",
+      "http": 200,
+      "seconds": 0.082
+    }
+  ],
+  "plates": [
+    "粤BD4LKZ",
+    "粤EGAVW4",
+    "闽FRNDAT"
+  ],
+  "live_plate_count": 612,
+  "live_keys": 1333,
+  "backend_token_ok": true,
+  "car_curent_trail_keys": 9,
+  "car_info_after": [
+    {
+      "car_no": "粤EGAVW4",
+      "status": "1",
+      "last_pass_type": "FeeStationEnter",
+      "lon": 117.300379,
+      "lat": 28.544377,
+      "track_josn_len": 716
+    },
+    {
+      "car_no": "闽FRNDAT",
+      "status": "1",
+      "last_pass_type": "StationCapture",
+      "lon": 114.935761,
+      "lat": 27.863258,
+      "track_josn_len": 5421
+    },
+    {
+      "car_no": "粤BD4LKZ",
+      "status": "1",
+      "last_pass_type": "StationCapture",
+      "lon": 118.015406,
+      "lat": 29.382461,
+      "track_josn_len": 3504
+    }
+  ],
+  "carLocation": {
+    "runs": [
+      {
+        "http": 200,
+        "seconds": 0.007,
+        "cars": 9
+      },
+      {
+        "http": 200,
+        "seconds": 0.005,
+        "cars": 9
+      },
+      {
+        "http": 200,
+        "seconds": 0.005,
+        "cars": 9
+      }
+    ],
+    "median_seconds": 0.005
+  },
+  "carLocation_plates_sample": [
+    "粤FRL9L1",
+    "粤EGAVW4",
+    "粤HN89V2",
+    "皖KA1ER0",
+    "粤HV571T",
+    "闽FRNDAT",
+    "湘D1J1TF",
+    "粤BD4LKZ",
+    "鄂E9U0TX"
+  ],
+  "carLocation_test_plate_hit": [
+    "粤EGAVW4",
+    "闽FRNDAT",
+    "粤BD4LKZ"
+  ],
+  "api_realtime_trail": {
+    "http": 200,
+    "seconds": 0.036,
+    "body_head": "{\"total\":1,\"code\":200,\"msg\":\"查询成功\",\"rows\":[{\"enterTime\":null,\"tracks\":{\"applyTime1\":null,\"applyTime2\":null,\"carNo\":null,\"carNum\":null,\"carType\":\"\",\"carVehicle\":\"\",\"enaxlecount\":3,\"endLat\":\"29.38246056"
+  }
+}

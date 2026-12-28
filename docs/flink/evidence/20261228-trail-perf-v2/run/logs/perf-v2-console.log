@@ -1,0 +1,184 @@
+[11:00:56] 从缓存加载样本: /workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/discover-trail-cache.json
+[11:00:56] === A. API /base/fitting/list（2 亿行）===
+[11:00:56] [API] fitting_time_1d cold=False
+[11:00:56]   [warm1] fitting_time_1d: http=200 0.309s total=2222516 rows=10
+[11:00:57]   [warm2] fitting_time_1d: http=200 0.191s total=2222516 rows=10
+[11:00:57]   [warm3] fitting_time_1d: http=200 0.166s total=2222516 rows=10
+[11:00:57] [API] fitting_time_7d cold=True
+[11:01:00]   [cold] pg restart 3.2s
+[11:01:01]   [cold] fitting_time_7d: http=200 1.268s total=15553767 rows=10
+[11:01:02]   [warm1] fitting_time_7d: http=200 1.012s total=15553767 rows=10
+[11:01:03]   [warm2] fitting_time_7d: http=200 1.141s total=15553767 rows=10
+[11:01:04]   [warm3] fitting_time_7d: http=200 1.116s total=15553767 rows=10
+[11:01:04] [API] fitting_time_90d cold=False
+[11:01:19]   [warm1] fitting_time_90d: http=200 14.296s total=199896516 rows=10
+[11:01:32]   [warm2] fitting_time_90d: http=200 13.044s total=199896516 rows=10
+[11:01:45]   [warm3] fitting_time_90d: http=200 13.353s total=199896516 rows=10
+[11:01:45] [API] fitting_plate_1d cold=False
+[11:01:45]   [warm1] fitting_plate_1d: http=200 0.051s total=7 rows=7
+[11:01:45]   [warm2] fitting_plate_1d: http=200 0.020s total=7 rows=7
+[11:01:45]   [warm3] fitting_plate_1d: http=200 0.017s total=7 rows=7
+[11:01:45] [API] fitting_plate_7d cold=False
+[11:01:45]   [warm1] fitting_plate_7d: http=200 0.032s total=83 rows=10
+[11:01:45]   [warm2] fitting_plate_7d: http=200 0.018s total=83 rows=10
+[11:01:45]   [warm3] fitting_plate_7d: http=200 0.021s total=83 rows=10
+[11:01:45] [API] fitting_plate_30d cold=False
+[11:01:45]   [warm1] fitting_plate_30d: http=200 0.019s total=344 rows=10
+[11:01:45]   [warm2] fitting_plate_30d: http=200 0.020s total=344 rows=10
+[11:01:45]   [warm3] fitting_plate_30d: http=200 0.018s total=344 rows=10
+[11:01:45] [API] fitting_plate_90d cold=True
+[11:01:48]   [cold] pg restart 2.9s
+[11:01:48]   [cold] fitting_plate_90d: http=200 0.118s total=1038 rows=10
+[11:01:48]   [warm1] fitting_plate_90d: http=200 0.021s total=1038 rows=10
+[11:01:48]   [warm2] fitting_plate_90d: http=200 0.021s total=1038 rows=10
+[11:01:48]   [warm3] fitting_plate_90d: http=200 0.021s total=1038 rows=10
+[11:01:48] [API] fitting_plate_short_7d cold=False
+[11:01:50]   [warm1] fitting_plate_short_7d: http=200 1.187s total=1546 rows=10
+[11:01:50]   [warm2] fitting_plate_short_7d: http=200 0.043s total=1546 rows=10
+[11:01:50]   [warm3] fitting_plate_short_7d: http=200 0.040s total=1546 rows=10
+[11:01:50] [API] fitting_entoll_7d cold=False
+[11:01:51]   [warm1] fitting_entoll_7d: http=200 1.175s total=63680 rows=10
+[11:01:51]   [warm2] fitting_entoll_7d: http=200 0.034s total=63680 rows=10
+[11:01:51]   [warm3] fitting_entoll_7d: http=200 0.033s total=63680 rows=10
+[11:01:51] [API] fitting_entoll_90d cold=False
+[11:01:51]   [warm1] fitting_entoll_90d: http=200 0.214s total=823324 rows=10
+[11:01:51]   [warm2] fitting_entoll_90d: http=200 0.188s total=823324 rows=10
+[11:01:51] [API] fitting_entoll_extoll_7d cold=False
+[11:01:54]   [warm1] fitting_entoll_extoll_7d: http=200 2.960s total=5762 rows=10
+[11:01:54]   [warm2] fitting_entoll_extoll_7d: http=200 0.023s total=5762 rows=10
+[11:01:54]   [warm3] fitting_entoll_extoll_7d: http=200 0.023s total=5762 rows=10
+[11:01:54] [API] fitting_plate_entoll_90d cold=False
+[11:01:55]   [warm1] fitting_plate_entoll_90d: http=200 0.385s total=4 rows=4
+[11:01:55]   [warm2] fitting_plate_entoll_90d: http=200 0.016s total=4 rows=4
+[11:01:55]   [warm3] fitting_plate_entoll_90d: http=200 0.015s total=4 rows=4
+[11:01:55] [API] fitting_vclass_vtype_7d cold=False
+[11:01:55]   [warm1] fitting_vclass_vtype_7d: http=200 0.142s total=1229773 rows=10
+[11:01:55]   [warm2] fitting_vclass_vtype_7d: http=200 0.085s total=1229773 rows=10
+[11:01:55]   [warm3] fitting_vclass_vtype_7d: http=200 0.102s total=1229773 rows=10
+[11:01:55] [API] fitting_plate_90d_page100 cold=False
+[11:01:56]   [warm1] fitting_plate_90d_page100: http=200 0.689s total=1038 rows=10
+[11:01:56]   [warm2] fitting_plate_90d_page100: http=200 0.715s total=1038 rows=10
+[11:01:57]   [warm3] fitting_plate_90d_page100: http=200 0.684s total=1038 rows=10
+[11:01:57] === B. API 详情 / carTrackQueryByCarNo ===
+[11:01:57]   [fitting_detail_by_cid] run1: http=200 0.021s has_data=False
+[11:01:57]   [fitting_detail_by_cid] run2: http=200 0.005s has_data=False
+[11:01:57]   [fitting_detail_by_cid] run3: http=200 0.005s has_data=False
+[11:01:57]   [fitting_detail_by_big_id] run1: http=200 0.017s has_data=True
+[11:01:57]   [fitting_detail_by_big_id] run2: http=200 0.006s has_data=True
+[11:01:57]   [fitting_detail_by_big_id] run3: http=200 0.006s has_data=True
+[11:01:57] [API] trackByCarNo_plate_1d
+[11:01:58]   [warm1] trackByCarNo_plate_1d: http=200 0.760s total=7 rows=7
+[11:01:58]   [warm2] trackByCarNo_plate_1d: http=200 0.233s total=7 rows=7
+[11:01:58]   [warm3] trackByCarNo_plate_1d: http=200 0.174s total=7 rows=7
+[11:01:58] [API] trackByCarNo_plate_7d
+[11:01:59]   [warm1] trackByCarNo_plate_7d: http=200 0.225s total=83 rows=10
+[11:01:59]   [warm2] trackByCarNo_plate_7d: http=200 0.222s total=83 rows=10
+[11:01:59]   [warm3] trackByCarNo_plate_7d: http=200 0.218s total=83 rows=10
+[11:01:59] [API] trackByCarNo_plate_30d
+[11:01:59]   [warm1] trackByCarNo_plate_30d: http=200 0.225s total=344 rows=10
+[11:02:00]   [warm2] trackByCarNo_plate_30d: http=200 0.215s total=344 rows=10
+[11:02:00]   [warm3] trackByCarNo_plate_30d: http=200 0.207s total=344 rows=10
+[11:02:00] [API] trackByCarNo_plate_90d
+[11:02:00]   [warm1] trackByCarNo_plate_90d: http=200 0.197s total=1038 rows=10
+[11:02:00]   [warm2] trackByCarNo_plate_90d: http=200 0.195s total=1038 rows=10
+[11:02:00]   [warm3] trackByCarNo_plate_90d: http=200 0.209s total=1038 rows=10
+[11:02:00] === C. Backend /manager/cartrackinfo/listByCarByTime ===
+[11:02:02]   backend_trail_plate_1d run1: http=200 code=200 0.580s total=7 rows=7
+[11:02:02]   backend_trail_plate_1d run2: http=200 code=200 0.201s total=7 rows=7
+[11:02:02]   backend_trail_plate_1d run3: http=200 code=200 0.232s total=7 rows=7
+[11:02:02]   backend_trail_plate_7d run1: http=200 code=200 0.211s total=83 rows=10
+[11:02:02]   backend_trail_plate_7d run2: http=200 code=200 0.210s total=83 rows=10
+[11:02:03]   backend_trail_plate_7d run3: http=200 code=200 0.220s total=83 rows=10
+[11:02:03]   backend_trail_plate_30d run1: http=200 code=200 0.208s total=344 rows=10
+[11:02:03]   backend_trail_plate_30d run2: http=200 code=200 0.204s total=344 rows=10
+[11:02:03]   backend_trail_plate_30d run3: http=200 code=200 0.203s total=344 rows=10
+[11:02:04]   backend_trail_plate_90d run1: http=200 code=200 0.736s total=1038 rows=10
+[11:02:04]   backend_trail_plate_90d run2: http=200 code=200 0.210s total=1038 rows=10
+[11:02:04]   backend_trail_plate_90d run3: http=200 code=200 0.202s total=1038 rows=10
+[11:02:05]   backend_trail_plate_no_time run1: http=200 code=200 0.024s total=0 rows=0
+[11:02:05]   backend_trail_plate_no_time run2: http=200 code=200 0.015s total=0 rows=0
+[11:02:05]   backend_trail_plate_no_time run3: http=200 code=200 0.014s total=0 rows=0
+[11:02:05]   backend_trail_empty run1: http=200 code=200 0.009s total=0 rows=0
+[11:02:05]   backend_trail_empty run2: http=200 code=200 0.006s total=0 rows=0
+[11:02:05]   backend_trail_empty run3: http=200 code=200 0.005s total=0 rows=0
+[11:02:05]   backend_trail_plate_90d_page2 run1: http=200 code=200 0.233s total=1038 rows=10
+[11:02:05]   backend_trail_plate_90d_page2 run2: http=200 code=200 0.215s total=1038 rows=10
+[11:02:05]   backend_trail_plate_90d_page2 run3: http=200 code=200 0.204s total=1038 rows=10
+[11:02:05] === D. PG EXPLAIN (ANALYZE, BUFFERS) ===
+[11:02:05] [EXPLAIN] trail_plate_time_90d_limit10: exec=0.107ms
+[11:02:05]    Buffers: shared hit=14
+[11:02:05]    Buffers: shared hit=14
+[11:02:05]    ->  Index Scan Backward using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202511 t_3  (cost=0.56..386.65 rows=342 width=16) (actual time=0.043..0.069 rows=10.00 loops=1)
+[11:02:05]    Buffers: shared hit=14
+[11:02:05]    ->  Index Scan Backward using zdata_trail_fitting_p202510_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202510 t_2  (cost=0.57..386.66 rows=342 width=16) (never executed)
+[11:02:05]    ->  Index Scan Backward using zdata_trail_fitting_p202509_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202509 t_1  (cost=0.56..360.84 rows=319 width=16) (never executed)
+[11:02:05]    Buffers: shared hit=1064
+[11:02:05] [EXPLAIN] trail_plate_time_90d_count: exec=0.797ms
+[11:02:05]    Buffers: shared hit=1053
+[11:02:05]    Buffers: shared hit=1053
+[11:02:05]    ->  Index Only Scan using zdata_trail_fitting_p202509_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202509 t_1  (cost=0.56..11.04 rows=319 width=0) (actual time=0.037..0.264 rows=358.00 loops=1)
+[11:02:05]    Heap Fetches: 0
+[11:02:05]    Buffers: shared hit=362
+[11:02:05]    ->  Index Only Scan using zdata_trail_fitting_p202510_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202510 t_2  (cost=0.57..11.56 rows=342 width=0) (actual time=0.031..0.218 rows=336.00 loops=1)
+[11:02:05]    Heap Fetches: 0
+[11:02:05]    Buffers: shared hit=342
+[11:02:05]    ->  Index Only Scan using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202511 t_3  (cost=0.56..11.56 rows=342 width=0) (actual time=0.024..0.194 rows=344.00 loops=1)
+[11:02:05]    Heap Fetches: 0
+[11:02:05]    Buffers: shared hit=349
+[11:02:05]    Buffers: shared hit=39
+[11:02:05] [EXPLAIN] trail_plate_short_like_7d_count: exec=8.987ms
+[11:02:05]    Buffers: shared hit=6690
+[11:02:05]    ->  Bitmap Heap Scan on zdata_trail_fitting_p202511 t  (cost=46.70..7471.41 rows=1521 width=0) (actual time=1.691..8.809 rows=1546.00 loops=1)
+[11:02:05]    Rows Removed by Filter: 5143
+[11:02:05]    Buffers: shared hit=6690
+[11:02:05]    ->  Bitmap Index Scan on zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_trgm  (cost=0.00..46.32 rows=6673 width=0) (actual time=0.942..0.943 rows=6689.00 loops=1)
+[11:02:05]    Buffers: shared hit=8
+[11:02:05]    Buffers: shared hit=11
+[11:02:05] [EXPLAIN] trail_entoll_7d_limit10: exec=2.458ms
+[11:02:05]    Buffers: shared hit=2279
+[11:02:05]    Rows Removed by Join Filter: 2256
+[11:02:05]    Buffers: shared hit=2279
+[11:02:05]    ->  Index Scan Backward using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_time on zdata_trail_fitting_p202511 t  (cost=0.56..14098158.90 rows=15211005 width=18) (actual time=0.017..2.043 rows=2266.00 loops=1)
+[11:02:05]    Buffers: shared hit=2276
+[11:02:05]    Buffers: shared hit=3
+[11:02:05]    ->  Index Scan using dim_toll_toll_code_key on dim_toll et  (cost=0.27..2.49 rows=1 width=2) (actual time=0.015..0.015 rows=1.00 loops=1)
+[11:02:05]    Buffers: shared hit=3
+[11:02:05]    Buffers: shared hit=123
+[11:02:06] [EXPLAIN] trail_time_7d_count: exec=1169.975ms
+[11:02:06]    Buffers: shared hit=15429954 read=42403
+[11:02:06]    Buffers: shared hit=15429954 read=42403
+[11:02:06]    Buffers: shared hit=15429954 read=42403
+[11:02:06]    ->  Parallel Index Only Scan using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_time on zdata_trail_fitting_p202511 t  (cost=0.56..235978.43 rows=3802751 width=0) (actual time=2.937..994.415 rows=3110753.40 loops=5)
+[11:02:06]    Heap Fetches: 0
+[11:02:06]    Buffers: shared hit=15429954 read=42403
+[11:02:06]    Buffers: shared hit=5
+[11:02:06] [EXPLAIN] trail_detail_by_cid: exec=0.102ms
+[11:02:06]    Buffers: shared hit=15
+[11:02:06]    ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.010..0.010 rows=0.00 loops=1)
+[11:02:06]    ->  Index Scan using zdata_trail_fitting_p202509_cid_extime_key on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=8) (actual time=0.016..0.016 rows=0.00 loops=1)
+[11:02:06]    Buffers: shared hit=4
+[11:02:06]    ->  Index Scan using zdata_trail_fitting_p202510_cid_extime_key on zdata_trail_fitting_p202510 t_3  (cost=0.57..2.79 rows=1 width=8) (actual time=0.009..0.009 rows=0.00 loops=1)
+[11:02:06]    Buffers: shared hit=4
+[11:02:06]    ->  Index Scan using zdata_trail_fitting_p202511_cid_extime_key on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=8) (actual time=0.012..0.012 rows=0.00 loops=1)
+[11:02:06]    Buffers: shared hit=4
+[11:02:06]    ->  Index Scan using zdata_trail_fitting_p202512_cid_extime_key on zdata_trail_fitting_p202512 t_5  (cost=0.42..2.64 rows=1 width=8) (actual time=0.014..0.014 rows=0.00 loops=1)
+[11:02:06]    Buffers: shared hit=3
+[11:02:06]    ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=8) (actual time=0.008..0.008 rows=0.00 loops=1)
+[11:02:06]    ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=8) (actual time=0.008..0.008 rows=0.00 loops=1)
+[11:02:06]    Buffers: shared hit=676
+[11:02:06] [EXPLAIN] trail_detail_by_big_id: exec=0.081ms
+[11:02:06]    Buffers: shared hit=16
+[11:02:06]    ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.007..0.007 rows=0.00 loops=1)
+[11:02:06]    ->  Index Only Scan using zdata_trail_fitting_p202509_pkey on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=8) (actual time=0.014..0.014 rows=0.00 loops=1)
+[11:02:06]    Heap Fetches: 0
+[11:02:06]    Buffers: shared hit=4
+[11:02:06]    ->  Index Only Scan using zdata_trail_fitting_p202510_pkey on zdata_trail_fitting_p202510 t_3  (cost=0.57..2.79 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)
+[11:02:06]    Heap Fetches: 0
+[11:02:06]    Buffers: shared hit=5
+[11:02:06]    ->  Index Only Scan using zdata_trail_fitting_p202511_pkey on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=8) (actual time=0.013..0.013 rows=0.00 loops=1)
+[11:02:06]    Heap Fetches: 0
+[11:02:06]    Buffers: shared hit=4
+[11:02:06]    ->  Index Only Scan using zdata_trail_fitting_p202512_pkey on zdata_trail_fitting_p202512 t_5  (cost=0.42..2.64 rows=1 width=8) (actual time=0.005..0.005 rows=0.00 loops=1)
+[11:02:06]    Heap Fetches: 0
+[11:02:06]    Buffers: shared hit=3
+[11:02:06] DONE -> /workspace/car-monit-api/docs/flink/evidence/20261228-trail-perf-v2/run/perf-trail-200m.json

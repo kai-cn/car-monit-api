@@ -1,0 +1,922 @@
+{
+  "samples": {
+    "trail_hot_plate": "浙HWXMK3",
+    "trail_hot_plate_90d_count": 1030,
+    "trail_plate": "浙HWXMK3",
+    "trail_sample_cid": "5ae77f2b83ccd2d521c780407b975123",
+    "trail_sample_big_id": "730000000087797159",
+    "en_station_id": 686,
+    "ex_station_id": 681,
+    "entoll_code": "G76360724F0030",
+    "entoll_name": "上犹东收费站",
+    "extoll_code": "G76360702F0020",
+    "extoll_name": "赣州西收费站",
+    "en_vehicle_class": 2,
+    "en_vehicle_type": 30,
+    "plate_entoll_90d_count": 5
+  },
+  "counts": {
+    "trail": 200000000
+  },
+  "ranges": {
+    "trail": [
+      "2025-09-02 00:13:36.944000",
+      "2025-12-01 06:49:25.641000"
+    ]
+  },
+  "api_list": [
+    {
+      "name": "fitting_time_1d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-10-15 00:00:00",
+        "endTime": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.309,
+          "total": 2222516,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.191,
+          "total": 2222516,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.166,
+          "total": 2222516,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.191,
+      "warm_min_seconds": 0.166,
+      "warm_max_seconds": 0.309
+    },
+    {
+      "name": "fitting_time_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 1.012,
+          "total": 15553767,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 1.141,
+          "total": 15553767,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 1.116,
+          "total": 15553767,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 3.16,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 1.268
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 1.268,
+        "total": 15553767,
+        "rows": 10
+      },
+      "warm_median_seconds": 1.116,
+      "warm_min_seconds": 1.012,
+      "warm_max_seconds": 1.141
+    },
+    {
+      "name": "fitting_time_90d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 14.296,
+          "total": 199896516,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 13.044,
+          "total": 199896516,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 13.353,
+          "total": 199896516,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 13.353,
+      "warm_min_seconds": 13.044,
+      "warm_max_seconds": 14.296
+    },
+    {
+      "name": "fitting_plate_1d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "startTime": "2025-10-15 00:00:00",
+        "endTime": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.051,
+          "total": 7,
+          "rows": 7
+        },
+        {
+          "http": 200,
+          "seconds": 0.02,
+          "total": 7,
+          "rows": 7
+        },
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "total": 7,
+          "rows": 7
+        }
+      ],
+      "warm_median_seconds": 0.02,
+      "warm_min_seconds": 0.017,
+      "warm_max_seconds": 0.051
+    },
+    {
+      "name": "fitting_plate_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.032,
+          "total": 83,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.018,
+          "total": 83,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 83,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.021,
+      "warm_min_seconds": 0.018,
+      "warm_max_seconds": 0.032
+    },
+    {
+      "name": "fitting_plate_30d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "startTime": "2025-11-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.019,
+          "total": 344,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.02,
+          "total": 344,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.018,
+          "total": 344,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.019,
+      "warm_min_seconds": 0.018,
+      "warm_max_seconds": 0.02
+    },
+    {
+      "name": "fitting_plate_90d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "total": 1038,
+          "rows": 10
+        }
+      ],
+      "pg_restart_seconds": 2.92,
+      "cold_attempts": [
+        {
+          "http": 200,
+          "seconds": 0.118
+        }
+      ],
+      "cold": {
+        "http": 200,
+        "seconds": 0.118,
+        "total": 1038,
+        "rows": 10
+      },
+      "warm_median_seconds": 0.021,
+      "warm_min_seconds": 0.021,
+      "warm_max_seconds": 0.021
+    },
+    {
+      "name": "fitting_plate_short_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "MK3",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 1.187,
+          "total": 1546,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.043,
+          "total": 1546,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.04,
+          "total": 1546,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.043,
+      "warm_min_seconds": 0.04,
+      "warm_max_seconds": 1.187
+    },
+    {
+      "name": "fitting_entoll_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "entollstationid": "G76360724F0030",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 1.175,
+          "total": 63680,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.034,
+          "total": 63680,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.033,
+          "total": 63680,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.034,
+      "warm_min_seconds": 0.033,
+      "warm_max_seconds": 1.175
+    },
+    {
+      "name": "fitting_entoll_90d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "entollstationid": "G76360724F0030",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.214,
+          "total": 823324,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.188,
+          "total": 823324,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.201,
+      "warm_min_seconds": 0.188,
+      "warm_max_seconds": 0.214
+    },
+    {
+      "name": "fitting_entoll_extoll_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "entollstationid": "G76360724F0030",
+        "extollstationid": "G76360702F0020",
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 2.96,
+          "total": 5762,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.023,
+          "total": 5762,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.023,
+          "total": 5762,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.023,
+      "warm_min_seconds": 0.023,
+      "warm_max_seconds": 2.96
+    },
+    {
+      "name": "fitting_plate_entoll_90d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "entollstationid": "G76360724F0030",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.385,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.016,
+          "total": 4,
+          "rows": 4
+        },
+        {
+          "http": 200,
+          "seconds": 0.015,
+          "total": 4,
+          "rows": 4
+        }
+      ],
+      "warm_median_seconds": 0.016,
+      "warm_min_seconds": 0.015,
+      "warm_max_seconds": 0.385
+    },
+    {
+      "name": "fitting_vclass_vtype_7d",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "envehicleclass": 2,
+        "envehicletype": 30,
+        "startTime": "2025-11-24 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.142,
+          "total": 1229773,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.085,
+          "total": 1229773,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.102,
+          "total": 1229773,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.102,
+      "warm_min_seconds": 0.085,
+      "warm_max_seconds": 0.142
+    },
+    {
+      "name": "fitting_plate_90d_page100",
+      "endpoint": "/base/fitting/list",
+      "params": {
+        "pageNum": 100,
+        "pageSize": 10,
+        "envehicleid": "浙HWXMK3",
+        "startTime": "2025-09-01 00:00:00",
+        "endTime": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.689,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.715,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.684,
+          "total": 1038,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.689,
+      "warm_min_seconds": 0.684,
+      "warm_max_seconds": 0.715
+    },
+    {
+      "name": "fitting_detail_by_cid",
+      "endpoint": "/base/fitting/5ae77f2b83ccd2d521c780407b975123",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.021,
+          "has_data": false
+        },
+        {
+          "http": 200,
+          "seconds": 0.005,
+          "has_data": false
+        },
+        {
+          "http": 200,
+          "seconds": 0.005,
+          "has_data": false
+        }
+      ],
+      "median_seconds": 0.005
+    },
+    {
+      "name": "fitting_detail_by_big_id",
+      "endpoint": "/base/fitting/730000000087797159",
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.017,
+          "has_data": true
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "has_data": true
+        },
+        {
+          "http": 200,
+          "seconds": 0.006,
+          "has_data": true
+        }
+      ],
+      "median_seconds": 0.006
+    },
+    {
+      "name": "trackByCarNo_plate_1d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "浙HWXMK3",
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.76,
+          "total": 7,
+          "rows": 7
+        },
+        {
+          "http": 200,
+          "seconds": 0.233,
+          "total": 7,
+          "rows": 7
+        },
+        {
+          "http": 200,
+          "seconds": 0.174,
+          "total": 7,
+          "rows": 7
+        }
+      ],
+      "warm_median_seconds": 0.233,
+      "warm_min_seconds": 0.174,
+      "warm_max_seconds": 0.76
+    },
+    {
+      "name": "trackByCarNo_plate_7d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "浙HWXMK3",
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.225,
+          "total": 83,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.222,
+          "total": 83,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.218,
+          "total": 83,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.222,
+      "warm_min_seconds": 0.218,
+      "warm_max_seconds": 0.225
+    },
+    {
+      "name": "trackByCarNo_plate_30d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "浙HWXMK3",
+        "applyTime1": "2025-11-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.225,
+          "total": 344,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.215,
+          "total": 344,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.207,
+          "total": 344,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.215,
+      "warm_min_seconds": 0.207,
+      "warm_max_seconds": 0.225
+    },
+    {
+      "name": "trackByCarNo_plate_90d",
+      "endpoint": "/base/sysutil/carTrackQueryByCarNo",
+      "params": {
+        "pageNum": 1,
+        "pageSize": 10,
+        "carNo": "浙HWXMK3",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59"
+      },
+      "runs": [
+        {
+          "http": 200,
+          "seconds": 0.197,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.195,
+          "total": 1038,
+          "rows": 10
+        },
+        {
+          "http": 200,
+          "seconds": 0.209,
+          "total": 1038,
+          "rows": 10
+        }
+      ],
+      "warm_median_seconds": 0.197,
+      "warm_min_seconds": 0.195,
+      "warm_max_seconds": 0.209
+    }
+  ],
+  "backend_lists": [
+    {
+      "name": "backend_trail_plate_1d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "applyTime1": "2025-10-15 00:00:00",
+        "applyTime2": "2025-10-15 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.58,
+        0.201,
+        0.232
+      ],
+      "median_seconds": 0.232,
+      "http": 200,
+      "total": 7,
+      "rows": 7,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_7d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "applyTime1": "2025-11-24 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.211,
+        0.21,
+        0.22
+      ],
+      "median_seconds": 0.211,
+      "http": 200,
+      "total": 83,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_30d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "applyTime1": "2025-11-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.208,
+        0.204,
+        0.203
+      ],
+      "median_seconds": 0.204,
+      "http": 200,
+      "total": 344,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_90d",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.736,
+        0.21,
+        0.202
+      ],
+      "median_seconds": 0.21,
+      "http": 200,
+      "total": 1038,
+      "rows": 10,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_no_time",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.024,
+        0.015,
+        0.014
+      ],
+      "median_seconds": 0.015,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_empty",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "",
+        "plateKey": "",
+        "pageNum": 1,
+        "pageSize": 10
+      },
+      "runs": [
+        0.009,
+        0.006,
+        0.005
+      ],
+      "median_seconds": 0.006,
+      "http": 200,
+      "total": 0,
+      "rows": 0,
+      "code": 200
+    },
+    {
+      "name": "backend_trail_plate_90d_page2",
+      "endpoint": "/manager/cartrackinfo/listByCarByTime",
+      "params": {
+        "carNo": "浙HWXMK3",
+        "plateKey": "浙HWXMK3",
+        "applyTime1": "2025-09-01 00:00:00",
+        "applyTime2": "2025-11-30 23:59:59",
+        "pageNum": 2,
+        "pageSize": 10
+      },
+      "runs": [
+        0.233,
+        0.215,
+        0.204
+      ],
+      "median_seconds": 0.215,
+      "http": 200,
+      "total": 1038,
+      "rows": 10,
+      "code": 200
+    }
+  ],
+  "explain": [
+    {
+      "label": "trail_plate_time_90d_limit10",
+      "sql": "SELECT t.big_id FROM jl_data01.zdata_trail_fitting t\n             WHERE t.plate = '浙HWXMK3' AND t.extime >= '2025-09-01 00:00:00' AND t.extime <= '2025-11-30 23:59:59'\n             ORDER BY t.extime DESC LIMIT 10",
+      "summary": {
+        "planning_ms": 3.148,
+        "execution_ms": 0.107
+      },
+      "plan_text": "Limit  (cost=1.70..13.04 rows=10 width=16) (actual time=0.045..0.072 rows=10.00 loops=1)\n  Buffers: shared hit=14\n  ->  Append  (cost=1.70..1139.17 rows=1003 width=16) (actual time=0.044..0.070 rows=10.00 loops=1)\n        Buffers: shared hit=14\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202511 t_3  (cost=0.56..386.65 rows=342 width=16) (actual time=0.043..0.069 rows=10.00 loops=1)\n              Index Cond: (((plate)::text = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=14\n        ->  Index Scan Backward using zdata_trail_fitting_p202510_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202510 t_2  (cost=0.57..386.66 rows=342 width=16) (never executed)\n              Index Cond: (((plate)::text = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 0\n        ->  Index Scan Backward using zdata_trail_fitting_p202509_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202509 t_1  (cost=0.56..360.84 rows=319 width=16) (never executed)\n              Index Cond: (((plate)::text = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 0\nPlanning:\n  Buffers: shared hit=1064\nPlanning Time: 3.148 ms\nExecution Time: 0.107 ms"
+    },
+    {
+      "label": "trail_plate_time_90d_count",
+      "sql": "SELECT count(0) FROM jl_data01.zdata_trail_fitting t\n             WHERE t.plate = '浙HWXMK3' AND t.extime >= '2025-09-01 00:00:00' AND t.extime <= '2025-11-30 23:59:59'",
+      "summary": {
+        "planning_ms": 0.43,
+        "execution_ms": 0.797
+      },
+      "plan_text": "Aggregate  (cost=41.69..41.70 rows=1 width=8) (actual time=0.772..0.773 rows=1.00 loops=1)\n  Buffers: shared hit=1053\n  ->  Append  (cost=0.56..39.18 rows=1003 width=0) (actual time=0.037..0.725 rows=1038.00 loops=1)\n        Buffers: shared hit=1053\n        ->  Index Only Scan using zdata_trail_fitting_p202509_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202509 t_1  (cost=0.56..11.04 rows=319 width=0) (actual time=0.037..0.264 rows=358.00 loops=1)\n              Index Cond: ((plate = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Heap Fetches: 0\n              Index Searches: 1\n              Buffers: shared hit=362\n        ->  Index Only Scan using zdata_trail_fitting_p202510_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202510 t_2  (cost=0.57..11.56 rows=342 width=0) (actual time=0.031..0.218 rows=336.00 loops=1)\n              Index Cond: ((plate = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Heap Fetches: 0\n              Index Searches: 1\n              Buffers: shared hit=342\n        ->  Index Only Scan using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_time on zdata_trail_fitting_p202511 t_3  (cost=0.56..11.56 rows=342 width=0) (actual time=0.024..0.194 rows=344.00 loops=1)\n              Index Cond: ((plate = '浙HWXMK3'::text) AND (extime >= '2025-09-01 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Heap Fetches: 0\n              Index Searches: 1\n              Buffers: shared hit=349\nPlanning:\n  Buffers: shared hit=39\nPlanning Time: 0.430 ms\nExecution Time: 0.797 ms"
+    },
+    {
+      "label": "trail_plate_short_like_7d_count",
+      "sql": "SELECT count(0) FROM jl_data01.zdata_trail_fitting t\n             WHERE t.plate LIKE '%MK3%' AND t.extime >= '2025-11-24 00:00:00' AND t.extime <= '2025-11-30 23:59:59'",
+      "summary": {
+        "planning_ms": 0.23,
+        "execution_ms": 8.987
+      },
+      "plan_text": "Aggregate  (cost=7475.21..7475.22 rows=1 width=8) (actual time=8.883..8.884 rows=1.00 loops=1)\n  Buffers: shared hit=6690\n  ->  Bitmap Heap Scan on zdata_trail_fitting_p202511 t  (cost=46.70..7471.41 rows=1521 width=0) (actual time=1.691..8.809 rows=1546.00 loops=1)\n        Recheck Cond: ((plate)::text ~~ '%MK3%'::text)\n        Filter: ((extime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n        Rows Removed by Filter: 5143\n        Heap Blocks: exact=6682\n        Buffers: shared hit=6690\n        ->  Bitmap Index Scan on zdata_trail_fitting_p202511_ix_opt2_trail_fitting_plate_trgm  (cost=0.00..46.32 rows=6673 width=0) (actual time=0.942..0.943 rows=6689.00 loops=1)\n              Index Cond: ((plate)::text ~~ '%MK3%'::text)\n              Index Searches: 1\n              Buffers: shared hit=8\nPlanning:\n  Buffers: shared hit=11\nPlanning Time: 0.230 ms\nExecution Time: 8.987 ms"
+    },
+    {
+      "label": "trail_entoll_7d_limit10",
+      "sql": "SELECT t.big_id FROM jl_data01.zdata_trail_fitting t\n             JOIN jl_data01.dim_toll et ON et.toll_id = t.en_station_id\n             WHERE et.toll_code = 'G76360724F0030' AND t.extime >= '2025-11-24 00:00:00' AND t.extime <= '2025-11-30 23:59:59'\n             ORDER BY t.extime DESC LIMIT 10",
+      "summary": {
+        "planning_ms": 0.494,
+        "execution_ms": 2.458
+      },
+      "plan_text": "Limit  (cost=0.83..2835.77 rows=10 width=16) (actual time=0.540..2.437 rows=10.00 loops=1)\n  Buffers: shared hit=2279\n  ->  Nested Loop  (cost=0.83..14326326.46 rows=50535 width=16) (actual time=0.539..2.435 rows=10.00 loops=1)\n        Join Filter: (t.en_station_id = et.toll_id)\n        Rows Removed by Join Filter: 2256\n        Buffers: shared hit=2279\n        ->  Index Scan Backward using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_time on zdata_trail_fitting_p202511 t  (cost=0.56..14098158.90 rows=15211005 width=18) (actual time=0.017..2.043 rows=2266.00 loops=1)\n              Index Cond: ((extime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared hit=2276\n        ->  Materialize  (cost=0.27..2.49 rows=1 width=2) (actual time=0.000..0.000 rows=1.00 loops=2266)\n              Storage: Memory  Maximum Storage: 17kB\n              Buffers: shared hit=3\n              ->  Index Scan using dim_toll_toll_code_key on dim_toll et  (cost=0.27..2.49 rows=1 width=2) (actual time=0.015..0.015 rows=1.00 loops=1)\n                    Index Cond: ((toll_code)::text = 'G76360724F0030'::text)\n                    Index Searches: 1\n                    Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=123\nPlanning Time: 0.494 ms\nExecution Time: 2.458 ms"
+    },
+    {
+      "label": "trail_time_7d_count",
+      "sql": "SELECT count(0) FROM jl_data01.zdata_trail_fitting t\n             WHERE t.extime >= '2025-11-24 00:00:00' AND t.extime <= '2025-11-30 23:59:59'",
+      "summary": {
+        "planning_ms": 0.148,
+        "execution_ms": 1169.975
+      },
+      "plan_text": "Finalize Aggregate  (cost=246485.72..246485.73 rows=1 width=8) (actual time=1137.030..1147.611 rows=1.00 loops=1)\n  Buffers: shared hit=15429954 read=42403\n  ->  Gather  (cost=246485.30..246485.71 rows=4 width=8) (actual time=1136.866..1147.601 rows=5.00 loops=1)\n        Workers Planned: 4\n        Workers Launched: 4\n        Buffers: shared hit=15429954 read=42403\n        ->  Partial Aggregate  (cost=245485.30..245485.31 rows=1 width=8) (actual time=1120.975..1120.975 rows=1.00 loops=5)\n              Buffers: shared hit=15429954 read=42403\n              ->  Parallel Index Only Scan using zdata_trail_fitting_p202511_ix_opt2_trail_fitting_time on zdata_trail_fitting_p202511 t  (cost=0.56..235978.43 rows=3802751 width=0) (actual time=2.937..994.415 rows=3110753.40 loops=5)\n                    Index Cond: ((extime >= '2025-11-24 00:00:00'::timestamp without time zone) AND (extime <= '2025-11-30 23:59:59'::timestamp without time zone))\n                    Heap Fetches: 0\n                    Index Searches: 1\n                    Buffers: shared hit=15429954 read=42403\nPlanning:\n  Buffers: shared hit=5\nPlanning Time: 0.148 ms\nJIT:\n  Functions: 22\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 1.176 ms (Deform 0.000 ms), Inlining 0.000 ms, Optimization 0.928 ms, Emission 12.852 ms, Total 14.956 ms\nExecution Time: 1169.975 ms"
+    },
+    {
+      "label": "trail_detail_by_cid",
+      "sql": "SELECT t.big_id FROM jl_data01.zdata_trail_fitting t\n             WHERE t.cid = decode('5ae77f2b83ccd2d521c780407b975123', 'hex')",
+      "summary": {
+        "planning_ms": 1.297,
+        "execution_ms": 0.102
+      },
+      "plan_text": "Append  (cost=0.00..11.02 rows=7 width=8) (actual time=0.078..0.079 rows=0.00 loops=1)\n  Buffers: shared hit=15\n  ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.010..0.010 rows=0.00 loops=1)\n        Filter: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n  ->  Index Scan using zdata_trail_fitting_p202509_cid_extime_key on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=8) (actual time=0.016..0.016 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n        Index Searches: 1\n        Buffers: shared hit=4\n  ->  Index Scan using zdata_trail_fitting_p202510_cid_extime_key on zdata_trail_fitting_p202510 t_3  (cost=0.57..2.79 rows=1 width=8) (actual time=0.009..0.009 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n        Index Searches: 1\n        Buffers: shared hit=4\n  ->  Index Scan using zdata_trail_fitting_p202511_cid_extime_key on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=8) (actual time=0.012..0.012 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n        Index Searches: 1\n        Buffers: shared hit=4\n  ->  Index Scan using zdata_trail_fitting_p202512_cid_extime_key on zdata_trail_fitting_p202512 t_5  (cost=0.42..2.64 rows=1 width=8) (actual time=0.014..0.014 rows=0.00 loops=1)\n        Index Cond: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n        Index Searches: 1\n        Buffers: shared hit=3\n  ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=8) (actual time=0.008..0.008 rows=0.00 loops=1)\n        Filter: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\n  ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=8) (actual time=0.008..0.008 rows=0.00 loops=1)\n        Filter: (cid = '\\x5ae77f2b83ccd2d521c780407b975123'::bytea)\nPlanning:\n  Buffers: shared hit=676\nPlanning Time: 1.297 ms\nExecution Time: 0.102 ms"
+    },
+    {
+      "label": "trail_detail_by_big_id",
+      "sql": "SELECT t.big_id FROM jl_data01.zdata_trail_fitting t\n             WHERE t.big_id = 730000000087797159",
+      "summary": {
+        "planning_ms": 0.285,
+        "execution_ms": 0.081
+      },
+      "plan_text": "Append  (cost=0.00..11.02 rows=7 width=8) (actual time=0.031..0.058 rows=1.00 loops=1)\n  Buffers: shared hit=16\n  ->  Seq Scan on zdata_trail_fitting_p202508 t_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.007..0.007 rows=0.00 loops=1)\n        Filter: (big_id = '730000000087797159'::bigint)\n  ->  Index Only Scan using zdata_trail_fitting_p202509_pkey on zdata_trail_fitting_p202509 t_2  (cost=0.56..2.78 rows=1 width=8) (actual time=0.014..0.014 rows=0.00 loops=1)\n        Index Cond: (big_id = '730000000087797159'::bigint)\n        Heap Fetches: 0\n        Index Searches: 1\n        Buffers: shared hit=4\n  ->  Index Only Scan using zdata_trail_fitting_p202510_pkey on zdata_trail_fitting_p202510 t_3  (cost=0.57..2.79 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)\n        Index Cond: (big_id = '730000000087797159'::bigint)\n        Heap Fetches: 0\n        Index Searches: 1\n        Buffers: shared hit=5\n  ->  Index Only Scan using zdata_trail_fitting_p202511_pkey on zdata_trail_fitting_p202511 t_4  (cost=0.56..2.78 rows=1 width=8) (actual time=0.013..0.013 rows=0.00 loops=1)\n        Index Cond: (big_id = '730000000087797159'::bigint)\n        Heap Fetches: 0\n        Index Searches: 1\n        Buffers: shared hit=4\n  ->  Index Only Scan using zdata_trail_fitting_p202512_pkey on zdata_trail_fitting_p202512 t_5  (cost=0.42..2.64 rows=1 width=8) (actual time=0.005..0.005 rows=0.00 loops=1)\n        Index Cond: (big_id = '730000000087797159'::bigint)\n        Heap Fetches: 0\n        Index Searches: 1\n        Buffers: shared hit=3\n  ->  Seq Scan on zdata_trail_fitting_p202601 t_6  (cost=0.00..0.00 rows=1 width=8) (actual time=0.002..0.002 rows=0.00 loops=1)\n        Filter: (big_id = '730000000087797159'::bigint)\n  ->  Seq Scan on zdata_trail_fitting_pdefault t_7  (cost=0.00..0.00 rows=1 width=8) (actual time=0.006..0.006 rows=0.00 loops=1)\n        Filter: (big_id = '730000000087797159'::bigint)\nPlanning:\n  Buffers: shared hit=24\nPlanning Time: 0.285 ms\nExecution Time: 0.081 ms"
+    }
+  ]
+}
