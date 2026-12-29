@@ -329,11 +329,13 @@ BEGIN
     loc_type := NULL;
     loc_raw := NULL;
     sec_code := NULL;
-    SELECT dl.location_code, dl.location_type, ds.section_code
+    SELECT COALESCE(NULLIF(btrim(z.standard_code), ''), z.raw_code),
+           CASE z.type WHEN 'gantry' THEN 1 WHEN 'toll' THEN 2 WHEN 'service' THEN 3 ELSE 9 END,
+           s.section_code
       INTO loc_code, loc_type, sec_code
-    FROM jl_data01.dim_location dl
-    LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dl.section_id
-    WHERE dl.location_id = loc
+    FROM jl_data01.zdata_location_dict z
+    LEFT JOIN jl_data01.ods_szdn_section s ON s.section_code = z.sectioncode
+    WHERE z.id = loc
     LIMIT 1;
 
     IF loc_code IS NOT NULL THEN

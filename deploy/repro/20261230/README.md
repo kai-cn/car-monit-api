@@ -1,0 +1,28 @@
+# 2026-12-30 实机复现脚本与证据
+
+## 目标
+- backend 12-29 作为基础数据基准；API 最新合并 29 号作为 legacy 基准
+- API 去 dim 表，流水/轨迹直接关联 ODS 主键
+- 轨迹 codec v3 / 版本管理 / 流水回溯 / pointUuid 回查
+- 实机跑通 PG → Flink CDC → ES → Iceberg 数据链路并留存证据
+
+## 脚本
+- `init_jl29.sh`：重建 PostgreSQL `jl_data01`（legacy 29 号合并导出 + opt2 001~010 + trail v3 回填与切读）
+- `build_api_flink.sh`：Maven 构建 unified-contract、API、Flink 模块
+- `install_download.sh` / `install_download2.sh`：下载 Flink/Kafka/ES 等实机依赖
+- `sync_api_base_data.py`：从 backend 导出同步基础表到 API legacy SQL
+- `merge_flow.py`：合并 backend 非子集流水到 API legacy SQL
+- `parse_sql.py` / `parse_mysql.py` / `diff_rows.py` / `compare_tables.py`：导出 SQL 解析与逐行对比
+- `analyze_diff.py` / `analyze_all.py` / `analyze_flows.py`：表/行差异分析
+
+## 证据
+- `evidence/restore29.log`：legacy 29 号合并导出恢复日志
+- `evidence/migrate_opt2.log`：opt2 001~003 迁移日志
+- `evidence/009.log`：ODS 主键整型化迁移日志
+- `evidence/010.log`：去 dim 迁移日志
+- `evidence/v3_migrate.log`：身份 v3、轨迹 v3 回填、切读日志
+- `evidence/pg-init.log`：PostgreSQL 初始化日志
+
+## 说明
+- 脚本中的 `/tmp/api-latest` 为当时实机工作目录；复现时请替换为实际仓库路径。
+- 运行日志以实机输出为准，未做删改。

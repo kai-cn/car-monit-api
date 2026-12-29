@@ -67,7 +67,7 @@
     <sql id="opt2From">
 FROM jl_data01.ods_lwzxsfsj_fee_station_enter_01 t
         LEFT JOIN jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext e ON e.big_id = t.big_id
-        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = t.entry_station_id
+        LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = t.entry_station_id
     </sql>
 
     <select id="selectOdsLwzxsfsjFeeStationEnter01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationEnter01" resultMap="OdsLwzxsfsjFeeStationEnter01Result">

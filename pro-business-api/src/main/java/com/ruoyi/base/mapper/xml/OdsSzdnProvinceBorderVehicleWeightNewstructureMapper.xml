@@ -70,7 +70,7 @@
 
     <sql id="opt2From">
 FROM jl_data01.ods_szdn_province_border_vehicle_weight_newstructure t
-        LEFT JOIN jl_data01.dim_location dl ON dl.location_id = t.location_id
+        LEFT JOIN jl_data01.zdata_location_dict dl ON dl.id = t.location_id
     </sql>
 
     <select id="selectOdsSzdnProvinceBorderVehicleWeightNewstructureList" parameterType="com.ruoyi.base.domain.OdsSzdnProvinceBorderVehicleWeightNewstructure" resultMap="OdsSzdnProvinceBorderVehicleWeightNewstructureResult">

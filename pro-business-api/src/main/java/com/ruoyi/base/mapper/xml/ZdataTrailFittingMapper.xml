@@ -50,8 +50,8 @@
 
     <sql id="opt2From">
 FROM jl_data01.zdata_trail_fitting t
-        LEFT JOIN jl_data01.dim_toll et ON et.toll_id = t.en_station_id
-        LEFT JOIN jl_data01.dim_toll xt ON xt.toll_id = t.ex_station_id
+        LEFT JOIN jl_data01.ods_szdn_toll et ON et.id = t.en_station_id
+        LEFT JOIN jl_data01.ods_szdn_toll xt ON xt.id = t.ex_station_id
     </sql>
 
     <select id="selectZdataTrailFittingList" parameterType="com.ruoyi.base.domain.ZdataTrailFitting" resultMap="ZdataTrailFittingResult">

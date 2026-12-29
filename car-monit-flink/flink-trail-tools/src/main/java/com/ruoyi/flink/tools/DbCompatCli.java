@@ -184,7 +184,7 @@ public final class DbCompatCli {
     /** opt2 模式：从 jl_data01 复制表结构（含主键、索引），不触碰业务数据。 */
     private static void applyOpt2Ddl(Connection conn, String schema) throws Exception {
         String[] tables = {
-                "dim_location", "dim_section", "dim_toll", "opt2_code_map",
+                "zdata_location_dict", "ods_szdn_toll", "opt2_code_map",
                 "ods_rt_szdn_snapshot_flow_addcode", "ods_lwzxsfsj_fee_station_exit_01_ext",
                 "zdata_trail_fitting", "search_sync_outbox"
         };
@@ -193,8 +193,6 @@ public final class DbCompatCli {
                 st.execute("CREATE TABLE " + schema + "." + t + " (LIKE jl_data01." + t + " INCLUDING ALL)");
             }
             st.execute("INSERT INTO " + schema + ".opt2_code_map SELECT * FROM jl_data01.opt2_code_map");
-            st.execute("INSERT INTO " + schema + ".dim_location SELECT * FROM jl_data01.dim_location");
-            st.execute("INSERT INTO " + schema + ".dim_section SELECT * FROM jl_data01.dim_section");
         }
     }
 
@@ -202,9 +200,9 @@ public final class DbCompatCli {
     private static void probeOpt2Codec(Connection conn, String schema) throws Exception {
         int locId;
         try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT location_id FROM " + schema + ".dim_location ORDER BY location_id LIMIT 1")) {
+             ResultSet rs = st.executeQuery("SELECT id FROM " + schema + ".zdata_location_dict ORDER BY id LIMIT 1")) {
             if (!rs.next()) {
-                throw new IllegalStateException("dim_location 为空");
+                throw new IllegalStateException("zdata_location_dict 为空");
             }
             locId = rs.getInt(1);
         }

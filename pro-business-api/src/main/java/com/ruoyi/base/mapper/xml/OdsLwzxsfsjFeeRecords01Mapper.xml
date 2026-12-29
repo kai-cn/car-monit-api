@@ -176,16 +176,16 @@
         dg.gantry_name AS "gantryName",
         ds.section_code AS sectioncode,
         ds.section_name AS sectionname,
-        dr.road_code AS roadcode,
-        dr.road_name AS roadname,
+        COALESCE(dg.road_code, ds.road_code) AS roadcode,
+        COALESCE(ds.road_name, (SELECT s2.road_name FROM jl_data01.ods_szdn_section s2 WHERE s2.road_code = COALESCE(dg.road_code, ds.road_code) LIMIT 1)) AS roadname,
         dor.org_code AS orgcode,
         dor.org_name AS orgname,
         dt.toll_code AS tollcode,
         dt.toll_name AS tollname,
         dg.hex_code AS gantryhex,
         dt.hex_code AS entollstationhex,
-        ob.obu_sn AS obusn,
-        encode(ob.obu_mac,'hex') AS obumac,
+        encode(t.obu_sn,'hex') AS obusn,
+        encode(t.obu_mac,'hex') AS obumac,
         e.algorithm_identifier::text AS algorithmidentifier,
         e.antenna_id::text AS antennaid,
         e.balance_after AS balanceafter,
@@ -309,27 +309,25 @@
         dg.gantry_name AS "gantryName",
         ds.section_code AS sectioncode,
         ds.section_name AS sectionname,
-        dr.road_code AS roadcode,
-        dr.road_name AS roadname,
+        COALESCE(dg.road_code, ds.road_code) AS roadcode,
+        COALESCE(ds.road_name, (SELECT s2.road_name FROM jl_data01.ods_szdn_section s2 WHERE s2.road_code = COALESCE(dg.road_code, ds.road_code) LIMIT 1)) AS roadname,
         dor.org_code AS orgcode,
         dor.org_name AS orgname,
         dt.toll_code AS tollcode,
         dt.toll_name AS tollname,
         dg.hex_code AS gantryhex,
         dt.hex_code AS entollstationhex,
-        ob.obu_sn AS obusn,
-        encode(ob.obu_mac,'hex') AS obumac
+        encode(t.obu_sn,'hex') AS obusn,
+        encode(t.obu_mac,'hex') AS obumac
     </sql>
 
     <sql id="opt2From">
 FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
         LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id
-        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
-        LEFT JOIN jl_data01.dim_road dr ON dr.road_id = dg.road_id
-        LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id
-        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = COALESCE(t.entry_station_id, dg.toll_id)
-        LEFT JOIN jl_data01.dim_org dor ON dor.org_id = COALESCE(dt.org_id, dg.org_id)
-        LEFT JOIN jl_data01.dim_obu ob ON ob.obu_id = t.obu_id
+        LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id
+        LEFT JOIN jl_data01.ods_szdn_section ds ON ds.section_code = dg.section_code
+        LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = COALESCE(t.entry_station_id, (SELECT tl.id FROM jl_data01.ods_szdn_toll tl WHERE tl.toll_code = dg.toll_code LIMIT 1))
+        LEFT JOIN jl_data01.ods_yhgl_v_base_org dor ON dor.org_code = COALESCE(dt.org_code, dg.org_code)
     </sql>
 
     <select id="selectOdsLwzxsfsjFeeRecords01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultMap="OdsLwzxsfsjFeeRecords01Result">
@@ -465,10 +463,10 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
                      避免时间索引倒序扫描全部匹配行再 JOIN fee_ext 74 列（实测 21.9s -> 0.0008s） -->
                 <choose>
                     <when test="codeList.size() == 1">
-                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
+                        and t.gantry_id = (SELECT id FROM jl_data01.ods_szdn_gantry WHERE gantry_code = #{codeList[0]})
                     </when>
                     <otherwise>
-                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
+                        and t.gantry_id in (SELECT id FROM jl_data01.ods_szdn_gantry WHERE gantry_code in
                         <foreach collection="codeList" open="(" separator="," close=")" item="item">
                             #{item}
                         </foreach>)
@@ -479,8 +477,9 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
                 <!-- 路段条件下推为 gantry_id 集合（fee 表无 section_id 列，ds 仅经 dg.section_id 关联）：
                      原写法只过滤 ds.section_code 导致无法与 (gantry_id, transtime) 索引配合，
                      导出 10000 行时退化为全时间段倒序扫描（实测 90d 导出 20~30s 超时） -->
-                and t.gantry_id in (select g.gantry_id from jl_data01.dim_gantry g
-                    where g.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                and t.gantry_id in (select g.id from jl_data01.ods_szdn_gantry g
+                    join jl_data01.ods_szdn_section s on s.section_code = g.section_code
+                    where s.section_code in
                     <foreach collection="sectionList" open="(" separator="," close=")" item="item">
                         #{item}
                     </foreach>))
@@ -499,7 +498,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
     <select id="selectGantryNum" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeRecords01" resultType="java.lang.Integer">
         SELECT count(1)
         FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
-        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id
         <where>
             dg.gantry_code = #{gantryid}
             <if test="inApplyTime1 != null and inApplyTime1 != ''"> and t.transtime &gt;= to_timestamp(#{inApplyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
@@ -510,7 +509,7 @@ FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
     <select id="selectGantryFeeCount" resultType="java.util.HashMap">
         SELECT dg.gantry_code AS gantryid, count(1) AS cnt
         FROM jl_data01.ods_lwzxsfsj_fee_records_01 t
-        JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id
         WHERE dg.gantry_code IS NOT NULL
         GROUP BY dg.gantry_code
     </select>

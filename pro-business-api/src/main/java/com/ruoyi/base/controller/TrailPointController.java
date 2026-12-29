@@ -34,7 +34,13 @@ public class TrailPointController extends BaseController {
         }
         TrailBo query = new TrailBo();
         query.setPointUuid(pointUuid.trim());
-        query.setStateType(stateType);
+        if (stateType != null) {
+            String st = stateType.trim();
+            if (st.startsWith("ZdTrails:")) {
+                st = st.substring("ZdTrails:".length());
+            }
+            query.setStateType(st);
+        }
         return AjaxResult.success(sysUtilService.getByTrailBo(query));
     }
 }

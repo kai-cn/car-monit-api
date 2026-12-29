@@ -315,6 +315,8 @@ public final class Opt2OdsMapper {
         m.put("axle_count", i16(lower.get("axlecount"), true));
         m.put("total_weight", i32Round(lower.get("totalweight")));
         m.put("obu_id", obuId(dict, lower));
+        m.put("obu_sn", hexBytes(str(firstNonNull(lower, "obusn", "obu_sn"))));
+        m.put("obu_mac", hexBytes(str(firstNonNull(lower, "obumac", "obu_mac"))));
         m.put("fee", i32Round(lower.get("fee")));
         m.put("pay_fee", i32Round(lower.get("payfee")));
         m.put("discount_fee", i32Round(lower.get("discountfee")));
@@ -516,6 +518,8 @@ public final class Opt2OdsMapper {
                         "exvehicleid", "envehicleid", "identifyvehicleid", "platenumber")))));
                 m.put("en_axle_count", i16(lower.get("enaxlecount"), true));
                 m.put("obu_id", obuId(dict, lower));
+                m.put("obu_sn", hexBytes(str(firstNonNull(lower, "obusn", "obu_sn"))));
+                m.put("obu_mac", hexBytes(str(firstNonNull(lower, "obumac", "obu_mac"))));
                 m.put("cid", left(btrim(str(lower.get("cid"))), 36));
                 break;
             case BORDER_WEIGHING:
@@ -965,6 +969,21 @@ public final class Opt2OdsMapper {
             }
         }
         return id;
+    }
+
+    private static byte[] hexBytes(String s) {
+        if (s == null) {
+            return null;
+        }
+        String h = s.trim();
+        if (h.length() % 2 != 0 || !h.matches("[0-9a-fA-F]+")) {
+            return null;
+        }
+        byte[] out = new byte[h.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+        }
+        return out;
     }
 
     private static Integer obuId(Dictionaries dict, Map<String, Object> lower) {

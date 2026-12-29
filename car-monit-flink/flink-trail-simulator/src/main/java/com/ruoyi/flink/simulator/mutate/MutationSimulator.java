@@ -559,8 +559,8 @@ public final class MutationSimulator {
                     + "((" + json + "::jsonb) -> 0) ->> 'captureTime' as first_time,"
                     + "((" + json + "::jsonb) -> (coalesce(t.point_count,0) - 1)) ->> 'captureTime' as last_time,"
                     + json + " as points_json from " + schema + ".zdata_trail_fitting t"
-                    + " LEFT JOIN " + schema + ".dim_toll ent ON ent.toll_id = t.en_station_id"
-                    + " LEFT JOIN " + schema + ".dim_toll ext ON ext.toll_id = t.ex_station_id"
+                    + " LEFT JOIN " + schema + ".ods_szdn_toll ent ON ent.id = t.en_station_id"
+                    + " LEFT JOIN " + schema + ".ods_szdn_toll ext ON ext.id = t.ex_station_id"
                     + " where t.cid = ?::uuid and t.extime = ?";
         } else {
             sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"

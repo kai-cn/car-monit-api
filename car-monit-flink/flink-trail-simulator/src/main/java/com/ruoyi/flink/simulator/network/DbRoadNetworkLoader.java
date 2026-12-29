@@ -126,7 +126,7 @@ public final class DbRoadNetworkLoader {
      * 称重表的 location_id 靠这个名称回查 dim_location，用门架名会全部落空。
      */
     private static String loadBorderLocationName(Connection conn, String schema) {
-        String sql = "SELECT name FROM " + schema + ".dim_location WHERE location_code LIKE 'bwlocation:%' LIMIT 1";
+        String sql = "SELECT name FROM " + schema + ".zdata_location_dict WHERE COALESCE(NULLIF(btrim(standard_code),''), raw_code) LIKE 'bwlocation:%' LIMIT 1";
         try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             if (rs.next()) {
                 return trim(rs.getString(1));

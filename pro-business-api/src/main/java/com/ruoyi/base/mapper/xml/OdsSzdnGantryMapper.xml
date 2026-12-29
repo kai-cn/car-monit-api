@@ -80,6 +80,9 @@
         <if test="belongGroup != null  and belongGroup != ''"> and t.belong_group = #{belongGroup}</if>
         <if test="gantryCodeMerge != null  and gantryCodeMerge != ''"> and t.gantry_code_merge = #{gantryCodeMerge}</if>
         <if test="gantryNameAlias != null  and gantryNameAlias != ''"> and t.gantry_name_alias = #{gantryNameAlias}</if>
+        <if test="sectionName != null and sectionName != ''">
+            and t.section_code in (select t1.section_code from jl_data01.ods_szdn_section t1 where t1.section_name like concat('%', #{sectionName}, '%'))
+        </if>
     </select>
 
     <select id="selectOdsSzdnGantryById" parameterType="Integer" resultMap="OdsSzdnGantryResult">

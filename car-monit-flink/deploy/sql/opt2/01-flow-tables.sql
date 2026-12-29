@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS "ods_rt_szdn_snapshot_flow_addcode" (
   "road_id" smallint,
   "section_id" smallint,
   "toll_id" smallint,
-  "org_id" smallint,
+  "org_id" integer,
   "laneid" smallint,
   "plate_color" smallint,
   "plate_type" smallint,
@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS "ods_lwzxsfsj_fee_records_01" (
   "axle_count" smallint,
   "total_weight" integer,
   "obu_id" integer,
+  "obu_sn" bytea,
+  "obu_mac" bytea,
   "fee" integer,
   "pay_fee" integer,
   "discount_fee" integer,
@@ -211,6 +213,9 @@ CREATE TABLE IF NOT EXISTS "ods_lwzxsfsj_fee_station_exit_01" (
   "prov_trans_count" smallint,
   "terminal_no" integer,
   "terminal_trans_no" integer,
+  "obu_id" integer,
+  "obu_sn" bytea,
+  "obu_mac" bytea,
   "plate" varchar(16),
   "cid" uuid
 );

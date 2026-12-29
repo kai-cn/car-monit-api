@@ -115,4 +115,7 @@ public class OdsSzdnGantry implements Custom {
     @TableField(exist = false)
     private String isData;
 
+
+    /** 所属路段名称（查询条件/展示，非表字段） */
+    private String sectionName;
 }

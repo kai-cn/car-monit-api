@@ -203,13 +203,13 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 snowflake.getWorkerId(), outboxEnabled, v3DualWrite ? v3Table : "off");
     }
 
-    /** 加载 dim_toll / dim_location，把旧编码折算为 opt2 数值 id 与回退坐标。 */
+    /** 加载 ods_szdn_toll / zdata_location_dict，把编码折算为 ODS 主键 id 与回退坐标。 */
     private void loadOpt2Dictionaries() {
         tollByCode = new HashMap<String, Integer>();
         locByCode = new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
         locByName = new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
         try (Statement st = connection.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
+            try (ResultSet rs = st.executeQuery("SELECT toll_code, id FROM " + schema + ".ods_szdn_toll")) {
                 while (rs.next()) {
                     String code = rs.getString(1);
                     if (code != null) {
@@ -218,13 +218,13 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 }
             }
             try (ResultSet rs = st.executeQuery(
-                    "SELECT location_code, name, location_id, lon, lat FROM " + schema + ".dim_location")) {
+                    "SELECT COALESCE(NULLIF(btrim(standard_code),''), raw_code) AS location_code, name, id AS location_id, longitude * 1000000 AS lon, latitude * 1000000 AS lat FROM " + schema + ".zdata_location_dict")) {
                 while (rs.next()) {
                     String code = rs.getString(1);
                     String name = rs.getString(2);
                     int lid = rs.getInt(3);
-                    Integer lon = rs.getObject(4) == null ? null : rs.getInt(4);
-                    Integer lat = rs.getObject(5) == null ? null : rs.getInt(5);
+                    Integer lon = rs.getObject(4) == null ? null : (int) Math.round(rs.getDouble(4));
+                    Integer lat = rs.getObject(5) == null ? null : (int) Math.round(rs.getDouble(5));
                     TrailPointBinaryCodec.ResolvedLocation loc =
                             new TrailPointBinaryCodec.ResolvedLocation(lid, lon, lat);
                     if (code != null && !locByCode.containsKey(code)) {

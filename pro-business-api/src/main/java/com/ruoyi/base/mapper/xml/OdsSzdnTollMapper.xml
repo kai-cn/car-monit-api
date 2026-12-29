@@ -87,6 +87,9 @@
         <if test="sectionCode != null  and sectionCode != ''"> and t.section_code = #{sectionCode}</if>
         <if test="tollOrgCode != null  and tollOrgCode != ''"> and t.toll_org_code = #{tollOrgCode}</if>
         <if test="isAccess != null  and isAccess != ''"> and t.is_access = #{isAccess}</if>
+        <if test="sectionName != null and sectionName != ''">
+            and t.section_code in (select t1.section_code from jl_data01.ods_szdn_section t1 where t1.section_name like concat('%', #{sectionName}, '%'))
+        </if>
     </select>
 
     <select id="selectOdsSzdnTollById" parameterType="Integer" resultMap="OdsSzdnTollResult">

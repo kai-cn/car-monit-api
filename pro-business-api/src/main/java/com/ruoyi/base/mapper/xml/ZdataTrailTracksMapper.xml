@@ -74,8 +74,8 @@
             jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
             t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
-        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
-        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
+        left join jl_data01.ods_szdn_toll et on et.id = t.en_station_id
+        left join jl_data01.ods_szdn_toll xt on xt.id = t.ex_station_id
         <where>
         <if test="flag != null and flag == 'ksqcpb' "> and t.trail_type = 0 </if>
         <if test="flag != null and flag == 'ldtf' ">
@@ -118,8 +118,8 @@
             jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
             t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
-        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
-        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
+        left join jl_data01.ods_szdn_toll et on et.id = t.en_station_id
+        left join jl_data01.ods_szdn_toll xt on xt.id = t.ex_station_id
         <where>
             <if test="carNo != null and carNo != ''"> and t.plate = #{carNo} </if>
             <if test="applyTime1 != null and applyTime1 != ''"> and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')</if>
@@ -182,8 +182,8 @@
             jl_data01.opt2_trailpoints_json(t.trailpoints_bin, t.plate) AS "trailPoints",
             t.trail_type::text AS "trailtype"
         from jl_data01.zdata_trail_fitting t
-        left join jl_data01.dim_toll et on et.toll_id = t.en_station_id
-        left join jl_data01.dim_toll xt on xt.toll_id = t.ex_station_id
+        left join jl_data01.ods_szdn_toll et on et.id = t.en_station_id
+        left join jl_data01.ods_szdn_toll xt on xt.id = t.ex_station_id
         <where>
             and t.trail_type = 0
             and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')

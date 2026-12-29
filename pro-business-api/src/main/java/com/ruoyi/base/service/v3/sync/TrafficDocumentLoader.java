@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
  * 按主键回查 GaussDB 行，供“Outbox payload 为空”的同步事件兜底。
  * 查询窗口限制在事件时间 ±1 天，保证分区裁剪。
  *
- * <p>opt2 适配：主表列名统一为物理列（plate/gantry_id/section_id...），通过 dim_* 维表
- * LEFT JOIN 投影回 ES 文档构建器所需的历史字段别名。</p>
+ * <p>opt2 适配：主表列名统一为物理列（plate/gantry_id/section_id...），通过 ODS 基础表
+ * LEFT JOIN 投影回 ES 文档构建器所需的历史字段别名；流水外键直接存 ODS 主键。</p>
  */
 @Slf4j
 @Service
@@ -44,17 +44,17 @@ public class TrafficDocumentLoader {
             + "dg.gantry_code AS gantrycode, dg.gantry_name AS gantryname, "
             + "dg.hex_code AS hexcode, dg.pile_no AS pileno, "
             + "ds.section_code AS sectioncode, ds.section_name AS sectionname, "
-            + "dr.road_code AS roadcode, dr.road_name AS roadname, "
+            + "COALESCE(dg.road_code, ds.road_code) AS roadcode, "
+            + "COALESCE(ds.road_name, (SELECT s2.road_name FROM jl_data01.ods_szdn_section s2 WHERE s2.road_code = COALESCE(dg.road_code, ds.road_code) LIMIT 1)) AS roadname, "
             + "dt.toll_code AS tollcode, dt.toll_name AS tollname, "
             + "dor.org_code AS orgcode, dor.org_name AS orgname ";
 
     static final String SNAPSHOT_FROM =
             "FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t "
-            + "LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id "
-            + "LEFT JOIN jl_data01.dim_section ds ON ds.section_id = t.section_id "
-            + "LEFT JOIN jl_data01.dim_road dr ON dr.road_id = t.road_id "
-            + "LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = t.toll_id "
-            + "LEFT JOIN jl_data01.dim_org dor ON dor.org_id = t.org_id ";
+            + "LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id "
+            + "LEFT JOIN jl_data01.ods_szdn_section ds ON ds.id = COALESCE(t.section_id, (SELECT s.id FROM jl_data01.ods_szdn_section s WHERE s.section_code = dg.section_code LIMIT 1)) "
+            + "LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = COALESCE(t.toll_id, (SELECT tl.id FROM jl_data01.ods_szdn_toll tl WHERE tl.toll_code = dg.toll_code LIMIT 1)) "
+            + "LEFT JOIN jl_data01.ods_yhgl_v_base_org dor ON dor.id = COALESCE(t.org_id, (SELECT o.id FROM jl_data01.ods_yhgl_v_base_org o WHERE o.org_code = COALESCE(dt.org_code, dg.org_code) LIMIT 1)) ";
 
     /** 收费主表+扩展表投影（金额列单位：分，原值透传） */
     static final String FEE_SELECT =
@@ -72,19 +72,19 @@ public class TrafficDocumentLoader {
             + "ent.toll_name AS entollstationname, "
             + "dg.gantry_code AS gantryid, dg.gantry_code AS gantrycode, "
             + "dg.gantry_name AS gantryname, ds.section_code AS sectioncode, "
-            + "ds.section_name AS sectionname, dr.road_code AS roadcode, "
-            + "dr.road_name AS roadname, dt.toll_code AS tollcode, dt.toll_name AS tollname, "
+            + "ds.section_name AS sectionname, COALESCE(dg.road_code, ds.road_code) AS roadcode, "
+            + "COALESCE(ds.road_name, (SELECT s2.road_name FROM jl_data01.ods_szdn_section s2 WHERE s2.road_code = COALESCE(dg.road_code, ds.road_code) LIMIT 1)) AS roadname, "
+            + "dt.toll_code AS tollcode, dt.toll_name AS tollname, "
             + "dor.org_code AS orgcode, dor.org_name AS orgname ";
 
     static final String FEE_FROM =
             "FROM jl_data01.ods_lwzxsfsj_fee_records_01 t "
             + "LEFT JOIN jl_data01.ods_lwzxsfsj_fee_records_01_ext e ON e.big_id = t.big_id "
-            + "LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id "
-            + "LEFT JOIN jl_data01.dim_section ds ON ds.section_id = dg.section_id "
-            + "LEFT JOIN jl_data01.dim_road dr ON dr.road_id = dg.road_id "
-            + "LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = dg.toll_id "
-            + "LEFT JOIN jl_data01.dim_org dor ON dor.org_id = dg.org_id "
-            + "LEFT JOIN jl_data01.dim_toll ent ON ent.toll_id = t.entry_station_id ";
+            + "LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id "
+            + "LEFT JOIN jl_data01.ods_szdn_section ds ON ds.section_code = dg.section_code "
+            + "LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = (SELECT tl.id FROM jl_data01.ods_szdn_toll tl WHERE tl.toll_code = dg.toll_code LIMIT 1) "
+            + "LEFT JOIN jl_data01.ods_yhgl_v_base_org dor ON dor.org_code = COALESCE(dt.org_code, dg.org_code) "
+            + "LEFT JOIN jl_data01.ods_szdn_toll ent ON ent.id = t.entry_station_id ";
 
     /** 轨迹拟合投影（cid 输出 32 位 hex，trailpoints 输出 PG text[] 字面量供文档摘要解析） */
     static final String TRAIL_SELECT =
@@ -102,8 +102,8 @@ public class TrafficDocumentLoader {
 
     static final String TRAIL_FROM =
             "FROM jl_data01.zdata_trail_fitting t "
-            + "LEFT JOIN jl_data01.dim_toll ent ON ent.toll_id = t.en_station_id "
-            + "LEFT JOIN jl_data01.dim_toll ext ON ext.toll_id = t.ex_station_id ";
+            + "LEFT JOIN jl_data01.ods_szdn_toll ent ON ent.id = t.en_station_id "
+            + "LEFT JOIN jl_data01.ods_szdn_toll ext ON ext.id = t.ex_station_id ";
 
     private final JdbcTemplate jdbc;
 

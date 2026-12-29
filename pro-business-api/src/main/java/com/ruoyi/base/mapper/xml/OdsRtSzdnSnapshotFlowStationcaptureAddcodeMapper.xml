@@ -76,8 +76,8 @@
 
     <sql id="opt2From">
 FROM jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode t
-        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = t.toll_id
-        LEFT JOIN jl_data01.dim_org dor ON dor.org_id = t.org_id
+        LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = t.toll_id
+        LEFT JOIN jl_data01.ods_yhgl_v_base_org dor ON dor.id = t.org_id
     </sql>
 
     <select id="selectOdsRtSzdnSnapshotFlowStationcaptureAddcodeList" parameterType="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowStationcaptureAddcode" resultMap="OdsRtSzdnSnapshotFlowStationcaptureAddcodeResult">

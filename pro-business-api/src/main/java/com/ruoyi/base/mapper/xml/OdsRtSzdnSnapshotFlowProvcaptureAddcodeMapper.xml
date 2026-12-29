@@ -169,7 +169,7 @@
     <sql id="opt2From">
 FROM jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode t
         LEFT JOIN jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext e ON e.big_id = t.big_id
-        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
+        LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id
     </sql>
 
     <select id="selectOdsRtSzdnSnapshotFlowProvcaptureAddcodeList" parameterType="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowProvcaptureAddcode" resultMap="OdsRtSzdnSnapshotFlowProvcaptureAddcodeResult">

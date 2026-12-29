@@ -228,9 +228,29 @@ public class InternalTrafficQueryController extends BaseController {
 
     // ---------------- 基础字典 ----------------
 
+    @GetMapping("/base/org/list")
+    public TableDataInfo orgList(OdsYhglVBaseOrg query) {
+        return orgController.list(query);
+    }
+
+    @GetMapping("/base/org/{id}")
+    public AjaxResult orgDetail(@PathVariable("id") String id) {
+        return orgController.getInfo(Integer.valueOf(id));
+    }
+
     @GetMapping("/base/org/listAll")
     public List<OdsYhglVBaseOrg> orgListAll() {
         return orgController.getListAll();
+    }
+
+    @GetMapping("/base/section/list")
+    public TableDataInfo sectionList(OdsSzdnSection query) {
+        return sectionController.list(query);
+    }
+
+    @GetMapping("/base/section/{id}")
+    public AjaxResult sectionDetail(@PathVariable("id") String id) {
+        return sectionController.getInfo(Integer.valueOf(id));
     }
 
     @GetMapping("/base/section/listAll")
@@ -238,9 +258,29 @@ public class InternalTrafficQueryController extends BaseController {
         return sectionController.getListAll();
     }
 
+    @GetMapping("/base/gantry/list")
+    public TableDataInfo gantryList(OdsSzdnGantry query) {
+        return gantryController.list(query);
+    }
+
+    @GetMapping("/base/gantry/{id}")
+    public AjaxResult gantryDetail(@PathVariable("id") String id) {
+        return gantryController.getInfo(Integer.valueOf(id));
+    }
+
     @GetMapping("/base/gantry/listAll")
     public List<OdsSzdnGantry> gantryListAll() {
         return gantryController.getListAll();
+    }
+
+    @GetMapping("/base/fwqjcxx/list")
+    public TableDataInfo serviceAreaList(DwdLcztFwqjcxx query) {
+        return fwqjcxxController.list(query);
+    }
+
+    @GetMapping("/base/fwqjcxx/{agentPk}")
+    public AjaxResult serviceAreaDetail(@PathVariable("agentPk") String agentPk) {
+        return fwqjcxxController.getInfo(agentPk);
     }
 
     @GetMapping("/base/fwqjcxx/listAll")
@@ -248,14 +288,44 @@ public class InternalTrafficQueryController extends BaseController {
         return fwqjcxxController.getListAll();
     }
 
+    @GetMapping("/base/sfsjcxx/list")
+    public TableDataInfo tollBoothList(DwdLcztSfsjcxx query) {
+        return sfsjcxxController.list(query);
+    }
+
+    @GetMapping("/base/sfsjcxx/{agentPk}")
+    public AjaxResult tollBoothDetail(@PathVariable("agentPk") String agentPk) {
+        return sfsjcxxController.getInfo(agentPk);
+    }
+
     @GetMapping("/base/sfsjcxx/listAll")
     public List<DwdLcztSfsjcxx> tollBoothListAll() {
         return sfsjcxxController.getListAll();
     }
 
+    @GetMapping("/base/sfzjcxx/list")
+    public TableDataInfo tollLocationList(DwdLcztSfzjcxx query) {
+        return sfzjcxxController.list(query);
+    }
+
+    @GetMapping("/base/sfzjcxx/{agentPk}")
+    public AjaxResult tollLocationDetail(@PathVariable("agentPk") String agentPk) {
+        return sfzjcxxController.getInfo(agentPk);
+    }
+
     @GetMapping("/base/sfzjcxx/listAll")
     public List<DwdLcztSfzjcxx> tollLocationListAll() {
         return sfzjcxxController.getListAll();
+    }
+
+    @GetMapping("/base/toll/list")
+    public TableDataInfo tollList(OdsSzdnToll query) {
+        return tollController.list(query);
+    }
+
+    @GetMapping("/base/toll/{id}")
+    public AjaxResult tollDetail(@PathVariable("id") String id) {
+        return tollController.getInfo(Integer.valueOf(id));
     }
 
     @GetMapping("/base/toll/listAll")

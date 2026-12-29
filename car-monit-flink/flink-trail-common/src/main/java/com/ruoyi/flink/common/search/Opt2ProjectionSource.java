@@ -51,8 +51,8 @@ public final class Opt2ProjectionSource {
             cols.put("extolllaneid", "t.ex_lane_id");
             cols.put("trailtype", "t.trail_type");
             cols.put("point_count", "t.point_count");
-            joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll ent ON ent.toll_id = t.en_station_id");
-            joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll ext ON ext.toll_id = t.ex_station_id");
+            joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll ent ON ent.id = t.en_station_id");
+            joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll ext ON ext.id = t.ex_station_id");
             cols.put("entollstationid", "ent.toll_code");
             cols.put("extollstationid", "ext.toll_code");
             cols.put("entollstationname", "ent.toll_name");
@@ -78,8 +78,8 @@ public final class Opt2ProjectionSource {
                 cols.put("orgname", "o.org_name");
                 cols.put("gantrycode", "g.gantry_code");
                 cols.put("gantryname", "g.gantry_name");
-                cols.put("roadcode", "r.road_code");
-                cols.put("roadname", "r.road_name");
+                cols.put("roadcode", "COALESCE(g.road_code, sec.road_code)");
+                cols.put("roadname", "COALESCE(sec.road_name, (SELECT s2.road_name FROM " + schemaPrefix + "ods_szdn_section s2 WHERE s2.road_code = COALESCE(g.road_code, sec.road_code) LIMIT 1))");
                 cols.put("sectioncode", "sec.section_code");
                 cols.put("sectionname", "sec.section_name");
                 cols.put("tollcode", "tl.toll_code");
@@ -94,11 +94,10 @@ public final class Opt2ProjectionSource {
                 cols.put("datasource", codeMapExpr(schemaPrefix, "datasource", "t.datasource"));
                 cols.put("lon", "t.lon / 1000000.0");
                 cols.put("lat", "t.lat / 1000000.0");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_gantry g ON g.gantry_id = t.gantry_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_road r ON r.road_id = t.road_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_section sec ON sec.section_id = t.section_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll tl ON tl.toll_id = t.toll_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_org o ON o.org_id = t.org_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_gantry g ON g.id = t.gantry_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_section sec ON sec.id = COALESCE(t.section_id, (SELECT s.id FROM ").append(schemaPrefix).append("ods_szdn_section s WHERE s.section_code = g.section_code LIMIT 1))");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll tl ON tl.id = COALESCE(t.toll_id, (SELECT x.id FROM ").append(schemaPrefix).append("ods_szdn_toll x WHERE x.toll_code = g.toll_code LIMIT 1))");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_yhgl_v_base_org o ON o.id = COALESCE(t.org_id, (SELECT x.id FROM ").append(schemaPrefix).append("ods_yhgl_v_base_org x WHERE x.org_code = COALESCE(tl.org_code, g.org_code) LIMIT 1))");
                 break;
             case "prov":
                 cols.put("big_id", "t.big_id");
@@ -108,7 +107,7 @@ public final class Opt2ProjectionSource {
                 cols.put("gantryid", "g.gantry_code");
                 cols.put("devicecode", "t.siteid::varchar");
                 cols.put("datasource", codeMapExpr(schemaPrefix, "datasource", "t.datasource"));
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_gantry g ON g.gantry_id = t.gantry_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_gantry g ON g.id = t.gantry_id");
                 break;
             case "station":
                 cols.put("big_id", "t.big_id");
@@ -120,15 +119,15 @@ public final class Opt2ProjectionSource {
                 cols.put("orgcode", "o.org_code");
                 cols.put("laneid", "t.laneid");
                 cols.put("datasource", codeMapExpr(schemaPrefix, "datasource", "t.datasource"));
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll tl ON tl.toll_id = t.toll_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_org o ON o.org_id = t.org_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll tl ON tl.id = t.toll_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_yhgl_v_base_org o ON o.id = t.org_id");
                 break;
             case "service":
                 cols.put("big_id", "t.big_id");
                 cols.put("plateno", "t.plate");
                 cols.put("crosstime", "t.crosstime");
                 cols.put("servicename", "sa.service_name");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_service_area sa ON sa.service_id = t.service_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_service sa ON sa.id = t.service_id");
                 break;
             case "weight":
                 cols.put("datauuid", "t.datauuid::varchar");
@@ -154,7 +153,7 @@ public final class Opt2ProjectionSource {
                 cols.put("dealstatus", "t.deal_status");
                 cols.put("passstate", "t.pass_state");
                 cols.put("plate_color", "t.plate_color");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_gantry g ON g.gantry_id = t.gantry_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_gantry g ON g.id = t.gantry_id");
                 break;
             case "fee_enter":
                 cols.put("big_id", "t.big_id");
@@ -164,7 +163,7 @@ public final class Opt2ProjectionSource {
                 cols.put("entolllaneid", "t.entry_lane_id");
                 cols.put("enweight", "t.en_weight");
                 cols.put("enaxlecount", "t.axle_count");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll tl ON tl.toll_id = t.entry_station_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll tl ON tl.id = t.entry_station_id");
                 break;
             case "fee_exit":
                 cols.put("big_id", "t.big_id");
@@ -184,8 +183,8 @@ public final class Opt2ProjectionSource {
                 cols.put("fee", "t.fee");
                 cols.put("payfee", "t.pay_fee");
                 cols.put("discountfee", "t.discount_fee");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll ent ON ent.toll_id = t.entry_station_id");
-                joins.append(" LEFT JOIN ").append(schemaPrefix).append("dim_toll ext ON ext.toll_id = t.exit_station_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll ent ON ent.id = t.entry_station_id");
+                joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_toll ext ON ext.id = t.exit_station_id");
                 break;
             default:
                 throw new IllegalArgumentException("未知 SearchTables 逻辑表: " + logical);

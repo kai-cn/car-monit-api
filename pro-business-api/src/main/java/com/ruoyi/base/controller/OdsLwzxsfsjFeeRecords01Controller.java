@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
@@ -62,7 +63,10 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
      * 查询基础-收费流水列表
      */
     @GetMapping("/list")
-    public TableDataInfo list(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
+    public TableDataInfo list(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01,
+                              @RequestParam(value = "applyTime1", required = false) String applyTime1,
+                              @RequestParam(value = "applyTime2", required = false) String applyTime2) {
+        applyTimeAlias(odsLwzxsfsjFeeRecords01, applyTime1, applyTime2);
         PageDomain page = TableSupport.buildPageRequest();
         int pageNum = page.getPageNum() == null ? 1 : page.getPageNum();
         int pageSize = page.getPageSize() == null ? 10 : page.getPageSize();
@@ -211,7 +215,10 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
     }
 
     @GetMapping("/listToExport")
-    public List<OdsLwzxsfsjFeeRecords01> listToExport(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01) {
+    public List<OdsLwzxsfsjFeeRecords01> listToExport(OdsLwzxsfsjFeeRecords01 odsLwzxsfsjFeeRecords01,
+                                                      @RequestParam(value = "applyTime1", required = false) String applyTime1,
+                                                      @RequestParam(value = "applyTime2", required = false) String applyTime2) {
+        applyTimeAlias(odsLwzxsfsjFeeRecords01, applyTime1, applyTime2);
         startPageNoCount(); // 导出不需要 total，跳过全量 count(0)
 
         String sectionCodeStr = odsLwzxsfsjFeeRecords01.getSectionCodeStr();
@@ -240,5 +247,15 @@ public class OdsLwzxsfsjFeeRecords01Controller extends BaseController {
     @GetMapping(value = "/{bigId}")
     public OdsLwzxsfsjFeeRecords01 getInfo(@PathVariable("bigId") String bigId) {
         return odsLwzxsfsjFeeRecords01Service.selectOdsLwzxsfsjFeeRecords01ById(bigId);
+    }
+
+    /** 兼容前端 applyTime1/2 与 legacy inApplyTime1/2 两种时间参数名。 */
+    private void applyTimeAlias(OdsLwzxsfsjFeeRecords01 query, String applyTime1, String applyTime2) {
+        if (CommonUtil.isBlank(query.getInApplyTime1()) && CommonUtil.isNotBlank(applyTime1)) {
+            query.setInApplyTime1(applyTime1);
+        }
+        if (CommonUtil.isBlank(query.getInApplyTime2()) && CommonUtil.isNotBlank(applyTime2)) {
+            query.setInApplyTime2(applyTime2);
+        }
     }
 }

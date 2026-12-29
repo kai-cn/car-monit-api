@@ -54,8 +54,8 @@
         dg.gantry_code AS deviceid,
         dg.gantry_code AS gantrycode,
         dg.gantry_name AS gantryname,
-        dr.road_code AS roadcode,
-        dr.road_name AS roadname,
+        COALESCE(dg.road_code, ds.road_code) AS roadcode,
+        COALESCE(ds.road_name, (SELECT s2.road_name FROM jl_data01.ods_szdn_section s2 WHERE s2.road_code = COALESCE(dg.road_code, ds.road_code) LIMIT 1)) AS roadname,
         ds.section_code AS sectioncode,
         ds.section_name AS sectionname,
         dt.toll_code AS tollcode,
@@ -94,11 +94,10 @@
 
     <sql id="opt2From">
 FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
-        LEFT JOIN jl_data01.dim_gantry dg ON dg.gantry_id = t.gantry_id
-        LEFT JOIN jl_data01.dim_road dr ON dr.road_id = COALESCE(t.road_id, dg.road_id)
-        LEFT JOIN jl_data01.dim_section ds ON ds.section_id = COALESCE(t.section_id, dg.section_id)
-        LEFT JOIN jl_data01.dim_toll dt ON dt.toll_id = COALESCE(t.toll_id, dg.toll_id)
-        LEFT JOIN jl_data01.dim_org dor ON dor.org_id = COALESCE(t.org_id, dt.org_id)
+        LEFT JOIN jl_data01.ods_szdn_gantry dg ON dg.id = t.gantry_id
+        LEFT JOIN jl_data01.ods_szdn_section ds ON ds.id = COALESCE(t.section_id, (SELECT s.id FROM jl_data01.ods_szdn_section s WHERE s.section_code = dg.section_code LIMIT 1))
+        LEFT JOIN jl_data01.ods_szdn_toll dt ON dt.id = COALESCE(t.toll_id, (SELECT tl.id FROM jl_data01.ods_szdn_toll tl WHERE tl.toll_code = dg.toll_code LIMIT 1))
+        LEFT JOIN jl_data01.ods_yhgl_v_base_org dor ON dor.id = COALESCE(t.org_id, (SELECT o.id FROM jl_data01.ods_yhgl_v_base_org o WHERE o.org_code = COALESCE(dt.org_code, dg.org_code) LIMIT 1))
     </sql>
 
     <select id="selectOdsRtSzdnSnapshotFlowAddcodeList" parameterType="com.ruoyi.base.domain.OdsRtSzdnSnapshotFlowAddcode" resultMap="OdsRtSzdnSnapshotFlowAddcodeResult">
@@ -112,7 +111,7 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
             <if test="deviceid != null and deviceid != ''"> and ((dg.gantry_code))::text = #{deviceid}</if>
             <if test="gantrycode != null and gantrycode != ''"> and ((dg.gantry_code))::text = #{gantrycode}</if>
             <if test="gantryname != null and gantryname != ''"> and ((dg.gantry_name))::text = #{gantryname}</if>
-            <if test="roadcode != null and roadcode != ''"> and ((dr.road_code))::text = #{roadcode}</if>
+            <if test="roadcode != null and roadcode != ''"> and ((COALESCE(dg.road_code, ds.road_code)))::text = #{roadcode}</if>
             <if test="roadname != null and roadname != ''"> and ((dr.road_name))::text = #{roadname}</if>
             <if test="sectioncode != null and sectioncode != ''"> and ((ds.section_code))::text = #{sectioncode}</if>
             <if test="sectionname != null and sectionname != ''"> and ((ds.section_name))::text = #{sectionname}</if>
@@ -154,10 +153,10 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
                 <!-- 单门架用标量子查询引导 (gantry_id, snapshottime) 复合索引，减少 join filter 扫描 -->
                 <choose>
                     <when test="codeList.size() == 1">
-                        and t.gantry_id = (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code = #{codeList[0]})
+                        and t.gantry_id = (SELECT id FROM jl_data01.ods_szdn_gantry WHERE gantry_code = #{codeList[0]})
                     </when>
                     <otherwise>
-                        and t.gantry_id in (SELECT gantry_id FROM jl_data01.dim_gantry WHERE gantry_code in
+                        and t.gantry_id in (SELECT id FROM jl_data01.ods_szdn_gantry WHERE gantry_code in
                         <foreach collection="codeList" open="(" separator="," close=")" item="item">
                             #{item}
                         </foreach>)
@@ -168,11 +167,11 @@ FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode t
                 <!-- 路段条件下推到主表 section_id：原写法只过滤 ds.section_code（COALESCE 派生列）导致无法与
                      (gantry_id, time) 索引配合，导出 10000 行时退化为全时间段倒序扫描（实测 90d 导出 20~30s 超时）。
                      等价语义：COALESCE(t.section_id, dg.section_id) 命中指定路段 -->
-                and (t.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                and (t.section_id in (select s.id from jl_data01.ods_szdn_section s where s.section_code in
                     <foreach collection="sectionList" open="(" separator="," close=")" item="item">
                         #{item}
                     </foreach>)
-                    or (t.section_id is null and dg.section_id in (select s.section_id from jl_data01.dim_section s where s.section_code in
+                    or (t.section_id is null and dg.section_code in (select s.section_code from jl_data01.ods_szdn_section s where s.section_code in
                     <foreach collection="sectionList" open="(" separator="," close=")" item="item">
                         #{item}
                     </foreach>)))

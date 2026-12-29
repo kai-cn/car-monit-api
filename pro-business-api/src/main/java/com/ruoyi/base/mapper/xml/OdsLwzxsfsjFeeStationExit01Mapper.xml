@@ -104,7 +104,7 @@
         t.prov_trans_count AS provtranscount,
         lpad(upper(to_hex(t.terminal_no)), 12, '0') AS terminalno,
         lpad(upper(to_hex(t.terminal_trans_no)), 8, '0') AS terminaltransno,
-        ob.obu_sn AS obuid,
+        encode(t.obu_sn,'hex') AS obuid,
         e.split_province::text AS splitprovince,
         e.actual_fee_class::text AS actualfeeclass,
         e.electrical_percentage AS electricalpercentage,
@@ -131,9 +131,8 @@
     <sql id="opt2From">
 FROM jl_data01.ods_lwzxsfsj_fee_station_exit_01 t
         LEFT JOIN jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext e ON e.big_id = t.big_id
-        LEFT JOIN jl_data01.dim_toll te ON te.toll_id = t.entry_station_id
-        LEFT JOIN jl_data01.dim_toll tx ON tx.toll_id = t.exit_station_id
-        LEFT JOIN jl_data01.dim_obu ob ON ob.obu_id = t.obu_id
+        LEFT JOIN jl_data01.ods_szdn_toll te ON te.id = t.entry_station_id
+        LEFT JOIN jl_data01.ods_szdn_toll tx ON tx.id = t.exit_station_id
     </sql>
 
     <select id="selectOdsLwzxsfsjFeeStationExit01List" parameterType="com.ruoyi.base.domain.OdsLwzxsfsjFeeStationExit01" resultMap="OdsLwzxsfsjFeeStationExit01Result">
