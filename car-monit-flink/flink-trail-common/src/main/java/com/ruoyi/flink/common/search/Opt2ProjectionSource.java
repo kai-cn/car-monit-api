@@ -35,7 +35,9 @@ public final class Opt2ProjectionSource {
         StringBuilder joins = new StringBuilder();
 
         if ("trail".equals(logical)) {
-            cols.put("cid", "encode(t.cid, 'hex')");
+            // cid 双形态：uuid 列 → 32 位 hex；bytea 列 → '\x'+32hex，取后 32 位同样是 32hex。
+            // 原写法 encode(t.cid,'hex') 在 06 号迁移（cid uuid）后报 function encode(uuid, unknown) does not exist。
+            cols.put("cid", "right(replace(t.cid::text, '-', ''), 32)");
             cols.put("envehicleid", "t.plate");
             cols.put("exvehicleid", "t.plate");
             cols.put("extime", "t.extime");

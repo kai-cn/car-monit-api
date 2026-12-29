@@ -1,0 +1,426 @@
+== 三表 ES 回填（v3 验收库）2026-12-29T10:34:13+08:00 ==
+-- 1) 删除 202609~202612 三族索引（重建以清除墓碑版本）
+  删除 snapshot-flow-v2-202609 -> 200（404=本来不存在）
+  删除 snapshot-flow-v2-202610 -> 200（404=本来不存在）
+  删除 snapshot-flow-v2-202611 -> 200（404=本来不存在）
+  删除 snapshot-flow-v2-202612 -> 200（404=本来不存在）
+  删除 fee-records-v2-202609 -> 200（404=本来不存在）
+  删除 fee-records-v2-202610 -> 200（404=本来不存在）
+  删除 fee-records-v2-202611 -> 200（404=本来不存在）
+  删除 fee-records-v2-202612 -> 200（404=本来不存在）
+  删除 trail-fitting-v2-202609 -> 200（404=本来不存在）
+  删除 trail-fitting-v2-202610 -> 200（404=本来不存在）
+  删除 trail-fitting-v2-202611 -> 200（404=本来不存在）
+  删除 trail-fitting-v2-202612 -> 200（404=本来不存在）
+-- 2) es-admin 重建索引与别名（近 4 个月）
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-29 10:34:15.621 INFO  [main] EsAdminCli - 模板已安装: v2-fee-records
+2026-12-29 10:34:15.637 INFO  [main] EsAdminCli - 模板已安装: v2-snapshot-flow
+2026-12-29 10:34:15.648 INFO  [main] EsAdminCli - 模板已安装: v2-trail-fitting
+2026-12-29 10:34:15.866 INFO  [main] EsAdminCli - 索引已创建: snapshot-flow-v2-202612
+2026-12-29 10:34:15.976 INFO  [main] EsAdminCli - 索引已创建: snapshot-flow-v2-202611
+2026-12-29 10:34:16.088 INFO  [main] EsAdminCli - 索引已创建: snapshot-flow-v2-202610
+2026-12-29 10:34:16.235 INFO  [main] EsAdminCli - 索引已创建: snapshot-flow-v2-202609
+2026-12-29 10:34:16.314 INFO  [main] EsAdminCli - 别名就绪: snapshot-flow-v2-read → 16 个索引
+2026-12-29 10:34:16.440 INFO  [main] EsAdminCli - 索引已创建: fee-records-v2-202612
+2026-12-29 10:34:16.572 INFO  [main] EsAdminCli - 索引已创建: fee-records-v2-202611
+2026-12-29 10:34:16.733 INFO  [main] EsAdminCli - 索引已创建: fee-records-v2-202610
+2026-12-29 10:34:16.863 INFO  [main] EsAdminCli - 索引已创建: fee-records-v2-202609
+2026-12-29 10:34:16.903 INFO  [main] EsAdminCli - 别名就绪: fee-records-v2-read → 16 个索引
+2026-12-29 10:34:17.022 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202612
+2026-12-29 10:34:17.127 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202611
+2026-12-29 10:34:17.281 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202610
+2026-12-29 10:34:17.422 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202609
+2026-12-29 10:34:17.463 INFO  [main] EsAdminCli - 别名就绪: trail-fitting-v2-read → 16 个索引
+2026-12-29 10:34:17.470 INFO  [main] EsAdminCli - es-admin 完成：3 个索引前缀 × 4 个月
+2026-12-29 10:34:17.514 INFO  [main] EsAdminCli - ILM 校验通过：v2 索引均未被生命周期策略接管
+exit=0
+-- 3) 三表回填
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-29 10:34:18.729 INFO  [main] EsBackfillCli - 回灌 snapshot [2026-09-01, 2026-12-29)
+2026-12-29 10:34:19.106 INFO  [main] EsBackfillCli -   snapshot [2026-09-01, 2026-09-02) rows=0 errors=0
+2026-12-29 10:34:19.142 INFO  [main] EsBackfillCli -   snapshot [2026-09-02, 2026-09-03) rows=0 errors=0
+2026-12-29 10:34:19.171 INFO  [main] EsBackfillCli -   snapshot [2026-09-03, 2026-09-04) rows=0 errors=0
+2026-12-29 10:34:19.196 INFO  [main] EsBackfillCli -   snapshot [2026-09-04, 2026-09-05) rows=0 errors=0
+2026-12-29 10:34:19.228 INFO  [main] EsBackfillCli -   snapshot [2026-09-05, 2026-09-06) rows=0 errors=0
+2026-12-29 10:34:19.265 INFO  [main] EsBackfillCli -   snapshot [2026-09-06, 2026-09-07) rows=0 errors=0
+2026-12-29 10:34:19.300 INFO  [main] EsBackfillCli -   snapshot [2026-09-07, 2026-09-08) rows=0 errors=0
+2026-12-29 10:34:19.333 INFO  [main] EsBackfillCli -   snapshot [2026-09-08, 2026-09-09) rows=0 errors=0
+2026-12-29 10:34:19.362 INFO  [main] EsBackfillCli -   snapshot [2026-09-09, 2026-09-10) rows=0 errors=0
+2026-12-29 10:34:19.388 INFO  [main] EsBackfillCli -   snapshot [2026-09-10, 2026-09-11) rows=0 errors=0
+2026-12-29 10:34:19.413 INFO  [main] EsBackfillCli -   snapshot [2026-09-11, 2026-09-12) rows=0 errors=0
+2026-12-29 10:34:19.438 INFO  [main] EsBackfillCli -   snapshot [2026-09-12, 2026-09-13) rows=0 errors=0
+2026-12-29 10:34:19.462 INFO  [main] EsBackfillCli -   snapshot [2026-09-13, 2026-09-14) rows=0 errors=0
+2026-12-29 10:34:19.501 INFO  [main] EsBackfillCli -   snapshot [2026-09-14, 2026-09-15) rows=0 errors=0
+2026-12-29 10:34:19.526 INFO  [main] EsBackfillCli -   snapshot [2026-09-15, 2026-09-16) rows=0 errors=0
+2026-12-29 10:34:19.548 INFO  [main] EsBackfillCli -   snapshot [2026-09-16, 2026-09-17) rows=0 errors=0
+2026-12-29 10:34:19.575 INFO  [main] EsBackfillCli -   snapshot [2026-09-17, 2026-09-18) rows=0 errors=0
+2026-12-29 10:34:19.601 INFO  [main] EsBackfillCli -   snapshot [2026-09-18, 2026-09-19) rows=0 errors=0
+2026-12-29 10:34:19.626 INFO  [main] EsBackfillCli -   snapshot [2026-09-19, 2026-09-20) rows=0 errors=0
+2026-12-29 10:34:19.660 INFO  [main] EsBackfillCli -   snapshot [2026-09-20, 2026-09-21) rows=0 errors=0
+2026-12-29 10:34:19.693 INFO  [main] EsBackfillCli -   snapshot [2026-09-21, 2026-09-22) rows=0 errors=0
+2026-12-29 10:34:19.717 INFO  [main] EsBackfillCli -   snapshot [2026-09-22, 2026-09-23) rows=0 errors=0
+2026-12-29 10:34:19.741 INFO  [main] EsBackfillCli -   snapshot [2026-09-23, 2026-09-24) rows=0 errors=0
+2026-12-29 10:34:19.769 INFO  [main] EsBackfillCli -   snapshot [2026-09-24, 2026-09-25) rows=0 errors=0
+2026-12-29 10:34:19.795 INFO  [main] EsBackfillCli -   snapshot [2026-09-25, 2026-09-26) rows=0 errors=0
+2026-12-29 10:34:19.818 INFO  [main] EsBackfillCli -   snapshot [2026-09-26, 2026-09-27) rows=0 errors=0
+2026-12-29 10:34:19.839 INFO  [main] EsBackfillCli -   snapshot [2026-09-27, 2026-09-28) rows=0 errors=0
+2026-12-29 10:34:19.870 INFO  [main] EsBackfillCli -   snapshot [2026-09-28, 2026-09-29) rows=0 errors=0
+2026-12-29 10:34:20.491 INFO  [main] EsBackfillCli -   snapshot [2026-09-29, 2026-09-30) rows=551 errors=0
+2026-12-29 10:34:20.720 INFO  [main] EsBackfillCli -   snapshot [2026-09-30, 2026-10-01) rows=1510 errors=0
+2026-12-29 10:34:20.930 INFO  [main] EsBackfillCli -   snapshot [2026-10-01, 2026-10-02) rows=1293 errors=0
+2026-12-29 10:34:21.117 INFO  [main] EsBackfillCli -   snapshot [2026-10-02, 2026-10-03) rows=1372 errors=0
+2026-12-29 10:34:21.316 INFO  [main] EsBackfillCli -   snapshot [2026-10-03, 2026-10-04) rows=1307 errors=0
+2026-12-29 10:34:21.570 INFO  [main] EsBackfillCli -   snapshot [2026-10-04, 2026-10-05) rows=1322 errors=0
+2026-12-29 10:34:21.737 INFO  [main] EsBackfillCli -   snapshot [2026-10-05, 2026-10-06) rows=1105 errors=0
+2026-12-29 10:34:21.962 INFO  [main] EsBackfillCli -   snapshot [2026-10-06, 2026-10-07) rows=1292 errors=0
+2026-12-29 10:34:22.117 INFO  [main] EsBackfillCli -   snapshot [2026-10-07, 2026-10-08) rows=1466 errors=0
+2026-12-29 10:34:22.266 INFO  [main] EsBackfillCli -   snapshot [2026-10-08, 2026-10-09) rows=1351 errors=0
+2026-12-29 10:34:22.392 INFO  [main] EsBackfillCli -   snapshot [2026-10-09, 2026-10-10) rows=1158 errors=0
+2026-12-29 10:34:22.559 INFO  [main] EsBackfillCli -   snapshot [2026-10-10, 2026-10-11) rows=1265 errors=0
+2026-12-29 10:34:22.708 INFO  [main] EsBackfillCli -   snapshot [2026-10-11, 2026-10-12) rows=1368 errors=0
+2026-12-29 10:34:22.849 INFO  [main] EsBackfillCli -   snapshot [2026-10-12, 2026-10-13) rows=1531 errors=0
+2026-12-29 10:34:22.977 INFO  [main] EsBackfillCli -   snapshot [2026-10-13, 2026-10-14) rows=1357 errors=0
+2026-12-29 10:34:23.152 INFO  [main] EsBackfillCli -   snapshot [2026-10-14, 2026-10-15) rows=1415 errors=0
+2026-12-29 10:34:23.279 INFO  [main] EsBackfillCli -   snapshot [2026-10-15, 2026-10-16) rows=1224 errors=0
+2026-12-29 10:34:23.399 INFO  [main] EsBackfillCli -   snapshot [2026-10-16, 2026-10-17) rows=1138 errors=0
+2026-12-29 10:34:23.533 INFO  [main] EsBackfillCli -   snapshot [2026-10-17, 2026-10-18) rows=1542 errors=0
+2026-12-29 10:34:23.648 INFO  [main] EsBackfillCli -   snapshot [2026-10-18, 2026-10-19) rows=1433 errors=0
+2026-12-29 10:34:23.752 INFO  [main] EsBackfillCli -   snapshot [2026-10-19, 2026-10-20) rows=1250 errors=0
+2026-12-29 10:34:23.878 INFO  [main] EsBackfillCli -   snapshot [2026-10-20, 2026-10-21) rows=1216 errors=0
+2026-12-29 10:34:23.989 INFO  [main] EsBackfillCli -   snapshot [2026-10-21, 2026-10-22) rows=1131 errors=0
+2026-12-29 10:34:24.124 INFO  [main] EsBackfillCli -   snapshot [2026-10-22, 2026-10-23) rows=1310 errors=0
+2026-12-29 10:34:24.290 INFO  [main] EsBackfillCli -   snapshot [2026-10-23, 2026-10-24) rows=1302 errors=0
+2026-12-29 10:34:24.460 INFO  [main] EsBackfillCli -   snapshot [2026-10-24, 2026-10-25) rows=1134 errors=0
+2026-12-29 10:34:24.638 INFO  [main] EsBackfillCli -   snapshot [2026-10-25, 2026-10-26) rows=1290 errors=0
+2026-12-29 10:34:24.798 INFO  [main] EsBackfillCli -   snapshot [2026-10-26, 2026-10-27) rows=1427 errors=0
+2026-12-29 10:34:24.947 INFO  [main] EsBackfillCli -   snapshot [2026-10-27, 2026-10-28) rows=1422 errors=0
+2026-12-29 10:34:25.108 INFO  [main] EsBackfillCli -   snapshot [2026-10-28, 2026-10-29) rows=1504 errors=0
+2026-12-29 10:34:25.302 INFO  [main] EsBackfillCli -   snapshot [2026-10-29, 2026-10-30) rows=1279 errors=0
+2026-12-29 10:34:25.447 INFO  [main] EsBackfillCli -   snapshot [2026-10-30, 2026-10-31) rows=1447 errors=0
+2026-12-29 10:34:25.564 INFO  [main] EsBackfillCli -   snapshot [2026-10-31, 2026-11-01) rows=1330 errors=0
+2026-12-29 10:34:25.654 INFO  [main] EsBackfillCli -   snapshot [2026-11-01, 2026-11-02) rows=1201 errors=0
+2026-12-29 10:34:25.757 INFO  [main] EsBackfillCli -   snapshot [2026-11-02, 2026-11-03) rows=1381 errors=0
+2026-12-29 10:34:25.901 INFO  [main] EsBackfillCli -   snapshot [2026-11-03, 2026-11-04) rows=1591 errors=0
+2026-12-29 10:34:26.011 INFO  [main] EsBackfillCli -   snapshot [2026-11-04, 2026-11-05) rows=1195 errors=0
+2026-12-29 10:34:26.151 INFO  [main] EsBackfillCli -   snapshot [2026-11-05, 2026-11-06) rows=1383 errors=0
+2026-12-29 10:34:26.300 INFO  [main] EsBackfillCli -   snapshot [2026-11-06, 2026-11-07) rows=1185 errors=0
+2026-12-29 10:34:26.449 INFO  [main] EsBackfillCli -   snapshot [2026-11-07, 2026-11-08) rows=1627 errors=0
+2026-12-29 10:34:26.559 INFO  [main] EsBackfillCli -   snapshot [2026-11-08, 2026-11-09) rows=1339 errors=0
+2026-12-29 10:34:26.661 INFO  [main] EsBackfillCli -   snapshot [2026-11-09, 2026-11-10) rows=1189 errors=0
+2026-12-29 10:34:26.791 INFO  [main] EsBackfillCli -   snapshot [2026-11-10, 2026-11-11) rows=1168 errors=0
+2026-12-29 10:34:26.913 INFO  [main] EsBackfillCli -   snapshot [2026-11-11, 2026-11-12) rows=1308 errors=0
+2026-12-29 10:34:27.040 INFO  [main] EsBackfillCli -   snapshot [2026-11-12, 2026-11-13) rows=1472 errors=0
+2026-12-29 10:34:27.170 INFO  [main] EsBackfillCli -   snapshot [2026-11-13, 2026-11-14) rows=1265 errors=0
+2026-12-29 10:34:27.348 INFO  [main] EsBackfillCli -   snapshot [2026-11-14, 2026-11-15) rows=1450 errors=0
+2026-12-29 10:34:27.465 INFO  [main] EsBackfillCli -   snapshot [2026-11-15, 2026-11-16) rows=1394 errors=0
+2026-12-29 10:34:27.580 INFO  [main] EsBackfillCli -   snapshot [2026-11-16, 2026-11-17) rows=1442 errors=0
+2026-12-29 10:34:27.688 INFO  [main] EsBackfillCli -   snapshot [2026-11-17, 2026-11-18) rows=1525 errors=0
+2026-12-29 10:34:27.780 INFO  [main] EsBackfillCli -   snapshot [2026-11-18, 2026-11-19) rows=1151 errors=0
+2026-12-29 10:34:27.890 INFO  [main] EsBackfillCli -   snapshot [2026-11-19, 2026-11-20) rows=1327 errors=0
+2026-12-29 10:34:28.011 INFO  [main] EsBackfillCli -   snapshot [2026-11-20, 2026-11-21) rows=1375 errors=0
+2026-12-29 10:34:28.117 INFO  [main] EsBackfillCli -   snapshot [2026-11-21, 2026-11-22) rows=1329 errors=0
+2026-12-29 10:34:28.208 INFO  [main] EsBackfillCli -   snapshot [2026-11-22, 2026-11-23) rows=1108 errors=0
+2026-12-29 10:34:28.306 INFO  [main] EsBackfillCli -   snapshot [2026-11-23, 2026-11-24) rows=1157 errors=0
+2026-12-29 10:34:28.402 INFO  [main] EsBackfillCli -   snapshot [2026-11-24, 2026-11-25) rows=1245 errors=0
+2026-12-29 10:34:28.506 INFO  [main] EsBackfillCli -   snapshot [2026-11-25, 2026-11-26) rows=1314 errors=0
+2026-12-29 10:34:28.614 INFO  [main] EsBackfillCli -   snapshot [2026-11-26, 2026-11-27) rows=1158 errors=0
+2026-12-29 10:34:28.761 INFO  [main] EsBackfillCli -   snapshot [2026-11-27, 2026-11-28) rows=1390 errors=0
+2026-12-29 10:34:28.880 INFO  [main] EsBackfillCli -   snapshot [2026-11-28, 2026-11-29) rows=1363 errors=0
+2026-12-29 10:34:29.010 INFO  [main] EsBackfillCli -   snapshot [2026-11-29, 2026-11-30) rows=1479 errors=0
+2026-12-29 10:34:29.115 INFO  [main] EsBackfillCli -   snapshot [2026-11-30, 2026-12-01) rows=1298 errors=0
+2026-12-29 10:34:29.223 INFO  [main] EsBackfillCli -   snapshot [2026-12-01, 2026-12-02) rows=1488 errors=0
+2026-12-29 10:34:29.327 INFO  [main] EsBackfillCli -   snapshot [2026-12-02, 2026-12-03) rows=1438 errors=0
+2026-12-29 10:34:29.427 INFO  [main] EsBackfillCli -   snapshot [2026-12-03, 2026-12-04) rows=1308 errors=0
+2026-12-29 10:34:29.513 INFO  [main] EsBackfillCli -   snapshot [2026-12-04, 2026-12-05) rows=1238 errors=0
+2026-12-29 10:34:29.622 INFO  [main] EsBackfillCli -   snapshot [2026-12-05, 2026-12-06) rows=1614 errors=0
+2026-12-29 10:34:29.751 INFO  [main] EsBackfillCli -   snapshot [2026-12-06, 2026-12-07) rows=1347 errors=0
+2026-12-29 10:34:29.867 INFO  [main] EsBackfillCli -   snapshot [2026-12-07, 2026-12-08) rows=1161 errors=0
+2026-12-29 10:34:29.976 INFO  [main] EsBackfillCli -   snapshot [2026-12-08, 2026-12-09) rows=1410 errors=0
+2026-12-29 10:34:30.107 INFO  [main] EsBackfillCli -   snapshot [2026-12-09, 2026-12-10) rows=1396 errors=0
+2026-12-29 10:34:30.225 INFO  [main] EsBackfillCli -   snapshot [2026-12-10, 2026-12-11) rows=1327 errors=0
+2026-12-29 10:34:30.332 INFO  [main] EsBackfillCli -   snapshot [2026-12-11, 2026-12-12) rows=1338 errors=0
+2026-12-29 10:34:30.455 INFO  [main] EsBackfillCli -   snapshot [2026-12-12, 2026-12-13) rows=1296 errors=0
+2026-12-29 10:34:30.611 INFO  [main] EsBackfillCli -   snapshot [2026-12-13, 2026-12-14) rows=1449 errors=0
+2026-12-29 10:34:30.710 INFO  [main] EsBackfillCli -   snapshot [2026-12-14, 2026-12-15) rows=1223 errors=0
+2026-12-29 10:34:30.842 INFO  [main] EsBackfillCli -   snapshot [2026-12-15, 2026-12-16) rows=1364 errors=0
+2026-12-29 10:34:30.957 INFO  [main] EsBackfillCli -   snapshot [2026-12-16, 2026-12-17) rows=1298 errors=0
+2026-12-29 10:34:31.083 INFO  [main] EsBackfillCli -   snapshot [2026-12-17, 2026-12-18) rows=1501 errors=0
+2026-12-29 10:34:31.185 INFO  [main] EsBackfillCli -   snapshot [2026-12-18, 2026-12-19) rows=1430 errors=0
+2026-12-29 10:34:31.275 INFO  [main] EsBackfillCli -   snapshot [2026-12-19, 2026-12-20) rows=1099 errors=0
+2026-12-29 10:34:31.386 INFO  [main] EsBackfillCli -   snapshot [2026-12-20, 2026-12-21) rows=1601 errors=0
+2026-12-29 10:34:31.479 INFO  [main] EsBackfillCli -   snapshot [2026-12-21, 2026-12-22) rows=1254 errors=0
+2026-12-29 10:34:31.590 INFO  [main] EsBackfillCli -   snapshot [2026-12-22, 2026-12-23) rows=1320 errors=0
+2026-12-29 10:34:31.700 INFO  [main] EsBackfillCli -   snapshot [2026-12-23, 2026-12-24) rows=1299 errors=0
+2026-12-29 10:34:31.797 INFO  [main] EsBackfillCli -   snapshot [2026-12-24, 2026-12-25) rows=1274 errors=0
+2026-12-29 10:34:31.927 INFO  [main] EsBackfillCli -   snapshot [2026-12-25, 2026-12-26) rows=1506 errors=0
+2026-12-29 10:34:32.042 INFO  [main] EsBackfillCli -   snapshot [2026-12-26, 2026-12-27) rows=1272 errors=0
+2026-12-29 10:34:32.153 INFO  [main] EsBackfillCli -   snapshot [2026-12-27, 2026-12-28) rows=1436 errors=0
+2026-12-29 10:34:32.218 INFO  [main] EsBackfillCli -   snapshot [2026-12-28, 2026-12-29) rows=462 errors=0
+2026-12-29 10:34:32.221 INFO  [main] EsBackfillCli - 回灌完成：rows=120000 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0
+  snapshot exit=0 回灌完成：rows=120000 errors=0 skipped(已存在)=0
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-29 10:34:33.709 INFO  [main] EsBackfillCli - 回灌 fee [2026-09-01, 2026-12-29)
+2026-12-29 10:34:34.132 INFO  [main] EsBackfillCli -   fee [2026-09-01, 2026-09-02) rows=0 errors=0
+2026-12-29 10:34:34.169 INFO  [main] EsBackfillCli -   fee [2026-09-02, 2026-09-03) rows=0 errors=0
+2026-12-29 10:34:34.197 INFO  [main] EsBackfillCli -   fee [2026-09-03, 2026-09-04) rows=0 errors=0
+2026-12-29 10:34:34.229 INFO  [main] EsBackfillCli -   fee [2026-09-04, 2026-09-05) rows=0 errors=0
+2026-12-29 10:34:34.263 INFO  [main] EsBackfillCli -   fee [2026-09-05, 2026-09-06) rows=0 errors=0
+2026-12-29 10:34:34.308 INFO  [main] EsBackfillCli -   fee [2026-09-06, 2026-09-07) rows=0 errors=0
+2026-12-29 10:34:34.335 INFO  [main] EsBackfillCli -   fee [2026-09-07, 2026-09-08) rows=0 errors=0
+2026-12-29 10:34:34.362 INFO  [main] EsBackfillCli -   fee [2026-09-08, 2026-09-09) rows=0 errors=0
+2026-12-29 10:34:34.386 INFO  [main] EsBackfillCli -   fee [2026-09-09, 2026-09-10) rows=0 errors=0
+2026-12-29 10:34:34.410 INFO  [main] EsBackfillCli -   fee [2026-09-10, 2026-09-11) rows=0 errors=0
+2026-12-29 10:34:34.435 INFO  [main] EsBackfillCli -   fee [2026-09-11, 2026-09-12) rows=0 errors=0
+2026-12-29 10:34:34.461 INFO  [main] EsBackfillCli -   fee [2026-09-12, 2026-09-13) rows=0 errors=0
+2026-12-29 10:34:34.494 INFO  [main] EsBackfillCli -   fee [2026-09-13, 2026-09-14) rows=0 errors=0
+2026-12-29 10:34:34.520 INFO  [main] EsBackfillCli -   fee [2026-09-14, 2026-09-15) rows=0 errors=0
+2026-12-29 10:34:34.540 INFO  [main] EsBackfillCli -   fee [2026-09-15, 2026-09-16) rows=0 errors=0
+2026-12-29 10:34:34.563 INFO  [main] EsBackfillCli -   fee [2026-09-16, 2026-09-17) rows=0 errors=0
+2026-12-29 10:34:34.590 INFO  [main] EsBackfillCli -   fee [2026-09-17, 2026-09-18) rows=0 errors=0
+2026-12-29 10:34:34.616 INFO  [main] EsBackfillCli -   fee [2026-09-18, 2026-09-19) rows=0 errors=0
+2026-12-29 10:34:34.636 INFO  [main] EsBackfillCli -   fee [2026-09-19, 2026-09-20) rows=0 errors=0
+2026-12-29 10:34:34.654 INFO  [main] EsBackfillCli -   fee [2026-09-20, 2026-09-21) rows=0 errors=0
+2026-12-29 10:34:34.680 INFO  [main] EsBackfillCli -   fee [2026-09-21, 2026-09-22) rows=0 errors=0
+2026-12-29 10:34:34.706 INFO  [main] EsBackfillCli -   fee [2026-09-22, 2026-09-23) rows=0 errors=0
+2026-12-29 10:34:34.731 INFO  [main] EsBackfillCli -   fee [2026-09-23, 2026-09-24) rows=0 errors=0
+2026-12-29 10:34:34.753 INFO  [main] EsBackfillCli -   fee [2026-09-24, 2026-09-25) rows=0 errors=0
+2026-12-29 10:34:34.779 INFO  [main] EsBackfillCli -   fee [2026-09-25, 2026-09-26) rows=0 errors=0
+2026-12-29 10:34:34.806 INFO  [main] EsBackfillCli -   fee [2026-09-26, 2026-09-27) rows=0 errors=0
+2026-12-29 10:34:34.830 INFO  [main] EsBackfillCli -   fee [2026-09-27, 2026-09-28) rows=0 errors=0
+2026-12-29 10:34:34.854 INFO  [main] EsBackfillCli -   fee [2026-09-28, 2026-09-29) rows=0 errors=0
+2026-12-29 10:34:35.384 INFO  [main] EsBackfillCli -   fee [2026-09-29, 2026-09-30) rows=397 errors=0
+2026-12-29 10:34:35.532 INFO  [main] EsBackfillCli -   fee [2026-09-30, 2026-10-01) rows=1257 errors=0
+2026-12-29 10:34:35.641 INFO  [main] EsBackfillCli -   fee [2026-10-01, 2026-10-02) rows=1102 errors=0
+2026-12-29 10:34:35.760 INFO  [main] EsBackfillCli -   fee [2026-10-02, 2026-10-03) rows=1189 errors=0
+2026-12-29 10:34:35.861 INFO  [main] EsBackfillCli -   fee [2026-10-03, 2026-10-04) rows=1112 errors=0
+2026-12-29 10:34:35.952 INFO  [main] EsBackfillCli -   fee [2026-10-04, 2026-10-05) rows=1126 errors=0
+2026-12-29 10:34:36.043 INFO  [main] EsBackfillCli -   fee [2026-10-05, 2026-10-06) rows=908 errors=0
+2026-12-29 10:34:36.168 INFO  [main] EsBackfillCli -   fee [2026-10-06, 2026-10-07) rows=1065 errors=0
+2026-12-29 10:34:36.269 INFO  [main] EsBackfillCli -   fee [2026-10-07, 2026-10-08) rows=1199 errors=0
+2026-12-29 10:34:36.373 INFO  [main] EsBackfillCli -   fee [2026-10-08, 2026-10-09) rows=1169 errors=0
+2026-12-29 10:34:36.454 INFO  [main] EsBackfillCli -   fee [2026-10-09, 2026-10-10) rows=889 errors=0
+2026-12-29 10:34:36.559 INFO  [main] EsBackfillCli -   fee [2026-10-10, 2026-10-11) rows=1069 errors=0
+2026-12-29 10:34:36.671 INFO  [main] EsBackfillCli -   fee [2026-10-11, 2026-10-12) rows=1123 errors=0
+2026-12-29 10:34:36.802 INFO  [main] EsBackfillCli -   fee [2026-10-12, 2026-10-13) rows=1211 errors=0
+2026-12-29 10:34:36.910 INFO  [main] EsBackfillCli -   fee [2026-10-13, 2026-10-14) rows=1139 errors=0
+2026-12-29 10:34:37.028 INFO  [main] EsBackfillCli -   fee [2026-10-14, 2026-10-15) rows=1230 errors=0
+2026-12-29 10:34:37.126 INFO  [main] EsBackfillCli -   fee [2026-10-15, 2026-10-16) rows=1033 errors=0
+2026-12-29 10:34:37.223 INFO  [main] EsBackfillCli -   fee [2026-10-16, 2026-10-17) rows=958 errors=0
+2026-12-29 10:34:37.324 INFO  [main] EsBackfillCli -   fee [2026-10-17, 2026-10-18) rows=1269 errors=0
+2026-12-29 10:34:37.439 INFO  [main] EsBackfillCli -   fee [2026-10-18, 2026-10-19) rows=1158 errors=0
+2026-12-29 10:34:37.528 INFO  [main] EsBackfillCli -   fee [2026-10-19, 2026-10-20) rows=1029 errors=0
+2026-12-29 10:34:37.630 INFO  [main] EsBackfillCli -   fee [2026-10-20, 2026-10-21) rows=1017 errors=0
+2026-12-29 10:34:37.705 INFO  [main] EsBackfillCli -   fee [2026-10-21, 2026-10-22) rows=977 errors=0
+2026-12-29 10:34:37.804 INFO  [main] EsBackfillCli -   fee [2026-10-22, 2026-10-23) rows=1028 errors=0
+2026-12-29 10:34:37.896 INFO  [main] EsBackfillCli -   fee [2026-10-23, 2026-10-24) rows=1099 errors=0
+2026-12-29 10:34:37.982 INFO  [main] EsBackfillCli -   fee [2026-10-24, 2026-10-25) rows=968 errors=0
+2026-12-29 10:34:38.063 INFO  [main] EsBackfillCli -   fee [2026-10-25, 2026-10-26) rows=1010 errors=0
+2026-12-29 10:34:38.166 INFO  [main] EsBackfillCli -   fee [2026-10-26, 2026-10-27) rows=1203 errors=0
+2026-12-29 10:34:38.256 INFO  [main] EsBackfillCli -   fee [2026-10-27, 2026-10-28) rows=1227 errors=0
+2026-12-29 10:34:38.358 INFO  [main] EsBackfillCli -   fee [2026-10-28, 2026-10-29) rows=1223 errors=0
+2026-12-29 10:34:38.458 INFO  [main] EsBackfillCli -   fee [2026-10-29, 2026-10-30) rows=1144 errors=0
+2026-12-29 10:34:38.593 INFO  [main] EsBackfillCli -   fee [2026-10-30, 2026-10-31) rows=1178 errors=0
+2026-12-29 10:34:38.708 INFO  [main] EsBackfillCli -   fee [2026-10-31, 2026-11-01) rows=1103 errors=0
+2026-12-29 10:34:38.783 INFO  [main] EsBackfillCli -   fee [2026-11-01, 2026-11-02) rows=980 errors=0
+2026-12-29 10:34:38.872 INFO  [main] EsBackfillCli -   fee [2026-11-02, 2026-11-03) rows=1154 errors=0
+2026-12-29 10:34:38.955 INFO  [main] EsBackfillCli -   fee [2026-11-03, 2026-11-04) rows=1300 errors=0
+2026-12-29 10:34:39.014 INFO  [main] EsBackfillCli -   fee [2026-11-04, 2026-11-05) rows=996 errors=0
+2026-12-29 10:34:39.092 INFO  [main] EsBackfillCli -   fee [2026-11-05, 2026-11-06) rows=1111 errors=0
+2026-12-29 10:34:39.164 INFO  [main] EsBackfillCli -   fee [2026-11-06, 2026-11-07) rows=1007 errors=0
+2026-12-29 10:34:39.272 INFO  [main] EsBackfillCli -   fee [2026-11-07, 2026-11-08) rows=1395 errors=0
+2026-12-29 10:34:39.348 INFO  [main] EsBackfillCli -   fee [2026-11-08, 2026-11-09) rows=1084 errors=0
+2026-12-29 10:34:39.417 INFO  [main] EsBackfillCli -   fee [2026-11-09, 2026-11-10) rows=1053 errors=0
+2026-12-29 10:34:39.491 INFO  [main] EsBackfillCli -   fee [2026-11-10, 2026-11-11) rows=1014 errors=0
+2026-12-29 10:34:39.569 INFO  [main] EsBackfillCli -   fee [2026-11-11, 2026-11-12) rows=1085 errors=0
+2026-12-29 10:34:39.668 INFO  [main] EsBackfillCli -   fee [2026-11-12, 2026-11-13) rows=1206 errors=0
+2026-12-29 10:34:39.743 INFO  [main] EsBackfillCli -   fee [2026-11-13, 2026-11-14) rows=1097 errors=0
+2026-12-29 10:34:39.838 INFO  [main] EsBackfillCli -   fee [2026-11-14, 2026-11-15) rows=1219 errors=0
+2026-12-29 10:34:39.920 INFO  [main] EsBackfillCli -   fee [2026-11-15, 2026-11-16) rows=1202 errors=0
+2026-12-29 10:34:40.032 INFO  [main] EsBackfillCli -   fee [2026-11-16, 2026-11-17) rows=1212 errors=0
+2026-12-29 10:34:40.121 INFO  [main] EsBackfillCli -   fee [2026-11-17, 2026-11-18) rows=1284 errors=0
+2026-12-29 10:34:40.186 INFO  [main] EsBackfillCli -   fee [2026-11-18, 2026-11-19) rows=992 errors=0
+2026-12-29 10:34:40.259 INFO  [main] EsBackfillCli -   fee [2026-11-19, 2026-11-20) rows=1030 errors=0
+2026-12-29 10:34:40.336 INFO  [main] EsBackfillCli -   fee [2026-11-20, 2026-11-21) rows=1185 errors=0
+2026-12-29 10:34:40.411 INFO  [main] EsBackfillCli -   fee [2026-11-21, 2026-11-22) rows=1119 errors=0
+2026-12-29 10:34:40.482 INFO  [main] EsBackfillCli -   fee [2026-11-22, 2026-11-23) rows=911 errors=0
+2026-12-29 10:34:40.545 INFO  [main] EsBackfillCli -   fee [2026-11-23, 2026-11-24) rows=937 errors=0
+2026-12-29 10:34:40.688 INFO  [main] EsBackfillCli -   fee [2026-11-24, 2026-11-25) rows=1051 errors=0
+2026-12-29 10:34:40.783 INFO  [main] EsBackfillCli -   fee [2026-11-25, 2026-11-26) rows=1131 errors=0
+2026-12-29 10:34:40.895 INFO  [main] EsBackfillCli -   fee [2026-11-26, 2026-11-27) rows=996 errors=0
+2026-12-29 10:34:40.996 INFO  [main] EsBackfillCli -   fee [2026-11-27, 2026-11-28) rows=1230 errors=0
+2026-12-29 10:34:41.107 INFO  [main] EsBackfillCli -   fee [2026-11-28, 2026-11-29) rows=1110 errors=0
+2026-12-29 10:34:41.211 INFO  [main] EsBackfillCli -   fee [2026-11-29, 2026-11-30) rows=1169 errors=0
+2026-12-29 10:34:41.332 INFO  [main] EsBackfillCli -   fee [2026-11-30, 2026-12-01) rows=1039 errors=0
+2026-12-29 10:34:41.441 INFO  [main] EsBackfillCli -   fee [2026-12-01, 2026-12-02) rows=1191 errors=0
+2026-12-29 10:34:41.585 INFO  [main] EsBackfillCli -   fee [2026-12-02, 2026-12-03) rows=1178 errors=0
+2026-12-29 10:34:41.717 INFO  [main] EsBackfillCli -   fee [2026-12-03, 2026-12-04) rows=1133 errors=0
+2026-12-29 10:34:41.913 INFO  [main] EsBackfillCli -   fee [2026-12-04, 2026-12-05) rows=1083 errors=0
+2026-12-29 10:34:42.070 INFO  [main] EsBackfillCli -   fee [2026-12-05, 2026-12-06) rows=1336 errors=0
+2026-12-29 10:34:42.219 INFO  [main] EsBackfillCli -   fee [2026-12-06, 2026-12-07) rows=1060 errors=0
+2026-12-29 10:34:42.338 INFO  [main] EsBackfillCli -   fee [2026-12-07, 2026-12-08) rows=1027 errors=0
+2026-12-29 10:34:42.512 INFO  [main] EsBackfillCli -   fee [2026-12-08, 2026-12-09) rows=1203 errors=0
+2026-12-29 10:34:42.666 INFO  [main] EsBackfillCli -   fee [2026-12-09, 2026-12-10) rows=1128 errors=0
+2026-12-29 10:34:42.824 INFO  [main] EsBackfillCli -   fee [2026-12-10, 2026-12-11) rows=1114 errors=0
+2026-12-29 10:34:42.935 INFO  [main] EsBackfillCli -   fee [2026-12-11, 2026-12-12) rows=1042 errors=0
+2026-12-29 10:34:43.049 INFO  [main] EsBackfillCli -   fee [2026-12-12, 2026-12-13) rows=1070 errors=0
+2026-12-29 10:34:43.145 INFO  [main] EsBackfillCli -   fee [2026-12-13, 2026-12-14) rows=1209 errors=0
+2026-12-29 10:34:43.258 INFO  [main] EsBackfillCli -   fee [2026-12-14, 2026-12-15) rows=1057 errors=0
+2026-12-29 10:34:43.354 INFO  [main] EsBackfillCli -   fee [2026-12-15, 2026-12-16) rows=1218 errors=0
+2026-12-29 10:34:43.449 INFO  [main] EsBackfillCli -   fee [2026-12-16, 2026-12-17) rows=1025 errors=0
+2026-12-29 10:34:43.536 INFO  [main] EsBackfillCli -   fee [2026-12-17, 2026-12-18) rows=1264 errors=0
+2026-12-29 10:34:43.644 INFO  [main] EsBackfillCli -   fee [2026-12-18, 2026-12-19) rows=1132 errors=0
+2026-12-29 10:34:43.709 INFO  [main] EsBackfillCli -   fee [2026-12-19, 2026-12-20) rows=964 errors=0
+2026-12-29 10:34:43.818 INFO  [main] EsBackfillCli -   fee [2026-12-20, 2026-12-21) rows=1357 errors=0
+2026-12-29 10:34:43.897 INFO  [main] EsBackfillCli -   fee [2026-12-21, 2026-12-22) rows=1044 errors=0
+2026-12-29 10:34:43.989 INFO  [main] EsBackfillCli -   fee [2026-12-22, 2026-12-23) rows=1078 errors=0
+2026-12-29 10:34:44.075 INFO  [main] EsBackfillCli -   fee [2026-12-23, 2026-12-24) rows=1089 errors=0
+2026-12-29 10:34:44.162 INFO  [main] EsBackfillCli -   fee [2026-12-24, 2026-12-25) rows=1051 errors=0
+2026-12-29 10:34:44.251 INFO  [main] EsBackfillCli -   fee [2026-12-25, 2026-12-26) rows=1259 errors=0
+2026-12-29 10:34:44.329 INFO  [main] EsBackfillCli -   fee [2026-12-26, 2026-12-27) rows=1019 errors=0
+2026-12-29 10:34:44.400 INFO  [main] EsBackfillCli -   fee [2026-12-27, 2026-12-28) rows=1167 errors=0
+2026-12-29 10:34:44.451 INFO  [main] EsBackfillCli -   fee [2026-12-28, 2026-12-29) rows=394 errors=0
+2026-12-29 10:34:44.453 INFO  [main] EsBackfillCli - 回灌完成：rows=100000 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0
+  fee exit=0 回灌完成：rows=100000 errors=0 skipped(已存在)=0
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-29 10:34:45.593 INFO  [main] EsBackfillCli - 回灌 trail [2026-09-01, 2026-12-29)
+2026-12-29 10:34:45.940 INFO  [main] EsBackfillCli -   trail [2026-09-01, 2026-09-02) rows=0 errors=0
+2026-12-29 10:34:45.969 INFO  [main] EsBackfillCli -   trail [2026-09-02, 2026-09-03) rows=0 errors=0
+2026-12-29 10:34:45.999 INFO  [main] EsBackfillCli -   trail [2026-09-03, 2026-09-04) rows=0 errors=0
+2026-12-29 10:34:46.024 INFO  [main] EsBackfillCli -   trail [2026-09-04, 2026-09-05) rows=0 errors=0
+2026-12-29 10:34:46.052 INFO  [main] EsBackfillCli -   trail [2026-09-05, 2026-09-06) rows=0 errors=0
+2026-12-29 10:34:46.083 INFO  [main] EsBackfillCli -   trail [2026-09-06, 2026-09-07) rows=0 errors=0
+2026-12-29 10:34:46.116 INFO  [main] EsBackfillCli -   trail [2026-09-07, 2026-09-08) rows=0 errors=0
+2026-12-29 10:34:46.143 INFO  [main] EsBackfillCli -   trail [2026-09-08, 2026-09-09) rows=0 errors=0
+2026-12-29 10:34:46.184 INFO  [main] EsBackfillCli -   trail [2026-09-09, 2026-09-10) rows=0 errors=0
+2026-12-29 10:34:46.212 INFO  [main] EsBackfillCli -   trail [2026-09-10, 2026-09-11) rows=0 errors=0
+2026-12-29 10:34:46.239 INFO  [main] EsBackfillCli -   trail [2026-09-11, 2026-09-12) rows=0 errors=0
+2026-12-29 10:34:46.267 INFO  [main] EsBackfillCli -   trail [2026-09-12, 2026-09-13) rows=0 errors=0
+2026-12-29 10:34:46.294 INFO  [main] EsBackfillCli -   trail [2026-09-13, 2026-09-14) rows=0 errors=0
+2026-12-29 10:34:46.317 INFO  [main] EsBackfillCli -   trail [2026-09-14, 2026-09-15) rows=0 errors=0
+2026-12-29 10:34:46.342 INFO  [main] EsBackfillCli -   trail [2026-09-15, 2026-09-16) rows=0 errors=0
+2026-12-29 10:34:46.376 INFO  [main] EsBackfillCli -   trail [2026-09-16, 2026-09-17) rows=0 errors=0
+2026-12-29 10:34:46.406 INFO  [main] EsBackfillCli -   trail [2026-09-17, 2026-09-18) rows=0 errors=0
+2026-12-29 10:34:46.434 INFO  [main] EsBackfillCli -   trail [2026-09-18, 2026-09-19) rows=0 errors=0
+2026-12-29 10:34:46.463 INFO  [main] EsBackfillCli -   trail [2026-09-19, 2026-09-20) rows=0 errors=0
+2026-12-29 10:34:46.487 INFO  [main] EsBackfillCli -   trail [2026-09-20, 2026-09-21) rows=0 errors=0
+2026-12-29 10:34:46.516 INFO  [main] EsBackfillCli -   trail [2026-09-21, 2026-09-22) rows=0 errors=0
+2026-12-29 10:34:46.542 INFO  [main] EsBackfillCli -   trail [2026-09-22, 2026-09-23) rows=0 errors=0
+2026-12-29 10:34:46.575 INFO  [main] EsBackfillCli -   trail [2026-09-23, 2026-09-24) rows=0 errors=0
+2026-12-29 10:34:46.611 INFO  [main] EsBackfillCli -   trail [2026-09-24, 2026-09-25) rows=0 errors=0
+2026-12-29 10:34:46.638 INFO  [main] EsBackfillCli -   trail [2026-09-25, 2026-09-26) rows=0 errors=0
+2026-12-29 10:34:46.663 INFO  [main] EsBackfillCli -   trail [2026-09-26, 2026-09-27) rows=0 errors=0
+2026-12-29 10:34:46.689 INFO  [main] EsBackfillCli -   trail [2026-09-27, 2026-09-28) rows=0 errors=0
+2026-12-29 10:34:46.714 INFO  [main] EsBackfillCli -   trail [2026-09-28, 2026-09-29) rows=0 errors=0
+2026-12-29 10:34:47.204 INFO  [main] EsBackfillCli -   trail [2026-09-29, 2026-09-30) rows=46 errors=0
+2026-12-29 10:34:47.316 INFO  [main] EsBackfillCli -   trail [2026-09-30, 2026-10-01) rows=133 errors=0
+2026-12-29 10:34:47.404 INFO  [main] EsBackfillCli -   trail [2026-10-01, 2026-10-02) rows=115 errors=0
+2026-12-29 10:34:47.494 INFO  [main] EsBackfillCli -   trail [2026-10-02, 2026-10-03) rows=118 errors=0
+2026-12-29 10:34:47.559 INFO  [main] EsBackfillCli -   trail [2026-10-03, 2026-10-04) rows=111 errors=0
+2026-12-29 10:34:47.610 INFO  [main] EsBackfillCli -   trail [2026-10-04, 2026-10-05) rows=109 errors=0
+2026-12-29 10:34:47.660 INFO  [main] EsBackfillCli -   trail [2026-10-05, 2026-10-06) rows=104 errors=0
+2026-12-29 10:34:47.712 INFO  [main] EsBackfillCli -   trail [2026-10-06, 2026-10-07) rows=111 errors=0
+2026-12-29 10:34:47.759 INFO  [main] EsBackfillCli -   trail [2026-10-07, 2026-10-08) rows=104 errors=0
+2026-12-29 10:34:47.811 INFO  [main] EsBackfillCli -   trail [2026-10-08, 2026-10-09) rows=108 errors=0
+2026-12-29 10:34:47.855 INFO  [main] EsBackfillCli -   trail [2026-10-09, 2026-10-10) rows=87 errors=0
+2026-12-29 10:34:47.916 INFO  [main] EsBackfillCli -   trail [2026-10-10, 2026-10-11) rows=104 errors=0
+2026-12-29 10:34:47.964 INFO  [main] EsBackfillCli -   trail [2026-10-11, 2026-10-12) rows=110 errors=0
+2026-12-29 10:34:48.013 INFO  [main] EsBackfillCli -   trail [2026-10-12, 2026-10-13) rows=120 errors=0
+2026-12-29 10:34:48.068 INFO  [main] EsBackfillCli -   trail [2026-10-13, 2026-10-14) rows=104 errors=0
+2026-12-29 10:34:48.116 INFO  [main] EsBackfillCli -   trail [2026-10-14, 2026-10-15) rows=121 errors=0
+2026-12-29 10:34:48.168 INFO  [main] EsBackfillCli -   trail [2026-10-15, 2026-10-16) rows=112 errors=0
+2026-12-29 10:34:48.208 INFO  [main] EsBackfillCli -   trail [2026-10-16, 2026-10-17) rows=102 errors=0
+2026-12-29 10:34:48.265 INFO  [main] EsBackfillCli -   trail [2026-10-17, 2026-10-18) rows=122 errors=0
+2026-12-29 10:34:48.313 INFO  [main] EsBackfillCli -   trail [2026-10-18, 2026-10-19) rows=125 errors=0
+2026-12-29 10:34:48.352 INFO  [main] EsBackfillCli -   trail [2026-10-19, 2026-10-20) rows=103 errors=0
+2026-12-29 10:34:48.394 INFO  [main] EsBackfillCli -   trail [2026-10-20, 2026-10-21) rows=109 errors=0
+2026-12-29 10:34:48.442 INFO  [main] EsBackfillCli -   trail [2026-10-21, 2026-10-22) rows=98 errors=0
+2026-12-29 10:34:48.488 INFO  [main] EsBackfillCli -   trail [2026-10-22, 2026-10-23) rows=102 errors=0
+2026-12-29 10:34:48.527 INFO  [main] EsBackfillCli -   trail [2026-10-23, 2026-10-24) rows=105 errors=0
+2026-12-29 10:34:48.568 INFO  [main] EsBackfillCli -   trail [2026-10-24, 2026-10-25) rows=125 errors=0
+2026-12-29 10:34:48.616 INFO  [main] EsBackfillCli -   trail [2026-10-25, 2026-10-26) rows=96 errors=0
+2026-12-29 10:34:48.663 INFO  [main] EsBackfillCli -   trail [2026-10-26, 2026-10-27) rows=132 errors=0
+2026-12-29 10:34:48.716 INFO  [main] EsBackfillCli -   trail [2026-10-27, 2026-10-28) rows=123 errors=0
+2026-12-29 10:34:48.760 INFO  [main] EsBackfillCli -   trail [2026-10-28, 2026-10-29) rows=114 errors=0
+2026-12-29 10:34:48.814 INFO  [main] EsBackfillCli -   trail [2026-10-29, 2026-10-30) rows=104 errors=0
+2026-12-29 10:34:48.852 INFO  [main] EsBackfillCli -   trail [2026-10-30, 2026-10-31) rows=116 errors=0
+2026-12-29 10:34:48.898 INFO  [main] EsBackfillCli -   trail [2026-10-31, 2026-11-01) rows=110 errors=0
+2026-12-29 10:34:48.940 INFO  [main] EsBackfillCli -   trail [2026-11-01, 2026-11-02) rows=109 errors=0
+2026-12-29 10:34:49.003 INFO  [main] EsBackfillCli -   trail [2026-11-02, 2026-11-03) rows=119 errors=0
+2026-12-29 10:34:49.047 INFO  [main] EsBackfillCli -   trail [2026-11-03, 2026-11-04) rows=113 errors=0
+2026-12-29 10:34:49.094 INFO  [main] EsBackfillCli -   trail [2026-11-04, 2026-11-05) rows=103 errors=0
+2026-12-29 10:34:49.140 INFO  [main] EsBackfillCli -   trail [2026-11-05, 2026-11-06) rows=122 errors=0
+2026-12-29 10:34:49.195 INFO  [main] EsBackfillCli -   trail [2026-11-06, 2026-11-07) rows=108 errors=0
+2026-12-29 10:34:49.248 INFO  [main] EsBackfillCli -   trail [2026-11-07, 2026-11-08) rows=125 errors=0
+2026-12-29 10:34:49.295 INFO  [main] EsBackfillCli -   trail [2026-11-08, 2026-11-09) rows=115 errors=0
+2026-12-29 10:34:49.341 INFO  [main] EsBackfillCli -   trail [2026-11-09, 2026-11-10) rows=110 errors=0
+2026-12-29 10:34:49.385 INFO  [main] EsBackfillCli -   trail [2026-11-10, 2026-11-11) rows=103 errors=0
+2026-12-29 10:34:49.438 INFO  [main] EsBackfillCli -   trail [2026-11-11, 2026-11-12) rows=114 errors=0
+2026-12-29 10:34:49.484 INFO  [main] EsBackfillCli -   trail [2026-11-12, 2026-11-13) rows=133 errors=0
+2026-12-29 10:34:49.525 INFO  [main] EsBackfillCli -   trail [2026-11-13, 2026-11-14) rows=116 errors=0
+2026-12-29 10:34:49.580 INFO  [main] EsBackfillCli -   trail [2026-11-14, 2026-11-15) rows=113 errors=0
+2026-12-29 10:34:49.619 INFO  [main] EsBackfillCli -   trail [2026-11-15, 2026-11-16) rows=119 errors=0
+2026-12-29 10:34:49.664 INFO  [main] EsBackfillCli -   trail [2026-11-16, 2026-11-17) rows=119 errors=0
+2026-12-29 10:34:49.705 INFO  [main] EsBackfillCli -   trail [2026-11-17, 2026-11-18) rows=113 errors=0
+2026-12-29 10:34:49.757 INFO  [main] EsBackfillCli -   trail [2026-11-18, 2026-11-19) rows=106 errors=0
+2026-12-29 10:34:49.802 INFO  [main] EsBackfillCli -   trail [2026-11-19, 2026-11-20) rows=113 errors=0
+2026-12-29 10:34:49.841 INFO  [main] EsBackfillCli -   trail [2026-11-20, 2026-11-21) rows=109 errors=0
+2026-12-29 10:34:49.881 INFO  [main] EsBackfillCli -   trail [2026-11-21, 2026-11-22) rows=114 errors=0
+2026-12-29 10:34:49.917 INFO  [main] EsBackfillCli -   trail [2026-11-22, 2026-11-23) rows=100 errors=0
+2026-12-29 10:34:49.964 INFO  [main] EsBackfillCli -   trail [2026-11-23, 2026-11-24) rows=102 errors=0
+2026-12-29 10:34:50.003 INFO  [main] EsBackfillCli -   trail [2026-11-24, 2026-11-25) rows=107 errors=0
+2026-12-29 10:34:50.046 INFO  [main] EsBackfillCli -   trail [2026-11-25, 2026-11-26) rows=114 errors=0
+2026-12-29 10:34:50.083 INFO  [main] EsBackfillCli -   trail [2026-11-26, 2026-11-27) rows=104 errors=0
+2026-12-29 10:34:50.118 INFO  [main] EsBackfillCli -   trail [2026-11-27, 2026-11-28) rows=116 errors=0
+2026-12-29 10:34:50.170 INFO  [main] EsBackfillCli -   trail [2026-11-28, 2026-11-29) rows=102 errors=0
+2026-12-29 10:34:50.210 INFO  [main] EsBackfillCli -   trail [2026-11-29, 2026-11-30) rows=107 errors=0
+2026-12-29 10:34:50.256 INFO  [main] EsBackfillCli -   trail [2026-11-30, 2026-12-01) rows=114 errors=0
+2026-12-29 10:34:50.311 INFO  [main] EsBackfillCli -   trail [2026-12-01, 2026-12-02) rows=122 errors=0
+2026-12-29 10:34:50.359 INFO  [main] EsBackfillCli -   trail [2026-12-02, 2026-12-03) rows=122 errors=0
+2026-12-29 10:34:50.393 INFO  [main] EsBackfillCli -   trail [2026-12-03, 2026-12-04) rows=97 errors=0
+2026-12-29 10:34:50.433 INFO  [main] EsBackfillCli -   trail [2026-12-04, 2026-12-05) rows=122 errors=0
+2026-12-29 10:34:50.477 INFO  [main] EsBackfillCli -   trail [2026-12-05, 2026-12-06) rows=131 errors=0
+2026-12-29 10:34:50.517 INFO  [main] EsBackfillCli -   trail [2026-12-06, 2026-12-07) rows=108 errors=0
+2026-12-29 10:34:50.609 INFO  [main] EsBackfillCli -   trail [2026-12-07, 2026-12-08) rows=114 errors=0
+2026-12-29 10:34:50.649 INFO  [main] EsBackfillCli -   trail [2026-12-08, 2026-12-09) rows=99 errors=0
+2026-12-29 10:34:50.692 INFO  [main] EsBackfillCli -   trail [2026-12-09, 2026-12-10) rows=113 errors=0
+2026-12-29 10:34:50.735 INFO  [main] EsBackfillCli -   trail [2026-12-10, 2026-12-11) rows=112 errors=0
+2026-12-29 10:34:50.776 INFO  [main] EsBackfillCli -   trail [2026-12-11, 2026-12-12) rows=117 errors=0
+2026-12-29 10:34:50.832 INFO  [main] EsBackfillCli -   trail [2026-12-12, 2026-12-13) rows=107 errors=0
+2026-12-29 10:34:50.872 INFO  [main] EsBackfillCli -   trail [2026-12-13, 2026-12-14) rows=111 errors=0
+2026-12-29 10:34:50.915 INFO  [main] EsBackfillCli -   trail [2026-12-14, 2026-12-15) rows=103 errors=0
+2026-12-29 10:34:50.962 INFO  [main] EsBackfillCli -   trail [2026-12-15, 2026-12-16) rows=121 errors=0
+2026-12-29 10:34:51.007 INFO  [main] EsBackfillCli -   trail [2026-12-16, 2026-12-17) rows=91 errors=0
+2026-12-29 10:34:51.078 INFO  [main] EsBackfillCli -   trail [2026-12-17, 2026-12-18) rows=115 errors=0
+2026-12-29 10:34:51.119 INFO  [main] EsBackfillCli -   trail [2026-12-18, 2026-12-19) rows=109 errors=0
+2026-12-29 10:34:51.162 INFO  [main] EsBackfillCli -   trail [2026-12-19, 2026-12-20) rows=94 errors=0
+2026-12-29 10:34:51.200 INFO  [main] EsBackfillCli -   trail [2026-12-20, 2026-12-21) rows=116 errors=0
+2026-12-29 10:34:51.253 INFO  [main] EsBackfillCli -   trail [2026-12-21, 2026-12-22) rows=116 errors=0
+2026-12-29 10:34:51.292 INFO  [main] EsBackfillCli -   trail [2026-12-22, 2026-12-23) rows=105 errors=0
+2026-12-29 10:34:51.332 INFO  [main] EsBackfillCli -   trail [2026-12-23, 2026-12-24) rows=120 errors=0
+2026-12-29 10:34:51.369 INFO  [main] EsBackfillCli -   trail [2026-12-24, 2026-12-25) rows=99 errors=0
+2026-12-29 10:34:51.418 INFO  [main] EsBackfillCli -   trail [2026-12-25, 2026-12-26) rows=107 errors=0
+2026-12-29 10:34:51.458 INFO  [main] EsBackfillCli -   trail [2026-12-26, 2026-12-27) rows=99 errors=0
+2026-12-29 10:34:51.500 INFO  [main] EsBackfillCli -   trail [2026-12-27, 2026-12-28) rows=121 errors=0
+2026-12-29 10:34:51.543 INFO  [main] EsBackfillCli -   trail [2026-12-28, 2026-12-29) rows=44 errors=0
+2026-12-29 10:34:51.545 INFO  [main] EsBackfillCli - 回灌完成：rows=10000 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0
+  trail exit=0 回灌完成：rows=10000 errors=0 skipped(已存在)=0
+-- 4) ES 计数 vs PG 计数
+fee-records-v2-202609    1654
+fee-records-v2-202610   34155
+fee-records-v2-202611   33299
+fee-records-v2-202612   30892
+snapshot-flow-v2-202609  2061
+snapshot-flow-v2-202610 40981
+snapshot-flow-v2-202611 39809
+snapshot-flow-v2-202612 37149
+trail-fitting-v2-202609   179
+trail-fitting-v2-202610  3424
+trail-fitting-v2-202611  3362
+trail-fitting-v2-202612  3035
+trail|10000
+fee|100000
+snapshot|120000
+  trail-fitting: ES=10000
+  snapshot-flow: ES=120000
+  fee-records: ES=100000

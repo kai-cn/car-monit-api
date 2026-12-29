@@ -1,0 +1,26 @@
+== API 三表 ES 路由 vs PG 一致性（v3 验收库） ==
+样本车牌=闽GRZGL4 窗口=2026-09-29 08:06:34 ~ 2026-12-28 07:21:08
+PG 基线: trail=22 snapshot=232 fee=216
+
+-- 切引擎 legacy: POST /api/v3/es/activate -> 200
+   /api/v3/es/status activeEngine={'code': 200, 'available': True, 'configuredEngine': 'legacy', 'activeEngine': 'legacy', 'indices': {'snapshot': {'currentIndex': 'snapshot-flow-v2-202612', 'readAlias': 'snapshot-flow-v2-read', 'writeAlias': 'snapshot-flow-v2-write'}, 'fee': {'currentIndex': 'fee-records-v2-202612', 'readAlias': 'fee-records-v2-read', 'writeAlias': 'fee-records-v2-write'}, 'trail': {'currentIndex': 'trail-fitting-v2-202612', 'readAlias': 'trail-fitting-v2-read', 'writeAlias': 'trail-fitting-v2-write'}}}
+   trail: http=200 total=22 PG=22 一致=Y 返回行=5
+   snapshot: http=200 total=232 PG=232 一致=Y 返回行=5
+   fee: http=200 total=216 PG=216 一致=Y 返回行=5
+
+-- 切引擎 es: POST /api/v3/es/activate -> 200
+   /api/v3/es/status activeEngine={'code': 200, 'available': True, 'configuredEngine': 'legacy', 'activeEngine': 'es', 'indices': {'snapshot': {'currentIndex': 'snapshot-flow-v2-202612', 'readAlias': 'snapshot-flow-v2-read', 'writeAlias': 'snapshot-flow-v2-write'}, 'fee': {'currentIndex': 'fee-records-v2-202612', 'readAlias': 'fee-records-v2-read', 'writeAlias': 'fee-records-v2-write'}, 'trail': {'currentIndex': 'trail-fitting-v2-202612', 'readAlias': 'trail-fitting-v2-read', 'writeAlias': 'trail-fitting-v2-write'}}}
+   trail: http=200 total=22 PG=22 一致=Y 返回行=5
+   snapshot: http=200 total=232 PG=232 一致=Y 返回行=5
+   fee: http=200 total=216 PG=216 一致=Y 返回行=5
+
+== 8 态轨迹点回查（/trail/point/{pointUuid}?stateType=） ==
+  - ZdTrails:BorderWeighing: pointUuid=01a15b5c-86ae-7b15-b0f8-825fdb913fcb http=200 devCode=None platecolor=None images=空 轨迹车牌=赣GFA18T
+  - ZdTrails:FeeRecord: pointUuid=6e1a2665-28a8-4653-b1ea-118eb0778281 http=200 devCode=G003536007002010010 platecolor=None images=空 轨迹车牌=赣A9XBRE
+  - ZdTrails:FeeStationEnter: pointUuid=5683f1ed-e05b-d373-15ce-0f9a74325a6e http=200 devCode=None platecolor=None images=空 轨迹车牌=赣EBL4RR
+  - ZdTrails:FeeStationExit: pointUuid=d1c66080-c430-c673-bb0c-047d910ae74c http=200 devCode=None platecolor=None images=空 轨迹车牌=皖APKFJ0
+  - ZdTrails:GantryCapture: pointUuid=01a2836b-a503-7afc-b3e1-c16f9a95ed2b http=200 devCode=None platecolor=蓝色 images=有 轨迹车牌=苏HT6HHL
+  - ZdTrails:ProvCapture: pointUuid=01a1aa51-b303-7439-80e9-cbc3d0d66d9c http=200 devCode=None platecolor=None images=有 轨迹车牌=赣JNJ25PA
+  - ZdTrails:ServiceAreaCapture: pointUuid=01a13e22-b345-7a63-84ea-0cd616baa096 http=200 devCode=None platecolor=None images=空 轨迹车牌=浙CSDL3D
+  - ZdTrails:StationCapture: pointUuid=01a226b4-96b8-726f-bcdd-f1d1838a276d http=200 devCode=None platecolor=None images=有 轨迹车牌=鄂JXYQCH
+8 态回查（有展示字段落值）: 4/8；收费站出入口两类按契约无展示字段，命中以 SQL 矩阵为准

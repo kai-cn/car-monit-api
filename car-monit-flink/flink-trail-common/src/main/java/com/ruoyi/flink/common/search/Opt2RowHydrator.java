@@ -78,11 +78,34 @@ public final class Opt2RowHydrator implements AutoCloseable {
         if (ps != null) {
             return ps;
         }
+        // 主键比较必须带显式类型转换，否则 uuid 列与文本参数会报
+        // operator does not exist: uuid = character varying（06 号 cid uuid 迁移后实测）。
+        // bytea 列（未迁移的旧库）仍按 32hex 解码比较，两种形态都走唯一索引。
+        String keyPredicate = "\"" + spec.keyColumn() + "\" = ?";
+        if ("cid".equals(spec.keyColumn())) {
+            keyPredicate = "\"cid\" = ?::uuid";
+            if ("bytea".equalsIgnoreCase(cidColumnType(spec))) {
+                keyPredicate = "\"cid\" = decode(?, 'hex')";
+            }
+        }
         String sql = "SELECT * FROM " + Opt2ProjectionSource.fromClause(spec, schema)
-                + " WHERE \"" + spec.keyColumn() + "\" = ?";
+                + " WHERE " + keyPredicate;
         ps = conn.prepareStatement(sql);
         stmts.put(spec.logicalName(), ps);
         return ps;
+    }
+
+    /** cid 列的实际类型（uuid / bytea），用于选择等值比较的写法。 */
+    private String cidColumnType(TableSpec spec) throws SQLException {
+        String sql = "SELECT udt_name FROM information_schema.columns"
+                + " WHERE table_schema = ? AND table_name = ? AND column_name = 'cid'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, spec.physicalTable());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : "uuid";
+            }
+        }
     }
 
     @Override

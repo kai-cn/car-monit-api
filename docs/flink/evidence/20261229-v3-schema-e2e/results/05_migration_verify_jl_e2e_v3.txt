@@ -1,0 +1,48 @@
+Pager usage is off.
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261229-v3-schema-e2e/scripts/05_migration_verify_jl_e2e_v3.sql:22: NOTICE:  table "_mig_check" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261229-v3-schema-e2e/scripts/05_migration_verify_jl_e2e_v3.sql:27: NOTICE:  table "_mig_target" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+INSERT 0 1
+UPDATE 2
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261229-v3-schema-e2e/scripts/05_migration_verify_jl_e2e_v3.sql:53: NOTICE:  view "_v3" does not exist, skipping
+psql:/mnt/d/work/IdeaProjects/car-monit-api/docs/flink/evidence/20261229-v3-schema-e2e/scripts/05_migration_verify_jl_e2e_v3.sql:53: NOTICE:  view "_v1" does not exist, skipping
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+ seq |              name               | verdict |                                                    detail                                                     
+-----+---------------------------------+---------+---------------------------------------------------------------------------------------------------------------
+   1 | cid_type_read_path              | PASS    | rel=zdata_trail_fitting_v1, actual=uuid
+   2 | cid_type_v3                     | PASS    | rel=zdata_trail_fitting, actual=uuid
+   3 | no_bytea_cid_columns            | PASS    | none
+   4 | v3_is_partitioned               | PASS    | rel=zdata_trail_fitting, relkind=p
+   5 | v3_default_partition_exists     | PASS    | partitions=1
+   6 | v3_no_rows_in_default_partition | PASS    | rows_in_default=0 (zdata_trail_fitting_v3_pdefault)
+   7 | v3_cid_index                    | PASS    | indexes=zdata_trail_fitting_v3_pkey,ix_trail_v3_cid
+   8 | v3_no_duplicate_cid             | PASS    | dup_cid=0
+   9 | read_path_row_count             | PASS    | v1=10000, v3=10000
+  10 | trailpoints_codec_version       | PASS    | v2=0, v3=10000, other=0
+  11 | version_no_valid                | PASS    | rows=10000, max_version=1
+  12 | patch_table_ready               | PASS    | patch_columns=7
+  13 | anchor_table_ready              | PASS    | anchor_columns=5
+  14 | required_functions              | PASS    | found=5 (backfill_trail_v3,ensure_trail_v3_partition_month,opt2_int2ip,opt2_trailpoints_json,opt2_v2_uvarint)
+  15 | migration_log_complete          | PASS    | versions=06-cid-uuid,07-trail-v3,08-cutover-v3
+(15 rows)
+
+DO

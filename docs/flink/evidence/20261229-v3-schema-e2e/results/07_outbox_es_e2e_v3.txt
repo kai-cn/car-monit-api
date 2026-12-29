@@ -1,0 +1,31 @@
+== 新 schema 全链路 E2E（jl_data01 = jl_e2e_v3 验收库）2026-12-29T10:18:30+08:00 ==
+前置（轨迹行数|cid_uuid|已切读|fee_cid_uuid）= 10000|1|true|1
+清空 trail-fitting-v2-202609
+清空 trail-fitting-v2-202610
+清空 trail-fitting-v2-202611
+清空 trail-fitting-v2-202612
+topic: search-sync-e2e-v3（DLQ: search-sync-e2e-v3-dlq）
+outbox 新增 5 条（4×U + 1×D，D 指向 b83aac7e5a8db741228e5db7b25951d6）
+预置 ES 文档: trail-fitting-v2-202612/_doc/b83aac7e5a8db741228e5db7b25951d6
+Flink SearchSyncJob: group=flink-e2e-v3-1798510710
+API: :9902（中继 + 消费者 group=search-sync-e2e-v3-api）
+outbox SENT: 5/5
+ES 文档（U 保留 3 条）: 3/3 命中
+  - 9f2d5ddec33a9ceba539eabe7b770880 idx=trail-fitting-v2-202612 status=200 _version=1 plate_norm=赣EWG0P1 point_count=47 cid=9f2d5ddec33a9ceba539eabe7b770880
+  - 35aac7ca085f873fa6e99a36e9e2b831 idx=trail-fitting-v2-202612 status=200 _version=1 plate_norm=赣DQVMFG point_count=28 cid=35aac7ca085f873fa6e99a36e9e2b831
+  - acbe84c667e3850babba9753995dd942 idx=trail-fitting-v2-202612 status=200 _version=1 plate_norm=鄂HAQUQA point_count=12 cid=acbe84c667e3850babba9753995dd942
+ES 删除（D 1 条）: b83aac7e5a8db741228e5db7b25951d6 idx=trail-fitting-v2-202612 status=404（404=已按 _id 删除）
+API 轨迹点回查（8 态各 1 个点）:
+  - ZdTrails:BorderWeighing pointUuid=01a15b5c-86ae-7b15-b0f8-825fdb913fcb http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:FeeRecord pointUuid=6e1a2665-28a8-4653-b1ea-118eb0778281 http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:FeeStationEnter pointUuid=5683f1ed-e05b-d373-15ce-0f9a74325a6e http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:FeeStationExit pointUuid=d1c66080-c430-c673-bb0c-047d910ae74c http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:GantryCapture pointUuid=01a2836b-a503-7afc-b3e1-c16f9a95ed2b http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:ProvCapture pointUuid=01a1aa51-b303-7439-80e9-cbc3d0d66d9c http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:ServiceAreaCapture pointUuid=01a13e22-b345-7a63-84ea-0cd616baa096 http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+  - ZdTrails:StationCapture pointUuid=01a226b4-96b8-726f-bcdd-f1d1838a276d http=200 回查命中=Y keys=['borderWeighingCaptureBO', 'captureTime', 'countNum', 'devCode', 'devName', 'direction']
+Flink EsBulkSink 累计: indexed=8（>=3） deleted=2（>=1）
+DLQ 消息数: 0（期望 0）
+Flink invalid_event/bad operation 日志行: 0（期望 0）
+== 结论 ==
+见上：outbox SENT=5/5、ES 3 保留 + 1 删除、DLQ/invalid_event=0、8 态回查
