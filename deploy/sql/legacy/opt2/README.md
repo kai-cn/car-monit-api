@@ -84,6 +84,7 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_colum
 |---|---|
 | C 独有数据 | 仅 2 张表：`ods_szdn_gantry` 32 行（id 1912~1943，G76/S81 门架）、`ods_szdn_toll` 6 行（id 621~626，S81 收费站，`open_date` 为 NULL）；其余表 C 独有行 = 0、C 独有非空字段 = 0 |
 | 补入方式 | `000_legacy_seed_merge_c.sql`：`INSERT ... ON CONFLICT (id) DO NOTHING`（幂等）；同时以同样行追加进权威基准 dump `docs/jl_data01-26-11-30.sql`（头部注释标注合并基准），重建基准即含合并结果 |
+| 最早权威基准 | `docs/jl_data01-26-02-11.sql`：由 `D:\jl_data01.sql`（Navicat 2026-02-11 最早快照，44 表，CRLF/UTF-8）补入同样的 32 门架 + 6 收费站行后入库托管，`ods_szdn_gantry` 1526→1558、`ods_szdn_toll` 321→327；与 `docs/jl_data01-26-11-30.sql` 的共有表逐行完全一致（仅 11-30 快照多出 12 张后续新增表及 `addcode` +36 行等运行期数据），因此 opt2 迁移复现仍以 11-30 快照为准，legacy 最早基线追溯/API legacy 表初始化以 02-11 快照为准；38 条新增 INSERT 已在临时表事务中试跑通过（32/6 行，ROLLBACK 无残留） |
 | 冲突保留 J 的字段 | gantry `hex_code`（2 行：id 1897 J `386F23` vs C `386F25`、id 1898 J `396F24` vs C `396F26`）；section `open_date`(85)/`start_pile_no`(53)/`end_pile_no`(82)/`mileage`(79)；toll `open_date`(260)；`zdata_location_dict` 时间精度差异；`ods_yhgl_v_base_org` `big_id`/`load_time` |
 
 **执行结果（WSL `cmt-pg18` → `traffic` schema `jl_data01`）**：
