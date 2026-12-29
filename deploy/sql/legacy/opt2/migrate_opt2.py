@@ -89,6 +89,13 @@ def allocate_ids(conn) -> dict:
     """为 10 张 legacy 表分配雪花 big_id；返回每表数量。"""
     stats = {}
     with conn.cursor() as cur:
+        # backend 合并的 200 行称重流水 datauuid 为 NULL；按整行内容生成确定性业务键，避免 old_key 重复
+        cur.execute("""
+            UPDATE jl_data01.ods_szdn_province_border_vehicle_weight_newstructure t
+               SET datauuid = md5('weight-null:' || row_to_json(t)::text)
+             WHERE t.datauuid IS NULL
+        """)
+        conn.commit()
         cur.execute("TRUNCATE opt2_id_alloc, opt2_id_map")
         for table, key_expr, ts_expr in ALLOC_SPECS:
             cur.execute(
@@ -304,8 +311,9 @@ def transform_weight(conn) -> None:
             for a in arr:
                 w = int(a.get("axleInfo"))
                 if w < 0 or w > 65535:
+                    # backend 合并样本存在负值/超限轴重，按 uint16 边界钳制并计数，保留整行流水
                     bad_axle += 1
-                    raise ValueError(f"axleInfo out of uint16: {w}")
+                    w = 0 if w < 0 else 65535
                 buf += struct.pack(">H", w)
             plate = plate_no.strip() if plate_no else None
             if plate and not PLATE_RE.match(plate):

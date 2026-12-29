@@ -725,6 +725,12 @@ CREATE TABLE IF NOT EXISTS jl_data01.ods_szdn_toll (
     is_access TEXT
 );
 
+-- odsSzdnTollHex
+CREATE TABLE IF NOT EXISTS jl_data01.ods_szdn_toll_hex (
+    entolllanehex TEXT,
+    entollstationid TEXT
+);
+
 -- odsSzdnTollStationIp
 CREATE TABLE IF NOT EXISTS jl_data01.ods_szdn_toll_station_ip (
     id INTEGER PRIMARY KEY,

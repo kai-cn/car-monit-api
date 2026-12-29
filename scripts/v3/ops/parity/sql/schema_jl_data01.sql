@@ -1122,6 +1122,12 @@ CREATE TABLE jl_data01.ods_szdn_toll (
   PRIMARY KEY (id)
 );
 
+DROP TABLE IF EXISTS jl_data01.ods_szdn_toll_hex CASCADE;
+CREATE TABLE jl_data01.ods_szdn_toll_hex (
+  entolllanehex varchar(100),
+  entollstationid varchar(100)
+);
+
 DROP TABLE IF EXISTS jl_data01.ods_szdn_toll_station_ip CASCADE;
 CREATE TABLE jl_data01.ods_szdn_toll_station_ip (
   id int8 NOT NULL,

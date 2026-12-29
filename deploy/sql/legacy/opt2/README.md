@@ -9,7 +9,9 @@
 
 | 文件 | 作用 |
 |---|---|
-| `000_legacy_seed_merge_c.sql` | legacy 种子合并补丁：以 J（`jl_data01`）为主基准，补入 C（`carmonitdb.sql` 早期快照）独有的 32 条门架（`ods_szdn_gantry` id 1912~1943）+ 6 条收费站（`ods_szdn_toll` id 621~626），同 id 字段冲突保持 J 不变，`ON CONFLICT (id) DO NOTHING` 幂等 |
+| `000_legacy_seed_merge_c.sql` | legacy 种子合并补丁：以 J（`jl_data01`）为主基准，补入 C（`carmonitdb.sql` 早期快照）独有的 32 条门架（`ods_szdn_gantry` id 1912~1943）+ 6 条收费站（`ods_szdn_toll` id 621~626），同 id 字段冲突保持 J 不变，`ON CONFLICT (id) DO NOTHING` 幂等（历史脚本） |
+| `010_sync_backend_base_20261229.sql` | 以 backend `carmonitdb-2026-12-29` 导出为准覆盖 API 基础表：`ods_szdn_gantry` 1558、`ods_szdn_toll` 327、`ods_szdn_section` 85、`ods_yhgl_v_base_org` 481、`dwd_lczt_fwqjcxx` 218；新增 `ods_szdn_toll_hex` 1764 行；与 `docs/jl_data01-2026-12-29.sql` 保持一致，幂等可重复执行 |
+| `011_merge_backend_flow_20261229.sql` | 合并 backend `carmonitdb-2026-12-29` 中与 API legacy 流水表非子集的 4 张流水表数据：`snapshot_flow_addcode` +200、`provcapture` +200、`stationcapture` +200、`province_border_vehicle_weight` +200，共 +800 行；backend 其余流水表经逐行比对均为 API 子集，不重复写入；幂等可重复执行 |
 | `008_seed_merge_newmodel_sync.sql` | 将合并后的 legacy 门架/收费站增量同步到新模型 `dim_toll`/`dim_gantry`/`dim_location`：保留既有 smallint 代理键 ID（避免事实表引用错位），按 002 优先级刷新既有行属性，缺失码以 `max(id)+1` 追加，可重复执行 |
 | `001_shadow_ddl.sql` | 元数据表（`opt2_*`）、雪花编解码函数、`opt2_ip2int/opt2_hex2bigint`、8 张 `dim_*`、11 张 `*_opt2` 影子表 + 索引 + `zdata_trail_fitting_opt2` 日分区（按 legacy extime 范围自动建 59 个日分区 + default）。可重复执行（先 DROP 影子对象） |
 | `002_dict_seed.sql` | 字典种子：`dim_road/section/org/toll/gantry/service_area/obu/location`（维表 ∪ 事实表码/名称对 ∪ 兜底补码）+ `opt2_code_map`（13 个枚举域） |

@@ -590,6 +590,12 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_toll" (
 )
 ;
 
+CREATE TABLE IF NOT EXISTS "ods_szdn_toll_hex" (
+  "entolllanehex" varchar(100),
+  "entollstationid" varchar(100)
+)
+;
+
 CREATE TABLE IF NOT EXISTS "ods_szdn_toll_station_ip" (
   "id" integer NOT NULL,
   "toll_code" varchar(64) NOT NULL,
