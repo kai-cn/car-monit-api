@@ -110,47 +110,50 @@ public final class Opt2OdsMapper {
             archiveTopicCodes.clear();
 
             try (java.sql.Statement st = conn.createStatement()) {
-                try (ResultSet rs = st.executeQuery("SELECT gantry_id, gantry_code, device_ip, lon, lat FROM "
-                        + schema + ".dim_gantry")) {
+                // 维表一律取真实 ODS 基础表主键（009 起统一为 id 整数），不再读 dim_* 合成代理键
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT g.id, g.gantry_code, g.lon, g.lat, ip.ip FROM " + schema + ".ods_szdn_gantry g "
+                        + "LEFT JOIN LATERAL (SELECT ip FROM " + schema + ".ods_szdn_gantry_ip ip "
+                        + "WHERE ip.gantry_code = g.gantry_code ORDER BY ip.id LIMIT 1) ip ON true")) {
                     while (rs.next()) {
                         int id = rs.getInt(1);
                         String code = rs.getString(2);
-                        Integer ip = rs.getObject(3) == null ? null : rs.getInt(3);
                         if (code != null) {
                             gantryByCode.put(code, id);
                         }
+                        Integer ip = ip2int(rs.getString(5));
                         if (ip != null) {
-                            gantryByIp.put(ip, id);
+                            gantryByIp.putIfAbsent(ip, id);
                         }
-                        Integer lon = rs.getObject(4) == null ? null : rs.getInt(4);
-                        Integer lat = rs.getObject(5) == null ? null : rs.getInt(5);
+                        Integer lon = parseCoord(rs.getString(3));
+                        Integer lat = parseCoord(rs.getString(4));
                         if (lon != null && lat != null) {
                             gantryLonLat.put(id, new int[]{lon, lat});
                         }
                     }
                 }
-                try (ResultSet rs = st.executeQuery("SELECT road_code, road_id FROM " + schema + ".dim_road")) {
-                    while (rs.next()) {
-                        if (rs.getString(1) != null) {
-                            roadByCode.put(rs.getString(1), rs.getInt(2));
-                        }
-                    }
-                }
-                try (ResultSet rs = st.executeQuery("SELECT section_code, section_id FROM " + schema + ".dim_section")) {
+                // road：ODS 目前没有 road 主表，road_id 暂不映射（保持 null），需先补 ODS road 主数据
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT section_code, id FROM " + schema + ".ods_szdn_section")) {
                     while (rs.next()) {
                         if (rs.getString(1) != null) {
                             sectionByCode.put(rs.getString(1), rs.getInt(2));
                         }
                     }
                 }
-                try (ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
+                // toll：toll_code 与 legacy 出入口 state_code / hex_code 都映射到同一个 ODS 主键
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT id, toll_code, state_code, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
                     while (rs.next()) {
-                        if (rs.getString(1) != null) {
-                            tollByCode.put(rs.getString(1), rs.getInt(2));
-                        }
+                        int id = rs.getInt(1);
+                        putIfAbsent(tollByCode, rs.getString(2), id);
+                        putIfAbsent(tollByCode, rs.getString(3), id);
+                        putIfAbsent(tollByCode, rs.getString(4), id);
+                        putIfAbsent(tollByCode, rs.getString(5), id);
                     }
                 }
-                try (ResultSet rs = st.executeQuery("SELECT org_code, org_id FROM " + schema + ".dim_org")) {
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT org_code, id FROM " + schema + ".ods_yhgl_v_base_org")) {
                     while (rs.next()) {
                         int id = rs.getInt(2);
                         if (rs.getString(1) != null) {
@@ -159,37 +162,49 @@ public final class Opt2OdsMapper {
                         orgById.put(id, id);
                     }
                 }
-                try (ResultSet rs = st.executeQuery("SELECT obu_id, obu_sn FROM " + schema + ".dim_obu")) {
-                    while (rs.next()) {
-                        int id = rs.getInt(1);
-                        if (rs.getString(2) != null) {
-                            obuBySn.put(rs.getString(2), id);
-                        }
-                        obuById.put(id, id);
-                    }
-                }
+                // OBU：ODS 无 OBU 主表，不再从 dim_obu 取 seed 反推键；obu_id 保持 null
                 try (ResultSet rs = st.executeQuery(
-                        "SELECT service_code, service_id, ip_address FROM " + schema + ".dim_service_area")) {
+                        "SELECT service_code, id FROM " + schema + ".ods_szdn_service")) {
                     while (rs.next()) {
                         if (rs.getString(1) != null) {
                             serviceByCode.put(rs.getString(1), rs.getInt(2));
                         }
-                        Integer ip = rs.getObject(3) == null ? null : rs.getInt(3);
-                        if (ip != null) {
-                            serviceByIp.put(ip, rs.getInt(2));
+                    }
+                }
+                try (ResultSet rs = st.executeQuery(
+                        "SELECT raw_code, standard_code FROM " + schema + ".zdata_location_dict "
+                        + "WHERE raw_code LIKE 'serviceip:%'")) {
+                    while (rs.next()) {
+                        String raw = rs.getString(1);
+                        String std = rs.getString(2);
+                        Integer serviceId = std == null ? null : serviceByCode.get(std);
+                        if (raw == null || serviceId == null) {
+                            continue;
+                        }
+                        int colon = raw.indexOf(':');
+                        if (colon >= 0 && colon + 1 < raw.length()) {
+                            Integer ip = ip2int(raw.substring(colon + 1).trim());
+                            if (ip != null) {
+                                serviceByIp.putIfAbsent(ip, serviceId);
+                            }
                         }
                     }
                 }
                 try (ResultSet rs = st.executeQuery(
-                        "SELECT location_code, name, location_id FROM " + schema + ".dim_location")) {
+                        "SELECT id, raw_code, standard_code, name FROM " + schema + ".zdata_location_dict")) {
                     while (rs.next()) {
-                        String code = rs.getString(1);
-                        String name = rs.getString(2);
-                        if (code != null && !locByCode.containsKey(code)) {
-                            locByCode.put(code, rs.getInt(3));
+                        int id = rs.getInt(1);
+                        String raw = rs.getString(2);
+                        String code = rs.getString(3);
+                        String name = rs.getString(4);
+                        if (raw != null) {
+                            locByCode.putIfAbsent(raw, id);
                         }
-                        if (name != null && !locByName.containsKey(name)) {
-                            locByName.put(name, rs.getInt(3));
+                        if (code != null) {
+                            locByCode.putIfAbsent(code, id);
+                        }
+                        if (name != null) {
+                            locByName.putIfAbsent(name, id);
                         }
                     }
                 }
@@ -663,7 +678,7 @@ public final class Opt2OdsMapper {
         return a;
     }
 
-    /** 解析位置字符串为 dim_location.location_id（兼容 gantry:/station:/bwlocation: 等前缀）。 */
+    /** 解析位置字符串为 zdata_location_dict.id（兼容 gantry:/station:/bwlocation: 等前缀）。 */
     public static Integer resolveLocationId(Dictionaries dict, String locationRef) {
         if (locationRef == null || locationRef.trim().isEmpty()) {
             return null;
@@ -1075,6 +1090,23 @@ public final class Opt2OdsMapper {
         }
         return BigDecimal.valueOf(v).setScale(6, RoundingMode.HALF_UP)
                 .movePointRight(6).intValue();
+    }
+
+    private static Integer parseCoord(String v) {
+        if (v == null || v.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return scaleCoord(Double.parseDouble(v.trim()));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static void putIfAbsent(Map<String, Integer> map, String key, int value) {
+        if (key != null && !key.trim().isEmpty()) {
+            map.putIfAbsent(key.trim(), value);
+        }
     }
 
     private static Double l(Object v) {

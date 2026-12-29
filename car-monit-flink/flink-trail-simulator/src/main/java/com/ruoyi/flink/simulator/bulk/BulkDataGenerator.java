@@ -1517,7 +1517,7 @@ public class BulkDataGenerator {
         }
     }
 
-    /** 加载 opt2 映射字典（dim_* / opt2_code_map）、4 张 ext 表结构、收费站与位置映射。 */
+    /** 加载 opt2 映射字典（真实 ODS 主表 / opt2_code_map）、4 张 ext 表结构、收费站与位置映射。 */
     private Opt2Context loadOpt2Context() throws Exception {
         try (Connection conn = DriverManager.getConnection(jdbcUrl, user, password)) {
             Opt2OdsMapper.Dictionaries dict = Opt2OdsMapper.Dictionaries.load(conn, schema);
@@ -1535,23 +1535,19 @@ public class BulkDataGenerator {
                 }
             }
             Map<String, Integer> tollByCode = new HashMap<String, Integer>();
+            // ODS 无 OBU 主表，不再从 dim_obu 取 seed 反推键；obu_id 保持 null
             List<String> obuSns = new ArrayList<String>();
-            try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT obu_sn FROM " + schema + ".dim_obu")) {
-                while (rs.next()) {
-                    if (rs.getString(1) != null) {
-                        obuSns.add(rs.getString(1));
-                    }
-                }
-            } catch (SQLException e) {
-                LOG.warn("dim_obu 不可用，obusn 退回随机串（obu_id 将为 NULL）: {}", e.getMessage());
-            }
             VehicleProfile.setObuSnPool(obuSns);
             try (Statement st = conn.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT toll_code, toll_id FROM " + schema + ".dim_toll")) {
+                 ResultSet rs = st.executeQuery(
+                         "SELECT id, toll_code, state_code, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
                 while (rs.next()) {
-                    if (rs.getString(1) != null) {
-                        tollByCode.put(rs.getString(1), rs.getInt(2));
+                    int id = rs.getInt(1);
+                    for (int i = 2; i <= 5; i++) {
+                        String code = rs.getString(i);
+                        if (code != null && !code.trim().isEmpty()) {
+                            tollByCode.putIfAbsent(code.trim(), id);
+                        }
                     }
                 }
             }
@@ -1561,19 +1557,27 @@ public class BulkDataGenerator {
                     new HashMap<String, TrailPointBinaryCodec.ResolvedLocation>();
             try (Statement st = conn.createStatement();
                  ResultSet rs = st.executeQuery(
-                         "SELECT location_code, name, location_id, lon, lat FROM " + schema + ".dim_location")) {
+                         "SELECT id, raw_code, standard_code, name, longitude, latitude FROM "
+                         + schema + ".zdata_location_dict")) {
                 while (rs.next()) {
-                    String code = rs.getString(1);
-                    String name = rs.getString(2);
-                    Integer lon = rs.getObject(4) == null ? null : rs.getInt(4);
-                    Integer lat = rs.getObject(5) == null ? null : rs.getInt(5);
+                    int id = rs.getInt(1);
+                    String raw = rs.getString(2);
+                    String code = rs.getString(3);
+                    String name = rs.getString(4);
+                    Integer lon = rs.getObject(5) == null ? null
+                            : (int) Math.round(rs.getDouble(5) * 1000000D);
+                    Integer lat = rs.getObject(6) == null ? null
+                            : (int) Math.round(rs.getDouble(6) * 1000000D);
                     TrailPointBinaryCodec.ResolvedLocation loc =
-                            new TrailPointBinaryCodec.ResolvedLocation(rs.getInt(3), lon, lat);
-                    if (code != null && !locByCode.containsKey(code)) {
-                        locByCode.put(code, loc);
+                            new TrailPointBinaryCodec.ResolvedLocation(id, lon, lat);
+                    if (raw != null && !raw.trim().isEmpty()) {
+                        locByCode.putIfAbsent(raw.trim(), loc);
                     }
-                    if (name != null && !locByName.containsKey(name)) {
-                        locByName.put(name, loc);
+                    if (code != null && !code.trim().isEmpty()) {
+                        locByCode.putIfAbsent(code.trim(), loc);
+                    }
+                    if (name != null && !name.trim().isEmpty()) {
+                        locByName.putIfAbsent(name.trim(), loc);
                     }
                 }
             }

@@ -3,7 +3,7 @@
  *              1) produce：按速率向 Kafka 持续产生多源流水（含重复投递/迟到投递注入）；
  *              2) iotda：把流水经 MQTT 上报到真实 IoTDA，走「设备→规则引擎→AMQP」云端链路；
  *              3) dump-network：导出路网 JSON，供 Flink 字典与前端地图预览复用；
- *              4) seed-dictionary：把路网写入 GaussDB 基础表，供 API 查询与字典加载；
+ *              4) seed-dictionary：校验路网编码全部来自真实 ODS 基础表（不再写入合成字典）；
  *              5) mutate / bulk：变更模拟与批量造数；
  *              6) demo（兼容别名 live）：演示模式，按 --rate 直写 ODS 与轨迹表（不经过 Kafka/Flink 真实链路）。
  * @author deepseek-v4.1-flash
@@ -67,6 +67,13 @@ public final class SimulatorCli {
 
         RoadNetwork network = loadNetwork(options, mode);
 
+        // 任何会写库/产流的模式，只要提供 jdbc-url，就校验网络编码确实来自真实 ODS 基础表
+        if (!"dump-network".equals(mode) && !"seed-dictionary".equals(mode)
+                && options.get("jdbc-url") != null && !options.get("jdbc-url").trim().isEmpty()) {
+            new DictionarySeeder(options.get("jdbc-url"), options.get("jdbc-user"),
+                    options.getOrDefault("jdbc-password", "")).validate(network);
+        }
+
         if ("dump-network".equals(mode)) {
             String path = options.getOrDefault("dump-network", "road-network.json");
             dumpNetwork(network, path);
@@ -77,8 +84,8 @@ public final class SimulatorCli {
 
         if ("seed-dictionary".equals(mode)) {
             int count = new DictionarySeeder(options.get("jdbc-url"), options.get("jdbc-user"),
-                    options.getOrDefault("jdbc-password", "")).seed(network);
-            LOG.info("字典已写入数据库，共 {} 条", count);
+                    options.getOrDefault("jdbc-password", "")).validate(network);
+            LOG.info("真实 ODS 字典校验通过，共 {} 个键（未写库）", count);
             return;
         }
 
@@ -599,10 +606,9 @@ public final class SimulatorCli {
     /**
      * 加载路网。
      *
-     * <p>优先级：{@code --network=<json>} &gt; {@code --network-source=db|synthetic|auto}。
-     * {@code auto} 在提供 {@code --jdbc-url} 且不是 seed-dictionary/dump-network 时优先从真实字典表加载，
-     * 这样生成的流水/轨迹使用库里真实的门架/收费站/路段编码与经纬度，前端门架牌识流水与历史轨迹才能画出轨迹线；
-     * 加载失败或字典为空时自动回退到合成路网。</p>
+     * <p>造数器只能使用真实 ODS 键：除 {@code dump-network} 外不再回退合成路网。
+     * 优先级：{@code --network=<json>} &gt; {@code --network-source=db|auto}；
+     * {@code synthetic} 仅允许 {@code dump-network} 导出离线路网文件。</p>
      */
     private static RoadNetwork loadNetwork(Map<String, String> options, String mode) {
         String path = options.get("network");
@@ -614,24 +620,34 @@ public final class SimulatorCli {
             }
         }
         String source = options.getOrDefault("network-source", "auto").trim().toLowerCase(java.util.Locale.ROOT);
-        boolean seedOrDump = "seed-dictionary".equals(mode) || "dump-network".equals(mode);
-        boolean wantDb = "db".equals(source) || ("auto".equals(source) && !seedOrDump
-                && options.get("jdbc-url") != null && !options.get("jdbc-url").trim().isEmpty());
+        if ("synthetic".equals(source) && !"dump-network".equals(mode)) {
+            throw new IllegalArgumentException("造数器只能使用真实 ODS 键，禁止合成路网（--network-source=synthetic 仅用于 dump-network）");
+        }
+        boolean wantDb = "db".equals(source) || "auto".equals(source)
+                || (!"dump-network".equals(mode) && options.get("jdbc-url") != null
+                    && !options.get("jdbc-url").trim().isEmpty());
         if (wantDb) {
+            if (options.get("jdbc-url") == null || options.get("jdbc-url").trim().isEmpty()) {
+                if ("dump-network".equals(mode)) {
+                    return RoadNetworkFactory.build(Long.parseLong(options.getOrDefault("seed", "20261202")));
+                }
+                throw new IllegalArgumentException("造数器只能使用真实 ODS 键：必须提供 --jdbc-url 加载真实 ODS 字典，或 --network=<真实路网.json>");
+            }
             try {
                 RoadNetwork fromDb = DbRoadNetworkLoader.load(options.get("jdbc-url"), options.get("jdbc-user"),
                         options.getOrDefault("jdbc-password", ""), options.getOrDefault("schema", "jl_data01"));
                 if (fromDb != null) {
                     return fromDb;
                 }
+                throw new IllegalArgumentException("真实 ODS 字典为空或数据不足，拒绝回退合成路网");
             } catch (Exception e) {
-                if ("db".equals(source)) {
-                    throw new IllegalArgumentException("从数据库加载路网失败: " + e.getMessage(), e);
-                }
-                LOG.warn("从数据库加载路网失败，回退合成路网: {}", e.getMessage());
+                throw new IllegalArgumentException("从真实 ODS 加载路网失败: " + e.getMessage(), e);
             }
         }
-        return RoadNetworkFactory.build(Long.parseLong(options.getOrDefault("seed", "20261202")));
+        if ("dump-network".equals(mode)) {
+            return RoadNetworkFactory.build(Long.parseLong(options.getOrDefault("seed", "20261202")));
+        }
+        throw new IllegalArgumentException("造数器只能使用真实 ODS 键：请使用 --network-source=db 或 --network=<真实路网.json>");
     }
 
     private static void dumpNetwork(RoadNetwork network, String path) throws Exception {

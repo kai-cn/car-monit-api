@@ -1,0 +1,51 @@
+input=docs/jl_data01-26-02-11.sql
+
+=== 1. ODS/字典基础表 ===
+ods_szdn_gantry          gantry_code    rows=1558  distinct=1558 
+ods_szdn_gantry          hex_code       rows=1558  distinct=1516 
+ods_szdn_toll            toll_code      rows=327   distinct=327  
+ods_szdn_toll            state_code     rows=327   distinct=327  
+ods_szdn_toll            hex_code       rows=16    distinct=16   
+ods_szdn_section         section_code   rows=85    distinct=85   
+ods_szdn_service         service_code   rows=218   distinct=109  
+ods_yhgl_v_base_org      org_code       rows=481   distinct=481  
+zdata_location_dict      standard_code  rows=1637  distinct=1305 
+zdata_location_dict      raw_code       rows=1644  distinct=1644 
+
+=== 2. 收费流水 fee_records ===
+fee.gantryid 缺失 ODS gantry_code: distinct=5 rows=6 {'G005636022002510010': 1, 'G006036032000120010': 1, 'G007236030002210010': 2, 'G007236030002220010': 1, 'G006036032003710010': 1}
+fee.gantryhex 缺失 ODS gantry.hex_code: distinct=7 rows=21 {'390F26': 11, '386925': 1, '397802': 1, '387525': 2, '397526': 1, '38783D': 1, '380F25': 4}
+fee.gantryid 存在但 ODS hex_code 缺失的行数=15
+fee.entollstationhex distinct=234，命中 ODS toll.hex_code=0（ODS toll.hex_code 仅 16 个）
+
+=== 3. 出入口/轨迹站编码 vs ods_szdn_toll.state_code ===
+fee_station_enter.entollstationid: rows=317 distinct=141 命中 state_code=139 缺失 distinct=2 rows=5
+  missing=['G0045360020090', 'S0036360110080']
+  分类: invalid=0 gantry=0 loc_std=0 other=2
+fee_station_exit.entollstationid: rows=270 distinct=32 命中 state_code=23 缺失 distinct=9 rows=208
+  missing=['-1', '0', 'G0004440030190', 'G0015350060040', 'G0045420010090', 'G004E440010120', 'G1517350010040', 'S0073440010110', 'S0086440010180']
+  分类: invalid=2 gantry=0 loc_std=0 other=7
+fee_station_exit.extollstationid: rows=270 distinct=28 命中 state_code=28 缺失 distinct=0 rows=0
+trail_fitting.entollstationid: rows=682 distinct=223 命中 state_code=117 缺失 distinct=106 rows=151
+  missing=['G0002320050030', 'G0003340020050', 'G0003340070020', 'G0003350060010', 'G0004410020160', 'G0015330110100', 'G0015330170010', 'G0015440090040', 'G0025330020010', 'G0025330020050', 'G0025330020160', 'G0025350020010', 'G0025350040050', 'G0025440050030', 'G0025440050040', 'G0025440050120', 'G0025440060010', 'G0025440070070', 'G0035340060030', 'G0035340070020']
+  分类: invalid=0 gantry=9 loc_std=9 other=97
+trail_fitting.extollstationid: rows=682 distinct=201 命中 state_code=181 缺失 distinct=20 rows=46
+  missing=['G003536007000120020', 'G004536014000120010', 'G004536014000120020', 'G005636023000120010', 'G005636023000120020', 'G005636023002210010', 'G006036025000120010', 'G006036025000120020', 'G0060360250150', 'G007036013002410010', 'G007036013002410020', 'G007236030000120010', 'G007636027001510010', 'G007636036000120010', 'G060N36037001510010', 'G151736040000510010', 'G151736057000120020', 'S0036360110080', 'S004136053000710020', 'S008936041000120010']
+  分类: invalid=0 gantry=18 loc_std=18 other=2
+
+=== 4. 抓拍 snapshot code ===
+snapshot.gantrycode->gantry_code: rows=900 distinct=249 missing_distinct=0 rows_missing=0
+snapshot.hexcode->gantry_hex: rows=900 distinct=246 missing_distinct=0 rows_missing=0
+snapshot.sectioncode->section_code: rows=900 distinct=48 missing_distinct=0 rows_missing=0
+snapshot.tollcode->toll_code: rows=900 distinct=129 missing_distinct=0 rows_missing=0
+snapshot.orgcode->org_code: rows=900 distinct=11 missing_distinct=0 rows_missing=0
+snapshot.roadcode->section.road_code: rows=900 distinct=26 missing_distinct=0 rows_missing=0
+
+=== 5. 轨迹 location code vs zdata_location_dict ===
+trail_tracks.enter_locationcode: rows=472 distinct=30 missing_distinct=0 rows_missing=0
+trail_tracks.exit_locationcode: rows=472 distinct=43 missing_distinct=0 rows_missing=0
+
+=== 6. 结构性缺口 ===
+ODS 无 road 主表：ods_szdn_road 不存在；snapshot.roadcode 依赖 ods_szdn_section.road_code
+ODS 无 OBU 主表；fee_records.obusn 为交易级字段，不应从 seed 建 dim_obu
+ods_szdn_service 行数=218，distinct service_code=109（有重复行）
