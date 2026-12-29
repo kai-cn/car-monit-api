@@ -8,6 +8,8 @@
 
 | 文件 | 作用 |
 |---|---|
+| `000_legacy_seed_merge_c.sql` | legacy 种子合并补丁：以 J（`jl_data01`）为主基准，补入 C（`carmonitdb.sql` 早期快照）独有的 32 条门架（`ods_szdn_gantry` id 1912~1943）+ 6 条收费站（`ods_szdn_toll` id 621~626），同 id 字段冲突保持 J 不变，`ON CONFLICT (id) DO NOTHING` 幂等 |
+| `008_seed_merge_newmodel_sync.sql` | 将合并后的 legacy 门架/收费站增量同步到新模型 `dim_toll`/`dim_gantry`/`dim_location`：保留既有 smallint 代理键 ID（避免事实表引用错位），按 002 优先级刷新既有行属性，缺失码以 `max(id)+1` 追加，可重复执行 |
 | `001_shadow_ddl.sql` | 元数据表（`opt2_*`）、雪花编解码函数、`opt2_ip2int/opt2_hex2bigint`、8 张 `dim_*`、11 张 `*_opt2` 影子表 + 索引 + `zdata_trail_fitting_opt2` 日分区（按 legacy extime 范围自动建 59 个日分区 + default）。可重复执行（先 DROP 影子对象） |
 | `002_dict_seed.sql` | 字典种子：`dim_road/section/org/toll/gantry/service_area/obu/location`（维表 ∪ 事实表码/名称对 ∪ 兜底补码）+ `opt2_code_map`（13 个枚举域） |
 | `003_transform_ods.sql` | 8 张 ODS/Outbox 表 SQL 变换（addcode/prov/station/fee/enter/exit/cxzt/outbox），按 `opt2_id_alloc` 关联雪花 `big_id`，未映射项写 `opt2_unmapped` |
@@ -70,3 +72,27 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -v ON_ERROR_STOP=1 -f 006_colum
 > 基准小数部分全为 0，整数化无损）；ext 表数字/金额列由 `numeric` 统一整数化与主表对齐，
 > 仅 `balance_after`/`balance_before`/`card_fee_sum_after`/`card_fee_sum_before` 因 max `4,294,967,295.00` 超 int4 用 `bigint`。
 > 比例/坐标缩放列维持原口径（`fee_rate`/`load_rate` ×10000、`lon`/`lat` ×1000000，非金额）。
+
+## legacy 种子数据合并记录（2026-12-29）
+
+> @author Tencent Hunyuan Hy
+> @date 2026-12-29 18:55:00
+
+**口径**：以 J（`docs/jl_data01-26-11-30.sql`，即 `traffic.jl_data01` 基准）为主；C（早期 legacy 快照 `carmonitdb.sql`）中与 J 无交集的数据（按主键 `id` 判定）补入 J；同 `id` 字段值冲突保留 J 不改。
+
+| 项 | 结果 |
+|---|---|
+| C 独有数据 | 仅 2 张表：`ods_szdn_gantry` 32 行（id 1912~1943，G76/S81 门架）、`ods_szdn_toll` 6 行（id 621~626，S81 收费站，`open_date` 为 NULL）；其余表 C 独有行 = 0、C 独有非空字段 = 0 |
+| 补入方式 | `000_legacy_seed_merge_c.sql`：`INSERT ... ON CONFLICT (id) DO NOTHING`（幂等）；同时以同样行追加进权威基准 dump `docs/jl_data01-26-11-30.sql`（头部注释标注合并基准），重建基准即含合并结果 |
+| 冲突保留 J 的字段 | gantry `hex_code`（2 行：id 1897 J `386F23` vs C `386F25`、id 1898 J `396F24` vs C `396F26`）；section `open_date`(85)/`start_pile_no`(53)/`end_pile_no`(82)/`mileage`(79)；toll `open_date`(260)；`zdata_location_dict` 时间精度差异；`ods_yhgl_v_base_org` `big_id`/`load_time` |
+
+**执行结果（WSL `cmt-pg18` → `traffic` schema `jl_data01`）**：
+
+1. 执行 `000_legacy_seed_merge_c.sql`：`ods_szdn_gantry` 1526 → 1558（+32），`ods_szdn_toll` 321 → 327（+6）；重复执行 `INSERT 0 0`（幂等）。
+2. 新模型同步（`008_seed_merge_newmodel_sync.sql`）——未直接重跑 `002_dict_seed.sql` 的原因：002 按 `row_number() over (order by code)` 整表发号并整表 INSERT，切名后的事实表已只保存 smallint 代理键（无原始 code 列），重跑会使既有维表 ID 偏移、事实引用错位且维表主键冲突。因此 008 采用「保留既有 ID + 按 002 优先级（`ods_szdn_*` 为 prio 1）刷新既有行 + 缺失码 `max(id)+1` 追加」的幂等增量口径：
+   - `dim_toll`：912 → 917；既有 1 行按 prio 1 刷新（id 788 `S0081360050030`：名称 `江西崇义南站`→`崇义南收费站`、`org_id` 补 421、`source` `trail_exit`→`ods_szdn_toll`）；新增 5 行 id 913~917（`S0081360040010` 黄坑 / `S0081360040020` 左安 / `S0081360050010` 水岩 / `S0081360050020` 阳明湖 / `S0081360050040` 浮江）。
+   - `dim_gantry`：1551 → 1563；既有 20 行（原来自 `zdata_location_dict`）按 prio 1 刷新：补 `hex_code` 18 行、`pile_no` 恢复 `Kxxx+xxx` 格式 20 行，ID 与 `device_ip` 不变；新增 12 行 id 1552~1563（原 J 与 location_dict 均无的站前/虚拟门架，`S0081360050002*/0004*/0007*/0009*`、`S0081360040002*/0004*`，`toll_id` 关联上一步新增收费站）。
+   - `dim_location`：2298 → 2310；按 002 §8.2 口径追加 `dim_gantry` 未收录的 12 个门架码，id 2300~2311。6 个新增收费站未补入 `dim_location`（与 002 原口径一致：只有 `zdata_location_dict` 里的 toll 才进 `dim_location`，基线中另有 11 个 legacy 收费站同样不在该表）。
+   - 事实表（`ods_lwzxsfsj_fee_records_01` 100000、`ods_rt_szdn_snapshot_flow_addcode` 120000、`ods_lwzxsfsj_fee_station_enter_01` 15000）行数未变，既有引用不受影响。
+3. 复核：`000` 与 `008` 二次执行均为 `0 行` 变更；legacy 门架/收费站到 `dim_gantry`/`dim_toll` 孤儿数 = 0；32 个新增门架均能在 `dim_gantry` 与 `dim_location` 命中，6 个新增收费站均能在 `dim_toll` 命中，门架→收费站 `toll_id` 引用一致数 = 0 异常。
+
