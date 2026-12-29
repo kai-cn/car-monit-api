@@ -230,16 +230,13 @@ public class EventFactory {
                     addGantryCapture(events, plan, point, random, now);
                 }
                 if (need(needed, StateType.FEE_RECORD)) {
-                    emitSuspiciousAwareFee(events, plan, point, random, now, 1.0D);
+                    emitSuspiciousAwareFee(events, plan, point, random, now);
                 }
                 if (need(needed, StateType.PROV_CAPTURE)
                         && provCaptured(plan.getVehicle().getPlateCore(), point.getGantry().getCode(), point.getTime())) {
                     addProvCapture(events, plan, point, random, now);
                 }
-                double weighRate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
-                        || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
-                        ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
-                if (need(needed, StateType.BORDER_WEIGHING) && random.nextDouble() < weighRate) {
+                if (need(needed, StateType.BORDER_WEIGHING) && weighSampled(plan, point)) {
                     addBorderWeighing(events, plan, point, random, now);
                 }
                 break;
@@ -249,36 +246,39 @@ public class EventFactory {
                     addGantryCapture(events, plan, point, random, now);
                 }
                 if (need(needed, StateType.FEE_RECORD)) {
-                    emitSuspiciousAwareFee(events, plan, point, random, now, FEE_RECORD_RATE);
+                    emitSuspiciousAwareFee(events, plan, point, random, now);
                 }
                 break;
         }
     }
 
+    /**
+     * 按确定性判定产出计费交易：是否产出由 {@link #feeRecordEmitted} 决定（轨迹点构造共用同一判定），
+     * 本方法只负责决定「少报轴数」与字段填充，不再消费随机数做抽样。
+     */
     private void emitSuspiciousAwareFee(List<SimEvent> events, TripPlan plan, TripPoint point,
-                                        Random random, Instant now, double baseRate) {
-        int mode = suspiciousModeForTrip(plan);
-        if (mode == 1) {
-            return; // 全程屏蔽：只产生牌识抓拍，不产生门架交易
-        }
-        int pointHash = (int) ((point.getTime().getEpochSecond() ^ (point.getGantry().getCode().hashCode() * 31L)) & 0x7fffffffL);
-        int axle = plan.getVehicle().getAxleCount();
-        if (mode == 2) {
-            // 部分屏蔽 + 少轴：仅 40% 门架出交易，其中一部分少报轴数
-            if (pointHash % 100 >= 40) {
-                return;
-            }
-            int declaredAxle = (pointHash % 3 == 0 && axle > 2) ? Math.max(2, axle - 2) : axle;
-            addFeeRecord(events, plan, point, random, now, declaredAxle);
+                                        Random random, Instant now) {
+        if (!feeRecordEmitted(plan, point)) {
             return;
         }
-        if (random.nextDouble() < baseRate) {
-            int declaredAxle = (mode == 3 && pointHash % 100 >= 50 && axle >= 4) ? (axle - 2) : axle;
-            addFeeRecord(events, plan, point, random, now, declaredAxle);
+        int mode = suspiciousMode(plan);
+        int pointHash = pointHashOf(point);
+        int axle = plan.getVehicle().getAxleCount();
+        int declaredAxle = axle;
+        if (mode == 2 && pointHash % 3 == 0 && axle > 2) {
+            declaredAxle = Math.max(2, axle - 2);
+        } else if (mode == 3 && pointHash % 100 >= 50 && axle >= 4) {
+            declaredAxle = axle - 2;
         }
+        addFeeRecord(events, plan, point, random, now, declaredAxle);
     }
 
     private int suspiciousModeForTrip(TripPlan plan) {
+        return suspiciousMode(plan);
+    }
+
+    /** 行程级可疑模式（0 正常 / 1 屏蔽 / 2 部分屏蔽+少轴 / 3 后半段少轴），按车牌+入口时间确定性抽样。 */
+    public static int suspiciousMode(TripPlan plan) {
         if (SUSPICIOUS_RATE <= 0.0D) {
             return 0;
         }
@@ -316,6 +316,56 @@ public class EventFactory {
     public static boolean provCaptured(String plateKey, String gantryCode, Instant time) {
         String key = plateKey + "|" + gantryCode + "|" + time.getEpochSecond();
         return Math.floorMod(key.hashCode(), 100) < PROV_CAPTURE_PCT;
+    }
+
+    /** 行程点内容哈希（不含随机量），用于门架交易/称重的确定性抽样。 */
+    private static int pointHashOf(TripPoint point) {
+        return (int) ((point.getTime().getEpochSecond()
+                ^ (point.getGantry().getCode().hashCode() * 31L)) & 0x7fffffffL);
+    }
+
+    /**
+     * 确定性 [0,1) 抽样值：由「盐 + 车牌 + 门架 + 基准时间」哈希得到。
+     *
+     * <p>用内容哈希取代 {@code random.nextDouble()}，使「轨迹点是否构造」与「流水是否产生」
+     * 用同一判定，重放/多线程下完全可复现，且不会出现「轨迹点有、流水无」的缺口。</p>
+     */
+    public static double deterministicUnit(String salt, String plateKey, TripPoint point) {
+        String key = salt + "|" + plateKey + "|" + point.getGantry().getCode()
+                + "|" + point.getTime().getEpochSecond();
+        return Math.floorMod(key.hashCode(), 10000) / 10000.0D;
+    }
+
+    /**
+     * 该行程点是否产生门架计费交易（FeeRecord）。
+     *
+     * <p>与 {@link #buildPointInternal} 的判定完全一致：轨迹侧构造 FeeRecord 点前也调用本方法，
+     * 保证 8 类轨迹点与 8 张流水表 1:1 对齐（68 号 §6 P1-5）。</p>
+     */
+    public static boolean feeRecordEmitted(TripPlan plan, TripPoint point) {
+        int mode = suspiciousMode(plan);
+        if (mode == 1) {
+            return false; // 全程屏蔽：只产生牌识抓拍，不产生门架交易
+        }
+        if (mode == 2) {
+            // 部分屏蔽 + 少轴：仅 40% 门架出交易
+            return pointHashOf(point) % 100 < 40;
+        }
+        double rate = point.getKind() == TripPoint.Kind.BORDER ? 1.0D : FEE_RECORD_RATE;
+        return deterministicUnit("fee", plan.getVehicle().getPlateCore(), point) < rate;
+    }
+
+    /** 该省界点是否产生称重流水（货车必检 85%、客车抽检 15%），确定性抽样。 */
+    public static boolean weighSampled(TripPlan plan, TripPoint point) {
+        double rate = plan.getVehicle().getCategory() == VehicleProfile.Category.HEAVY_TRUCK
+                || plan.getVehicle().getCategory() == VehicleProfile.Category.LIGHT_TRUCK
+                ? TRUCK_WEIGH_RATE : CAR_WEIGH_RATE;
+        return deterministicUnit("weigh", plan.getVehicle().getPlateCore(), point) < rate;
+    }
+
+    /** terminaltransno：由业务自然键派生的 8 位十六进制，替代雪花低位（后者跨运行不稳定）。 */
+    private static String terminalTransNo(String key) {
+        return Hashing.md5Hex(key).substring(0, 8).toUpperCase();
     }
 
     private static String naturalKey(StateType type, String plateKey, String location, Instant time) {
@@ -469,7 +519,7 @@ public class EventFactory {
         p.put("rateversion", RATE_VERSIONS[random.nextInt(RATE_VERSIONS.length)]);
         p.put("transfee", fee);
         p.put("terminalno", vehicle.getTerminalNo());
-        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
+        p.put("terminaltransno", terminalTransNo(cid));
         p.put("params", "{}");
 
         SimEvent event = base(StateType.FEE_RECORD, cid, p, time, now);
@@ -708,7 +758,7 @@ public class EventFactory {
         p.put("grade_level", "1");
         p.put("cid", cid);
         p.put("terminalno", vehicle.getTerminalNo());
-        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
+        p.put("terminaltransno", terminalTransNo(cid));
         p.put("tac", vehicle.getTac());
 
         SimEvent event = base(StateType.FEE_STATION_ENTER, cid, p, point.getTime(), now);
@@ -771,7 +821,7 @@ public class EventFactory {
         p.put("grade_level", "1");
         p.put("cid", cid);
         p.put("terminalno", vehicle.getTerminalNo());
-        p.put("terminaltransno", String.format("%08X", nextId() & 0xFFFFFFFFL));
+        p.put("terminaltransno", terminalTransNo(cid));
         p.put("tac", vehicle.getTac());
         p.put("obusn", vehicle.getObuSn());
         p.put("obuid", vehicle.getObuSn());

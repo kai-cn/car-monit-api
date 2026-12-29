@@ -1,0 +1,36 @@
+== 真实 Kafka→Flink→PG+Redis 实时链路 ==
+时间: 2026-12-29T00:42:44+08:00
+schema=opt2_rt（隔离，不污染 jl_data01 验收数据）
+校验结果（RealE2ECli）：
+==================== 轨迹链路校验报告 ====================
+结论: PASS
+流水入库行数:
+  ods_szdn_province_border_vehicle_weight_newstructure           0
+  ods_rt_szdn_snapshot_flow_addcode                              0
+  ods_rt_szdn_snapshot_flow_provcapture_addcode                  0
+  ods_cxzt_fwqclls                                               0
+  ods_rt_szdn_snapshot_flow_stationcapture_addcode               0
+  ods_lwzxsfsj_fee_records_01                                    0
+  ods_lwzxsfsj_fee_station_enter_01                              0
+  ods_lwzxsfsj_fee_station_exit_01                               0
+轨迹行数: 14（去重 cid: 14，重复 cid: 0）
+轨迹点总数: 21，平均点数: 1.5，含坐标轨迹: 14/14
+原始归档行数: -1，Outbox 行数: 15（待发 15）
+轨迹类型分布: {0=14}
+轨迹点来源分布: {ZdTrails:FeeStationEnter=14, ZdTrails:StationCapture=1, ZdTrails:ProvCapture=1, ZdTrails:GantryCapture=3, ZdTrails:FeeRecord=2}
+检查项:
+  [OK] 八类流水全部入库
+  [OK] 轨迹表非空
+  [OK] cid 无重复（幂等 upsert）
+  [OK] 轨迹点数组非空
+  [OK] 轨迹点均为合法 JSON 且字段齐全
+  [OK] 轨迹点可被契约解码（编码可逆）
+  [OK] 轨迹点按时间单调递增
+  [OK] 轨迹点具备经纬度
+  [OK] 相邻点速度物理可达
+  [OK] 完整轨迹具备出入口证据
+  [OK] 轨迹点覆盖多源类型
+  [OK] Outbox 已产生变更事件
+
+Redis 实时键样例: trail:live:plate:赣JHUH2J:active trail:live:plate:浙IKS0MJ:active trail:live:plate:赣IL5D0F:active 
+API 同步后缓存 car_curent_trail:浙FYBTH0 trailList 点数: 8

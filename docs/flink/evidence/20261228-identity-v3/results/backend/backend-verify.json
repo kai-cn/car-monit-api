@@ -11,182 +11,182 @@
     {
       "name": "snapshotflow backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=900 db=936 rows=10"
+      "detail": "http=200 code=200 total=118946 db=120000 rows=10"
     },
     {
       "name": "snapshotflow bigId=string",
       "ok": true,
-      "detail": "sample=248344978915328000 type=str"
+      "detail": "sample=253550964123262976 type=str"
     },
     {
       "name": "feerecords backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=816 db=1016 rows=10"
+      "detail": "http=200 code=200 total=99098 db=100000 rows=10"
     },
     {
       "name": "feerecords bigId=string",
       "ok": true,
-      "detail": "sample=248429884211200000 type=str"
+      "detail": "sample=253550964127457280 type=str"
     },
     {
       "name": "provcapture backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=356 db=356 rows=10"
+      "detail": "http=200 code=200 total=60000 db=60000 rows=10"
     },
     {
       "name": "provcapture bigId=string",
       "ok": true,
-      "detail": "sample=225108526366720000 type=str"
+      "detail": "sample=253551055458418688 type=str"
     },
     {
       "name": "stationcapture backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=851 db=851 rows=10"
+      "detail": "http=200 code=200 total=20000 db=20000 rows=10"
     },
     {
       "name": "stationcapture bigId=string",
       "ok": true,
-      "detail": "sample=236741277515776000 type=str"
+      "detail": "sample=253551019592937472 type=str"
     },
     {
       "name": "vehicleweight backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=300 db=300 rows=10"
+      "detail": "http=200 code=200 total=5000 db=5000 rows=10"
     },
     {
       "name": "vehicleweight bigId=string",
       "ok": true,
-      "detail": "sample=118281188933632000 type=str"
+      "detail": "sample=253550855260094464 type=str"
     },
     {
       "name": "feeStationEnter backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=317 db=317 rows=10"
+      "detail": "http=200 code=200 total=15000 db=15000 rows=10"
     },
     {
       "name": "feeStationEnter bigId=string",
       "ok": true,
-      "detail": "sample=231305891545088000 type=str"
+      "detail": "sample=253551058440581120 type=str"
     },
     {
       "name": "feestationexit backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=270 db=270 rows=10"
+      "detail": "http=200 code=200 total=15000 db=15000 rows=10"
     },
     {
       "name": "feestationexit bigId=string",
       "ok": true,
-      "detail": "sample=231306248060928000 type=str"
+      "detail": "sample=253551058444775424 type=str"
     },
     {
       "name": "fwqclls backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=3 db=3 rows=3"
+      "detail": "http=200 code=200 total=3000 db=3000 rows=10"
     },
     {
       "name": "fwqclls bigId=string",
       "ok": true,
-      "detail": "sample=132513162854400002 type=str"
+      "detail": "sample=253551058365079552 type=str"
     },
     {
       "name": "fitting backend list",
       "ok": true,
-      "detail": "http=200 code=200 total=682 rows=10"
+      "detail": "http=200 code=200 total=10000 rows=10"
     },
     {
       "name": "snapshotflow backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=223273958768640000 bigId=223273958768640000"
+      "detail": "http=200 code=200 key=253550705779294208 bigId=253550705779294208"
     },
     {
       "name": "feerecords backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=129250141143040000 bigId=129250141143040000"
+      "detail": "http=200 code=200 key=253550705783488512 bigId=253550705783488512"
     },
     {
       "name": "provcapture backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=223617048641536000 bigId=223617048641536000"
+      "detail": "http=200 code=200 key=253550705796071424 bigId=253550705796071424"
     },
     {
       "name": "stationcapture backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=222724131651584000 bigId=222724131651584000"
+      "detail": "http=200 code=200 key=253550705775099904 bigId=253550705775099904"
     },
     {
       "name": "vehicleweight backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=108492379652096000 bigId=108492379652096000"
+      "detail": "http=200 code=200 key=253550705800273920 bigId=253550705800273920"
     },
     {
       "name": "feeStationEnter backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=118819657875456000 bigId=118819657875456000"
+      "detail": "http=200 code=200 key=253550705770905600 bigId=253550705770905600"
     },
     {
       "name": "feestationexit backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=142398944444416000 bigId=142398944444416000"
+      "detail": "http=200 code=200 key=253550705888350208 bigId=253550705888350208"
     },
     {
       "name": "fwqclls backend detail",
       "ok": true,
-      "detail": "http=200 code=200 key=132513162854400000 bigId=132513162854400000"
+      "detail": "http=200 code=200 key=253550705771511808 bigId=253550705771511808"
     },
     {
       "name": "fitting backend detail(cid)",
       "ok": true,
-      "detail": "http=200 code=200 cid=702d90c187764e0fbbfe1ccaf4d32af0"
+      "detail": "http=200 code=200 cid=a44e67ff2c0325299893c4476ac1056c"
     },
     {
       "name": "feerecords 字段映射/金额分/车牌颜色拆分",
       "ok": true,
-      "detail": "row={\"bigId\": \"248429884211200000\", \"vehicleplate\": \"鲁H63V17\", \"plateColorName\": \"黄色\", \"plateColorMark\": null, \"sectionName\": \"G70昌九\", \"gantryName\": \"柴桑互通-七里湖枢纽门架1\", \"entimeStr\": \"2025-11-16 12:07:46\", \"transtimeStr\": \"2025-11-16 20:51:40\", \"chargeStatus\": \"成功\", \"feevehicletype\": \"货三\", \"vehicleclass\": \"牵引车\", \"fee\": null, \"payfee\": 730, \"discountfee\": 36, \"transfee\": 0} db[plate=鲁H63V17,color=黄色]"
+      "detail": "row={\"bigId\": \"253550964127457280\", \"vehicleplate\": \"粤IKQ0EB\", \"plateColorName\": \"黄色\", \"plateColorMark\": null, \"sectionName\": \"G35景鹰\", \"gantryName\": \"鹰潭枢纽-黄金埠互通门架1\", \"entimeStr\": \"2025-11-29 22:17:58\", \"transtimeStr\": \"2025-11-29 23:59:43\", \"chargeStatus\": \"成功\", \"feevehicletype\": \"货一\", \"vehicleclass\": \"\", \"fee\": null, \"payfee\": 15, \"discountfee\": 0, \"transfee\": 15} db[plate=粤IKQ0EB,color=黄色]"
     },
     {
       "name": "feerecords 详情车牌颜色拆分",
       "ok": true,
-      "detail": "http=200 plate=鲁H63V17 color=黄色"
+      "detail": "http=200 plate=粤IKQ0EB color=黄色"
     },
     {
       "name": "39 backend fee 主表补列",
       "ok": true,
-      "detail": "http=200 code=200 api={vehicleclass:27,transfee:0,terminalno:21360000A747,cid:be378d4b-1b4c-4701-a6f1-7d0969cc97df}"
+      "detail": "http=200 code=200 api={vehicleclass:1,transfee:107,terminalno:213640207C9E,cid:29351e18-d687-2590-7576-39e3a525f99c}"
     },
     {
       "name": "39 backend enter 金额=分 + enter_ext",
       "ok": true,
-      "detail": "http=200 code=200 api={transfee:0,cardid:33012405230240040732,tac:3F1C6D96,vcount:1} db={trans_fee:0,card_id:33012405230240040732,tac:3F1C6D96,vcount:1}"
+      "detail": "http=200 code=200 api={transfee:0,cardid:00001FCCBFEF29D5,tac:4A294986,vcount:2} db={trans_fee:0,card_id:00001FCCBFEF29D5,tac:4A294986,vcount:2}"
     },
     {
       "name": "39 backend exit 金额=分(fee/pay_fee/trans_fee/discount_fee) + en_axle_count + exit_ext 金额",
       "ok": true,
-      "detail": "http=200 code=200 api={fee:622,payfee:655,transfee:622,discountfee:33,enaxlecount:2,obutotalamount:655,provfee:655,shortfee:700} db={fee:622,pay_fee:655,trans_fee:622,discount_fee:33,en_axle_count:2,obu_total_amount:655,prov_fee:655,short_fee:700}"
+      "detail": "http=200 code=200 api={fee:51,payfee:51,transfee:51,discountfee:0,enaxlecount:2,obutotalamount:51,provfee:51,shortfee:0} db={fee:51,pay_fee:51,trans_fee:51,discount_fee:0,en_axle_count:2,obu_total_amount:51,prov_fee:51,short_fee:0}"
     },
     {
       "name": "39 backend prov 主表补列(特殊车/场景码/三图)",
       "ok": true,
-      "detail": "http=200 code=200 api={specialvehicle:0,sidescenetypecode:6,headscenetypecode:1}"
+      "detail": "http=200 code=200 api={specialvehicle:1,sidescenetypecode:0,headscenetypecode:0}"
     },
     {
       "name": "39 backend snapshotflow snap_picture_path",
       "ok": true,
-      "detail": "http=200 api=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20250908/36.100.131.8"
+      "detail": "http=200 api=http://jxjt.isilon.com/lwcllssjcj/trailPhotos/GantryHuawei/20251106/36.100.118.1"
     },
     {
       "name": "backend 轨迹 listByCarId",
       "ok": true,
-      "detail": "http=200 total=10 rows=10 first.trailList=71"
+      "detail": "http=200 plate=皖JFK4NM total=12 rows=10 first.trailList=35"
     },
     {
       "name": "feerecords export xlsx(金额分+车牌颜色独立列)",
       "ok": true,
-      "detail": "http=200 rows=816 fen_headers=True fen_values=['694', '730', '36', '0'] color_header=True no_suffix=True color_sample=['黄色', '黄色', '黄色'] header=['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架', '计费交易时间', '通行状态', '交易结果', '费用(分)', '应收金额(分)', '优惠金额(分)', '卡面扣费金额(分)'] first=('', 'G70昌九', '鲁H63V17', '黄色', '货三', '牵引车', '6', '', '2025-11-16 12:07:46', '柴桑互通-七里湖枢纽门架1', '2025-11-16 20:51:40', '成功', '成功', '694', '730', '36', '0')"
+      "detail": "http=200 rows=10000 fen_headers=True fen_values=['15', '15', '0', '15'] color_header=True no_suffix=True color_sample=['黄色', '黄色', '黄色'] header=['路线名称', '路段名称', '车牌号', '车牌颜色', '车型', '车种', '车轴数', '通行ID', '驶入时间', '门架', '计费交易时间', '通行状态', '交易结果', '费用(分)', '应收金额(分)', '优惠金额(分)', '卡面扣费金额(分)'] first=('', 'G35景鹰', '粤IKQ0EB', '黄色', '货一', '', '2', '', '2025-11-29 22:17:58', '鹰潭枢纽-黄金埠互通门架1', '2025-11-29 23:59:43', '成功', '成功', '15', '15', '0', '15')"
     },
     {
       "name": "snapshotflow export xlsx",
       "ok": true,
-      "detail": "http=200 rows=900 header=['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', None]"
+      "detail": "http=200 rows=10000 header=['路线名称', '路段名称', '车牌颜色', '车牌号', '车辆类型', '门架', '方向', '抓拍时间', None]"
     },
     {
       "name": "snapshotflow 无金额列(模板不含金额列为正确)",

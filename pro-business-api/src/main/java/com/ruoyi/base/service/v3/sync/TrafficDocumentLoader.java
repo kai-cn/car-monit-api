@@ -88,7 +88,7 @@ public class TrafficDocumentLoader {
 
     /** 轨迹拟合投影（cid 输出 32 位 hex，trailpoints 输出 PG text[] 字面量供文档摘要解析） */
     static final String TRAIL_SELECT =
-            "SELECT encode(t.cid, 'hex') AS cid, t.extime, t.entime, "
+            "SELECT right(replace(t.cid::text, '-', ''), 32) AS cid, t.extime, t.entime, "
             + "t.plate AS envehicleid, t.plate AS exvehicleid, "
             + "t.en_axle_count AS enaxlecount, t.en_vehicle_class AS envehicleclass, "
             + "t.en_vehicle_type AS envehicletype, t.ex_vehicle_class AS exvehicleclass, "
@@ -142,7 +142,7 @@ public class TrafficDocumentLoader {
                 }
                 key = hex.toLowerCase();
                 sql = TRAIL_SELECT + TRAIL_FROM
-                        + "WHERE t.cid = decode(?, 'hex') AND t.extime >= ? AND t.extime < ? LIMIT 1";
+                        + "WHERE t.cid = ?::uuid AND t.extime >= ? AND t.extime < ? LIMIT 1";
                 break;
             default:
                 return null;

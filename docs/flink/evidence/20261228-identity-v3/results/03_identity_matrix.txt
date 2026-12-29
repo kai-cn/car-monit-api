@@ -2,36 +2,29 @@ Pager usage is off.
 Timing is off.
 psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:6: NOTICE:  schema "pg_temp" does not exist, skipping
 DROP TABLE
-SELECT 123377
+SELECT 296575
 psql:docs/flink/evidence/20261228-identity-v3/scripts/03_verify_identity.sql:16: NOTICE:  table "keys" does not exist, skipping
 DROP TABLE
 SELECT 338000
- metric | total  | distinct_pu | dup_pu 
---------+--------+-------------+--------
- points | 123377 |      123377 |      0
+metric	total	distinct_pu	dup_pu
+points	296575	296575	0
 (1 row)
-
-            state            | points | hit_own | hit_cross | hit_pct 
------------------------------+--------+---------+-----------+---------
- ZdTrails:FeeStationEnter    |   9774 |    9774 |         0 |  100.00
- ZdTrails:FeeStationExit     |   9752 |    9752 |         0 |  100.00
- ZdTrails:GantryCapture      |  61973 |   61973 |         0 |  100.00
- ZdTrails:ProvCapture        |  41050 |   41050 |         0 |  100.00
- ZdTrails:ServiceAreaCapture |    828 |     828 |         0 |  100.00
-(5 rows)
-
-  metric   | hits 
------------+------
- guid_hits |    0
+state	points	hit_own	hit_cross	hit_pct
+ZdTrails:BorderWeighing	5000	5000	0	100.00
+ZdTrails:FeeRecord	98750	98750	0	100.00
+ZdTrails:FeeStationEnter	9754	9754	0	100.00
+ZdTrails:FeeStationExit	9770	9770	0	100.00
+ZdTrails:GantryCapture	108787	108787	0	100.00
+ZdTrails:ProvCapture	44217	44217	0	100.00
+ZdTrails:ServiceAreaCapture	773	773	0	100.00
+ZdTrails:StationCapture	19524	19524	0	100.00
+(8 rows)
+metric	hits
+guid_hits	0
 (1 row)
-
-   metric    | trails | exact_match 
--------------+--------+-------------
- cid_formula |  10000 |       10000
+metric	trails	exact_match
+cid_formula	10000	10000
 (1 row)
-
-      metric      | version_no | rows  
-------------------+------------+-------
- version_baseline |          1 | 10000
+metric	version_no	rows
+version_baseline	1	10000
 (1 row)
-

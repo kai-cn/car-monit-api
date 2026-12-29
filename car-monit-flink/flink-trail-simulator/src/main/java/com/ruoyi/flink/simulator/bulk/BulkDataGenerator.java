@@ -608,13 +608,31 @@ public class BulkDataGenerator {
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         List<Future<?>> futures = new ArrayList<Future<?>>();
         try {
+            // 确定性并行（68 号 §6 P1-4）：把各表目标行数按 worker 下标静态切分，
+            // 每个 worker 只用自己的局部计数器与配额推进，互不竞争共享状态；
+            // 配合「按 worker 派生的随机种子 + 确定性雪花时钟」，同 seed/threads 下
+            // 每个 worker 生成的行集合逐行一致（与线程调度顺序无关）。
+            Map<String, Long> remaining = new LinkedHashMap<String, Long>();
+            for (String table : tables) {
+                remaining.put(table, Math.max(0L, targets.get(table) - counters.get(table).get()));
+            }
             for (int i = 0; i < workers; i++) {
+                final int workerIndex = i;
                 final long workerSeed = seed + i * 7919L;
+                final Map<String, Long> quota = splitQuota(remaining, i, workers);
+                final Map<String, AtomicLong> localCounters = new LinkedHashMap<String, AtomicLong>();
+                for (String table : tables) {
+                    localCounters.put(table, new AtomicLong());
+                }
                 futures.add(pool.submit(() -> {
                     try {
-                        runWorker(workerSeed, network, targets, counters, vehiclePool);
+                        runWorker(workerSeed, workerIndex, network, quota, localCounters, vehiclePool);
                     } catch (Exception e) {
                         throw new IllegalStateException("造数线程失败", e);
+                    } finally {
+                        for (String table : tables) {
+                            counters.get(table).addAndGet(localCounters.get(table).get());
+                        }
                     }
                     return null;
                 }));
@@ -823,7 +841,7 @@ public class BulkDataGenerator {
         void write(Payload payload) throws Exception;
 
         /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲。 */
-        boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception;
+        boolean writeTrail(TrailRowBuilder builder, TripPlan plan, java.util.Set<StateType> needed) throws Exception;
 
         @Override
         void close() throws Exception;
@@ -864,8 +882,8 @@ public class BulkDataGenerator {
         }
 
         /** 轨迹行由 TrailRowBuilder 直接写 COPY 缓冲；分批提交同样由 writer 内部完成。 */
-        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
-            return builder.writeTo(writer, plan);
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan, java.util.Set<StateType> needed) throws Exception {
+            return builder.writeTo(writer, plan, needed);
         }
 
         @Override
@@ -904,8 +922,8 @@ public class BulkDataGenerator {
         }
 
         @Override
-        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
-            return builder.writeTo(producer.writer(), plan);
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan, java.util.Set<StateType> needed) throws Exception {
+            return builder.writeTo(producer.writer(), plan, needed);
         }
 
         @Override
@@ -955,8 +973,8 @@ public class BulkDataGenerator {
         }
 
         @Override
-        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan) throws Exception {
-            return builder.writeTo(producerFor(plan.getExitTime()).writer(), plan);
+        public boolean writeTrail(TrailRowBuilder builder, TripPlan plan, java.util.Set<StateType> needed) throws Exception {
+            return builder.writeTo(producerFor(plan.getExitTime()).writer(), plan, needed);
         }
 
         @Override
@@ -985,7 +1003,19 @@ public class BulkDataGenerator {
         return new TableChannel(schema, dryRun);
     }
 
-    private void runWorker(long workerSeed, RoadNetwork network, Map<String, Long> targets,
+    /** 把各表剩余目标按 worker 下标静态切分（前 N-1 个按 floor 取整，余数留给最后一个）。 */
+    static Map<String, Long> splitQuota(Map<String, Long> remaining, int index, int workers) {
+        Map<String, Long> quota = new LinkedHashMap<String, Long>();
+        for (Map.Entry<String, Long> e : remaining.entrySet()) {
+            long total = e.getValue() == null ? 0L : e.getValue();
+            long from = total * index / workers;
+            long to = total * (index + 1) / workers;
+            quota.put(e.getKey(), Math.max(0L, to - from));
+        }
+        return quota;
+    }
+
+    private void runWorker(long workerSeed, int workerIndex, RoadNetwork network, Map<String, Long> targets,
                            Map<String, AtomicLong> counters, VehicleProfile[] vehiclePool) throws Exception {
         Map<StateType, TableSchema> schemas = new LinkedHashMap<StateType, TableSchema>();
         TableSchema trailSchema = null;
@@ -1000,9 +1030,12 @@ public class BulkDataGenerator {
 
         Map<StateType, RowTarget> channels = new EnumMap<StateType, RowTarget>(StateType.class);
         final RowTarget[] trailChannel = new RowTarget[1];
-        final Opt2RowWriter opt2Writer = opt2 ? new Opt2RowWriter(opt2Context, counters, targets) : null;
+        final Opt2RowWriter opt2Writer = opt2
+                ? new Opt2RowWriter(opt2Context, counters, targets, 100 + workerIndex) : null;
+        // 轨迹 big_id 按 worker 分段（每段 1e14），跨线程互不干扰且可逐行复现
+        AtomicLong trailIdSeq = new AtomicLong(730000000000000000L + workerIndex * 100000000000000L);
         TrailRowBuilder trailRowBuilder = seedTrails
-                ? new TrailRowBuilder(trailSchema, opt2, opt2Context, opt2TrailIdSeq) : null;
+                ? new TrailRowBuilder(trailSchema, opt2, opt2Context, trailIdSeq) : null;
 
         Random random = new Random(workerSeed);
         TripPlanner planner = new TripPlanner(network);
@@ -1060,7 +1093,7 @@ public class BulkDataGenerator {
                                 ? new PartitionFreezeChannel()
                                 : openChannel("zdata_trail_fitting", trailSchema);
                     }
-                    if (!trailChannel[0].writeTrail(trailRowBuilder, plan)) {
+                    if (!trailChannel[0].writeTrail(trailRowBuilder, plan, needed)) {
                         // 点数不足的行程不产轨迹行，释放已占用的名额，保证最终行数精确
                         counters.get("zdata_trail_fitting").decrementAndGet();
                     }
@@ -1162,25 +1195,59 @@ public class BulkDataGenerator {
          *
          * @return false 表示点数不足（调用方需要回退已占用的行数名额）
          */
-        private boolean writeTo(CopyRowWriter writer, TripPlan plan) throws Exception {
+        private boolean writeTo(CopyRowWriter writer, TripPlan plan,
+                                java.util.Set<StateType> needed) throws Exception {
             points.clear();
             int used = 0;
             for (int i = 0; i < plan.getPoints().size(); i++) {
-                com.ruoyi.flink.simulator.gen.TripPoint point = plan.getPoints().get(i);
-                if (!point.isCaptured()
-                        && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_ENTRY
-                        && point.getKind() != com.ruoyi.flink.simulator.gen.TripPoint.Kind.TOLL_EXIT) {
-                    continue;
+                TripPoint point = plan.getPoints().get(i);
+                switch (point.getKind()) {
+                    case TOLL_ENTRY:
+                    case TOLL_EXIT: {
+                        StateType stationState = point.getKind() == TripPoint.Kind.TOLL_ENTRY
+                                ? StateType.FEE_STATION_ENTER : StateType.FEE_STATION_EXIT;
+                        if (isNeeded(needed, stationState)) {
+                            used = appendPoint(used, plan, point, stationState);
+                        }
+                        // 收费站抓拍：出入口点各产生一条 StationCapture（68 号 §6 P1-5 补齐 8/8）
+                        if (isNeeded(needed, StateType.STATION_CAPTURE)) {
+                            used = appendPoint(used, plan, point, StateType.STATION_CAPTURE);
+                        }
+                        break;
+                    }
+                    case SERVICE:
+                        if (point.isCaptured() && isNeeded(needed, StateType.SERVICE_AREA_CAPTURE)) {
+                            used = appendPoint(used, plan, point, StateType.SERVICE_AREA_CAPTURE);
+                        }
+                        break;
+                    case BORDER: {
+                        // 省界点可同时产生 4 类流水：牌识抓拍、门架交易、省界抓拍、称重
+                        if (isNeeded(needed, StateType.GANTRY_CAPTURE)) {
+                            used = appendPoint(used, plan, point, StateType.GANTRY_CAPTURE);
+                        }
+                        if (isNeeded(needed, StateType.FEE_RECORD) && EventFactory.feeRecordEmitted(plan, point)) {
+                            used = appendPoint(used, plan, point, StateType.FEE_RECORD);
+                        }
+                        if (isNeeded(needed, StateType.PROV_CAPTURE)
+                                && EventFactory.provCaptured(plan.getVehicle().getPlateCore(),
+                                        point.getGantry().getCode(), point.getTime())) {
+                            used = appendPoint(used, plan, point, StateType.PROV_CAPTURE);
+                        }
+                        if (isNeeded(needed, StateType.BORDER_WEIGHING) && EventFactory.weighSampled(plan, point)) {
+                            used = appendPoint(used, plan, point, StateType.BORDER_WEIGHING);
+                        }
+                        break;
+                    }
+                    case GANTRY:
+                    default:
+                        if (point.isCaptured() && isNeeded(needed, StateType.GANTRY_CAPTURE)) {
+                            used = appendPoint(used, plan, point, StateType.GANTRY_CAPTURE);
+                        }
+                        if (isNeeded(needed, StateType.FEE_RECORD) && EventFactory.feeRecordEmitted(plan, point)) {
+                            used = appendPoint(used, plan, point, StateType.FEE_RECORD);
+                        }
+                        break;
                 }
-                // 省界抓拍 95% 抽样（确定性）：未发生的抓拍不产轨迹点，保证轨迹点必有对应流水
-                if (point.getKind() == com.ruoyi.flink.simulator.gen.TripPoint.Kind.BORDER
-                        && !EventFactory.provCaptured(plan.getVehicle().getPlateCore(),
-                                point.getGantry().getCode(), point.getTime())) {
-                    continue;
-                }
-                TrailPoint tp = pointAt(used++);
-                fill(tp, plan, point);
-                points.add(tp);
             }
             if (points.size() < 2) {
                 return false;
@@ -1253,9 +1320,10 @@ public class BulkDataGenerator {
             Payload p = opt2Payload;
             p.reset();
             p.put("big_id", rowId);
-            // 67 号版本管理：批量造数产物为首次发布版本（version_no=1），updated_at 记生成时刻
+            // 67 号版本管理：批量造数产物为首次发布版本（version_no=1）；
+            // updated_at 取数据集右边界（固定值）而非墙钟，保证同 seed 造数逐行可复现
             p.put("version_no", (short) 1);
-            p.put("updated_at", Instant.now());
+            p.put("updated_at", dataEnd == null ? plan.getExitTime() : dataEnd);
             p.put("extime", plan.getExitTime());
             p.put("entime", plan.getEntryTime());
             p.put("en_station_id", opt2Context.tollByCode.get(plan.getEntryToll().getCode()));
@@ -1278,10 +1346,20 @@ public class BulkDataGenerator {
             return true;
         }
 
-        private void fill(TrailPoint tp, TripPlan plan, com.ruoyi.flink.simulator.gen.TripPoint point) {
+        private int appendPoint(int used, TripPlan plan, TripPoint point, StateType stateType) {
+            TrailPoint tp = pointAt(used);
+            fill(tp, plan, point, stateType);
+            points.add(tp);
+            return used + 1;
+        }
+
+        private boolean isNeeded(java.util.Set<StateType> needed, StateType type) {
+            return needed == null || needed.contains(type);
+        }
+
+        private void fill(TrailPoint tp, TripPlan plan, TripPoint point, StateType stateType) {
             tp.setCaptureTime(point.getTime());
             tp.setPlateNumber(plan.getVehicle().getPlateNumber());
-            StateType stateType = stateTypeOf(point);
             tp.setStateType(stateType);
             // 标识契约（67/68 号）：轨迹点 pointUuid == 对应流水的业务键（收费三表 cid / 抓拍五表 datauuid），
             // 与 EventFactory 用同一自然键（类型|车牌|位置|行程点基准时间）推导，不再自造 UUID。
@@ -1566,12 +1644,18 @@ public class BulkDataGenerator {
         private RowTarget fastMainChannel;
         private RowTarget fastExtChannel;
 
-        private Opt2RowWriter(Opt2Context ctx, Map<String, AtomicLong> counters, Map<String, Long> targets)
+        private Opt2RowWriter(Opt2Context ctx, Map<String, AtomicLong> counters, Map<String, Long> targets,
+                              int workerId)
                 throws Exception {
             this.ctx = ctx;
             this.counters = counters;
             this.targets = targets;
-            this.snowflake = new SnowflakeIdGenerator(opt2SnowflakeWorkerSeq.getAndIncrement());
+            // 确定性雪花：worker_id 固定、时钟用「数据集右边界 + 单调 tick」，
+            // 同 seed/并行度下 big_id 逐行一致（不再依赖墙钟与共享序列）
+            final long baseMs = (dataEnd == null ? Instant.now() : dataEnd).toEpochMilli();
+            final AtomicLong ticks = new AtomicLong();
+            this.snowflake = new SnowflakeIdGenerator(workerId, SnowflakeIdGenerator.EPOCH_MS, 0,
+                    () -> baseMs + ticks.getAndIncrement(), 0L);
             try (Connection meta = DriverManager.getConnection(jdbcUrl, user, password)) {
                 for (String table : counters.keySet()) {
                     String pk = table.contains("weight") ? "datauuid"
@@ -1764,22 +1848,35 @@ public class BulkDataGenerator {
         if (pending.isEmpty()) {
             return;
         }
-        // 线程按「表」均分：每张待补的表并发写入，表内再按 perTable 并行
+        // 线程按「表」均分：每张待补的表并发写入，表内再按 perTable 并行。
+        // 每张表的剩余行数按 slot 静态切分，各 slot 用自己的局部计数器与随机流，
+        // 保证同 seed/并行度下补数结果逐行一致（68 号 §6 P1-4）。
         int perTable = Math.max(1, maxThreads / pending.size());
         int poolSize = perTable * pending.size();
         LOG.info("稀疏表补数启动：待补 {} 张，线程 {}（各表目标 {}）", pending.size(), poolSize, targets);
         ExecutorService pool = Executors.newFixedThreadPool(poolSize);
         List<Future<?>> futures = new ArrayList<Future<?>>();
         for (StateType type : pending) {
-            final AtomicLong counter = counters.get(type.table());
-            final long target = targetOf(targets, type.table());
+            final String table = type.table();
+            final long remaining = Math.max(0L, targetOf(targets, table) - counters.get(table).get());
             for (int k = 0; k < perTable; k++) {
                 final int slot = k;
+                final long quota = remaining * (slot + 1) / perTable - remaining * slot / perTable;
+                if (quota <= 0L) {
+                    continue;
+                }
                 futures.add(pool.submit(() -> {
+                    Map<String, Long> slotTargets = new LinkedHashMap<String, Long>();
+                    slotTargets.put(table, quota);
+                    Map<String, AtomicLong> slotCounters = new LinkedHashMap<String, AtomicLong>();
+                    AtomicLong local = new AtomicLong();
+                    slotCounters.put(table, local);
                     try {
-                        fillSparseTable(type, network, targets, counters, target, counter, slot);
+                        fillSparseTable(type, network, slotTargets, slotCounters, quota, local, slot);
                     } catch (Exception e) {
-                        throw new IllegalStateException("稀疏表补数失败: " + type.table(), e);
+                        throw new IllegalStateException("稀疏表补数失败: " + table, e);
+                    } finally {
+                        counters.get(table).addAndGet(local.get());
                     }
                     return null;
                 }));
@@ -1884,7 +1981,8 @@ public class BulkDataGenerator {
         Instant start = end.minusSeconds(days * 86400L);
         long generated = 0L;
         long lastLog = System.currentTimeMillis();
-        try (Opt2RowWriter ow = new Opt2RowWriter(opt2Context, counters, targets)) {
+        try (Opt2RowWriter ow = new Opt2RowWriter(opt2Context, counters, targets,
+                200 + type.ordinal() * 16 + slot)) {
             while (counter.get() < targetOf(targets, type.table())) {
                 Instant time = start.plusSeconds((long) (random.nextDouble() * days * 86400L));
                 SimEvent event = sparseEvent(type, network, factory, random, time, end);

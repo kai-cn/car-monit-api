@@ -126,3 +126,84 @@ jobs:
           name: flink-trail-job
           path: car-monit-flink/flink-trail-job/target/flink-trail-job-1.0.0.jar
           retention-days: 7
+
+  pg-migration-gate:
+    name: pg service migration + live sink gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: unit-tests
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: traffic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traffic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install psql client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Apply opt2 migrations (01 -> 07)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          PSQL="psql -h 127.0.0.1 -U postgres -d traffic -v ON_ERROR_STOP=1 -q"
+          $PSQL -c "CREATE SCHEMA IF NOT EXISTS jl_data01"
+          for f in 01-flow-tables 02-trail-tables 04-dict-tables 05-identity-v3 06-cid-uuid 07-trail-v3 09-runtime-helpers; do
+            $PSQL -f "car-monit-flink/deploy/sql/opt2/$f.sql"
+            echo "applied $f"
+          done
+
+      - name: Seed minimal dictionary rows for live IT
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d traffic -v ON_ERROR_STOP=1 -q <<'SQL'
+          INSERT INTO jl_data01.dim_toll(toll_id, toll_code, toll_name) VALUES
+            (494, 'G1517360580030', '宁都收费站'), (303, 'G0045360150030', '吉安东收费站');
+          INSERT INTO jl_data01.dim_location(location_id, location_type, location_code, name, lon, lat) VALUES
+            (1039, 1, 'G151736058000810010', '宁都北枢纽门架1', 116017576, 26701669),
+            (1128, 1, 'S006136001000420010', '吉安东互通门架1', 115127250, 27059546);
+          SQL
+
+      - name: Verify migration invariants (P2-11)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d traffic -v ON_ERROR_STOP=1 \
+            -f docs/flink/evidence/20261228-identity-v3/scripts/05_migration_verify.sql \
+            | tee migration-verify.txt
+
+      - name: Run live sink IT against PG service
+        run: |
+          mvn -f car-monit-flink/pom.xml ${MAVEN_ARGS} -pl flink-trail-job -am test \
+            -Dtest=TrailFittingJdbcSinkLiveIT -Dpg.live=true -Dsurefire.failIfNoSpecifiedTests=false \
+            -Dpg.url=jdbc:postgresql://127.0.0.1:5432/traffic -Dpg.user=postgres -Dpg.password=postgres
+
+      - name: Upload gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pg-migration-gate-evidence
+          path: |
+            migration-verify.txt
+            car-monit-flink/flink-trail-job/target/surefire-reports/**
+          retention-days: 14
+          if-no-files-found: warn

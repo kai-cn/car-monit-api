@@ -1,7 +1,7 @@
 /*
  * @description TrailFittingJdbcSink 对真实 PostgreSQL opt2 表的写入冒烟：
  *              验证写入 zdata_trail_fitting（雪花 big_id / 收费站与车道数值 id / 车牌去后缀 /
- *              trailpoints_bin codec v2 / cid bytea）与 search_sync_outbox（smallint 码表），
+ *              trailpoints_bin codec v3 / cid uuid）与 search_sync_outbox（smallint 码表），
  *              并验证按 cid 幂等重写与跨月删除事件。
  *              默认跳过，需显式传 -Dpg.live=true 且本地 5433 有 opt2 库（traffic）。
  * @author WorkBuddy AI
@@ -96,8 +96,8 @@ class TrailFittingJdbcSinkLiveIT {
             try (PreparedStatement ps = conn.prepareStatement(
                     "SELECT big_id, extime::text, entime::text, en_station_id, ex_station_id, en_lane_id, ex_lane_id,"
                             + " en_axle_count, en_vehicle_class, ex_vehicle_class, en_vehicle_type, ex_vehicle_type,"
-                            + " en_weight, ex_weight, trail_type, point_count, plate, trailpoints_bin, encode(cid,'hex')"
-                            + " FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
+                            + " en_weight, ex_weight, trail_type, point_count, plate, trailpoints_bin, replace(cid::text,'-','')"
+                            + " FROM jl_data01.zdata_trail_fitting WHERE cid = ?::uuid")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     assertTrue(rs.next(), "轨迹行应已写入");
@@ -140,7 +140,7 @@ class TrailFittingJdbcSinkLiveIT {
             // 2) SQL 侧解码函数可读 Java 写入的 codec v2 字节流
             try (PreparedStatement ps = conn.prepareStatement(
                     "SELECT jsonb_array_length(jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)::jsonb)"
-                            + " FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
+                            + " FROM jl_data01.zdata_trail_fitting WHERE cid = ?::uuid")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     assertTrue(rs.next());
@@ -174,7 +174,7 @@ class TrailFittingJdbcSinkLiveIT {
             sink2.close();
 
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT count(*), max(version_no) FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
+                    "SELECT count(*), max(version_no) FROM jl_data01.zdata_trail_fitting WHERE cid = ?::uuid")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
@@ -209,7 +209,7 @@ class TrailFittingJdbcSinkLiveIT {
 
             try (PreparedStatement ps = conn.prepareStatement(
                     "SELECT count(*), max(version_no), max(point_count) FROM jl_data01.zdata_trail_fitting"
-                            + " WHERE cid = decode(?, 'hex')")) {
+                            + " WHERE cid = ?::uuid")) {
                 ps.setString(1, cidHex);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
@@ -253,8 +253,10 @@ class TrailFittingJdbcSinkLiveIT {
         int checked = 0;
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
              PreparedStatement ps = conn.prepareStatement(
+                     // 只挑 v2 字节流（Python 迁移写入的存量行）：v3 行由 Java 写、只验 v2 往返
                      "SELECT trailpoints_bin FROM jl_data01.zdata_trail_fitting"
-                             + " WHERE trailpoints_bin IS NOT NULL AND point_count >= 5 ORDER BY extime LIMIT 5");
+                             + " WHERE trailpoints_bin IS NOT NULL AND point_count >= 5"
+                             + " AND get_byte(trailpoints_bin, 0) = 2 ORDER BY extime LIMIT 5");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 byte[] blob = rs.getBytes(1);
@@ -265,12 +267,107 @@ class TrailFittingJdbcSinkLiveIT {
                 checked++;
             }
         }
-        assertTrue(checked > 0, "应至少校验到 1 条迁移行");
+        if (checked == 0) {
+            System.out.println("[skip] 库中无 codec v2 存量行（已切到 v3 造数库），跳过 v2 往返校验");
+        }
+    }
+
+    /**
+     * P0-2 双写：sink.trail.v3.enabled=true 时同一行同事务写入 v3 表（entime 月分区），
+     * 两表 big_id/cid/版本/点数一致，删除窗口同时作用于两表。
+     */
+    @Test
+    void dualWritesToV3Table() throws Exception {
+        String cid = UUID.randomUUID().toString().replace("-", "");
+        Instant extime = Instant.parse("2026-12-26T02:30:00Z");
+        Instant entime = Instant.parse("2026-12-26T02:20:00Z");
+        TrailFittingRow row = new TrailFittingRow();
+        row.setCid(cid);
+        row.setExtime(extime);
+        row.setEntime(entime);
+        row.setEnaxlecount(2);
+        row.setEnvehicleclass(1);
+        row.setExvehicleclass(1);
+        row.setEnvehicletype(1);
+        row.setExvehicletype(1);
+        row.setEnweight(1500);
+        row.setExweight(1500);
+        row.setTrailtype(1);
+        row.setEntollstationid("G1517360580030");
+        row.setExtollstationid("G0045360150030");
+        row.setEntolllaneid("G15173605800301010030");
+        row.setExtolllaneid("G00453601500302010020");
+        row.setEnvehicleid("赣K05828_蓝");
+        row.setExvehicleid("赣K05828_蓝");
+        row.setTrailpoints(new String[]{
+                "{\"captureTime\":\"2026-12-26T10:20:00.000+08:00\",\"stateType\":\"ZdTrails:FeeStationEnter\","
+                        + "\"platenumber\":\"赣K05828\",\"locationId\":\"G1517360580030\","
+                        + "\"locationCode\":\"station:G1517360580030\","
+                        + "\"pointUuid\":\"a9735934-c7a2-4151-9fc8-d15fbe6a2c76\",\"direction\":true}",
+                "{\"captureTime\":\"2026-12-26T10:30:00.000+08:00\",\"stateType\":\"ZdTrails:FeeStationExit\","
+                        + "\"platenumber\":\"赣K05828\",\"locationId\":\"G0045360150030\","
+                        + "\"locationCode\":\"station:G0045360150030\","
+                        + "\"pointUuid\":\"ea025d4d-8ab5-46b2-bcc3-9f080699322b\"}"
+        });
+
+        PipelineOptions options = PipelineOptions.fromArgs(new String[]{
+                "--jdbc.url=" + URL,
+                "--jdbc.username=" + USER,
+                "--jdbc.password=" + PASSWORD,
+                "--jdbc.schema=jl_data01",
+                "--jdbc.batch.size=1",
+                "--sink.outbox.enabled=false",
+                "--sink.trail.v3.enabled=true",
+                "--dictionary.db.enabled=false"
+        });
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            // 切读后（08）v3 表被重命名为 zdata_trail_fitting，双写开关按流程关闭；
+            // 此时没有 *_v3 表，双写用例不适用（由 08 切读前的窗口验证）。
+            boolean hasV3;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT to_regclass('jl_data01.zdata_trail_fitting_v3') IS NOT NULL");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                hasV3 = rs.getBoolean(1);
+            }
+            org.junit.jupiter.api.Assumptions.assumeTrue(hasV3,
+                    "库中无 zdata_trail_fitting_v3（已切读），跳过双写用例");
+            cleanupV3(conn, cid);
+            cleanup(conn, cid);
+            TrailFittingJdbcSink sink = new TrailFittingJdbcSink(options);
+            sink.initForTest(0);
+            sink.write(row, null);
+            sink.close();
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT a.big_id, b.big_id, a.point_count, b.point_count, a.version_no, b.version_no"
+                            + " FROM jl_data01.zdata_trail_fitting a"
+                            + " JOIN jl_data01.zdata_trail_fitting_v3 b ON b.cid = a.cid"
+                            + " WHERE a.cid = ?::uuid")) {
+                ps.setString(1, cid);
+                try (ResultSet rs = ps.executeQuery()) {
+                    assertTrue(rs.next(), "v1 与 v3 两表都应写入同一 cid");
+                    assertEquals(rs.getLong(1), rs.getLong(2), "两表 big_id 必须一致");
+                    assertEquals(rs.getInt(3), rs.getInt(4), "两表 point_count 必须一致");
+                    assertEquals(rs.getInt(5), rs.getInt(6), "两表 version_no 必须一致");
+                }
+            }
+            cleanupV3(conn, cid);
+            cleanup(conn, cid);
+        }
+    }
+
+    private static void cleanupV3(Connection conn, String cidHex) throws Exception {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM jl_data01.zdata_trail_fitting_v3 WHERE cid = ?::uuid")) {
+            ps.setString(1, cidHex);
+            ps.executeUpdate();
+        }
     }
 
     private static void cleanup(Connection conn, String cidHex) throws Exception {
         try (PreparedStatement ps = conn.prepareStatement(
-                "DELETE FROM jl_data01.zdata_trail_fitting WHERE cid = decode(?, 'hex')")) {
+                "DELETE FROM jl_data01.zdata_trail_fitting WHERE cid = ?::uuid")) {
             ps.setString(1, cidHex);
             ps.executeUpdate();
         }

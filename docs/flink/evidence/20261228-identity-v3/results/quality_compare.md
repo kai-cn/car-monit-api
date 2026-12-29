@@ -44,7 +44,7 @@
 | loadtime | timestamp without time zone | loadtime | 100.0% | 100.0% | 一致 |
 | lon | integer | (派生) | 100.0% | 派生 | — |
 | lat | integer | (派生) | 100.0% | 派生 | — |
-| device_ip | integer | deviceip | 0.5% | 100.0% | 一致 |
+| device_ip | integer | deviceip | 0.6% | 100.0% | 一致 |
 | siteid | smallint | siteid | 100.0% | 100.0% | 一致 |
 | gantry_id | smallint | (派生) | 100.0% | 派生 | — |
 | plate_color | smallint | platecolorcode | 100.0% | 100.0% | 一致 |
@@ -407,7 +407,7 @@
 
 | opt2 列 | 类型 | legacy 原列 | seed 非空率 | legacy 非空率 | 结论 |
 |---|---|---|---|---|---|
-| cid | bytea | cid | 100.0% | 100.0% | 一致 |
+| cid | uuid | cid | 100.0% | 100.0% | 一致 |
 | extime | timestamp without time zone | extime | 100.0% | 100.0% | 一致 |
 | entime | timestamp without time zone | entime | 100.0% | 100.0% | 一致 |
 | en_axle_count | smallint | enaxlecount | 100.0% | 100.0% | 一致 |

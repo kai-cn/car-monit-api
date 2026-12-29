@@ -16,7 +16,7 @@
     {
       "name": "门架交易查询 页面渲染+有数据",
       "ok": true,
-      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G70昌九 | \t | 鲁H63V17 | \t | 黄色 | \t | 货三 | \t | 牵引车 | \t | 6 | \t | \t | 2025-11-16 12:07:46 | \t | 柴桑互通-七里湖枢纽门架1 | \t | 2025-11-16 20:51:40 | \t | 成功 | \t"
+      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G35景鹰 | \t | 粤IKQ0EB | \t | 黄色 | \t | 货一 | \t | \t | 2 | \t | \t | 2025-11-29 22:17:58 | \t | 鹰潭枢纽-黄金埠互通门架1 | \t | 2025-11-29 23:59:43 | \t | 成功 | \t | 成功"
     },
     {
       "name": "门架牌识查询 日期范围输入",
@@ -26,7 +26,7 @@
     {
       "name": "门架牌识查询 页面渲染+有数据",
       "ok": true,
-      "detail": "rows=10 calls=[(200, '/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2025-09-01%2000%3A00%3A00&applyTi')] first=\t | 1 | \t | 大广高速 | \t | 泰赣 | \t | 黄色 | \t | 鲁H63V17 | \t | 11 | \t | 韶口互通-泰和南互通门架1 | \t | 下行 | \t | 2025-11-16 15:14:17 | \t | 查看附件"
+      "detail": "rows=10 calls=[(200, '/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2025-09-01%2000%3A00%3A00&applyTi')] first=\t | 1 | \t | 济广高速 | \t | 景鹰 | \t | 蓝色 | \t | 粤IKQ0EB | \t | 11 | \t | 鹰潭枢纽-黄金埠互通门架1 | \t | 下行 | \t | 2025-11-29 23:59:40 | \t | 查看附件"
     },
     {
       "name": "基础-收费流水 日期范围输入",
@@ -36,7 +36,7 @@
     {
       "name": "基础-收费流水 页面渲染+有数据",
       "ok": true,
-      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G70昌九 | \t | 鲁H63V17 | \t | 黄色 | \t | 货三 | \t | 牵引车 | \t | 6 | \t | \t | 2025-11-16 12:07:46 | \t | 柴桑互通-七里湖枢纽门架1 | \t | 2025-11-16 20:51:40 | \t | 成功 | \t"
+      "detail": "rows=10 calls=[(200, '/base/feerecords/list?pageNum=1&pageSize=10&inApplyTime1=2025-09-01%2000%3A00%3A00&inApply')] first=\t | 1 | \t | \t | G35景鹰 | \t | 粤IKQ0EB | \t | 黄色 | \t | 货一 | \t | \t | 2 | \t | \t | 2025-11-29 22:17:58 | \t | 鹰潭枢纽-黄金埠互通门架1 | \t | 2025-11-29 23:59:43 | \t | 成功 | \t | 成功"
     },
     {
       "name": "收费流水 车牌号与车牌颜色分列展示",
@@ -46,7 +46,7 @@
     {
       "name": "收费站出口流水 页面渲染+有数据",
       "ok": true,
-      "detail": "rows=10 calls=[(200, '/base/feestationexit/list?pageNum=1&pageSize=10')] first=\t | 1 | \t | 231306248060928000 | \t | 3 | \t | 2 | \t | 0 | \t | 100 | \t | 2 | \t | 2025-09-30 | \t | \t | 20 | \t | G0072360300090 | \t | 江西泰和北站 | \t | 0 | \t | 赣D1152E |"
+      "detail": "rows=10 calls=[(200, '/base/feestationexit/list?pageNum=1&pageSize=10')] first=\t | 1 | \t | 253551058444775424 | \t | 1 | \t | 2 | \t | 0 | \t | 67 | \t | 2 | \t | 2025-10-04 | \t | \t | 1 | \t | S38360923F0080 | \t | 慈化收费站 | \t | 1 | \t | 浙JKNFYX | \t "
     },
     {
       "name": "收费站出口流水 列表金额列(分)+39补列",
@@ -61,7 +61,7 @@
     {
       "name": "前端代理取收费详情(bigId字符串+金额分+车牌颜色)",
       "ok": true,
-      "detail": "status=200 bigId=248429884211200000 type=str payfee=730 discountfee=36 plate=鲁H63V17 color=黄色"
+      "detail": "status=200 bigId=253550964127457280 type=str payfee=15 discountfee=0 plate=粤IKQ0EB color=黄色"
     },
     {
       "name": "头像资源正常加载(无404)",
@@ -102,11 +102,15 @@
     ],
     [
       200,
+      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=&sectionCode="
+    ],
+    [
+      200,
       "http://127.0.0.1:8080/dev-api/manager/bigScreen/sectionList"
     ],
     [
       200,
-      "http://127.0.0.1:8080/dev-api/manager/bigScreen/tollGantryFwqList?type=&sectionCode="
+      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color"
     ],
     [
       200,
@@ -115,10 +119,6 @@
     [
       200,
       "http://127.0.0.1:8080/dev-api/manager/bigScreen/carWarning"
-    ],
-    [
-      200,
-      "http://127.0.0.1:8080/dev-api/system/dict/data/typemore/car_type,car_vehicle,escaped_type,is_sf,car_color,car_color,data_source,cardirection,plate_color"
     ],
     [
       200,
@@ -210,7 +210,7 @@
     ],
     [
       200,
-      "http://127.0.0.1:8080/dev-api/base/feestationexit/231306248060928000"
+      "http://127.0.0.1:8080/dev-api/base/feestationexit/253551058444775424"
     ],
     [
       200,
@@ -218,7 +218,7 @@
     ],
     [
       200,
-      "http://127.0.0.1:8080/dev-api/base/feerecords/248429884211200000"
+      "http://127.0.0.1:8080/dev-api/base/feerecords/253550964127457280"
     ]
   ],
   "bad_responses": [],

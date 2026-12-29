@@ -214,7 +214,7 @@ public final class DbCompatCli {
                                 1760000000000L, new byte[16], locId, 116017576, 26701669, 66, 1, 1, 0)));
         try (PreparedStatement ps = conn.prepareStatement("INSERT INTO " + schema
                 + ".zdata_trail_fitting (big_id, cid, extime, trail_type, point_count, plate, trailpoints_bin)"
-                + " VALUES (223273958768640000, decode('00112233445566778899aabbccddeeff','hex'), TIMESTAMP '2026-12-02 12:00:00', 1, 1, '赣A12345', ?)")) {
+                + " VALUES (223273958768640000, '00112233-4455-6677-8899-aabbccddeeff'::uuid, TIMESTAMP '2026-12-02 12:00:00', 1, 1, '赣A12345', ?)")) {
             ps.setBytes(1, blob);
             ps.executeUpdate();
         }
@@ -272,7 +272,7 @@ public final class DbCompatCli {
 
     private static void probeOpt2DeleteInsert(Connection conn, String schema) throws Exception {
         String delete = "DELETE FROM " + schema + ".zdata_trail_fitting "
-                + "WHERE cid = decode('00112233445566778899aabbccddeeff','hex')";
+                + "WHERE cid = '00112233-4455-6677-8899-aabbccddeeff'::uuid";
         try (Statement st = conn.createStatement()) {
             st.execute(delete);
             try (ResultSet rs = st.executeQuery("SELECT count(*) FROM " + schema + ".zdata_trail_fitting")) {

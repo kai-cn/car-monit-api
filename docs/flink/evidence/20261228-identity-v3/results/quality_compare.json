@@ -70,8 +70,8 @@
         "type": "integer",
         "legacy_column": "deviceip",
         "legacy_derived": false,
-        "seed_nonnull": 68880,
-        "seed_rate": 0.574,
+        "seed_nonnull": 68867,
+        "seed_rate": 0.5739,
         "legacy_nonnull": 900,
         "legacy_rate": 0.9615
       },
@@ -368,8 +368,8 @@
         "type": "integer",
         "legacy_column": "deviceip",
         "legacy_derived": false,
-        "seed_nonnull": 328,
-        "seed_rate": 0.0055,
+        "seed_nonnull": 334,
+        "seed_rate": 0.0056,
         "legacy_nonnull": 356,
         "legacy_rate": 1.0
       },
@@ -718,8 +718,8 @@
         "type": "character varying",
         "legacy_column": "sideimage",
         "legacy_derived": false,
-        "seed_nonnull": 626,
-        "seed_rate": 0.0104,
+        "seed_nonnull": 583,
+        "seed_rate": 0.0097,
         "legacy_nonnull": 3,
         "legacy_rate": 0.0084
       }
@@ -3533,7 +3533,7 @@
     "columns": [
       {
         "column": "cid",
-        "type": "bytea",
+        "type": "uuid",
         "legacy_column": "cid",
         "legacy_derived": false,
         "seed_nonnull": 10000,

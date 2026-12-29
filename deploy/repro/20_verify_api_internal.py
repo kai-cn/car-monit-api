@@ -97,7 +97,7 @@ def main():
     st, body = call('GET', '/base/fitting/list', params={'pageNum': 1, 'pageSize': 10})
     check('fitting list 200', st == 200 and len(rows_of(body)) > 0,
           f'http={st} total={total_of(body)} db={fitting_db}')
-    cur.execute("select big_id, encode(cid,'hex') from jl_data01.zdata_trail_fitting where cid is not null order by extime desc limit 1")
+    cur.execute("select big_id, replace(cid::text,'-','') from jl_data01.zdata_trail_fitting where cid is not null order by extime desc limit 1")
     f_big, f_cid = cur.fetchone()
     st, body = call('GET', f'/base/fitting/{f_big}')
     data = body.get('data', body) if isinstance(body, dict) else body

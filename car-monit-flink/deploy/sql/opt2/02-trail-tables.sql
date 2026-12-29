@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS "zdata_trail_fitting" (
   "point_count" smallint,
   "plate" varchar(16),
   "trailpoints_bin" bytea,
-  "cid" bytea,
+  "cid" uuid,
   "version_no" smallint NOT NULL DEFAULT 1,
   "updated_at" timestamp(6)
 ) PARTITION BY RANGE ("extime");
@@ -76,7 +76,7 @@ BEGIN
   END LOOP;
 END $$;
 COMMENT ON COLUMN "zdata_trail_fitting".trailpoints_bin IS '轨迹点二进制编码 v2：byte0=0x02, byte1=N, 每点 delta-varint 时间/坐标 + 16B uuid + varint loc + 1B speed + 1B flags';
-COMMENT ON COLUMN "zdata_trail_fitting".cid IS '轨迹唯一标识（原始 16 字节 md5；67 号设计目标类型为 uuid，见 05-identity-v3.sql 在线迁移）';
+COMMENT ON COLUMN "zdata_trail_fitting".cid IS '轨迹唯一标识 uuid（md5(plateKey|最早点sourceKey)；06-cid-uuid.sql 由 bytea 迁移而来）';
 COMMENT ON COLUMN "zdata_trail_fitting".version_no IS '轨迹版本号：首次发布=1，补点/回填每次 +1；重放不递增';
 COMMENT ON COLUMN "zdata_trail_fitting".updated_at IS '当前版本写入时间';
 

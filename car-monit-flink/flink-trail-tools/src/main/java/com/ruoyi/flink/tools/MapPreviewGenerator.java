@@ -67,7 +67,7 @@ public final class MapPreviewGenerator {
 
     private static List<Track> loadTracks(Connection conn, String schema, int limit) throws Exception {
         List<Track> tracks = new ArrayList<Track>();
-        String sql = "SELECT encode(cid, 'hex'), plate, plate, entime, extime, trail_type,"
+        String sql = "SELECT replace(cid::text, '-', ''), plate, plate, entime, extime, trail_type,"
                 + " jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)"
                 + " FROM " + schema + ".zdata_trail_fitting"
                 + " WHERE point_count >= 2 AND trailpoints_bin IS NOT NULL ORDER BY extime DESC LIMIT " + limit;

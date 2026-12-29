@@ -337,8 +337,8 @@ public final class MutationSimulator {
             long newBigId = com.ruoyi.flink.common.jdbc.Opt2OdsMapper.deterministicBigId(
                     extime.getTime(), "mutate-replan:" + newCid);
             String insert = "insert into " + schema + ".zdata_trail_fitting (big_id,cid," + columns + ") "
-                    + "select ?, decode(?, 'hex'), " + columns + " from " + schema
-                    + ".zdata_trail_fitting where cid = decode(?, 'hex') and extime = ?";
+                    + "select ?, ?::uuid, " + columns + " from " + schema
+                    + ".zdata_trail_fitting where cid = ?::uuid and extime = ?";
             try (PreparedStatement ps = conn.prepareStatement(insert)) {
                 ps.setLong(1, newBigId);
                 ps.setString(2, newCid);
@@ -349,7 +349,7 @@ public final class MutationSimulator {
                 }
             }
             try (PreparedStatement ps = conn.prepareStatement("delete from " + schema
-                    + ".zdata_trail_fitting where cid = decode(?, 'hex') and extime = ?")) {
+                    + ".zdata_trail_fitting where cid = ?::uuid and extime = ?")) {
                 ps.setString(1, cid);
                 ps.setTimestamp(2, extime);
                 ps.executeUpdate();
@@ -465,7 +465,7 @@ public final class MutationSimulator {
 
     private Object[] pickTrail(Connection conn) throws Exception {
         Timestamp ts = randomHotTime();
-        try (PreparedStatement ps = conn.prepareStatement("select " + (opt2 ? "encode(cid,'hex')" : "cid")
+        try (PreparedStatement ps = conn.prepareStatement("select " + (opt2 ? "replace(cid::text,'-','')" : "cid")
                 + ",extime from " + schema + ".zdata_trail_fitting where extime >= ? order by extime limit 20")) {
             ps.setFetchSize(20);
             ps.setTimestamp(1, ts);
@@ -559,7 +559,7 @@ public final class MutationSimulator {
                     + json + " as points_json from " + schema + ".zdata_trail_fitting t"
                     + " LEFT JOIN " + schema + ".dim_toll ent ON ent.toll_id = t.en_station_id"
                     + " LEFT JOIN " + schema + ".dim_toll ext ON ext.toll_id = t.ex_station_id"
-                    + " where t.cid = decode(?, 'hex') and t.extime = ?";
+                    + " where t.cid = ?::uuid and t.extime = ?";
         } else {
             sql = "select " + cols + ",coalesce(array_length(trailpoints,1),0) as point_count,"
                     + "(trailpoints[1]::json->>'captureTime') as first_time,"
@@ -616,12 +616,12 @@ public final class MutationSimulator {
     }
 
     private static String cidWhere() {
-        return "cid = decode(?, 'hex')";
+        return "cid = ?::uuid";
     }
 
     private static String opt2TrailColumn(String logical) {
         if ("cid".equals(logical)) {
-            return "encode(t.cid, 'hex') as cid";
+            return "replace(t.cid::text, '-', '') as cid";
         }
         switch (logical) {
             case "envehicleid":

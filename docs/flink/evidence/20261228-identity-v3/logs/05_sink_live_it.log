@@ -1,0 +1,84 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] car-monit-flink                                                    [pom]
+[INFO] flink-trail-common                                                 [jar]
+[INFO] flink-trail-job                                                    [jar]
+[INFO] 
+[INFO] ---------------------< com.ruoyi:car-monit-flink >----------------------
+[INFO] Building car-monit-flink 1.0.0                                     [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-common >--------------------
+[INFO] Building flink-trail-common 1.0.0                                  [2/3]
+[INFO]   from flink-trail-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-common ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-common ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-common/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-common ---
+[INFO] 
+[INFO] ---------------------< com.ruoyi:flink-trail-job >----------------------
+[INFO] Building flink-trail-job 1.0.0                                     [3/3]
+[INFO]   from flink-trail-job/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-job ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-job ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ flink-trail-job ---
+[INFO] skip non existing resourceDirectory /workspace/car-monit-api/car-monit-flink/flink-trail-job/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ flink-trail-job ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ flink-trail-job ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.flink.job.sink.TrailFittingJdbcSinkLiveIT
+2026-12-29 08:46:58.058 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1
+2026-12-29 08:46:58.060 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 启动: 字典条目=1413
+2026-12-29 08:46:58.061 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=912, 位置映射=1966/1958, workerId=776, outbox=true, v3双写=off
+2026-12-29 08:46:58.138 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1
+2026-12-29 08:46:58.139 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 启动: 字典条目=1413
+2026-12-29 08:46:58.139 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=912, 位置映射=1966/1958, workerId=776, outbox=true, v3双写=off
+2026-12-29 08:46:58.162 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=1413，版本=1
+2026-12-29 08:46:58.162 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 启动: 字典条目=1413
+2026-12-29 08:46:58.162 INFO  [main] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=912, 位置映射=1966/1958, workerId=776, outbox=true, v3双写=off
+[skip] 库中无 codec v2 存量行（已切到 v3 造数库），跳过 v2 往返校验
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 1.085 s - in com.ruoyi.flink.job.sink.TrailFittingJdbcSinkLiveIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for car-monit-flink 1.0.0:
+[INFO] 
+[INFO] car-monit-flink .................................... SUCCESS [  0.002 s]
+[INFO] flink-trail-common ................................. SUCCESS [  0.685 s]
+[INFO] flink-trail-job .................................... SUCCESS [  2.110 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.914 s
+[INFO] Finished at: 2026-12-29T08:46:58+08:00
+[INFO] ------------------------------------------------------------------------

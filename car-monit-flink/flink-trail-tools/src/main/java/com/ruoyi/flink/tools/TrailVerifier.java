@@ -106,7 +106,7 @@ public class TrailVerifier {
         String where = recentMinutes > 0
                 ? " WHERE extime >= now() - interval '" + recentMinutes + " minutes'"
                 : "";
-        String sql = "SELECT encode(cid, 'hex'), entime, extime, en_station_id::text, ex_station_id::text,"
+        String sql = "SELECT replace(cid::text, '-', ''), entime, extime, en_station_id::text, ex_station_id::text,"
                 + " trail_type, jl_data01.opt2_trailpoints_json(trailpoints_bin, plate)"
                 + " FROM " + schema + ".zdata_trail_fitting" + where + " ORDER BY extime";
         // 逐行流式读取：默认 fetchSize=0 会把整个结果集（含 text[] 轨迹点）读进堆，

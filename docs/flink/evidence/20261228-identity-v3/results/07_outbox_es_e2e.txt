@@ -1,0 +1,20 @@
+== outbox→ES 契约 v2 端到端（OutboxRelay + Flink SearchSyncJob 双消费者） ==
+时间: 2026-12-29T08:59:31+08:00
+topic: search-sync-e2e-v2（DLQ: search-sync-e2e-dlq）
+schema: jl_data01,jl_legacy
+outbox 新增: 5 条（4×U + 1×D，D 指向 a44e67ff2c0325299893c4476ac1056c，payload 为空 → 中继回查）
+预置 ES 文档: trail-fitting-v2-202512/_doc/a44e67ff2c0325299893c4476ac1056c
+Flink SearchSyncJob: group=flink-e2e-1798505971（已分配分区）
+API: :9902（中继 + 消费者 group=search-sync-e2e-api）
+outbox SENT: 5/5
+ES 文档（U 保留 3 条）: 3/3 命中
+  - b91f16b7e497b8cab12a5c25dcbb8c12 index=trail-fitting-v2-202512 status=200 _version=5 plate_norm=赣G9YBGG point_count=66
+  - ff7f16cce7a537daec1a53ea92c7e89a index=trail-fitting-v2-202512 status=200 _version=5 plate_norm=闽GKEXL0 point_count=37
+  - 1a20207ce8514ab963b79948dc2d19f9 index=trail-fitting-v2-202512 status=200 _version=5 plate_norm=赣DF0694 point_count=25
+ES 删除（D 1 条）: a44e67ff2c0325299893c4476ac1056c index=trail-fitting-v2-202512 status=404（404=预置文档已按 _id 删除）
+Flink EsBulkSink 累计: indexed=4（期望>=3） deleted=1（期望>=1）
+DLQ 消息数: 0（期望 0）
+Flink invalid_event 日志行: 0（期望 0）
+Flink 刷盘日志: 2026-12-29 09:01:29.242 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=4 indexed=3 deleted=1 staleReject=0 retry=0 dlq=0 lagMs=
+== 结论 ==
+outbox SENT: 5/5；断言见上（ES 3 文档保留 + 1 删除生效 + Flink indexed>=3/deleted>=1 + DLQ 0 + invalid_event 0）

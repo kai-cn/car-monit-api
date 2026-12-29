@@ -53,7 +53,7 @@ public class TrailPointLoader {
         long end = endMillis == null ? now : endMillis;
 
         StringBuilder sql = new StringBuilder()
-                .append("SELECT encode(cid, 'hex') AS cid, ")
+                .append("SELECT right(replace(cid::text, '-', ''), 32) AS cid, ")
                 .append("jl_data01.opt2_trailpoints_json(trailpoints_bin, plate) AS trail_points ")
                 .append("FROM jl_data01.zdata_trail_fitting ")
                 .append("WHERE extime >= ? AND extime <= ? AND cid IN (");
@@ -61,7 +61,7 @@ public class TrailPointLoader {
             if (i > 0) {
                 sql.append(',');
             }
-            sql.append("decode(?, 'hex')");
+            sql.append("?::uuid");
         }
         sql.append(')');
 

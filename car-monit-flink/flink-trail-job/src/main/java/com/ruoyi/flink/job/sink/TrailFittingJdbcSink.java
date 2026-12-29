@@ -88,9 +88,13 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     /**
      * 幂等删除窗口。必须覆盖「一条轨迹从首次发布到最终闭合」的最大时间跨度，
      * 否则作业重启丢失 previousExtime 后，旧分区里的同 cid 行删不掉，会产生重复轨迹。
-     * 取 max-duration + 1 天（分区按天），且不小于 3 天。
+     * 生产按「最长 7 天轨迹 + 1 天」显式固化（sink.trail.delete.window.hours=192），
+     * 未显式配置时回退 max-duration + 1 天且不小于 3 天（68 号 §6 P2-10）。
      */
     private final long deleteWindowMs;
+    /** v3 新表（entime 月分区）双写开关；切读前与旧表同事务写入，保证两表一致。 */
+    private final boolean v3DualWrite;
+    private final String v3Table;
 
     private transient Connection connection;
     private transient PreparedStatement deleteStmt;
@@ -100,6 +104,10 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     private transient PreparedStatement selectCurrentStmt;
     private transient PreparedStatement selectAnchorStmt;
     private transient PreparedStatement insertPatchStmt;
+    private transient PreparedStatement v3InsertStmt;
+    private transient PreparedStatement v3DeleteStmt;
+    /** 已确认存在的 v3 月分区（YYYYMM），避免每行一次 DDL 探测。 */
+    private transient java.util.Set<String> v3EnsuredMonths;
     private transient PreparedStatement upsertAnchorStmt;
     private transient List<TrailFittingRow> buffer;
     private transient long lastFlushAt;
@@ -134,7 +142,12 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         this.options = options;
         this.batchSize = options.getInt("jdbc.batch.size");
         this.flushIntervalMs = options.getLong("jdbc.flush.interval.ms");
-        this.deleteWindowMs = Math.max(3L * 86400000L, options.maxTripDurationMs() + 86400000L);
+        long windowHours = options.getLong("sink.trail.delete.window.hours");
+        this.deleteWindowMs = windowHours > 0L
+                ? windowHours * 3600000L
+                : Math.max(3L * 86400000L, options.maxTripDurationMs() + 86400000L);
+        this.v3DualWrite = options.getBoolean("sink.trail.v3.enabled");
+        this.v3Table = options.get("sink.trail.v3.table", "zdata_trail_fitting_v3");
     }
 
     @Override
@@ -175,15 +188,19 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         loadOutboxCodes();
         outboxEnabled = options.getBoolean("sink.outbox.enabled");
         prepareStatements();
+        if (v3DualWrite) {
+            v3EnsuredMonths = new java.util.HashSet<String>();
+            ensureV3Partition(Instant.now());
+        }
         if (outboxEnabled) {
             dictionary = com.ruoyi.flink.common.dict.DictionaryLoader.load(options);
             LOG.info("轨迹 Sink 启动: 字典条目={}", dictionary == null ? -1 : dictionary.size());
         }
         buffer = new ArrayList<TrailFittingRow>(batchSize);
         lastFlushAt = System.currentTimeMillis();
-        LOG.info("轨迹 Sink 就绪（opt2）: 删除窗口={}h, 收费站映射={}, 位置映射={}/{}, workerId={}, outbox={}",
+        LOG.info("轨迹 Sink 就绪（opt2）: 删除窗口={}h, 收费站映射={}, 位置映射={}/{}, workerId={}, outbox={}, v3双写={}",
                 deleteWindowMs / 3600000L, tollByCode.size(), locByCode.size(), locByName.size(),
-                snowflake.getWorkerId(), outboxEnabled);
+                snowflake.getWorkerId(), outboxEnabled, v3DualWrite ? v3Table : "off");
     }
 
     /** 加载 dim_toll / dim_location，把旧编码折算为 opt2 数值 id 与回退坐标。 */
@@ -256,6 +273,12 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ? AND extime >= ? AND extime < ?");
         insertStmt = connection.prepareStatement(
                 "INSERT INTO " + schema + ".zdata_trail_fitting" + INSERT_SQL_COLUMNS);
+        if (v3DualWrite) {
+            v3InsertStmt = connection.prepareStatement(
+                    "INSERT INTO " + schema + "." + v3Table + INSERT_SQL_COLUMNS);
+            v3DeleteStmt = connection.prepareStatement(
+                    "DELETE FROM " + schema + "." + v3Table + " WHERE cid = ? AND extime >= ? AND extime < ?");
+        }
         selectCurrentStmt = connection.prepareStatement(
                 "SELECT version_no, trailpoints_bin FROM " + schema + ".zdata_trail_fitting"
                         + " WHERE cid = ? AND extime >= ? AND extime < ? LIMIT 1");
@@ -360,7 +383,7 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
             // 读当前态做重放判定与版本递增：点集完全一致 = REPLAY，不删不插不产版本
             Integer oldVersion = null;
             byte[] oldBlob = null;
-            selectCurrentStmt.setBytes(1, cidBytes);
+            selectCurrentStmt.setObject(1, cidUuid);
             selectCurrentStmt.setTimestamp(2, Timestamp.from(lower));
             selectCurrentStmt.setTimestamp(3, Timestamp.from(upper));
             try (ResultSet rs = selectCurrentStmt.executeQuery()) {
@@ -399,47 +422,25 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 insertPatchStmt.addBatch();
             }
 
-            deleteStmt.setBytes(1, cidBytes);
-            deleteStmt.setTimestamp(2, Timestamp.from(lower));
-            deleteStmt.setTimestamp(3, Timestamp.from(upper));
-            deleteStmt.addBatch();
+            bindDelete(deleteStmt, cidUuid, lower, upper);
 
             Instant previous = row.getPreviousExtime();
+            Instant previousDay = null;
             if (previous != null && !startOfDay(previous).equals(startOfDay(anchor))) {
-                Instant previousDay = startOfDay(previous);
-                deleteStmt.setBytes(1, cidBytes);
-                deleteStmt.setTimestamp(2, Timestamp.from(previousDay));
-                deleteStmt.setTimestamp(3, Timestamp.from(previousDay.plusSeconds(86400)));
-                deleteStmt.addBatch();
+                previousDay = startOfDay(previous);
+                bindDelete(deleteStmt, cidUuid, previousDay, previousDay.plusSeconds(86400));
             }
 
-            insertStmt.setLong(1, snowflake.nextId());
-            insertStmt.setTimestamp(2, Timestamp.from(extime));
-            setTimestamp(insertStmt, 3, row.getEntime());
-            setSmallInt(insertStmt, 4, tollByCode.get(row.getEntollstationid()));
-            setSmallInt(insertStmt, 5, tollByCode.get(row.getExtollstationid()));
-            setSmallInt(insertStmt, 6, laneId(row.getEntolllaneid()));
-            setSmallInt(insertStmt, 7, laneId(row.getExtolllaneid()));
-            setSmallInt(insertStmt, 8, row.getEnaxlecount());
-            setSmallInt(insertStmt, 9, row.getEnvehicleclass());
-            setSmallInt(insertStmt, 10, row.getExvehicleclass());
-            setSmallInt(insertStmt, 11, row.getEnvehicletype());
-            setSmallInt(insertStmt, 12, row.getExvehicletype());
-            setInt(insertStmt, 13, row.getEnweight());
-            setInt(insertStmt, 14, row.getExweight());
-            setSmallInt(insertStmt, 15, row.getTrailtype());
-            insertStmt.setShort(16, (short) pointCount);
-            String plate = normalizedPlate(row);
-            if (plate == null) {
-                insertStmt.setNull(17, Types.VARCHAR);
-            } else {
-                insertStmt.setString(17, plate);
+            if (v3DualWrite) {
+                ensureV3Partition(extime);
             }
-            insertStmt.setBytes(18, pointsBlob);
-            insertStmt.setBytes(19, cidBytes);
-            insertStmt.setShort(20, (short) Math.min(version, Short.MAX_VALUE));
-            insertStmt.setTimestamp(21, new Timestamp(System.currentTimeMillis()));
-            insertStmt.addBatch();
+            long bigId = snowflake.nextId();
+            String plate = normalizedPlate(row);
+            bindInsert(insertStmt, row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId);
+            if (v3DualWrite) {
+                // v3 新表（entime 月分区）同事务双写：同一 big_id/cid/版本，切读前后两表一致
+                bindInsert(v3InsertStmt, row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId);
+            }
 
             // 锚点表：cid → (extime_anchor, entime)，供下次 DELETE 分区裁剪
             upsertAnchorStmt.setObject(1, cidUuid);
@@ -471,6 +472,10 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         }
         deleteStmt.executeBatch();
         insertStmt.executeBatch();
+        if (v3DualWrite) {
+            v3DeleteStmt.executeBatch();
+            v3InsertStmt.executeBatch();
+        }
         insertPatchStmt.executeBatch();
         upsertAnchorStmt.executeBatch();
         if (outboxEnabled) {
@@ -478,6 +483,75 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
             outboxStmt.executeBatch();
         }
         connection.commit();
+    }
+
+    /**
+     * 确保 v3 表当月分区存在：按 UTC 与 +08 两个口径各探一次（分区键为 timestamp without time zone，
+     * 批量造数按 UTC 写入、实时链路按本地时区写入，两个口径都建分区可避免行落进 DEFAULT 分区）。
+     */
+    private void ensureV3Partition(Instant t) throws SQLException {
+        if (t == null || v3EnsuredMonths == null) {
+            return;
+        }
+        java.time.ZoneId[] zones = {java.time.ZoneOffset.UTC, ZoneId.of("Asia/Shanghai")};
+        for (java.time.ZoneId zone : zones) {
+            String month = t.atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM"));
+            if (v3EnsuredMonths.contains(month)) {
+                continue;
+            }
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT " + schema + ".ensure_trail_v3_partition_month(to_date(?, 'YYYYMM'))")) {
+                ps.setString(1, month);
+                ps.execute();
+            }
+            v3EnsuredMonths.add(month);
+        }
+    }
+
+    /** 绑定 DELETE 窗口（旧表与 v3 表共用同一绑定顺序）。 */
+    private void bindDelete(PreparedStatement ps, UUID cidUuid, Instant from, Instant to) throws SQLException {
+        ps.setObject(1, cidUuid);
+        ps.setTimestamp(2, Timestamp.from(from));
+        ps.setTimestamp(3, Timestamp.from(to));
+        ps.addBatch();
+        if (ps == deleteStmt && v3DualWrite) {
+            v3DeleteStmt.setObject(1, cidUuid);
+            v3DeleteStmt.setTimestamp(2, Timestamp.from(from));
+            v3DeleteStmt.setTimestamp(3, Timestamp.from(to));
+            v3DeleteStmt.addBatch();
+        }
+    }
+
+    /** 绑定一行轨迹插入（21 列，旧表与 v3 表列序完全一致）。 */
+    private void bindInsert(PreparedStatement ps, TrailFittingRow row, Instant extime, UUID cidUuid,
+                            byte[] pointsBlob, int pointCount, String plate, int version, long bigId)
+            throws SQLException {
+        ps.setLong(1, bigId);
+        ps.setTimestamp(2, Timestamp.from(extime));
+        setTimestamp(ps, 3, row.getEntime());
+        setSmallInt(ps, 4, tollByCode.get(row.getEntollstationid()));
+        setSmallInt(ps, 5, tollByCode.get(row.getExtollstationid()));
+        setSmallInt(ps, 6, laneId(row.getEntolllaneid()));
+        setSmallInt(ps, 7, laneId(row.getExtolllaneid()));
+        setSmallInt(ps, 8, row.getEnaxlecount());
+        setSmallInt(ps, 9, row.getEnvehicleclass());
+        setSmallInt(ps, 10, row.getExvehicleclass());
+        setSmallInt(ps, 11, row.getEnvehicletype());
+        setSmallInt(ps, 12, row.getExvehicletype());
+        setInt(ps, 13, row.getEnweight());
+        setInt(ps, 14, row.getExweight());
+        setSmallInt(ps, 15, row.getTrailtype());
+        ps.setShort(16, (short) pointCount);
+        if (plate == null) {
+            ps.setNull(17, Types.VARCHAR);
+        } else {
+            ps.setString(17, plate);
+        }
+        ps.setBytes(18, pointsBlob);
+        ps.setObject(19, cidUuid);
+        ps.setShort(20, (short) Math.min(version, Short.MAX_VALUE));
+        ps.setTimestamp(21, new Timestamp(System.currentTimeMillis()));
+        ps.addBatch();
     }
 
     private Instant lookupAnchor(UUID cid, Instant fallback) throws SQLException {
@@ -746,6 +820,12 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
             }
             if (insertPatchStmt != null) {
                 insertPatchStmt.close();
+            }
+            if (v3InsertStmt != null) {
+                v3InsertStmt.close();
+            }
+            if (v3DeleteStmt != null) {
+                v3DeleteStmt.close();
             }
             if (upsertAnchorStmt != null) {
                 upsertAnchorStmt.close();

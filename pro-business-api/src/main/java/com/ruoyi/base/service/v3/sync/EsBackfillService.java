@@ -184,7 +184,7 @@ public class EsBackfillService {
                 sql = TrafficDocumentLoader.TRAIL_SELECT + TrafficDocumentLoader.TRAIL_FROM
                         + "WHERE t." + time + " >= ? AND t." + time + " < ? "
                         + "AND (t." + time + " > ? OR (t." + time + " = ? AND t." + pk
-                        + " > CASE WHEN ? = '' THEN ''::bytea ELSE decode(?, 'hex') END)) "
+                        + " > CASE WHEN ? = '' THEN '00000000-0000-0000-0000-000000000000'::uuid ELSE ?::uuid END)) "
                         + "ORDER BY t." + time + ", t." + pk + " LIMIT ?";
                 String hex = cursorPk == null ? "" : cursorPk.replace("-", "");
                 if (!hex.isEmpty() && !hex.matches("[0-9a-fA-F]{32}")) {

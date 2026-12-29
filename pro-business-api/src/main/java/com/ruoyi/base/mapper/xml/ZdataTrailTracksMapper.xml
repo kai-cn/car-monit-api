@@ -52,7 +52,7 @@
 
     <select id="getLatestTrail" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            encode(t.cid, 'hex') AS "uuid",
+            right(replace(t.cid::text, '-', ''), 32) AS "uuid",
             t.plate AS "plateKey",
             t.en_axle_count AS "enaxlecount",
             t.entime AS "enterTime",
@@ -96,7 +96,7 @@
 
     <select id="getHistoryTrail" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            encode(t.cid, 'hex') AS "uuid",
+            right(replace(t.cid::text, '-', ''), 32) AS "uuid",
             t.plate AS "plateKey",
             t.en_axle_count AS "enaxlecount",
             t.entime AS "enterTime",
@@ -160,7 +160,7 @@
     <!-- 游标分页查询轨迹数据（高性能版本） -->
     <select id="getLatestTrailByCursor" parameterType="com.ruoyi.base.domain.CarParaVO" resultType="com.ruoyi.base.domain.ZdataTrailTracks">
         select
-            encode(t.cid, 'hex') AS "uuid",
+            right(replace(t.cid::text, '-', ''), 32) AS "uuid",
             t.plate AS "plateKey",
             t.en_axle_count AS "enaxlecount",
             t.entime AS "enterTime",
@@ -189,7 +189,7 @@
             and t.extime &gt;= to_timestamp(#{applyTime1},'yyyy-mm-dd HH24:MI:SS')
             and t.extime <![CDATA[<=]]> to_timestamp(#{applyTime2},'yyyy-mm-dd HH24:MI:SS')
             <if test="lastExitTime != null"> and t.extime &gt; #{lastExitTime}</if>
-            <if test="lastId != null and lastId != ''"> and encode(t.cid, 'hex') &gt; #{lastId}</if>
+            <if test="lastId != null and lastId != ''"> and replace(t.cid::text, '-', '') &gt; #{lastId}</if>
         </where>
         order by t.extime, t.cid
         <if test="pageSize != null"> LIMIT #{pageSize}</if>

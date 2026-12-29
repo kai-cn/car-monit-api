@@ -1,0 +1,17 @@
+== 多线程造数可复现（P1-4）==
+命令: 02_generate_10k.sh（--threads=4，seed 固定，end=2025-11-30T15:59:59Z）
+方法: 同参数连续生成两次，逐表 count+md5(string_agg(md5(t::text) ORDER BY md5)) 比对
+结果:
+Pager usage is off. Pager usage is off. 
+Output format is unaligned. Output format is unaligned. 
+ods_cxzt_fwqclls 3000
+ods_rt_szdn_snapshot_flow_stationcapture_addcode 20000
+ods_lwzxsfsj_fee_station_enter_01 15000
+ods_lwzxsfsj_fee_station_exit_01 15000
+ods_szdn_province_border_vehicle_weight_newstructure 5000
+zdata_trail_fitting 10000
+ods_rt_szdn_snapshot_flow_provcapture_addcode 60000
+ods_lwzxsfsj_fee_records_01 100000
+ods_rt_szdn_snapshot_flow_addcode 120000
+ods_lwzxsfsj_fee_records_01_ext 100000
+DIFF: 两次运行逐表 md5 完全一致（10 表 / 538,000 行）

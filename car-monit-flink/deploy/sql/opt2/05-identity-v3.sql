@@ -192,7 +192,38 @@ $$ LANGUAGE plpgsql;
 
 -- ---------------------------------------------------------------------------
 -- 6) 轨迹点 JSON 解码：v2 + v3 双读（v3 输出 uuid36 pointUuid 与 8 态）
+--    依赖的 varint 解码器在本脚本内自建，避免跨 schema 依赖（旧库只在 jl_data01 有）
 -- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION jl_data01.opt2_v2_uvarint(p_bin bytea, p_off integer,
+                                                     OUT val bigint, OUT next_off integer)
+ RETURNS record
+ LANGUAGE plpgsql
+ IMMUTABLE STRICT
+AS $function$
+DECLARE
+  off int := p_off;
+  shift int := 0;
+  b int;
+  v bigint := 0;
+BEGIN
+  LOOP
+    IF off >= octet_length(p_bin) THEN
+      RAISE EXCEPTION 'truncated trailpoints v2 varint at offset %', off;
+    END IF;
+    b := get_byte(p_bin, off);
+    off := off + 1;
+    v := v | ((b & 127)::bigint << shift);
+    EXIT WHEN (b & 128) = 0;
+    shift := shift + 7;
+    IF shift > 63 THEN
+      RAISE EXCEPTION 'trailpoints v2 varint too long at offset %', p_off;
+    END IF;
+  END LOOP;
+  val := v;
+  next_off := off;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION jl_data01.opt2_trailpoints_json(p_bin bytea, p_plate text DEFAULT NULL::text)
  RETURNS text
  LANGUAGE plpgsql

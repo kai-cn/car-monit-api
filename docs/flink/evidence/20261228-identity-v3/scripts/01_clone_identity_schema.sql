@@ -52,6 +52,5 @@ INSERT INTO jl_identity.dim_obu SELECT * FROM jl_data01.dim_obu;
 CREATE TABLE jl_identity.opt2_code_map (LIKE jl_data01.opt2_code_map INCLUDING ALL);
 INSERT INTO jl_identity.opt2_code_map SELECT * FROM jl_data01.opt2_code_map;
 
--- 67/68 号设计：版本增量表与 cid 锚点表
-CREATE TABLE jl_identity.zdata_trail_fitting_patch (LIKE jl_data01.zdata_trail_fitting_patch INCLUDING ALL);
-CREATE TABLE jl_identity.zdata_trail_cid_anchor (LIKE jl_data01.zdata_trail_cid_anchor INCLUDING ALL);
+-- 2026-12-28 补：ES 同步 outbox（Sink 实测与 outbox→ES 端到端依赖）
+CREATE TABLE jl_identity.search_sync_outbox (LIKE jl_data01.search_sync_outbox INCLUDING ALL);

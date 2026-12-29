@@ -27,7 +27,7 @@
 
     <sql id="selectZdataTrailFittingVo">
         t.big_id AS "bigId",
-        encode(t.cid, 'hex') AS cid,
+        right(replace(t.cid::text, '-', ''), 32) AS cid,
         t.en_axle_count AS enaxlecount,
         t.entime AS entime,
         t.en_lane_id::text AS entolllaneid,
@@ -111,7 +111,7 @@ FROM jl_data01.zdata_trail_fitting t
                     t.big_id = CAST(#{_parameter} AS bigint)
                 </when>
                 <when test="_parameter != null and _parameter.matches('(?i)^([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$')">
-                    t.cid = decode(replace(CAST(#{_parameter} AS text), '-', ''), 'hex')
+                    t.cid = replace(CAST(#{_parameter} AS text), '-', '')::uuid
                 </when>
                 <otherwise>
                     1 = 0
@@ -130,7 +130,7 @@ FROM jl_data01.zdata_trail_fitting t
             <if test="cursorTime != null and cursorTime != ''">
                 and (t.extime &gt; to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
                   or (t.extime = to_timestamp(#{cursorTime},'yyyy-mm-dd HH24:MI:SS')
-                      <if test="cursorUuid != null and cursorUuid != ''"> and encode(t.cid,'hex') &gt; #{cursorUuid}</if>))
+                      <if test="cursorUuid != null and cursorUuid != ''"> and replace(t.cid::text, '-', '') &gt; #{cursorUuid}</if>))
             </if>
         </where>
         order by t.extime asc, t.cid asc

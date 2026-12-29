@@ -60,6 +60,11 @@ public class PipelineOptions implements Serializable {
         options.put("sink.raw.enabled", "true");
         options.put("sink.raw.archive.enabled", "true");
         options.put("sink.outbox.enabled", "true");
+        // 68 号 §6 P2-10：幂等删除窗口按生产最长轨迹（7 天）+1 天固化，不再隐式依赖 max-duration
+        options.put("sink.trail.delete.window.hours", "192");
+        // 68 号 §6 P0-2：v3 新表（entime 月分区）双写开关，切读前保持 false
+        options.put("sink.trail.v3.enabled", "false");
+        options.put("sink.trail.v3.table", "zdata_trail_fitting_v3");
         // BUG-06 第二层：毒丸熔断（拒绝率滑窗）与入库侧拒绝落 DLQ
         options.put("sink.circuit.enabled", "true");
         options.put("sink.circuit.window", "1000");

@@ -122,7 +122,7 @@ def main():
         check(f'{name} backend detail', ok_detail,
               f'http={st} code={body.get("code")} key={key} bigId={data.get("bigId") if isinstance(data, dict) else None}')
 
-    cur.execute("select big_id, encode(cid,'hex') from jl_data01.zdata_trail_fitting where cid is not null order by extime desc limit 1")
+    cur.execute("select big_id, replace(cid::text,'-','') from jl_data01.zdata_trail_fitting where cid is not null order by extime desc limit 1")
     f_big, f_cid = cur.fetchone()
     st, body = call('GET', f'/base/fitting/{f_cid}', token)
     data = (body or {}).get('data', body) if isinstance(body, dict) else body
@@ -233,13 +233,17 @@ def main():
           f'http={st} api={str(d.get("snappicturepath"))[:80]}')
 
     # ---------- 车牌轨迹 ----------
+    # 车牌从当前轨迹表取（验收数据为随机车牌，写死车牌会因数据切换误判）
+    cur.execute("select plate from jl_data01.zdata_trail_fitting where plate is not null "
+                "and point_count >= 2 and extime >= '2025-09-01' order by extime desc limit 1")
+    trail_plate = cur.fetchone()[0]
     st, body = call('GET', '/manager/cartrackinfo/listByCarId', token,
-                    params={'carNo': '赣CBR056', 'applyTime1': '2025-09-01 00:00:00',
+                    params={'carNo': trail_plate, 'applyTime1': '2025-09-01 00:00:00',
                             'applyTime2': '2025-12-01 00:00:00', 'pageNum': 1, 'pageSize': 10})
     rows = (body or {}).get('rows') or []
     trail_list = (rows[0].get('trailList') or []) if rows else []
     check('backend 轨迹 listByCarId', st == 200 and len(rows) > 0 and len(trail_list) > 0,
-          f'http={st} total={(body or {}).get("total")} rows={len(rows)} first.trailList={len(trail_list)}')
+          f'http={st} plate={trail_plate} total={(body or {}).get("total")} rows={len(rows)} first.trailList={len(trail_list)}')
 
     # ---------- 导出 ----------
     st, raw = call('GET', '/base/feerecords/export', token,

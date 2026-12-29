@@ -2,6 +2,7 @@ package com.ruoyi.base.service.v3.sync;
 
 import com.alibaba.fastjson2.JSON;
 import com.ruoyi.base.service.v3.config.TrafficV3Properties;
+import com.ruoyi.base.service.v3.es.TrafficDocumentBuilder;
 import com.ruoyi.base.service.v3.model.TrafficTable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,17 +35,20 @@ public class OutboxRelayService {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final TrafficV3Properties properties;
     private final TrafficDocumentLoader documentLoader;
+    private final TrafficDocumentBuilder documentBuilder;
     private final AtomicBoolean running = new AtomicBoolean(false);
 
     public OutboxRelayService(DataSource dataSource,
                               KafkaTemplate<String, Object> kafkaTemplate,
                               TrafficV3Properties properties,
-                              TrafficDocumentLoader documentLoader) {
+                              TrafficDocumentLoader documentLoader,
+                              TrafficDocumentBuilder documentBuilder) {
         this.jdbc = new JdbcTemplate(dataSource);
         this.jdbc.setQueryTimeout(10);
         this.kafkaTemplate = kafkaTemplate;
         this.properties = properties;
         this.documentLoader = documentLoader;
+        this.documentBuilder = documentBuilder;
     }
 
     @LeaderOnly(SchedulerUnit.SCHEDULER)
@@ -78,7 +82,10 @@ public class OutboxRelayService {
 
     private void handle(Map<String, Object> row) {
         long id = ((Number) row.get("id")).longValue();
-        String tableName = String.valueOf(row.get("table_name"));
+        // outbox.table_name 存的是物理表名（opt2_code_map 原值，如 zdata_trail_fitting），
+        // 而同步消费者（Flink SearchSyncJob / EventParseFunction）按逻辑表名（trail/snapshot/fee）
+        // 校验并路由索引；不做这一步映射会被判 invalid_event 进 DLQ（P1-7 端到端实测发现）。
+        String tableName = logicalTableName(String.valueOf(row.get("table_name")));
         String pk = String.valueOf(row.get("pk"));
         String op = row.get("op") == null ? "I" : String.valueOf(row.get("op"));
         Timestamp eventTime = (Timestamp) row.get("event_time");
@@ -86,12 +93,16 @@ public class OutboxRelayService {
 
         SearchSyncEvent event = new SearchSyncEvent();
         event.setEventId(String.valueOf(row.get("event_id")));
+        event.setSource("outbox");
         event.setTable(tableName);
-        event.setPk(pk);
-        event.setOp(op);
-        event.setEventTime(millis);
-        event.setSchemaVersion(row.get("schema_version") == null
-                ? 1 : ((Number) row.get("schema_version")).intValue());
+        // 契约 v2（与 Flink ChangeEvent 同一 schema）：op 码 I/U/D 归一成 INSERT/UPDATE/DELETE，
+        // pk→primaryKey，event_time→eventTimeMillis，自增 id→sourceSeq（ES external_gte 版本）。
+        event.setOperation(SearchSyncEvent.toOperation(op));
+        event.setPrimaryKey(pk);
+        event.setEventTimeMillis(millis);
+        event.setSourceSeq(id);
+        event.setCommitTime(new java.sql.Timestamp(millis).toInstant().toString());
+        event.setSchemaVersion(2);
 
         String payload = row.get("payload") == null ? null : String.valueOf(row.get("payload"));
         if (payload != null && !payload.trim().isEmpty()) {
@@ -104,7 +115,12 @@ public class OutboxRelayService {
         boolean delete = "D".equalsIgnoreCase(op);
         if (event.getPayload() == null && !delete) {
             TrafficTable table = TrafficTable.fromSourceTableOrParam(tableName);
-            event.setPayload(documentLoader.loadByPk(table, pk, millis));
+            Map<String, Object> source = documentLoader.loadByPk(table, pk, millis);
+            // 回查拿到的是原始行（轨迹还带 trailpoints 数组）：必须过一遍文档白名单，
+            // 否则 payload 里的 trailpoints 会被 ES 的 dynamic:strict 拒收（P1-7 实测
+            // strict_dynamic_mapping_exception），而且数组会撑大 Kafka 报文。
+            // 中继统一构建成 v4 紧凑文档后，Flink SearchSyncJob 与 API 消费者写的是同一份 JSON。
+            event.setPayload(source == null ? null : documentBuilder.build(table, source));
         }
         // P1-6：删除事件即使 payload 为空也要发 tombstone，由消费者按 _id 删除；
         // 不能因为“回查无数据”把删除事件标 FAILED 卡在 outbox 里。
@@ -125,6 +141,26 @@ public class OutboxRelayService {
             }
             log.warn("[V3 Outbox] 发送失败 id={}, retry={}: {}", id, retry, e.getMessage());
         }
+    }
+
+    /** 物理表名 → 同步消费者使用的逻辑表名；未登记的保持原值（由消费者判 DLQ）。 */
+    private static String logicalTableName(String physical) {
+        if (physical == null) {
+            return "";
+        }
+        for (TrafficTable table : TrafficTable.values()) {
+            String source = table.getSourceTable();
+            int dot = source == null ? -1 : source.lastIndexOf('.');
+            String simple = dot >= 0 ? source.substring(dot + 1) : source;
+            // outbox 码表 raw_value 只存裸表名（zdata_trail_fitting），TrafficTable.sourceTable
+            // 带 schema 前缀（jl_data01.zdata_trail_fitting），必须按裸名比较，否则映射不中。
+            if (physical.equals(simple)
+                    || physical.equals(table.getParamName())
+                    || physical.endsWith("." + simple)) {
+                return table.getParamName();
+            }
+        }
+        return physical;
     }
 
     private int incrementRetry(long id, String error) {
