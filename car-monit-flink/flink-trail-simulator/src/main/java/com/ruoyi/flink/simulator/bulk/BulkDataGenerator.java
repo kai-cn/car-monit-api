@@ -1540,10 +1540,10 @@ public class BulkDataGenerator {
             VehicleProfile.setObuSnPool(obuSns);
             try (Statement st = conn.createStatement();
                  ResultSet rs = st.executeQuery(
-                         "SELECT id, toll_code, state_code, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
+                         "SELECT id, toll_code, state_code, state_code_merge, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
                 while (rs.next()) {
                     int id = rs.getInt(1);
-                    for (int i = 2; i <= 5; i++) {
+                    for (int i = 2; i <= 6; i++) {
                         String code = rs.getString(i);
                         if (code != null && !code.trim().isEmpty()) {
                             tollByCode.putIfAbsent(code.trim(), id);

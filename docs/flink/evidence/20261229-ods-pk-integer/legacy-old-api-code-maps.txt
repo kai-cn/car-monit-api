@@ -1,0 +1,57 @@
+input=docs/jl_data01-26-02-11.sql
+
+=== 1. 旧 API 内存 map 规模 ===
+station_info (toll_code ∪ state_code_merge) = 618
+gantry_ip/selectOdsSzdnGantryMap (gantry_code) = 1558
+dev_post (zdata_location_dict.raw_code) = 1644
+SECTION_ROAD_MAP (section_code) = 85
+state_code=327 distinct, state_code_merge=324 distinct, 仅 state_code 有=['G0070360010040_2', 'G0070360010070_2', 'G0070360040090_2']
+
+=== 2. 旧 API 收费站 map 命中（toll_code ∪ state_code_merge） ===
+fee_station_enter.entollstationid: rows=317 distinct=141 hit=139 missing_distinct=2 rows_missing=5
+  missing=['G0045360020090', 'S0036360110080']
+  classify: invalid=0 gantry=0 loc_std=0 other=2
+fee_station_exit.entollstationid: rows=270 distinct=32 hit=23 missing_distinct=9 rows_missing=208
+  missing=['-1', '0', 'G0004440030190', 'G0015350060040', 'G0045420010090', 'G004E440010120', 'G1517350010040', 'S0073440010110', 'S0086440010180']
+  classify: invalid=2 gantry=0 loc_std=0 other=7
+fee_station_exit.extollstationid: rows=270 distinct=28 hit=28 missing_distinct=0 rows_missing=0
+trail_fitting.entollstationid: rows=682 distinct=223 hit=117 missing_distinct=106 rows_missing=151
+  missing=['G0002320050030', 'G0003340020050', 'G0003340070020', 'G0003350060010', 'G0004410020160', 'G0015330110100', 'G0015330170010', 'G0015440090040', 'G0025330020010', 'G0025330020050', 'G0025330020160', 'G0025350020010', 'G0025350040050', 'G0025440050030', 'G0025440050040', 'G0025440050120', 'G0025440060010', 'G0025440070070', 'G0035340060030', 'G0035340070020']
+  classify: invalid=0 gantry=9 loc_std=9 other=97
+trail_fitting.extollstationid: rows=682 distinct=201 hit=181 missing_distinct=20 rows_missing=46
+  missing=['G003536007000120020', 'G004536014000120010', 'G004536014000120020', 'G005636023000120010', 'G005636023000120020', 'G005636023002210010', 'G006036025000120010', 'G006036025000120020', 'G0060360250150', 'G007036013002410010', 'G007036013002410020', 'G007236030000120010', 'G007636027001510010', 'G007636036000120010', 'G060N36037001510010', 'G151736040000510010', 'G151736057000120020', 'S0036360110080', 'S004136053000710020', 'S008936041000120010']
+  classify: invalid=0 gantry=18 loc_std=18 other=2
+
+=== 3. 旧 API 门架 map / 流水 gantry 字段 ===
+fee.gantryid: rows=1016 distinct=393 missing_distinct=5 rows_missing=6 missing=['G005636022002510010', 'G006036032000120010', 'G006036032003710010', 'G007236030002210010', 'G007236030002220010']
+fee.gantryhex: distinct=390 missing_distinct=7 rows_missing=21 missing=['380F25', '386925', '387525', '38783D', '390F26', '397526', '397802']
+fee.entollstationhex: distinct=234 hit toll.hex_code=0 (ODS hex_code 仅 16 个)
+
+=== 4. 旧 SQL 直连假设 ===
+zdata_trail_fitting 旧 SQL 用 toll_code 匹配 entollstationid/extollstationid: rows_hit=340/682
+同一批行用 toll_code ∪ state_code_merge 匹配: rows_hit=658/682
+
+=== 5. 旧 changeData 的 locationMap(raw_code) + gantry/toll 前缀 map 解析轨迹点 ===
+trailpoints: distinct=1747 total=11139
+  gantry_code_ok=5773
+  gantryip_ok=4618
+  stationip_ok=739
+  gantry_code_missing_ods_or_name=7
+  devip_to_service_ok=2
+  missing gantry/bwlocation details={('gantry', 'G006036032003710010'): 1, ('gantry', 'G007236030002210010'): 1, ('bwlocation', '赣州管理中心隘岭省界'): 2, ('bwlocation', '景德镇管理中心桃墅省界'): 1, ('bwlocation', '南昌北管理中心上菁省界'): 2}
+
+=== 6. ODS 主键在 zdata_location_dict.standard_code 的覆盖 ===
+ods_szdn_gantry: distinct=1558 in_loc_std=908 missing=650
+ods_szdn_toll: distinct=327 in_loc_std=310 missing=17
+ods_szdn_section: distinct=85 in_loc_std=0 missing=85
+ods_szdn_service: distinct=109 in_loc_std=86 missing=23
+
+=== 7. snapshot / tracks 基础完整性 ===
+snapshot.gantrycode: rows=900 distinct=249 missing=0
+snapshot.hexcode: rows=900 distinct=246 missing=0
+snapshot.sectioncode: rows=900 distinct=48 missing=0
+snapshot.tollcode: rows=900 distinct=129 missing=0
+snapshot.orgcode: rows=900 distinct=11 missing=0
+snapshot.roadcode: rows=900 distinct=26 missing=0
+trail_tracks.enter_locationcode: distinct=30 missing_raw=0
+trail_tracks.exit_locationcode: distinct=43 missing_raw=0

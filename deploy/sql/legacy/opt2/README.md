@@ -17,6 +17,7 @@
 | `migrate_opt2.py` | 编排：001 → 002 → 雪花 ID 分配（`opt2_id_alloc`/`opt2_id_map`）→ 003 → weight/trail Python 变换 → `opt2_migration_progress` |
 | `validate_opt2.py` | 行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环 + 39 号补列/ext 逐列 md5 全量比对 + enter/exit/ext 金额「分」原值守恒校验，写 `opt2_validation_results` 并输出 JSON |
 | `009_ods_pk_integer_id.sql` | ODS 基础表主键整型化：`big_id→id`、`varchar(50)/int8→smallint/integer`、非数字/前导零冲突/溢出预检、`CHECK (id > 0)`、`<表>_id_seq` 自增默认值（起点 max+1000），幂等可重跑 |
+| `check_old_api_code_maps.py` | 按 193b14c3（1 年前 API）实际 code map 键（toll_code∪state_code_merge、gantry_code、location raw_code、section_code）复核 legacy 映射缺失，含轨迹点/旧 SQL 直连统计 |
 | `check_legacy_ods_coverage.py` | 对比 legacy SQL 中 ODS 基础表 code 与流水种子 code（gantry/hex/toll/state_code/section/org/service/location），输出缺失集合与受影响行数，不连库 |
 | `repro_009_ods_pk_integer_id.py` | 009 的实机复现：灌入 legacy 7 张基础表 → 注入坏主键验证预检 → 连跑两次验证幂等/类型/行数守恒/自增取号 |
 | `analyze_ods_dim_relation.py` | 只读分析 legacy dump：ODS 基础表行数/主键范围/纯数值性、`ods_szdn_service` code 重复、收费流水 `obusn/obumac/vehicleplate` 一对多关系（为 73 号 dim 重构评估提供证据，不连库、不写库） |

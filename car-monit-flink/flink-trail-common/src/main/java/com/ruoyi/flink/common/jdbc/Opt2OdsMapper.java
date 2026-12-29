@@ -112,21 +112,19 @@ public final class Opt2OdsMapper {
             try (java.sql.Statement st = conn.createStatement()) {
                 // 维表一律取真实 ODS 基础表主键（009 起统一为 id 整数），不再读 dim_* 合成代理键
                 try (ResultSet rs = st.executeQuery(
-                        "SELECT g.id, g.gantry_code, g.lon, g.lat, ip.ip FROM " + schema + ".ods_szdn_gantry g "
+                        "SELECT g.id, g.gantry_code, g.gantry_code_merge, g.lon, g.lat, ip.ip FROM " + schema + ".ods_szdn_gantry g "
                         + "LEFT JOIN LATERAL (SELECT ip FROM " + schema + ".ods_szdn_gantry_ip ip "
                         + "WHERE ip.gantry_code = g.gantry_code ORDER BY ip.id LIMIT 1) ip ON true")) {
                     while (rs.next()) {
                         int id = rs.getInt(1);
-                        String code = rs.getString(2);
-                        if (code != null) {
-                            gantryByCode.put(code, id);
-                        }
-                        Integer ip = ip2int(rs.getString(5));
+                        putIfAbsent(gantryByCode, rs.getString(2), id);
+                        putIfAbsent(gantryByCode, rs.getString(3), id);
+                        Integer ip = ip2int(rs.getString(6));
                         if (ip != null) {
                             gantryByIp.putIfAbsent(ip, id);
                         }
-                        Integer lon = parseCoord(rs.getString(3));
-                        Integer lat = parseCoord(rs.getString(4));
+                        Integer lon = parseCoord(rs.getString(4));
+                        Integer lat = parseCoord(rs.getString(5));
                         if (lon != null && lat != null) {
                             gantryLonLat.put(id, new int[]{lon, lat});
                         }
@@ -141,15 +139,14 @@ public final class Opt2OdsMapper {
                         }
                     }
                 }
-                // toll：toll_code 与 legacy 出入口 state_code / hex_code 都映射到同一个 ODS 主键
+                // toll：toll_code / state_code / state_code_merge / toll_code_merge / hex_code 都映射到同一 ODS 主键
                 try (ResultSet rs = st.executeQuery(
-                        "SELECT id, toll_code, state_code, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
+                        "SELECT id, toll_code, state_code, state_code_merge, toll_code_merge, hex_code FROM " + schema + ".ods_szdn_toll")) {
                     while (rs.next()) {
                         int id = rs.getInt(1);
-                        putIfAbsent(tollByCode, rs.getString(2), id);
-                        putIfAbsent(tollByCode, rs.getString(3), id);
-                        putIfAbsent(tollByCode, rs.getString(4), id);
-                        putIfAbsent(tollByCode, rs.getString(5), id);
+                        for (int i = 2; i <= 6; i++) {
+                            putIfAbsent(tollByCode, rs.getString(i), id);
+                        }
                     }
                 }
                 try (ResultSet rs = st.executeQuery(
@@ -302,7 +299,13 @@ public final class Opt2OdsMapper {
         m.put("gantry_id", dict.gantryByCode.get(str(first(lower, "gantryid", "gantrycode"))));
         m.put("gantry_type", i16(lower.get("gantrytype"), true));
         m.put("gantry_order_num", i32(lower.get("gantryordernum")));
-        m.put("entry_station_id", dict.tollByCode.get(str(first(lower, "entollstationhex", "entollstationid"))));
+        // legacy 收费流水的 entollstationid 对应 ods_szdn_toll.state_code/state_code_merge；
+        // entollstationhex 仅 16 个在 ODS hex_code 中，作为兜底而不是首选
+        Integer entryStationId = dict.tollByCode.get(str(lower.get("entollstationid")));
+        if (entryStationId == null) {
+            entryStationId = dict.tollByCode.get(str(lower.get("entollstationhex")));
+        }
+        m.put("entry_station_id", entryStationId);
         m.put("entry_lane_id", i16(lower.get("entolllaneid"), true));
         m.put("plate_color", plateColorOf(vehicleplate, lower.get("platecolorcode")));
         m.put("media_type", i16(lower.get("mediatype"), true));
