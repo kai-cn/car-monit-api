@@ -20,7 +20,7 @@ public interface OdsYhglVBaseOrgMapper extends BaseMapper<OdsYhglVBaseOrg> {
      * @param bigId 机构信息ID
      * @return 机构信息
      */
-    OdsYhglVBaseOrg selectOdsYhglVBaseOrgById(String bigId);
+    OdsYhglVBaseOrg selectOdsYhglVBaseOrgById(Integer id);
 
     /**
      * 查询机构信息列表

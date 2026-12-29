@@ -526,7 +526,7 @@ CREATE TABLE IF NOT EXISTS "ods_cxzt_fwqclls" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_gantry" (
-  "id" varchar(50) NOT NULL,
+  "id" smallint NOT NULL,
   "gantry_code" varchar(256),
   "gantry_name" varchar(1020),
   "road_code" varchar(40),
@@ -552,7 +552,7 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_gantry" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_gantry_ip" (
-  "id" int8 NOT NULL,
+  "id" integer NOT NULL,
   "gantry_code" varchar(64) NOT NULL,
   "gantry_name" varchar(128) NOT NULL,
   "org_code" varchar(64) NOT NULL,
@@ -563,7 +563,7 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_gantry_ip" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_toll" (
-  "id" varchar(50) NOT NULL,
+  "id" smallint NOT NULL,
   "road_code" varchar(40),
   "id_card" varchar(256),
   "toll_code" varchar(200),
@@ -591,7 +591,7 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_toll" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_toll_station_ip" (
-  "id" int8 NOT NULL,
+  "id" integer NOT NULL,
   "toll_code" varchar(64) NOT NULL,
   "toll_name" varchar(128) NOT NULL,
   "org_code" varchar(64) NOT NULL,
@@ -601,7 +601,7 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_toll_station_ip" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_service" (
-  "id" int4 NOT NULL,
+  "id" integer NOT NULL,
   "road_code" varchar(11),
   "id_card" varchar(30),
   "service_code" varchar(30),
@@ -640,7 +640,7 @@ CREATE TABLE IF NOT EXISTS "ods_szdn_service" (
 ;
 
 CREATE TABLE IF NOT EXISTS "ods_szdn_section" (
-  "id" varchar(50) NOT NULL,
+  "id" smallint NOT NULL,
   "road_code" varchar(1020),
   "road_name" varchar(1020),
   "section_code" varchar(1020),

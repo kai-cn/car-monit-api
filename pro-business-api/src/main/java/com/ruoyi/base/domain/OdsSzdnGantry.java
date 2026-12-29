@@ -22,8 +22,8 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = false)
 public class OdsSzdnGantry implements Custom {
 
-    @TableId(value = "id", type = IdType.ASSIGN_UUID)
-    private String id;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
 
     /** 门架编号（分离） */
     @Excel(name = "门架编号", readConverterExp = "分=离")

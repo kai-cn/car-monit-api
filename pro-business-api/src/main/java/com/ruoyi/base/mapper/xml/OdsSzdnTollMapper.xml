@@ -63,7 +63,7 @@
         <include refid="selectOdsSzdnTollVo"/>
         FROM jl_data01.ods_szdn_toll t
         WHERE 1=1
-        <if test="id != null  and id != ''"> and t.id = #{id}</if>
+        <if test="id != null"> and t.id = #{id}</if>
         <if test="roadCode != null  and roadCode != ''"> and t.road_code = #{roadCode}</if>
         <if test="idCard != null  and idCard != ''"> and t.id_card = #{idCard}</if>
         <if test="tollCode != null  and tollCode != ''"> and t.toll_code = #{tollCode}</if>
@@ -89,7 +89,7 @@
         <if test="isAccess != null  and isAccess != ''"> and t.is_access = #{isAccess}</if>
     </select>
 
-    <select id="selectOdsSzdnTollById" parameterType="String" resultMap="OdsSzdnTollResult">
+    <select id="selectOdsSzdnTollById" parameterType="Integer" resultMap="OdsSzdnTollResult">
          select
          <include refid="selectOdsSzdnTollVo"/>
          from jl_data01.ods_szdn_toll t

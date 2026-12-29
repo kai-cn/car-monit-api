@@ -25,8 +25,8 @@ import java.util.Date;
 public class OdsYhglVBaseOrg implements Custom {
 
     /** 主键 */
-    @TableId(value = "big_id", type = IdType.ASSIGN_UUID)
-    private String bigId;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
 
     /** 机构代码 */
     @Excel(name = "机构代码")

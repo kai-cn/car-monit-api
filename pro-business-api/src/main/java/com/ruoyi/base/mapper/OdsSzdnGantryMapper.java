@@ -20,7 +20,7 @@ public interface OdsSzdnGantryMapper extends BaseMapper<OdsSzdnGantry> {
      * @param id 门架信息ID
      * @return 门架信息
      */
-    OdsSzdnGantry selectOdsSzdnGantryById(String id);
+    OdsSzdnGantry selectOdsSzdnGantryById(Integer id);
 
     /**
      * 查询门架信息列表

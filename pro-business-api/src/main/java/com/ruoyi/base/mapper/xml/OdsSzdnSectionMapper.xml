@@ -41,7 +41,7 @@
         <include refid="selectOdsSzdnSectionVo"/>
         FROM jl_data01.ods_szdn_section t
         WHERE 1=1
-        <if test="id != null  and id != ''"> and t.id = #{id}</if>
+        <if test="id != null"> and t.id = #{id}</if>
         <if test="roadCode != null  and roadCode != ''"> and t.road_code = #{roadCode}</if>
         <if test="roadName != null  and roadName != ''"> and t.road_name like concat('%', #{roadName}, '%')</if>
         <if test="sectionCode != null  and sectionCode != ''"> and t.section_code = #{sectionCode}</if>
@@ -56,7 +56,7 @@
         <if test="openDate != null "> and t.open_date = #{openDate}</if>
     </select>
 
-    <select id="selectOdsSzdnSectionById" parameterType="String" resultMap="OdsSzdnSectionResult">
+    <select id="selectOdsSzdnSectionById" parameterType="Integer" resultMap="OdsSzdnSectionResult">
          select
          <include refid="selectOdsSzdnSectionVo"/>
          from jl_data01.ods_szdn_section t

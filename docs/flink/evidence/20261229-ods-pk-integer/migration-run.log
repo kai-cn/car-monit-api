@@ -1,0 +1,41 @@
+=== 0. 装载 legacy 基础表 ===
+rows: {'ods_szdn_gantry': 1558, 'ods_szdn_toll': 327, 'ods_szdn_section': 85, 'ods_szdn_service': 218, 'ods_szdn_gantry_ip': 1033, 'ods_szdn_toll_station_ip': 302, 'ods_yhgl_v_base_org': 481}
+
+=== 1. 预检：注入非数字主键，预期失败 ===
+EXPECTED FAIL: 预检失败：ods_szdn_section.id 有 1 行非纯数字，先清洗再迁移
+
+=== 2. 首次迁移 ===
+
+=== 3. 二次执行（幂等） ===
+
+=== 4. 类型与默认值 ===
+('ods_szdn_gantry', 'smallint', "nextval('ods_szdn_gantry_id_seq'::regclass)")
+('ods_szdn_gantry_ip', 'integer', "nextval('ods_szdn_gantry_ip_id_seq'::regclass)")
+('ods_szdn_section', 'smallint', "nextval('ods_szdn_section_id_seq'::regclass)")
+('ods_szdn_service', 'integer', "nextval('ods_szdn_service_id_seq'::regclass)")
+('ods_szdn_toll', 'smallint', "nextval('ods_szdn_toll_id_seq'::regclass)")
+('ods_szdn_toll_station_ip', 'integer', "nextval('ods_szdn_toll_station_ip_id_seq'::regclass)")
+('ods_yhgl_v_base_org', 'integer', "nextval('ods_yhgl_v_base_org_id_seq'::regclass)")
+
+=== 5. 行数守恒 ===
+rows: {'ods_szdn_gantry': 1558, 'ods_szdn_toll': 327, 'ods_szdn_section': 85, 'ods_szdn_service': 218, 'ods_szdn_gantry_ip': 1033, 'ods_szdn_toll_station_ip': 302, 'ods_yhgl_v_base_org': 481}
+守恒: True
+
+=== 6. 新插入自动取号 ===
+new id = 2943
+
+=== 7. 主键与正数约束 ===
+('ods_szdn_gantry', 'ods_szdn_gantry_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_gantry', 'ry.ods_szdn_gantry', 'PRIMARY KEY (id)')
+('ods_szdn_gantry_ip', 'ods_szdn_gantry_ip_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_gantry_ip', 'ods_szdn_gantry_ip_ip_pkey', 'PRIMARY KEY (id)')
+('ods_szdn_section', 'ods_szdn_section_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_section', 'ry.ods_szdn_section', 'PRIMARY KEY (id)')
+('ods_szdn_service', 'ods_szdn_service_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_service', 'ods_szdn_service_pkey', 'PRIMARY KEY (id)')
+('ods_szdn_toll', 'ods_szdn_toll_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_toll', 'ry.ods_szdn_toll', 'PRIMARY KEY (id)')
+('ods_szdn_toll_station_ip', 'ods_szdn_toll_station_ip_id_positive', 'CHECK ((id > 0))')
+('ods_szdn_toll_station_ip', 'ods_szdn_toll_station_ip_pkey', 'PRIMARY KEY (id)')
+('ods_yhgl_v_base_org', 'ods_yhgl_v_base_org_id_positive', 'CHECK ((id > 0))')
+('ods_yhgl_v_base_org', 'ry.ods_yhgl_v_base_org', 'PRIMARY KEY (id)')

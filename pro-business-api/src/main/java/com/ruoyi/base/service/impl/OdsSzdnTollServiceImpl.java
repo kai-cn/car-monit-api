@@ -36,7 +36,7 @@ public class OdsSzdnTollServiceImpl extends ServiceImpl<OdsSzdnTollMapper, OdsSz
      * @return 收费站基础信息
      */
     @Override
-    public OdsSzdnToll selectOdsSzdnTollById(String id) {
+    public OdsSzdnToll selectOdsSzdnTollById(Integer id) {
         return odsSzdnTollMapper.selectOdsSzdnTollById(id);
     }
 

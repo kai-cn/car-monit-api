@@ -37,7 +37,7 @@ public class OdsSzdnSectionController extends BaseController {
      * 获取路段信息详细信息
      */
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") String id) {
+    public AjaxResult getInfo(@PathVariable("id") Integer id) {
         return AjaxResult.success(odsSzdnSectionService.selectOdsSzdnSectionById(id));
     }
 

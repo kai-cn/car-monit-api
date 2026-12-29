@@ -19,7 +19,7 @@ public interface IOdsSzdnSectionService extends IService<OdsSzdnSection> {
      * @param id 路段信息ID
      * @return 路段信息
      */
-    OdsSzdnSection selectOdsSzdnSectionById(String id);
+    OdsSzdnSection selectOdsSzdnSectionById(Integer id);
 
     /**
      * 查询路段信息列表

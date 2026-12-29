@@ -1,0 +1,50 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/root/.local/share/mise/installs/maven/3.9.10/apache-maven-3.9.10/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] car-monit-flink                                                    [pom]
+[INFO] flink-trail-common                                                 [jar]
+[INFO] flink-trail-simulator                                              [jar]
+[INFO] 
+[INFO] ---------------------< com.ruoyi:car-monit-flink >----------------------
+[INFO] Building car-monit-flink 1.0.0                                     [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --------------------< com.ruoyi:flink-trail-common >--------------------
+[INFO] Building flink-trail-common 1.0.0                                  [2/3]
+[INFO]   from flink-trail-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-common ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] ------------------< com.ruoyi:flink-trail-simulator >-------------------
+[INFO] Building flink-trail-simulator 1.0.0                               [3/3]
+[INFO]   from flink-trail-simulator/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ flink-trail-simulator ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ flink-trail-simulator ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for car-monit-flink 1.0.0:
+[INFO] 
+[INFO] car-monit-flink .................................... SUCCESS [  0.002 s]
+[INFO] flink-trail-common ................................. SUCCESS [  0.464 s]
+[INFO] flink-trail-simulator .............................. SUCCESS [  0.078 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.697 s
+[INFO] Finished at: 2026-12-29T20:36:43+08:00
+[INFO] ------------------------------------------------------------------------

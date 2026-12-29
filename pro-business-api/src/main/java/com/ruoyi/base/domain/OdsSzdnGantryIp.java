@@ -25,7 +25,7 @@ public class OdsSzdnGantryIp implements Custom {
     /**
      * 主键
      */
-    @TableId(value = "id", type = IdType.ASSIGN_UUID)
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     /**

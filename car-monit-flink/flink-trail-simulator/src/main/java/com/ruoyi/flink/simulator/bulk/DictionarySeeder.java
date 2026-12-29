@@ -1,7 +1,8 @@
 /*
  * @description 字典落库工具。把仿真路网写入 GaussDB 基础表（门架/收费站/服务区及其 IP 表），
  *              使 Flink 的「DB 优先」字典加载路径、car-monit-api 的名称模糊查询都能拿到真实维度数据。
- *              使用固定前缀 SIM- 作为主键，重复执行先删后插，保证幂等。
+ *              门架/收费站/路段主键使用保留整数段 20000–29999（对应 ODS 主键 smallint），
+ *              service/gantry_ip/location_dict 使用 900000+（对应 integer），重复执行先删后插，保证幂等。
  * @author deepseek-v4.1-flash
  * @date 2026-12-02
  */
@@ -20,6 +21,12 @@ import java.sql.SQLException;
  * 基础字典播种器。
  */
 public class DictionarySeeder {
+
+    /** 造数专用主键段：20,000–29,999。避开现网真实主键（门架 1,943 / 收费站 626 / 路段 91），
+     *  同时不超过 smallint 上限 32,767（ODS 主键已整型化为 smallint）。 */
+    private static final int SIM_ID_BASE = 20000;
+    private static final int SIM_ID_MAX = 29999;
+
 
     private static final Logger LOG = LoggerFactory.getLogger(DictionarySeeder.class);
 
@@ -74,14 +81,18 @@ public class DictionarySeeder {
 
     /** 播种路段字典：轨迹点 sectionCode → roadCode 依赖 ods_szdn_section。 */
     private int seedSections(Connection conn, RoadNetwork network) throws SQLException {
-        exec(conn, "DELETE FROM ods_szdn_section WHERE id LIKE 'SIM-%'");
+        exec(conn, "DELETE FROM ods_szdn_section WHERE id BETWEEN " + SIM_ID_BASE + " AND " + SIM_ID_MAX);
         String sql = "INSERT INTO ods_szdn_section (id, road_code, road_name, section_code, section_name,"
                 + " org_code, org_name) VALUES (?,?,?,?,?,?,?)";
         int count = 0;
+        int id = SIM_ID_BASE;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (RoadNetwork.Road road : network.getRoads()) {
                 for (RoadNetwork.Section sec : road.getSections()) {
-                    ps.setString(1, "SIM-" + sec.getCode());
+                    if (id > SIM_ID_MAX) {
+                        throw new SQLException("路段造数超过主键段上限 " + SIM_ID_MAX + "，请缩小造数规模");
+                    }
+                    ps.setInt(1, id++);
                     ps.setString(2, road.getCode());
                     ps.setString(3, road.getName());
                     ps.setString(4, sec.getCode());
@@ -197,14 +208,18 @@ public class DictionarySeeder {
     }
 
     private int seedGantries(Connection conn, RoadNetwork network) throws SQLException {
-        exec(conn, "DELETE FROM ods_szdn_gantry WHERE id LIKE 'SIM-%'");
+        exec(conn, "DELETE FROM ods_szdn_gantry WHERE id BETWEEN " + SIM_ID_BASE + " AND " + SIM_ID_MAX);
         String sql = "INSERT INTO ods_szdn_gantry (id, gantry_code, gantry_name, road_code, section_code,"
                 + " toll_code, org_code, hex_code, direction, pile_no, lon, lat, mileage, gantry_type)"
                 + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
         int count = 0;
+        int id = SIM_ID_BASE;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (RoadNetwork.Gantry g : network.getGantries()) {
-                ps.setString(1, "SIM-" + g.getCode());
+                if (id > SIM_ID_MAX) {
+                    throw new SQLException("门架造数超过主键段上限 " + SIM_ID_MAX + "，请缩小造数规模");
+                }
+                ps.setInt(1, id++);
                 ps.setString(2, g.getCode());
                 ps.setString(3, g.getName());
                 ps.setString(4, g.getRoadCode());
@@ -254,14 +269,18 @@ public class DictionarySeeder {
     }
 
     private int seedTolls(Connection conn, RoadNetwork network) throws SQLException {
-        exec(conn, "DELETE FROM ods_szdn_toll WHERE id LIKE 'SIM-%'");
+        exec(conn, "DELETE FROM ods_szdn_toll WHERE id BETWEEN " + SIM_ID_BASE + " AND " + SIM_ID_MAX);
         String sql = "INSERT INTO ods_szdn_toll (id, road_code, toll_code, toll_name, pile_no, org_name,"
                 + " hex_code, org_code, longitude, latitude, section_code)"
                 + " VALUES (?,?,?,?,?,?,?,?,?,?,?)";
         int count = 0;
+        int id = SIM_ID_BASE;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (RoadNetwork.TollStation t : network.getTolls()) {
-                ps.setString(1, "SIM-" + t.getCode());
+                if (id > SIM_ID_MAX) {
+                    throw new SQLException("收费站造数超过主键段上限 " + SIM_ID_MAX + "，请缩小造数规模");
+                }
+                ps.setInt(1, id++);
                 ps.setString(2, t.getRoadCode());
                 ps.setString(3, t.getCode());
                 ps.setString(4, t.getName());

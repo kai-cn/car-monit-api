@@ -24,8 +24,8 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 public class OdsSzdnToll implements Custom {
 
-    @TableId(value = "id", type = IdType.ASSIGN_UUID)
-    private String id;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
 
     /** 路线编号 */
     @Excel(name = "路线编号")

@@ -19,7 +19,7 @@ public interface IOdsSzdnTollService extends IService<OdsSzdnToll> {
      * @param id 收费站基础信息ID
      * @return 收费站基础信息
      */
-    OdsSzdnToll selectOdsSzdnTollById(String id);
+    OdsSzdnToll selectOdsSzdnTollById(Integer id);
 
     /**
      * 查询收费站基础信息列表

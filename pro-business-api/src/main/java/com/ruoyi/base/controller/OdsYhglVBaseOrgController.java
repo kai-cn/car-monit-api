@@ -39,9 +39,9 @@ public class OdsYhglVBaseOrgController extends BaseController {
     /**
      * 获取机构信息详细信息
      */
-    @GetMapping(value = "/{bigId}")
-    public AjaxResult getInfo(@PathVariable("bigId") String bigId) {
-        return AjaxResult.success(odsYhglVBaseOrgService.selectOdsYhglVBaseOrgById(bigId));
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Integer id) {
+        return AjaxResult.success(odsYhglVBaseOrgService.selectOdsYhglVBaseOrgById(id));
     }
 
     /**

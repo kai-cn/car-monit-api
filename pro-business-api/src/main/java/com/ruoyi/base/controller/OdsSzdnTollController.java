@@ -40,7 +40,7 @@ public class OdsSzdnTollController extends BaseController {
      * 获取收费站基础信息详细信息
      */
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") String id) {
+    public AjaxResult getInfo(@PathVariable("id") Integer id) {
         return AjaxResult.success(odsSzdnTollService.selectOdsSzdnTollById(id));
     }
 

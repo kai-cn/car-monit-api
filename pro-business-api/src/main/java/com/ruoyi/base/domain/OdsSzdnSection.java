@@ -24,8 +24,8 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 public class OdsSzdnSection implements Custom {
 
-    @TableId(value = "id", type = IdType.ASSIGN_UUID)
-    private String id;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
 
     /** 路线编码 */
     @Excel(name = "路线编码")

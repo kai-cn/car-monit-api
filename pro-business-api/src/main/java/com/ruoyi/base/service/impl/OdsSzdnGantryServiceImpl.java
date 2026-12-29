@@ -36,7 +36,7 @@ public class OdsSzdnGantryServiceImpl extends ServiceImpl<OdsSzdnGantryMapper, O
      * @return 门架信息
      */
     @Override
-    public OdsSzdnGantry selectOdsSzdnGantryById(String id) {
+    public OdsSzdnGantry selectOdsSzdnGantryById(Integer id) {
         return odsSzdnGantryMapper.selectOdsSzdnGantryById(id);
     }
 

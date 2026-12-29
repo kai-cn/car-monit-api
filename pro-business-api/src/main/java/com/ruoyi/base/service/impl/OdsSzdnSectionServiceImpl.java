@@ -36,7 +36,7 @@ public class OdsSzdnSectionServiceImpl extends ServiceImpl<OdsSzdnSectionMapper,
      * @return 路段信息
      */
     @Override
-    public OdsSzdnSection selectOdsSzdnSectionById(String id) {
+    public OdsSzdnSection selectOdsSzdnSectionById(Integer id) {
         return odsSzdnSectionMapper.selectOdsSzdnSectionById(id);
     }
 

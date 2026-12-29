@@ -37,7 +37,7 @@ public class OdsSzdnGantryController extends BaseController {
      * 获取门架信息详细信息
      */
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") String id) {
+    public AjaxResult getInfo(@PathVariable("id") Integer id) {
         return AjaxResult.success(odsSzdnGantryService.selectOdsSzdnGantryById(id));
     }
 

@@ -29,7 +29,7 @@
         <include refid="selectOdsSzdnGantryIpVo"/>
         FROM jl_data01.ods_szdn_gantry_ip t
         WHERE 1 = 1
-        <if test="id != null  and id != ''"> and t.id = #{id}</if>
+        <if test="id != null"> and t.id = #{id}</if>
         <if test="gantryCode != null  and gantryCode != ''"> and t.gantry_code = #{gantryCode}</if>
         <if test="gantryName != null  and gantryName != ''"> and t.gantry_name like concat('%', #{gantryName}, '%')</if>
         <if test="orgCode != null  and orgCode != ''"> and t.org_code = #{orgCode}</if>

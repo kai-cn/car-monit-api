@@ -31,8 +31,8 @@ public class OdsYhglVBaseOrgServiceImpl extends ServiceImpl<OdsYhglVBaseOrgMappe
      * @return 机构信息
      */
     @Override
-    public OdsYhglVBaseOrg selectOdsYhglVBaseOrgById(String bigId) {
-        return odsYhglVBaseOrgMapper.selectOdsYhglVBaseOrgById(bigId);
+    public OdsYhglVBaseOrg selectOdsYhglVBaseOrgById(Integer id) {
+        return odsYhglVBaseOrgMapper.selectOdsYhglVBaseOrgById(id);
     }
 
     /**

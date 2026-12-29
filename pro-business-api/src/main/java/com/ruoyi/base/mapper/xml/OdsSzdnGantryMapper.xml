@@ -59,7 +59,7 @@
         <include refid="selectOdsSzdnGantryVo"/>
         FROM jl_data01.ods_szdn_gantry t
         WHERE 1=1
-        <if test="id != null  and id != ''"> and t.id = #{id}</if>
+        <if test="id != null"> and t.id = #{id}</if>
         <if test="gantryCode != null  and gantryCode != ''"> and t.gantry_code = #{gantryCode}</if>
         <if test="gantryName != null  and gantryName != ''"> and t.gantry_name like concat('%', #{gantryName}, '%')</if>
         <if test="roadCode != null  and roadCode != ''"> and t.road_code = #{roadCode}</if>
@@ -82,7 +82,7 @@
         <if test="gantryNameAlias != null  and gantryNameAlias != ''"> and t.gantry_name_alias = #{gantryNameAlias}</if>
     </select>
 
-    <select id="selectOdsSzdnGantryById" parameterType="String" resultMap="OdsSzdnGantryResult">
+    <select id="selectOdsSzdnGantryById" parameterType="Integer" resultMap="OdsSzdnGantryResult">
          select
          <include refid="selectOdsSzdnGantryVo"/>
          from jl_data01.ods_szdn_gantry t
