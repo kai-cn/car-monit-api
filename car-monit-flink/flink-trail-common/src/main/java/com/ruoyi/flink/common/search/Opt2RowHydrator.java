@@ -61,6 +61,10 @@ public final class Opt2RowHydrator implements AutoCloseable {
                 for (int i = 1; i <= md.getColumnCount(); i++) {
                     row.put(md.getColumnLabel(i), rs.getObject(i));
                 }
+                if ("trail".equals(spec.logicalName())) {
+                    // 首末点时间由 Java 解码 bin 得到（SQL 侧 plpgsql 解码 2.7ms/行，太贵）
+                    SearchDocumentMapper.fillTrailCaptureTimes(row);
+                }
                 return row;
             }
         } catch (SQLException e) {

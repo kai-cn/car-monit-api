@@ -1,0 +1,10 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 17:34:02.607 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 321 条，跳过无效 0 条
+2026-12-28 17:34:02.640 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1526 条，跳过无效 0 条
+2026-12-28 17:34:02.648 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 172 条，跳过无效 46 条
+2026-12-28 17:34:02.653 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1526 门架 / 321 收费站 / 172 服务区 / 85 路段
+2026-12-28 17:34:03.281 INFO  [main] DictionaryLoader - 数据库门架字典加载 1671 条
+2026-12-28 17:34:03.288 INFO  [main] DictionaryLoader - 数据库收费站字典加载 332 条
+2026-12-28 17:34:03.294 INFO  [main] DictionaryLoader - 数据库服务区字典加载 218 条
+2026-12-28 17:34:03.301 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=6659，版本=1798450443233
+2026-12-28 17:34:06.079 INFO  [main] MutationSimulator - 变更模拟结束：executed=90 journaled=103 seed=20261228

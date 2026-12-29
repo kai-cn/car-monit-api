@@ -1,0 +1,88 @@
+==================== /mnt/d/work/IdeaProjects/car-monit-api
+docs/unified-lakehouse-v1
+HEAD a7a74459 2026-12-28 docs(opt2): 补充60号分区FREEZE与并行索引全量实测报告和证据
+ M car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/ArchiveSink.java
+ M car-monit-flink/flink-trail-archive/src/main/java/com/ruoyi/flink/archive/BronzeSchema.java
+ M car-monit-flink/flink-trail-simulator/src/main/java/com/ruoyi/flink/simulator/gen/EventFactory.java
+ M car-monit-flink/flink-trail-tools/src/main/java/com/ruoyi/flink/tools/Opt2ProjectionSource.java
+?? deploy/repro/100_opt2_1m_cdc_es.sh
+?? deploy/repro/101_api_es_route_fallback.sh
+?? deploy/repro/102_opt2_iceberg_archive.sh
+?? deploy/repro/99_opt2_1m_three_tables.sh
+?? deploy/repro/log4j2-archive-test.xml
+?? deploy/repro/tmp_api_env.sh
+?? deploy/repro/tmp_arch_state.sh
+?? deploy/repro/tmp_archive_retry.sh
+?? deploy/repro/tmp_check_all.sh
+?? deploy/repro/tmp_explain.sh
+?? deploy/repro/tmp_jstack.sh
+?? deploy/repro/tmp_kill_backfill.sh
+?? deploy/repro/tmp_pgact.sh
+?? deploy/repro/tmp_pgact2.sh
+?? deploy/repro/tmp_query.sh
+?? deploy/repro/tmp_recreate_es.sh
+---- fetch
+Please make sure you have the correct access rights
+and the repository exists.
+error: could not fetch origin
+Fetching origin-https
+a7a74459 docs(opt2): 补充60号分区FREEZE与并行索引全量实测报告和证据
+50d9ca09 perf(opt2): 2亿trail分区leaf COPY FREEZE零WAL装载与并行索引构建
+0adf5263 perf(opt2): 2亿trail_fitting造数索引与历史轨迹/实时轨迹全栈实测调优
+048e8477 docs(opt2): 补充 2 亿数据实机 API/Backend/前端全栈复测
+3e996974 perf(opt2): feerecords/ext 零Map分配热路径与 COPY FREEZE 零WAL全量装载
+---- behind/ahead vs upstream
+0	1
+==================== /mnt/d/work/IdeaProjects/car-monit-backend-new
+master
+HEAD 07946f97 2026-12-27 perf(integration): 关闭LIST超时重试并修正导出失败HTTP状态码
+?? runtime-logs/.export-ca.ps1
+?? runtime-logs/.find-ca.ps1
+?? runtime-logs/pg-migration/tmp/
+---- fetch
+Please make sure you have the correct access rights
+and the repository exists.
+error: could not fetch origin
+Fetching origin-https
+07946f97 perf(integration): 关闭LIST超时重试并修正导出失败HTTP状态码
+ec08bfb9 fix(feestationexit): 出口扩展金额列标签补齐(分)口径
+e8540535 fix(flow): 收费流水车牌颜色拆分为独立 plateColorName 字段并扩展导出列
+6a7ca9bb feat(opt2): Java8 雪花ID生成器与金额分口径/Excel导出修复
+92517b5a fix(suspicious): syncSuspiciousCar 兼容原始cartypecode、单门架终止名与更新escapedType
+---- behind/ahead vs upstream
+0	0
+==================== /mnt/d/work/IdeaProjects/car-monit-front-new
+master
+HEAD dedc734 2026-12-27 fix(export): doExport 识别JSON错误体并弹窗提示，避免假xlsx下载
+ M .env.development
+ M .env.production
+ M .env.wsl
+ M README.md
+ M build/build-wsl.js
+ M deploy/wsl/README.md
+ M deploy/wsl/docker-compose.yml
+ M deploy/wsl/docker/Dockerfile
+ M deploy/wsl/keepalived/keepalived-node1.conf
+ M deploy/wsl/keepalived/keepalived-node2.conf
+ M deploy/wsl/nginx/default.conf
+ M deploy/wsl/systemd/front-new-ha-vip-proxy.service
+ M package-lock.json
+ M package.json
+ M src/api/base/config.js
+ M src/api/base/feeGantry.js
+ M src/api/base/feerecords.js
+ M src/api/base/feestationexit.js
+ M src/api/base/fwqjcxx.js
+ M src/api/base/gantry.js
+---- fetch
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+dedc734 fix(export): doExport 识别JSON错误体并弹窗提示，避免假xlsx下载
+db8c82e chore(deps): 提交 package-lock.json 锁定前端依赖版本
+a007cc6 fix(feestationexit): 金额标签统一(分)并修复详情弹窗回显与渲染报错
+6e8200f fix(feerecords,layout): 收费流水新增车牌颜色独立列并修复头像 404 回退
+b7f801e feat(opt2): 收费相关页面金额字段标签标注(分)
+---- behind/ahead vs upstream
+0	0

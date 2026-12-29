@@ -1,0 +1,3 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 17:35:32.660 INFO  [main] ConsistencyCli - fee 完成: {"table":"fee","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":732,"truncated":false,"driftBuckets":0,"driftDelta":0}
+{"table":"fee","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":732,"truncated":false,"driftBuckets":0,"driftDelta":0}

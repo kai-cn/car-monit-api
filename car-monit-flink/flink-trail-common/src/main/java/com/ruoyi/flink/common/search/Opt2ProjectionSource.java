@@ -30,7 +30,6 @@ public final class Opt2ProjectionSource {
 
     private static String selectSql(TableSpec spec, String schema) {
         String schemaPrefix = "\"" + schema + "\".";
-        String opt2Json = schemaPrefix + "opt2_trailpoints_json(t.trailpoints_bin, t.plate)";
         String logical = spec.logicalName();
         Map<String, String> cols = new LinkedHashMap<String, String>();
         StringBuilder joins = new StringBuilder();
@@ -56,10 +55,11 @@ public final class Opt2ProjectionSource {
             cols.put("extollstationid", "ext.toll_code");
             cols.put("entollstationname", "ent.toll_name");
             cols.put("extollstationname", "ext.toll_name");
-            cols.put("first_capture_time",
-                    "((" + opt2Json + "::jsonb) -> 0) ->> 'captureTime'");
-            cols.put("last_capture_time",
-                    "((" + opt2Json + "::jsonb) -> (COALESCE(t.point_count, 0) - 1)) ->> 'captureTime'");
+            // 首末点采集时间不在 SQL 里解：opt2_trailpoints_json 是 plpgsql 逐点解码（每点还要
+            // 查一次位置字典），实测 2.7ms/行，100 万行回填要 45 分钟、临时文件堆到 4.8GB。
+            // 这里只把 bin 取回，交给 SearchDocumentMapper#fillTrailCaptureTimes 用 Java 的
+            // TrailPointBinaryCodec 解码（同一份 v2 字节格式），千行只需数毫秒。
+            cols.put("trailpoints_bin", "t.trailpoints_bin");
             return buildSelect(cols, spec.physicalTable(), schemaPrefix, joins.toString());
         }
 

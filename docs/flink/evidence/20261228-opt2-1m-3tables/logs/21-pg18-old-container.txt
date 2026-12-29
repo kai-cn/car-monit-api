@@ -1,0 +1,17 @@
+image=car-monit/pg18-citus:14.2
+cmd=["postgres","-c","shared_preload_libraries=citus","-c","shared_buffers=4GB","-c","work_mem=32MB","-c","maintenance_work_mem=1GB","-c","max_wal_size=8GB","-c","checkpoint_timeout=10min","-c","max_parallel_workers_per_gather=4","-c","fsync=on","-c","synchronous_commit=on","-c","full_page_writes=on"]
+net=host
+restart={"Name":"unless-stopped","MaximumRetryCount":0}
+shm=67108864
+mount bind /srv/pg18/data -> /var/lib/postgresql/data
+mount volume /var/lib/docker/volumes/386e2ac6f93b4c7b1593d3384f627f4836c238774ad737cd474694601a536b76/_data -> /var/lib/postgresql
+env PGDATA=/var/lib/postgresql/data/pgdata
+env PGPORT=5433
+env POSTGRES_DB=traffic
+env POSTGRES_PASSWORD=pg-test-2026
+env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/18/bin
+env GOSU_VERSION=1.20
+env LANG=en_US.utf8
+env PG_MAJOR=18
+env PG_VERSION=18.7-1.pgdg13+5
+

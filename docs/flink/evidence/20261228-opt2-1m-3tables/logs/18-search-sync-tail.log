@@ -1,0 +1,8 @@
+2026-12-28 17:34:24.482 INFO  [es-bulk-sink: Writer (1/1)#0] EsBulkSink - 整行回查已启用（CDC/Outbox 事件 index 前按主键从 PG 重建完整文档）
+2026-12-28 17:34:24.967 INFO  [es-bulk-sink: Writer (1/1)#0] Task - es-bulk-sink: Writer (1/1)#0 (29ce5b3ef8a5a56b48d83896724693fb_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2026-12-28 17:34:24.969 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - es-bulk-sink: Writer (1/1) (29ce5b3ef8a5a56b48d83896724693fb_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2026-12-28 17:34:25.121 INFO  [es-bulk-sink: Writer (1/1)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2026-12-28 17:34:25.124 INFO  [es-bulk-sink: Writer (1/1)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2026-12-28 17:34:28.210 WARN  [es-bulk-sink: Writer (1/1)#0] EsBulkSink - 整行回查未命中（可能已删除）table=snapshot pk=395853912596317908，沿用事件 payload
+2026-12-28 17:34:33.336 INFO  [es-bulk-sink: Writer (1/1)#0] EsBulkSink - checkpoint flush 完成: consumed=207 indexed=153 deleted=54 staleReject=0 retry=0 dlq=0 lagMs=25741
+2026-12-28 17:35:03.208 INFO  [es-bulk-sink: Writer (1/1)#0] EsBulkSink - checkpoint flush 完成: consumed=207 indexed=153 deleted=54 staleReject=0 retry=0 dlq=0 lagMs=25741

@@ -1,0 +1,14 @@
+elapsed_seconds=74
+2026-12-28 17:13:19.243 INFO  [main] EsBackfillCli - 回灌完成：rows=1000000 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0
+{"count":932387,"_shards":{"total":16,"successful":16,"skipped":0,"failed":0}}trail-fitting-v2-202601      0    227b
+trail-fitting-v2-202602      0    227b
+trail-fitting-v2-202603      0    227b
+trail-fitting-v2-202604      0    227b
+trail-fitting-v2-202605      0    227b
+trail-fitting-v2-202606      0    227b
+trail-fitting-v2-202607      0    227b
+trail-fitting-v2-202608      0    227b
+trail-fitting-v2-202609  19640   6.9mb
+trail-fitting-v2-202610 327364 168.6mb
+trail-fitting-v2-202611 314653 170.2mb
+trail-fitting-v2-202612 270730 150.4mb

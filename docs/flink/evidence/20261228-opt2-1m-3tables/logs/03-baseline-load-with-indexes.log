@@ -1,0 +1,59 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 16:02:57.600 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 321 条，跳过无效 0 条
+2026-12-28 16:02:57.632 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1526 条，跳过无效 0 条
+2026-12-28 16:02:57.640 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 172 条，跳过无效 46 条
+2026-12-28 16:02:57.645 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1526 门架 / 321 收费站 / 172 服务区 / 85 路段
+2026-12-28 16:02:57.654 INFO  [main] SimulatorCli - 批次设置: commitRows=0, columnarCompression=库默认, skipAnalyze=false, dryRun=false, copyFormat=binary, freeze=false, freezePipeline=false, trailPartitionFreeze=false
+2026-12-28 16:02:57.776 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:57.787 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:57.795 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:57.803 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:57.818 INFO  [main] BulkDataGenerator - opt2 上下文就绪：ext 表 4 张，收费站映射 912 条，位置 code/name 映射 3924 条，码表域 17 个
+2026-12-28 16:02:57.823 INFO  [main] BulkDataGenerator - opt2 造数模式：扩展表 0 张（[]），轨迹使用 codec v2 二进制布局
+2026-12-28 16:02:57.999 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2026-12-28 16:02:58.001 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 0 / 非省界 1526
+2026-12-28 16:02:58.041 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.041 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.048 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.053 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.053 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.055 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.062 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.065 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.065 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.066 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.073 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.073 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.073 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.077 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.083 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.084 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.084 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.085 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.093 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.098 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.100 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.101 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.101 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.108 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.111 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 41 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.112 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.114 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.120 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 20 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.127 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.126 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.144 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.149 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 34 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.204 INFO  [pool-2-thread-4] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.217 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.217 INFO  [pool-2-thread-3] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:02:58.230 INFO  [pool-2-thread-2] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2026-12-28 16:03:08.380 INFO  [pool-2-thread-4] BulkDataGenerator - worker 20284959 已生成 20000 个行程
+2026-12-28 16:03:08.389 INFO  [pool-2-thread-2] BulkDataGenerator - worker 20269121 已生成 20000 个行程
+2026-12-28 16:03:08.624 INFO  [pool-2-thread-1] BulkDataGenerator - worker 20261202 已生成 20000 个行程
+2026-12-28 16:03:08.772 INFO  [pool-2-thread-3] BulkDataGenerator - worker 20277040 已生成 20000 个行程
+2026-12-28 16:03:11.354 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=1000000, 写入耗时=13.5s, 写入吞吐=73921 行/s（不含索引重建/ANALYZE）
+2026-12-28 16:03:12.181 INFO  [main] BulkDataGenerator - ANALYZE ods_rt_szdn_snapshot_flow_addcode 完成，耗时 770 ms
+2026-12-28 16:03:12.184 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=4, 总行数=1000000, 耗时=14.4s, 吞吐=69643 行/s
+2026-12-28 16:03:12.185 INFO  [main] BulkDataGenerator - 客户端 CPU: 20.3s（平均 1.41 核 / 配额 4 核）
+2026-12-28 16:03:12.186 INFO  [main] BulkDataGenerator - 各表行数: {ods_rt_szdn_snapshot_flow_addcode=1000000}

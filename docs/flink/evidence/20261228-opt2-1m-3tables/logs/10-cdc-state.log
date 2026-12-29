@@ -1,0 +1,17 @@
+        slot_name         |  plugin  | wal_status | restart_lsn | confirmed_flush_lsn 
+--------------------------+----------+------------+-------------+---------------------
+ car_monit_search_sync_v2 | pgoutput | reserved   | 76/4287D398 | 76/4287D3D0
+(1 row)
+
+      pubname       | puballtables 
+--------------------+--------------
+ search_sync_v2_pub | f
+(1 row)
+
+              relname              | relreplident 
+-----------------------------------+--------------
+ ods_lwzxsfsj_fee_records_01       | i
+ ods_rt_szdn_snapshot_flow_addcode | i
+ zdata_trail_fitting               | d
+(3 rows)
+

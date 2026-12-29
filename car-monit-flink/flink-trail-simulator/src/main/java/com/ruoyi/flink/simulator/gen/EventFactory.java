@@ -540,7 +540,9 @@ public class EventFactory {
         String dataUuid = UuidV7.fromSeed(point.getTime().toEpochMilli(), key).toString();
         String guid = UuidV7.fromSeed(point.getTime().toEpochMilli(), "guid|" + key).toString();
         Payload p = payload(StateType.PROV_CAPTURE);
-        p.put("big_id", bigId);
+        // big_id 必须写字符串：契约在 sourceKey 推导时对 >=1e16 的数字走 double 格式化，
+        // 写成数字会得到四舍五入后的 key（…600），与信封 sourceKey 不一致 → E006 拒收。
+        p.put("big_id", String.valueOf(bigId));
         p.put("deviceip", gantry.getIp());
         p.put("lon", gantry.getLon());
         p.put("lat", gantry.getLat());
@@ -672,7 +674,7 @@ public class EventFactory {
         String dataUuid = stableDataUuid(StateType.STATION_CAPTURE, vehicle.getPlateCore(),
                 "s:" + toll.getCode() + (entry ? "|in" : "|out"), point.getTime());
         Payload p = payload(StateType.STATION_CAPTURE);
-        p.put("big_id", bigId);
+        p.put("big_id", String.valueOf(bigId));
         p.put("datasource", "ZdTrails:StationCapture");
         p.put("cameratype", "StationCapture");
         p.put("deviceid", "00000000");
@@ -725,7 +727,7 @@ public class EventFactory {
         String cid = stableCid(StateType.FEE_STATION_ENTER, vehicle.getPlateCore(),
                 "s:" + toll.getCode() + "|in", point.getTime());
         Payload p = payload(StateType.FEE_STATION_ENTER);
-        p.put("big_id", bigId);
+        p.put("big_id", String.valueOf(bigId));
         p.put("id", id);
         p.put("passid", "P" + id);
         p.put("lon", toll.getLon());
@@ -845,7 +847,7 @@ public class EventFactory {
         String dataUuid = stableDataUuid(StateType.SERVICE_AREA_CAPTURE, vehicle.getPlateCore(),
                 "sv:" + service.getCode(), point.getTime());
         Payload p = payload(StateType.SERVICE_AREA_CAPTURE);
-        p.put("big_id", bigId);
+        p.put("big_id", String.valueOf(bigId));
         p.put("datauuid", dataUuid);
         p.put("plateno", vehicle.getPlateNumber());
         p.put("servicename", service.getName());

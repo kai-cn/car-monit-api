@@ -1,0 +1,3 @@
+org.apache.kafka.common.errors.UnsupportedVersionException: The node does not support GET_TELEMETRY_SUBSCRIPTIONS
+16:05:23.602 [kafka-producer-network-thread | producer-1] DEBUG org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter - Updating intervalMs: 2147483647, lastRequestMs: 1798445123602
+16:05:23.603 [kafka-producer-network-thread | producer-1] DEBUG org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter - Setting telemetry state from SUBSCRIPTION_IN_PROGRESS to SUBSCRIPTION_NEEDED

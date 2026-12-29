@@ -1,0 +1,8 @@
+/srv/car-monit/iceberg-warehouse
+/srv/car-monit/iceberg-warehouse/bronze
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/metadata
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-24
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-25

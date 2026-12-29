@@ -1,0 +1,20 @@
+== trail 回填取数成本对比（单日 2026-12-10 ~ 2026-12-11）
+-- 行数
+11303
+
+-- 旧路径：SQL 内解轨迹（改动前 Opt2ProjectionSource 的原样列表达式，函数每行要被调两次）
+Planning Time: 1.703 ms
+Execution Time: 52604.156 ms
+
+-- 新路径：SQL 只取 bin（首末点时间在 Java 解）
+Planning Time: 1.674 ms
+Execution Time: 22.267 ms
+
+-- Java 解码基准（TrailPointBinaryCodec.decodeAny）
+11303 /tmp/trailbench/bins.hex
+rows=11303 points=142332 decode_ms=12 first=2026-12-09T12:48:29.591Z last=2026-12-09T16:28:03.892Z
+
+-- 结论：旧路径把「每行解全部轨迹点」放进 SQL（plpgsql 逐点 + 字典查询，且首末两列各调一次），
+--       单日 11,303 行 52.8s；新路径只搬二进制 + Java 解一遍（21ms + 13ms），
+--       整表 100 万行回填由「预计 ~78 分钟」降到实测 74 秒
+--       （见 logs/14-es-backfill-trail-elapsed.txt）。

@@ -1,0 +1,15 @@
+          name          | setting | unit 
+------------------------+---------+------
+ autovacuum             | off     | 
+ full_page_writes       | on      | 
+ maintenance_work_mem   | 1048576 | kB
+ max_replication_slots  | 10      | 
+ max_slot_wal_keep_size | 16384   | MB
+ max_wal_senders        | 10      | 
+ max_wal_size           | 8192    | MB
+ shared_buffers         | 524288  | 8kB
+ synchronous_commit     | on      | 
+ wal_level              | logical | 
+ work_mem               | 32768   | kB
+(11 rows)
+

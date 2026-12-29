@@ -1,0 +1,55 @@
+sample_plate=赣GT56YZ
+SET
+                                                                                       QUERY PLAN                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..12.47 rows=2 width=201) (actual time=1.098..1.103 rows=20.00 loops=1)
+   Buffers: shared hit=1 read=3
+   ->  Index Scan Backward using ix_opt2_flow_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode  (cost=0.43..12.47 rows=2 width=201) (actual time=1.097..1.100 rows=20.00 loops=1)
+         Index Cond: (((plate)::text = '赣GT56YZ'::text) AND (snapshottime >= (now() - '7 days'::interval)))
+         Index Searches: 1
+         Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=392
+ Planning Time: 2.146 ms
+ Execution Time: 1.134 ms
+(10 rows)
+
+                                                                                  QUERY PLAN                                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..8.45 rows=1 width=242) (actual time=0.680..0.685 rows=20.00 loops=1)
+   Buffers: shared hit=1 read=3
+   ->  Index Scan Backward using ix_opt2_flow_fee_plate_time on ods_lwzxsfsj_fee_records_01  (cost=0.43..8.45 rows=1 width=242) (actual time=0.680..0.682 rows=20.00 loops=1)
+         Index Cond: (((plate)::text = '赣GT56YZ'::text) AND (transtime >= (now() - '7 days'::interval)))
+         Index Searches: 1
+         Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=203
+ Planning Time: 0.356 ms
+ Execution Time: 0.711 ms
+(10 rows)
+
+                                                                                                           QUERY PLAN                                                                                                           
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35.74..35.79 rows=20 width=189) (actual time=0.908..0.910 rows=2.00 loops=1)
+   Buffers: shared hit=5 read=3
+   ->  Sort  (cost=35.74..35.91 rows=66 width=189) (actual time=0.907..0.908 rows=2.00 loops=1)
+         Sort Key: zdata_trail_fitting.extime DESC
+         Sort Method: quicksort  Memory: 28kB
+         Buffers: shared hit=5 read=3
+         ->  Append  (cost=0.00..33.98 rows=66 width=189) (actual time=0.846..0.878 rows=2.00 loops=1)
+               Buffers: shared hit=2 read=3
+               Subplans Removed: 63
+               ->  Index Scan Backward using zdata_trail_fitting_p202612_plate_extime_idx on zdata_trail_fitting_p202612 zdata_trail_fitting_1  (cost=0.43..8.45 rows=1 width=447) (actual time=0.845..0.859 rows=2.00 loops=1)
+                     Index Cond: (((plate)::text = '赣GT56YZ'::text) AND (extime >= (now() - '7 days'::interval)))
+                     Index Searches: 1
+                     Buffers: shared hit=2 read=3
+               ->  Seq Scan on zdata_trail_fitting_p202701 zdata_trail_fitting_2  (cost=0.00..0.00 rows=1 width=168) (actual time=0.012..0.012 rows=0.00 loops=1)
+                     Filter: (((plate)::text = '赣GT56YZ'::text) AND (extime >= (now() - '7 days'::interval)))
+               ->  Seq Scan on zdata_trail_fitting_pdefault zdata_trail_fitting_3  (cost=0.00..0.00 rows=1 width=447) (actual time=0.005..0.005 rows=0.00 loops=1)
+                     Filter: (((plate)::text = '赣GT56YZ'::text) AND (extime >= (now() - '7 days'::interval)))
+ Planning:
+   Buffers: shared hit=9429 read=8
+ Planning Time: 20.013 ms
+ Execution Time: 1.057 ms
+(21 rows)
+

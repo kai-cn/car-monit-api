@@ -1,0 +1,3 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 17:34:01.134 INFO  [main] ConsistencyCli - trail 完成: {"table":"trail","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":2507,"truncated":false,"driftBuckets":0,"driftDelta":0}
+{"table":"trail","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":2507,"truncated":false,"driftBuckets":0,"driftDelta":0}

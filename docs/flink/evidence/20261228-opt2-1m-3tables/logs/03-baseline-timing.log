@@ -1,0 +1,3 @@
+baseline_seconds=17
+2026-12-28 16:03:11.354 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=1000000, 写入耗时=13.5s, 写入吞吐=73921 行/s（不含索引重建/ANALYZE）
+2026-12-28 16:03:12.184 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=4, 总行数=1000000, 耗时=14.4s, 吞吐=69643 行/s

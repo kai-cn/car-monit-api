@@ -1,0 +1,30 @@
+22283:18:06:33.904 [http-nio-9989-exec-24] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/manager/suspicious/syncSuspiciousCarTask, IP=127.0.0.1, ContentType=application/json, TraceId=d9944d39dcd947be92cbb1bfe1546a49
+22284:18:06:34.327 [http-nio-9989-exec-24] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/suspicious/syncSuspiciousCarTask, Status=200, 耗时=423ms, TraceId=d9944d39dcd947be92cbb1bfe1546a49
+22296:18:08:07.021 [http-nio-9989-exec-28] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/manager/suspicious/syncSuspiciousCarTask, IP=127.0.0.1, ContentType=application/json, TraceId=fa85b78203b543ca964585bd62bdff04
+24204:18:08:13.046 [http-nio-9989-exec-28] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/suspicious/syncSuspiciousCarTask, Status=200, 耗时=6025ms, TraceId=fa85b78203b543ca964585bd62bdff04
+24205:18:08:13.046 [http-nio-9989-exec-28] WARN  [] c.r.c.c.f.TraceIdFilter - [慢请求告警] Path=/manager/suspicious/syncSuspiciousCarTask, 耗时=6025ms, Method=POST, IP=127.0.0.1, TraceId=fa85b78203b543ca964585bd62bdff04
+25419:20:02:42.399 [http-nio-9989-exec-86] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/manager/suspicious/syncSuspiciousCarTask, IP=127.0.0.1, ContentType=application/json, TraceId=60a8c69fcd7947f586243e5de4e7d015
+25420:20:02:42.414 [http-nio-9989-exec-86] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/suspicious/syncSuspiciousCarTask, Status=200, 耗时=15ms, TraceId=60a8c69fcd7947f586243e5de4e7d015
+28681:14:19:24.864 [quartzScheduler_Worker-1] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步开始同步！Fri Dec 25 14:19:24 CST 2026
+28685:14:19:24.901 [quartzScheduler_Worker-1] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步结束同步！Fri Dec 25 14:19:24 CST 2026
+28687:14:19:24.905 [quartzScheduler_Worker-1] DEBUG [] c.r.q.m.S.insertJobLog - ==> Parameters: 可疑车俩数据同步(String), SYSTEM(String), trackTask.syncSuspiciousCar(String), 可疑车俩数据同步 总共耗时：45毫秒(String), 0(String)
+28860:14:30:49.609 [quartzScheduler_Worker-2] INFO  [] c.r.q.task.TrackTask - 车俩实时轨迹同步开始同步！Fri Dec 25 14:30:49 CST 2026
+29060:14:30:49.924 [quartzScheduler_Worker-2] INFO  [] c.r.q.task.TrackTask - 车俩实时轨迹同步结束同步！Fri Dec 25 14:30:49 CST 2026
+29062:14:30:49.927 [quartzScheduler_Worker-2] DEBUG [] c.r.q.m.S.insertJobLog - ==> Parameters: 车俩实时轨迹同步(String), SYSTEM(String), trackTask.syncCurrentTrack(String), 车俩实时轨迹同步 总共耗时：318毫秒(String), 0(String)
+29091:14:32:04.127 [quartzScheduler_Worker-3] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步开始同步！Fri Dec 25 14:32:04 CST 2026
+29096:14:32:04.138 [quartzScheduler_Worker-3] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步结束同步！Fri Dec 25 14:32:04 CST 2026
+29100:14:32:04.139 [quartzScheduler_Worker-3] DEBUG [] c.r.q.m.S.insertJobLog - ==> Parameters: 可疑车俩数据同步(String), SYSTEM(String), trackTask.syncSuspiciousCar(String), 可疑车俩数据同步 总共耗时：13毫秒(String), 0(String)
+29364:15:01:50.822 [quartzScheduler_Worker-4] INFO  [] c.r.q.task.TrackTask - 车俩历史轨迹同步开始同步！Fri Dec 25 15:01:50 CST 2026
+29372:15:01:51.650 [quartzScheduler_Worker-4] INFO  [] c.r.q.task.TrackTask - 车俩历史轨迹同步结束同步！Fri Dec 25 15:01:51 CST 2026
+30023:15:23:32.799 [http-nio-9989-exec-7] INFO  [] c.r.w.c.m.BussTestController - 车俩实时轨迹同步开始同步！Fri Dec 25 15:23:32 CST 2026
+30222:15:23:33.389 [http-nio-9989-exec-7] INFO  [] c.r.w.c.m.BussTestController - 车俩实时轨迹同步结束同步！Fri Dec 25 15:23:33 CST 2026
+30225:15:23:55.363 [http-nio-9989-exec-9] INFO  [] c.r.w.c.m.BussTestController - 车俩实时轨迹同步开始同步！Fri Dec 25 15:23:55 CST 2026
+30434:15:23:55.735 [http-nio-9989-exec-9] INFO  [] c.r.w.c.m.BussTestController - 车俩实时轨迹同步结束同步！Fri Dec 25 15:23:55 CST 2026
+30556:15:25:30.911 [quartzScheduler_Worker-1] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步开始同步！Fri Dec 25 15:25:30 CST 2026
+30721:15:25:31.208 [quartzScheduler_Worker-1] INFO  [] c.r.q.task.TrackTask - 可疑车俩数据同步结束同步！Fri Dec 25 15:25:31 CST 2026
+30723:15:25:31.213 [quartzScheduler_Worker-1] DEBUG [] c.r.q.m.S.insertJobLog - ==> Parameters: 可疑车俩数据同步(String), SYSTEM(String), trackTask.syncSuspiciousCar(String), 可疑车俩数据同步 总共耗时：309毫秒(String), 0(String)
+30725:15:25:39.929 [http-nio-9989-exec-41] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=POST, Path=/manager/suspicious/syncSuspiciousCarTask, IP=127.0.0.1, ContentType=application/json, TraceId=abb53d6c8ded474c839e49dd3df70f7b
+30890:15:25:40.209 [http-nio-9989-exec-41] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/manager/suspicious/syncSuspiciousCarTask, Status=200, 耗时=280ms, TraceId=abb53d6c8ded474c839e49dd3df70f7b
+30895:15:25:54.748 [quartzScheduler_Worker-2] INFO  [] c.r.q.task.TrackTask - 车俩实时轨迹同步开始同步！Fri Dec 25 15:25:54 CST 2026
+31108:15:25:54.981 [quartzScheduler_Worker-2] INFO  [] c.r.q.task.TrackTask - 车俩实时轨迹同步结束同步！Fri Dec 25 15:25:54 CST 2026
+31110:15:25:54.984 [quartzScheduler_Worker-2] DEBUG [] c.r.q.m.S.insertJobLog - ==> Parameters: 车俩实时轨迹同步(String), SYSTEM(String), trackTask.syncCurrentTrack(String), 车俩实时轨迹同步 总共耗时：237毫秒(String), 0(String)

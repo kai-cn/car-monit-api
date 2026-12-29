@@ -1,0 +1,3 @@
+[snapshot] {"table":"snapshot","mode":"count","dbCount":1000006,"esCount":1000006,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":859,"truncated":false,"driftBuckets":0,"driftDelta":0}
+[fee] {"table":"fee","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":732,"truncated":false,"driftBuckets":0,"driftDelta":0}
+[trail] {"table":"trail","mode":"count","dbCount":1000000,"esCount":1000000,"missingInEs":0,"extraInEs":0,"fieldMismatch":0,"unsyncable":0,"elapsedMs":2581,"truncated":false,"driftBuckets":0,"driftDelta":0}

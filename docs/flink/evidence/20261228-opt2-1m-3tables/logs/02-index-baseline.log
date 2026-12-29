@@ -1,0 +1,67 @@
+SET
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:19: NOTICE:  relation "ix_opt2_flow_gantry_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:20: NOTICE:  relation "ix_opt2_flow_gantry_time_btree" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:21: NOTICE:  relation "ix_opt2_flow_gantry_plate_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:22: NOTICE:  relation "ix_opt2_flow_gantry_gantry_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:23: NOTICE:  relation "ix_opt2_flow_gantry_section_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:24: NOTICE:  relation "uq_opt2_flow_gantry_datauuid" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:33: NOTICE:  relation "ix_opt2_flow_prov_time" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:42: NOTICE:  relation "ix_opt2_flow_station_time" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:51: NOTICE:  relation "ix_opt2_flow_fee_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:52: NOTICE:  relation "ix_opt2_flow_fee_plate_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:53: NOTICE:  relation "ix_opt2_flow_fee_gantry_time" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:62: NOTICE:  relation "ix_opt2_flow_enter_time" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:71: NOTICE:  relation "ix_opt2_flow_exit_time" already exists, skipping
+CREATE INDEX
+DO
+DO
+DO
+DO
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:103: NOTICE:  relation "ix_opt2_flow_weight_plate_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:104: NOTICE:  relation "ix_opt2_flow_weight_time" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:113: NOTICE:  relation "uq_opt2_flow_cxzt_datauuid" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:114: NOTICE:  relation "ix_opt2_flow_cxzt_plate_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:115: NOTICE:  relation "ix_opt2_flow_cxzt_time" already exists, skipping
+CREATE INDEX
+DO
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:129: NOTICE:  relation "ix_opt2_trail_fitting_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:130: NOTICE:  relation "ix_opt2_trail_fitting_plate_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:131: NOTICE:  relation "ix_opt2_trail_fitting_cid" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:140: NOTICE:  relation "uq_opt2_sync_outbox_event_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:141: NOTICE:  relation "ix_opt2_sync_outbox_pending" already exists, skipping
+CREATE INDEX
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:150: NOTICE:  relation "ix_opt2_raw_archive_time" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/03-indexes.sql:151: NOTICE:  relation "ix_opt2_raw_archive_plate_time" already exists, skipping
+CREATE INDEX

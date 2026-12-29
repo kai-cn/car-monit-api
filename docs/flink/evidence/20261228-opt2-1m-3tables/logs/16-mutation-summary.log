@@ -1,0 +1,11 @@
+            table_name             |   op   | count 
+-----------------------------------+--------+-------
+ ods_lwzxsfsj_fee_records_01       | UPDATE |    47
+ ods_rt_szdn_snapshot_flow_addcode | DELETE |    27
+ ods_rt_szdn_snapshot_flow_addcode | INSERT |    33
+ ods_rt_szdn_snapshot_flow_addcode | UPDATE |    30
+ zdata_trail_fitting               | DELETE |    27
+ zdata_trail_fitting               | INSERT |    27
+ zdata_trail_fitting               | UPDATE |    16
+(7 rows)
+

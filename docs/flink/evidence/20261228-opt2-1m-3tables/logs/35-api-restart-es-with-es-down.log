@@ -1,0 +1,78 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-28 17:51:20.772 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:42[0;39m - Starting EcBusinessApiApplication v1.0 using Java 21.0.13 with PID 360708 (/mnt/d/work/IdeaProjects/car-monit-api/pro-business-api/target/pro-business-api-1.0.jar started by dev in /mnt/d/work/IdeaProjects/car-monit-api)
+2026-12-28 17:51:20.783 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:640[0;39m - No active profile set, falling back to 1 default profile: "default"
+2026-12-28 17:51:21.627 [background-preinit] [34mINFO [0;39m [36morg.hibernate.validator.internal.util.Version:18[0;39m - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-28 17:51:23.532 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:291[0;39m - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-28 17:51:23.540 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:145[0;39m - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-28 17:51:23.624 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:213[0;39m - Finished Spring Data repository scanning in 47 ms. Found 0 Redis repository interfaces.
+[native-aot] explicit sqlSessionFactory reference patched into 21 MapperFactoryBean definition(s) -> sqlSessionFactory
+2026-12-28 17:51:25.206 [main] [31mWARN [0;39m [36mo.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker:437[0;39m - Bean 'spring.datasource.dynamic-com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [projectingArgumentResolverBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-12-28 17:51:25.911 [main] [34mINFO [0;39m [36morg.springframework.boot.tomcat.TomcatWebServer:102[0;39m - Tomcat initialized with port 9902 (http)
+2026-12-28 17:51:25.934 [main] [34mINFO [0;39m [36morg.apache.coyote.http11.Http11NioProtocol:168[0;39m - Initializing ProtocolHandler ["http-nio-9902"]
+2026-12-28 17:51:25.939 [main] [34mINFO [0;39m [36morg.apache.catalina.core.StandardService:168[0;39m - Starting service [Tomcat]
+2026-12-28 17:51:25.940 [main] [34mINFO [0;39m [36morg.apache.catalina.core.StandardEngine:168[0;39m - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-28 17:51:25.988 [main] [34mINFO [0;39m [36mo.s.b.w.c.servlet.WebApplicationContextInitializer:65[0;39m - Root WebApplicationContext: initialization completed in 5059 ms
+2026-12-28 17:51:27.157 [main] [34mINFO [0;39m [36mcom.alibaba.druid.pool.DruidDataSource:865[0;39m - {dataSource-1,master} inited
+2026-12-28 17:51:27.160 [main] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:166[0;39m - dynamic-datasource - add a datasource named [master] success
+2026-12-28 17:51:27.161 [main] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:254[0;39m - dynamic-datasource initial loaded [1] datasource,primary datasource named [master]
+2026-12-28 17:51:28.150 [main] [34mINFO [0;39m [36mcom.ruoyi.base.config.SnowflakeIdConfig:78[0;39m - snowflake ready: worker_id=0 backend=file epoch_ms=1704067200000 max_backwards_ms=5
+2026-12-28 17:51:29.485 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.ElasticsearchConfig:52[0;39m - [ES配置] 初始化 ES 9.x 客户端, host=127.0.0.1, port=9200, scheme=http
+2026-12-28 17:51:30.368 [main] [31mWARN [0;39m [36mcom.ruoyi.mq.config.ElasticsearchConfig:74[0;39m - [ES配置] ES 连接测试失败（启动后仍会按调用重试）
+2026-12-28 17:51:30.397 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.es.TrafficEsIndexService:77[0;39m - [V3 ES] auto-bootstrap=false，跳过自动初始化（请执行 scripts/v3/es-init.ps1）
+2026-12-28 17:51:30.875 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 17:51:31.507 [main] [34mINFO [0;39m [36mcom.ruoyi.base.forest.SysBaseClient:42[0;39m - [sysbase] RestClient 初始化，baseUrl=http://127.0.0.1:8080/prod-api
+2026-12-28 17:51:31.857 [main] [31mWARN [0;39m [36mc.r.base.service.optimization.EsIndexManageService:120[0;39m - [ES索引管理] ILM 策略创建失败(可忽略, 后续重试): Connection refused (connect failed)
+2026-12-28 17:51:31.859 [main] [34mINFO [0;39m [36mc.r.base.service.optimization.EsIndexManageService:124[0;39m - [ES索引管理] auto-create=false, 跳过索引自动创建。索引将需要手动初始化。
+2026-12-28 17:51:31.897 [main] [34mINFO [0;39m [36mc.r.b.s.optimization.LargeScaleDataSyncService:135[0;39m - [数据同步服务] 初始化完成, 复用全局 ES 9.x 客户端
+2026-12-28 17:51:32.153 [main] [34mINFO [0;39m [36mcom.ruoyi.base.scheduler.LeaderConfig:48[0;39m - [选主] owner=local lease=30s units=[car-monit:scheduler, metrics-materializer, dws-worker]
+2026-12-28 17:51:32.228 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.config.TimeZoneSelfCheck:44[0;39m - [V3时区] 自检: configured=Asia/Shanghai, before=Asia/Shanghai, after=Asia/Shanghai, user.timezone=Asia/Shanghai, Asia/Shanghai now=2026-12-28T17:51:32.228694119, UTC now=2026-12-28T09:51:32.228737752
+2026-12-28 17:51:32.283 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.service.EsQueryService:43[0;39m - [ES查询服务] 初始化完成
+2026-12-28 17:51:32.588 [main] [31mWARN [0;39m [36mo.s.b.s.a.UserDetailsServiceAutoConfiguration:71[0;39m - 
+
+Using generated security password: aa7fa411-32c6-41e2-bf16-a1354c2ff1d4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 17:51:32.614 [main] [34mINFO [0;39m [36mo.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer:111[0;39m - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-28 17:51:33.038 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:35[0;39m - [RabbitMQ配置] 创建交换机: topic_snapshot_flow
+2026-12-28 17:51:33.049 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:47[0;39m - [RabbitMQ配置] 创建队列: queue.snapshot.flow
+2026-12-28 17:51:33.057 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:63[0;39m - [RabbitMQ配置] 绑定队列到交换机
+2026-12-28 17:51:33.068 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:75[0;39m - [RabbitMQ配置] 创建死信交换机: exchange.snapshot.flow.dlx
+2026-12-28 17:51:33.071 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:86[0;39m - [RabbitMQ配置] 创建死信队列: queue.snapshot.flow.dlx
+2026-12-28 17:51:33.074 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:96[0;39m - [RabbitMQ配置] 绑定死信队列到死信交换机
+2026-12-28 17:51:33.648 [main] [34mINFO [0;39m [36mc.b.m.spring.MybatisPlusApplicationContextAware:44[0;39m - Register ApplicationContext instances org.springframework.boot.web.server.servlet.context.AnnotationConfigServletWebServerApplicationContext@b273a59
+2026-12-28 17:51:34.603 [main] [34mINFO [0;39m [36morg.apache.coyote.http11.Http11NioProtocol:168[0;39m - Starting ProtocolHandler ["http-nio-9902"]
+2026-12-28 17:51:34.626 [main] [34mINFO [0;39m [36morg.springframework.boot.tomcat.TomcatWebServer:228[0;39m - Tomcat started on port 9902 (http) with context path '/'
+2026-12-28 17:51:34.639 [main] [34mINFO [0;39m [36mcom.ruoyi.base.config.SchedulingConfig:61[0;39m - [定时任务配置] 线程池初始化完成，线程数: 0
+2026-12-28 17:51:34.654 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:48[0;39m - Started EcBusinessApiApplication in 15.383 seconds (process running for 16.714)
+2026-12-28 17:51:34.668 [main] [31mWARN [0;39m [36mc.r.b.service.v3.query.TrafficQueryEngineService:75[0;39m - [V3引擎] 配置 es 但就绪检测未通过，已自动回退 legacy：ES 不可达
+2026-12-28 17:51:34.675 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:24[0;39m - 
+----------------------------------------------------------
+	Application ammeter-workorder is running! Access URLs:
+	Local: 		http://localhost:9902/doc.html
+	External: 	http://127.0.1.1:9902/
+	Doc: 		http://127.0.1.1:9902/doc.html
+----------------------------------------------------------
+2026-12-28 17:51:34.676 [scheduler-1] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 17:51:35.117 [http-nio-9902-exec-1] [34mINFO [0;39m [36mo.a.c.core.ContainerBase.[Tomcat].[localhost].[/]:168[0;39m - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28 17:51:39.775 [scheduler-6] [31mWARN [0;39m [36mcom.ruoyi.base.scheduler.LeaderHeartbeat:39[0;39m - [选主] 调度单元角色变更: follower -> leader (owner=local, epoch=37)
+2026-12-28 17:52:00.001 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:52:00 CST 2026
+2026-12-28 17:52:00.003 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:52:00.025 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:52:06.467 [SpringApplicationShutdownHook] [34mINFO [0;39m [36morg.springframework.boot.tomcat.GracefulShutdown:42[0;39m - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-28 17:52:06.473 [tomcat-shutdown] [34mINFO [0;39m [36morg.springframework.boot.tomcat.GracefulShutdown:62[0;39m - Graceful shutdown complete
+2026-12-28 17:52:06.550 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mcom.ruoyi.base.scheduler.LeaderHeartbeat:48[0;39m - [选主] 已主动让位（owner=local）
+2026-12-28 17:52:06.578 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:228[0;39m - dynamic-datasource start closing ....
+2026-12-28 17:52:06.588 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mcom.alibaba.druid.pool.DruidDataSource:2083[0;39m - {dataSource-1} closing ...
+2026-12-28 17:52:06.608 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mcom.alibaba.druid.pool.DruidDataSource:2156[0;39m - {dataSource-1} closed
+2026-12-28 17:52:06.610 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mc.b.d.d.destroyer.DefaultDataSourceDestroyer:97[0;39m - dynamic-datasource close the datasource named [master] success,
+2026-12-28 17:52:06.612 [SpringApplicationShutdownHook] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:232[0;39m - dynamic-datasource all closed success,bye

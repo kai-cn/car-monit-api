@@ -1,0 +1,57 @@
+SET
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:29: NOTICE:  relation "uq_gantry_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:31: NOTICE:  relation "uq_prov_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:33: NOTICE:  relation "uq_station_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:35: NOTICE:  relation "uq_fee_records_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:37: NOTICE:  relation "uq_fee_station_enter_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:39: NOTICE:  relation "uq_fee_station_exit_big_id" already exists, skipping
+CREATE INDEX
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:41: NOTICE:  relation "uq_service_area_big_id" already exists, skipping
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DROP TRIGGER
+CREATE TRIGGER
+DO
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:147: NOTICE:  逻辑复制槽 car_monit_search_sync_v2 已存在，跳过
+DO
+DO
+GRANT
+GRANT
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:172: NOTICE:  relation "sim_change_log" already exists, skipping
+CREATE TABLE
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/04-cdc-v2.sql:173: NOTICE:  relation "idx_sim_change_log_created" already exists, skipping
+CREATE INDEX
+COMMENT
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+

@@ -1,0 +1,470 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-28 17:52:13.507 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:42[0;39m - Starting EcBusinessApiApplication v1.0 using Java 21.0.13 with PID 361205 (/mnt/d/work/IdeaProjects/car-monit-api/pro-business-api/target/pro-business-api-1.0.jar started by dev in /mnt/d/work/IdeaProjects/car-monit-api)
+2026-12-28 17:52:13.520 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:640[0;39m - No active profile set, falling back to 1 default profile: "default"
+2026-12-28 17:52:14.290 [background-preinit] [34mINFO [0;39m [36morg.hibernate.validator.internal.util.Version:18[0;39m - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-28 17:52:16.367 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:291[0;39m - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-28 17:52:16.375 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:145[0;39m - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-28 17:52:16.470 [main] [34mINFO [0;39m [36mo.s.d.r.config.RepositoryConfigurationDelegate:213[0;39m - Finished Spring Data repository scanning in 53 ms. Found 0 Redis repository interfaces.
+[native-aot] explicit sqlSessionFactory reference patched into 21 MapperFactoryBean definition(s) -> sqlSessionFactory
+2026-12-28 17:52:17.980 [main] [31mWARN [0;39m [36mo.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker:437[0;39m - Bean 'spring.datasource.dynamic-com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [projectingArgumentResolverBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-12-28 17:52:18.542 [main] [34mINFO [0;39m [36morg.springframework.boot.tomcat.TomcatWebServer:102[0;39m - Tomcat initialized with port 9902 (http)
+2026-12-28 17:52:18.569 [main] [34mINFO [0;39m [36morg.apache.coyote.http11.Http11NioProtocol:168[0;39m - Initializing ProtocolHandler ["http-nio-9902"]
+2026-12-28 17:52:18.575 [main] [34mINFO [0;39m [36morg.apache.catalina.core.StandardService:168[0;39m - Starting service [Tomcat]
+2026-12-28 17:52:18.577 [main] [34mINFO [0;39m [36morg.apache.catalina.core.StandardEngine:168[0;39m - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-28 17:52:18.632 [main] [34mINFO [0;39m [36mo.s.b.w.c.servlet.WebApplicationContextInitializer:65[0;39m - Root WebApplicationContext: initialization completed in 4968 ms
+2026-12-28 17:52:19.841 [main] [34mINFO [0;39m [36mcom.alibaba.druid.pool.DruidDataSource:865[0;39m - {dataSource-1,master} inited
+2026-12-28 17:52:19.844 [main] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:166[0;39m - dynamic-datasource - add a datasource named [master] success
+2026-12-28 17:52:19.846 [main] [34mINFO [0;39m [36mc.b.dynamic.datasource.DynamicRoutingDataSource:254[0;39m - dynamic-datasource initial loaded [1] datasource,primary datasource named [master]
+2026-12-28 17:52:21.010 [main] [34mINFO [0;39m [36mcom.ruoyi.base.config.SnowflakeIdConfig:78[0;39m - snowflake ready: worker_id=0 backend=file epoch_ms=1704067200000 max_backwards_ms=5
+2026-12-28 17:52:22.335 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.ElasticsearchConfig:52[0;39m - [ES配置] 初始化 ES 9.x 客户端, host=127.0.0.1, port=9200, scheme=http
+2026-12-28 17:52:23.153 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.ElasticsearchConfig:72[0;39m - [ES配置] ES 客户端连接成功
+2026-12-28 17:52:23.195 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.es.TrafficEsIndexService:77[0;39m - [V3 ES] auto-bootstrap=false，跳过自动初始化（请执行 scripts/v3/es-init.ps1）
+2026-12-28 17:52:23.685 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 17:52:24.109 [main] [34mINFO [0;39m [36mcom.ruoyi.base.forest.SysBaseClient:42[0;39m - [sysbase] RestClient 初始化，baseUrl=http://127.0.0.1:8080/prod-api
+2026-12-28 17:52:24.523 [main] [34mINFO [0;39m [36mc.r.base.service.optimization.EsIndexManageService:234[0;39m - [ES索引管理] ILM 策略已存在, 跳过创建: car_monit_ilm_policy
+2026-12-28 17:52:24.525 [main] [34mINFO [0;39m [36mc.r.base.service.optimization.EsIndexManageService:124[0;39m - [ES索引管理] auto-create=false, 跳过索引自动创建。索引将需要手动初始化。
+2026-12-28 17:52:24.555 [main] [34mINFO [0;39m [36mc.r.b.s.optimization.LargeScaleDataSyncService:135[0;39m - [数据同步服务] 初始化完成, 复用全局 ES 9.x 客户端
+2026-12-28 17:52:24.765 [main] [34mINFO [0;39m [36mcom.ruoyi.base.scheduler.LeaderConfig:48[0;39m - [选主] owner=local lease=30s units=[car-monit:scheduler, metrics-materializer, dws-worker]
+2026-12-28 17:52:24.833 [main] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.config.TimeZoneSelfCheck:44[0;39m - [V3时区] 自检: configured=Asia/Shanghai, before=Asia/Shanghai, after=Asia/Shanghai, user.timezone=Asia/Shanghai, Asia/Shanghai now=2026-12-28T17:52:24.833122930, UTC now=2026-12-28T09:52:24.833162546
+2026-12-28 17:52:24.877 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.service.EsQueryService:43[0;39m - [ES查询服务] 初始化完成
+2026-12-28 17:52:25.113 [main] [31mWARN [0;39m [36mo.s.b.s.a.UserDetailsServiceAutoConfiguration:71[0;39m - 
+
+Using generated security password: 08797fc3-98e2-43aa-8fb3-10826bdafeef
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-28 17:52:25.135 [main] [34mINFO [0;39m [36mo.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer:111[0;39m - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-28 17:52:25.420 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:35[0;39m - [RabbitMQ配置] 创建交换机: topic_snapshot_flow
+2026-12-28 17:52:25.429 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:47[0;39m - [RabbitMQ配置] 创建队列: queue.snapshot.flow
+2026-12-28 17:52:25.435 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:63[0;39m - [RabbitMQ配置] 绑定队列到交换机
+2026-12-28 17:52:25.442 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:75[0;39m - [RabbitMQ配置] 创建死信交换机: exchange.snapshot.flow.dlx
+2026-12-28 17:52:25.445 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:86[0;39m - [RabbitMQ配置] 创建死信队列: queue.snapshot.flow.dlx
+2026-12-28 17:52:25.447 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.config.RabbitMqConfig:96[0;39m - [RabbitMQ配置] 绑定死信队列到死信交换机
+2026-12-28 17:52:26.032 [main] [34mINFO [0;39m [36mc.b.m.spring.MybatisPlusApplicationContextAware:44[0;39m - Register ApplicationContext instances org.springframework.boot.web.server.servlet.context.AnnotationConfigServletWebServerApplicationContext@b273a59
+2026-12-28 17:52:26.724 [main] [34mINFO [0;39m [36morg.apache.coyote.http11.Http11NioProtocol:168[0;39m - Starting ProtocolHandler ["http-nio-9902"]
+2026-12-28 17:52:26.757 [main] [34mINFO [0;39m [36morg.springframework.boot.tomcat.TomcatWebServer:228[0;39m - Tomcat started on port 9902 (http) with context path '/'
+2026-12-28 17:52:26.769 [main] [34mINFO [0;39m [36mcom.ruoyi.base.config.SchedulingConfig:61[0;39m - [定时任务配置] 线程池初始化完成，线程数: 0
+2026-12-28 17:52:26.786 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:48[0;39m - Started EcBusinessApiApplication in 14.765 seconds (process running for 16.323)
+2026-12-28 17:52:26.802 [scheduler-2] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 17:52:26.873 [main] [34mINFO [0;39m [36mc.r.b.service.v3.query.TrafficQueryEngineService:71[0;39m - [V3引擎] 配置 es 且就绪检测通过，已启用 ES 主路径
+2026-12-28 17:52:26.880 [main] [34mINFO [0;39m [36mcom.ruoyi.EcBusinessApiApplication:24[0;39m - 
+----------------------------------------------------------
+	Application ammeter-workorder is running! Access URLs:
+	Local: 		http://localhost:9902/doc.html
+	External: 	http://127.0.1.1:9902/
+	Doc: 		http://127.0.1.1:9902/doc.html
+----------------------------------------------------------
+2026-12-28 17:52:27.619 [http-nio-9902-exec-1] [34mINFO [0;39m [36mo.a.c.core.ContainerBase.[Tomcat].[localhost].[/]:168[0;39m - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28 17:52:30.867 [http-nio-9902-exec-2] [34mINFO [0;39m [36mc.r.b.service.v3.query.TrafficQueryEngineService:124[0;39m - [V3引擎] 运维手动切换为 es，就绪检测通过
+2026-12-28 17:52:31.837 [scheduler-6] [31mWARN [0;39m [36mcom.ruoyi.base.scheduler.LeaderHeartbeat:39[0;39m - [选主] 调度单元角色变更: follower -> leader (owner=local, epoch=38)
+2026-12-28 17:53:00.001 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:53:00 CST 2026
+2026-12-28 17:53:00.003 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:53:00.020 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:54:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:54:00 CST 2026
+2026-12-28 17:54:00.001 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 17:54:00
+2026-12-28 17:54:00.002 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:54:00.006 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:54:00.007 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 17:54:00.583 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 17:54:00.585 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 17:54:00
+2026-12-28 17:55:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:55:00 CST 2026
+2026-12-28 17:55:00.001 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 17:55:00 CST 2026
+2026-12-28 17:55:00.002 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:55:00.004 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:56:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:56:00 CST 2026
+2026-12-28 17:56:00.002 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:56:00.005 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:57:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:57:00 CST 2026
+2026-12-28 17:57:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 17:57:00
+2026-12-28 17:57:00.002 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:57:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:57:00.004 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 17:57:00.339 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 17:57:00.340 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 17:57:00
+2026-12-28 17:57:26.809 [scheduler-7] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 17:58:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:58:00 CST 2026
+2026-12-28 17:58:00.005 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:58:00.011 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 17:59:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 17:59:00 CST 2026
+2026-12-28 17:59:00.001 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 17:59:00.004 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:00:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:00:00
+2026-12-28 18:00:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:00:00 CST 2026
+2026-12-28 18:00:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:00:00 CST 2026
+2026-12-28 18:00:00.003 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:00:00.003 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:00:00.005 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:00:00.296 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:00:00.297 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:00:00
+2026-12-28 18:01:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:01:00 CST 2026
+2026-12-28 18:01:00.002 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:01:00.005 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:02:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:02:00 CST 2026
+2026-12-28 18:02:00.002 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:02:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:02:26.814 [scheduler-8] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:03:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:03:00 CST 2026
+2026-12-28 18:03:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:03:00
+2026-12-28 18:03:00.001 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:03:00.004 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:03:00.004 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:03:00.286 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:03:00.287 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:03:00
+2026-12-28 18:04:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:04:00 CST 2026
+2026-12-28 18:04:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:04:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:05:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:05:00 CST 2026
+2026-12-28 18:05:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:05:00 CST 2026
+2026-12-28 18:05:00.002 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:05:00.005 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:06:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:06:00 CST 2026
+2026-12-28 18:06:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:06:00
+2026-12-28 18:06:00.001 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:06:00.004 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:06:00.004 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:06:00.359 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:06:00.361 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:06:00
+2026-12-28 18:07:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:07:00 CST 2026
+2026-12-28 18:07:00.001 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:07:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:07:26.819 [scheduler-8] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:08:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:08:00 CST 2026
+2026-12-28 18:08:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:08:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:09:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:09:00 CST 2026
+2026-12-28 18:09:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:09:00
+2026-12-28 18:09:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:09:00.006 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:09:00.007 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:09:00.318 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:09:00.320 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:09:00
+2026-12-28 18:10:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:10:00 CST 2026
+2026-12-28 18:10:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:10:00 CST 2026
+2026-12-28 18:10:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:10:00.005 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:11:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:11:00 CST 2026
+2026-12-28 18:11:00.001 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:11:00.004 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:12:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:12:00 CST 2026
+2026-12-28 18:12:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:12:00
+2026-12-28 18:12:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:12:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:12:00.003 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:12:00.306 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:12:00.308 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:12:00
+2026-12-28 18:12:26.824 [scheduler-4] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:13:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:13:00 CST 2026
+2026-12-28 18:13:00.002 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:13:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:14:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:14:00 CST 2026
+2026-12-28 18:14:00.001 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:14:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:15:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:15:00 CST 2026
+2026-12-28 18:15:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:15:00 CST 2026
+2026-12-28 18:15:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:15:00
+2026-12-28 18:15:00.002 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:15:00.004 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:15:00.005 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:15:00.340 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:15:00.342 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:15:00
+2026-12-28 18:16:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:16:00 CST 2026
+2026-12-28 18:16:00.001 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:16:00.004 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:17:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:17:00 CST 2026
+2026-12-28 18:17:00.001 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:17:00.004 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:17:26.828 [scheduler-1] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:18:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:18:00
+2026-12-28 18:18:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:18:00 CST 2026
+2026-12-28 18:18:00.002 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:18:00.003 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:18:00.005 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:18:00.262 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:18:00.263 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:18:00
+2026-12-28 18:19:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:19:00 CST 2026
+2026-12-28 18:19:00.001 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:19:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:20:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:20:00 CST 2026
+2026-12-28 18:20:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:20:00 CST 2026
+2026-12-28 18:20:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:20:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:21:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:21:00 CST 2026
+2026-12-28 18:21:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:21:00
+2026-12-28 18:21:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:21:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:21:00.004 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:21:00.242 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:21:00.244 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:21:00
+2026-12-28 18:22:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:22:00 CST 2026
+2026-12-28 18:22:00.001 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:22:00.004 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:22:26.832 [scheduler-7] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:23:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:23:00 CST 2026
+2026-12-28 18:23:00.001 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:23:00.004 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:24:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:24:00 CST 2026
+2026-12-28 18:24:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:24:00
+2026-12-28 18:24:00.004 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:24:00.006 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:24:00.006 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:24:00.275 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:24:00.276 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:24:00
+2026-12-28 18:25:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:25:00 CST 2026
+2026-12-28 18:25:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Mon Dec 28 18:25:00 CST 2026
+2026-12-28 18:25:00.002 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:25:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:26:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:26:00 CST 2026
+2026-12-28 18:26:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:26:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:27:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:27:00 CST 2026
+2026-12-28 18:27:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-28 18:27:00
+2026-12-28 18:27:00.001 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:27:00.004 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-28 18:27:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:27:00.352 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-28 18:27:00.354 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-28 18:27:00
+2026-12-28 18:27:26.837 [scheduler-7] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-28 18:28:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:28:00 CST 2026
+2026-12-28 18:28:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:28:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-28 18:29:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Mon Dec 28 18:29:00 CST 2026
+2026-12-28 18:29:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-28 18:29:00.003 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:30:09.811 [scheduler-2] [31mWARN [0;39m [36mcom.ruoyi.base.scheduler.LeaderHeartbeat:39[0;39m - [选主] 调度单元角色变更: follower -> leader (owner=local, epoch=38)
+2026-12-29 08:30:26.595 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:30:26
+2026-12-29 08:30:26.595 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:30:26 CST 2026
+2026-12-29 08:30:26.595 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:30:26 CST 2026
+2026-12-29 08:30:26.597 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:30:26.598 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:30:26.600 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:30:26.853 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:30:26.855 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:30:26
+2026-12-29 08:31:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:31:00 CST 2026
+2026-12-29 08:31:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:31:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:32:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:32:00 CST 2026
+2026-12-29 08:32:00.001 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:32:00.005 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:32:53.480 [scheduler-2] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:33:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:33:00
+2026-12-29 08:33:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:33:00 CST 2026
+2026-12-29 08:33:00.002 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:33:00.003 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:33:00.004 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:33:00.241 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:33:00.242 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:33:00
+2026-12-29 08:34:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:34:00 CST 2026
+2026-12-29 08:34:00.001 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:34:00.003 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:35:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:35:00 CST 2026
+2026-12-29 08:35:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:35:00 CST 2026
+2026-12-29 08:35:00.002 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:35:00.005 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:36:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:36:00
+2026-12-29 08:36:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:36:00 CST 2026
+2026-12-29 08:36:00.003 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:36:00.004 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:36:00.006 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:36:00.276 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:36:00.278 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:36:00
+2026-12-29 08:37:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:37:00 CST 2026
+2026-12-29 08:37:00.002 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:37:00.004 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:37:53.485 [scheduler-4] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:38:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:38:00 CST 2026
+2026-12-29 08:38:00.002 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:38:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:39:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:39:00
+2026-12-29 08:39:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:39:00 CST 2026
+2026-12-29 08:39:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:39:00.003 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:39:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:39:00.300 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:39:00.302 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:39:00
+2026-12-29 08:40:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:40:00 CST 2026
+2026-12-29 08:40:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:40:00 CST 2026
+2026-12-29 08:40:00.002 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:40:00.004 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:41:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:41:00 CST 2026
+2026-12-29 08:41:00.001 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:41:00.003 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:42:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:42:00 CST 2026
+2026-12-29 08:42:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:42:00
+2026-12-29 08:42:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:42:00.003 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:42:00.003 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:42:00.270 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:42:00.271 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:42:00
+2026-12-29 08:42:53.489 [scheduler-2] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:43:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:43:00 CST 2026
+2026-12-29 08:43:00.001 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:43:00.003 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:44:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:44:00 CST 2026
+2026-12-29 08:44:00.001 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:44:00.003 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:45:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:45:00 CST 2026
+2026-12-29 08:45:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:45:00
+2026-12-29 08:45:00.001 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:45:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:45:00 CST 2026
+2026-12-29 08:45:00.003 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:45:00.003 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:45:00.223 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:45:00.225 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:45:00
+2026-12-29 08:46:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:46:00 CST 2026
+2026-12-29 08:46:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:46:00.007 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:47:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:47:00 CST 2026
+2026-12-29 08:47:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:47:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:47:53.493 [scheduler-3] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:48:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:48:00 CST 2026
+2026-12-29 08:48:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:48:00
+2026-12-29 08:48:00.001 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:48:00.003 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:48:00.003 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:48:00.253 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:48:00.254 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:48:00
+2026-12-29 08:49:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:49:00 CST 2026
+2026-12-29 08:49:00.002 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:49:00.004 [scheduler-1] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:50:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:50:00 CST 2026
+2026-12-29 08:50:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:50:00 CST 2026
+2026-12-29 08:50:00.002 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:50:00.004 [scheduler-6] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:51:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:51:00 CST 2026
+2026-12-29 08:51:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:51:00
+2026-12-29 08:51:00.002 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:51:00.004 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:51:00.005 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:51:00.242 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:51:00.244 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:51:00
+2026-12-29 08:52:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:52:00 CST 2026
+2026-12-29 08:52:00.002 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:52:00.004 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:52:53.498 [scheduler-6] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:53:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:53:00 CST 2026
+2026-12-29 08:53:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:53:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:54:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:54:00 CST 2026
+2026-12-29 08:54:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:54:00
+2026-12-29 08:54:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:54:00.003 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:54:00.003 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:54:00.237 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:54:00.238 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:54:00
+2026-12-29 08:55:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 08:55:00 CST 2026
+2026-12-29 08:55:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:55:00 CST 2026
+2026-12-29 08:55:00.002 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:55:00.005 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:56:00.001 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:56:00 CST 2026
+2026-12-29 08:56:00.002 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:56:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:57:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 08:57:00
+2026-12-29 08:57:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:57:00 CST 2026
+2026-12-29 08:57:00.002 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:57:00.003 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 08:57:00.003 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:57:00.333 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 08:57:00.335 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 08:57:00
+2026-12-29 08:57:53.503 [scheduler-2] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 08:58:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:58:00 CST 2026
+2026-12-29 08:58:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:58:00.003 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 08:59:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 08:59:00 CST 2026
+2026-12-29 08:59:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 08:59:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:00:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:00:00 CST 2026
+2026-12-29 09:00:00.000 [scheduler-1] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 09:00:00 CST 2026
+2026-12-29 09:00:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:00:00
+2026-12-29 09:00:00.001 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:00:00.003 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:00:00.003 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:00:00.252 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:00:00.253 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:00:00
+2026-12-29 09:01:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:01:00 CST 2026
+2026-12-29 09:01:00.001 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:01:00.003 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:02:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:02:00 CST 2026
+2026-12-29 09:02:00.002 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:02:00.004 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:02:53.506 [scheduler-2] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 09:03:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:03:00
+2026-12-29 09:03:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:03:00 CST 2026
+2026-12-29 09:03:00.002 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:03:00.003 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:03:00.004 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:03:00.217 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:03:00.219 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:03:00
+2026-12-29 09:04:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:04:00 CST 2026
+2026-12-29 09:04:00.001 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:04:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:05:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:05:00 CST 2026
+2026-12-29 09:05:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 09:05:00 CST 2026
+2026-12-29 09:05:00.001 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:05:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:06:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:06:00 CST 2026
+2026-12-29 09:06:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:06:00
+2026-12-29 09:06:00.001 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:06:00.003 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:06:00.006 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:06:00.212 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:06:00.213 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:06:00
+2026-12-29 09:07:00.000 [scheduler-4] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:07:00 CST 2026
+2026-12-29 09:07:00.001 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:07:00.003 [scheduler-4] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:07:53.510 [scheduler-9] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 09:08:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:08:00 CST 2026
+2026-12-29 09:08:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:08:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:09:00.000 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:09:00
+2026-12-29 09:09:00.000 [scheduler-7] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:09:00 CST 2026
+2026-12-29 09:09:00.002 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:09:00.003 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:09:00.004 [scheduler-7] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:09:00.285 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:09:00.286 [scheduler-6] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:09:00
+2026-12-29 09:10:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 09:10:00 CST 2026
+2026-12-29 09:10:00.000 [scheduler-3] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:10:00 CST 2026
+2026-12-29 09:10:00.002 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:10:00.004 [scheduler-3] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:11:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:11:00 CST 2026
+2026-12-29 09:11:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:11:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:12:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:12:00
+2026-12-29 09:12:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:12:00 CST 2026
+2026-12-29 09:12:00.002 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:12:00.003 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:12:00.004 [scheduler-2] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:12:00.263 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:12:00.265 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:12:00
+2026-12-29 09:12:53.514 [scheduler-7] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}
+2026-12-29 09:13:00.000 [scheduler-10] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:13:00 CST 2026
+2026-12-29 09:13:00.001 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:13:00.003 [scheduler-10] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:14:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:14:00 CST 2026
+2026-12-29 09:14:00.001 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:14:00.003 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:15:00.000 [scheduler-5] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:15:00 CST 2026
+2026-12-29 09:15:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:61[0;39m - [定时任务] 开始同步门架抓拍数据：Tue Dec 29 09:15:00 CST 2026
+2026-12-29 09:15:00.000 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:59[0;39m - 每3分钟（同步当前轨迹轨迹）开始 2026-12-29 09:15:00
+2026-12-29 09:15:00.001 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:15:00.004 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:307[0;39m - 获取的配置信息：127.0.0.1:7000--本地配置：local--同步车辆数量：188
+2026-12-29 09:15:00.004 [scheduler-5] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:15:00.226 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.service.impl.SysUtilServiceImpl:354[0;39m - [实时轨迹同步] 重点车辆 188 辆，写入 car_curent_trail 3 条
+2026-12-29 09:15:00.228 [scheduler-2] [34mINFO [0;39m [36mcom.ruoyi.base.task.TrackTask:61[0;39m - 每3分钟（同步当前轨迹轨迹）结束 2026-12-29 09:15:00
+2026-12-29 09:16:00.000 [scheduler-9] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:16:00 CST 2026
+2026-12-29 09:16:00.001 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:16:00.003 [scheduler-9] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:17:00.000 [scheduler-8] [34mINFO [0;39m [36mcom.ruoyi.base.task.DataFlowTask:42[0;39m - [定时任务] 开始处理待处理队列：Tue Dec 29 09:17:00 CST 2026
+2026-12-29 09:17:00.001 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:441[0;39m - [待处理队列] 开始处理
+2026-12-29 09:17:00.004 [scheduler-8] [34mINFO [0;39m [36mc.r.base.service.impl.MultiSourceDataFlowService:447[0;39m - [待处理队列] 无待处理数据
+2026-12-29 09:17:53.518 [scheduler-3] [34mINFO [0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:110[0;39m - [V3车牌] plate_color 字典已加载: type=plate_color, entries=8, codeToName={0=蓝色, 1=黄色, 3=黑色, 6=白色, 5=绿色, 93=黄绿双拼底黑字, 4=渐变绿底黑字, 9=其他}

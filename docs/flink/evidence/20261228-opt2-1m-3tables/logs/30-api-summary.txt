@@ -1,0 +1,23 @@
+probe_plate=湘GKCWL4 (encoded=%E6%B9%98GKCWL4)  window=[2026-12-21%2000:00:00, 2026-12-28%2017:50:32]
+pg_snapshot|15
+pg_fee|16
+pg_trail|5
+legacy | snapshot | http=200 time=0.488114s | code=200 total=15 rows=10 msg=查询成功
+legacy | feerecords | http=200 time=1.270005s | code=200 total=16 rows=10 msg=查询成功
+legacy | trail | http=200 time=0.613047s | code=200 total=5 rows=5 msg=查询成功
+es | snapshot | http=200 time=0.453250s | code=200 total=15 rows=10 msg=查询成功
+es | feerecords | http=200 time=0.064894s | code=200 total=16 rows=10 msg=查询成功
+es | trail | http=200 time=0.340184s | code=200 total=5 rows=5 msg=查询成功
+es_down | snapshot | http=200 time=0.012615s | code=503 total=0 rows=0 msg=ES 查询失败（模糊查询禁止回退 GaussDB）：Connection ref
+es_down | feerecords | http=200 time=0.009883s | code=503 total=0 rows=0 msg=ES 查询失败（模糊查询禁止回退 GaussDB）：Connection ref
+es_down | trail | http=200 time=0.010793s | code=503 total=0 rows=0 msg=ES 查询失败（模糊查询禁止回退 GaussDB）：Connection ref
+status_endpoint_http=200
+legacy_fallback | snapshot | http=200 time=0.043325s | code=200 total=15 rows=10 msg=查询成功
+legacy_fallback | feerecords | http=200 time=0.041927s | code=200 total=16 rows=10 msg=查询成功
+legacy_fallback | trail | http=200 time=0.252503s | code=200 total=5 rows=5 msg=查询成功
+autofallback | snapshot | http=200 time=0.545612s | code=200 total=15 rows=10 msg=查询成功
+autofallback | feerecords | http=200 time=1.261702s | code=200 total=16 rows=10 msg=查询成功
+autofallback | trail | http=200 time=0.626899s | code=200 total=5 rows=5 msg=查询成功
+es_final | snapshot | http=200 time=1.101464s | code=200 total=15 rows=10 msg=查询成功
+es_final | feerecords | http=200 time=0.094118s | code=200 total=16 rows=10 msg=查询成功
+es_final | trail | http=200 time=1.280926s | code=200 total=5 rows=5 msg=查询成功

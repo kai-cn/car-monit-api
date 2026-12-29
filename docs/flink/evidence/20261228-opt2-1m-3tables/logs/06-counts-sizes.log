@@ -1,0 +1,16 @@
+      tbl      |  count  
+---------------+---------
+ feerecords    | 1000000
+ snapshot      | 1000000
+ trail_fitting | 1000000
+ fee_ext       | 1000000
+(4 rows)
+
+              relname              |  total  |  heap   |   idx   
+-----------------------------------+---------+---------+---------
+ ods_lwzxsfsj_fee_records_01_ext   | 550 MB  | 521 MB  | 29 MB
+ ods_rt_szdn_snapshot_flow_addcode | 422 MB  | 225 MB  | 197 MB
+ ods_lwzxsfsj_fee_records_01       | 270 MB  | 151 MB  | 119 MB
+ zdata_trail_fitting               | 0 bytes | 0 bytes | 0 bytes
+(4 rows)
+

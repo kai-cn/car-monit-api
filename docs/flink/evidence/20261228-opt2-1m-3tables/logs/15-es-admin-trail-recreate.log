@@ -1,0 +1,57 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 17:12:00.628 INFO  [main] EsAdminCli - 模板已安装: v2-fee-records
+2026-12-28 17:12:00.649 INFO  [main] EsAdminCli - 模板已安装: v2-snapshot-flow
+2026-12-28 17:12:00.660 INFO  [main] EsAdminCli - 模板已安装: v2-trail-fitting
+2026-12-28 17:12:00.669 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202612
+2026-12-28 17:12:00.673 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202611
+2026-12-28 17:12:00.677 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202610
+2026-12-28 17:12:00.681 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202609
+2026-12-28 17:12:00.685 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202608
+2026-12-28 17:12:00.689 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202607
+2026-12-28 17:12:00.693 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202606
+2026-12-28 17:12:00.697 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202605
+2026-12-28 17:12:00.701 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202604
+2026-12-28 17:12:00.705 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202603
+2026-12-28 17:12:00.709 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202602
+2026-12-28 17:12:00.714 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202601
+2026-12-28 17:12:00.718 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202512
+2026-12-28 17:12:00.722 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202511
+2026-12-28 17:12:00.726 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202510
+2026-12-28 17:12:00.730 INFO  [main] EsAdminCli - 索引已存在: snapshot-flow-v2-202509
+2026-12-28 17:12:00.784 INFO  [main] EsAdminCli - 别名就绪: snapshot-flow-v2-read → 16 个索引
+2026-12-28 17:12:00.789 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202612
+2026-12-28 17:12:00.793 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202611
+2026-12-28 17:12:00.797 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202610
+2026-12-28 17:12:00.802 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202609
+2026-12-28 17:12:00.806 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202608
+2026-12-28 17:12:00.810 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202607
+2026-12-28 17:12:00.813 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202606
+2026-12-28 17:12:00.818 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202605
+2026-12-28 17:12:00.823 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202604
+2026-12-28 17:12:00.826 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202603
+2026-12-28 17:12:00.830 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202602
+2026-12-28 17:12:00.834 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202601
+2026-12-28 17:12:00.838 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202512
+2026-12-28 17:12:00.841 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202511
+2026-12-28 17:12:00.845 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202510
+2026-12-28 17:12:00.849 INFO  [main] EsAdminCli - 索引已存在: fee-records-v2-202509
+2026-12-28 17:12:00.864 INFO  [main] EsAdminCli - 别名就绪: fee-records-v2-read → 16 个索引
+2026-12-28 17:12:01.228 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202612
+2026-12-28 17:12:01.459 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202611
+2026-12-28 17:12:01.701 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202610
+2026-12-28 17:12:01.942 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202609
+2026-12-28 17:12:02.221 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202608
+2026-12-28 17:12:02.474 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202607
+2026-12-28 17:12:02.720 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202606
+2026-12-28 17:12:02.955 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202605
+2026-12-28 17:12:03.205 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202604
+2026-12-28 17:12:03.458 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202603
+2026-12-28 17:12:03.706 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202602
+2026-12-28 17:12:03.945 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202601
+2026-12-28 17:12:04.213 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202512
+2026-12-28 17:12:04.487 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202511
+2026-12-28 17:12:04.765 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202510
+2026-12-28 17:12:05.071 INFO  [main] EsAdminCli - 索引已创建: trail-fitting-v2-202509
+2026-12-28 17:12:05.133 INFO  [main] EsAdminCli - 别名就绪: trail-fitting-v2-read → 16 个索引
+2026-12-28 17:12:05.134 INFO  [main] EsAdminCli - es-admin 完成：3 个索引前缀 × 16 个月
+2026-12-28 17:12:05.158 INFO  [main] EsAdminCli - ILM 校验通过：v2 索引均未被生命周期策略接管

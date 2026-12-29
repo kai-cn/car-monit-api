@@ -1,0 +1,6 @@
+table_uuid= 85e99d8f-1663-4bf7-b5ec-d5173af3dbf9
+location= /srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event
+current_snapshot= 6372850398874041508
+snapshot= 6113348624154633929 op= append added_records= 5000 total_records= 26828 added_files= 1
+snapshot= 7859747593488804211 op= append added_records= 1003 total_records= 27831 added_files= 1
+snapshot= 6372850398874041508 op= append added_records= 5000 total_records= 32831 added_files= 1

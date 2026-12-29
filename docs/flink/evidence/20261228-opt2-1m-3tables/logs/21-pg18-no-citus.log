@@ -1,0 +1,57 @@
+== 0. 现状：Citus 是否参与业务 ==
+distributed_tables=0
+non_heap_tables=241
+preload=citus
+== 1. 禁用 Citus 的 sql_drop 事件触发器（无预载时它会拦住 DROP） ==
+ALTER EVENT TRIGGER
+ERROR:  operator is not unique: text || "char"
+LINE 1: select evtname||' enabled='||evtenabled from pg_event_trigge...
+                                   ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+== 0. 现状：Citus 是否参与业务 ==
+distributed_tables=0
+non_heap_tables=0
+preload=citus
+== 1. 禁用 Citus 的 sql_drop 事件触发器（无预载时它会拦住 DROP） ==
+ALTER EVENT TRIGGER
+citus_cascade_to_partition enabled=D
+== 2. 停掉旧的 CDC / Outbox Relay（避免重启期间刷错误日志） ==
+CDC 进程已全部停止
+== 3. 记录原子容器配置（回滚依据） ==
+image=car-monit/pg18-citus:14.2
+cmd=["postgres","-c","shared_preload_libraries=citus","-c","shared_buffers=4GB","-c","work_mem=32MB","-c","maintenance_work_mem=1GB","-c","max_wal_size=8GB","-c","checkpoint_timeout=10min","-c","max_parallel_workers_per_gather=4","-c","fsync=on","-c","synchronous_commit=on","-c","full_page_writes=on"]
+net=host
+restart={"Name":"unless-stopped","MaximumRetryCount":0}
+shm=67108864
+mount bind /srv/pg18/data -> /var/lib/postgresql/data
+mount volume /var/lib/docker/volumes/386e2ac6f93b4c7b1593d3384f627f4836c238774ad737cd474694601a536b76/_data -> /var/lib/postgresql
+env PGDATA=/var/lib/postgresql/data/pgdata
+env PGPORT=5433
+env POSTGRES_DB=traffic
+env POSTGRES_PASSWORD=pg-test-2026
+env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/18/bin
+env GOSU_VERSION=1.20
+env LANG=en_US.utf8
+env PG_MAJOR=18
+env PG_VERSION=18.7-1.pgdg13+5
+
+== 4. 重建容器（去掉 shared_preload_libraries=citus，其余参数不变） ==
+e2e8fb179857ec329138407682b4a789a255aa23c3781ac7f1b8786e8eb5edab
+== 5. 等待就绪 ==
+PG 就绪（2s）
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+preload=[]
+wal_level=logical
+== 6. 验证修复：最小 SQL + pgjdbc getColumns ==
+Aggregate
+  ->  Seq Scan on pg_class c
+driver=42.7.14 server=18.7 (Debian 18.7-1.pgdg13+5)
+getColumns(schema,table) ok, cols=27
+getColumns(all) ok, cols=7513
+== 7. 数据完整性（三表行数 / 复制槽 / 发布） ==
+snapshot=1000004
+fee=1000000
+trail=1000000
+slot car_monit_search_sync_v2 active=false
+pub search_sync_v2_pub
+[105] done

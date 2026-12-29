@@ -1,0 +1,1 @@
+{"code":200,"data":{"configuredEngine":"legacy","activeEngine":"es","message":"ES 可读且三表读别名/当月索引均存在","ready":true,"esAvailable":true,"readAliases":{"snapshot":true,"fee":true,"trail":true},"currentIndices":{"snapshot":true,"fee":true,"trail":true},"writeAliases":{"snapshot":false,"fee":false,"trail":false}}}

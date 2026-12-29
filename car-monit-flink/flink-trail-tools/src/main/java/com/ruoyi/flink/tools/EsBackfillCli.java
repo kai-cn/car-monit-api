@@ -157,8 +157,9 @@ public final class EsBackfillCli {
             needed.add(spec.colorCodeColumn());
         }
         if ("trail".equals(spec.logicalName())) {
-            // 轨迹文档要 point_count/首末点时间，但只需要数组长度和两端，不读整列
-            cols.append(Opt2ProjectionSource.trailSummarySelect());
+            // 首末点时间改为 Java 侧解码（见 SearchDocumentMapper#fillTrailCaptureTimes）：
+            // SQL 里的 opt2_trailpoints_json 是 plpgsql 逐点解码，2.7ms/行，1M 行要 45 分钟。
+            needed.add("trailpoints_bin");
         }
         for (String c : needed) {
             cols.append(quote(c)).append(',');
@@ -195,6 +196,9 @@ public final class EsBackfillCli {
                         Map<String, Object> row = new LinkedHashMap<String, Object>();
                         for (int i = 1; i <= columns; i++) {
                             row.put(md.getColumnLabel(i), rs.getObject(i));
+                        }
+                        if ("trail".equals(spec.logicalName())) {
+                            SearchDocumentMapper.fillTrailCaptureTimes(row);
                         }
                         Map<String, Object> doc = SearchDocumentMapper.toDocument(spec, row);
                         if (doc == null) {

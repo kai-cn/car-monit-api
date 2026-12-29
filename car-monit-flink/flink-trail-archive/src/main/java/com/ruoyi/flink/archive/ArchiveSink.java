@@ -246,8 +246,17 @@ public class ArchiveSink implements Sink<BronzeRow> {
                     append.set(ArchiveOffsets.BATCH_KEY, batchId);
                     append.commit();
                     return;
-                } catch (CommitFailedException e) {
-                    if (attempt >= maxAttempts) {
+                } catch (CommitFailedException | IllegalStateException e) {
+                    // HadoopCatalog 在文件系统上做乐观锁：并发提交时后到者拿到的不是
+                    // CommitFailedException，而是 IllegalStateException("Lock for ... currently
+                    // held by ..." / "Unable to acquire lock ...")。两者都是可重试的写冲突，
+                    // 只接前者会让作业在第一个 checkpoint 上就失败重启。
+                    boolean retryable = e instanceof CommitFailedException
+                            || String.valueOf(e.getMessage()).contains("lock");
+                    if (!retryable || attempt >= maxAttempts) {
+                        if (e instanceof CommitFailedException) {
+                            throw (CommitFailedException) e;
+                        }
                         throw e;
                     }
                     table.refresh();

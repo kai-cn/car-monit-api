@@ -1,0 +1,5 @@
+2026-12-28 17:50:51.334 [main] [34mINFO [0;39m [36mc.r.base.service.optimization.EsIndexManageService:234[0;39m - [ES索引管理] ILM 策略已存在, 跳过创建: car_monit_ilm_policy
+2026-12-28 17:50:51.336 [main] [34mINFO [0;39m [36mc.r.base.service.optimization.EsIndexManageService:124[0;39m - [ES索引管理] auto-create=false, 跳过索引自动创建。索引将需要手动初始化。
+2026-12-28 17:50:51.374 [main] [34mINFO [0;39m [36mc.r.b.s.optimization.LargeScaleDataSyncService:135[0;39m - [数据同步服务] 初始化完成, 复用全局 ES 9.x 客户端
+2026-12-28 17:50:51.792 [main] [34mINFO [0;39m [36mcom.ruoyi.mq.service.EsQueryService:43[0;39m - [ES查询服务] 初始化完成
+2026-12-28 17:50:54.006 [main] [34mINFO [0;39m [36mc.r.b.service.v3.query.TrafficQueryEngineService:64[0;39m - [V3引擎] 当前使用 legacy（安全默认）。ES 初始化完成后可切换 es

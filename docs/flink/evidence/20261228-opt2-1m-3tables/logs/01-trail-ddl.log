@@ -1,0 +1,18 @@
+SET
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql:38: NOTICE:  relation "zdata_trail_fitting" already exists, skipping
+CREATE TABLE
+COMMENT
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+COMMENT
+COMMENT
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql:93: NOTICE:  relation "search_sync_outbox" already exists, skipping
+CREATE TABLE
+COMMENT
+COMMENT
+psql:/mnt/d/work/IdeaProjects/car-monit-api/car-monit-flink/deploy/sql/opt2/02-trail-tables.sql:112: NOTICE:  relation "ods_raw_event_archive" already exists, skipping
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT

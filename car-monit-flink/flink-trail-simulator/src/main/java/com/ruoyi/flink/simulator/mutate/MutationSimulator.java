@@ -397,7 +397,9 @@ public final class MutationSimulator {
                     ts.getTime(), "mutate-late:" + bigId).toString();
             try (PreparedStatement ps = conn.prepareStatement("insert into " + schema
                     + ".ods_rt_szdn_snapshot_flow_addcode (big_id,snapshottime,plate,plate_color,"
-                    + "datauuid,datasource) values (?,?,?,?,?,?)")) {
+                    // datauuid 在 opt2 结构里是 uuid 列，String 参数必须显式 ::uuid，否则 PG 报
+                    // "column datauuid is of type uuid but expression is of type character varying"
+                    + "datauuid,datasource) values (?,?,?,?,?::uuid,?)")) {
                 ps.setLong(1, bigId);
                 ps.setTimestamp(2, ts);
                 ps.setString(3, plate);

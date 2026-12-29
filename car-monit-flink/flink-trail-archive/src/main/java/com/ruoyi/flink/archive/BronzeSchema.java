@@ -146,9 +146,19 @@ public final class BronzeSchema {
         } catch (RuntimeException createFailed) {
             // 并行度 > 1 时两个 subtask 会同时"看不到表"然后都去建，
             // 后到者拿到 AlreadyExists / ServiceFailure（REST 层是 500 + 唯一键冲突），
-            // 这不是错误——重新 load 即可。不接这一手，作业启动即失败重启一次。
-            if (catalog.tableExists(identifier)) {
-                return catalog.loadTable(identifier);
+            // 这还可能是 HadoopCatalog 的文件锁（"Unable to acquire lock ... v1.metadata.json"）。
+            // 都不是错误——赢家建完后重新 load 即可。锁失败时赢家可能还在写 metadata，
+            // 所以要短暂重试，而不是查一次不存在就抛。
+            for (int i = 0; i < 20; i++) {
+                if (catalog.tableExists(identifier)) {
+                    return catalog.loadTable(identifier);
+                }
+                try {
+                    Thread.sleep(150L);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
             throw createFailed;
         }

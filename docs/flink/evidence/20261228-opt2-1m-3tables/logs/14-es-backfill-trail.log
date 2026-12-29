@@ -1,0 +1,24 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-28 17:12:06.599 INFO  [main] EsBackfillCli - 回灌 trail [2026-09-28, 2026-12-29)
+2026-12-28 17:12:15.323 INFO  [main] EsBackfillCli -   ... 50000 rows
+2026-12-28 17:12:18.468 INFO  [main] EsBackfillCli -   ... 100000 rows
+2026-12-28 17:12:22.084 INFO  [main] EsBackfillCli -   ... 150000 rows
+2026-12-28 17:12:25.103 INFO  [main] EsBackfillCli -   ... 200000 rows
+2026-12-28 17:12:28.716 INFO  [main] EsBackfillCli -   ... 250000 rows
+2026-12-28 17:12:31.543 INFO  [main] EsBackfillCli -   ... 300000 rows
+2026-12-28 17:12:35.029 INFO  [main] EsBackfillCli -   ... 350000 rows
+2026-12-28 17:12:38.253 INFO  [main] EsBackfillCli -   ... 400000 rows
+2026-12-28 17:12:41.310 INFO  [main] EsBackfillCli -   ... 450000 rows
+2026-12-28 17:12:44.520 INFO  [main] EsBackfillCli -   ... 500000 rows
+2026-12-28 17:12:47.607 INFO  [main] EsBackfillCli -   ... 550000 rows
+2026-12-28 17:12:50.784 INFO  [main] EsBackfillCli -   ... 600000 rows
+2026-12-28 17:12:53.979 INFO  [main] EsBackfillCli -   ... 650000 rows
+2026-12-28 17:12:57.340 INFO  [main] EsBackfillCli -   ... 700000 rows
+2026-12-28 17:13:01.180 INFO  [main] EsBackfillCli -   ... 750000 rows
+2026-12-28 17:13:04.970 INFO  [main] EsBackfillCli -   ... 800000 rows
+2026-12-28 17:13:09.194 INFO  [main] EsBackfillCli -   ... 850000 rows
+2026-12-28 17:13:12.687 INFO  [main] EsBackfillCli -   ... 900000 rows
+2026-12-28 17:13:15.739 INFO  [main] EsBackfillCli -   ... 950000 rows
+2026-12-28 17:13:17.996 INFO  [main] EsBackfillCli -   trail [2026-09-28, 2026-12-27) rows=986490 errors=0
+2026-12-28 17:13:19.241 INFO  [main] EsBackfillCli -   trail [2026-12-27, 2026-12-29) rows=13510 errors=0
+2026-12-28 17:13:19.243 INFO  [main] EsBackfillCli - 回灌完成：rows=1000000 errors=0 skipped(已存在)=0 retried(墓碑抬版本)=0

@@ -1,0 +1,99 @@
+Timing is on.
+SET
+Time: 0.921 ms
+DO
+Time: 4.708 ms
+CREATE INDEX
+Time: 108.589 ms
+CREATE INDEX
+Time: 340.662 ms
+CREATE INDEX
+Time: 1771.168 ms (00:01.771)
+CREATE INDEX
+Time: 456.560 ms
+CREATE INDEX
+Time: 562.240 ms
+NOTICE:  relation "uq_opt2_flow_gantry_datauuid" already exists, skipping
+CREATE INDEX
+Time: 1.256 ms
+DO
+Time: 0.609 ms
+NOTICE:  relation "ix_opt2_flow_prov_time" already exists, skipping
+CREATE INDEX
+Time: 1.040 ms
+DO
+Time: 0.498 ms
+NOTICE:  relation "ix_opt2_flow_station_time" already exists, skipping
+CREATE INDEX
+Time: 0.858 ms
+DO
+Time: 0.653 ms
+CREATE INDEX
+Time: 788.785 ms
+CREATE INDEX
+Time: 1820.798 ms (00:01.821)
+CREATE INDEX
+Time: 577.175 ms
+DO
+Time: 0.973 ms
+NOTICE:  relation "ix_opt2_flow_enter_time" already exists, skipping
+CREATE INDEX
+Time: 1.070 ms
+DO
+Time: 0.642 ms
+NOTICE:  relation "ix_opt2_flow_exit_time" already exists, skipping
+CREATE INDEX
+Time: 1.134 ms
+DO
+Time: 0.781 ms
+DO
+Time: 0.661 ms
+DO
+Time: 0.506 ms
+DO
+Time: 0.460 ms
+DO
+Time: 0.402 ms
+NOTICE:  relation "ix_opt2_flow_weight_plate_time" already exists, skipping
+CREATE INDEX
+Time: 0.943 ms
+NOTICE:  relation "ix_opt2_flow_weight_time" already exists, skipping
+CREATE INDEX
+Time: 0.901 ms
+DO
+Time: 0.456 ms
+NOTICE:  relation "uq_opt2_flow_cxzt_datauuid" already exists, skipping
+CREATE INDEX
+Time: 0.902 ms
+NOTICE:  relation "ix_opt2_flow_cxzt_plate_time" already exists, skipping
+CREATE INDEX
+Time: 0.856 ms
+NOTICE:  relation "ix_opt2_flow_cxzt_time" already exists, skipping
+CREATE INDEX
+Time: 0.967 ms
+DO
+Time: 0.589 ms
+DO
+Time: 0.395 ms
+CREATE INDEX
+Time: 1039.990 ms (00:01.040)
+CREATE INDEX
+Time: 3092.208 ms (00:03.092)
+CREATE INDEX
+Time: 926.883 ms
+DO
+Time: 1.185 ms
+NOTICE:  relation "uq_opt2_sync_outbox_event_id" already exists, skipping
+CREATE INDEX
+Time: 1.697 ms
+NOTICE:  relation "ix_opt2_sync_outbox_pending" already exists, skipping
+CREATE INDEX
+Time: 1.555 ms
+DO
+Time: 0.949 ms
+NOTICE:  relation "ix_opt2_raw_archive_time" already exists, skipping
+CREATE INDEX
+Time: 1.348 ms
+NOTICE:  relation "ix_opt2_raw_archive_plate_time" already exists, skipping
+CREATE INDEX
+Time: 1.513 ms

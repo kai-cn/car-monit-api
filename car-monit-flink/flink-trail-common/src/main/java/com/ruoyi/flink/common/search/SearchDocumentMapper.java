@@ -8,6 +8,7 @@
  */
 package com.ruoyi.flink.common.search;
 
+import com.ruoyi.flink.common.codec.TrailPointBinaryCodec;
 import com.ruoyi.flink.common.plate.PlateNormalizer;
 import com.ruoyi.flink.common.plate.PlateNormalizer.Plate;
 import com.ruoyi.flink.common.time.TimeSupport;
@@ -21,6 +22,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -131,6 +133,44 @@ public final class SearchDocumentMapper {
     public static String timeFieldOf(TableSpec spec) {
         String mapped = spec.fieldMap().get(spec.timeColumn());
         return mapped == null ? "snapshottime" : mapped;
+    }
+
+    /**
+     * 轨迹首末点采集时间：把 {@code trailpoints_bin} 在 Java 侧解码后回填到行里。
+     *
+     * <p><b>为什么不在 SQL 里算</b>：{@code jl_data01.opt2_trailpoints_json()} 是 plpgsql
+     * 逐点解码，每个点还要查一次位置字典，实测 2.7ms/行——100 万行回填要 45 分钟，
+     * 中间结果还会在 PG 里堆出 4.8GB 临时文件。v2 字节格式的 Java 解码器
+     * （{@link TrailPointBinaryCodec}）与它同源，千行只要几毫秒。
+     *
+     * <p>写回的是 {@code yyyy-MM-dd HH:mm:ss}（业务时区）字符串，与 SQL 版本口径一致，
+     * 交给 {@link #convert} 的 DATE_FIELDS 分支转 epoch millis。
+     *
+     * @param row 行（键为逻辑列名）
+     */
+    public static void fillTrailCaptureTimes(Map<String, Object> row) {
+        if (row == null) {
+            return;
+        }
+        Object bin = row.get("trailpoints_bin");
+        if (!(bin instanceof byte[])) {
+            return;
+        }
+        List<TrailPointBinaryCodec.BinaryPoint> points;
+        try {
+            points = TrailPointBinaryCodec.decodeAny((byte[]) bin);
+        } catch (RuntimeException e) {
+            // 单行坏数据不该拖垮整轮回填：缺首末点时间只影响展示，主键/业务时间仍然完整
+            return;
+        }
+        if (points == null || points.isEmpty()) {
+            return;
+        }
+        row.put("point_count", Integer.valueOf(points.size()));
+        row.put("first_capture_time", TimeSupport.formatPointTime(
+                Instant.ofEpochMilli(points.get(0).getTMs())));
+        row.put("last_capture_time", TimeSupport.formatPointTime(
+                Instant.ofEpochMilli(points.get(points.size() - 1).getTMs())));
     }
 
     /**

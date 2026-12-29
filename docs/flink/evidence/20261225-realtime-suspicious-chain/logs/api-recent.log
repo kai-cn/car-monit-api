@@ -1,0 +1,25 @@
+9118:	at com.ruoyi.base.controller.SysTestController.lambda$syncSuspiciousCar1$0(SysTestController.java:181)
+9122:java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+9123:	at com.ruoyi.base.service.impl.SysUtilServiceImpl.syncSuspiciousCarQutaz(SysUtilServiceImpl.java:1260)
+9124:	at com.ruoyi.base.controller.SysTestController.lambda$syncSuspiciousCar1$0(SysTestController.java:181)
+9128:java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+9129:	at com.ruoyi.base.service.impl.SysUtilServiceImpl.syncSuspiciousCarQutaz(SysUtilServiceImpl.java:1260)
+9130:	at com.ruoyi.base.controller.SysTestController.lambda$syncSuspiciousCar1$0(SysTestController.java:181)
+9134:java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+9135:	at com.ruoyi.base.service.impl.SysUtilServiceImpl.syncSuspiciousCarQutaz(SysUtilServiceImpl.java:1260)
+9136:	at com.ruoyi.base.controller.SysTestController.lambda$syncSuspiciousCar1$0(SysTestController.java:181)
+9140:java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+9141:	at com.ruoyi.base.service.impl.SysUtilServiceImpl.syncSuspiciousCarQutaz(SysUtilServiceImpl.java:1260)
+9142:	at com.ruoyi.base.controller.SysTestController.lambda$syncSuspiciousCar1$0(SysTestController.java:181)
+9146:2026-12-25 15:16:33.194 [scheduler-4] [1;31mERROR[0;39m [36mdruid.sql.Statement:157[0;39m - {conn-10002, pstmt-20062} execute error. SELECT code, name FROM jl_data01.dim_plate_color WHERE dict_type = ? ORDER BY 
+9147:org.postgresql.util.PSQLException: ERROR: relation "jl_data01.dim_plate_color" does not exist
+9187:2026-12-25 15:16:33.195 [scheduler-4] [1;31mERROR[0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:113[0;39m - [V3车牌] plate_color 字典加载失败，保留旧快照（当前 0 个码）: PreparedStatementCallback; bad SQL grammar [SE
+9188:2026-12-25 15:21:33.199 [scheduler-8] [1;31mERROR[0;39m [36mdruid.sql.Statement:157[0;39m - {conn-10007, pstmt-20075} execute error. SELECT code, name FROM jl_data01.dim_plate_color WHERE dict_type = ? ORDER BY 
+9189:org.postgresql.util.PSQLException: ERROR: relation "jl_data01.dim_plate_color" does not exist
+9229:2026-12-25 15:21:33.201 [scheduler-8] [1;31mERROR[0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:113[0;39m - [V3车牌] plate_color 字典加载失败，保留旧快照（当前 0 个码）: PreparedStatementCallback; bad SQL grammar [SE
+9254:2026-12-25 15:21:58.789 [main] [1;31mERROR[0;39m [36mdruid.sql.Statement:157[0;39m - {conn-10005, pstmt-20000} execute error. SELECT code, name FROM jl_data01.dim_plate_color WHERE dict_type = ? ORDER BY sort, c
+9255:org.postgresql.util.PSQLException: ERROR: relation "jl_data01.dim_plate_color" does not exist
+9381:2026-12-25 15:21:58.808 [main] [1;31mERROR[0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:113[0;39m - [V3车牌] plate_color 字典加载失败，保留旧快照（当前 0 个码）: PreparedStatementCallback; bad SQL grammar [SELECT co
+9382:2026-12-25 15:22:01.131 [scheduler-2] [1;31mERROR[0;39m [36mdruid.sql.Statement:157[0;39m - {conn-10005, pstmt-20001} execute error. SELECT code, name FROM jl_data01.dim_plate_color WHERE dict_type = ? ORDER BY 
+9383:org.postgresql.util.PSQLException: ERROR: relation "jl_data01.dim_plate_color" does not exist
+9423:2026-12-25 15:22:01.133 [scheduler-2] [1;31mERROR[0;39m [36mc.ruoyi.base.service.v3.plate.PlateColorDictionary:113[0;39m - [V3车牌] plate_color 字典加载失败，保留旧快照（当前 0 个码）: PreparedStatementCallback; bad SQL grammar [SE

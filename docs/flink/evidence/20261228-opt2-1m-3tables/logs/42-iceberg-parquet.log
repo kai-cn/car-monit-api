@@ -1,0 +1,6 @@
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28/435565b9-2b4c-4691-a30b-69ecf3fcd9e1.parquet
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28/e0822b6f-231f-4e05-949f-e5a8bfd73bb8.parquet
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28/ad6b779b-71c9-406a-905f-f7d6226e6df3.parquet
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28/815c4d8d-c53a-4a18-9b0d-3cce6210138e.parquet
+/srv/car-monit/iceberg-warehouse/bronze/bronze_raw_event/data/event_time_day=2026-12-28/70abd501-031a-480f-aa2a-bab18a9e123c.parquet
+parquet_files=27
