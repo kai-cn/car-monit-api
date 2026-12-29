@@ -1,0 +1,15 @@
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:63: NOTICE:  relation "uq_opt2_flow_prov_datauuid" already exists, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:65: NOTICE:  relation "uq_opt2_flow_station_datauuid" already exists, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:67: NOTICE:  relation "uq_opt2_flow_weight_datauuid" already exists, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/08-cutover-v3.sql:111: ERROR:  切读前校验失败：v1 行数=682 校验和=-36728622867，v3 行数=0 校验和=<NULL>（先执行 backfill_trail_v3 并确认双写周期）
+CONTEXT:  PL/pgSQL function cutover_trail_v3() line 29 at RAISE
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:63: NOTICE:  relation "uq_opt2_flow_prov_datauuid" already exists, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:65: NOTICE:  relation "uq_opt2_flow_station_datauuid" already exists, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/05-identity-v3.sql:67: NOTICE:  relation "uq_opt2_flow_weight_datauuid" already exists, skipping
+backfill_rows=682
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/08-cutover-v3.sql:111: NOTICE:  切读完成：行数=682 校验和=-36728622867
+ cutover_trail_v3 
+------------------
+ 
+(1 row)
+

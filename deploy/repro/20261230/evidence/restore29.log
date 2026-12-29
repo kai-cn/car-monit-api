@@ -1,0 +1,85 @@
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "dwd_lczt_fwqjcxx" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "dwd_lczt_sfsjcxx" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "dwd_lczt_sfzjcxx" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_cxzt_fwqclls" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwsf_etc_split_result_gantry" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwsf_ex_cross_cpc_waste" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwsf_roadtoll_change_waste" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_gantry_fusion_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_records_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_station_enter_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_station_enter_fusion_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_station_exit_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_lwzxsfsj_fee_station_exit_fusion_01" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_rt_szdn_snapshot_flow_addcode_abnormal" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_rt_szdn_snapshot_flow_provcapture_addcode" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_rt_szdn_snapshot_flow_stationcapture_addcode" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_gantry" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_gantry_ip" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_province_border_vehicle_weight_newstructure" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_section" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_service" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_toll" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_toll_hex" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_szdn_toll_station_ip" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "ods_yhgl_v_base_org" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "zdata_location_dict" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "zdata_trail_fitting" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "zdata_trail_tracks" does not exist, skipping
+psql:/tmp/api-latest/docs/jl_data01-2026-12-29.sql:54: NOTICE:  table "zdata_trail_unfitting" does not exist, skipping
+ setval 
+--------
+      3
+(1 row)
+
+  setval  
+----------
+ 39792272
+(1 row)
+
+  setval  
+----------
+ 31300192
+(1 row)
+
+ setval 
+--------
+  18336
+(1 row)
+
+  setval  
+----------
+ 89383959
+(1 row)
+
+ setval 
+--------
+      1
+(1 row)
+
+ setval 
+--------
+      1
+(1 row)
+
+  setval   
+-----------
+ 151354848
+(1 row)
+
+ setval 
+--------
+ 322605
+(1 row)
+
+  setval  
+----------
+ 65469608
+(1 row)
+
+ setval 
+--------
+   1645
+(1 row)
+

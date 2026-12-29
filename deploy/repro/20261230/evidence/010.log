@@ -1,0 +1,5 @@
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/10-ods-pk-fk.sql:243: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/10-ods-pk-fk.sql:243: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/10-ods-pk-fk.sql:243: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/10-ods-pk-fk.sql:243: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:/tmp/api-latest/car-monit-flink/deploy/sql/opt2/10-ods-pk-fk.sql:243: NOTICE:  schema "pg_temp" does not exist, skipping

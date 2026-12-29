@@ -1,0 +1,33 @@
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:37: NOTICE:  ods_yhgl_v_base_org.big_id -> id 已重命名
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_szdn_gantry.id：character varying -> smallint（min=1 max=1943）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_szdn_toll.id：character varying -> smallint（min=1 max=626）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_szdn_section.id：character varying -> smallint（min=1 max=91）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  skip ods_szdn_service.id：已是 integer（min=1 max=248）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_szdn_gantry_ip.id：bigint -> integer（min=1 max=1033）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_szdn_toll_station_ip.id：bigint -> integer（min=40005 max=40308）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:102: NOTICE:  alter ods_yhgl_v_base_org.id：character varying -> integer（min=99722 max=100202）
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_gantry_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_toll_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_section_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_service_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_gantry_ip_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_szdn_toll_station_ip_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:128: NOTICE:  add 约束 ods_yhgl_v_base_org_id_positive
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_gantry_id_seq 起点 2943
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_toll_id_seq 起点 1626
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_section_id_seq 起点 1091
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_service_id_seq 起点 1248
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_gantry_ip_id_seq 起点 2033
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_szdn_toll_station_ip_id_seq 起点 41308
+psql:/tmp/api-latest/deploy/sql/legacy/opt2/009_ods_pk_integer_id.sql:168: NOTICE:  init 序列 ods_yhgl_v_base_org_id_seq 起点 101202
+        table_name        | column_name | data_type | has_default 
+--------------------------+-------------+-----------+-------------
+ ods_szdn_gantry          | id          | smallint  | t
+ ods_szdn_gantry_ip       | id          | integer   | t
+ ods_szdn_section         | id          | smallint  | t
+ ods_szdn_service         | id          | integer   | t
+ ods_szdn_toll            | id          | smallint  | t
+ ods_szdn_toll_station_ip | id          | integer   | t
+ ods_yhgl_v_base_org      | id          | integer   | t
+(7 rows)
+
