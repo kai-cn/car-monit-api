@@ -2,6 +2,7 @@
 
 > 对应报告：[37-雪花ID主键与opt2表结构迁移落地.md](../../../../docs/flink/37-雪花ID主键与opt2表结构迁移落地.md)
 > 评估基线：[36-表结构迁移工作量评估与落地方案.md](../../../../docs/flink/36-表结构迁移工作量评估与落地方案.md)
+> dim 重构评估：[73-dim维表重构评估-ODS主数据化与OBU外置撤回-20261229.md](../../../../docs/flink/73-dim维表重构评估-ODS主数据化与OBU外置撤回-20261229.md)
 > 目标库：WSL `cmt-pg18`（PostgreSQL 18.7 + Citus 14.2），库 `traffic`，schema `jl_data01`
 
 ## 文件
@@ -15,6 +16,7 @@
 | `003_transform_ods.sql` | 8 张 ODS/Outbox 表 SQL 变换（addcode/prov/station/fee/enter/exit/cxzt/outbox），按 `opt2_id_alloc` 关联雪花 `big_id`，未映射项写 `opt2_unmapped` |
 | `migrate_opt2.py` | 编排：001 → 002 → 雪花 ID 分配（`opt2_id_alloc`/`opt2_id_map`）→ 003 → weight/trail Python 变换 → `opt2_migration_progress` |
 | `validate_opt2.py` | 行数/列数/雪花布局与事件时间一致/业务唯一/金额重量守恒/字典孤儿/码表覆盖/轨迹 codec v2 逐点回环/称重轴重逐行回环 + 39 号补列/ext 逐列 md5 全量比对 + enter/exit/ext 金额「分」原值守恒校验，写 `opt2_validation_results` 并输出 JSON |
+| `analyze_ods_dim_relation.py` | 只读分析 legacy dump：ODS 基础表行数/主键范围/纯数值性、`ods_szdn_service` code 重复、收费流水 `obusn/obumac/vehicleplate` 一对多关系（为 73 号 dim 重构评估提供证据，不连库、不写库） |
 | `004_cutover.sql` | 切名：legacy → `*_legacy`，`*_opt2` → 原表名（事务内） |
 | `005_rollback.sql` | 回滚：反向改名，legacy 数据未删可完整恢复 |
 | `007_runtime_helpers.sql` | 运行时只读解码函数：`opt2_int2ip`（IP 回环）、`opt2_axle_array_json`（轴重 JSON）、`opt2_trailpoints_json`（codec v2 → 标准 JSON 数组并补齐位置/路段编码），全部对象带 `jl_data01.` 全限定名，切名前后均可执行 |
