@@ -183,6 +183,8 @@ public final class TrailPipelineJob {
         String checkpointDir = options.get("job.checkpoint.dir", "");
         if (!checkpointDir.isEmpty()) {
             conf.set(org.apache.flink.configuration.CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDir);
+            // 状态超过默认 5MB 内存上限会触发 checkpoint 失败，指定目录时改用文件系统存储
+            conf.set(org.apache.flink.configuration.CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
         }
 
         String backend = options.get("job.state.backend", "hashmap");

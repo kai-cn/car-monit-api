@@ -1,0 +1,9 @@
+[1/5] 解析 DDL: /workspace/.local/sql/carmonitdb-2026-12-29.sql
+      tables=88, rows in schema: 88
+      ddl -> /workspace/.local/sql/carmonit_ddl_generated.sql indexes -> /workspace/.local/sql/carmonit_indexes_generated.sql
+[2/5] 建 schema/表/注释
+[3/5] 装载数据（COPY）
+      装载表数=69 行数合计=43844 耗时=35.6s
+[4/5] 校正 identity 序列
+[5/5] 建索引/唯一约束/外键
+完成: schema=carmonit tables=69 rows=43844 elapsed=36.4s

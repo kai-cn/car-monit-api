@@ -110,12 +110,12 @@ public class InternalTrafficQueryController extends BaseController {
 
     @GetMapping("/base/feerecords/list")
     public TableDataInfo feeList(OdsLwzxsfsjFeeRecords01 query) {
-        return feeRecordsController.list(query);
+        return feeRecordsController.list(query, null, null);
     }
 
     @GetMapping("/base/feerecords/listToExport")
     public List<OdsLwzxsfsjFeeRecords01> feeExport(OdsLwzxsfsjFeeRecords01 query) {
-        return feeRecordsController.listToExport(query);
+        return feeRecordsController.listToExport(query, null, null);
     }
 
     @GetMapping("/base/feerecords/{bigId}")

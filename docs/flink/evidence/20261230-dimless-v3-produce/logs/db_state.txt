@@ -1,0 +1,10 @@
+jl_tables|129
+dim_left|2
+trail|5349
+snap|42936
+fee|39371
+enter|5000
+exit|3518
+outbox_sent|6900
+outbox_pending|21810
+carmonit_tables|88

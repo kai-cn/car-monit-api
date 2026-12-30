@@ -1,0 +1,49 @@
+[1] drop/create schema + shim
+NOTICE:  drop cascades to 31 other objects
+DETAIL:  drop cascades to table jl_data01.dwd_lczt_fwqjcxx
+drop cascades to table jl_data01.dwd_lczt_sfsjcxx
+drop cascades to table jl_data01.dwd_lczt_sfzjcxx
+drop cascades to table jl_data01.ods_cxzt_fwqclls
+drop cascades to table jl_data01.ods_lwsf_etc_split_result_gantry
+drop cascades to table jl_data01.ods_lwsf_ex_cross_cpc_waste
+drop cascades to table jl_data01.ods_lwsf_roadtoll_change_waste
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_gantry_fusion_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_records_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_enter_fusion_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_01
+drop cascades to table jl_data01.ods_lwzxsfsj_fee_station_exit_fusion_01
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_addcode_abnormal
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode
+drop cascades to table jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode
+drop cascades to table jl_data01.ods_szdn_gantry
+drop cascades to table jl_data01.ods_szdn_gantry_ip
+drop cascades to table jl_data01.ods_szdn_province_border_vehicle_weight_newstructure
+drop cascades to table jl_data01.ods_szdn_section
+drop cascades to table jl_data01.ods_szdn_service
+drop cascades to table jl_data01.ods_szdn_toll
+drop cascades to table jl_data01.ods_szdn_toll_hex
+drop cascades to table jl_data01.ods_szdn_toll_station_ip
+drop cascades to table jl_data01.ods_yhgl_v_base_org
+drop cascades to table jl_data01.zdata_location_dict
+drop cascades to table jl_data01.zdata_trail_fitting
+drop cascades to table jl_data01.zdata_trail_tracks
+drop cascades to table jl_data01.zdata_trail_unfitting
+drop cascades to table jl_data01.search_sync_outbox
+[2] restore merged 29 legacy export
+[3] create empty legacy search_sync_outbox
+[4] migrate_opt2 (001-003)
+[5] 004 cutover
+[6] 009 ODS PK integer
+[7] 10 de-dim
+[8] 05-09 identity/trail v3
+  apply 05-identity-v3.sql
+  apply 06-cid-uuid.sql
+  apply 07-trail-v3.sql
+  backfill_trail_v3(1)
+  apply 08-cutover-v3.sql
+  apply 09-runtime-helpers.sql
+[9] summary
+128
+DONE

@@ -1,0 +1,2 @@
+2026-12-30 11:35:02.961 INFO  [main] SimulatorCli - 开始按业务节拍产生模拟流水: bootstrap=127.0.0.1:9092, topic=device-raw-data, rate=200.0 trips/s, duration=0s, timeScale=600.0, dupRate=0.02, lateRate=0.0, vehiclePool=20000, drainSeconds=180
+2026-12-30 11:36:37.290 INFO  [main] SimulatorCli - 模拟结束: trips=10003, 逻辑事件=331175, sentAck=331175, duplicatedAck=6605, failed=0, 未投出(迟到队列)=0, 剩余在途行程=0, 冲突跳过=0, 容量跳过=0

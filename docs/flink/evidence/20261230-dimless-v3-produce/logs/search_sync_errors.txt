@@ -1,0 +1,2 @@
+2026-12-30 11:49:29.574 ERROR [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinatorContext - Exception while handling result from async call in SourceCoordinator-Source: kafka-search-sync-v2. Triggering job 
+2026-12-30 11:49:30.751 ERROR [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinatorContext - Exception while handling result from async call in SourceCoordinator-Source: kafka-search-sync-v2. Triggering job 

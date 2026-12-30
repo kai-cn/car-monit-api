@@ -122,7 +122,7 @@ public class TableSchema {
                 return value instanceof byte[] ? null : "二进制列[" + name + "]收到非 byte[] 值";
             }
             if (t0.equals("uuid")) {
-                if (value instanceof String && value.toString().matches("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")) {
+                if (value instanceof String && value.toString().matches("(?i)^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$")) {
                     return null;
                 }
                 return "UUID列[" + name + "]收到非法 UUID: " + String.valueOf(value);
