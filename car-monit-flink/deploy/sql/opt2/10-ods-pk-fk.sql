@@ -230,7 +230,7 @@ BEGIN
 
         v_sql := format(
             'UPDATE jl_data01.%I f SET %I = NULL WHERE f.%I IS NOT NULL '
-            'AND NOT EXISTS (SELECT 1 FROM pg_temp.%I m WHERE m.old_id = f.%I)',
+            'AND NOT EXISTS (SELECT 1 FROM pg_temp.%I m WHERE m.old_id = f.%I AND m.new_id IS NOT NULL)',
             r.tbl, r.col, r.col, r.map_tbl, r.col);
         EXECUTE v_sql;
 

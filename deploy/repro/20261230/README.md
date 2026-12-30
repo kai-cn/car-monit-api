@@ -22,7 +22,11 @@
 - `evidence/010.log`：去 dim 迁移日志
 - `evidence/v3_migrate.log`：身份 v3、轨迹 v3 回填、切读日志
 - `evidence/pg-init.log`：PostgreSQL 初始化日志
+- `evidence/audit_after_dedim.log`：去 dim 迁移终态核验（审计行数、FK 空值、orphan=0、OBU 回填、位置字典吸收、轨迹 v3）
 
 ## 说明
 - 脚本中的 `/tmp/api-latest` 为当时实机工作目录；复现时请替换为实际仓库路径。
 - 运行日志以实机输出为准，未做删改。
+- 2026-12-30 复测修复：`10-ods-pk-fk.sql` 中“未映射 FK 置 NULL”的 `NOT EXISTS` 子查询未限定 `m.new_id IS NOT NULL`，
+  导致映射表中 `new_id IS NULL` 的行仍被命中、旧 dim 外键值原样保留（可能与新 ODS 主键撞号）。
+  修复后重跑 `init_jl29.sh`，各表 FK 空值与 `ods_fk_remap_audit` 行数一致，非空 FK 在 ODS 主表中 0 孤儿。

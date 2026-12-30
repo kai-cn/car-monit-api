@@ -1,0 +1,54 @@
+=== 2026-12-30 去 dim 迁移终态核验（修复 unmapped FK 置 NULL 后重跑 init_jl29.sh） ===
+--- init summary ---
+  apply 09-runtime-helpers.sql
+[9] summary
+128
+DONE
+--- base table count / dim tables ---
+base_tables=128
+dim_tables=(none)
+--- ods_fk_remap_audit ---
+            flow_table             |    fk_column     | count 
+-----------------------------------+------------------+-------
+ ods_lwzxsfsj_fee_records_01       | entry_station_id |   671
+ ods_lwzxsfsj_fee_records_01       | gantry_id        |    25
+ ods_lwzxsfsj_fee_station_enter_01 | entry_station_id |     5
+ ods_lwzxsfsj_fee_station_exit_01  | entry_station_id |     7
+ ods_rt_szdn_snapshot_flow_addcode | toll_id          |     2
+ zdata_trail_fitting               | en_station_id    |   151
+ zdata_trail_fitting               | ex_station_id    |    46
+(7 rows)
+
+--- FK NULL counts (must equal audit) ---
+               flow                | null_entry_station | null_gantry | total 
+-----------------------------------+--------------------+-------------+-------
+ ods_lwzxsfsj_fee_records_01       |                671 |          25 |  1316
+ ods_lwzxsfsj_fee_station_enter_01 |                  5 |             |   317
+ ods_lwzxsfsj_fee_station_exit_01  |                208 |           0 |   270
+ ods_rt_szdn_snapshot_flow_addcode |                  2 |           0 |  1100
+(4 rows)
+
+zdata_trail_fitting nulls en=151 ex=46 total=682
+--- orphan checks (non-null FK not present in ODS PK) ---
+orphan fee.entry_station_id=0
+orphan fee.gantry_id=0
+orphan snap.toll_id=0
+orphan snap.gantry_id=0
+orphan snap.section_id=0
+orphan snap.org_id=0
+orphan trail.en=0
+orphan trail.ex=0
+orphan enter.entry=0
+orphan exit.entry=0
+orphan exit.exit=0
+--- OBU 外置撤回 ---
+fee_records obu_sn_notnull=1316 obu_id_notnull=0 total=1316
+exit obu_sn_notnull=37 obu_id_notnull=0 total=270
+--- location dict / trail v3 ---
+zdata_location_dict rows=2325 absorbed=681
+trail v3 rows=682 version_no=1..1
+--- v3 cutover log tail ---
+------------------
+ 
+(1 row)
+
