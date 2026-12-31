@@ -173,6 +173,8 @@ precheck_stage() {
   for t in $tables; do
     "${PSQL[@]}" -c "TRUNCATE TABLE jl_data01.\"$t\"" >/dev/null
   done
+  # 目标 snapshot 表也在 precheck 截断（smoke 断言 snapshot=0；正式 load 的 FREEZE 事务会再次 TRUNCATE 精确装载 50M）
+  "${PSQL[@]}" -c "TRUNCATE TABLE jl_data01.ods_rt_szdn_snapshot_flow_addcode" >/dev/null
   if "${PSQL[@]}" -c "SELECT to_regclass('jl_data01.zdata_trail_fitting_patch') IS NOT NULL" | grep -q t; then
     "${PSQL[@]}" -c "TRUNCATE TABLE jl_data01.zdata_trail_fitting_patch" >/dev/null
   fi
