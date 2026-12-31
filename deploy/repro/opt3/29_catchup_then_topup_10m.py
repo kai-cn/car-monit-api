@@ -61,7 +61,7 @@ def kafka_end_sum():
     out = subprocess.check_output(
         ['docker', 'exec', 'cmt-kafka', '/opt/kafka/bin/kafka-get-offsets.sh',
          '--bootstrap-server', '127.0.0.1:9092', '--topic', 'device-raw-data'],
-        text=True, timeout=30, stderr=subprocess.DEVNULL).decode()
+        text=True, timeout=30, stderr=subprocess.DEVNULL)
     return sum(int(line.strip().split(':')[2]) for line in out.splitlines()
                if line.strip().startswith('device-raw-data:'))
 
