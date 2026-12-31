@@ -52,7 +52,13 @@ def oom_kill():
 
 
 def rest_base():
-    txt = open(FLINK_LOG, errors='ignore').read()
+    path = FLINK_LOG
+    ptr = '/workspace/.local/flink_current_log'
+    if os.path.exists(ptr):
+        cand = open(ptr).read().strip()
+        if cand and os.path.exists(cand):
+            path = cand
+    txt = open(path, errors='ignore').read()
     ports = re.findall(r'Rest endpoint listening at localhost:(\d+)', txt)
     return f'http://127.0.0.1:{ports[-1]}' if ports else None
 

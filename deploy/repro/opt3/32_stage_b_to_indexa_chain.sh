@@ -18,7 +18,16 @@ LOG="$OUT_DIR/logs/32-chain.log"
   python3 -c "import json; d=json.load(open('$DONE_Q')); assert d.get('verifier_rc')==0 and d.get('sampled_rows',0)>=20000, d"
 
   echo "$(date '+%F %T') 10M quality verified; starting 50M stage chain"
-  for st in precheck smoke load index_a profile; do
+  stages=(precheck smoke load index_a profile)
+  if [ -f "$OUT_DIR/load_started.flag" ] && [ -f "$OUT_DIR/smoke_summary.json" ]; then
+    wl=$(PGPASSWORD=pg-test-2026 psql -h 127.0.0.1 -p 5433 -U postgres -d traffic -At -c 'show wal_level')
+    spass=$(python3 -c "import json; print(json.load(open('$OUT_DIR/smoke_summary.json')).get('pass'))")
+    if [ "$wl" = "minimal" ] && [ "$spass" = "True" ]; then
+      echo "$(date '+%F %T') 检测到 load_started.flag 且 wal_level=minimal、smoke pass=True，跳过 precheck/smoke 断点续跑 load"
+      stages=(load index_a profile)
+    fi
+  fi
+  for st in "${stages[@]}"; do
     echo "=== STAGE=$st $(date '+%F %T') ==="
     STAGE="$st" OUT_DIR="$OUT_DIR" bash "$ROOT/deploy/repro/opt3/30_copy_freeze_50m.sh"
   done

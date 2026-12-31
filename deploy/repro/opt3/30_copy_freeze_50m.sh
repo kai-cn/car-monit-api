@@ -251,41 +251,9 @@ load_stage() {
   [ "$(oom_kill)" = "0" ] || { log "ERROR: oom_kill 非 0"; exit 1; }
   drop_a_secondary_indexes
 
+  touch "$OUT_DIR/load_started.flag"
   local t0 w0
-  # 1. fee + fee_ext 各 50M
-  t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
-  run_sim --tables=fee --seed-trails=false --table-rows="fee=$TARGET_ROWS,fee_ext=$TARGET_ROWS" \
-    --rows="$TARGET_ROWS" --threads=1 --freeze=true --seed="$SEED" \
-    > "$OUT_DIR/logs/load-fee.log" 2>&1
-  record_metric "load_fee_feeext_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
-  grep -E "批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-fee.log" | tail -6 || true
-  "${PSQL[@]}" -c "ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01; ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01_ext;" >/dev/null
-
-  # 2. snapshot 50M
-  t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
-  run_sim --tables=gantry --seed-trails=false --table-rows="gantry=$TARGET_ROWS" \
-    --rows="$TARGET_ROWS" --threads=1 --freeze=true --seed=$((SEED + 1)) \
-    > "$OUT_DIR/logs/load-snapshot.log" 2>&1
-  record_metric "load_snapshot_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
-  grep -E "批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-snapshot.log" | tail -6 || true
-  "${PSQL[@]}" -c "ANALYZE jl_data01.ods_rt_szdn_snapshot_flow_addcode;" >/dev/null
-
-  # 3. trail 50M（3 目标 leaf 直写 FREEZE）
-  t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
-  run_sim --tables=trail --seed-trails=true --table-rows="trail=$TARGET_ROWS" \
-    --rows="$TARGET_ROWS" --threads=4 --freeze=true --freeze-pipeline=true --trail-partition-freeze=true \
-    --trail-partition-months="$MONTHS" --seed=$((SEED + 2)) \
-    > "$OUT_DIR/logs/load-trail.log" 2>&1
-  record_metric "load_trail_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
-  grep -E "分区直写|批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-trail.log" | tail -8 || true
-  "${PSQL[@]}" -c "ANALYZE jl_data01.zdata_trail_fitting;" >/dev/null
-
-  # 精确行数与 all-visible 核验
   local cf ce cs ctr tleaf
-  cf=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
-  ce=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_ext")
-  cs=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
-  ctr=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting")
   local sum_sql="" m
   IFS=',' read -ra m_arr <<< "$MONTHS"
   for m in "${m_arr[@]}"; do
@@ -293,6 +261,65 @@ load_stage() {
     if [ -z "$sum_sql" ]; then sum_sql="SELECT count(*) c FROM jl_data01.zdata_trail_fitting_v3_p$m"
     else sum_sql="$sum_sql UNION ALL SELECT count(*) FROM jl_data01.zdata_trail_fitting_v3_p$m"; fi
   done
+
+  # 1. fee + fee_ext 各 50M（若已完成精确 50M 则跳过，支持沙箱重启断点续跑）
+  cf=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+  ce=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_ext")
+  if [ "$cf" = "$TARGET_ROWS" ] && [ "$ce" = "$TARGET_ROWS" ]; then
+    log "fee/fee_ext 已为 $cf/$ce，跳过重复装载"
+  else
+    t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
+    run_sim --tables=fee --seed-trails=false --table-rows="fee=$TARGET_ROWS,fee_ext=$TARGET_ROWS" \
+      --rows="$TARGET_ROWS" --threads=1 --freeze=true --seed="$SEED" \
+      > "$OUT_DIR/logs/load-fee.log" 2>&1
+    record_metric "load_fee_feeext_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
+    grep -E "批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-fee.log" | tail -6 || true
+    "${PSQL[@]}" -c "ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01; ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01_ext;" >/dev/null
+    cf=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+    ce=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_ext")
+    [ "$cf" = "$TARGET_ROWS" ] && [ "$ce" = "$TARGET_ROWS" ] || { log "ERROR: fee 装载后行数异常 cf=$cf ce=$ce"; exit 1; }
+  fi
+
+  # 2. snapshot 50M（断点续跑）
+  cs=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
+  if [ "$cs" = "$TARGET_ROWS" ]; then
+    log "snapshot 已为 $cs，跳过重复装载"
+  else
+    t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
+    run_sim --tables=gantry --seed-trails=false --table-rows="gantry=$TARGET_ROWS" \
+      --rows="$TARGET_ROWS" --threads=1 --freeze=true --seed=$((SEED + 1)) \
+      > "$OUT_DIR/logs/load-snapshot.log" 2>&1
+    record_metric "load_snapshot_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
+    grep -E "批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-snapshot.log" | tail -6 || true
+    "${PSQL[@]}" -c "ANALYZE jl_data01.ods_rt_szdn_snapshot_flow_addcode;" >/dev/null
+    cs=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
+    [ "$cs" = "$TARGET_ROWS" ] || { log "ERROR: snapshot 装载后行数异常 cs=$cs"; exit 1; }
+  fi
+
+  # 3. trail 50M（3 目标 leaf 直写 FREEZE，断点续跑）
+  ctr=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting")
+  tleaf=$("${PSQL[@]}" -c "SELECT sum(c) FROM ($sum_sql) s")
+  if [ "$ctr" = "$TARGET_ROWS" ] && [ "$tleaf" = "$TARGET_ROWS" ]; then
+    log "trail 已为 total=$ctr leaves=$tleaf，跳过重复装载"
+  else
+    t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
+    run_sim --tables=trail --seed-trails=true --table-rows="trail=$TARGET_ROWS" \
+      --rows="$TARGET_ROWS" --threads=4 --freeze=true --freeze-pipeline=true --trail-partition-freeze=true \
+      --trail-partition-months="$MONTHS" --seed=$((SEED + 2)) \
+      > "$OUT_DIR/logs/load-trail.log" 2>&1
+    record_metric "load_trail_${TARGET_ROWS}" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
+    grep -E "分区直写|批量生成完成|各表行数|客户端 CPU|Exception|ERROR" "$OUT_DIR/logs/load-trail.log" | tail -8 || true
+    "${PSQL[@]}" -c "ANALYZE jl_data01.zdata_trail_fitting;" >/dev/null
+    ctr=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting")
+    tleaf=$("${PSQL[@]}" -c "SELECT sum(c) FROM ($sum_sql) s")
+    [ "$ctr" = "$TARGET_ROWS" ] && [ "$tleaf" = "$TARGET_ROWS" ] || { log "ERROR: trail 装载后行数异常 ctr=$ctr tleaf=$tleaf"; exit 1; }
+  fi
+
+  # 精确行数与 all-visible 核验
+  cf=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+  ce=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01_ext")
+  cs=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
+  ctr=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting")
   tleaf=$("${PSQL[@]}" -c "SELECT sum(c) FROM ($sum_sql) s")
   log "load 后精确行数: fee=$cf fee_ext=$ce snapshot=$cs trail_total=$ctr trail_target_leaves=$tleaf 磁盘可用=$(avail_gb)GB oom_kill=$(oom_kill)"
   "${PSQL[@]}" -c "SELECT relname, relpages, relallvisible, round(100.0*relallvisible/GREATEST(relpages,1),2) FROM pg_class WHERE relname IN ('ods_lwzxsfsj_fee_records_01','ods_lwzxsfsj_fee_records_01_ext','ods_rt_szdn_snapshot_flow_addcode','zdata_trail_fitting_v3_p202509','zdata_trail_fitting_v3_p202510','zdata_trail_fitting_v3_p202511') ORDER BY relname" | tee "$OUT_DIR/allvisible_after_load.txt"
@@ -311,25 +338,48 @@ index_a_stage() {
   local t0 w0
   log "构建 A 组索引（opt3 现状）"
   t0=$(python3 -c 'import time; print(time.time())'); w0=$(wal_bytes)
-  "${PSQL[@]}" << 'SQL' > "$OUT_DIR/logs/index-a-nondeffered.log"
-\timing on
-SET maintenance_work_mem = '1GB';
-SET max_parallel_maintenance_workers = 2;
-CREATE INDEX ix_opt2_flow_fee_time ON jl_data01.ods_lwzxsfsj_fee_records_01 (transtime);
-CREATE INDEX ix_opt2_flow_fee_plate_time ON jl_data01.ods_lwzxsfsj_fee_records_01 (plate, transtime);
-CREATE UNIQUE INDEX uq_opt2_flow_fee_cid ON jl_data01.ods_lwzxsfsj_fee_records_01 USING btree (cid) WHERE (cid IS NOT NULL);
-CREATE INDEX ix_opt2_flow_gantry_time ON jl_data01.ods_rt_szdn_snapshot_flow_addcode USING brin (snapshottime) WITH (pages_per_range = 32);
-CREATE INDEX ix_opt2_flow_gantry_plate_time ON jl_data01.ods_rt_szdn_snapshot_flow_addcode (plate, snapshottime);
-CREATE UNIQUE INDEX uq_opt2_flow_gantry_datauuid ON jl_data01.ods_rt_szdn_snapshot_flow_addcode (datauuid);
-SQL
+  python3 - << 'PYEOF' > "$OUT_DIR/logs/index-a-nondeffered.log"
+import subprocess, sys, os
+env = dict(os.environ, PGPASSWORD='pg-test-2026')
+idxs = [
+  ('ix_opt2_flow_fee_time', "CREATE INDEX ix_opt2_flow_fee_time ON jl_data01.ods_lwzxsfsj_fee_records_01 (transtime)"),
+  ('ix_opt2_flow_fee_plate_time', "CREATE INDEX ix_opt2_flow_fee_plate_time ON jl_data01.ods_lwzxsfsj_fee_records_01 (plate, transtime)"),
+  ('uq_opt2_flow_fee_cid', "CREATE UNIQUE INDEX uq_opt2_flow_fee_cid ON jl_data01.ods_lwzxsfsj_fee_records_01 USING btree (cid) WHERE (cid IS NOT NULL)"),
+  ('ix_opt2_flow_gantry_time', "CREATE INDEX ix_opt2_flow_gantry_time ON jl_data01.ods_rt_szdn_snapshot_flow_addcode USING brin (snapshottime) WITH (pages_per_range = 32)"),
+  ('ix_opt2_flow_gantry_plate_time', "CREATE INDEX ix_opt2_flow_gantry_plate_time ON jl_data01.ods_rt_szdn_snapshot_flow_addcode (plate, snapshottime)"),
+  ('uq_opt2_flow_gantry_datauuid', "CREATE UNIQUE INDEX uq_opt2_flow_gantry_datauuid ON jl_data01.ods_rt_szdn_snapshot_flow_addcode (datauuid)"),
+]
+def run(sql, check=True):
+    return subprocess.run(['psql','-h','127.0.0.1','-p','5433','-U','postgres','-d','traffic','-v','ON_ERROR_STOP=1','-At','-c',sql], env=env, capture_output=True, text=True, check=check)
+for name, ddl in idxs:
+    valid = run(f"SELECT coalesce((SELECT indisvalid FROM pg_index WHERE indexrelid='jl_data01.{name}'::regclass), false)", check=False).stdout.strip() == 't'
+    if valid:
+        print(f'skip valid index {name}', flush=True)
+        continue
+    run(f"DROP INDEX IF EXISTS jl_data01.{name}")
+    r = run(f"SET maintenance_work_mem='1GB'; SET max_parallel_maintenance_workers=2; {ddl};", check=False)
+    if r.returncode != 0:
+        print(r.stderr, flush=True)
+        sys.exit(r.returncode)
+    print(f'built {name}', flush=True)
+PYEOF
   record_metric "index_a_flow_btree" "$t0" "$w0" | tee -a "$OUT_DIR/logs/stage.log"
 
   for spec in "ix_trail_v3_cid|cid_idx|(cid)" "ix_trail_v3_extime|extime_idx|(extime)" "ix_trail_v3_plate_extime|plate_extime_idx|(plate, extime)"; do
     local iname suf def
     IFS='|' read -r iname suf def <<< "$spec"
+    local ok_part
+    ok_part=$("${PSQL[@]}" -c "SELECT count(*) FROM pg_inherits WHERE inhparent='jl_data01.${iname}'::regclass" 2>/dev/null || echo 0)
+    local valid_p
+    valid_p=$("${PSQL[@]}" -c "SELECT coalesce((SELECT indisvalid FROM pg_index WHERE indexrelid='jl_data01.${iname}'::regclass), false)" 2>/dev/null || echo false)
+    if [ "$valid_p" = "t" ] && [ "$ok_part" = "3" ]; then
+      log "跳过已 valid 分区索引 $iname (children=$ok_part)"
+      continue
+    fi
+    "${PSQL[@]}" -c "DROP INDEX IF EXISTS jl_data01.${iname};" >/dev/null 2>&1 || true
     python3 "$ROOT/deploy/repro/opt3/parallel_indexes_opt3.py" \
       --parent zdata_trail_fitting --index-name "$iname" --child-suffix "$suf" \
-      --definition "$def" --months "$MONTHS" --concurrency 3 --mem 512MB --workers 1 \
+      --definition "$def" --months "$MONTHS" --concurrency 3 --mem 512MB --workers 1 --drop-parent-first \
       --out-dir "$OUT_DIR/indexes-a" --tag "a_$iname"
   done
 
