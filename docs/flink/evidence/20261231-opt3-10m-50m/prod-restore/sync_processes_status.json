@@ -1,0 +1,9 @@
+{
+  "alive": {
+    "search-sync": true,
+    "cdc": true,
+    "outbox": true
+  },
+  "slot_active": "t",
+  "oom_kill": 0
+}

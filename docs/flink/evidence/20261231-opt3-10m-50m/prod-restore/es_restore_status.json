@@ -1,0 +1,8 @@
+{
+  "cluster_health": {
+    "http": 200,
+    "body": "{\"cluster_name\":\"docker-cluster\",\"status\":\"yellow\",\"timed_out\":false,\"number_of_nodes\":1,\"number_of_data_nodes\":1,\"active_primary_shards\":9,\"active_shards\":9,\"relocating_shards\":0,\"initializing_shards\":0,\"unassigned_shards\":6,\"delayed_unassigned_shards\":0,\"number_of_pending_tasks\":0,\"number_of_in_fl"
+  },
+  "v2_indices_http": 200,
+  "v2_indices_raw": "[{\"index\":\"trail-fitting-v2-202612\",\"docs.count\":\"2589\",\"store.size\":\"1.4mb\"},{\"index\":\"trail-fitting-v2-202701\",\"docs.count\":\"347\",\"store.size\":\"229.5kb\"},{\"index\":\"fee-records-v2-202701\",\"docs.count\":\"1563\",\"store.size\":\"593.5kb\"},{\"index\":\"snapshot-flow-v2-202612\",\"docs.count\":\"63351\",\"store.size"
+}

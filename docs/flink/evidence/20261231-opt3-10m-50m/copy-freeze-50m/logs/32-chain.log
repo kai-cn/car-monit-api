@@ -1,0 +1,439 @@
+2026-12-31 22:56:23 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2026-12-31 23:59:08 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 01:09:26 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: {'finished_at': '2027-01-01 03:10:07', 'verifier_rc': 0, 'elapsed_s': 90.2, 'sampled_rows': 212, 'quality_path': '/workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/19_trail_10m_quality.json'}
+2027-01-01 03:12:49 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:12:49 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:12:49 ===
+[2027-01-01 03:12:49] precheck 开始：磁盘可用 124GB，oom_kill=0
+[2027-01-01 03:12:49] 备份 leaf p202509 的 18 行到 legacy_backup_p202509.bin
+[2027-01-01 03:12:49] 备份 leaf p202510 的 334 行到 legacy_backup_p202510.bin
+[2027-01-01 03:12:49] 备份 leaf p202511 的 330 行到 legacy_backup_p202511.bin
+[2027-01-01 03:12:51] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:12:56] 清空非目标 trail leaf 与非目标 ODS/状态表
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+ERROR:  ALTER SYSTEM cannot run inside a transaction block
+2027-01-01 03:13:49 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:13:49 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:13:49 ===
+[2027-01-01 03:13:49] precheck 开始：磁盘可用 155GB，oom_kill=0
+[2027-01-01 03:13:49] 备份 leaf p202509 的 18 行到 legacy_backup_p202509.bin
+[2027-01-01 03:13:49] 备份 leaf p202510 的 334 行到 legacy_backup_p202510.bin
+[2027-01-01 03:13:49] 备份 leaf p202511 的 330 行到 legacy_backup_p202511.bin
+[2027-01-01 03:13:49] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:13:54] 清空非目标 trail leaf 与非目标 ODS/状态表
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_cid" does not exist, skipping
+NOTICE:  index "ix_trail_v3_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+[2027-01-01 03:14:00] 重建 cmt-pg18 容器（mode=minimal）
+[2027-01-01 03:14:04] PG 参数: wal_level=minimal max_wal_senders=0 full_page_writes=off maintenance_work_mem=1GB
+[2027-01-01 03:14:04] precheck 完成：磁盘可用 155GB，wal_level=minimal
+=== STAGE=smoke 2027-01-01 03:14:04 ===
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:14:08", "elapsed_s": 3.491, "wal_delta_bytes": 960272, "wal_delta_mb": 0.916, "oom_kill": 0}
+2027-01-01 03:14:08.323 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=100000, 写入耗时=1.7s, 写入吞吐=57438 行/s（不含索引重建/ANALYZE）
+2027-01-01 03:14:08.323 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000, 耗时=1.7s, 吞吐=57438 行/s
+2027-01-01 03:15:21 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:15:21 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:15:21 ===
+[2027-01-01 03:15:21] precheck 开始：磁盘可用 164GB，oom_kill=0
+[2027-01-01 03:15:21] 备份 leaf p202509 的 18 行到 legacy_backup_p202509.bin
+[2027-01-01 03:15:21] 备份 leaf p202510 的 334 行到 legacy_backup_p202510.bin
+[2027-01-01 03:15:21] 备份 leaf p202511 的 330 行到 legacy_backup_p202511.bin
+[2027-01-01 03:15:21] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:15:26] 清空非目标 trail leaf 与非目标 ODS/状态表
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_cid" does not exist, skipping
+NOTICE:  index "ix_trail_v3_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+[2027-01-01 03:15:32] 重建 cmt-pg18 容器（mode=minimal）
+[2027-01-01 03:15:36] PG 参数: wal_level=minimal max_wal_senders=0 full_page_writes=off maintenance_work_mem=1GB
+[2027-01-01 03:15:36] precheck 完成：磁盘可用 164GB，wal_level=minimal
+=== STAGE=smoke 2027-01-01 03:15:36 ===
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:15:39", "elapsed_s": 1.94, "wal_delta_bytes": 959541, "wal_delta_mb": 0.915, "oom_kill": 0}
+2027-01-01 03:15:38.938 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=100000, 写入耗时=1.1s, 写入吞吐=90334 行/s（不含索引重建/ANALYZE）
+2027-01-01 03:15:38.938 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000, 耗时=1.1s, 吞吐=90253 行/s
+2027-01-01 03:25:39 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:25:39 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:25:39 ===
+[2027-01-01 03:25:39] precheck 开始：磁盘可用 220GB，oom_kill=0
+[2027-01-01 03:25:39] 备份 leaf p202509 的 18 行到 legacy_backup_p202509.bin
+[2027-01-01 03:25:39] 备份 leaf p202510 的 334 行到 legacy_backup_p202510.bin
+[2027-01-01 03:25:39] 备份 leaf p202511 的 330 行到 legacy_backup_p202511.bin
+[2027-01-01 03:25:39] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:25:45] 清空非目标 trail leaf 与非目标 ODS/状态表
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_cid" does not exist, skipping
+NOTICE:  index "ix_trail_v3_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+[2027-01-01 03:25:52] 重建 cmt-pg18 容器（mode=minimal）
+[2027-01-01 03:25:56] PG 参数: wal_level=minimal max_wal_senders=0 full_page_writes=off maintenance_work_mem=1GB
+[2027-01-01 03:25:56] precheck 完成：磁盘可用 220GB，wal_level=minimal
+=== STAGE=smoke 2027-01-01 03:25:56 ===
+2027-01-01 03:26:09 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:26:09 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:26:09 ===
+[2027-01-01 03:26:09] precheck 开始：磁盘可用 220GB，oom_kill=0
+[2027-01-01 03:26:09] 备份 leaf p202509 的 18 行到 legacy_backup_p202509.bin
+[2027-01-01 03:26:09] 备份 leaf p202510 的 334 行到 legacy_backup_p202510.bin
+[2027-01-01 03:26:10] 备份 leaf p202511 的 330 行到 legacy_backup_p202511.bin
+[2027-01-01 03:26:10] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:26:15] 清空非目标 trail leaf 与非目标 ODS/状态表
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_cid" does not exist, skipping
+NOTICE:  index "ix_trail_v3_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+[2027-01-01 03:26:20] 重建 cmt-pg18 容器（mode=minimal）
+[2027-01-01 03:26:24] PG 参数: wal_level=minimal max_wal_senders=0 full_page_writes=off maintenance_work_mem=1GB
+[2027-01-01 03:26:24] precheck 完成：磁盘可用 220GB，wal_level=minimal
+=== STAGE=smoke 2027-01-01 03:26:24 ===
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:26:26", "elapsed_s": 1.997, "wal_delta_bytes": 960321, "wal_delta_mb": 0.916, "oom_kill": 0}
+2027-01-01 03:26:26.110 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=100000, 写入耗时=1.2s, 写入吞吐=85106 行/s（不含索引重建/ANALYZE）
+2027-01-01 03:26:26.111 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000, 耗时=1.2s, 吞吐=85034 行/s
+{"tag": "smoke_trail_20k", "finished_at": "2027-01-01 03:26:28", "elapsed_s": 2.24, "wal_delta_bytes": 734887, "wal_delta_mb": 0.701, "oom_kill": 0}
+2027-01-01 03:26:27.201 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202509 -> [2025-09-01T00:00 , 2025-10-01T00:00)
+2027-01-01 03:26:27.201 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202510 -> [2025-10-01T00:00 , 2025-11-01T00:00)
+2027-01-01 03:26:27.201 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202511 -> [2025-11-01T00:00 , 2025-12-01T00:00)
+2027-01-01 03:26:27.267 INFO  [main] BulkDataGenerator - 分区直写 FREEZE 就绪：3 个 leaf 分区各 1 条写线程
+2027-01-01 03:26:28.480 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=4, 总行数=20000, 耗时=1.4s, 吞吐=13957 行/s
+[2027-01-01 03:26:35] smoke 行数: fee=50000 fee_ext=50000 snapshot=42935693 trail_total=20000（期望 fee=50000 fee_ext=50000 snapshot=0 trail_total=20000）
+smoke 行数核验失败: {
+  "fee": 50000,
+  "fee_ext": 50000,
+  "snapshot": 42935693,
+  "trail_total": 20000,
+  "pass": false
+}
+2027-01-01 03:27:10 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:27:10 10M quality verified; starting 50M stage chain
+=== STAGE=precheck 2027-01-01 03:27:10 ===
+[2027-01-01 03:27:10] precheck 开始：磁盘可用 220GB，oom_kill=0
+[2027-01-01 03:27:10] 备份 leaf p202509 的 6615 行到 legacy_backup_p202509.bin
+[2027-01-01 03:27:10] 备份 leaf p202510 的 7060 行到 legacy_backup_p202510.bin
+[2027-01-01 03:27:10] 备份 leaf p202511 的 6325 行到 legacy_backup_p202511.bin
+[2027-01-01 03:27:10] 停止 Flink/CDC/Outbox/SearchSync/ES/API/Backend/前端进程
+[2027-01-01 03:27:15] 清空非目标 trail leaf 与非目标 ODS/状态表
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_trail_v3_cid" does not exist, skipping
+NOTICE:  index "ix_trail_v3_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_extime" does not exist, skipping
+NOTICE:  index "ix_trail_v3_plate_trgm" does not exist, skipping
+kafka delete-records rc= 0
+[2027-01-01 03:27:21] 重建 cmt-pg18 容器（mode=minimal）
+[2027-01-01 03:27:26] PG 参数: wal_level=minimal max_wal_senders=0 full_page_writes=off maintenance_work_mem=1GB
+[2027-01-01 03:27:26] precheck 完成：磁盘可用 232GB，wal_level=minimal
+=== STAGE=smoke 2027-01-01 03:27:26 ===
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:27:29", "elapsed_s": 2.508, "wal_delta_bytes": 959481, "wal_delta_mb": 0.915, "oom_kill": 0}
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=100000, 写入耗时=1.5s, 写入吞吐=64893 行/s（不含索引重建/ANALYZE）
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000, 耗时=1.5s, 吞吐=64851 行/s
+{"tag": "smoke_trail_20k", "finished_at": "2027-01-01 03:27:31", "elapsed_s": 2.136, "wal_delta_bytes": 726438, "wal_delta_mb": 0.693, "oom_kill": 0}
+2027-01-01 03:27:30.335 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202509 -> [2025-09-01T00:00 , 2025-10-01T00:00)
+2027-01-01 03:27:30.335 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202510 -> [2025-10-01T00:00 , 2025-11-01T00:00)
+2027-01-01 03:27:30.335 INFO  [main] BulkDataGenerator -   分区路由: zdata_trail_fitting_v3_p202511 -> [2025-11-01T00:00 , 2025-12-01T00:00)
+2027-01-01 03:27:30.403 INFO  [main] BulkDataGenerator - 分区直写 FREEZE 就绪：3 个 leaf 分区各 1 条写线程
+2027-01-01 03:27:31.489 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=4, 总行数=20000, 耗时=1.3s, 吞吐=15209 行/s
+[2027-01-01 03:27:31] smoke 行数: fee=50000 fee_ext=50000 snapshot=0 trail_total=20000（期望 fee=50000 fee_ext=50000 snapshot=0 trail_total=20000）
+=== STAGE=load 2027-01-01 03:27:31 ===
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+{"tag": "load_fee_feeext_50000000", "finished_at": "2027-01-01 03:33:59", "elapsed_s": 387.189, "wal_delta_bytes": 3410, "wal_delta_mb": 0.003, "oom_kill": 0}
+2027-01-01 03:33:59.172 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000000, 耗时=386.3s, 吞吐=258841 行/s
+2027-01-01 03:33:59.172 INFO  [main] BulkDataGenerator - 客户端 CPU: 376.6s（平均 0.97 核 / 配额 4 核）
+2027-01-01 03:33:59.172 INFO  [main] BulkDataGenerator - 各表行数: {ods_lwzxsfsj_fee_records_01=50000000, ods_lwzxsfsj_fee_records_01_ext=50000000}
+{"tag": "load_snapshot_50000000", "finished_at": "2027-01-01 03:38:07", "elapsed_s": 211.458, "wal_delta_bytes": 1773, "wal_delta_mb": 0.002, "oom_kill": 0}
+2027-01-01 03:38:06.892 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=50000000, 耗时=210.5s, 吞吐=237577 行/s
+2027-01-01 03:38:06.915 INFO  [main] BulkDataGenerator - 客户端 CPU: 209.6s（平均 1.00 核 / 配额 4 核）
+2027-01-01 03:38:06.915 INFO  [main] BulkDataGenerator - 各表行数: {ods_rt_szdn_snapshot_flow_addcode=50000000}
+2027-01-01 03:43:33 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:43:33 10M quality verified; starting 50M stage chain
+2027-01-01 03:43:33 检测到 load_started.flag 且 wal_level=minimal、smoke pass=True，跳过 precheck/smoke 断点续跑 load
+=== STAGE=load 2027-01-01 03:43:33 ===
+NOTICE:  index "ix_opt2_flow_fee_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+[2027-01-01 03:43:39] fee/fee_ext 已为 50000000/50000000，跳过重复装载
+[2027-01-01 03:43:42] snapshot 已为 50000000，跳过重复装载
+{"tag": "load_trail_50000000", "finished_at": "2027-01-01 03:50:26", "elapsed_s": 403.681, "wal_delta_bytes": 1460994, "wal_delta_mb": 1.393, "oom_kill": 0}
+2027-01-01 03:43:44.582 INFO  [main] BulkDataGenerator - 分区直写 FREEZE 就绪：3 个 leaf 分区各 1 条写线程
+2027-01-01 03:50:26.687 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=4, 总行数=50000000, 耗时=402.4s, 吞吐=124263 行/s
+2027-01-01 03:50:26.695 INFO  [main] BulkDataGenerator - 客户端 CPU: 772.8s（平均 1.92 核 / 配额 4 核）
+2027-01-01 03:50:26.695 INFO  [main] BulkDataGenerator - 各表行数: {zdata_trail_fitting=50000000}
+[2027-01-01 03:52:03] load 后精确行数: fee=50000000 fee_ext=50000000 snapshot=50000000 trail_total=50000000 trail_target_leaves=50000000 磁盘可用=156GB oom_kill=0
+ods_lwzxsfsj_fee_records_01|29|0|0.00
+ods_lwzxsfsj_fee_records_01|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|999550|999522|100.00
+load pass= True
+=== STAGE=index_a 2027-01-01 03:52:03 ===
+[2027-01-01 03:52:03] 构建 A 组索引（opt3 现状）
+2027-01-01 03:59:53 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 03:59:53 10M quality verified; starting 50M stage chain
+2027-01-01 03:59:53 检测到 load_started.flag 且 wal_level=minimal、smoke pass=True，跳过 precheck/smoke 断点续跑 load
+=== STAGE=load 2027-01-01 03:59:53 ===
+DROP INDEX
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_fee_cid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_time_btree" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_plate_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_gantry_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_gantry_section_time" does not exist, skipping
+DROP INDEX
+NOTICE:  index "uq_opt2_flow_gantry_datauuid" does not exist, skipping
+DROP INDEX
+NOTICE:  index "ix_opt2_flow_fee_gantry_time" does not exist, skipping
+DROP INDEX
+{"tag": "load_fee_feeext_50000000", "finished_at": "2027-01-01 04:06:28", "elapsed_s": 394.883, "wal_delta_bytes": 3500, "wal_delta_mb": 0.003, "oom_kill": 0}
+2027-01-01 04:06:28.515 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000000, 耗时=393.8s, 吞吐=253932 行/s
+2027-01-01 04:06:28.516 INFO  [main] BulkDataGenerator - 客户端 CPU: 390.8s（平均 0.99 核 / 配额 4 核）
+2027-01-01 04:06:28.516 INFO  [main] BulkDataGenerator - 各表行数: {ods_lwzxsfsj_fee_records_01=50000000, ods_lwzxsfsj_fee_records_01_ext=50000000}
+{"tag": "load_snapshot_50000000", "finished_at": "2027-01-01 04:10:50", "elapsed_s": 225.053, "wal_delta_bytes": 1917, "wal_delta_mb": 0.002, "oom_kill": 0}
+2027-01-01 04:10:49.854 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=50000000, 耗时=224.0s, 吞吐=223207 行/s
+2027-01-01 04:10:49.859 INFO  [main] BulkDataGenerator - 客户端 CPU: 222.4s（平均 0.99 核 / 配额 4 核）
+2027-01-01 04:10:49.860 INFO  [main] BulkDataGenerator - 各表行数: {ods_rt_szdn_snapshot_flow_addcode=50000000}
+[2027-01-01 04:16:38] trail 已为 total=50000000 leaves=50000000，跳过重复装载
+[2027-01-01 04:18:09] load 后精确行数: fee=50000000 fee_ext=50000000 snapshot=50000000 trail_total=50000000 trail_target_leaves=50000000 磁盘可用=156GB oom_kill=0
+ods_lwzxsfsj_fee_records_01|29|0|0.00
+ods_lwzxsfsj_fee_records_01|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|999550|999522|100.00
+load pass= True
+=== STAGE=index_a 2027-01-01 04:18:09 ===
+[2027-01-01 04:18:09] 构建 A 组索引（opt3 现状）
+{"tag": "index_a_flow_btree", "finished_at": "2027-01-01 04:22:04", "elapsed_s": 235.034, "wal_delta_bytes": 1046167, "wal_delta_mb": 0.998, "oom_kill": 0}
+[a_ix_trail_v3_cid] 目标 leaf 3 个: ['zdata_trail_fitting_v3_p202509', 'zdata_trail_fitting_v3_p202510', 'zdata_trail_fitting_v3_p202511']
+[a_ix_trail_v3_cid] 已 DROP 父索引 jl_data01.ix_trail_v3_cid（如有）
+  child zdata_trail_fitting_v3_p202511: rc=0 30.34s
+  child zdata_trail_fitting_v3_p202510: rc=0 30.73s
+  child zdata_trail_fitting_v3_p202509: rc=0 30.87s
+[a_ix_trail_v3_cid] DONE wall=31.1s attached=14/3 valid=True wal=0.037MB -> /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/indexes-a/a_ix_trail_v3_cid.json
+[a_ix_trail_v3_extime] 目标 leaf 3 个: ['zdata_trail_fitting_v3_p202509', 'zdata_trail_fitting_v3_p202510', 'zdata_trail_fitting_v3_p202511']
+[a_ix_trail_v3_extime] 已 DROP 父索引 jl_data01.ix_trail_v3_extime（如有）
+  child zdata_trail_fitting_v3_p202511: rc=0 34.49s
+  child zdata_trail_fitting_v3_p202509: rc=0 34.51s
+  child zdata_trail_fitting_v3_p202510: rc=0 34.54s
+[a_ix_trail_v3_extime] DONE wall=34.73s attached=14/3 valid=True wal=0.033MB -> /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/indexes-a/a_ix_trail_v3_extime.json
+[a_ix_trail_v3_plate_extime] 目标 leaf 3 个: ['zdata_trail_fitting_v3_p202509', 'zdata_trail_fitting_v3_p202510', 'zdata_trail_fitting_v3_p202511']
+[a_ix_trail_v3_plate_extime] 已 DROP 父索引 jl_data01.ix_trail_v3_plate_extime（如有）
+  child zdata_trail_fitting_v3_p202511: rc=0 76.35s
+  child zdata_trail_fitting_v3_p202509: rc=0 80.35s
+  child zdata_trail_fitting_v3_p202510: rc=0 81.61s
+[a_ix_trail_v3_plate_extime] DONE wall=81.81s attached=14/3 valid=True wal=0.04MB -> /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/indexes-a/a_ix_trail_v3_plate_extime.json
+ERROR:  relation "ix_opt2_flow_fee_plate_time" does not exist
+2027-01-01 04:26:54 waiting for /workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/20_trail_10m_quality_done.json
+2027-01-01 04:26:55 10M quality verified; starting 50M stage chain
+2027-01-01 04:26:55 检测到 load_started.flag 且 wal_level=minimal、smoke pass=True，跳过 precheck/smoke 断点续跑 load
+=== STAGE=load 2027-01-01 04:26:55 ===
+[2027-01-01 04:27:12] 四表均为目标行数（50000000/50000000/50000000），保留已有索引跳过 drop_a_secondary_indexes
+[2027-01-01 04:27:20] fee/fee_ext 已为 50000000/50000000，跳过重复装载
+[2027-01-01 04:27:24] snapshot 已为 50000000，跳过重复装载
+[2027-01-01 04:27:37] trail 已为 total=50000000 leaves=50000000，跳过重复装载
+[2027-01-01 04:28:02] load 后精确行数: fee=50000000 fee_ext=50000000 snapshot=50000000 trail_total=50000000 trail_target_leaves=50000000 磁盘可用=144GB oom_kill=0
+ods_lwzxsfsj_fee_records_01|29|0|0.00
+ods_lwzxsfsj_fee_records_01|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|999550|999522|100.00
+load pass= True
+=== STAGE=index_a 2027-01-01 04:28:02 ===
+[2027-01-01 04:28:02] 构建 A 组索引（opt3 现状）
+{"tag": "index_a_flow_btree", "finished_at": "2027-01-01 04:28:03", "elapsed_s": 0.376, "wal_delta_bytes": 0, "wal_delta_mb": 0.0, "oom_kill": 0}
+[2027-01-01 04:28:03] 跳过已 valid 分区索引 ix_trail_v3_cid (children=14)
+[2027-01-01 04:28:03] 跳过已 valid 分区索引 ix_trail_v3_extime (children=14)
+[2027-01-01 04:28:03] 跳过已 valid 分区索引 ix_trail_v3_plate_extime (children=14)
+ix_opt2_flow_fee_plate_time|1937 MB
+ix_opt2_flow_fee_time|507 MB
+ix_opt2_flow_gantry_plate_time|1937 MB
+ix_opt2_flow_gantry_time|1552 kB
+pk_opt2_flow_fee|1071 MB
+pk_opt2_flow_gantry|1071 MB
+uq_opt2_flow_fee_cid|1504 MB
+uq_opt2_flow_gantry_datauuid|1504 MB
+[2027-01-01 04:29:33] index_a 完成，oom_kill=0
+=== STAGE=profile 2027-01-01 04:29:33 ===
+ods_lwzxsfsj_fee_records_01|232 kB|16 kB|280 kB|29|0|0.00
+ods_lwzxsfsj_fee_records_01|10 GB|5018 MB|15 GB|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|25 GB|1071 MB|26 GB|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|120 kB|16 kB|168 kB|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|11 GB|4513 MB|16 GB|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|8088 MB|2317 MB|10 GB|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|8651 MB|2489 MB|11 GB|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|7809 MB|2237 MB|10046 MB|999550|999522|100.00
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         256G  110G  144G  44% /
+2027-01-01 04:29:33 chain finished through index_a

@@ -1,0 +1,68 @@
+{
+  "rebuild_sql_results": [
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_plate_time ON jl_data01.ods_lwzxsfsj_fee_records_01 USING btree (plate, transtime)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.03,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_fee_cid ON jl_data01.ods_lwzxsfsj_fee_records_01 USING btree (cid) WHERE (cid IS NOT NULL)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.06,
+      "ddl": "CREATE INDEX IF NOT EXISTS ix_opt2_flow_enter_plate_time ON jl_data01.ods_lwzxsfsj_fee_station_enter_01 USING btree (plate, entime)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_enter_cid ON jl_data01.ods_lwzxsfsj_fee_station_enter_01 USING btree (cid) WHERE (cid IS NOT NULL)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE INDEX IF NOT EXISTS ix_opt2_flow_exit_plate_time ON jl_data01.ods_lwzxsfsj_fee_station_exit_01 USING btree (plate, extime)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_exit_cid ON jl_data01.ods_lwzxsfsj_fee_station_exit_01 USING btree (cid) WHERE (cid IS NOT NULL)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_gantry_datauuid ON jl_data01.ods_rt_szdn_snapshot_flow_addcode USING btree (datauuid)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE INDEX IF NOT EXISTS ix_opt2_flow_gantry_plate_time ON jl_data01.ods_rt_szdn_snapshot_flow_addcode USING btree (plate, snapshottime)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.04,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_prov_datauuid ON jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode USING btree (datauuid)"
+    },
+    {
+      "ok": true,
+      "elapsed_s": 0.05,
+      "ddl": "CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_station_datauuid ON jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode USING btree (datauuid)"
+    }
+  ],
+  "expected_index_exists": {
+    "ix_opt2_flow_fee_plate_time": true,
+    "uq_opt2_flow_fee_cid": true,
+    "ix_opt2_flow_enter_plate_time": true,
+    "uq_opt2_flow_enter_cid": true,
+    "ix_opt2_flow_exit_plate_time": true,
+    "uq_opt2_flow_exit_cid": true,
+    "uq_opt2_flow_gantry_datauuid": true,
+    "ix_opt2_flow_gantry_plate_time": true,
+    "uq_opt2_flow_prov_datauuid": true,
+    "uq_opt2_flow_station_datauuid": true
+  },
+  "all_10_present": true,
+  "opt3_tail": "ipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:16: NOTICE:  relation \"pk_opt2_flow_gantry\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:20: NOTICE:  relation \"uq_opt2_flow_gantry_datauuid\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:25: NOTICE:  relation \"ix_opt2_flow_fee_plate_time\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:29: NOTICE:  relation \"ix_opt2_flow_fee_time\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:33: NOTICE:  relation \"pk_opt2_flow_fee\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:37: NOTICE:  relation \"uq_opt2_flow_fee_cid\" already exists, skipping\npsql:/workspace/car-monit-api/deploy/sql/opt3/03_opt3_perf_indexes.sql:42: NOTICE:  relation \"pk_opt2_fee_ext\" already exists, skipping\n"
+}

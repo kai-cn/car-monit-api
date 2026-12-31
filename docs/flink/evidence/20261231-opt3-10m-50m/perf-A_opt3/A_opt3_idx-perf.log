@@ -1,0 +1,27 @@
+[04:30:14] === S. 去 dim（ODS 字典）数据画像与样本自动发现 ===
+[04:30:20]   snapshot: count=50000000 range=['2025-09-02 00:00:35', '2025-11-29 02:12:02'] (6.0s)
+[04:30:26]   fee: count=50000000 range=['2025-09-02 00:01:06', '2025-11-29 02:11:10'] (6.0s)
+[04:30:29]   fee_ext: count=50000000 range=None (3.1s)
+[04:30:36]   trail: count=50000000 range=['2025-09-02 00:07:15.092000', '2025-11-29 02:56:31.326000'] (7.6s)
+[04:30:50]   热门门架={'gantry_id': 360, 'gantry_code': 'G006036028000620010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 116}
+[04:30:50]   典型门架={'gantry_id': 356, 'gantry_code': 'G006036028001020010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 73}
+[04:33:03] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:34:25]   [cold] snapshot_time_90d: http=500 37.702s total=None
+[04:36:21]   [cold] snapshot_plate_90d: http=200 0.204s total=231
+[04:36:44]   [cold] snapshot_typ_gantry_section_90d: http=200 17.357s total=164003
+[04:39:40]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:41:15]   [cold] fee_plate_90d: http=200 0.514s total=282
+[04:41:20]   [cold] fee_typ_gantry_section_90d: http=500 0.017s total=None
+[04:41:25]   [cold] trackByCarNo_plate_90d: http=200 0.944s total=263
+[04:41:33]   [cold] fitting_time_7d: http=200 0.686s total=2853066
+[04:41:38]   [cold] fitting_envehicleid_like_90d: http=200 0.072s total=263
+[04:43:17]   [cold] fitting_envehicleid_likefrag_90d: http=500 46.297s total=None
+[04:47:10] === B. 1 万行导出实测 ===
+[04:47:21]   snapshot_export_typ_gantry_90d: http=200 10.942s
+[04:47:21]   fee_export_typ_gantry_90d: http=500 0.008s
+[04:47:21] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:47:31] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql attempt=1 异常: QueryCanceled: canceling statement due to statement timeout
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']

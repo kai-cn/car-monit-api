@@ -1,0 +1,15 @@
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:14:08", "elapsed_s": 3.491, "wal_delta_bytes": 960272, "wal_delta_mb": 0.916, "oom_kill": 0}
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:15:39", "elapsed_s": 1.94, "wal_delta_bytes": 959541, "wal_delta_mb": 0.915, "oom_kill": 0}
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:26:26", "elapsed_s": 1.997, "wal_delta_bytes": 960321, "wal_delta_mb": 0.916, "oom_kill": 0}
+{"tag": "smoke_trail_20k", "finished_at": "2027-01-01 03:26:28", "elapsed_s": 2.24, "wal_delta_bytes": 734887, "wal_delta_mb": 0.701, "oom_kill": 0}
+{"tag": "smoke_fee_50k", "finished_at": "2027-01-01 03:27:29", "elapsed_s": 2.508, "wal_delta_bytes": 959481, "wal_delta_mb": 0.915, "oom_kill": 0}
+{"tag": "smoke_trail_20k", "finished_at": "2027-01-01 03:27:31", "elapsed_s": 2.136, "wal_delta_bytes": 726438, "wal_delta_mb": 0.693, "oom_kill": 0}
+{"tag": "load_fee_feeext_50000000", "finished_at": "2027-01-01 03:33:59", "elapsed_s": 387.189, "wal_delta_bytes": 3410, "wal_delta_mb": 0.003, "oom_kill": 0}
+{"tag": "load_snapshot_50000000", "finished_at": "2027-01-01 03:38:07", "elapsed_s": 211.458, "wal_delta_bytes": 1773, "wal_delta_mb": 0.002, "oom_kill": 0}
+{"tag": "load_trail_50000000", "finished_at": "2027-01-01 03:50:26", "elapsed_s": 403.681, "wal_delta_bytes": 1460994, "wal_delta_mb": 1.393, "oom_kill": 0}
+{"tag": "load_fee_feeext_50000000", "finished_at": "2027-01-01 04:06:28", "elapsed_s": 394.883, "wal_delta_bytes": 3500, "wal_delta_mb": 0.003, "oom_kill": 0}
+{"tag": "load_snapshot_50000000", "finished_at": "2027-01-01 04:10:50", "elapsed_s": 225.053, "wal_delta_bytes": 1917, "wal_delta_mb": 0.002, "oom_kill": 0}
+{"tag": "index_a_flow_btree", "finished_at": "2027-01-01 04:22:04", "elapsed_s": 235.034, "wal_delta_bytes": 1046167, "wal_delta_mb": 0.998, "oom_kill": 0}
+{"tag": "index_a_flow_btree", "finished_at": "2027-01-01 04:28:03", "elapsed_s": 0.376, "wal_delta_bytes": 0, "wal_delta_mb": 0.0, "oom_kill": 0}
+{"tag": "index_b_flow_btree_and_dict", "finished_at": "2027-01-01 04:51:23", "elapsed_s": 103.186, "wal_delta_bytes": 118124, "wal_delta_mb": 0.113, "oom_kill": 0}
+{"tag": "index_b_trail_gin", "finished_at": "2027-01-01 04:53:20", "elapsed_s": 116.5, "wal_delta_bytes": 43969, "wal_delta_mb": 0.042, "oom_kill": 0}

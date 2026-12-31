@@ -1,0 +1,86 @@
+2027-01-01 04:29:57 === A 组基准开始（TAG=A_opt3_idx） ===
+2027-01-01 04:30:13 API ready=1
+[04:30:14] === S. 去 dim（ODS 字典）数据画像与样本自动发现 ===
+[04:30:20]   snapshot: count=50000000 range=['2025-09-02 00:00:35', '2025-11-29 02:12:02'] (6.0s)
+[04:30:26]   fee: count=50000000 range=['2025-09-02 00:01:06', '2025-11-29 02:11:10'] (6.0s)
+[04:30:29]   fee_ext: count=50000000 range=None (3.1s)
+[04:30:36]   trail: count=50000000 range=['2025-09-02 00:07:15.092000', '2025-11-29 02:56:31.326000'] (7.6s)
+[04:30:50]   热门门架={'gantry_id': 360, 'gantry_code': 'G006036028000620010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 116}
+[04:30:50]   典型门架={'gantry_id': 356, 'gantry_code': 'G006036028001020010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 73}
+[04:33:03] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:34:25]   [cold] snapshot_time_90d: http=500 37.702s total=None
+[04:36:21]   [cold] snapshot_plate_90d: http=200 0.204s total=231
+[04:36:44]   [cold] snapshot_typ_gantry_section_90d: http=200 17.357s total=164003
+[04:39:40]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:41:15]   [cold] fee_plate_90d: http=200 0.514s total=282
+[04:41:20]   [cold] fee_typ_gantry_section_90d: http=500 0.017s total=None
+[04:41:25]   [cold] trackByCarNo_plate_90d: http=200 0.944s total=263
+[04:41:33]   [cold] fitting_time_7d: http=200 0.686s total=2853066
+[04:41:38]   [cold] fitting_envehicleid_like_90d: http=200 0.072s total=263
+[04:43:17]   [cold] fitting_envehicleid_likefrag_90d: http=500 46.297s total=None
+[04:47:10] === B. 1 万行导出实测 ===
+[04:47:21]   snapshot_export_typ_gantry_90d: http=200 10.942s
+[04:47:21]   fee_export_typ_gantry_90d: http=500 0.008s
+[04:47:21] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:47:31] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql attempt=1 异常: QueryCanceled: canceling statement due to statement timeout
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:49:35] === 完成，结果写入 /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/perf-A_opt3/A_opt3_idx-results.json ===
+2027-01-01 04:49:35 === A 组完成，停 API 并构建 B 组索引 ===
+[2027-01-01 04:49:40] 构建 B 组增量索引（doc 57 覆盖索引 + btree time + section + trgm GIN + 字典索引）
+{"tag": "index_b_flow_btree_and_dict", "finished_at": "2027-01-01 04:51:23", "elapsed_s": 103.186, "wal_delta_bytes": 118124, "wal_delta_mb": 0.113, "oom_kill": 0}
+[b_ix_trail_v3_plate_trgm] 目标 leaf 3 个: ['zdata_trail_fitting_v3_p202509', 'zdata_trail_fitting_v3_p202510', 'zdata_trail_fitting_v3_p202511']
+  child zdata_trail_fitting_v3_p202509: rc=0 59.44s
+  child zdata_trail_fitting_v3_p202510: rc=0 61.23s
+  child zdata_trail_fitting_v3_p202511: rc=0 56.56s
+[b_ix_trail_v3_plate_trgm] DONE wall=116.25s attached=14/3 valid=True wal=0.042MB -> /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/indexes-b/b_ix_trail_v3_plate_trgm.json
+{"tag": "index_b_trail_gin", "finished_at": "2027-01-01 04:53:20", "elapsed_s": 116.5, "wal_delta_bytes": 43969, "wal_delta_mb": 0.042, "oom_kill": 0}
+ix_opt2_flow_fee_gantry_time|2365 MB
+ix_opt2_flow_fee_plate_time|1937 MB
+ix_opt2_flow_fee_time|507 MB
+ix_opt2_flow_gantry_gantry_time|1934 MB
+ix_opt2_flow_gantry_plate_time|1937 MB
+ix_opt2_flow_gantry_section_time|1441 MB
+ix_opt2_flow_gantry_time|1552 kB
+ix_opt2_flow_gantry_time_btree|506 MB
+pk_opt2_flow_fee|1071 MB
+pk_opt2_flow_gantry|1071 MB
+uq_opt2_flow_fee_cid|1504 MB
+uq_opt2_flow_gantry_datauuid|1504 MB
+[2027-01-01 04:55:18] index_b 完成，oom_kill=0
+ods_lwzxsfsj_fee_records_01|232 kB|16 kB|280 kB|29|0|0.00
+ods_lwzxsfsj_fee_records_01|10 GB|7383 MB|17 GB|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|25 GB|1071 MB|26 GB|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|120 kB|16 kB|168 kB|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|11 GB|8394 MB|19 GB|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|8088 MB|2985 MB|11 GB|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|8651 MB|3200 MB|12 GB|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|7809 MB|2882 MB|10 GB|999550|999522|100.00
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         256G  118G  136G  47% /
+2027-01-01 04:55:18 === 启动 API 跑 B 组基准（TAG=B_doc57_idx） ===
+2027-01-01 04:55:30 API ready=1
+[04:55:31] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:55:41]   [cold] snapshot_time_90d: http=200 5.854s total=50000000
+[04:56:00]   [cold] snapshot_plate_90d: http=200 0.058s total=231
+[04:56:04]   [cold] snapshot_typ_gantry_section_90d: http=200 0.127s total=164003
+[04:57:10]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:58:45]   [cold] fee_plate_90d: http=200 0.460s total=282
+[04:58:50]   [cold] fee_typ_gantry_section_90d: http=500 0.016s total=None
+[04:58:55]   [cold] trackByCarNo_plate_90d: http=200 0.835s total=263
+[04:59:03]   [cold] fitting_time_7d: http=200 0.609s total=2853066
+[04:59:08]   [cold] fitting_envehicleid_like_90d: http=200 0.051s total=263
+[04:59:12]   [cold] fitting_envehicleid_likefrag_90d: http=200 0.303s total=512
+[04:59:13] === B. 1 万行导出实测 ===
+[04:59:25]   snapshot_export_typ_gantry_90d: http=200 12.360s
+[04:59:25]   fee_export_typ_gantry_90d: http=500 0.012s
+[04:59:25] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:59:25] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:59:25] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:59:25] === 完成，结果写入 /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/perf-B_doc57_idx/B_doc57_idx-results.json ===
+2027-01-01 04:59:25 === 生成 A/B/doc57 对比表 ===
+2027-01-01 04:59:30 === A/B 基准全部完成 ===

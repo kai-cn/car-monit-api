@@ -310,6 +310,22 @@ def ensure_kafka():
 
 
 # ---------------------------------------------------------------- 增量同步进程阶段
+def ensure_logback_xml():
+    cfg = f"{RUN_DIR}/logback-cdc-info.xml"
+    if not os.path.exists(cfg):
+        with open(cfg, 'w', encoding='utf-8') as f:
+            f.write("""<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern></encoder>
+  </appender>
+  <logger name="org.apache.kafka" level="WARN"/>
+  <logger name="io.debezium" level="INFO"/>
+  <root level="INFO"><appender-ref ref="STDOUT"/></root>
+</configuration>
+""")
+    return cfg
+
+
 def start_sync_services():
     log('=== stage sync: 启动 SearchSync / CDC / OutboxRelay ===')
     for pat in ('flink-trail-cdc-1.0.0.jar', 'SearchSyncJob'):
@@ -336,8 +352,10 @@ def start_sync_services():
     offset_file = f'{RUN_DIR}/cdc-offsets-{int(time.time())}.dat'
     if os.path.exists(offset_file):
         os.remove(offset_file)
+    ensure_logback_xml()
     start_proc('cdc', [
-        JAVA21, '-XX:ActiveProcessorCount=2', '-Xms64m', '-Xmx512m', '-jar', CDC_JAR,
+        JAVA21, f'-Dlogback.configurationFile={RUN_DIR}/logback-cdc-info.xml',
+        '-XX:ActiveProcessorCount=2', '-Xms64m', '-Xmx512m', '-jar', CDC_JAR,
         '--mode=cdc', '--bootstrap-servers=127.0.0.1:9092',
         f'--jdbc-url={PG_JDBC}', '--jdbc-user=postgres', '--jdbc-password=pg-test-2026',
         '--schema=jl_data01', f'--slot={SLOT}', f'--publication={PUB}',
@@ -384,7 +402,7 @@ def start_backend():
     stop_matching('ruoyi-admin.jar')
     time.sleep(3)
     env = dict(os.environ,
-               SPRING_DATASOURCE_DRUID_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified&ApplicationName=carmonit-backend',
+               SPRING_DATASOURCE_DRUID_MASTER_URL='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=carmonit&stringtype=unspecified&ApplicationName=carmonit-backend',
                SPRING_DATASOURCE_DRUID_MASTER_USERNAME='postgres',
                SPRING_DATASOURCE_DRUID_MASTER_PASSWORD='pg-test-2026',
                REDIS_HOST='127.0.0.1', REDIS_PORT='6379',

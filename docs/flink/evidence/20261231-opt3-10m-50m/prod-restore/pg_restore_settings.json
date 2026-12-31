@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "wal_level": "logical",
+    "full_page_writes": "on",
+    "max_wal_senders": "10",
+    "max_replication_slots": "10",
+    "autovacuum": "on"
+  },
+  "oom_kill": 0
+}

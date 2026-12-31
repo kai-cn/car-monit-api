@@ -1,0 +1,163 @@
+{
+  "tested_at": "2027-01-01T05:22:00+0800",
+  "precondition_orphan_cleanup": {
+    "note": "历史孤儿测试文档核查（仅记录 HTTP 状态，不参与本轮 all_ok 判定）",
+    "checked_at": "2027-01-01 05:22:00+0800",
+    "orphan_after": {
+      "snapshot:989900000000001": 404,
+      "fee:989900000000002": 404
+    }
+  },
+  "cases": [
+    {
+      "name": "snapshot",
+      "doc_id": "snapshot:989900000000011",
+      "steps": {
+        "insert": {
+          "ok": true,
+          "latency_ms": 1263.6,
+          "start_lsn": "1E/888A4EF8",
+          "es": {
+            "found": true,
+            "index": "snapshot-flow-v2-202701",
+            "id": "snapshot:989900000000011",
+            "version": 131139784440,
+            "source": {
+              "big_id": 989900000000011,
+              "source_table": "snapshot",
+              "platenumber": "测A00011",
+              "platecolorcode": 1,
+              "snapshottime": 1798752120761,
+              "orgcode": "030000007",
+              "orgname": "赣州管理中心",
+              "gantrycode": "G007636036000110010",
+              "gantryname": "赣闽界隘岭站-瑞金东互通门架1",
+              "roadcode": "G76",
+              "roadname": "厦蓉高速",
+              "sectioncode": "200R500760733000",
+              "sectionname": "隘瑞",
+              "tollcode": "G76360781F0030",
+              "tollname": "瑞金东收费站",
+              "hexcode": "3A7C01",
+              "pileno": "YK288+910",
+              "direction": 1,
+              "laneid": 7,
+              "plate_raw": "测A00011"
+            },
+            "direct_get_status": 200,
+            "direct_found": true
+          }
+        },
+        "update": {
+          "ok": true,
+          "latency_ms": 975.2,
+          "start_lsn": "1E/888A5188",
+          "es": {
+            "found": true,
+            "index": "snapshot-flow-v2-202701",
+            "id": "snapshot:989900000000011",
+            "version": 131139785096,
+            "source": {
+              "big_id": 989900000000011,
+              "source_table": "snapshot",
+              "platenumber": "测A00011",
+              "platecolorcode": 1,
+              "snapshottime": 1798752120761,
+              "orgcode": "030000007",
+              "orgname": "赣州管理中心",
+              "gantrycode": "G007636036000110010",
+              "gantryname": "赣闽界隘岭站-瑞金东互通门架1",
+              "roadcode": "G76",
+              "roadname": "厦蓉高速",
+              "sectioncode": "200R500760733000",
+              "sectionname": "隘瑞",
+              "tollcode": "G76360781F0030",
+              "tollname": "瑞金东收费站",
+              "hexcode": "3A7C01",
+              "pileno": "YK288+910",
+              "direction": 1,
+              "laneid": 9,
+              "plate_raw": "测A00011"
+            },
+            "direct_get_status": 200,
+            "direct_found": true
+          }
+        },
+        "delete": {
+          "ok": true,
+          "latency_ms": 21065.0,
+          "start_lsn": "1E/888A5228",
+          "ids_query_found": false,
+          "direct_get_http": 404
+        }
+      }
+    },
+    {
+      "name": "fee",
+      "doc_id": "fee:989900000000012",
+      "steps": {
+        "insert": {
+          "ok": true,
+          "latency_ms": 1259.2,
+          "start_lsn": "1E/888A5E10",
+          "es": {
+            "found": true,
+            "index": "fee-records-v2-202701",
+            "id": "fee:989900000000012",
+            "version": 131139788304,
+            "source": {
+              "big_id": 989900000000012,
+              "source_table": "fee",
+              "vehicleplate": "测A00012",
+              "transtime": 1798752144714,
+              "fee": 100.0,
+              "payfee": 88.0,
+              "discountfee": 12.0,
+              "dealstatus": 1,
+              "plate_raw": "测A00012",
+              "plate_parse_status": "INVALID",
+              "plate_color_code": "1"
+            },
+            "direct_get_status": 200,
+            "direct_found": true
+          }
+        },
+        "update": {
+          "ok": true,
+          "latency_ms": 1116.5,
+          "start_lsn": "1E/888A5FD0",
+          "es": {
+            "found": true,
+            "index": "fee-records-v2-202701",
+            "id": "fee:989900000000012",
+            "version": 131139788752,
+            "source": {
+              "big_id": 989900000000012,
+              "source_table": "fee",
+              "vehicleplate": "测A00012",
+              "transtime": 1798752144714,
+              "fee": 75.0,
+              "payfee": 66.0,
+              "discountfee": 9.0,
+              "dealstatus": 1,
+              "plate_raw": "测A00012",
+              "plate_parse_status": "INVALID",
+              "plate_color_code": "1"
+            },
+            "direct_get_status": 200,
+            "direct_found": true
+          }
+        },
+        "delete": {
+          "ok": true,
+          "latency_ms": 967.0,
+          "start_lsn": "1E/888A6090",
+          "ids_query_found": false,
+          "direct_get_http": 404
+        }
+      }
+    }
+  ],
+  "dlq_topic_offsets_sum": 0,
+  "all_ok": true
+}

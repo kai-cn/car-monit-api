@@ -1,0 +1,6 @@
+skip valid index ix_opt2_flow_fee_time
+skip valid index ix_opt2_flow_fee_plate_time
+skip valid index uq_opt2_flow_fee_cid
+skip valid index ix_opt2_flow_gantry_time
+skip valid index ix_opt2_flow_gantry_plate_time
+skip valid index uq_opt2_flow_gantry_datauuid

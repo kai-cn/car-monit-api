@@ -48,8 +48,8 @@ def es_req(method, path, body=None):
             return e.code, {'raw': raw.decode('utf-8', 'replace')}
 
 
-def get_doc():
-    return es_req('GET', f'/trail-fitting-v2-{MONTH}/_doc/{DOC_ID}')
+def get_doc(index=None):
+    return es_req('GET', f'/{index or f"trail-fitting-v2-{MONTH}"}/_doc/{DOC_ID}')
 
 
 def ids_search_count():
@@ -78,11 +78,11 @@ def plate_matches(body, expected):
     return src.get('envehicleid') == expected or src.get('plate_norm') == expected or src.get('plate') == expected
 
 
-def wait_doc(predicate, timeout_s=30):
+def wait_doc(predicate, timeout_s=60, index=None):
     t0 = time.monotonic()
     last = None
     while (time.monotonic() - t0) < timeout_s:
-        st, body = get_doc()
+        st, body = get_doc(index)
         last = {'http': st, 'body': body}
         if st == 200 and body.get('found') and predicate(body):
             return True, round((time.monotonic() - t0) * 1000, 1), last
@@ -96,15 +96,21 @@ def main():
     conn.autocommit = False
     with conn.cursor() as cur:
         cur.execute('SELECT coalesce(max(id), 0) FROM jl_data01.search_sync_outbox')
-        base_id = cur.fetchone()[0]
+        max_id = cur.fetchone()[0]
+        # outbox id 直接作为 ES external version，须全局单调且远大于任何已写入版本（雪花生成的量级）
+        base_id = max(max_id, int(time.time() * 1000) << 20)
 
     now_ms = int(datetime.now(SH).timestamp() * 1000)
     MONTH = datetime.fromtimestamp(now_ms / 1000, tz=SH).strftime('%Y%m')
     cid_hex = uuid.uuid4().hex
     DOC_ID = f'trail:{cid_hex}'
     ent_ms = now_ms - 600_000
+    # 用上海时区 'yyyy-MM-dd HH:mm:ss' 字符串：SearchDocumentMapper.toEpochMillis(Number) 会把数值 epoch
+    # 误作 Debezium UTC 墙上时间再减 8h，导致月索引偏移；字符串分支按 Asia/Shanghai 精确解析。
+    ext_str = datetime.fromtimestamp(now_ms / 1000, tz=SH).strftime('%Y-%m-%d %H:%M:%S')
+    ent_str = datetime.fromtimestamp(ent_ms / 1000, tz=SH).strftime('%Y-%m-%d %H:%M:%S')
 
-    base_payload = {'cid': cid_hex, 'extime': now_ms, 'entime': ent_ms}
+    base_payload = {'cid': cid_hex, 'extime': ext_str, 'entime': ent_str}
     p1 = dict(base_payload, envehicleid=PLATE_1)
     p2 = dict(base_payload, envehicleid=PLATE_2)
 
@@ -115,22 +121,28 @@ def main():
         'doc_id': DOC_ID,
         'index': f'trail-fitting-v2-{MONTH}',
         'base_id': base_id,
+        'note': 'extime/entime 使用 Asia/Shanghai 字符串避免数值时间戳 -8h 重锚；观测超时 60s 覆盖 relay 30s 轮询 + sink 30s checkpoint flush',
     }
 
     insert_outbox(conn, base_id, 1, cid_hex, 2, p1)
-    ok1, lat1, doc1 = wait_doc(lambda b: plate_matches(b, PLATE_1))
-    report['step1_outbox_U_insert'] = {'ok': ok1, 'latency_ms': lat1, 'es': doc1}
+    ok1, lat1, doc1 = wait_doc(lambda b: plate_matches(b, PLATE_1), timeout_s=60)
+    actual_index = (doc1.get('body', {}).get('_index') if ok1 else None) or f'trail-fitting-v2-{MONTH}'
+    report['step1_outbox_U_insert'] = {'ok': ok1, 'latency_ms': lat1, 'actual_index': actual_index, 'es': doc1}
 
     v1 = doc1.get('body', {}).get('_version', 0) if ok1 else 0
     insert_outbox(conn, base_id, 2, cid_hex, 2, p2)
-    ok2, lat2, doc2 = wait_doc(lambda b: plate_matches(b, PLATE_2) and b.get('_version', 0) > v1)
-    report['step2_outbox_U_update'] = {'ok': ok2, 'latency_ms': lat2, 'version_from': v1, 'es': doc2}
+    ok2, lat2, doc2 = wait_doc(
+        lambda b: plate_matches(b, PLATE_2) and b.get('_version', 0) > v1,
+        timeout_s=60,
+        index=actual_index,
+    )
+    report['step2_outbox_U_update'] = {'ok': ok2, 'latency_ms': lat2, 'version_from': v1, 'actual_index': actual_index, 'es': doc2}
 
     insert_outbox(conn, base_id, 3, cid_hex, 3, None)
     t0 = time.monotonic()
     del_ok, del_ms, last_del = False, 0, None
-    while (time.monotonic() - t0) < 30:
-        st, body = get_doc()
+    while (time.monotonic() - t0) < 60:
+        st, body = get_doc(actual_index)
         last_del = {'http': st, 'body': body}
         if st == 404 or (isinstance(body, dict) and body.get('found') is False):
             del_ok = True
@@ -140,7 +152,8 @@ def main():
     time.sleep(2)
     st_ids, ids_cnt = ids_search_count()
     report['step3_outbox_D_delete'] = {
-        'ok': bool(del_ok and st_ids == 200 and ids_cnt == 0),
+        # 必须要求 step1/step2 已成功落库并观测到，杜绝「从未写入成功导致天然 404」的假阳性
+        'ok': bool(ok1 and ok2 and del_ok and st_ids == 200 and ids_cnt == 0),
         'latency_ms': del_ms,
         'ids_search_http': st_ids,
         'ids_search_remaining': ids_cnt,

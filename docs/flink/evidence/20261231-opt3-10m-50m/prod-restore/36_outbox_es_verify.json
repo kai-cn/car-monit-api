@@ -1,0 +1,96 @@
+{
+  "tested_at": "2027-01-01 05:21:09+0800",
+  "chain": "search_sync_outbox -> OutboxRelay -> Kafka search-sync-v2-trail -> SearchSyncJob -> ES",
+  "cid": "8392a776b1f443e5b56c99833f696d55",
+  "doc_id": "trail:8392a776b1f443e5b56c99833f696d55",
+  "index": "trail-fitting-v2-202701",
+  "base_id": 1886128250420199424,
+  "note": "extime/entime 使用 Asia/Shanghai 字符串避免数值时间戳 -8h 重锚；观测超时 60s 覆盖 relay 30s 轮询 + sink 30s checkpoint flush",
+  "step1_outbox_U_insert": {
+    "ok": true,
+    "latency_ms": 20538.4,
+    "actual_index": "trail-fitting-v2-202701",
+    "es": {
+      "http": 200,
+      "body": {
+        "_index": "trail-fitting-v2-202701",
+        "_type": "_doc",
+        "_id": "trail:8392a776b1f443e5b56c99833f696d55",
+        "_version": 1886128250420199425,
+        "_seq_no": 695,
+        "_primary_term": 2,
+        "found": true,
+        "_source": {
+          "plate_norm": "赣A12345",
+          "extime": 1798752069000,
+          "envehicleid": "赣A12345",
+          "entime": 1798751469000,
+          "source_table": "trail",
+          "cid": "8392a776b1f443e5b56c99833f696d55"
+        }
+      }
+    }
+  },
+  "step2_outbox_U_update": {
+    "ok": true,
+    "latency_ms": 18722.4,
+    "version_from": 1886128250420199425,
+    "actual_index": "trail-fitting-v2-202701",
+    "es": {
+      "http": 200,
+      "body": {
+        "_index": "trail-fitting-v2-202701",
+        "_type": "_doc",
+        "_id": "trail:8392a776b1f443e5b56c99833f696d55",
+        "_version": 1886128250420199426,
+        "_seq_no": 696,
+        "_primary_term": 2,
+        "found": true,
+        "_source": {
+          "plate_norm": "赣A12346",
+          "extime": 1798752069000,
+          "envehicleid": "赣A12346",
+          "entime": 1798751469000,
+          "source_table": "trail",
+          "cid": "8392a776b1f443e5b56c99833f696d55"
+        }
+      }
+    }
+  },
+  "step3_outbox_D_delete": {
+    "ok": true,
+    "latency_ms": 4832.5,
+    "ids_search_http": 200,
+    "ids_search_remaining": 0,
+    "es": {
+      "http": 404,
+      "body": {
+        "_index": "trail-fitting-v2-202701",
+        "_type": "_doc",
+        "_id": "trail:8392a776b1f443e5b56c99833f696d55",
+        "found": false
+      }
+    }
+  },
+  "outbox_rows_status": [
+    {
+      "id": 1886128250420199425,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    },
+    {
+      "id": 1886128250420199426,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    },
+    {
+      "id": 1886128250420199427,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    }
+  ],
+  "all_ok": true
+}

@@ -1,0 +1,40 @@
+{
+  "all_ok": false,
+  "orphan_after": {
+    "snapshot:989900000000001": 404,
+    "fee:989900000000002": 404
+  },
+  "cases": [
+    {
+      "name": "snapshot",
+      "insert": {
+        "ok": true,
+        "ms": 1413.7
+      },
+      "update": {
+        "ok": false,
+        "ms": 0
+      },
+      "delete": {
+        "ok": true,
+        "ms": 978.4
+      }
+    },
+    {
+      "name": "fee",
+      "insert": {
+        "ok": true,
+        "ms": 1420.8
+      },
+      "update": {
+        "ok": true,
+        "ms": 823.3
+      },
+      "delete": {
+        "ok": true,
+        "ms": 978.1
+      }
+    }
+  ],
+  "dlq_topic_offsets_sum": 0
+}

@@ -1,0 +1,56 @@
+{
+  "verified_at": "2027-01-01 05:22:36+0800",
+  "pg_settings": {
+    "wal_level": "logical",
+    "full_page_writes": "on",
+    "max_wal_senders": "10",
+    "max_replication_slots": "10"
+  },
+  "replication_slot": "car_monit_search_sync_v2|true|1E/888A6110",
+  "es_health_http": 200,
+  "processes_alive": {
+    "search-sync": true,
+    "cdc": true,
+    "outbox": true,
+    "api": true,
+    "backend": true,
+    "front": true
+  },
+  "http_checks": {
+    "backend_captcha_9989": {
+      "url": "http://127.0.0.1:9989/captchaImage",
+      "codes": [
+        200
+      ],
+      "ok": true,
+      "sample": "{\"msg\":\"操作成功\",\"img\":\"/9j/4AAQSkZJRgABAgAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAA"
+    },
+    "front_root_8080": {
+      "url": "http://127.0.0.1:8080/",
+      "codes": [
+        200
+      ],
+      "ok": true,
+      "sample": "<!DOCTYPE html>\r\n<html lang=\"zh\">\r\n\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge,chrome=1\">\r\n    <meta name=\"renderer\" content=\"webkit\">\r\n    <meta name=\"viewport\" content=\"width=device-width,"
+    },
+    "front_proxy_dev_api": {
+      "url": "http://127.0.0.1:8080/dev-api/captchaImage",
+      "codes": [
+        200
+      ],
+      "ok": true,
+      "sample": "{\"msg\":\"操作成功\",\"img\":\"/9j/4AAQSkZJRgABAgAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAA"
+    },
+    "api_9902_internal": {
+      "url": "http://127.0.0.1:9902/api/v1/internal/base/snapshotflow/list?pageNum=1&pageSize=1&applyTime1=2025-11-30%2000:00:00&applyTime2=2025-11-30%2000:01:00",
+      "codes": [
+        200
+      ],
+      "ok": true,
+      "sample": "{\"total\":0,\"code\":200,\"msg\":\"查询成功\",\"rows\":[]}"
+    }
+  },
+  "oom_kill": 0,
+  "memory_current_bytes": 8499425280,
+  "all_ok": true
+}

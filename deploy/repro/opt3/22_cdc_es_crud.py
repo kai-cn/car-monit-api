@@ -121,9 +121,12 @@ for c in CASES:
     lsn0 = psql("SELECT pg_current_wal_insert_lsn();")
     t0 = time.monotonic()
     psql(f"INSERT INTO {c['table']} ({c['insert']}) VALUES ({c['insert_vals']});")
+    # 观测窗口设为 45s：EsBulkSink 仅在「新事件到达且距上次 flush >=1s」或「30s checkpoint」时 flush，
+    # 低流量孤立事件最坏需等待约一个 checkpoint 周期（30s）才落 ES，20s 超时会把仍在 buffer 的事件误判为丢失。
+    step_timeout_ms = 45000
     lat_ms, doc = 0, None
     k, v = c["insert_field"]
-    while (time.monotonic() - t0) * 1000 < 20000:
+    while (time.monotonic() - t0) * 1000 < step_timeout_ms:
         doc = find_doc(c["prefix"], c["doc_id"])
         if doc.get("found") and doc["source"].get(k) == v:
             lat_ms = round((time.monotonic() - t0) * 1000, 1)
@@ -137,9 +140,9 @@ for c in CASES:
     psql(f"UPDATE {c['table']} SET {c['update_set']} WHERE big_id={c['big_id']};")
     uk, uv = c["update_field"]
     u_ok, u_doc, u_lat = False, None, 0
-    while (time.monotonic() - t0) * 1000 < 20000:
+    while (time.monotonic() - t0) * 1000 < step_timeout_ms:
         u_doc = find_doc(c["prefix"], c["doc_id"])
-        if u_doc.get("found") and u_doc["source"].get(uk) == uv and u_doc.get("version", 0) > doc.get("version", 0):
+        if u_doc.get("found") and u_doc["source"].get(uk) == uv and u_doc.get("version", 0) > (doc or {}).get("version", 0):
             u_ok = True
             u_lat = round((time.monotonic() - t0) * 1000, 1)
             break
@@ -151,7 +154,7 @@ for c in CASES:
     t0 = time.monotonic()
     psql(f"DELETE FROM {c['table']} WHERE big_id={c['big_id']};")
     d_ok, d_lat, direct_st = False, 0, 200
-    while (time.monotonic() - t0) * 1000 < 20000:
+    while (time.monotonic() - t0) * 1000 < step_timeout_ms:
         d_doc = find_doc(c["prefix"], c["doc_id"])
         known_index = (u_doc or {}).get("index") or (doc or {}).get("index") or f"{c['prefix']}-{time.strftime('%Y%m')}"
         st_code, direct = http("GET", f"/{known_index}/_doc/{c['doc_id']}")

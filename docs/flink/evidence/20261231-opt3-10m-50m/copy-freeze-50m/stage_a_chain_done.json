@@ -1,0 +1,11 @@
+{
+  "finished_at": "2027-01-01 04:29:33",
+  "stages": [
+    "precheck",
+    "smoke",
+    "load",
+    "index_a",
+    "profile"
+  ],
+  "ok": true
+}

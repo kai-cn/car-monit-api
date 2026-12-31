@@ -1,0 +1,132 @@
+2026-12-31 23:10:00 [36] waiting for /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/stage_a_chain_done.json
+2026-12-31 23:59:09 [36] waiting for /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/stage_a_chain_done.json
+2027-01-01 01:09:26 [36] waiting for /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/stage_a_chain_done.json
+2027-01-01 04:29:57 [36] A 组装载链完成标记已出现，核验 smoke/load 结果
+precheck/load verified: {'fee': 50000000, 'fee_ext': 50000000, 'snapshot': 50000000, 'trail_total': 50000000, 'trail_target_leaves': 50000000, 'target': 50000000, 'pass': True}
+2027-01-01 04:29:57 [36] === 启动 33 A/B 三菜单基准 ===
+2027-01-01 04:29:57 === A 组基准开始（TAG=A_opt3_idx） ===
+2027-01-01 04:30:13 API ready=1
+[04:30:14] === S. 去 dim（ODS 字典）数据画像与样本自动发现 ===
+[04:30:20]   snapshot: count=50000000 range=['2025-09-02 00:00:35', '2025-11-29 02:12:02'] (6.0s)
+[04:30:26]   fee: count=50000000 range=['2025-09-02 00:01:06', '2025-11-29 02:11:10'] (6.0s)
+[04:30:29]   fee_ext: count=50000000 range=None (3.1s)
+[04:30:36]   trail: count=50000000 range=['2025-09-02 00:07:15.092000', '2025-11-29 02:56:31.326000'] (7.6s)
+[04:30:50]   热门门架={'gantry_id': 360, 'gantry_code': 'G006036028000620010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 116}
+[04:30:50]   典型门架={'gantry_id': 356, 'gantry_code': 'G006036028001020010', 'section_id': 58, 'section_code': '200R560010590000', 'section_name': '温厚', 'hour_count': 73}
+[04:33:03] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:34:25]   [cold] snapshot_time_90d: http=500 37.702s total=None
+[04:36:21]   [cold] snapshot_plate_90d: http=200 0.204s total=231
+[04:36:44]   [cold] snapshot_typ_gantry_section_90d: http=200 17.357s total=164003
+[04:39:40]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:41:15]   [cold] fee_plate_90d: http=200 0.514s total=282
+[04:41:20]   [cold] fee_typ_gantry_section_90d: http=500 0.017s total=None
+[04:41:25]   [cold] trackByCarNo_plate_90d: http=200 0.944s total=263
+[04:41:33]   [cold] fitting_time_7d: http=200 0.686s total=2853066
+[04:41:38]   [cold] fitting_envehicleid_like_90d: http=200 0.072s total=263
+[04:43:17]   [cold] fitting_envehicleid_likefrag_90d: http=500 46.297s total=None
+[04:47:10] === B. 1 万行导出实测 ===
+[04:47:21]   snapshot_export_typ_gantry_90d: http=200 10.942s
+[04:47:21]   fee_export_typ_gantry_90d: http=500 0.008s
+[04:47:21] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:47:31] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:47:35] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql attempt=1 异常: QueryCanceled: canceling statement due to statement timeout
+[04:49:35] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:49:35] === 完成，结果写入 /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/perf-A_opt3/A_opt3_idx-results.json ===
+2027-01-01 04:49:35 === A 组完成，停 API 并构建 B 组索引 ===
+[2027-01-01 04:49:40] 构建 B 组增量索引（doc 57 覆盖索引 + btree time + section + trgm GIN + 字典索引）
+{"tag": "index_b_flow_btree_and_dict", "finished_at": "2027-01-01 04:51:23", "elapsed_s": 103.186, "wal_delta_bytes": 118124, "wal_delta_mb": 0.113, "oom_kill": 0}
+[b_ix_trail_v3_plate_trgm] 目标 leaf 3 个: ['zdata_trail_fitting_v3_p202509', 'zdata_trail_fitting_v3_p202510', 'zdata_trail_fitting_v3_p202511']
+  child zdata_trail_fitting_v3_p202509: rc=0 59.44s
+  child zdata_trail_fitting_v3_p202510: rc=0 61.23s
+  child zdata_trail_fitting_v3_p202511: rc=0 56.56s
+[b_ix_trail_v3_plate_trgm] DONE wall=116.25s attached=14/3 valid=True wal=0.042MB -> /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/copy-freeze-50m/indexes-b/b_ix_trail_v3_plate_trgm.json
+{"tag": "index_b_trail_gin", "finished_at": "2027-01-01 04:53:20", "elapsed_s": 116.5, "wal_delta_bytes": 43969, "wal_delta_mb": 0.042, "oom_kill": 0}
+ix_opt2_flow_fee_gantry_time|2365 MB
+ix_opt2_flow_fee_plate_time|1937 MB
+ix_opt2_flow_fee_time|507 MB
+ix_opt2_flow_gantry_gantry_time|1934 MB
+ix_opt2_flow_gantry_plate_time|1937 MB
+ix_opt2_flow_gantry_section_time|1441 MB
+ix_opt2_flow_gantry_time|1552 kB
+ix_opt2_flow_gantry_time_btree|506 MB
+pk_opt2_flow_fee|1071 MB
+pk_opt2_flow_gantry|1071 MB
+uq_opt2_flow_fee_cid|1504 MB
+uq_opt2_flow_gantry_datauuid|1504 MB
+[2027-01-01 04:55:18] index_b 完成，oom_kill=0
+ods_lwzxsfsj_fee_records_01|232 kB|16 kB|280 kB|29|0|0.00
+ods_lwzxsfsj_fee_records_01|10 GB|7383 MB|17 GB|1315820|1315790|100.00
+ods_lwzxsfsj_fee_records_01_ext|25 GB|1071 MB|26 GB|3333376|3333334|100.00
+ods_rt_szdn_snapshot_flow_addcode|120 kB|16 kB|168 kB|15|0|0.00
+ods_rt_szdn_snapshot_flow_addcode|11 GB|8394 MB|19 GB|1471352|1471293|100.00
+zdata_trail_fitting_v3_p202509|8088 MB|2985 MB|11 GB|1035327|1035293|100.00
+zdata_trail_fitting_v3_p202510|8651 MB|3200 MB|12 GB|1107264|1107210|100.00
+zdata_trail_fitting_v3_p202511|7809 MB|2882 MB|10 GB|999550|999522|100.00
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         256G  118G  136G  47% /
+2027-01-01 04:55:18 === 启动 API 跑 B 组基准（TAG=B_doc57_idx） ===
+2027-01-01 04:55:30 API ready=1
+[04:55:31] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:55:41]   [cold] snapshot_time_90d: http=200 5.854s total=50000000
+[04:56:00]   [cold] snapshot_plate_90d: http=200 0.058s total=231
+[04:56:04]   [cold] snapshot_typ_gantry_section_90d: http=200 0.127s total=164003
+[04:57:10]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:58:45]   [cold] fee_plate_90d: http=200 0.460s total=282
+[04:58:50]   [cold] fee_typ_gantry_section_90d: http=500 0.016s total=None
+[04:58:55]   [cold] trackByCarNo_plate_90d: http=200 0.835s total=263
+[04:59:03]   [cold] fitting_time_7d: http=200 0.609s total=2853066
+[04:59:08]   [cold] fitting_envehicleid_like_90d: http=200 0.051s total=263
+[04:59:12]   [cold] fitting_envehicleid_likefrag_90d: http=200 0.303s total=512
+[04:59:13] === B. 1 万行导出实测 ===
+[04:59:25]   snapshot_export_typ_gantry_90d: http=200 12.360s
+[04:59:25]   fee_export_typ_gantry_90d: http=500 0.012s
+[04:59:25] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:59:25] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:59:25] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:59:25] === 完成，结果写入 /workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/perf-B_doc57_idx/B_doc57_idx-results.json ===
+2027-01-01 04:59:25 === 生成 A/B/doc57 对比表 ===
+2027-01-01 04:59:30 === A/B 基准全部完成 ===
+2027-01-01 04:59:30 [36] 33 退出 rc=0
+2027-01-01 04:59:30 [36] === 启动 34 生产配置与全链路恢复 ===
+2027-01-01 04:59:30 === stage pg: 重建 cmt-pg18 为 logical + full_page_writes=on ===
+2027-01-01 04:59:39 PG 恢复参数: {'wal_level': 'logical', 'full_page_writes': 'on', 'max_wal_senders': '10', 'max_replication_slots': '10', 'autovacuum': 'on'}
+2027-01-01 04:59:39 恢复 10 个 10M 临时摘除的 ODS 索引（IF NOT EXISTS 幂等）
+2027-01-01 04:59:39   index ok (0.0s): CREATE INDEX IF NOT EXISTS ix_opt2_flow_fee_plate_time ON jl_data01.ods_lwzxsfsj_fee_records_01
+2027-01-01 04:59:39   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_fee_cid ON jl_data01.ods_lwzxsfsj_fee_records_01
+2027-01-01 04:59:39   index ok (0.1s): CREATE INDEX IF NOT EXISTS ix_opt2_flow_enter_plate_time ON jl_data01.ods_lwzxsfsj_fee_station_
+2027-01-01 04:59:39   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_enter_cid ON jl_data01.ods_lwzxsfsj_fee_station_
+2027-01-01 04:59:39   index ok (0.0s): CREATE INDEX IF NOT EXISTS ix_opt2_flow_exit_plate_time ON jl_data01.ods_lwzxsfsj_fee_station_e
+2027-01-01 04:59:39   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_exit_cid ON jl_data01.ods_lwzxsfsj_fee_station_e
+2027-01-01 04:59:40   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_gantry_datauuid ON jl_data01.ods_rt_szdn_snapsho
+2027-01-01 04:59:40   index ok (0.0s): CREATE INDEX IF NOT EXISTS ix_opt2_flow_gantry_plate_time ON jl_data01.ods_rt_szdn_snapshot_flo
+2027-01-01 04:59:40   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_prov_datauuid ON jl_data01.ods_rt_szdn_snapshot_
+2027-01-01 04:59:40   index ok (0.0s): CREATE UNIQUE INDEX IF NOT EXISTS uq_opt2_flow_station_datauuid ON jl_data01.ods_rt_szdn_snapsh
+2027-01-01 04:59:40 opt3 幂等索引脚本执行完成
+2027-01-01 04:59:40 已创建逻辑复制槽 car_monit_search_sync_v2
+2027-01-01 04:59:40 复制槽状态: car_monit_search_sync_v2|f|pgoutput|logical
+2027-01-01 04:59:40 === stage es: 启动原 cmt-es 容器（保留容器内索引数据） ===
+2027-01-01 04:59:56 ES 已就绪，v2 索引列表 HTTP=200
+2027-01-01 04:59:56 === stage kafka: 确认 search-sync topic 并初始化消费组位点到最新 ===
+2027-01-01 04:59:59 消费组 flink-search-sync-prod-final topic=search-sync-v2-flow reset-to-latest rc=0
+2027-01-01 05:00:01 消费组 flink-search-sync-prod-final topic=search-sync-v2-fee reset-to-latest rc=0
+2027-01-01 05:00:02 消费组 flink-search-sync-prod-final topic=search-sync-v2-trail reset-to-latest rc=0
+2027-01-01 05:00:03 === stage sync: 启动 SearchSync / CDC / OutboxRelay ===
+2027-01-01 05:00:06 start search-sync: pid=156520, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/search-sync.log
+2027-01-01 05:00:26 start cdc: pid=156685, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/cdc.log
+2027-01-01 05:00:44 start outbox: pid=156751, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/outbox-relay.log
+2027-01-01 05:00:52 sync 进程存活={'search-sync': True, 'cdc': True, 'outbox': True}, slot active=t, oom_kill=0
+2027-01-01 05:00:52 === stage apps: 启动 API 9902 / Backend 9989 / Front 8080 ===
+2027-01-01 05:00:55 start api: pid=156806, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/api-9902.log
+2027-01-01 05:01:06 api_internal: http=200 (10.3s)
+2027-01-01 05:01:19 start backend: pid=156978, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/backend-9989.log
+2027-01-01 05:05:19 backend_captcha: http=-1 (240.0s)
+2027-01-01 05:05:32 start front: pid=157551, log=/workspace/car-monit-api/docs/flink/evidence/20261231-opt3-10m-50m/prod-restore/logs/front-8080.log
+2027-01-01 05:05:57 front_index: http=200 (25.0s)
+2027-01-01 05:05:57 === stage verify: 生产参数、复制槽、同步进程、三端与代理实测 ===
+2027-01-01 05:06:09 最终核验结果: {"verified_at": "2027-01-01 05:06:09+0800", "pg_settings": {"wal_level": "logical", "full_page_writes": "on", "max_wal_senders": "10", "max_replication_slots": "10"}, "replication_slot": "car_monit_search_sync_v2|true|1E/88885A50", "es_health_http": 200, "processes_alive": {"search-sync": true, "cdc": true, "outbox": true, "api": true, "backend": false, "front": true}, "oom_kill": 0, "memory_current_bytes": 8589869056, "all_ok": false}
+2027-01-01 05:06:09 HTTP 实测: {"backend_captcha_9989": {"url": "http://127.0.0.1:9989/captchaImage", "codes": [-1, -1, -1], "ok": false, "sample": "URLError: <urlopen error [Errno 111] Connection refused>"}, "front_root_8080": {"url": "http://127.0.0.1:8080/", "codes": [200], "ok": true, "sample": "<!DOCTYPE html>\r\n<html lang=\"zh\">\r\n\r\n<head>\r\n    <meta charset=\"utf-8\">\r\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge,chrome=1\">\r\n    <meta name=\"renderer\" content=\"webkit\">\r\n    <meta name=\"viewport\" content=\"width=device-width,"}, "front_proxy_dev_api": {"url": "http://127.0.0.1:8080/dev-api/captchaImage", "codes": [500, 500, 500], "ok": false, "sample": "Proxy error: Could not proxy request /captchaImage from 127.0.0.1:8080 to http://127.0.0.1:9989 (ECONNREFUSED)."}, "api_9902_internal": {"url": "http://127.0.0.1:9902/api/v1/internal/base/snapshotflow/list?pageNum=1&pageSize=1&applyTime1=2025-11-30%2000:00:00&applyTime2=2025-11-30%2000:01:00", "codes": [200], "ok": true, "sample": "{\"total\":0,\"code\":200,\"msg\":\"查询成功\",\"rows\":[]}"}}
+2027-01-01 05:06:09 [36] 34 退出 rc=1

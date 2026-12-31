@@ -1,0 +1,21 @@
+{
+  "resets": [
+    {
+      "topic": "search-sync-v2-flow",
+      "rc": 0,
+      "out": "\nGROUP                          TOPIC                          PARTITION  NEW-OFFSET     flink-search-sync-prod-final   search-sync-v2-flow            1          16122          flink-search-sync-prod-final   search-sync-v2-flow            0          16456          flink-search-sync-prod-final   search-sync-v2-flow            3          16431          flink-search-sync-prod-final   search-sync-v2-flow            2          16622          "
+    },
+    {
+      "topic": "search-sync-v2-fee",
+      "rc": 0,
+      "out": "\nGROUP                          TOPIC                          PARTITION  NEW-OFFSET     flink-search-sync-prod-final   search-sync-v2-fee             1          11861          flink-search-sync-prod-final   search-sync-v2-fee             0          11749          flink-search-sync-prod-final   search-sync-v2-fee             3          11759          flink-search-sync-prod-final   search-sync-v2-fee             2          11677          "
+    },
+    {
+      "topic": "search-sync-v2-trail",
+      "rc": 0,
+      "out": "\nGROUP                          TOPIC                          PARTITION  NEW-OFFSET     flink-search-sync-prod-final   search-sync-v2-trail           1          1061709        flink-search-sync-prod-final   search-sync-v2-trail           0          1059671        flink-search-sync-prod-final   search-sync-v2-trail           3          1060878        flink-search-sync-prod-final   search-sync-v2-trail           2          1058784        "
+    }
+  ],
+  "describe_rc": 0,
+  "describe": "\nGROUP                        TOPIC                PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID\nflink-search-sync-prod-final search-sync-v2-flow  1          16122           16122           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-flow  0          16456           16456           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-flow  3          16431           16431           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-flow  2          16622           16622           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-trail 1          1061709         1061709         0               -               -               -\nflink-search-sync-prod-final search-sync-v2-fee   1          11861           11861           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-trail 0          1059671         1059671         0               -               -               -\nflink-search-sync-prod-final search-sync-v2-fee   0          11749           11749           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-trail 3          1060878         1060878         0               -               -               -\nflink-search-sync-prod-final search-sync-v2-fee   3          11759           11759           0               -               -               -\nflink-search-sync-prod-final search-sync-v2-trail 2          1058784         1058784         0               -               -               -\nflink-search-sync-prod-final search-sync-v2-fee   2          11677           11677           0               -               -               -\nConsumer group 'flink-search-sync-prod-final' has no active members.\n"
+}

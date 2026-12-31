@@ -1,0 +1,9 @@
+{
+  "fee": 50000000,
+  "fee_ext": 50000000,
+  "snapshot": 50000000,
+  "trail_total": 50000000,
+  "trail_target_leaves": 50000000,
+  "target": 50000000,
+  "pass": true
+}

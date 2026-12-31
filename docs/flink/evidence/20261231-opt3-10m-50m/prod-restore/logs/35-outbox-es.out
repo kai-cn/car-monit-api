@@ -1,0 +1,39 @@
+{
+  "tested_at": "2027-01-01 05:15:28+0800",
+  "chain": "search_sync_outbox -> OutboxRelay -> Kafka search-sync-v2-trail -> SearchSyncJob -> ES",
+  "cid": "8c1a14b2210e41bf8461535674a1e245",
+  "doc_id": "trail:8c1a14b2210e41bf8461535674a1e245",
+  "index": "trail-fitting-v2-202701",
+  "base_id": 0,
+  "outbox_rows_status": [
+    {
+      "id": 1,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    },
+    {
+      "id": 2,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    },
+    {
+      "id": 3,
+      "status": 1,
+      "retry_count": 0,
+      "last_error": null
+    }
+  ],
+  "all_ok": false,
+  "steps_ok": {
+    "step1_outbox_U_insert": false,
+    "step2_outbox_U_update": false,
+    "step3_outbox_D_delete": true
+  },
+  "latencies_ms": {
+    "insert": 30223.8,
+    "update": 30198.4,
+    "delete": 1.6
+  }
+}

@@ -1,0 +1,639 @@
+05:01:20,671 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.5.38
+05:01:20,674 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Here is a list of configurators discovered as a service, by rank: 
+05:01:20,674 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+05:01:20,674 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+05:01:20,675 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+05:01:20,681 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+05:01:20,681 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+05:01:20,681 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+05:01:20,682 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+05:01:20,683 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar/!BOOT-INF/classes/!/logback.xml]
+05:01:20,779 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute not set or set to unrecognized value.
+05:01:20,783 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs" substituted for "${LOG_PATH:-/home/ruoyi/logs}"
+05:01:20,786 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.log" substituted for "${log.path}/sys-info.log"
+05:01:20,786 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-info.%d{yyyy-MM-dd}.%i.log"
+05:01:20,786 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.log" substituted for "${log.path}/sys-error.log"
+05:01:20,787 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-error.%d{yyyy-MM-dd}.%i.log"
+05:01:20,787 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.log" substituted for "${log.path}/sys-slow.log"
+05:01:20,787 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-slow.%d{yyyy-MM-dd}.log"
+05:01:20,787 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.log" substituted for "${log.path}/sys-user.log"
+05:01:20,787 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-user.%d{yyyy-MM-dd}.log"
+05:01:20,788 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+05:01:20,788 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+05:01:20,794 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:01:20,795 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{20} - %msg%n" substituted for "${log.console.pattern}"
+05:01:20,829 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+05:01:20,829 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+05:01:20,829 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+05:01:20,830 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_info]
+05:01:20,830 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:01:20,832 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.log" substituted for "${log.path}/sys-info.log"
+05:01:20,834 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-info.%d{yyyy-MM-dd}.%i.log"
+05:01:20,839 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@2144665602 - No compression will be used
+05:01:20,842 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@2144665602 - Will use the pattern /home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log for the active file
+05:01:20,842 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:01:20,862 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log'.
+05:01:20,862 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Roll-over at midnight.
+05:01:20,864 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Setting initial period to 2026-12-31T07:59:53.088Z
+05:01:20,864 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:01:20,864 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:01:20,864 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:01:20,866 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:01:20,866 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:01:20,870 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Active log file name: /home/ruoyi/logs/sys-info.log
+05:01:20,872 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Setting currentFileLength to 13715 for /home/ruoyi/logs/sys-info.log
+05:01:20,872 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - File property is set to [/home/ruoyi/logs/sys-info.log]
+05:01:20,873 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_error]
+05:01:20,873 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:01:20,873 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.log" substituted for "${log.path}/sys-error.log"
+05:01:20,873 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-error.%d{yyyy-MM-dd}.%i.log"
+05:01:20,873 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@810267739 - No compression will be used
+05:01:20,874 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@810267739 - Will use the pattern /home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log for the active file
+05:01:20,874 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:01:20,874 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log'.
+05:01:20,874 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Roll-over at midnight.
+05:01:20,874 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Setting initial period to 2026-12-30T05:20:47.481Z
+05:01:20,874 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:01:20,874 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:01:20,874 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:01:20,874 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:01:20,874 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:01:20,875 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Active log file name: /home/ruoyi/logs/sys-error.log
+05:01:20,875 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Setting currentFileLength to 8886 for /home/ruoyi/logs/sys-error.log
+05:01:20,875 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - File property is set to [/home/ruoyi/logs/sys-error.log]
+05:01:20,875 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_slow]
+05:01:20,875 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:01:20,875 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.log" substituted for "${log.path}/sys-slow.log"
+05:01:20,875 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-slow.%d{yyyy-MM-dd}.log"
+05:01:20,875 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@633240419 - No compression will be used
+05:01:20,875 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@633240419 - Will use the pattern /home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log for the active file
+05:01:20,876 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log'.
+05:01:20,876 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+05:01:20,876 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2026-12-30T05:20:19.290Z
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:01:20,877 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - Active log file name: /home/ruoyi/logs/sys-slow.log
+05:01:20,877 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - File property is set to [/home/ruoyi/logs/sys-slow.log]
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [sys-user]
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.log" substituted for "${log.path}/sys-user.log"
+05:01:20,877 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-user.%d{yyyy-MM-dd}.log"
+05:01:20,877 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@685558284 - No compression will be used
+05:01:20,877 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@685558284 - Will use the pattern /home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log for the active file
+05:01:20,878 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log'.
+05:01:20,878 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+05:01:20,880 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2026-12-31T07:59:53.053Z
+05:01:20,880 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:01:20,880 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:01:20,880 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - Active log file name: /home/ruoyi/logs/sys-user.log
+05:01:20,880 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - File property is set to [/home/ruoyi/logs/sys-user.log]
+05:01:20,881 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi] to INFO
+05:01:20,882 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi] to false
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[com.ruoyi]
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_info] to Logger[com.ruoyi]
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_error] to Logger[com.ruoyi]
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to INFO
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to false
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.TraceIdFilter]
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to INFO
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to false
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.SqlLogInterceptor]
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework] to WARN
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.mybatis] to INFO
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.alibaba.druid] to WARN
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_info] to Logger[ROOT]
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_error] to Logger[ROOT]
+05:01:20,883 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [sys-user] to INFO
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [sys-user] to Logger[sys-user]
+05:01:20,883 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@45d84a20 - End of configuration.
+05:01:20,884 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@52f27fbd - Registering current configuration as safe fallback point
+05:01:20,884 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 203 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+05:01:21,237 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:01:21,237 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:01:21,237 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:01:21,237 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:01:21,239 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:01:21,239 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:01:21,239 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:01:21,239 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+Application Version: 3.8.7
+Spring Boot Version: 4.1.2
+05:01:21.271 [background-preinit] INFO  [] o.h.v.i.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+05:01:21.309 [main] INFO  [] c.r.RuoYiApplication - Starting RuoYiApplication using Java 21.0.13.1 with PID 156978 (/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar started by root in /workspace/car-monit-backend)
+05:01:21.310 [main] DEBUG [] c.r.RuoYiApplication - Running with Spring Boot v4.1.2, Spring v7.0.10
+05:01:21.310 [main] INFO  [] c.r.RuoYiApplication - The following 1 profile is active: "druid"
+05:01:22.998 [main] WARN  [] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'spring.datasource.dynamic-com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [forestBeanProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+05:01:23.308 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpBaseInfoApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpBaseInfoApiService' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeGantryFusion01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeGantryFusion01Service' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeRecords01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeRecords01Service' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeStationExit01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeStationExit01Service' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsRtSzdnSnapshotFlowAddcodeService' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsRtSzdnSnapshotFlowAddcodeService' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpSysUtilApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpSysUtilApiService' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'IHenDaApi' and Proxy of 'com.ruoyi.base.service.forest.IHenDaApi' client interface
+05:01:23.309 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'roadPathApi' and Proxy of 'com.ruoyi.base.service.forest.RoadPathApi' client interface
+05:01:23.310 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'fileApi' and Proxy of 'com.ruoyi.system.service.forest.FileApi' client interface
+05:01:23.607 [main] INFO  [] o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-9989"]
+05:01:23.609 [main] INFO  [] o.a.c.c.StandardService - Starting service [Tomcat]
+05:01:23.609 [main] INFO  [] o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+05:01:23.667 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - 
+╔══════════════════════════════════════════════════════════
+║ 【监控组件】监控系统已启动
+║  慢SQL阈值: 1000 ms
+║  慢方法阈值: 500 ms
+║  TraceId请求头: X-Trace-Id
+╚══════════════════════════════════════════════════════════
+05:01:23.670 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件]TraceIdFilter已注册，优先级=1，拦截路径=/*
+05:01:24.159 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 初始化完成
+05:01:24.160 [main] DEBUG [] c.r.f.s.f.JwtAuthenticationTokenFilter - Filter 'jwtAuthenticationTokenFilter' configured for use
+05:01:24.160 [main] DEBUG [] c.r.f.f.BigScreenResponseFilter - Filter 'bigScreenResponseFilter' configured for use
+05:01:24.738 [main] INFO  [] c.r.c.c.SnowflakeIdConfig - snowflake ready (backend): worker_id=1 epoch_ms=1704067200000 max_backwards_ms=5
+05:01:25.417 [main] WARN  [] c.b.m.c.m.TableInfoHelper - Can not find table primary key in Class: "com.ruoyi.base.domain.ZdataTrailFitting".
+05:01:25.417 [main] WARN  [] c.b.m.c.i.DefaultSqlInjector - class com.ruoyi.base.domain.ZdataTrailFitting Not found @TableId annotation, Cannot use Mybatis-Plus 'xxById' Method.
+05:01:28.135 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==>  Preparing: select config_id, config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark from sys_config
+05:01:28.277 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==> Parameters: 
+05:01:28.284 [main] ERROR [] c.r.c.c.m.AlertEngine - [数据库告警] 数据源: com.ruoyi.system.mapper.SysConfigMapper.selectConfigList, 错误: null, TraceId: NO_TRACE_ID
+05:01:28.361 [main] WARN  [] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'sysConfigController': Unsatisfied dependency expressed through field 'configService': Error creating bean with name 'sysConfigServiceImpl': Invocation of init method failed
+05:01:28.383 [main] INFO  [] o.a.c.c.StandardService - Stopping service [Tomcat]
+05:01:28.384 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 已销毁
+05:01:28.408 [main] ERROR [] o.s.b.SpringApplication - Application run failed
+org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'sysConfigController': Unsatisfied dependency expressed through field 'configService': Error creating bean with name 'sysConfigServiceImpl': Invocation of init method failed
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:767)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.inject(AutowiredAnnotationBeanPostProcessor.java:748)
+	at org.springframework.beans.factory.annotation.InjectionMetadata.inject(InjectionMetadata.java:146)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.postProcessProperties(AutowiredAnnotationBeanPostProcessor.java:493)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.populateBean(AbstractAutowireCapableBeanFactory.java:1442)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:600)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342)
+	at com.ruoyi.RuoYiApplication.main(RuoYiApplication.java:18)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:94)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:52)
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:28)
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'sysConfigServiceImpl': Invocation of init method failed
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeInitialization(InitDestroyAnnotationBeanPostProcessor.java:220)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.applyBeanPostProcessorsBeforeInitialization(AbstractAutowireCapableBeanFactory.java:424)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1807)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
+	at org.springframework.beans.factory.config.DependencyDescriptor.resolveCandidate(DependencyDescriptor.java:229)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1769)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1658)
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.resolveFieldValue(AutowiredAnnotationBeanPostProcessor.java:764)
+	... 27 common frames omitted
+Caused by: org.springframework.jdbc.BadSqlGrammarException: 
+### Error querying database.  Cause: org.postgresql.util.PSQLException: ERROR: relation "sys_config" does not exist
+  Position: 134
+### The error may exist in URL [jar:nested:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar/!BOOT-INF/lib/ruoyi-system-3.8.7.jar!/mapper/system/SysConfigMapper.xml]
+### The error may involve com.ruoyi.system.mapper.SysConfigMapper.selectConfigList-Inline
+### The error occurred while setting parameters
+### SQL: select config_id, config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark    from sys_config
+### Cause: org.postgresql.util.PSQLException: ERROR: relation "sys_config" does not exist
+  Position: 134
+; bad SQL grammar []
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:244)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:102)
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:95)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:362)
+	at jdk.proxy2/jdk.proxy2.$Proxy129.selectList(Unknown Source)
+	at org.mybatis.spring.SqlSessionTemplate.selectList(SqlSessionTemplate.java:209)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.executeForMany(MybatisMapperMethod.java:210)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperMethod.execute(MybatisMapperMethod.java:84)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy$PlainMethodInvoker.invoke(MybatisMapperProxy.java:161)
+	at com.baomidou.mybatisplus.core.override.MybatisMapperProxy.invoke(MybatisMapperProxy.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy245.selectConfigList(Unknown Source)
+	at com.ruoyi.system.service.impl.SysConfigServiceImpl.init(SysConfigServiceImpl.java:40)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMethod.invoke(InitDestroyAnnotationBeanPostProcessor.java:453)
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeInitMethods(InitDestroyAnnotationBeanPostProcessor.java:397)
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeInitialization(InitDestroyAnnotationBeanPostProcessor.java:217)
+	... 39 common frames omitted
+Caused by: org.postgresql.util.PSQLException: ERROR: relation "sys_config" does not exist
+  Position: 134
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:533)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:449)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:197)
+	at org.postgresql.jdbc.PgPreparedStatement.execute(PgPreparedStatement.java:183)
+	at com.alibaba.druid.filter.FilterChainImpl.preparedStatement_execute(FilterChainImpl.java:3462)
+	at com.alibaba.druid.filter.FilterEventAdapter.preparedStatement_execute(FilterEventAdapter.java:434)
+	at com.alibaba.druid.filter.FilterChainImpl.preparedStatement_execute(FilterChainImpl.java:3460)
+	at com.alibaba.druid.proxy.jdbc.PreparedStatementProxyImpl.execute(PreparedStatementProxyImpl.java:158)
+	at com.alibaba.druid.pool.DruidPooledPreparedStatement.execute(DruidPooledPreparedStatement.java:483)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.apache.ibatis.logging.jdbc.PreparedStatementLogger.invoke(PreparedStatementLogger.java:58)
+	at jdk.proxy3/jdk.proxy3.$Proxy249.execute(Unknown Source)
+	at org.apache.ibatis.executor.statement.PreparedStatementHandler.query(PreparedStatementHandler.java:65)
+	at org.apache.ibatis.executor.statement.RoutingStatementHandler.query(RoutingStatementHandler.java:80)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.apache.ibatis.plugin.Plugin.invoke(Plugin.java:61)
+	at jdk.proxy2/jdk.proxy2.$Proxy247.query(Unknown Source)
+	at org.apache.ibatis.executor.SimpleExecutor.doQuery(SimpleExecutor.java:65)
+	at org.apache.ibatis.executor.BaseExecutor.queryFromDatabase(BaseExecutor.java:336)
+	at org.apache.ibatis.executor.BaseExecutor.query(BaseExecutor.java:158)
+	at org.apache.ibatis.executor.CachingExecutor.query(CachingExecutor.java:110)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.apache.ibatis.plugin.Invocation.proceed(Invocation.java:61)
+	at com.ruoyi.common.core.monitor.SqlLogInterceptor.intercept(SqlLogInterceptor.java:122)
+	at org.apache.ibatis.plugin.Plugin.invoke(Plugin.java:59)
+	at jdk.proxy2/jdk.proxy2.$Proxy246.query(Unknown Source)
+	at com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor.intercept(MybatisPlusInterceptor.java:79)
+	at org.apache.ibatis.plugin.Plugin.invoke(Plugin.java:59)
+	at jdk.proxy2/jdk.proxy2.$Proxy246.query(Unknown Source)
+	at org.apache.ibatis.session.defaults.DefaultSqlSession.selectList(DefaultSqlSession.java:154)
+	at org.apache.ibatis.session.defaults.DefaultSqlSession.selectList(DefaultSqlSession.java:147)
+	at org.apache.ibatis.session.defaults.DefaultSqlSession.selectList(DefaultSqlSession.java:142)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:348)
+	... 52 common frames omitted
+05:14:43,188 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.5.38
+05:14:43,190 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Here is a list of configurators discovered as a service, by rank: 
+05:14:43,190 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+05:14:43,190 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+05:14:43,191 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+05:14:43,195 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+05:14:43,195 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+05:14:43,196 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+05:14:43,197 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+05:14:43,197 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar/!BOOT-INF/classes/!/logback.xml]
+05:14:43,289 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute not set or set to unrecognized value.
+05:14:43,293 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs" substituted for "${LOG_PATH:-/home/ruoyi/logs}"
+05:14:43,296 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.log" substituted for "${log.path}/sys-info.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-info.%d{yyyy-MM-dd}.%i.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.log" substituted for "${log.path}/sys-error.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-error.%d{yyyy-MM-dd}.%i.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.log" substituted for "${log.path}/sys-slow.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-slow.%d{yyyy-MM-dd}.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.log" substituted for "${log.path}/sys-user.log"
+05:14:43,297 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-user.%d{yyyy-MM-dd}.log"
+05:14:43,298 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+05:14:43,298 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+05:14:43,304 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:14:43,305 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{20} - %msg%n" substituted for "${log.console.pattern}"
+05:14:43,340 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+05:14:43,340 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+05:14:43,340 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+05:14:43,341 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_info]
+05:14:43,341 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:14:43,343 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.log" substituted for "${log.path}/sys-info.log"
+05:14:43,345 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-info.%d{yyyy-MM-dd}.%i.log"
+05:14:43,351 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@2144665602 - No compression will be used
+05:14:43,354 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@2144665602 - Will use the pattern /home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log for the active file
+05:14:43,354 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:14:43,375 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-info.%d{yyyy-MM-dd}.%i.log'.
+05:14:43,375 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Roll-over at midnight.
+05:14:43,376 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Setting initial period to 2026-12-31T21:01:28.383Z
+05:14:43,376 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:14:43,376 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:14:43,376 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@533bda92 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:14:43,378 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:14:43,378 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:14:43,383 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Active log file name: /home/ruoyi/logs/sys-info.log
+05:14:43,385 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - Setting currentFileLength to 4290 for /home/ruoyi/logs/sys-info.log
+05:14:43,385 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_info] - File property is set to [/home/ruoyi/logs/sys-info.log]
+05:14:43,386 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_error]
+05:14:43,386 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:14:43,386 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.log" substituted for "${log.path}/sys-error.log"
+05:14:43,386 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log" substituted for "${log.path}/sys-error.%d{yyyy-MM-dd}.%i.log"
+05:14:43,386 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@810267739 - No compression will be used
+05:14:43,386 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@810267739 - Will use the pattern /home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log for the active file
+05:14:43,386 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:14:43,387 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-error.%d{yyyy-MM-dd}.%i.log'.
+05:14:43,387 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Roll-over at midnight.
+05:14:43,387 |-INFO in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Setting initial period to 2026-12-31T21:01:28.409Z
+05:14:43,387 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:14:43,387 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:14:43,387 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@723ca036 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:14:43,387 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:14:43,387 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:14:43,388 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Active log file name: /home/ruoyi/logs/sys-error.log
+05:14:43,388 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - Setting currentFileLength to 11932 for /home/ruoyi/logs/sys-error.log
+05:14:43,388 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_error] - File property is set to [/home/ruoyi/logs/sys-error.log]
+05:14:43,388 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [file_slow]
+05:14:43,388 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:14:43,388 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.log" substituted for "${log.path}/sys-slow.log"
+05:14:43,388 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-slow.%d{yyyy-MM-dd}.log"
+05:14:43,388 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@633240419 - No compression will be used
+05:14:43,388 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@633240419 - Will use the pattern /home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log for the active file
+05:14:43,389 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-slow.%d{yyyy-MM-dd}.log'.
+05:14:43,389 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+05:14:43,389 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2026-12-31T21:01:28.283Z
+05:14:43,389 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:14:43,389 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:14:43,390 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - Active log file name: /home/ruoyi/logs/sys-slow.log
+05:14:43,390 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[file_slow] - File property is set to [/home/ruoyi/logs/sys-slow.log]
+05:14:43,390 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [sys-user]
+05:14:43,390 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+05:14:43,390 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.log" substituted for "${log.path}/sys-user.log"
+05:14:43,390 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log" substituted for "${log.path}/sys-user.%d{yyyy-MM-dd}.log"
+05:14:43,390 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@685558284 - No compression will be used
+05:14:43,390 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@685558284 - Will use the pattern /home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log for the active file
+05:14:43,390 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern '/home/ruoyi/logs/sys-user.%d{yyyy-MM-dd}.log'.
+05:14:43,390 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+05:14:43,391 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2026-12-31T07:59:53.053Z
+05:14:43,391 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+05:14:43,391 |-INFO in ch.qos.logback.core.model.processor.ModelInterpretationContext@3f4faf53 - value "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36}:%L - %msg%n" substituted for "${log.pattern}"
+05:14:43,391 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - Active log file name: /home/ruoyi/logs/sys-user.log
+05:14:43,391 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[sys-user] - File property is set to [/home/ruoyi/logs/sys-user.log]
+05:14:43,392 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi] to INFO
+05:14:43,393 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi] to false
+05:14:43,393 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[com.ruoyi]
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_info] to Logger[com.ruoyi]
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_error] to Logger[com.ruoyi]
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to INFO
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi.common.core.monitor.TraceIdFilter] to false
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.TraceIdFilter]
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to INFO
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.ruoyi.common.core.monitor.SqlLogInterceptor] to false
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_slow] to Logger[com.ruoyi.common.core.monitor.SqlLogInterceptor]
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework] to WARN
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.mybatis] to INFO
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.alibaba.druid] to WARN
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_info] to Logger[ROOT]
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [file_error] to Logger[ROOT]
+05:14:43,394 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [sys-user] to INFO
+05:14:43,394 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [sys-user] to Logger[sys-user]
+05:14:43,395 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@45d84a20 - End of configuration.
+05:14:43,395 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@52f27fbd - Registering current configuration as safe fallback point
+05:14:43,395 |-INFO in ch.qos.logback.classic.util.ContextInitializer@2a693f59 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 199 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+05:14:43,736 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:14:43,737 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:14:43,737 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:14:43,737 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@5c84624f - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+05:14:43,738 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+05:14:43,739 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+05:14:43,739 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+05:14:43,739 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@63034ed1 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+Application Version: 3.8.7
+Spring Boot Version: 4.1.2
+05:14:43.770 [background-preinit] INFO  [] o.h.v.i.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+05:14:43.805 [main] INFO  [] c.r.RuoYiApplication - Starting RuoYiApplication using Java 21.0.13.1 with PID 158773 (/workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar started by root in /workspace/car-monit-backend)
+05:14:43.805 [main] DEBUG [] c.r.RuoYiApplication - Running with Spring Boot v4.1.2, Spring v7.0.10
+05:14:43.806 [main] INFO  [] c.r.RuoYiApplication - The following 1 profile is active: "druid"
+05:14:45.261 [main] WARN  [] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker - Bean 'spring.datasource.dynamic-com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties' of type [com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [forestBeanProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+05:14:45.570 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpBaseInfoApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpBaseInfoApiService' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeGantryFusion01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeGantryFusion01Service' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeRecords01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeRecords01Service' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsLwzxsfsjFeeStationExit01Service' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsLwzxsfsjFeeStationExit01Service' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpOdsRtSzdnSnapshotFlowAddcodeService' and Proxy of 'com.ruoyi.base.service.forest.HttpOdsRtSzdnSnapshotFlowAddcodeService' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'httpSysUtilApiService' and Proxy of 'com.ruoyi.base.service.forest.HttpSysUtilApiService' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'IHenDaApi' and Proxy of 'com.ruoyi.base.service.forest.IHenDaApi' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'roadPathApi' and Proxy of 'com.ruoyi.base.service.forest.RoadPathApi' client interface
+05:14:45.571 [main] INFO  [] c.d.f.s.ClassPathClientScanner - [Forest] Created Forest Client Bean with name 'fileApi' and Proxy of 'com.ruoyi.system.service.forest.FileApi' client interface
+05:14:45.861 [main] INFO  [] o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-9989"]
+05:14:45.862 [main] INFO  [] o.a.c.c.StandardService - Starting service [Tomcat]
+05:14:45.863 [main] INFO  [] o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+05:14:45.919 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - 
+╔══════════════════════════════════════════════════════════
+║ 【监控组件】监控系统已启动
+║  慢SQL阈值: 1000 ms
+║  慢方法阈值: 500 ms
+║  TraceId请求头: X-Trace-Id
+╚══════════════════════════════════════════════════════════
+05:14:45.923 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件]TraceIdFilter已注册，优先级=1，拦截路径=/*
+05:14:46.417 [main] INFO  [] c.r.c.c.f.TraceIdFilter - [链路追踪过滤器] 初始化完成
+05:14:46.418 [main] DEBUG [] c.r.f.s.f.JwtAuthenticationTokenFilter - Filter 'jwtAuthenticationTokenFilter' configured for use
+05:14:46.419 [main] DEBUG [] c.r.f.f.BigScreenResponseFilter - Filter 'bigScreenResponseFilter' configured for use
+05:14:47.032 [main] INFO  [] c.r.c.c.SnowflakeIdConfig - snowflake ready (backend): worker_id=1 epoch_ms=1704067200000 max_backwards_ms=5
+05:14:47.724 [main] WARN  [] c.b.m.c.m.TableInfoHelper - Can not find table primary key in Class: "com.ruoyi.base.domain.ZdataTrailFitting".
+05:14:47.724 [main] WARN  [] c.b.m.c.i.DefaultSqlInjector - class com.ruoyi.base.domain.ZdataTrailFitting Not found @TableId annotation, Cannot use Mybatis-Plus 'xxById' Method.
+05:14:50.409 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==>  Preparing: select config_id, config_name, config_key, config_value, config_type, create_by, create_time, update_by, update_time, remark from sys_config
+05:14:50.554 [main] DEBUG [] c.r.s.m.S.selectConfigList - ==> Parameters: 
+05:14:50.581 [main] DEBUG [] c.r.s.m.S.selectConfigList - <==      Total: 14
+05:14:51.040 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==>  Preparing: select dict_id, dict_name, dict_type, status, create_by, create_time, remark from sys_dict_type order by create_time desc
+05:14:51.042 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - ==> Parameters: 
+05:14:51.054 [main] DEBUG [] c.r.s.m.S.selectDictTypeAll - <==      Total: 53
+05:14:51.056 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.063 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_change(String)
+05:14:51.071 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 18
+05:14:51.106 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.107 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: status(String)
+05:14:51.108 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.109 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.110 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: menu_point(String)
+05:14:51.110 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.111 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.112 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: model_type(String)
+05:14:51.112 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+05:14:51.113 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.114 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: passstate(String)
+05:14:51.115 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.116 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.116 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_tfcj(String)
+05:14:51.117 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.118 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.118 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_change(String)
+05:14:51.120 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 27
+05:14:51.123 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.123 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle(String)
+05:14:51.124 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.125 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.125 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type(String)
+05:14:51.126 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 18
+05:14:51.128 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.128 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: comfirm_free_status(String)
+05:14:51.129 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.129 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.130 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: check_status(String)
+05:14:51.130 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.131 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.131 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: warning_rante(String)
+05:14:51.132 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+05:14:51.133 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.133 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_run_status(String)
+05:14:51.133 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.134 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.134 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: supplementary_status(String)
+05:14:51.135 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.136 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.136 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_access(String)
+05:14:51.136 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.137 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.137 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_type(String)
+05:14:51.138 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.139 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.139 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: boundary_gantry_type(String)
+05:14:51.139 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.140 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.140 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_virtual(String)
+05:14:51.141 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.142 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.142 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: gantry_direction(String)
+05:14:51.143 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+05:14:51.143 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.144 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_yhAutarky(String)
+05:14:51.144 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.145 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.145 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_authorized(String)
+05:14:51.146 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.147 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.147 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_category(String)
+05:14:51.148 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 12
+05:14:51.149 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.149 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_manager(String)
+05:14:51.150 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.151 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.151 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_maintenance(String)
+05:14:51.151 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.152 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.152 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: org_is_virtual(String)
+05:14:51.153 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.154 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.154 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: direction(String)
+05:14:51.154 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.155 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.155 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_color(String)
+05:14:51.157 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 9
+05:14:51.159 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.159 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: luduan_type(String)
+05:14:51.159 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 0
+05:14:51.160 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.160 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_except(String)
+05:14:51.161 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.161 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.162 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: plate_type(String)
+05:14:51.162 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.163 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.164 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_vehicle_old(String)
+05:14:51.164 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 6
+05:14:51.166 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.166 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: notice_type(String)
+05:14:51.167 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 1
+05:14:51.168 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.169 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: charge_type(String)
+05:14:51.169 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.170 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.171 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: run_type(String)
+05:14:51.171 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 5
+05:14:51.172 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.173 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: cardirection(String)
+05:14:51.173 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+05:14:51.174 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.174 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: pass_type(String)
+05:14:51.175 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.176 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.176 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: data_source(String)
+05:14:51.177 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.178 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.178 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_type_old(String)
+05:14:51.180 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 17
+05:14:51.181 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.181 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: car_color(String)
+05:14:51.182 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.183 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.183 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: escaped_type(String)
+05:14:51.184 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 6
+05:14:51.185 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.185 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_type(String)
+05:14:51.186 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.186 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.187 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: is_sf(String)
+05:14:51.187 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.188 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.189 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: flow_status(String)
+05:14:51.189 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 4
+05:14:51.190 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.190 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_show_hide(String)
+05:14:51.191 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.192 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.192 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_common_status(String)
+05:14:51.193 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.194 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.194 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_oper_type(String)
+05:14:51.195 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 9
+05:14:51.196 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.196 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_status(String)
+05:14:51.197 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.198 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.198 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_notice_type(String)
+05:14:51.199 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.200 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.200 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_yes_no(String)
+05:14:51.200 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.201 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.201 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_group(String)
+05:14:51.202 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.203 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.203 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_job_status(String)
+05:14:51.204 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.204 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.205 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_normal_disable(String)
+05:14:51.205 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 2
+05:14:51.206 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==>  Preparing: select dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, remark from sys_dict_data where status = '0' and dict_type = ? order by dict_sort asc
+05:14:51.206 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - ==> Parameters: sys_user_sex(String)
+05:14:51.207 [main] DEBUG [] c.r.s.m.S.selectDictDataByType - <==      Total: 3
+05:14:51.846 [main] INFO  [] o.q.c.SchedulerSignalerImpl - Initialized Scheduler Signaller of type: class org.quartz.core.SchedulerSignalerImpl
+05:14:51.847 [main] INFO  [] o.q.c.QuartzScheduler - Quartz Scheduler v2.5.2 created.
+05:14:51.847 [main] INFO  [] o.q.s.RAMJobStore - RAMJobStore initialized.
+05:14:51.848 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler meta-data: Quartz Scheduler (v2.5.2) 'quartzScheduler' with instanceId 'NON_CLUSTERED'
+  Scheduler class: 'org.quartz.core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'org.quartz.simpl.SimpleThreadPool' - with 10 threads.
+  Using job-store 'org.quartz.simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+05:14:51.848 [main] INFO  [] o.q.c.QuartzScheduler - JobFactory set to: org.springframework.scheduling.quartz.SpringBeanJobFactory@b9286ad
+05:14:51.859 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==>  Preparing: select job_id, job_name, job_group, invoke_target, cron_expression, misfire_policy, concurrent, status, create_by, create_time, remark from sys_job
+05:14:51.860 [main] DEBUG [] c.r.q.m.S.selectJobAll - ==> Parameters: 
+05:14:51.867 [main] DEBUG [] c.r.q.m.S.selectJobAll - <==      Total: 19
+05:14:52.133 [main] INFO  [] c.r.c.c.c.MonitorAutoConfiguration - [监控组件配置]
+  - 监控开关: enabled = true
+  - 慢SQL阈值: slow-sql-threshold = 1000ms
+  - 慢方法阈值: slow-method-threshold = 500ms
+  - TraceId请求头: trace-id-header = X-Trace-Id
+05:14:52.311 [main] INFO  [] c.b.m.s.MybatisPlusApplicationContextAware - Register ApplicationContext instances org.springframework.boot.web.server.servlet.context.AnnotationConfigServletWebServerApplicationContext@4aeaadc1
+05:14:52.693 [main] INFO  [] o.a.c.h.Http11NioProtocol - Starting ProtocolHandler ["http-nio-9989"]
+05:14:52.715 [main] INFO  [] o.q.c.QuartzScheduler - Scheduler quartzScheduler_$_NON_CLUSTERED started.
+05:14:52.721 [main] INFO  [] c.r.RuoYiApplication - Started RuoYiApplication in 9.27 seconds (process running for 9.863)
+(♥◠‿◠)ﾉﾞ  吉安东管理中心重点车辆监测平台启动成功   ლ(´ڡ`ლ)ﾞ  
+
+05:14:52.901 [http-nio-9989-exec-1] INFO  [] o.a.c.c.C.[.[.[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+05:14:52.919 [http-nio-9989-exec-1] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=ca96ff2c3be24fd69a740c97ca5b12d6
+05:14:53.610 [http-nio-9989-exec-1] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=691ms, TraceId=ca96ff2c3be24fd69a740c97ca5b12d6
+05:14:53.803 [http-nio-9989-exec-2] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=91e5ccae531e41a4a5b645c4bcf602f7
+05:14:53.837 [http-nio-9989-exec-2] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=35ms, TraceId=91e5ccae531e41a4a5b645c4bcf602f7
+05:14:53.844 [http-nio-9989-exec-3] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=271e763ce34148f586a9adf1ec272b35
+05:14:53.857 [http-nio-9989-exec-3] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=13ms, TraceId=271e763ce34148f586a9adf1ec272b35
+05:18:20.540 [http-nio-9989-exec-4] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=fd01000aa7024e1cadb34097a5dbaaf1
+05:18:20.550 [http-nio-9989-exec-4] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=10ms, TraceId=fd01000aa7024e1cadb34097a5dbaaf1
+05:18:20.577 [http-nio-9989-exec-6] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=d99f8a9c90f84f678f89eaac86ed79a0
+05:18:20.586 [http-nio-9989-exec-6] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=9ms, TraceId=d99f8a9c90f84f678f89eaac86ed79a0
+05:22:36.721 [http-nio-9989-exec-7] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=c4cd07c4fa874b58a6b0643c6e7978e6
+05:22:36.730 [http-nio-9989-exec-7] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=9ms, TraceId=c4cd07c4fa874b58a6b0643c6e7978e6
+05:22:36.735 [http-nio-9989-exec-8] DEBUG [] c.r.c.c.f.TraceIdFilter - [请求进入] Method=GET, Path=/captchaImage, IP=127.0.0.1, ContentType=null, TraceId=cf8cb44a1af4408e87705c87e8928ff1
+05:22:36.744 [http-nio-9989-exec-8] INFO  [] c.r.c.c.f.TraceIdFilter - [请求完成] Path=/captchaImage, Status=200, 耗时=9ms, TraceId=cf8cb44a1af4408e87705c87e8928ff1

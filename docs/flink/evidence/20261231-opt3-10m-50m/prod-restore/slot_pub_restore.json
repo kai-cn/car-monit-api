@@ -1,0 +1,6 @@
+{
+  "slot_info": "car_monit_search_sync_v2|f|pgoutput|logical",
+  "publications": [
+    "search_sync_v2_pub"
+  ]
+}

@@ -1,0 +1,1 @@
+{"partitions": [{"topic": "device-raw-data", "partition": 0, "offset": 34731721}, {"topic": "device-raw-data", "partition": 1, "offset": 34772696}, {"topic": "device-raw-data", "partition": 2, "offset": 34782396}, {"topic": "device-raw-data", "partition": 3, "offset": 34652848}], "version": 1}

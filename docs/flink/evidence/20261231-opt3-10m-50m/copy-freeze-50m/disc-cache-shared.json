@@ -1,0 +1,64 @@
+{
+  "counts": {
+    "snapshot": 50000000,
+    "fee": 50000000,
+    "fee_ext": 50000000,
+    "trail": 50000000
+  },
+  "ranges": {
+    "snapshot": [
+      "2025-09-02 00:00:35",
+      "2025-11-29 02:12:02"
+    ],
+    "fee": [
+      "2025-09-02 00:01:06",
+      "2025-11-29 02:11:10"
+    ],
+    "trail": [
+      "2025-09-02 00:07:15.092000",
+      "2025-11-29 02:56:31.326000"
+    ]
+  },
+  "samples": {
+    "trail_plate": "赣KPGXUE",
+    "hot_gantry": {
+      "gantry_id": 360,
+      "gantry_code": "G006036028000620010",
+      "section_id": 58,
+      "section_code": "200R560010590000",
+      "section_name": "温厚",
+      "hour_count": 116
+    },
+    "typical_gantry": {
+      "gantry_id": 356,
+      "gantry_code": "G006036028001020010",
+      "section_id": 58,
+      "section_code": "200R560010590000",
+      "section_name": "温厚",
+      "hour_count": 73
+    },
+    "snapshot_plate_color": 1,
+    "snapshot_car_type": 30,
+    "plate": "粤HZLC4S",
+    "plate2": "浙DGX2X9",
+    "plates_at_typical_top5": [
+      "赣FB54KH",
+      "鄂B2PN03",
+      "粤HZLC4S",
+      "粤ITKE13E",
+      "浙DGX2X9"
+    ],
+    "fee_plate": "浙BVTC5N",
+    "fee_plates_top5": [
+      "浙BVTC5N",
+      "浙CMCD67",
+      "浙AELN72",
+      "浙BTB2W6",
+      "浙CTH7DG"
+    ],
+    "fee_plate_color": "1",
+    "fee_trade_type": "1",
+    "trail_sample_cid": "b2486af179f13a6c25c5a391f8bf79dd",
+    "trail_entoll_code": "G60360124F0020"
+  }
+}

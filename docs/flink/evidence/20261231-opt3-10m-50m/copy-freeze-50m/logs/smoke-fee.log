@@ -1,0 +1,30 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2027-01-01 03:27:27.421 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 327 条，跳过无效 0 条
+2027-01-01 03:27:27.453 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1558 条，跳过无效 0 条
+2027-01-01 03:27:27.459 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 172 条，跳过无效 46 条
+2027-01-01 03:27:27.461 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1558 门架 / 327 收费站 / 172 服务区 / 88 路段
+2027-01-01 03:27:27.480 INFO  [main] DictionarySeeder - 真实 ODS 字典校验通过：门架 1558 / 收费站 327 / 路段 91 / 服务区 172（共 2148 个键，未写库）
+2027-01-01 03:27:27.484 INFO  [main] SimulatorCli - 批次设置: commitRows=0, columnarCompression=库默认, skipAnalyze=true, dryRun=false, copyFormat=binary, freeze=true, freezePipeline=false, trailPartitionFreeze=false
+2027-01-01 03:27:27.485 INFO  [main] BulkDataGenerator - 按表目标行数覆盖: {ods_lwzxsfsj_fee_records_01=50000}
+2027-01-01 03:27:27.656 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.660 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.664 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.667 INFO  [main] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.689 INFO  [main] BulkDataGenerator - opt2 上下文就绪：ext 表 4 张，收费站映射 637 条，位置 code/name 映射 5594 条，码表域 17 个，OBU 池 0 条
+2027-01-01 03:27:27.690 INFO  [main] BulkDataGenerator - opt2 造数模式：扩展表 1 张（[ods_lwzxsfsj_fee_records_01_ext]），轨迹使用 codec v2 二进制布局
+2027-01-01 03:27:27.819 INFO  [main] BulkDataGenerator - 车辆池就绪：200000 辆（车牌唯一）
+2027-01-01 03:27:27.820 INFO  [main] BulkDataGenerator - 稀疏表门架索引就绪：省界 724 / 非省界 834
+2027-01-01 03:27:27.845 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=datauuid，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.850 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.853 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.857 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.861 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.865 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.867 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 21 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.871 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 37 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.887 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:27.892 INFO  [pool-2-thread-1] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 数据写入完成: 总行数=100000, 写入耗时=1.5s, 写入吞吐=64893 行/s（不含索引重建/ANALYZE）
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 批量生成完成: 并行度=1, 总行数=100000, 耗时=1.5s, 吞吐=64851 行/s
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 客户端 CPU: 5.0s（平均 3.22 核 / 配额 4 核）
+2027-01-01 03:27:29.232 INFO  [main] BulkDataGenerator - 各表行数: {ods_lwzxsfsj_fee_records_01=50000, ods_lwzxsfsj_fee_records_01_ext=50000}

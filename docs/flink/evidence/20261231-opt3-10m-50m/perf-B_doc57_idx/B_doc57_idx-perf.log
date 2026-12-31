@@ -1,0 +1,19 @@
+[04:55:31] === A. API 3 菜单列表实测（/api/v1/internal）===
+[04:55:41]   [cold] snapshot_time_90d: http=200 5.854s total=50000000
+[04:56:00]   [cold] snapshot_plate_90d: http=200 0.058s total=231
+[04:56:04]   [cold] snapshot_typ_gantry_section_90d: http=200 0.127s total=164003
+[04:57:10]   [cold] fee_time_90d: http=500 30.013s total=None
+[04:58:45]   [cold] fee_plate_90d: http=200 0.460s total=282
+[04:58:50]   [cold] fee_typ_gantry_section_90d: http=500 0.016s total=None
+[04:58:55]   [cold] trackByCarNo_plate_90d: http=200 0.835s total=263
+[04:59:03]   [cold] fitting_time_7d: http=200 0.609s total=2853066
+[04:59:08]   [cold] fitting_envehicleid_like_90d: http=200 0.051s total=263
+[04:59:12]   [cold] fitting_envehicleid_likefrag_90d: http=200 0.303s total=512
+[04:59:13] === B. 1 万行导出实测 ===
+[04:59:25]   snapshot_export_typ_gantry_90d: http=200 12.360s
+[04:59:25]   fee_export_typ_gantry_90d: http=500 0.012s
+[04:59:25] === D. 核心 SQL EXPLAIN (ANALYZE, BUFFERS) 去 dim 计划核验 ===
+[04:59:25] [EXPLAIN] snapshot_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_rt_szdn_snapshot_flow_addcode', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] fee_menu_page_sql: exec=Nonems has_dim_table=False tables=['ods_lwzxsfsj_fee_records_01', 'ods_szdn_gantry', 'ods_szdn_section']
+[04:59:25] [EXPLAIN] history_trail_getHistoryTrail_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']
+[04:59:25] [EXPLAIN] fitting_likefrag_90d_sql: exec=Nonems has_dim_table=False tables=['zdata_trail_fitting']

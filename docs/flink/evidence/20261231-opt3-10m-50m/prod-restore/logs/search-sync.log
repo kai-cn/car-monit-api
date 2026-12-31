@@ -1,0 +1,1418 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2027-01-01 05:00:07.820 INFO  [main] SearchSyncJob - 索引前缀: {snapshot=snapshot-flow-v2, prov=snapshot-flow-v2, station=snapshot-flow-v2, service=snapshot-flow-v2, weight=snapshot-flow-v2, fee=fee-records-v2, fee_enter=fee-records-v2, fee_exit=fee-records-v2, trail=trail-fitting-v2}（来源: 代码默认（v2））
+2027-01-01 05:00:08.106 INFO  [main] SearchSyncJob - 提交作业 search-sync-v2: bootstrap=127.0.0.1:9092, topics=search-sync-v2-flow,search-sync-v2-fee,search-sync-v2-trail, es=http://127.0.0.1:9200
+2027-01-01 05:00:08.322 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.cpu.cores required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 05:00:08.322 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.heap.size required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 05:00:08.322 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.off-heap.size required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 05:00:08.323 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.min required for local execution is not set, setting it to its default value 64 mb.
+2027-01-01 05:00:08.323 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.max required for local execution is not set, setting it to its default value 64 mb.
+2027-01-01 05:00:08.323 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.managed.size required for local execution is not set, setting it to its default value 128 mb.
+2027-01-01 05:00:08.326 INFO  [main] MiniCluster - Starting Flink Mini Cluster
+2027-01-01 05:00:08.483 INFO  [main] MiniCluster - Starting Metrics Registry
+2027-01-01 05:00:08.512 INFO  [main] MetricRegistryImpl - No metrics reporter configured, no metrics will be exposed/reported.
+2027-01-01 05:00:08.513 INFO  [main] MetricRegistryImpl - No trace reporter configured, no traces will be exposed/reported.
+2027-01-01 05:00:08.513 INFO  [main] MetricRegistryImpl - No event reporter configured, no events will be exposed/reported.
+2027-01-01 05:00:08.513 INFO  [main] MiniCluster - Starting RPC Service(s)
+2027-01-01 05:00:08.524 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2027-01-01 05:00:08.835 INFO  [flink-pekko.actor.default-dispatcher-4] Slf4jLogger - Slf4jLogger started
+2027-01-01 05:00:08.896 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink
+2027-01-01 05:00:08.905 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2027-01-01 05:00:08.913 INFO  [flink-metrics-5] Slf4jLogger - Slf4jLogger started
+2027-01-01 05:00:08.918 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink-metrics
+2027-01-01 05:00:08.925 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.metrics.dump.MetricQueryService at pekko://flink-metrics/user/rpc/MetricQueryService .
+2027-01-01 05:00:08.937 INFO  [main] DefaultDelegationTokenManager - Loading delegation token providers
+2027-01-01 05:00:08.939 INFO  [main] HadoopFSDelegationTokenProvider - Hadoop FS is not available (not packaged with this application): NoClassDefFoundError : "org/apache/hadoop/conf/Configuration".
+2027-01-01 05:00:08.939 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hadoopfs loaded and initialized
+2027-01-01 05:00:08.940 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hbase loaded and initialized
+2027-01-01 05:00:08.940 INFO  [main] DefaultDelegationTokenManager - Delegation token providers loaded successfully
+2027-01-01 05:00:08.940 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2027-01-01 05:00:08.941 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2027-01-01 05:00:08.942 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2027-01-01 05:00:08.942 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2027-01-01 05:00:08.942 INFO  [main] DefaultDelegationTokenManager - Checking provider and receiver instances consistency
+2027-01-01 05:00:08.942 INFO  [main] DefaultDelegationTokenManager - Provider and receiver instances are consistent
+2027-01-01 05:00:08.942 INFO  [main] DefaultDelegationTokenManager - Obtaining delegation tokens
+2027-01-01 05:00:08.943 INFO  [main] DefaultDelegationTokenManager - Delegation tokens obtained successfully
+2027-01-01 05:00:08.943 WARN  [main] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2027-01-01 05:00:08.943 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2027-01-01 05:00:08.944 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2027-01-01 05:00:08.944 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2027-01-01 05:00:08.944 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2027-01-01 05:00:08.951 INFO  [main] BlobServer - Created BLOB server storage directory /tmp/minicluster_d8cb1c5c444c645300fbf7d91771c161/blobStorage
+2027-01-01 05:00:08.956 INFO  [main] BlobServer - Started BLOB server at 0.0.0.0:37637 - max concurrent requests: 50 - max backlog: 1000
+2027-01-01 05:00:08.962 INFO  [main] PermanentBlobCache - Created BLOB cache storage directory /tmp/minicluster_d8cb1c5c444c645300fbf7d91771c161/blobStorage
+2027-01-01 05:00:08.963 INFO  [main] TransientBlobCache - Created BLOB cache storage directory /tmp/minicluster_d8cb1c5c444c645300fbf7d91771c161/blobStorage
+2027-01-01 05:00:08.964 INFO  [main] MiniCluster - Starting 1 TaskManager(s)
+2027-01-01 05:00:08.971 INFO  [main] TaskManagerRunner - Starting TaskManager with ResourceID: b09b0335-80cc-4b13-b11e-e70ac164ac20
+2027-01-01 05:00:09.004 INFO  [main] TaskManagerServices - Temporary file directory '/tmp': total 256 GB, usable 135 GB (52.73% usable)
+2027-01-01 05:00:09.006 INFO  [main] IOManager - Created a new FileChannelManager for spilling of task related data to disk (joins, sorting, ...). Used directories:
+	/tmp/flink-io-3218ab42-db72-4aff-88c7-4db245cf973d
+2027-01-01 05:00:09.017 INFO  [main] NettyShuffleServiceFactory - Created a new FileChannelManager for storing result partitions of BLOCKING shuffles. Used directories:
+	/tmp/flink-netty-shuffle-dc5f4f9f-d70a-4280-bda4-e757bb39ada3
+2027-01-01 05:00:09.055 INFO  [main] NetworkBufferPool - Allocated 64 MB for network buffer pool (number of memory segments: 2048, bytes per segment: 32768).
+2027-01-01 05:00:09.064 INFO  [main] NettyShuffleEnvironment - Starting the network environment and its components.
+2027-01-01 05:00:09.065 INFO  [main] TaskManagerServices - TaskManager data connection initialized successfully; listening internally on port: -1
+2027-01-01 05:00:09.066 INFO  [main] KvStateService - Starting the kvState service and its components.
+2027-01-01 05:00:09.128 INFO  [main] Configuration - Config uses fallback configuration key 'pekko.ask.timeout' instead of key 'taskmanager.slot.timeout'
+2027-01-01 05:00:09.141 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.taskexecutor.TaskExecutor at pekko://flink/user/rpc/taskmanager_0 .
+2027-01-01 05:00:09.157 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultJobLeaderService - Start job leader service.
+2027-01-01 05:00:09.158 INFO  [flink-pekko.actor.default-dispatcher-4] FileCache - User file cache uses directory /tmp/flink-dist-cache-deefe5af-5d03-4d67-9611-80b56d485b94
+2027-01-01 05:00:09.208 INFO  [main] DispatcherRestEndpoint - Starting rest endpoint.
+2027-01-01 05:00:09.209 INFO  [main] DispatcherRestEndpoint - Failed to load web based job submission extension. Probable reason: flink-runtime-web is not in the classpath.
+2027-01-01 05:00:09.372 WARN  [main] WebMonitorUtils - Log file environment variable 'log.file' is not set.
+2027-01-01 05:00:09.372 WARN  [main] WebMonitorUtils - JobManager log files are unavailable in the web dashboard. Log file location not found in environment variable 'log.file' or configuration key 'web.log.path'.
+2027-01-01 05:00:09.441 INFO  [main] DispatcherRestEndpoint - Rest endpoint listening at localhost:36733
+2027-01-01 05:00:09.442 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'rest_server'.
+2027-01-01 05:00:09.444 INFO  [mini-cluster-io-thread-1] DispatcherRestEndpoint - http://localhost:36733 was granted leadership with leaderSessionID=75a90a2a-2505-4403-b177-1093227c7989
+2027-01-01 05:00:09.444 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader http://localhost:36733 , session=75a90a2a-2505-4403-b177-1093227c7989
+2027-01-01 05:00:09.450 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'dispatcher'.
+2027-01-01 05:00:09.451 INFO  [main] ResourceManagerServiceImpl - Starting resource manager service.
+2027-01-01 05:00:09.451 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'resource_manager'.
+2027-01-01 05:00:09.451 INFO  [mini-cluster-io-thread-2] DefaultDispatcherRunner - DefaultDispatcherRunner was granted leadership with leader id fa03db79-f2a8-49ea-b674-e12ff9457c43. Creating new DispatcherLeaderProcess.
+2027-01-01 05:00:09.452 INFO  [pool-3-thread-1] ResourceManagerServiceImpl - Resource manager service is granted leadership with session id 98a65cab-9dd0-4904-9d88-c7b88f59e7a7.
+2027-01-01 05:00:09.453 INFO  [main] MiniCluster - Flink Mini Cluster started successfully
+2027-01-01 05:00:09.454 INFO  [mini-cluster-io-thread-2] SessionDispatcherLeaderProcess - Start SessionDispatcherLeaderProcess.
+2027-01-01 05:00:09.456 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Recover all persisted job graphs that are not finished, yet.
+2027-01-01 05:00:09.456 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Successfully recovered 0 persisted job graphs.
+2027-01-01 05:00:09.468 INFO  [pool-3-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.resourcemanager.StandaloneResourceManager at pekko://flink/user/rpc/resourcemanager_1 .
+2027-01-01 05:00:09.469 INFO  [mini-cluster-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.dispatcher.StandaloneDispatcher at pekko://flink/user/rpc/dispatcher_2 .
+2027-01-01 05:00:09.477 INFO  [flink-pekko.actor.default-dispatcher-6] StandaloneResourceManager - Starting the resource manager.
+2027-01-01 05:00:09.480 INFO  [flink-pekko.actor.default-dispatcher-6] FineGrainedSlotManager - Starting the slot manager.
+2027-01-01 05:00:09.482 INFO  [flink-pekko.actor.default-dispatcher-6] DefaultDelegationTokenManager - Starting tokens update task
+2027-01-01 05:00:09.482 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/dispatcher_2 , session=fa03db79-f2a8-49ea-b674-e12ff9457c43
+2027-01-01 05:00:09.482 WARN  [flink-pekko.actor.default-dispatcher-6] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2027-01-01 05:00:09.482 WARN  [flink-pekko.actor.default-dispatcher-6] DefaultDelegationTokenManager - Tokens update task not started because either no tokens obtained or none of the tokens specified its renewal date
+2027-01-01 05:00:09.483 INFO  [mini-cluster-io-thread-3] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/resourcemanager_1 , session=98a65cab-9dd0-4904-9d88-c7b88f59e7a7
+2027-01-01 05:00:09.484 INFO  [flink-pekko.actor.default-dispatcher-4] TaskExecutor - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(9d88c7b88f59e7a798a65cab9dd04904).
+2027-01-01 05:00:09.499 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Resolved ResourceManager address, beginning registration
+2027-01-01 05:00:09.506 INFO  [flink-pekko.actor.default-dispatcher-4] StandaloneDispatcher - Received job submission 'search-sync-v2' (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.507 INFO  [flink-pekko.actor.default-dispatcher-6] StandaloneResourceManager - Registering TaskManager with ResourceID b09b0335-80cc-4b13-b11e-e70ac164ac20 (pekko://flink/user/rpc/taskmanager_0) at ResourceManager
+2027-01-01 05:00:09.507 INFO  [flink-pekko.actor.default-dispatcher-4] StandaloneDispatcher - Submitting job 'search-sync-v2' (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.508 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Successful registration at resource manager pekko://flink/user/rpc/resourcemanager_1 under registration id 4c41e0a6760b3c119b399a4ad4fbb797.
+2027-01-01 05:00:09.514 INFO  [flink-pekko.actor.default-dispatcher-6] FineGrainedSlotManager - Registering task executor b09b0335-80cc-4b13-b11e-e70ac164ac20 under 4c41e0a6760b3c119b399a4ad4fbb797 at the slot manager.
+2027-01-01 05:00:09.534 INFO  [flink-pekko.actor.default-dispatcher-4] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'job-1c7e1a657a7e9cad7d6700eb9257a79d'.
+2027-01-01 05:00:09.535 INFO  [mini-cluster-io-thread-2] JobMasterServiceLeadershipRunner - JobMasterServiceLeadershipRunner for job 1c7e1a657a7e9cad7d6700eb9257a79d was granted leadership with leader id 10b067c5-8722-4e8f-83a8-a6fced2bc933. Creating new JobMasterServiceProcess.
+2027-01-01 05:00:09.542 INFO  [jobmanager-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.jobmaster.JobMaster at pekko://flink/user/rpc/jobmanager_3 .
+2027-01-01 05:00:09.546 INFO  [jobmanager-io-thread-1] JobMaster - Initializing job 'search-sync-v2' (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.590 INFO  [jobmanager-io-thread-1] JobMaster - Using restart back off time strategy ExponentialDelayRestartBackoffTimeStrategy(initialBackoffMS=1000, maxBackoffMS=60000, backoffMultiplier=1.5, resetBackoffThresholdMS=3600000, jitterFactor=0.1, attemptsBeforeResetBackoff=2147483647, currentRestartAttempt=0, nextRestartTimestamp=-2147483648) for search-sync-v2 (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.619 INFO  [jobmanager-io-thread-1] ExecutionGraph - Created execution graph ed8f96193349eaedb5198a5334f0d58f for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.626 INFO  [jobmanager-io-thread-1] JobMaster - Running initialization on master for job search-sync-v2 (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.626 INFO  [jobmanager-io-thread-1] JobMaster - Successfully ran initialization on master in 0 ms.
+2027-01-01 05:00:09.648 INFO  [jobmanager-io-thread-1] DefaultExecutionTopology - Built 1 new pipelined regions in 0 ms, total 1 pipelined regions currently.
+2027-01-01 05:00:09.652 INFO  [jobmanager-io-thread-1] JobMaster - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@78b6e8a4
+2027-01-01 05:00:09.652 INFO  [jobmanager-io-thread-1] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 05:00:09.653 INFO  [jobmanager-io-thread-1] JobMaster - Checkpoint storage is set to 'jobmanager'
+2027-01-01 05:00:09.661 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - No checkpoint found during restore.
+2027-01-01 05:00:09.664 INFO  [jobmanager-io-thread-1] JobMaster - Using failover strategy org.apache.flink.runtime.executiongraph.failover.RestartPipelinedRegionFailoverStrategy@d8efd1b for search-sync-v2 (1c7e1a657a7e9cad7d6700eb9257a79d).
+2027-01-01 05:00:09.670 INFO  [jobmanager-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/jobmanager_3 , session=10b067c5-8722-4e8f-83a8-a6fced2bc933
+2027-01-01 05:00:09.672 INFO  [flink-pekko.actor.default-dispatcher-6] JobMaster - Starting execution of job 'search-sync-v2' (1c7e1a657a7e9cad7d6700eb9257a79d) under job master id 83a8a6fced2bc93310b067c587224e8f.
+2027-01-01 05:00:09.674 INFO  [flink-pekko.actor.default-dispatcher-6] SourceCoordinator - Starting split enumerator for source Source: kafka-search-sync-v2.
+2027-01-01 05:00:09.679 INFO  [flink-pekko.actor.default-dispatcher-6] JobMaster - Starting scheduling with scheduling strategy [org.apache.flink.runtime.scheduler.strategy.PipelinedRegionSchedulingStrategy]
+2027-01-01 05:00:09.680 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Job search-sync-v2 (1c7e1a657a7e9cad7d6700eb9257a79d) switched from state CREATED to RUNNING.
+2027-01-01 05:00:09.689 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 05:00:09.691 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from CREATED to SCHEDULED.
+2027-01-01 05:00:09.691 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (1/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 05:00:09.692 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (2/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from CREATED to SCHEDULED.
+2027-01-01 05:00:09.722 INFO  [flink-pekko.actor.default-dispatcher-6] JobMaster - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(9d88c7b88f59e7a798a65cab9dd04904)
+2027-01-01 05:00:09.723 INFO  [flink-pekko.actor.default-dispatcher-4] JobMaster - Resolved ResourceManager address, beginning registration
+2027-01-01 05:00:09.728 INFO  [flink-pekko.actor.default-dispatcher-4] StandaloneResourceManager - Registering job manager 83a8a6fced2bc93310b067c587224e8f@pekko://flink/user/rpc/jobmanager_3 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.732 INFO  [flink-pekko.actor.default-dispatcher-6] StandaloneResourceManager - Registered job manager 83a8a6fced2bc93310b067c587224e8f@pekko://flink/user/rpc/jobmanager_3 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.735 INFO  [flink-pekko.actor.default-dispatcher-4] JobMaster - JobManager successfully registered at ResourceManager, leader id: 9d88c7b88f59e7a798a65cab9dd04904.
+2027-01-01 05:00:09.737 INFO  [flink-pekko.actor.default-dispatcher-6] FineGrainedSlotManager - Received resource requirements from job 1c7e1a657a7e9cad7d6700eb9257a79d: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=2}]
+2027-01-01 05:00:09.738 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AbstractConfig - AdminClientConfig values: 
+	bootstrap.controllers = []
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-search-sync-prod-final-enumerator-admin-client
+	config.providers = []
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = false
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2027-01-01 05:00:09.809 INFO  [flink-pekko.actor.default-dispatcher-4] FineGrainedSlotManager - Matching resource requirements against available resources.
+Missing resources:
+	 Job 1c7e1a657a7e9cad7d6700eb9257a79d
+		ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=2}
+Current resources:
+	TaskManager b09b0335-80cc-4b13-b11e-e70ac164ac20
+		Available: ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+		Total:     ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+2027-01-01 05:00:09.812 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot d55562c51a36928367a295c4e009ae83 from b09b0335-80cc-4b13-b11e-e70ac164ac20 for job 1c7e1a657a7e9cad7d6700eb9257a79d with resource profile ResourceProfile{taskHeapMemory=512.000gb (549755813888 bytes), taskOffHeapMemory=512.000gb (549755813888 bytes), managedMemory=64.000mb (67108864 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2027-01-01 05:00:09.814 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultSlotStatusSyncer - Starting allocation of slot 10e6c974b0a3193a53ee2646009a48e1 from b09b0335-80cc-4b13-b11e-e70ac164ac20 for job 1c7e1a657a7e9cad7d6700eb9257a79d with resource profile ResourceProfile{taskHeapMemory=512.000gb (549755813888 bytes), taskOffHeapMemory=512.000gb (549755813888 bytes), managedMemory=64.000mb (67108864 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2027-01-01 05:00:09.816 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Receive slot request d55562c51a36928367a295c4e009ae83 for job 1c7e1a657a7e9cad7d6700eb9257a79d from resource manager with leader id 9d88c7b88f59e7a798a65cab9dd04904.
+2027-01-01 05:00:09.816 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Allocated slot for d55562c51a36928367a295c4e009ae83 with resources ResourceProfile{taskHeapMemory=512.000gb (549755813888 bytes), taskOffHeapMemory=512.000gb (549755813888 bytes), managedMemory=64.000mb (67108864 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2027-01-01 05:00:09.819 INFO  [flink-pekko.actor.default-dispatcher-6] DefaultJobLeaderService - Add job 1c7e1a657a7e9cad7d6700eb9257a79d for job leader monitoring.
+2027-01-01 05:00:09.820 INFO  [mini-cluster-io-thread-2] DefaultJobLeaderService - Try to register at job manager pekko://flink/user/rpc/jobmanager_3 with leader id 10b067c5-8722-4e8f-83a8-a6fced2bc933.
+2027-01-01 05:00:09.820 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Receive slot request 10e6c974b0a3193a53ee2646009a48e1 for job 1c7e1a657a7e9cad7d6700eb9257a79d from resource manager with leader id 9d88c7b88f59e7a798a65cab9dd04904.
+2027-01-01 05:00:09.820 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Allocated slot for 10e6c974b0a3193a53ee2646009a48e1 with resources ResourceProfile{taskHeapMemory=512.000gb (549755813888 bytes), taskOffHeapMemory=512.000gb (549755813888 bytes), managedMemory=64.000mb (67108864 bytes), networkMemory=32.000mb (33554432 bytes)}.
+2027-01-01 05:00:09.821 INFO  [flink-pekko.actor.default-dispatcher-6] DefaultJobLeaderService - Resolved JobManager address, beginning registration
+2027-01-01 05:00:09.825 INFO  [flink-pekko.actor.default-dispatcher-4] DefaultJobLeaderService - Successful registration at job manager pekko://flink/user/rpc/jobmanager_3 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.826 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Establish JobManager connection for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.827 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Offer reserved slots to the leader of job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:09.828 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AbstractConfig - These configurations '[key.deserializer, value.deserializer, enable.auto.commit, group.id, client.id.prefix, partition.discovery.interval.ms, auto.offset.reset]' were supplied but are not used yet.
+2027-01-01 05:00:09.829 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:09.829 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:09.830 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] AppInfoParser - Kafka startTimeMs: 1798750809828
+2027-01-01 05:00:09.831 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Starting the KafkaSourceEnumerator for consumer group flink-search-sync-prod-final with partition discovery interval of 60000 ms.
+2027-01-01 05:00:09.832 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 05:00:09.833 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (1/2) (attempt #0) with attempt id ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_0 to b09b0335-80cc-4b13-b11e-e70ac164ac20 @ localhost (dataPort=-1) with allocation id 10e6c974b0a3193a53ee2646009a48e1
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Deploying Source: kafka-search-sync-v2 -> parse-validate (2/2) (attempt #0) with attempt id ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0 and vertex id cbc357ccb763df2852fee8c4fc7d55f2_1 to b09b0335-80cc-4b13-b11e-e70ac164ac20 @ localhost (dataPort=-1) with allocation id d55562c51a36928367a295c4e009ae83
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - es-bulk-sink: Writer (1/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Deploying es-bulk-sink: Writer (1/2) (attempt #0) with attempt id ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0 and vertex id 4cd1679d77923bf0ef531d4974dd2ad7_0 to b09b0335-80cc-4b13-b11e-e70ac164ac20 @ localhost (dataPort=-1) with allocation id 10e6c974b0a3193a53ee2646009a48e1
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - es-bulk-sink: Writer (2/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 05:00:09.834 INFO  [flink-pekko.actor.default-dispatcher-4] ExecutionGraph - Deploying es-bulk-sink: Writer (2/2) (attempt #0) with attempt id ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0 and vertex id 4cd1679d77923bf0ef531d4974dd2ad7_1 to b09b0335-80cc-4b13-b11e-e70ac164ac20 @ localhost (dataPort=-1) with allocation id d55562c51a36928367a295c4e009ae83
+2027-01-01 05:00:09.835 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot 10e6c974b0a3193a53ee2646009a48e1.
+2027-01-01 05:00:09.835 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot d55562c51a36928367a295c4e009ae83.
+2027-01-01 05:00:09.836 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot 10e6c974b0a3193a53ee2646009a48e1.
+2027-01-01 05:00:09.844 INFO  [flink-pekko.actor.default-dispatcher-6] StateChangelogStorageLoader - StateChangelogStorageLoader initialized with shortcut names {memory}.
+2027-01-01 05:00:09.844 INFO  [flink-pekko.actor.default-dispatcher-6] StateChangelogStorageLoader - Creating a changelog storage with name 'memory'.
+2027-01-01 05:00:09.849 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutorChannelStateExecutorFactoryManager - Creating the channel state executor factory for job id 1c7e1a657a7e9cad7d6700eb9257a79d
+2027-01-01 05:00:09.859 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0), deploy into slot with allocation id 10e6c974b0a3193a53ee2646009a48e1.
+2027-01-01 05:00:09.860 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 05:00:09.861 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot d55562c51a36928367a295c4e009ae83.
+2027-01-01 05:00:09.862 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Received task Source: kafka-search-sync-v2 -> parse-validate (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0), deploy into slot with allocation id d55562c51a36928367a295c4e009ae83.
+2027-01-01 05:00:09.863 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot 10e6c974b0a3193a53ee2646009a48e1.
+2027-01-01 05:00:09.862 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from CREATED to DEPLOYING.
+2027-01-01 05:00:09.863 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) [DEPLOYING].
+2027-01-01 05:00:09.863 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] Task - Loading JAR files for task Source: kafka-search-sync-v2 -> parse-validate (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) [DEPLOYING].
+2027-01-01 05:00:09.876 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Received task es-bulk-sink: Writer (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0), deploy into slot with allocation id 10e6c974b0a3193a53ee2646009a48e1.
+2027-01-01 05:00:09.877 INFO  [flink-pekko.actor.default-dispatcher-6] TaskSlotTableImpl - Activate slot d55562c51a36928367a295c4e009ae83.
+2027-01-01 05:00:09.877 INFO  [es-bulk-sink: Writer (1/2)#0] Task - es-bulk-sink: Writer (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 05:00:09.877 INFO  [es-bulk-sink: Writer (1/2)#0] Task - Loading JAR files for task es-bulk-sink: Writer (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) [DEPLOYING].
+2027-01-01 05:00:09.879 INFO  [flink-pekko.actor.default-dispatcher-6] TaskExecutor - Received task es-bulk-sink: Writer (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0), deploy into slot with allocation id d55562c51a36928367a295c4e009ae83.
+2027-01-01 05:00:09.879 INFO  [es-bulk-sink: Writer (2/2)#0] Task - es-bulk-sink: Writer (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from CREATED to DEPLOYING.
+2027-01-01 05:00:09.880 INFO  [es-bulk-sink: Writer (2/2)#0] Task - Loading JAR files for task es-bulk-sink: Writer (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) [DEPLOYING].
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (2/2)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@2a57813e
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (1/2)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@22496097
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (2/2)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (1/2)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (2/2)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2027-01-01 05:00:09.885 INFO  [es-bulk-sink: Writer (1/2)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@188694b3
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6afdd697
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2027-01-01 05:00:09.886 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] StreamTask - Checkpoint storage is set to 'jobmanager'
+2027-01-01 05:00:09.889 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.889 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.889 INFO  [es-bulk-sink: Writer (1/2)#0] Task - es-bulk-sink: Writer (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.889 INFO  [es-bulk-sink: Writer (2/2)#0] Task - es-bulk-sink: Writer (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.890 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.892 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.892 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (2/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.892 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (1/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 05:00:09.925 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 05:00:09.925 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 05:00:09.938 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@68c2eb7e
+2027-01-01 05:00:09.938 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@10a1cde3
+2027-01-01 05:00:09.938 INFO  [es-bulk-sink: Writer (1/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4fc20aa8
+2027-01-01 05:00:09.938 INFO  [es-bulk-sink: Writer (2/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@47ec3fd3
+2027-01-01 05:00:09.949 INFO  [es-bulk-sink: Writer (1/2)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 05:00:09.949 INFO  [es-bulk-sink: Writer (2/2)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 05:00:09.957 INFO  [es-bulk-sink: Writer (1/2)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 05:00:09.957 INFO  [es-bulk-sink: Writer (2/2)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 05:00:09.965 INFO  [es-bulk-sink: Writer (2/2)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-2
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 05:00:09.965 INFO  [es-bulk-sink: Writer (1/2)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-1
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 05:00:09.965 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-4
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 05:00:09.965 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-3
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 05:00:09.978 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:09.978 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:09.978 INFO  [es-bulk-sink: Writer (2/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:09.978 INFO  [es-bulk-sink: Writer (1/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:09.987 INFO  [es-bulk-sink: Writer (2/2)#0] KafkaProducer - [Producer clientId=producer-2] Instantiated an idempotent producer.
+2027-01-01 05:00:09.987 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] KafkaProducer - [Producer clientId=producer-3] Instantiated an idempotent producer.
+2027-01-01 05:00:09.987 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] KafkaProducer - [Producer clientId=producer-4] Instantiated an idempotent producer.
+2027-01-01 05:00:09.987 INFO  [es-bulk-sink: Writer (1/2)#0] KafkaProducer - [Producer clientId=producer-1] Instantiated an idempotent producer.
+2027-01-01 05:00:10.001 INFO  [es-bulk-sink: Writer (1/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.002 INFO  [es-bulk-sink: Writer (1/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.002 INFO  [es-bulk-sink: Writer (1/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810001
+2027-01-01 05:00:10.002 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.002 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.002 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810002
+2027-01-01 05:00:10.002 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.002 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.003 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810001
+2027-01-01 05:00:10.003 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@639b6841
+2027-01-01 05:00:10.003 INFO  [es-bulk-sink: Writer (2/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.003 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4bf097ac
+2027-01-01 05:00:10.003 INFO  [es-bulk-sink: Writer (2/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.003 INFO  [es-bulk-sink: Writer (2/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810002
+2027-01-01 05:00:10.021 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 0 (#0) @ 
+2027-01-01 05:00:10.021 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.021 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] Task - Source: kafka-search-sync-v2 -> parse-validate (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.021 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Source Source: kafka-search-sync-v2 registering reader for parallel task 1 (#0) @ 
+2027-01-01 05:00:10.023 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (1/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.023 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - Source: kafka-search-sync-v2 -> parse-validate (2/2) (ed8f96193349eaedb5198a5334f0d58f_cbc357ccb763df2852fee8c4fc7d55f2_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.124 INFO  [kafka-producer-network-thread | producer-2] Metadata - [Producer clientId=producer-2] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.124 INFO  [kafka-producer-network-thread | producer-3] Metadata - [Producer clientId=producer-3] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.124 INFO  [kafka-producer-network-thread | producer-1] Metadata - [Producer clientId=producer-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.124 INFO  [kafka-producer-network-thread | producer-4] Metadata - [Producer clientId=producer-4] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.126 INFO  [kafka-producer-network-thread | producer-2] TransactionManager - [Producer clientId=producer-2] ProducerId set to 5011 with epoch 0
+2027-01-01 05:00:10.126 INFO  [kafka-producer-network-thread | producer-3] TransactionManager - [Producer clientId=producer-3] ProducerId set to 5012 with epoch 0
+2027-01-01 05:00:10.126 INFO  [kafka-producer-network-thread | producer-4] TransactionManager - [Producer clientId=producer-4] ProducerId set to 5013 with epoch 0
+2027-01-01 05:00:10.126 INFO  [kafka-producer-network-thread | producer-1] TransactionManager - [Producer clientId=producer-1] ProducerId set to 5014 with epoch 0
+2027-01-01 05:00:10.129 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Discovered new partitions: [search-sync-v2-flow-1, search-sync-v2-flow-0, search-sync-v2-flow-3, search-sync-v2-flow-2, search-sync-v2-fee-1, search-sync-v2-trail-1, search-sync-v2-fee-0, search-sync-v2-trail-0, search-sync-v2-fee-3, search-sync-v2-trail-3, search-sync-v2-fee-2, search-sync-v2-trail-2]
+2027-01-01 05:00:10.130 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Partition split changes: PartitionSplitChange{newPartitionSplits=[[Partition: search-sync-v2-fee-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]], removedPartitions=[]}
+2027-01-01 05:00:10.132 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] KafkaSourceEnumerator - Assigning splits to readers {0=[[Partition: search-sync-v2-fee-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]], 1=[[Partition: search-sync-v2-fee-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-3, StartingOffset: -3, StoppingOffset: -9223372036854775808]]}
+2027-01-01 05:00:10.137 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: search-sync-v2-fee-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 05:00:10.137 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: search-sync-v2-fee-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-fee-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-flow-3, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: search-sync-v2-trail-3, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 05:00:10.141 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 05:00:10.141 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 05:00:10.147 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-search-sync-prod-final-0
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-search-sync-prod-final
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 05:00:10.147 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = earliest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-search-sync-prod-final-1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-search-sync-prod-final
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 05:00:10.156 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:10.156 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 05:00:10.166 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ClassicKafkaConsumer - [Consumer clientId=flink-search-sync-prod-final-1, groupId=flink-search-sync-prod-final] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 05:00:10.166 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ClassicKafkaConsumer - [Consumer clientId=flink-search-sync-prod-final-0, groupId=flink-search-sync-prod-final] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 05:00:10.181 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AbstractConfig - These configurations '[client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 05:00:10.181 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AbstractConfig - These configurations '[client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 05:00:10.181 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.181 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.181 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810181
+2027-01-01 05:00:10.182 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 05:00:10.182 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 05:00:10.182 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] AppInfoParser - Kafka startTimeMs: 1798750810181
+2027-01-01 05:00:10.185 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ClassicKafkaConsumer - [Consumer clientId=flink-search-sync-prod-final-0, groupId=flink-search-sync-prod-final] Assigned to partition(s): search-sync-v2-fee-2, search-sync-v2-flow-2, search-sync-v2-trail-0, search-sync-v2-flow-0, search-sync-v2-trail-2, search-sync-v2-fee-0
+2027-01-01 05:00:10.185 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ClassicKafkaConsumer - [Consumer clientId=flink-search-sync-prod-final-1, groupId=flink-search-sync-prod-final] Assigned to partition(s): search-sync-v2-fee-1, search-sync-v2-fee-3, search-sync-v2-flow-1, search-sync-v2-flow-3, search-sync-v2-trail-1, search-sync-v2-trail-3
+2027-01-01 05:00:10.194 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] Metadata - [Consumer clientId=flink-search-sync-prod-final-1, groupId=flink-search-sync-prod-final] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.194 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] Metadata - [Consumer clientId=flink-search-sync-prod-final-0, groupId=flink-search-sync-prod-final] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 05:00:10.195 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerCoordinator - [Consumer clientId=flink-search-sync-prod-final-1, groupId=flink-search-sync-prod-final] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 05:00:10.195 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerCoordinator - [Consumer clientId=flink-search-sync-prod-final-0, groupId=flink-search-sync-prod-final] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-flow-0 to the committed offset FetchPosition{offset=16456, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-flow-1 to the committed offset FetchPosition{offset=16122, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-flow-3 to the committed offset FetchPosition{offset=16431, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-flow-2 to the committed offset FetchPosition{offset=16622, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-trail-1 to the committed offset FetchPosition{offset=1061709, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-trail-0 to the committed offset FetchPosition{offset=1059671, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-fee-1 to the committed offset FetchPosition{offset=11861, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-fee-0 to the committed offset FetchPosition{offset=11749, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-trail-3 to the committed offset FetchPosition{offset=1060878, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-trail-2 to the committed offset FetchPosition{offset=1058784, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-fee-3 to the committed offset FetchPosition{offset=11759, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.203 INFO  [Source Data Fetcher for Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] ConsumerUtils - Setting offset for partition search-sync-v2-fee-2 to the committed offset FetchPosition{offset=11677, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=254}}
+2027-01-01 05:00:10.273 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - 整行回查已启用（CDC/Outbox 事件 index 前按主键从 PG 重建完整文档）
+2027-01-01 05:00:10.273 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - 整行回查已启用（CDC/Outbox 事件 index 前按主键从 PG 重建完整文档）
+2027-01-01 05:00:10.467 INFO  [es-bulk-sink: Writer (2/2)#0] Task - es-bulk-sink: Writer (2/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.467 INFO  [es-bulk-sink: Writer (1/2)#0] Task - es-bulk-sink: Writer (1/2)#0 (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.468 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (2/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:10.468 INFO  [flink-pekko.actor.default-dispatcher-6] ExecutionGraph - es-bulk-sink: Writer (1/2) (ed8f96193349eaedb5198a5334f0d58f_4cd1679d77923bf0ef531d4974dd2ad7_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 05:00:23.879 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 1 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750823874 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:23.888 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:00:23.888 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:00:23.909 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 1 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=32 ms, finalizationTime=3 ms).
+2027-01-01 05:00:23.911 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 1 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:00:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 2 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750853873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:00:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:00:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:00:53.880 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 2 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=4 ms, finalizationTime=3 ms).
+2027-01-01 05:00:53.880 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 2 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:01:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 3 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750883872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:01:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:01:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:01:23.877 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 3 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=4 ms, finalizationTime=1 ms).
+2027-01-01 05:01:23.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 3 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:01:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 4 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750913873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:01:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:01:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:01:53.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 4 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:01:53.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 4 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:02:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 5 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750943873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:02:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:02:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:02:23.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 5 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:02:23.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 5 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:02:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 6 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798750973873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:02:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:02:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:02:53.877 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 6 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:02:53.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 6 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:03:23.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 7 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751003873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:03:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:03:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:03:23.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 7 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:03:23.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 7 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:03:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 8 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751033873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:03:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:03:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:03:53.877 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 8 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=1 ms).
+2027-01-01 05:03:53.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 8 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:04:23.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 9 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751063873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:04:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:04:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:04:23.877 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 9 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=1 ms).
+2027-01-01 05:04:23.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 9 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:04:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 10 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751093872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:04:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:04:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:04:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 10 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=1 ms).
+2027-01-01 05:04:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 10 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:05:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 11 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751123873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:05:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:05:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:05:23.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 11 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:05:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 11 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:05:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 12 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751153873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:05:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:05:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:05:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 12 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:05:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 12 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:06:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 13 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751183873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:06:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:06:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:06:23.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 13 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:06:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 13 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:06:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 14 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751213873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:06:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:06:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:06:53.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 14 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:06:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 14 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:07:23.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 15 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751243873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:07:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:07:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:07:23.877 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 15 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:07:23.877 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 15 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:07:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 16 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751273873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:07:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:07:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:07:53.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 16 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:07:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 16 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:08:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 17 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751303872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:08:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:08:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:08:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 17 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:08:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 17 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:08:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 18 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751333872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:08:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:08:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:08:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 18 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:08:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 18 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:09:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 19 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751363873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:09:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:09:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:09:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 19 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:09:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 19 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:09:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 20 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751393873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:09:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:09:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:09:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 20 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:09:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 20 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:10:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 21 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751423873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:10:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:10:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:10:23.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 21 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:10:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 21 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:10:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 22 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751453873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:10:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:10:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:10:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 22 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:10:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 22 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:11:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 23 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751483873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:11:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:11:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:11:23.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 23 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:11:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 23 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:11:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 24 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751513873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:11:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:11:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:11:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 24 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:11:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 24 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:12:23.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 25 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751543873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:12:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:12:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:12:23.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 25 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:12:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 25 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:12:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 26 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751573872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:12:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:12:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:12:53.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 26 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:12:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 26 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:13:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 27 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751603872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:13:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:13:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:13:23.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 27 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:13:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 27 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:13:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 28 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751633873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:13:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:13:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:13:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 28 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:13:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 28 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:14:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 29 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751663873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:14:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:14:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:14:23.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 29 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:14:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 29 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:14:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 30 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751693873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:14:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:14:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:14:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 30 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:14:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 30 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:15:01.648 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 05:15:01.648 INFO  [Source: kafka-search-sync-v2 -> parse-validate (2/2)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 05:15:01.689 INFO  [es-bulk-sink: Writer (2/2)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 05:15:01.689 INFO  [es-bulk-sink: Writer (2/2)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 05:15:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 31 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751723873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:15:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:15:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=3 indexed=2 deleted=1 staleReject=0 retry=0 dlq=0 lagMs=523
+2027-01-01 05:15:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 31 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:15:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 31 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:15:24.140 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 05:15:24.140 INFO  [Source: kafka-search-sync-v2 -> parse-validate (1/2)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 05:15:51.309 WARN  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - 整行回查未命中（可能已删除）table=trail pk=8c1a14b2210e41bf8461535674a1e245，沿用事件 payload
+2027-01-01 05:15:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 32 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751753873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:15:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=7 indexed=5 deleted=2 staleReject=0 retry=0 dlq=0 lagMs=235
+2027-01-01 05:15:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:15:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 32 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:15:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 32 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:16:23.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 33 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751783873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:16:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:16:24.728 WARN  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - 整行回查未命中（可能已删除）table=trail pk=8c1a14b2210e41bf8461535674a1e245，沿用事件 payload
+2027-01-01 05:16:24.742 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=8 indexed=6 deleted=2 staleReject=0 retry=0 dlq=0 lagMs=131
+2027-01-01 05:16:24.743 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 33 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=870 ms, finalizationTime=0 ms).
+2027-01-01 05:16:24.744 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 33 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:16:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 34 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751813872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:16:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:16:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:16:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 34 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:16:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 34 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:17:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 35 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751843872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:17:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:17:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:17:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 35 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:17:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 35 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:17:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 36 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751873872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:17:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:17:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:17:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 36 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:17:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 36 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:18:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 37 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751903873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:18:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:18:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:18:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 37 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:18:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 37 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:18:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 38 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751933873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:18:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:18:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:18:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 38 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:18:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 38 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:19:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 39 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751963873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:19:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:19:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:19:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 39 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:19:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 39 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:19:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 40 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798751993873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:19:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:19:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:19:53.876 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 40 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:19:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 40 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:20:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 41 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752023873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:20:23.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:20:23.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:20:23.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 41 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:20:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 41 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:20:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 42 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752053873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:20:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=9 indexed=6 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=154
+2027-01-01 05:20:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:20:53.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 42 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=3 ms, finalizationTime=0 ms).
+2027-01-01 05:20:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 42 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:21:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 43 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752083872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:21:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:21:30.348 WARN  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - 整行回查未命中（可能已删除）table=trail pk=8392a776b1f443e5b56c99833f696d55，沿用事件 payload
+2027-01-01 05:21:30.363 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=10 indexed=7 deleted=3 staleReject=0 retry=0 dlq=0 lagMs=68
+2027-01-01 05:21:30.364 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 43 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=6492 ms, finalizationTime=0 ms).
+2027-01-01 05:21:30.365 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 43 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:21:48.995 WARN  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - 整行回查未命中（可能已删除）table=trail pk=8392a776b1f443e5b56c99833f696d55，沿用事件 payload
+2027-01-01 05:21:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 44 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752113872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:21:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:21:53.898 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=12 indexed=8 deleted=4 staleReject=0 retry=0 dlq=0 lagMs=133
+2027-01-01 05:21:53.899 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 44 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=27 ms, finalizationTime=0 ms).
+2027-01-01 05:21:53.899 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 44 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:22:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 45 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752143873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:22:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:22:23.890 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=15 indexed=10 deleted=5 staleReject=0 retry=0 dlq=0 lagMs=305
+2027-01-01 05:22:23.890 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 45 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=17 ms, finalizationTime=0 ms).
+2027-01-01 05:22:23.891 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 45 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:22:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 46 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752173873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:22:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:22:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:22:53.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 46 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:22:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 46 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:23:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 47 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752203873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:23:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:23:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:23:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 47 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:23:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 47 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:23:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 48 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752233873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:23:53.881 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:23:53.881 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:23:53.882 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 48 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=8 ms, finalizationTime=1 ms).
+2027-01-01 05:23:53.882 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 48 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:24:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 49 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752263873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:24:23.877 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:24:23.877 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:24:23.878 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 49 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=5 ms, finalizationTime=0 ms).
+2027-01-01 05:24:23.878 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 49 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:24:53.874 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 50 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752293873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:24:53.875 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:24:53.875 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:24:53.876 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 50 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:24:53.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 50 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:25:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 51 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752323872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:25:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:25:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:25:23.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 51 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:25:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 51 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:25:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 52 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752353872 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:25:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:25:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:25:53.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 52 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=1 ms).
+2027-01-01 05:25:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 52 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:26:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 53 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752383873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:26:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:26:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:26:23.875 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 53 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:26:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 53 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:26:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 54 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752413873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:26:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:26:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:26:53.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 54 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:26:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 54 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:27:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 55 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752443873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:27:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:27:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:27:23.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 55 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:27:23.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 55 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:27:53.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 56 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752473873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:27:53.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:27:53.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:27:53.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 56 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:27:53.875 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 56 as completed for source Source: kafka-search-sync-v2.
+2027-01-01 05:28:23.873 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 57 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798752503873 for job 1c7e1a657a7e9cad7d6700eb9257a79d.
+2027-01-01 05:28:23.874 INFO  [es-bulk-sink: Writer (2/2)#0] EsBulkSink - checkpoint flush 完成: consumed=18 indexed=12 deleted=6 staleReject=0 retry=0 dlq=0 lagMs=534
+2027-01-01 05:28:23.874 INFO  [es-bulk-sink: Writer (1/2)#0] EsBulkSink - checkpoint flush 完成: consumed=0 indexed=0 deleted=0 staleReject=0 retry=0 dlq=0 lagMs=0
+2027-01-01 05:28:23.875 INFO  [jobmanager-io-thread-2] CheckpointCoordinator - Completed checkpoint 57 for job 1c7e1a657a7e9cad7d6700eb9257a79d (1717 bytes, checkpointDuration=2 ms, finalizationTime=0 ms).
+2027-01-01 05:28:23.876 INFO  [SourceCoordinator-Source: kafka-search-sync-v2] SourceCoordinator - Marking checkpoint 57 as completed for source Source: kafka-search-sync-v2.
