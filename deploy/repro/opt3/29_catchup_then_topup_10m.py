@@ -57,7 +57,16 @@ def rest_base():
     return f'http://127.0.0.1:{ports[-1]}' if ports else None
 
 
-def kafka_positions():
+def kafka_end_sum():
+    out = subprocess.check_output(
+        ['docker', 'exec', 'cmt-kafka', '/opt/kafka/bin/kafka-get-offsets.sh',
+         '--bootstrap-server', '127.0.0.1:9092', '--topic', 'device-raw-data'],
+        text=True, timeout=30, stderr=subprocess.DEVNULL).decode()
+    return sum(int(line.strip().split(':')[2]) for line in out.splitlines()
+               if line.strip().startswith('device-raw-data:'))
+
+
+def kafka_positions(end_sum_val):
     """返回 (currentOffset_sum, logEndOffset_sum)；通过 Flink REST 按 subtask 读取 currentOffset。"""
     base = rest_base()
     if not base:
@@ -80,7 +89,7 @@ def kafka_positions():
                         pos[part] = float(y['value'])
     if len(pos) < 4:
         return None, None
-    return sum(pos.values()), 122872465.0
+    return sum(pos.values()), end_sum_val
 
 
 def exact_nonlegacy_count():
@@ -91,7 +100,8 @@ def exact_nonlegacy_count():
 
 def main():
     t0 = time.time()
-    log('开始守候积压追平（基于 resume7 日志定位 Flink REST）')
+    end_sum_fixed = kafka_end_sum()
+    log(f'开始守候积压追平（日志 {FLINK_LOG} 定位 Flink REST，实测 Kafka 末端位点合计 end_sum={end_sum_fixed:.0f}）')
     last_ins = None
     stable_cnt = 0
     near_cnt = 0
@@ -102,7 +112,7 @@ def main():
             log(f'FATAL: oom_kill={ok} > 0，终止守候脚本')
             return
         try:
-            pos_sum, end_sum = kafka_positions()
+            pos_sum, end_sum = kafka_positions(end_sum_fixed)
         except Exception as e:
             pos_sum, end_sum = None, None
             log(f'读取 Kafka position 指标异常（重试中）: {type(e).__name__}: {e}')
