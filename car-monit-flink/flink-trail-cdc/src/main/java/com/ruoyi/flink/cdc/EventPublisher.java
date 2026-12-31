@@ -53,10 +53,32 @@ public final class EventPublisher implements Closeable {
         this.dlqTopic = dlqTopic;
     }
 
+    private final java.util.concurrent.atomic.AtomicReference<Exception> asyncError =
+            new java.util.concurrent.atomic.AtomicReference<Exception>();
+
     public void publish(ChangeEvent event) throws Exception {
+        Exception prev = asyncError.get();
+        if (prev != null) {
+            throw new IllegalStateException("Kafka 异步发送已有失败: " + prev.getMessage(), prev);
+        }
         String topic = topicOf(event.getTable());
         String key = event.getTable() + ":" + event.getPrimaryKey();
-        producer.send(new ProducerRecord<String, String>(topic, key, Json.write(event))).get(15, TimeUnit.SECONDS);
+        // 异步批量发送：不要逐条 .get()（否则 linger/batch 失效，吞吐被 RTT 压死在 ~100 条/s）。
+        // 位点/事务提交前由调用方显式 flush() 确认本批全部 ACK。
+        producer.send(new ProducerRecord<String, String>(topic, key, Json.write(event)), (meta, err) -> {
+            if (err != null) {
+                asyncError.compareAndSet(null, new Exception(err));
+            }
+        });
+    }
+
+    /** 刷新并确认当前已提交给 producer 的消息全部成功写入 Kafka；任一失败抛异常。 */
+    public void flush() throws Exception {
+        producer.flush();
+        Exception err = asyncError.get();
+        if (err != null) {
+            throw new IllegalStateException("Kafka 异步发送失败: " + err.getMessage(), err);
+        }
     }
 
     /** 毒丸事件：同步写 DLQ，成功后继续；失败抛异常让采集停止。 */

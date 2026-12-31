@@ -150,6 +150,7 @@ public final class SimulatorCli {
                     Boolean.parseBoolean(options.getOrDefault("freeze-pipeline", "false")));
             generator.withTrailPartitionFreeze(
                     Boolean.parseBoolean(options.getOrDefault("trail-partition-freeze", "false")));
+            generator.withTrailPartitionMonths(options.get("trail-partition-months"));
             String endText = options.get("end");
             if (endText != null && !endText.trim().isEmpty()) {
                 java.time.Instant fixedEnd = com.ruoyi.flink.common.time.TimeSupport.parse(endText);

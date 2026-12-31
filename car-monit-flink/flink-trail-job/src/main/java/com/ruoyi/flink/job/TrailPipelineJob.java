@@ -69,7 +69,19 @@ public final class TrailPipelineJob {
         }
         StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
         build(env, options);
-        env.execute("car-monit-trail-pipeline");
+        String restorePath = options.get("restore.savepoint.path", "").trim();
+        if (!restorePath.isEmpty()) {
+            LOG.info("从外部 checkpoint/savepoint 恢复（NO_CLAIM 不删除原文件）: {}", restorePath);
+            org.apache.flink.streaming.api.graph.StreamGraph streamGraph = env.getStreamGraph();
+            streamGraph.setJobName("car-monit-trail-pipeline");
+            streamGraph.setSavepointRestoreSettings(
+                    org.apache.flink.runtime.jobgraph.SavepointRestoreSettings.forPath(
+                            restorePath, true,
+                            org.apache.flink.core.execution.RecoveryClaimMode.NO_CLAIM));
+            env.execute(streamGraph);
+        } else {
+            env.execute("car-monit-trail-pipeline");
+        }
     }
 
     /**

@@ -37,6 +37,10 @@ public final class OutboxRelay implements AutoCloseable {
     private final String schema;
     private final int batch;
     private final EventPublisher publisher;
+    /** 预解析并字面量内联状态码：避免 InitPlan 导致 WHERE status=0 部分索引失效（实测每次扫描 54 万行）。 */
+    private final int pendingStatus;
+    private final int sentStatus;
+    private final int failedStatus;
     private volatile boolean running = true;
     /**
      * 是否正在一次 poll 之内。close() 要等它落回 false 再关连接：
@@ -52,6 +56,24 @@ public final class OutboxRelay implements AutoCloseable {
         this.schema = schema;
         this.batch = batch;
         this.publisher = publisher;
+        this.pendingStatus = loadStatusCode("PENDING", 0);
+        this.sentStatus = loadStatusCode("SENT", 1);
+        this.failedStatus = loadStatusCode("FAILED", 2);
+    }
+
+    private int loadStatusCode(String rawValue, int fallback) {
+        String sql = "SELECT code FROM " + schema + ".opt2_code_map WHERE domain='outbox_status' AND raw_value=? LIMIT 1";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, rawValue);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (Exception e) {
+            LOG.warn("查询 outbox_status({}) 失败，使用默认码 {}: {}", rawValue, fallback, e.getMessage());
+        }
+        return fallback;
     }
 
     public void run() throws Exception {
@@ -85,8 +107,7 @@ public final class OutboxRelay implements AutoCloseable {
                 + " FROM " + schema + ".search_sync_outbox o"
                 + " JOIN " + schema + ".opt2_code_map tm ON tm.domain='outbox_table' AND tm.code=o.table_name"
                 + " LEFT JOIN " + schema + ".opt2_code_map om ON om.domain='outbox_op' AND om.code=o.op"
-                + " WHERE o.status = (SELECT cm.code FROM " + schema
-                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='PENDING' LIMIT 1)"
+                + " WHERE o.status = " + pendingStatus
                 + " ORDER BY o.id LIMIT ? FOR UPDATE OF o SKIP LOCKED";
         List<Object[]> rows = new ArrayList<Object[]>();
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -103,6 +124,7 @@ public final class OutboxRelay implements AutoCloseable {
             return 0;
         }
         int sent = 0;
+        List<Long> sentIds = new ArrayList<Long>();
         for (Object[] row : rows) {
             long id = (Long) row[0];
             String tableName = (String) row[2];
@@ -143,13 +165,22 @@ public final class OutboxRelay implements AutoCloseable {
             }
             try {
                 publisher.publish(event);
-                markSent(id);
+                sentIds.add(id);
                 sent++;
             } catch (Exception e) {
                 connection.rollback();
                 LOG.error("发送失败 id={}: {}", id, e.getMessage());
                 throw e;
             }
+        }
+        markSentBatch(sentIds);
+        try {
+            // 所有 SENT 标记与 Kafka 发送在同一事务边界对齐：确认 producer 本批全部 ACK 后再提交 PG 事务
+            publisher.flush();
+        } catch (Exception e) {
+            connection.rollback();
+            LOG.error("Outbox Kafka 批量刷写失败，回滚 SENT 标记: {}", e.getMessage());
+            throw e;
         }
         connection.commit();
         if (sent > 0) {
@@ -158,20 +189,29 @@ public final class OutboxRelay implements AutoCloseable {
         return sent;
     }
 
-    private void markSent(long id) throws Exception {
-        try (PreparedStatement ps = connection.prepareStatement("UPDATE " + schema
-                + ".search_sync_outbox SET status=(SELECT cm.code FROM " + schema
-                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='SENT' LIMIT 1),"
-                + " sent_at=now(), retry_count=0, last_error=NULL WHERE id=?")) {
-            ps.setLong(1, id);
-            ps.executeUpdate();
+    private void markSentBatch(List<Long> ids) throws Exception {
+        for (int from = 0; from < ids.size(); from += 500) {
+            int to = Math.min(ids.size(), from + 500);
+            StringBuilder sql = new StringBuilder("UPDATE " + schema
+                    + ".search_sync_outbox SET status=" + sentStatus
+                    + ", sent_at=now(), retry_count=0, last_error=NULL WHERE id IN (");
+            for (int i = from; i < to; i++) {
+                if (i > from) sql.append(',');
+                sql.append('?');
+            }
+            sql.append(')');
+            try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+                for (int i = from; i < to; i++) {
+                    ps.setLong(i - from + 1, ids.get(i));
+                }
+                ps.executeUpdate();
+            }
         }
     }
 
     private void markFailed(long id, String error) throws Exception {
         try (PreparedStatement ps = connection.prepareStatement("UPDATE " + schema
-                + ".search_sync_outbox SET status=(SELECT cm.code FROM " + schema
-                + ".opt2_code_map cm WHERE cm.domain='outbox_status' AND cm.raw_value='FAILED' LIMIT 1),"
+                + ".search_sync_outbox SET status=" + failedStatus + ","
                 + " retry_count=retry_count+1, last_error=? WHERE id=?")) {
             ps.setString(1, error.length() > 180 ? error.substring(0, 180) : error);
             ps.setLong(2, id);

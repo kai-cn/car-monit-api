@@ -96,8 +96,8 @@ public final class SearchTables {
                 none()));
 
         specs.add(spec("weight", "ods_szdn_province_border_vehicle_weight_newstructure",
-                "datauuid", "checkTime", "snapshot-flow-v2", "plateNo", "plateColorCode",
-                map("datauuid", "big_id",
+                "big_id", "checkTime", "snapshot-flow-v2", "plateNo", "plateColorCode",
+                map("big_id", "big_id",
                         "datauuid", "datauuid",
                         "plateNo", "platenumber",
                         "plateColorCode", "platecolorcode",

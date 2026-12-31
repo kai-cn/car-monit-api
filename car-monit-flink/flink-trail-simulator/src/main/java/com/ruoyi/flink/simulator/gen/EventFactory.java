@@ -649,8 +649,10 @@ public class EventFactory {
         p.put("lon", gantry.getLon());
         p.put("lat", gantry.getLat());
         p.put("axleModel", vehicle.getAxleCount() == 2 ? 12 : 125);
+        // 与 legacy loadRate 契约一致：payload 里是「比例」而不是百分数（0.1556 = 15.56%），
+        // 落库 Opt2OdsMapper 会 ×10000 存为 smallint（0.01% 单位）。此前除以 100 多放大 100 倍。
         p.put("loadRate", overWeight > 0
-                ? String.valueOf(Math.round(overWeight * 10000D / vehicle.getLimitWeightKg()) / 100D) : "0");
+                ? String.valueOf(Math.round(overWeight * 10000D / vehicle.getLimitWeightKg()) / 10000D) : "0");
         p.put("axleArray", axleArray(vehicle, point.getSpeedKmh()));
         p.put("weighingImagesArry", weighingImages(gantry.getIp(), time));
         p.put("load_time", loadTime(now));

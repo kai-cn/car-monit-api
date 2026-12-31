@@ -734,17 +734,23 @@ public final class Opt2OdsMapper {
 
     /** 由业务时间与去重键构造确定性雪花形态 big_id（同毫秒重放幂等，无跨实例冲突）。 */
     public static long deterministicBigId(long eventMs, String key) {
+        long h = 0xcbf29ce484222325L;
+        for (int i = 0; i < key.length(); i++) {
+            h ^= key.charAt(i);
+            h *= 0x100000001b3L;
+        }
+        // SplitMix64 终混合：原实现只做一次 xor-shift*常数，低位 22 bit 对雪花形态的
+        // 顺序 key（FEE_RECORD:id:<递增 big_id>）分布有偏，同秒多事件时 big_id 冲突被
+        // ON CONFLICT(big_id) DO NOTHING 静默吞掉（实测 1 万轨迹约 180 条缴费流水丢失）。
+        h ^= h >>> 30;
+        h *= 0xbf58476d1ce4e5b9L;
+        h ^= h >>> 27;
+        h *= 0x94d049bb133111ebL;
+        h ^= h >>> 31;
         long t = eventMs - 1_704_067_200_000L; // 2024-01-01 epoch，与 SnowflakeIdGenerator 一致
         if (t < 0) {
             t = 0;
         }
-        long h = 1125899906842597L;
-        for (int i = 0; i < key.length(); i++) {
-            h = 31L * h + key.charAt(i);
-        }
-        h ^= h >>> 33;
-        h *= 0xff51afd7ed558ccdL;
-        h ^= h >>> 33;
         return ((t & ((1L << 41) - 1)) << 22) | (h & 0x3FFFFFL);
     }
 
@@ -843,15 +849,65 @@ public final class Opt2OdsMapper {
     }
 
     private static Map<String, Object> lowerKeys(Map<String, Object> payload) {
-        Map<String, Object> out = new HashMap<String, Object>();
-        if (payload != null) {
-            for (Map.Entry<String, Object> e : payload.entrySet()) {
-                if (e.getKey() != null) {
-                    out.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue());
-                }
+        if (payload == null || payload.isEmpty()) {
+            return new HashMap<String, Object>();
+        }
+        // 快路径：绝大多数模拟器/现网报文键已全小写，无需拷贝 40+ 键 HashMap
+        boolean allLower = true;
+        for (String k : payload.keySet()) {
+            if (k != null && hasAsciiUpper(k)) {
+                allLower = false;
+                break;
+            }
+        }
+        if (allLower) {
+            return payload;
+        }
+        Map<String, Object> out = new HashMap<String, Object>((int) (payload.size() / 0.75f) + 1);
+        for (Map.Entry<String, Object> e : payload.entrySet()) {
+            String k = e.getKey();
+            if (k != null) {
+                out.put(hasAsciiUpper(k) ? k.toLowerCase(Locale.ROOT) : k, e.getValue());
             }
         }
         return out;
+    }
+
+    private static boolean hasAsciiUpper(String s) {
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAsciiDigits(String s) {
+        if (s.isEmpty()) {
+            return false;
+        }
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isHex32(String s) {
+        if (s.length() != 32) {
+            return false;
+        }
+        for (int i = 0; i < 32; i++) {
+            char c = s.charAt(i);
+            boolean ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Object first(Map<String, Object> lower, String... keys) {
@@ -921,7 +977,7 @@ public final class Opt2OdsMapper {
             int p = s.indexOf('_');
             String tail = p >= 0 ? s.substring(p + 1) : s;
             String hex = tail.replace("-", "").trim();
-            if (hex.matches("(?i)^[0-9a-f]{32}$")) {
+            if (isHex32(hex)) {
                 return hex.substring(0, 8) + "-" + hex.substring(8, 12) + "-" + hex.substring(12, 16)
                         + "-" + hex.substring(16, 20) + "-" + hex.substring(20);
             }
@@ -954,14 +1010,15 @@ public final class Opt2OdsMapper {
         }
         String code = orgCode.trim();
         Integer id = dict.orgByCode.get(code);
-        if (id == null && code.matches("\\d+") && code.length() < 9) {
-            StringBuilder sb = new StringBuilder();
+        boolean digits = isAsciiDigits(code);
+        if (id == null && digits && code.length() < 9) {
+            StringBuilder sb = new StringBuilder(9);
             for (int i = code.length(); i < 9; i++) {
                 sb.append('0');
             }
-            id = dict.orgByCode.get(sb.toString() + code);
+            id = dict.orgByCode.get(sb.append(code).toString());
         }
-        if (id == null && code.matches("\\d+")) {
+        if (id == null && digits) {
             try {
                 id = dict.orgById.get(Integer.valueOf(code));
             } catch (NumberFormatException ignored) {
@@ -976,14 +1033,27 @@ public final class Opt2OdsMapper {
             return null;
         }
         String h = s.trim();
-        if (h.length() % 2 != 0 || !h.matches("[0-9a-fA-F]+")) {
+        int n = h.length();
+        if ((n & 1) != 0) {
             return null;
         }
-        byte[] out = new byte[h.length() / 2];
+        byte[] out = new byte[n / 2];
         for (int i = 0; i < out.length; i++) {
-            out[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+            int hi = hexNibble(h.charAt(i * 2));
+            int lo = hexNibble(h.charAt(i * 2 + 1));
+            if ((hi | lo) < 0) {
+                return null;
+            }
+            out[i] = (byte) ((hi << 4) | lo);
         }
         return out;
+    }
+
+    private static int hexNibble(char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
     }
 
     private static Integer obuId(Dictionaries dict, Map<String, Object> lower) {

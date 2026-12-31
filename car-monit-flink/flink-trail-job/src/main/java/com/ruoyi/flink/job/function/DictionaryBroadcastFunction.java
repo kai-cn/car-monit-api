@@ -66,16 +66,14 @@ public class DictionaryBroadcastFunction extends BroadcastProcessFunction<Standa
     }
 
     @Override
-    public void processElement(StandardEvent event, ReadOnlyContext ctx, Collector<StandardEvent> out) throws Exception {
+    public void processElement(StandardEvent event, ReadOnlyContext ctx, Collector<StandardEvent> out) {
+        // local 已在 open() 初始化、并在 processBroadcastElement() 同步更新；
+        // 禁止每事件 state.get(KEY)：GenericTypeInfo<Dictionary> 每次都会用 Kryo 反序列化整本字典（数千条目），
+        // 实测单此一项烧掉 dictionary-resolve 线程约 0.5 核 CPU。
         Dictionary dictionary = local;
-        ReadOnlyBroadcastState<String, Dictionary> state = ctx.getBroadcastState(TrailPipelineJob.DICTIONARY_STATE);
-        Dictionary broadcast = state.get(KEY);
-        if (broadcast != null && (dictionary == null || broadcast.getVersion() >= dictionary.getVersion())) {
-            dictionary = broadcast;
-        }
 
         String locationCode = event.getLocationCode();
-        if (locationCode == null || locationCode.trim().isEmpty()) {
+        if (locationCode == null || locationCode.isEmpty() || locationCode.trim().isEmpty()) {
             // 契约要求 locationCode 必填；缺失时用来源+唯一键兜底，保证下游解析不中断
             locationCode = event.getStateType().code().toLowerCase() + ":" + event.getPointUuid();
             event.setLocationCode(locationCode);

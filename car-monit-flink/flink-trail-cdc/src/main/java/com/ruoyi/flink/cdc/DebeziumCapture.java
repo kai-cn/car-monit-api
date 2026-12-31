@@ -157,6 +157,15 @@ public final class DebeziumCapture implements AutoCloseable {
             throw new IllegalStateException("Kafka 发送失败，停止采集以保留位点: " + e.getMessage(), e);
         }
         long n = ok.incrementAndGet();
+        if (n % 200 == 0) {
+            try {
+                // 每 200 条刷一次 producer 并检查异步失败：避免位点长期领先于未落盘 Kafka 的消息，
+                // 同时把逐条同步阻塞换成微批发送（配合 external_gte 版本号，重放幂等）。
+                publisher.flush();
+            } catch (Exception e) {
+                throw new IllegalStateException("Kafka 批量发送失败，停止采集以保留位点: " + e.getMessage(), e);
+            }
+        }
         if (metrics != null) {
             metrics.recordPublished(lagMillis(event));
         }
@@ -234,7 +243,8 @@ public final class DebeziumCapture implements AutoCloseable {
         props.setProperty("decimal.handling.mode", "double");
         props.setProperty("time.precision.mode", "adaptive_time_microseconds");
         props.setProperty("heartbeat.interval.ms", "10000");
-        props.setProperty("max.batch.size", "2048");
+        props.setProperty("max.batch.size", "4096");
+        props.setProperty("poll.interval.ms", "200");
         props.setProperty("max.queue.size", "8192");
         props.setProperty("offset.flush.interval.ms", "5000");
         props.setProperty("offset.storage.file.filename", offsetFile);

@@ -1,0 +1,94 @@
+{
+  "by_state": {
+    "ZdTrails:BorderWeighing": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "imagesArry": "http://36.200.30.144:9080/lwcllssjcj/trailPhotos/borderwelghing/20261231/null_20261231172944.jpg,http://36.200.30.144:9080/lwcllssjcj/trailPhotos/borderwelghing/20261231/null_20261231172944.jpg,http://36.200.30.144:9080/lwcllssjcj/trailPhotos/borderwelghing/20261231/null_20261231172944.jpg",
+        "pointUuid": "01a2cb6f12a073bb9ec16252b0c2057d",
+        "stateType": "BorderWeighingCapture"
+      }
+    },
+    "ZdTrails:FeeRecord": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "devCode": "G005636023001020010",
+        "pointUuid": "022d151bd727781c16d5c77f88fcb119",
+        "stateType": "FeeRecord"
+      }
+    },
+    "ZdTrails:FeeStationEnter": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "pointUuid": "f316a226a93d7fd06c9691a9f0692bde",
+        "stateType": "FeeStationEnter"
+      }
+    },
+    "ZdTrails:FeeStationExit": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "pointUuid": "13b7c86ad7c0a834e1c3c259a23e7d88",
+        "stateType": "FeeStationExit"
+      }
+    },
+    "ZdTrails:GantryCapture": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "imagesArry": "http://36.200.30.144:9080/lwcllssjcj/trailPhotos/GantryHuawei/20261231/36.104.104.75_20261231164500.jpg",
+        "platecolor": "蓝色",
+        "pointUuid": "01a2cb461b40729db07ae418aba73f87",
+        "stateType": "GantryCapture"
+      }
+    },
+    "ZdTrails:ProvCapture": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "imagesArry": "http://36.200.30.144:9080/lwcllssjcj/trailPhotos/ProvCapturePlate/20261231/null_20261231161035.jpg,http://36.200.30.144:9080/lwcllssjcj/trailPhotos/ProvCapture/20261231/null_20261231161035.jpg",
+        "pointUuid": "01a2cb2699277efd956578bc693dc254",
+        "stateType": "ProvCapture"
+      }
+    },
+    "ZdTrails:ServiceAreaCapture": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "pointUuid": "01a2cc7304fd77c2b1aea3f285141bb6",
+        "stateType": "ServiceAreaCapture"
+      }
+    },
+    "ZdTrails:StationCapture": {
+      "explicit_st": 10,
+      "explicit_prefix": 10,
+      "no_st": 10,
+      "n": 10,
+      "sample_fields": {
+        "imagesArry": "http://36.200.30.144:9080/lwcllssjcj/trailPhotos/StationCapture/20261231/36.104.107.14_20261231160218.jpg",
+        "pointUuid": "01a2cb1f08df7aad8bb41151a282cc86",
+        "stateType": "StationCapture"
+      }
+    }
+  },
+  "miss_check": {
+    "msg": null,
+    "code": 200
+  }
+}

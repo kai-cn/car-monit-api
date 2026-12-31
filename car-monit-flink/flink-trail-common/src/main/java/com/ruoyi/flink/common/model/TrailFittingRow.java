@@ -9,6 +9,7 @@ package com.ruoyi.flink.common.model;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * 车辆出入口拟合轨迹行。
@@ -36,6 +37,8 @@ public class TrailFittingRow implements Serializable {
     private Integer exvehicletype;
     private Integer exweight;
     private String[] trailpoints;
+    /** 内存传递的已排序点对象列表（仅用于 Sink 直接编码二进制 trailpoints_bin，避免 JSON 再解码回环）。 */
+    private List<TrailPoint> trailPointObjs;
     private Integer trailtype;
 
     /** 上一次发布时使用的 extime，用于删除跨天分区中的旧行。 */
@@ -191,6 +194,14 @@ public class TrailFittingRow implements Serializable {
 
     public void setTrailpoints(String[] trailpoints) {
         this.trailpoints = trailpoints;
+    }
+
+    public List<TrailPoint> getTrailPointObjs() {
+        return trailPointObjs;
+    }
+
+    public void setTrailPointObjs(List<TrailPoint> trailPointObjs) {
+        this.trailPointObjs = trailPointObjs;
     }
 
     public Integer getTrailtype() {

@@ -505,9 +505,10 @@ public final class DbRoadNetworkLoader {
                 String kmPart = stripPilePrefix(s.substring(0, plus));
                 String mPart = s.substring(plus + 1);
                 Double km = parseDouble(kmPart);
-                Double meter = parseDouble(mPart);
-                if (km != null && meter != null) {
-                    return km + meter / 1000D;
+                // 桩号小数位即公里小数：K456+794 -> 456.794；脏数据 K76+8339 / K3+71741 按小数点后移
+                // （76.8339 / 3.71741），不能 meter/1000 变成 76+8.339 或 3+71.741 导致桩号突跳几十公里。
+                if (km != null && mPart.matches("\\d{1,6}")) {
+                    return Double.parseDouble(kmPart + "." + mPart);
                 }
             } else {
                 String num = stripPilePrefix(s);

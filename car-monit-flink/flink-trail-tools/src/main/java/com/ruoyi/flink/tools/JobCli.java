@@ -55,6 +55,7 @@ public final class JobCli {
         ALIASES.put("schema", "jdbc.schema");
         ALIASES.put("parallelism", "job.parallelism");
         ALIASES.put("checkpoint-dir", "job.checkpoint.dir");
+        ALIASES.put("restore-savepoint", "restore.savepoint.path");
         ALIASES.put("state-backend", "job.state.backend");
         ALIASES.put("redis-enabled", "redis.enabled");
         ALIASES.put("redis-host", "redis.host");
@@ -71,7 +72,15 @@ public final class JobCli {
             LOG.info("配置 {} = {}", entry.getKey(), entry.getValue());
         }
 
-        StreamExecutionEnvironment env = StreamExecutionEnvironment.createLocalEnvironment(options.parallelism());
+        String restorePath = options.get("restore.savepoint.path", "").trim();
+        org.apache.flink.configuration.Configuration flinkConf = new org.apache.flink.configuration.Configuration();
+        if (!restorePath.isEmpty()) {
+            LOG.info("从外部 checkpoint/savepoint 恢复（NO_CLAIM）: {}", restorePath);
+            flinkConf.set(org.apache.flink.configuration.StateRecoveryOptions.SAVEPOINT_PATH, restorePath);
+            flinkConf.set(org.apache.flink.configuration.StateRecoveryOptions.SAVEPOINT_IGNORE_UNCLAIMED_STATE, true);
+            flinkConf.setString(org.apache.flink.configuration.StateRecoveryOptions.RESTORE_MODE.key(), "NO_CLAIM");
+        }
+        StreamExecutionEnvironment env = StreamExecutionEnvironment.createLocalEnvironment(options.parallelism(), flinkConf);
         TrailPipelineJob.build(env, options);
         final JobClient client = env.executeAsync();
         // 编排脚本据此判断「作业已 RUNNING」，不要改成 LOG 输出（脚本要稳定解析）

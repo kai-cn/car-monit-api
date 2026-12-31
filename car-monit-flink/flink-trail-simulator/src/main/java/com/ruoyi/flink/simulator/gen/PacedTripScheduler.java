@@ -214,8 +214,12 @@ public final class PacedTripScheduler {
             if (trip.nextIndex < points.size()) {
                 Instant nextTime = points.get(trip.nextIndex).getTime();
                 long nextDue = dueRealMsOf(nextTime, realNowMs);
-                // 防止时钟回拨或异常点导致同一 tick 死循环，保证单调推进
-                trip.dueRealMs = Math.max(realNowMs, nextDue);
+                // 同一 tick 内（timeScale>1 时一个 tick 覆盖数十个模拟秒）多个行程会同时到期。
+                // 若把 nextDue 截断到 realNowMs，会把晚到期的点提到队头，导致同一车牌的
+                // 「上一趟出口」晚于「下一趟入口」进入 Kafka，Flink 切趟后出口变成迟到补点、
+                // 拼进下一趟轨迹（同车瞬移 / 车速数千 km/h）。必须保留模拟时间对应的真实到期时刻，
+                // 由优先队列按 dueRealMs 排序，保证同一车牌的事件按业务时间有序发出。
+                trip.dueRealMs = Math.max(trip.dueRealMs, nextDue);
                 activeTrips.offer(trip);
             }
         }

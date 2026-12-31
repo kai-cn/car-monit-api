@@ -1,0 +1,18 @@
+Pager usage is off.
+Timing is off.
+DROP TABLE
+SELECT 138880
+points_total|138880|10009
+point_count_mismatch|441
+SELECT 138880
+SELECT 128871
+speed_segments|105553|46.0|57.1|110.4|121.9|190.0|0|16|105537
+time_non_monotonic|0
+version|1|1
+version|2|586
+version|3|9421
+version|4|1
+patch_rows|19431
+anchor_rows|10009
+dup_cid|0
+table_counts|10691|44061|39546|10326|10279|4205

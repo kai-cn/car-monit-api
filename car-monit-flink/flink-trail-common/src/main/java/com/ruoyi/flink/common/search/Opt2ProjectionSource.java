@@ -130,6 +130,7 @@ public final class Opt2ProjectionSource {
                 joins.append(" LEFT JOIN ").append(schemaPrefix).append("ods_szdn_service sa ON sa.id = t.service_id");
                 break;
             case "weight":
+                cols.put("big_id", "t.big_id");
                 cols.put("datauuid", "t.datauuid::varchar");
                 cols.put("plateNo", "t.plate");
                 cols.put("plateColorCode", "t.plate_color");

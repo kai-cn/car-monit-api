@@ -1,0 +1,23 @@
+Pager usage is off.
+Timing is off.
+DROP TABLE
+SELECT 138880
+DROP TABLE
+SELECT 143047
+points|138880|138880|0
+ZdTrails:BorderWeighing|3705|3705|0|100.00
+ZdTrails:FeeRecord|38230|38230|0|100.00
+ZdTrails:FeeStationEnter|10009|10009|0|100.00
+ZdTrails:FeeStationExit|10009|10009|0|100.00
+ZdTrails:GantryCapture|42961|42961|0|100.00
+ZdTrails:ProvCapture|14151|14151|0|100.00
+ZdTrails:ServiceAreaCapture|238|238|0|100.00
+ZdTrails:StationCapture|19577|19577|0|100.00
+guid_hits|0
+cid_32hex_format|10009|10009
+cid_first_point_md5(plate|pu32)|10009|6669
+cid_any_point_md5(plate|pu32)|10009|10009
+version_baseline|1|716
+version_baseline|2|961
+version_baseline|3|9013
+version_baseline|4|1

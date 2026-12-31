@@ -69,6 +69,10 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
     private final long idleCloseMs;
     private final int maxPoints;
     private final boolean closeOnExit;
+    /** 闭合发布完成后清理本车牌全部状态（仅高速灌数压测开启；默认 false 保持补点重开语义）。 */
+    private final boolean cleanupClosedEnabled;
+    /** 闭合防抖毫秒数（>0 时闭合后不立即发版，等定时器到点连同尾点一次发完；默认 0 保持原行为）。 */
+    private final long closeDebounceMs;
     private final String trailTypePolicy;
     private final String homeProvince;
 
@@ -92,6 +96,8 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         this.idleCloseMs = options.getLong("trail.split.idle-close.ms");
         this.maxPoints = options.maxPoints();
         this.closeOnExit = options.closeOnExit();
+        this.cleanupClosedEnabled = Boolean.parseBoolean(options.get("trail.state.cleanup-closed.enabled", "false"));
+        this.closeDebounceMs = Long.parseLong(options.get("trail.close.debounce.ms", "0"));
         this.trailTypePolicy = options.trailTypePolicy();
         this.homeProvince = options.homeProvince();
     }
@@ -192,7 +198,21 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         }
 
         boolean dirty = meta.getPointCount() > meta.getPublishedPointCount();
-        if (meta.isClosed() || (dirty && now - meta.getPublishedAt() >= publishIntervalMs)) {
+        // 首版只在闭合或空闲定时器发布：publishedAt 初始为 0，若不要求 publishedPointCount>0，
+        // 首个到达的 1 点残缺片段会因 now-0 >= interval 立即发布成 v1，随后闭合再发 v2/v3（约 3 倍写放大）。
+        if (closeDebounceMs > 0) {
+            if (meta.isClosed() && dirty) {
+                long timerAt = now + closeDebounceMs;
+                if (meta.getNextTimerAt() == 0 || timerAt < meta.getNextTimerAt()) {
+                    ctx.timerService().registerProcessingTimeTimer(timerAt);
+                    meta.setNextTimerAt(timerAt);
+                }
+            } else if (!meta.isClosed() && meta.getPublishedPointCount() > 0 && dirty
+                    && now - meta.getPublishedAt() >= publishIntervalMs) {
+                publish(meta, out, now, false);
+            }
+        } else if (meta.isClosed() || (meta.getPublishedPointCount() > 0 && dirty
+                && now - meta.getPublishedAt() >= publishIntervalMs)) {
             publish(meta, out, now, false);
         }
         metaState.update(meta);
@@ -221,8 +241,16 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
             long timerAt = now + idlePublishMs;
             ctx.timerService().registerProcessingTimeTimer(timerAt);
             meta.setNextTimerAt(timerAt);
+            metaState.update(meta);
+            return;
         }
-        metaState.update(meta);
+        if (cleanupClosedEnabled) {
+            pointsState.clear();
+            dedupState.clear();
+            metaState.clear();
+        } else {
+            metaState.update(meta);
+        }
     }
 
     private TrailMeta newTrail(StandardEvent event) {
@@ -422,6 +450,7 @@ public class TrailAggregateFunction extends KeyedProcessFunction<String, Standar
         row.setTrailtype(meta.evaluateTrailType(trailTypePolicy, homeProvince));
         row.setPreviousExtime(meta.getPublishedExtime());
         row.setTrailpoints(TrailPointCodec.encodeAll(points));
+        row.setTrailPointObjs(points);
 
         EnterExitInfo entry = meta.getEntry();
         if (entry != null) {

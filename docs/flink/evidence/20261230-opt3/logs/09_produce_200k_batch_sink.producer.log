@@ -1,0 +1,169 @@
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2026-12-31 16:38:07.300 INFO  [main] DbRoadNetworkLoader - 真实收费站字典加载 327 条，跳过无效 0 条
+2026-12-31 16:38:07.330 INFO  [main] DbRoadNetworkLoader - 真实门架字典加载 1558 条，跳过无效 0 条
+2026-12-31 16:38:07.333 INFO  [main] DbRoadNetworkLoader - 真实服务区字典加载 172 条，跳过无效 46 条
+2026-12-31 16:38:07.335 INFO  [main] DbRoadNetworkLoader - 真实字典路网加载完成：43 条路线 / 1558 门架 / 327 收费站 / 172 服务区 / 88 路段
+2026-12-31 16:38:07.362 INFO  [main] DictionarySeeder - 真实 ODS 字典校验通过：门架 1558 / 收费站 327 / 路段 91 / 服务区 172（共 2148 个键，未写库）
+2026-12-31 16:38:07.509 INFO  [main] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 65536
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 67108864
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = car-monit-simulator-20261260
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = lz4
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 5
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2026-12-31 16:38:07.526 INFO  [main] KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-31 16:38:07.540 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261260] Instantiated an idempotent producer.
+2026-12-31 16:38:07.564 INFO  [main] AppInfoParser - Kafka version: 4.4.0
+2026-12-31 16:38:07.564 INFO  [main] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2026-12-31 16:38:07.565 INFO  [main] AppInfoParser - Kafka startTimeMs: 1798706287563
+2026-12-31 16:38:07.568 INFO  [main] SimulatorCli - 开始按业务节拍产生模拟流水: bootstrap=127.0.0.1:9092, topic=device-raw-data, rate=3000.0 trips/s, duration=300s, timeScale=600.0, dupRate=0.0, lateRate=0.0, vehiclePool=300000, drainSeconds=90
+2026-12-31 16:38:07.784 INFO  [kafka-producer-network-thread | car-monit-simulator-20261260] Metadata - [Producer clientId=car-monit-simulator-20261260] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2026-12-31 16:38:07.787 INFO  [kafka-producer-network-thread | car-monit-simulator-20261260] TransactionManager - [Producer clientId=car-monit-simulator-20261260] ProducerId set to 1145 with epoch 0
+2026-12-31 16:38:18.231 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T09:57:46.962Z, 新增trips=8750, 累计trips=8750, 累计逻辑事件=89666, sentAck=89553, dup=0, 在途行程=3102, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=89666
+2026-12-31 16:38:21.342 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T10:48:52.962Z, 新增trips=6000, 累计trips=14750, 累计逻辑事件=149530, sentAck=149106, dup=0, 在途行程=5590, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=59864
+2026-12-31 16:38:30.241 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T12:03:49.962Z, 新增trips=10000, 累计trips=24750, 累计逻辑事件=308053, sentAck=307730, dup=0, 在途行程=3936, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=158523
+2026-12-31 16:38:34.728 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T12:57:57.762Z, 新增trips=10000, 累计trips=34750, 累计逻辑事件=404667, sentAck=404532, dup=0, 在途行程=8490, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=96614
+2026-12-31 16:38:40.628 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T13:53:51.162Z, 新增trips=6000, 累计trips=40750, 累计逻辑事件=528092, sentAck=527815, dup=0, 在途行程=4366, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=123425
+2026-12-31 16:38:47.412 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T14:58:46.962Z, 新增trips=12000, 累计trips=52750, 累计逻辑事件=677628, sentAck=677452, dup=0, 在途行程=6756, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=149536
+2026-12-31 16:38:51.337 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T15:49:58.362Z, 新增trips=10000, 累计trips=62750, 累计逻辑事件=792707, sentAck=792416, dup=0, 在途行程=8890, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=115079
+2026-12-31 16:38:57.517 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T16:48:55.962Z, 新增trips=10000, 累计trips=72750, 累计逻辑事件=964704, sentAck=964475, dup=0, 在途行程=6041, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=171997
+2026-12-31 16:39:10.219 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T18:35:46.362Z, 新增trips=12000, 累计trips=84750, 累计逻辑事件=1162575, sentAck=1162126, dup=0, 在途行程=2338, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=197871
+2026-12-31 16:39:13.531 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T19:29:39.162Z, 新增trips=12000, 累计trips=96750, 累计逻辑事件=1253515, sentAck=1253313, dup=0, 在途行程=10945, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=90940
+2026-12-31 16:39:19.956 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T20:29:04.362Z, 新增trips=8000, 累计trips=104750, 累计逻辑事件=1420227, sentAck=1419880, dup=0, 在途行程=5282, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=166712
+2026-12-31 16:39:27.830 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T21:31:55.962Z, 新增trips=14000, 累计trips=118750, 累计逻辑事件=1598204, sentAck=1597764, dup=0, 在途行程=7527, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=177977
+2026-12-31 16:39:30.835 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T22:22:40.962Z, 新增trips=4000, 累计trips=122750, 累计逻辑事件=1682574, sentAck=1682072, dup=0, 在途行程=4174, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=84370
+2026-12-31 16:39:36.826 INFO  [main] SimulatorCli - 模拟中: simNow=2026-12-31T23:12:42.762Z, 新增trips=16000, 累计trips=138750, 累计逻辑事件=1864816, sentAck=1864622, dup=0, 在途行程=9343, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=182242
+2026-12-31 16:39:41.461 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T00:05:52.962Z, 新增trips=6000, 累计trips=144750, 累计逻辑事件=1981691, sentAck=1981608, dup=0, 在途行程=5235, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=116875
+2026-12-31 16:39:47.142 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T00:57:54.762Z, 新增trips=16000, 累计trips=160750, 累计逻辑事件=2162277, sentAck=2161690, dup=0, 在途行程=10462, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=180586
+2026-12-31 16:39:51.531 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T01:53:40.362Z, 新增trips=8000, 累计trips=168750, 累计逻辑事件=2298089, sentAck=2297929, dup=0, 在途行程=6876, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=135812
+2026-12-31 16:39:58.358 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T02:43:59.562Z, 新增trips=16000, 累计trips=184750, 累计逻辑事件=2508760, sentAck=2508492, dup=0, 在途行程=9266, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=210671
+2026-12-31 16:40:02.138 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T03:37:50.562Z, 新增trips=6000, 累计trips=190750, 累计逻辑事件=2620553, sentAck=2620360, dup=0, 在途行程=5574, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=111793
+2026-12-31 16:40:16.151 INFO  [main] SimulatorCli - 模拟中: simNow=2027-01-01T05:43:43.362Z, 新增trips=10000, 累计trips=200750, 累计逻辑事件=2815480, sentAck=2815170, dup=0, 在途行程=70, 迟到待投=0, 丢弃(冲突/容量)=0/0, 最近5s事件=194927
+2026-12-31 16:40:19.117 INFO  [main] KafkaProducer - [Producer clientId=car-monit-simulator-20261260] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-31 16:40:19.214 INFO  [main] Metrics - Metrics scheduler closed
+2026-12-31 16:40:19.214 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-31 16:40:19.215 INFO  [main] Metrics - Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-31 16:40:19.215 INFO  [main] Metrics - Metrics reporters closed
+2026-12-31 16:40:19.225 INFO  [main] AppInfoParser - App info kafka.producer for car-monit-simulator-20261260 unregistered
+2026-12-31 16:40:19.225 INFO  [main] SimulatorCli - 模拟结束: trips=200750, 逻辑事件=2815860, sentAck=2815860, duplicatedAck=0, failed=0, 未投出(迟到队列)=0, 剩余在途行程=0, 冲突跳过=0, 容量跳过=0
+2026-12-31 16:40:19.227 INFO  [Thread-0] KafkaProducer - [Producer clientId=car-monit-simulator-20261260] Closing the Kafka producer with timeoutMillis = 9223372036854775807 ms.
+2026-12-31 16:40:19.228 INFO  [Thread-0] Metrics - Metrics scheduler closed
+2026-12-31 16:40:19.228 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.metrics.JmxReporter
+2026-12-31 16:40:19.228 INFO  [Thread-0] Metrics - Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter
+2026-12-31 16:40:19.228 INFO  [Thread-0] Metrics - Metrics reporters closed
+2026-12-31 16:40:19.228 INFO  [Thread-0] AppInfoParser - App info kafka.producer for car-monit-simulator-20261260 unregistered

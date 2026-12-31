@@ -28,79 +28,152 @@ public class TripPlanner {
     private final RoadNetwork network;
 
     /**
-     * 路网索引。旧实现每规划一次行程都要「全量扫描门架 402 个 + 全量扫描收费站 + 排序」，
-     * 单趟 3 次 O(n log n)，千万级行程下是纯浪费。这里在构造期一次性建好
-     * 「按路段 + 方向排序」的门架表、按路段分组的收费站/服务区表，
-     * 规划时只做二分定位 + 子列表视图。
+     * 路网索引。真实 ODS 里同一 road_code 可能跨多个独立桩号体系的 section（各自从 K0 编号，
+     * 地理上相隔上百公里）。按 roadCode 混排门架会产生「来回横跨百公里」的非物理路径；
+     * 因此按 sectionCode（缺失时回退 roadCode）划分桩号链，入口/出口收费站、门架、服务区
+     * 全部在同一桩号链内选取，并在建链时剔除前后均偏离 >25km 的孤立桩号录入离群点。
      */
+    private static final class ChainUnit {
+        final String key;
+        final RoadNetwork.Road road;
+        final List<RoadNetwork.TollStation> tolls = new ArrayList<>();
+        final List<int[]> tollPairs = new ArrayList<>();
+        int weight;
+
+        ChainUnit(String key, RoadNetwork.Road road) {
+            this.key = key;
+            this.road = road;
+        }
+    }
+
+    private static String chainKeyOf(String sectionCode, String roadCode) {
+        return sectionCode != null && !sectionCode.trim().isEmpty() ? sectionCode.trim() : roadCode;
+    }
+
     private final java.util.Map<String, List<RoadNetwork.Gantry>> gantriesByRoadDir =
-            new java.util.HashMap<String, List<RoadNetwork.Gantry>>();
-    private final java.util.Map<String, List<RoadNetwork.TollStation>> tollsByRoad =
-            new java.util.HashMap<String, List<RoadNetwork.TollStation>>();
-    private final java.util.Map<String, List<RoadNetwork.ServiceArea>> servicesByRoad =
-            new java.util.HashMap<String, List<RoadNetwork.ServiceArea>>();
-    private final List<RoadNetwork.Road> roads;
-    private final int[] roadWeights;
-    private final int roadWeightTotal;
+            new java.util.HashMap<>();
+    private final java.util.Map<String, List<RoadNetwork.ServiceArea>> servicesByChain =
+            new java.util.HashMap<>();
+    private final List<ChainUnit> chains = new ArrayList<>();
+    private final long[] chainWeightPrefix;
+    private final long chainWeightTotal;
 
     public TripPlanner(RoadNetwork network) {
         this.network = network;
-        this.roads = network.getRoads();
 
-        java.util.Map<String, List<RoadNetwork.Gantry>> asc =
-                new java.util.HashMap<String, List<RoadNetwork.Gantry>>();
+        java.util.Map<String, ChainUnit> byKey = new java.util.LinkedHashMap<>();
+        java.util.Map<String, List<RoadNetwork.Gantry>> ascByChainDir = new java.util.HashMap<>();
+
         for (RoadNetwork.Gantry gantry : network.getGantries()) {
-            String key = gantry.getRoadCode() + "|" + gantry.getDirection();
-            List<RoadNetwork.Gantry> list = asc.get(key);
-            if (list == null) {
-                list = new ArrayList<RoadNetwork.Gantry>();
-                asc.put(key, list);
+            if (gantry.getRoadCode() == null || gantry.getMileageKm() < 0) {
+                continue;
             }
-            list.add(gantry);
+            String key = chainKeyOf(gantry.getSectionCode(), gantry.getRoadCode());
+            ChainUnit unit = byKey.computeIfAbsent(key, k -> new ChainUnit(k, network.road(gantry.getRoadCode()) != null
+                    ? network.road(gantry.getRoadCode()) : fallbackRoad(gantry.getRoadCode(), gantry.getRoadName())));
+            if (unit.road.getName() == null) {
+                unit.road.setName(gantry.getRoadName());
+            }
+            String gk = key + "|" + gantry.getDirection();
+            ascByChainDir.computeIfAbsent(gk, k -> new ArrayList<>()).add(gantry);
         }
-        for (java.util.Map.Entry<String, List<RoadNetwork.Gantry>> entry : asc.entrySet()) {
-            List<RoadNetwork.Gantry> list = entry.getValue();
+        for (java.util.Map.Entry<String, List<RoadNetwork.Gantry>> e : ascByChainDir.entrySet()) {
+            List<RoadNetwork.Gantry> list = e.getValue();
             list.sort(Comparator.comparingDouble(RoadNetwork.Gantry::getMileageKm));
-            gantriesByRoadDir.put(entry.getKey(), list);
-            // 下行方向按里程倒序，直接提供可遍历的视图，避免每趟 Collections.reverse
-            List<RoadNetwork.Gantry> reversed = new ArrayList<RoadNetwork.Gantry>(list);
+            list = pruneOutlierGantries(list);
+            String key = e.getKey().substring(0, e.getKey().lastIndexOf('|'));
+            int dir = Integer.parseInt(e.getKey().substring(e.getKey().lastIndexOf('|') + 1));
+            gantriesByRoadDir.put(key + "|" + dir, list);
+            List<RoadNetwork.Gantry> reversed = new ArrayList<>(list);
             java.util.Collections.reverse(reversed);
-            // 倒序表单独存一份：key 后缀 r，查表时必须用同一个后缀，
-            // 否则下行行程会拿到升序门架序列，时间轴出现「315 km / 240 s」这种不可能的速度。
-            gantriesByRoadDir.put(entry.getKey() + "r", reversed);
+            gantriesByRoadDir.put(key + "|" + dir + "r", reversed);
         }
 
         for (RoadNetwork.TollStation toll : network.getTolls()) {
-            List<RoadNetwork.TollStation> list = tollsByRoad.get(toll.getRoadCode());
-            if (list == null) {
-                list = new ArrayList<RoadNetwork.TollStation>();
-                tollsByRoad.put(toll.getRoadCode(), list);
-            }
-            list.add(toll);
+            String key = chainKeyOf(toll.getSectionCode(), toll.getRoadCode());
+            ChainUnit unit = byKey.computeIfAbsent(key, k -> new ChainUnit(k, network.road(toll.getRoadCode()) != null
+                    ? network.road(toll.getRoadCode()) : fallbackRoad(toll.getRoadCode(), toll.getRoadName())));
+            unit.tolls.add(toll);
         }
-        for (List<RoadNetwork.TollStation> list : tollsByRoad.values()) {
-            list.sort(Comparator.comparingDouble(RoadNetwork.TollStation::getMileageKm));
+        for (ChainUnit unit : byKey.values()) {
+            unit.tolls.sort(Comparator.comparingDouble(RoadNetwork.TollStation::getMileageKm));
+            for (int i = 0; i < unit.tolls.size(); i++) {
+                for (int j = i + 1; j < unit.tolls.size(); j++) {
+                    double d = unit.tolls.get(j).getMileageKm() - unit.tolls.get(i).getMileageKm();
+                    if (d >= 20D) {
+                        unit.tollPairs.add(new int[]{i, j});
+                    }
+                }
+            }
         }
 
         for (RoadNetwork.ServiceArea service : network.getServices()) {
-            List<RoadNetwork.ServiceArea> list = servicesByRoad.get(service.getRoadCode());
-            if (list == null) {
-                list = new ArrayList<RoadNetwork.ServiceArea>();
-                servicesByRoad.put(service.getRoadCode(), list);
+            ChainUnit best = null;
+            double bestKm = Double.MAX_VALUE;
+            for (ChainUnit unit : byKey.values()) {
+                for (RoadNetwork.TollStation t : unit.tolls) {
+                    double d = GeoUtils.distanceMeters(service.getLon(), service.getLat(), t.getLon(), t.getLat()) / 1000D;
+                    if (d < bestKm) {
+                        bestKm = d;
+                        best = unit;
+                    }
+                }
             }
-            list.add(service);
+            if (best != null && bestKm < 30D) {
+                servicesByChain.computeIfAbsent(best.key, k -> new ArrayList<>()).add(service);
+            }
+        }
+        for (List<RoadNetwork.ServiceArea> list : servicesByChain.values()) {
+            list.sort(Comparator.comparingDouble(RoadNetwork.ServiceArea::getMileageKm));
         }
 
-        this.roadWeights = new int[roads.size()];
-        int total = 0;
-        for (int i = 0; i < roads.size(); i++) {
-            int weight = Math.max(1, gantriesByRoadDir.containsKey(roads.get(i).getCode() + "|0")
-                    ? gantriesByRoadDir.get(roads.get(i).getCode() + "|0").size()
-                    : 1);
-            roadWeights[i] = weight;
-            total += weight;
+        long[] prefix = new long[byKey.size() + 1];
+        int n = 0;
+        for (ChainUnit unit : byKey.values()) {
+            boolean g0 = !gantriesByRoadDir.getOrDefault(unit.key + "|0", java.util.Collections.<RoadNetwork.Gantry>emptyList()).isEmpty();
+            boolean g1 = !gantriesByRoadDir.getOrDefault(unit.key + "|1", java.util.Collections.<RoadNetwork.Gantry>emptyList()).isEmpty();
+            if (unit.tollPairs.isEmpty() || (!g0 && !g1)) {
+                continue;
+            }
+            unit.weight = Math.max(1, unit.tolls.size() * (g0 && g1 ? 2 : 1));
+            n++;
+            prefix[n] = prefix[n - 1] + unit.weight;
+            chains.add(unit);
         }
-        this.roadWeightTotal = Math.max(1, total);
+        // 过滤掉不可规划的路由单元后重算紧凑前缀和
+        long[] compact = new long[chains.size() + 1];
+        for (int i = 0; i < chains.size(); i++) {
+            compact[i + 1] = compact[i] + chains.get(i).weight;
+        }
+        this.chainWeightPrefix = compact;
+        this.chainWeightTotal = Math.max(1L, compact[compact.length - 1]);
+    }
+
+    private static RoadNetwork.Road fallbackRoad(String code, String name) {
+        RoadNetwork.Road r = new RoadNetwork.Road();
+        r.setCode(code);
+        r.setName(name);
+        return r;
+    }
+
+    /** 剔除桩号录入离群导致的地理毛刺：与前后相邻门架都相距 >25km 的单点视为孤立噪声。 */
+    private static List<RoadNetwork.Gantry> pruneOutlierGantries(List<RoadNetwork.Gantry> sorted) {
+        List<RoadNetwork.Gantry> out = new ArrayList<>(sorted.size());
+        for (int i = 0; i < sorted.size(); i++) {
+            RoadNetwork.Gantry cur = sorted.get(i);
+            if (!out.isEmpty() && i + 1 < sorted.size()) {
+                RoadNetwork.Gantry prev = out.get(out.size() - 1);
+                RoadNetwork.Gantry next = sorted.get(i + 1);
+                double dPrev = GeoUtils.distanceMeters(prev.getLon(), prev.getLat(), cur.getLon(), cur.getLat()) / 1000D;
+                double dNext = GeoUtils.distanceMeters(cur.getLon(), cur.getLat(), next.getLon(), next.getLat()) / 1000D;
+                double dSkip = GeoUtils.distanceMeters(prev.getLon(), prev.getLat(), next.getLon(), next.getLat()) / 1000D;
+                if (dPrev > 25D && dNext > 25D && dSkip < Math.min(dPrev, dNext) * 0.6D) {
+                    continue;
+                }
+            }
+            out.add(cur);
+        }
+        return out;
     }
 
     /**
@@ -124,30 +197,23 @@ public class TripPlanner {
      * @param vehicle 指定车辆；为 {@code null} 时随机生成
      */
     public TripPlan plan(Random random, Instant entryTime, VehicleProfile vehicle) {
-        RoadNetwork.Road road = pickRoad(random);
-        if (road == null) {
+        ChainUnit chain = pickChain(random);
+        if (chain == null) {
             return null;
         }
-        List<RoadNetwork.TollStation> tolls = tollsOf(road);
-        if (tolls.size() < 2) {
-            return null;
-        }
+        RoadNetwork.Road road = chain.road;
         int direction = random.nextInt(2);
-        int entryIdx;
-        int exitIdx;
-        if (direction == 0) {
-            entryIdx = random.nextInt(tolls.size() - 1);
-            exitIdx = entryIdx + 1 + random.nextInt(tolls.size() - entryIdx - 1);
-        } else {
-            exitIdx = random.nextInt(tolls.size() - 1);
-            entryIdx = exitIdx + 1 + random.nextInt(tolls.size() - exitIdx - 1);
+        // 下行反向行程门架表要求链内该方向有门架
+        if (gantriesByRoadDir.getOrDefault(chain.key + "|" + direction, java.util.Collections.<RoadNetwork.Gantry>emptyList()).isEmpty()) {
+            direction = 1 - direction;
         }
+        List<RoadNetwork.TollStation> tolls = chain.tolls;
+        int[] pair = chain.tollPairs.get(random.nextInt(chain.tollPairs.size()));
+        int entryIdx = direction == 0 ? pair[0] : pair[1];
+        int exitIdx = direction == 0 ? pair[1] : pair[0];
         RoadNetwork.TollStation entryToll = tolls.get(entryIdx);
         RoadNetwork.TollStation exitToll = tolls.get(exitIdx);
         double distanceKm = Math.abs(exitToll.getMileageKm() - entryToll.getMileageKm());
-        if (distanceKm < 20D) {
-            return null;
-        }
 
         TripPlan plan = new TripPlan();
         plan.setSalt(random.nextLong());
@@ -161,31 +227,52 @@ public class TripPlanner {
 
         double minMileage = Math.min(entryToll.getMileageKm(), exitToll.getMileageKm());
         double maxMileage = Math.max(entryToll.getMileageKm(), exitToll.getMileageKm());
-        List<RoadNetwork.Gantry> gantries = gantriesBetween(road, direction, minMileage, maxMileage);
+        List<RoadNetwork.Gantry> gantries = gantriesBetween(chain.key, direction, minMileage, maxMileage);
 
         List<TripPoint> points = plan.getPoints();
         points.add(TripPoint.toll(entryToll, plan.getEntryTime(), true));
 
         Instant cursor = plan.getEntryTime();
         double cursorMileage = entryToll.getMileageKm();
-        RoadNetwork.ServiceArea serviceStop = pickServiceStop(random, road, minMileage, maxMileage, distanceKm);
+        // 真实 ODS 字典里存在同桩号的不同门架（如 K704+778 两条并行匝道）甚至跨路段桩号回绕，
+        // 用 pile_no 差算时间会让相邻门架只隔 1 秒而图上相距数公里（车速数万 km/h）。
+        // 行程时间必须与「描点几何」自洽：按上一抓拍点与当前门架的真实大圆距离推进时间轴。
+        double lastLon = entryToll.getLon();
+        double lastLat = entryToll.getLat();
+        RoadNetwork.ServiceArea serviceStop = pickServiceStop(random, chain.key, minMileage, maxMileage, distanceKm);
         boolean serviceVisited = false;
 
         for (RoadNetwork.Gantry gantry : gantries) {
-            double segmentKm = Math.abs(gantry.getMileageKm() - cursorMileage);
             int speed = segmentSpeed(random, plan, gantry.getMileageKm(), minMileage, maxMileage);
-            cursor = cursor.plusMillis((long) (segmentKm / speed * 3600_000D));
-            cursorMileage = gantry.getMileageKm();
-
+            // 先经过服务区再到达当前门架：必须按「上一位置 → 服务区」行驶、停留、再按「服务区 → 当前门架」行驶推进时间轴，
+            // 不能先把 cursor 推到门架时刻再插服务区（否则服务区→下一门架只剩半个停留时长，产生数百 km/h 超速段）。
             if (serviceStop != null && !serviceVisited
-                    && isPassed(cursorMileage, serviceStop.getMileageKm(), direction, entryToll.getMileageKm())) {
+                    && isPassed(gantry.getMileageKm(), serviceStop.getMileageKm(), direction, entryToll.getMileageKm())) {
+                double toServiceKm = GeoUtils.distanceMeters(lastLon, lastLat, serviceStop.getLon(), serviceStop.getLat()) / 1000D;
+                if (toServiceKm < 0.05D) {
+                    toServiceKm = Math.max(0.05D, Math.abs(serviceStop.getMileageKm() - cursorMileage));
+                }
+                cursor = cursor.plusMillis((long) (toServiceKm / speed * 3600_000D));
                 int dwellMinutes = 8 + random.nextInt(18);
-                TripPoint stop = TripPoint.service(serviceStop, cursor.plusSeconds(dwellMinutes * 60L / 2), serviceStop.getMileageKm());
+                TripPoint stop = TripPoint.service(serviceStop, cursor, serviceStop.getMileageKm());
                 stop.setCaptured(random.nextDouble() < 0.75D);
                 points.add(stop);
                 serviceVisited = true;
                 cursor = cursor.plusSeconds(dwellMinutes * 60L);
+                cursorMileage = serviceStop.getMileageKm();
+                lastLon = serviceStop.getLon();
+                lastLat = serviceStop.getLat();
             }
+
+            double segmentKm = Math.abs(gantry.getMileageKm() - cursorMileage);
+            double travelKm = GeoUtils.distanceMeters(lastLon, lastLat, gantry.getLon(), gantry.getLat()) / 1000D;
+            if (travelKm < 0.05D) {
+                travelKm = Math.max(0.05D, segmentKm);
+            }
+            cursor = cursor.plusMillis((long) (travelKm / speed * 3600_000D));
+            cursorMileage = gantry.getMileageKm();
+            lastLon = gantry.getLon();
+            lastLat = gantry.getLat();
 
             TripPoint point = TripPoint.gantry(gantry, cursor, speed, gantry.getMileageKm());
             point.setLane(1 + random.nextInt(3));
@@ -211,7 +298,10 @@ public class TripPlanner {
             }
         }
 
-        double exitDistance = Math.abs(exitToll.getMileageKm() - cursorMileage);
+        double exitDistance = GeoUtils.distanceMeters(lastLon, lastLat, exitToll.getLon(), exitToll.getLat()) / 1000D;
+        if (exitDistance < 0.05D) {
+            exitDistance = Math.max(0.05D, Math.abs(exitToll.getMileageKm() - cursorMileage));
+        }
         int finalSpeed = (int) Math.max(45D, plan.getVehicle().getPreferredSpeedKmh() - 15D);
         cursor = cursor.plusMillis((long) (exitDistance / finalSpeed * 3600_000D));
         points.add(TripPoint.toll(exitToll, cursor, false));
@@ -238,12 +328,12 @@ public class TripPlanner {
         return currentMileage <= targetMileage;
     }
 
-    private RoadNetwork.ServiceArea pickServiceStop(Random random, RoadNetwork.Road road,
+    private RoadNetwork.ServiceArea pickServiceStop(Random random, String chainKey,
                                                     double minMileage, double maxMileage, double distanceKm) {
         if (distanceKm < 60D || random.nextDouble() > 0.22D) {
             return null;
         }
-        List<RoadNetwork.ServiceArea> services = servicesByRoad.get(road.getCode());
+        List<RoadNetwork.ServiceArea> services = servicesByChain.get(chainKey);
         if (services == null) {
             return null;
         }
@@ -281,10 +371,10 @@ public class TripPlanner {
      *
      * <p>用二分定位里程区间后返回子列表视图，不再「全量扫描 + 排序 + reverse」。</p>
      */
-    private List<RoadNetwork.Gantry> gantriesBetween(RoadNetwork.Road road, int direction,
+    private List<RoadNetwork.Gantry> gantriesBetween(String chainKey, int direction,
                                                      double minMileage, double maxMileage) {
         List<RoadNetwork.Gantry> sorted = gantriesByRoadDir.get(
-                road.getCode() + "|" + direction + (direction == 1 ? "r" : ""));
+                chainKey + "|" + direction + (direction == 1 ? "r" : ""));
         if (sorted == null || sorted.isEmpty()) {
             return java.util.Collections.emptyList();
         }
@@ -338,24 +428,17 @@ public class TripPlanner {
         return low;
     }
 
-    private List<RoadNetwork.TollStation> tollsOf(RoadNetwork.Road road) {
-        List<RoadNetwork.TollStation> tolls = tollsByRoad.get(road.getCode());
-        return tolls == null ? java.util.Collections.<RoadNetwork.TollStation>emptyList() : tolls;
-    }
-
-    private RoadNetwork.Road pickRoad(Random random) {
-        if (roads.isEmpty()) {
+    private ChainUnit pickChain(Random random) {
+        if (chains.isEmpty()) {
             return null;
         }
-        // 按门架数加权：路网越长的路线车流越大，符合实际。权重在构造期算好，这里只做一次线性累减。
-        int r = random.nextInt(roadWeightTotal);
-        for (int i = 0; i < roadWeights.length; i++) {
-            r -= roadWeights[i];
-            if (r < 0) {
-                return roads.get(i);
-            }
+        long r = (long) (random.nextDouble() * chainWeightTotal);
+        int idx = java.util.Arrays.binarySearch(chainWeightPrefix, r);
+        if (idx >= 0) {
+            return chains.get(Math.min(idx, chains.size() - 1));
         }
-        return roads.get(0);
+        int ins = -idx - 1;
+        return chains.get(Math.min(ins, chains.size() - 1));
     }
 
     private double feeRate(VehicleProfile vehicle) {

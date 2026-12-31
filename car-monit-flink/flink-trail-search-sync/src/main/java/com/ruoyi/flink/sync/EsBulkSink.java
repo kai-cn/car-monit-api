@@ -55,7 +55,9 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
     /** 单个 bulk 请求上限（§7.1：500 条 / 5MB / 1s，任一先到即发）。 */
     private static final int MAX_BULK_BYTES = 5 * 1024 * 1024;
     /** 删除索引列表刷新间隔：月索引每月新增，缓存不能永久有效。 */
-    private static final long INDEX_CACHE_TTL_MS = 3600000L;
+    private static final long INDEX_CACHE_TTL_MS = 60000L;
+    /** 空索引列表的负缓存只保留 5s：避免启动预热时 ES 尚无索引，导致后续 1 小时 DELETE 发 0 个请求。 */
+    private static final long EMPTY_INDEX_CACHE_TTL_MS = 5000L;
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
 
     private final String esUrl;
@@ -411,11 +413,12 @@ public final class EsBulkSink implements Sink<ChangeEvent>, SinkWriter<ChangeEve
                 + Json.write(ref.event.getPayload()) + '\n';
     }
 
-    /** 该表前缀下所有月索引；1 小时刷新一次，并始终并入当月（缓存可能漏掉刚建的索引）。 */
+    /** 该表前缀下所有已存在月索引；非空缓存 60s 刷新，空列表负缓存 5s 刷新（不补不存在的索引，避免 ES 自动建无模板索引）。 */
     private List<String> indicesOf(TableSpec spec) {
         long now = System.currentTimeMillis();
         CachedIndices cached = indexCache.get(spec.indexPrefix());
-        if (cached != null && now - cached.resolvedAt < INDEX_CACHE_TTL_MS) {
+        long ttl = cached != null && cached.indices.isEmpty() ? EMPTY_INDEX_CACHE_TTL_MS : INDEX_CACHE_TTL_MS;
+        if (cached != null && now - cached.resolvedAt < ttl) {
             return cached.indices;
         }
         List<String> indices = resolveIndices(spec);

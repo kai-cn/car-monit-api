@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * 单表结构快照。
@@ -53,6 +54,11 @@ public class TableSchema {
         private final int maxLength;
         /** numeric 的小数位数；非 numeric 列为 -1。二进制 COPY 编码必须知道 scale。 */
         private final int numericScale;
+        private final String nameLower;
+        private final String typeLower;
+
+        private static final Pattern UUID_PATTERN =
+                Pattern.compile("^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32})$");
 
         Column(String name, String dataType, boolean nullable) {
             this(name, dataType, nullable, -1, -1);
@@ -68,6 +74,8 @@ public class TableSchema {
             this.nullable = nullable;
             this.maxLength = declaredMaxLength > 0 ? declaredMaxLength : parseMaxLength(dataType);
             this.numericScale = numericScale;
+            this.nameLower = name == null ? null : name.toLowerCase(Locale.ROOT);
+            this.typeLower = dataType == null ? "" : dataType.toLowerCase(Locale.ROOT);
         }
 
         /** 解析 character varying(n)/varchar(n)/char(n) 的 n；解析不出返回 -1。 */
@@ -117,12 +125,12 @@ public class TableSchema {
             if (value == null) {
                 return nullable ? null : "非空列[" + name + "]值缺失";
             }
-            String t0 = dataType.toLowerCase(Locale.ROOT);
+            String t0 = typeLower;
             if (t0.contains("bytea")) {
                 return value instanceof byte[] ? null : "二进制列[" + name + "]收到非 byte[] 值";
             }
             if (t0.equals("uuid")) {
-                if (value instanceof String && value.toString().matches("(?i)^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$")) {
+                if (value instanceof String && UUID_PATTERN.matcher((String) value).matches()) {
                     return null;
                 }
                 return "UUID列[" + name + "]收到非法 UUID: " + String.valueOf(value);
@@ -133,12 +141,13 @@ public class TableSchema {
             // 长度预校验：varchar(n) 超长会让 PostgreSQL 拒绝整批，且毒丸会在 checkpoint
             // 回放时反复出现。文本列按字符数比较（与 PostgreSQL varchar 语义一致）。
             if (maxLength > 0) {
-                String text = value instanceof CharSequence ? value.toString() : String.valueOf(value);
-                if (text.length() > maxLength) {
-                    return "文本列[" + name + "]超长: " + text.length() + " > " + maxLength;
+                int vlen = value instanceof CharSequence ? ((CharSequence) value).length()
+                        : String.valueOf(value).length();
+                if (vlen > maxLength) {
+                    return "文本列[" + name + "]超长: " + vlen + " > " + maxLength;
                 }
             }
-            String type = dataType.toLowerCase(Locale.ROOT);
+            String type = typeLower;
             if (type.contains("bigint")) {
                 return integralError(value, null, null);
             }
@@ -692,12 +701,25 @@ public class TableSchema {
             Column column = columns.get(i);
             Object value = payload.get(column.getName());
             if (value == null) {
-                value = payload.get(column.getName().toLowerCase(Locale.ROOT));
+                value = payload.get(column.nameLower);
             }
             if (value == null) {
                 value = lookupIgnoreCase(payload, column.getName());
             }
             values[i] = normalize(value);
+        }
+        return values;
+    }
+
+    /**
+     * 热路径精确取值：payload 键已保证是精确小写列名（如 Opt2OdsMapper 生成的 row.main/row.ext），
+     * 跳过每列 toLowerCase 分配和 NULL 列的 equalsIgnoreCase 全 Map 扫描。
+     */
+    public Object[] valuesExactLower(Map<String, Object> payload) {
+        Object[] values = new Object[columns.size()];
+        for (int i = 0; i < columns.size(); i++) {
+            Object value = payload.get(columns.get(i).nameLower);
+            values[i] = (value instanceof Map || value instanceof List) ? com.ruoyi.flink.common.util.Json.write(value) : value;
         }
         return values;
     }

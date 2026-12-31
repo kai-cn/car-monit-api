@@ -58,27 +58,33 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     private static final long serialVersionUID = 1L;
     private static final Logger LOG = LoggerFactory.getLogger(TrailFittingJdbcSink.class);
 
-    private static final String INSERT_SQL_COLUMNS =
+    private static final String INSERT_TUPLE =
+            "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+    private static final String INSERT_COLUMN_LIST =
             " (big_id, extime, entime, en_station_id, ex_station_id, en_lane_id, ex_lane_id,"
                     + " en_axle_count, en_vehicle_class, ex_vehicle_class, en_vehicle_type, ex_vehicle_type,"
                     + " en_weight, ex_weight, trail_type, point_count, plate, trailpoints_bin, cid,"
-                    + " version_no, updated_at)"
-                    + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    + " version_no, updated_at)";
+
+    private static final String INSERT_SQL_COLUMNS = INSERT_COLUMN_LIST + " VALUES " + INSERT_TUPLE;
 
     private static final String PATCH_SQL_COLUMNS =
             " (cid, version_no, created_at, reason, added_points, removed_count, added_count)"
                     + " VALUES (?,?,?,?,?,?,?)";
 
-    private static final String ANCHOR_UPSERT_SQL =
-            "INSERT INTO %s.zdata_trail_cid_anchor (cid, extime_anchor, entime, plate, updated_at)"
-                    + " VALUES (?,?,?,?,?)"
-                    + " ON CONFLICT (cid) DO UPDATE SET extime_anchor = EXCLUDED.extime_anchor,"
+    private static final String ANCHOR_INSERT_HEAD =
+            "INSERT INTO %s.zdata_trail_cid_anchor (cid, extime_anchor, entime, plate, updated_at) VALUES ";
+    private static final String ANCHOR_TUPLE = "(?,?,?,?,?)";
+    private static final String ANCHOR_UPSERT_TAIL =
+            " ON CONFLICT (cid) DO UPDATE SET extime_anchor = EXCLUDED.extime_anchor,"
                     + " entime = EXCLUDED.entime, plate = EXCLUDED.plate, updated_at = EXCLUDED.updated_at";
 
-    private static final String OUTBOX_SQL_COLUMNS =
-            " (id, event_time, created_at, table_name, op, schema_version, status, retry_count,"
-                    + " event_id, pk, last_error, payload) VALUES (?,?,?,?,?,?,?,0,?,?,NULL,?)"
-                    + " ON CONFLICT (event_id) DO NOTHING";
+    private static final String OUTBOX_INSERT_HEAD =
+            "INSERT INTO %s.search_sync_outbox (id, event_time, created_at, table_name, op, schema_version,"
+                    + " status, retry_count, event_id, pk, last_error, payload) VALUES ";
+    private static final String OUTBOX_TUPLE = "(?,?,?,?,?,?,?,0,?,?,NULL,?)";
+    private static final String OUTBOX_CONFLICT_TAIL = " ON CONFLICT (event_id) DO NOTHING";
 
     private static final Pattern LANE_RE = Pattern.compile("(\\d{2})$");
 
@@ -97,23 +103,28 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     private final String v3Table;
 
     private transient Connection connection;
-    private transient PreparedStatement deleteStmt;
-    private transient PreparedStatement insertStmt;
-    private transient PreparedStatement outboxStmt;
-    private transient PreparedStatement outboxDeleteStmt;
-    private transient PreparedStatement selectCurrentStmt;
-    private transient PreparedStatement selectAnchorStmt;
     private transient PreparedStatement insertPatchStmt;
-    private transient PreparedStatement v3InsertStmt;
-    private transient PreparedStatement v3DeleteStmt;
+    private transient PreparedStatement selectCurrentBatchStmt;
+    private transient PreparedStatement selectAnchorBatchStmt;
+    private transient PreparedStatement deleteByCidsStmt;
+    private transient PreparedStatement v3DeleteByCidsStmt;
+    /** 批量 SQL 分块大小（cid = ANY(?) 与多值 VALUES 共用一个上限，兼顾绑定参数数与往返次数）。 */
+    private final int sqlChunkSize;
+    /** 可选：当前态批量反查 cid=ANY(?) 时附加 entime 宽窗口（天），用于分区裁剪减少 Append 子分区数；<=0 不附加。 */
+    private final long lookupEntimeWindowMs;
+    private transient Map<Integer, PreparedStatement> insertBatchStmts;
+    private transient Map<Integer, PreparedStatement> v3InsertBatchStmts;
+    private transient Map<Integer, PreparedStatement> anchorUpsertBatchStmts;
+    private transient Map<Integer, PreparedStatement> outboxBatchStmts;
+    private transient Map<String, PreparedStatement> singleRowInsertPs;
     /** 已确认存在的 v3 月分区（YYYYMM），避免每行一次 DDL 探测。 */
     private transient java.util.Set<String> v3EnsuredMonths;
-    private transient PreparedStatement upsertAnchorStmt;
     private transient List<TrailFittingRow> buffer;
     private transient long lastFlushAt;
     private transient Counter writtenCounter;
     private transient Counter failedCounter;
     private transient Counter replayCounter;
+    private transient long skippedIncompleteTrails;
     private transient boolean outboxEnabled;
     /** open() 里解析一次，flush() 里拼限定名用（序列名必须带 schema）。 */
     private transient String schema;
@@ -148,6 +159,10 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 : Math.max(3L * 86400000L, options.maxTripDurationMs() + 86400000L);
         this.v3DualWrite = options.getBoolean("sink.trail.v3.enabled");
         this.v3Table = options.get("sink.trail.v3.table", "zdata_trail_fitting_v3");
+        this.sqlChunkSize = Math.max(10, Math.min(2000,
+                Integer.parseInt(options.get("sink.trail.sql.chunk.size", "500"))));
+        double lookupWinDays = Double.parseDouble(options.get("trail.lookup.entime.window.days", "0"));
+        this.lookupEntimeWindowMs = lookupWinDays > 0 ? (long) (lookupWinDays * 86400000D) : 0L;
     }
 
     @Override
@@ -218,17 +233,31 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 }
             }
             try (ResultSet rs = st.executeQuery(
-                    "SELECT COALESCE(NULLIF(btrim(standard_code),''), raw_code) AS location_code, name, id AS location_id, longitude * 1000000 AS lon, latitude * 1000000 AS lat FROM " + schema + ".zdata_location_dict")) {
+                    "SELECT standard_code, raw_code, name, id AS location_id, longitude * 1000000 AS lon, latitude * 1000000 AS lat FROM " + schema + ".zdata_location_dict")) {
                 while (rs.next()) {
-                    String code = rs.getString(1);
-                    String name = rs.getString(2);
-                    int lid = rs.getInt(3);
-                    Integer lon = rs.getObject(4) == null ? null : (int) Math.round(rs.getDouble(4));
-                    Integer lat = rs.getObject(5) == null ? null : (int) Math.round(rs.getDouble(5));
+                    String standardCode = rs.getString(1);
+                    String rawCode = rs.getString(2);
+                    String name = rs.getString(3);
+                    int lid = rs.getInt(4);
+                    Integer lon = rs.getObject(5) == null ? null : (int) Math.round(rs.getDouble(5));
+                    Integer lat = rs.getObject(6) == null ? null : (int) Math.round(rs.getDouble(6));
                     TrailPointBinaryCodec.ResolvedLocation loc =
                             new TrailPointBinaryCodec.ResolvedLocation(lid, lon, lat);
-                    if (code != null && !locByCode.containsKey(code)) {
-                        locByCode.put(code, loc);
+                    // standard_code（如门架编码 S006...）与 raw_code（如 gantryip:36.x）都必须入索引：
+                    // 上游未解析 IP 时 locationCode=raw_code、locationId=裸 IP，漏掉任一键都会让 codec 丢点。
+                    for (String key : new String[]{standardCode, rawCode}) {
+                        if (key != null && !key.trim().isEmpty() && !locByCode.containsKey(key)) {
+                            locByCode.put(key, loc);
+                        }
+                    }
+                    if (rawCode != null) {
+                        int colon = rawCode.indexOf(':');
+                        if (colon > 0 && colon + 1 < rawCode.length()) {
+                            String bare = rawCode.substring(colon + 1);
+                            if (!locByCode.containsKey(bare)) {
+                                locByCode.put(bare, loc);
+                            }
+                        }
                     }
                     if (name != null && !locByName.containsKey(name)) {
                         locByName.put(name, loc);
@@ -269,30 +298,25 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     }
 
     private void prepareStatements() throws SQLException {
-        deleteStmt = connection.prepareStatement(
-                "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ? AND extime >= ? AND extime < ?");
-        insertStmt = connection.prepareStatement(
-                "INSERT INTO " + schema + ".zdata_trail_fitting" + INSERT_SQL_COLUMNS);
-        if (v3DualWrite) {
-            v3InsertStmt = connection.prepareStatement(
-                    "INSERT INTO " + schema + "." + v3Table + INSERT_SQL_COLUMNS);
-            v3DeleteStmt = connection.prepareStatement(
-                    "DELETE FROM " + schema + "." + v3Table + " WHERE cid = ? AND extime >= ? AND extime < ?");
-        }
-        selectCurrentStmt = connection.prepareStatement(
-                "SELECT version_no, trailpoints_bin FROM " + schema + ".zdata_trail_fitting"
-                        + " WHERE cid = ? AND extime >= ? AND extime < ? LIMIT 1");
-        selectAnchorStmt = connection.prepareStatement(
-                "SELECT extime_anchor FROM " + schema + ".zdata_trail_cid_anchor WHERE cid = ?");
+        selectCurrentBatchStmt = connection.prepareStatement(
+                "SELECT cid, version_no, trailpoints_bin FROM " + schema + ".zdata_trail_fitting"
+                        + " WHERE cid = ANY(?)"
+                        + (lookupEntimeWindowMs > 0 ? " AND entime >= ? AND entime < ?" : ""));
+        selectAnchorBatchStmt = connection.prepareStatement(
+                "SELECT cid, extime_anchor FROM " + schema + ".zdata_trail_cid_anchor WHERE cid = ANY(?)");
+        deleteByCidsStmt = connection.prepareStatement(
+                "DELETE FROM " + schema + ".zdata_trail_fitting WHERE cid = ANY(?)");
         insertPatchStmt = connection.prepareStatement(
                 "INSERT INTO " + schema + ".zdata_trail_fitting_patch" + PATCH_SQL_COLUMNS);
-        upsertAnchorStmt = connection.prepareStatement(String.format(ANCHOR_UPSERT_SQL, schema));
-        if (outboxEnabled) {
-            outboxStmt = connection.prepareStatement(
-                    "INSERT INTO " + schema + ".search_sync_outbox" + OUTBOX_SQL_COLUMNS);
-            outboxDeleteStmt = connection.prepareStatement(
-                    "INSERT INTO " + schema + ".search_sync_outbox" + OUTBOX_SQL_COLUMNS);
+        if (v3DualWrite) {
+            v3DeleteByCidsStmt = connection.prepareStatement(
+                    "DELETE FROM " + schema + "." + v3Table + " WHERE cid = ANY(?)");
         }
+        insertBatchStmts = new HashMap<Integer, PreparedStatement>();
+        v3InsertBatchStmts = new HashMap<Integer, PreparedStatement>();
+        anchorUpsertBatchStmts = new HashMap<Integer, PreparedStatement>();
+        outboxBatchStmts = new HashMap<Integer, PreparedStatement>();
+        singleRowInsertPs = new HashMap<String, PreparedStatement>();
     }
 
     @Override
@@ -364,34 +388,73 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         for (TrailFittingRow row : rows) {
             latest.put(row.getCid(), row);
         }
+        List<TrailFittingRow> validRows = new ArrayList<TrailFittingRow>(latest.size());
+        List<UUID> allCids = new ArrayList<UUID>(latest.size());
         for (TrailFittingRow row : latest.values()) {
-            Instant extime = row.getExtime() == null ? Instant.now() : row.getExtime();
+            if (row.getEntime() == null || row.getExtime() == null) {
+                skippedIncompleteTrails++;
+                if (skippedIncompleteTrails <= 10 || skippedIncompleteTrails % 10000L == 0) {
+                    LOG.warn("跳过 entime/extime 为空的残缺轨迹片段(累计 {}): cid={}",
+                            skippedIncompleteTrails, row.getCid());
+                }
+                continue;
+            }
             byte[] cidBytes = TrailPointBinaryCodec.parseUuid16(row.getCid());
             if (cidBytes == null) {
                 throw new SQLException("非法 cid（需 32 位 hex）: " + row.getCid());
             }
-            UUID cidUuid = toUuid(cidBytes);
-            byte[] pointsBlob = encodePoints(row.getTrailpoints());
-            int pointCount = pointsBlob.length > 1 ? (pointsBlob[1] & 0xFF) : 0;
+            validRows.add(row);
+            allCids.add(toUuid(cidBytes));
+        }
+        if (validRows.isEmpty()) {
+            connection.commit();
+            return;
+        }
 
-            // 删除窗口以锚点表为准：extime 漂移（补点/回填）时仍能命中旧当前态；
-            // 无锚点（首次写入）时退回当前 extime。窗口仍覆盖 deleteWindowMs + 1 天。
-            Instant anchor = lookupAnchor(cidUuid, extime);
-            Instant lower = anchor.minusMillis(deleteWindowMs);
-            Instant upper = anchor.plusMillis(deleteWindowMs + 86400000L);
-
-            // 读当前态做重放判定与版本递增：点集完全一致 = REPLAY，不删不插不产版本
-            Integer oldVersion = null;
-            byte[] oldBlob = null;
-            selectCurrentStmt.setObject(1, cidUuid);
-            selectCurrentStmt.setTimestamp(2, Timestamp.from(lower));
-            selectCurrentStmt.setTimestamp(3, Timestamp.from(upper));
-            try (ResultSet rs = selectCurrentStmt.executeQuery()) {
-                if (rs.next()) {
-                    oldVersion = rs.getInt(1);
-                    oldBlob = rs.getBytes(2);
+        // 批量预取锚点与当前态：把每行 2 次单条 SELECT 降为每 chunk 各 1 次 ANY(?) 查询。
+        Map<UUID, Instant> anchors = batchLookupAnchors(allCids);
+        // 当前态按 cid = ANY(?) 走各分区 cid_idx 精确查找：不加 entime 窗口过滤，
+        // 避免大幅跨月漂移（如跨年跳变超过窗口）查不到旧行而误判为 version=1。
+        Instant winMinEnt = null;
+        Instant winMaxEnt = null;
+        if (lookupEntimeWindowMs > 0L) {
+            for (TrailFittingRow r : validRows) {
+                Instant en = r.getEntime();
+                if (en == null) {
+                    continue;
+                }
+                if (winMinEnt == null || en.isBefore(winMinEnt)) {
+                    winMinEnt = en;
+                }
+                if (winMaxEnt == null || en.isAfter(winMaxEnt)) {
+                    winMaxEnt = en;
                 }
             }
+            if (winMinEnt != null) {
+                winMinEnt = winMinEnt.minusMillis(lookupEntimeWindowMs);
+                winMaxEnt = winMaxEnt.plusMillis(lookupEntimeWindowMs);
+            }
+        }
+        Map<UUID, Object[]> currents = batchLookupCurrents(allCids, winMinEnt, winMaxEnt);
+
+        List<UUID> deleteCids = new ArrayList<UUID>(validRows.size());
+        List<Object[]> anchorTuples = new ArrayList<Object[]>(validRows.size());
+        List<Object[]> outboxDeleteTuples = new ArrayList<Object[]>();
+        List<Object[]> outboxTuples = new ArrayList<Object[]>();
+        List<Object[]> insertTuples = new ArrayList<Object[]>(validRows.size());
+        List<Object[]> v3InsertTuples = v3DualWrite ? new ArrayList<Object[]>(validRows.size()) : null;
+
+        for (TrailFittingRow row : validRows) {
+            UUID cidUuid = toUuid(TrailPointBinaryCodec.parseUuid16(row.getCid()));
+            Instant extime = row.getExtime();
+            byte[] pointsBlob = encodePoints(row);
+            int pointCount = pointsBlob.length > 1 ? (pointsBlob[1] & 0xFF) : 0;
+            Instant anchor = anchors.containsKey(cidUuid) ? anchors.get(cidUuid) : extime;
+
+            // 读当前态做重放判定与版本递增：点集完全一致 = REPLAY，不删不插不产版本
+            Object[] cur = currents.get(cidUuid);
+            Integer oldVersion = cur == null ? null : (Integer) cur[0];
+            byte[] oldBlob = cur == null ? null : (byte[]) cur[1];
             int version = 1;
             if (oldBlob != null) {
                 List<TrailPointBinaryCodec.BinaryPoint> newPoints = TrailPointBinaryCodec.decodeAny(pointsBlob);
@@ -422,65 +485,55 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                 insertPatchStmt.addBatch();
             }
 
-            bindDelete(deleteStmt, cidUuid, lower, upper);
-
-            Instant previous = row.getPreviousExtime();
-            Instant previousDay = null;
-            if (previous != null && !startOfDay(previous).equals(startOfDay(anchor))) {
-                previousDay = startOfDay(previous);
-                bindDelete(deleteStmt, cidUuid, previousDay, previousDay.plusSeconds(86400));
-            }
+            // 按 cid 整批删除该轨迹全部旧行（带 cid_idx 索引），彻底覆盖跨日/跨月 extime 漂移旧行。
+            deleteCids.add(cidUuid);
 
             if (v3DualWrite) {
                 ensureV3Partition(extime);
             }
             long bigId = snowflake.nextId();
             String plate = normalizedPlate(row);
-            bindInsert(insertStmt, row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId);
+            insertTuples.add(insertTuple(row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId));
             if (v3DualWrite) {
-                // v3 新表（entime 月分区）同事务双写：同一 big_id/cid/版本，切读前后两表一致
-                bindInsert(v3InsertStmt, row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId);
+                v3InsertTuples.add(
+                        insertTuple(row, extime, cidUuid, pointsBlob, pointCount, plate, version, bigId));
             }
 
-            // 锚点表：cid → (extime_anchor, entime)，供下次 DELETE 分区裁剪
-            upsertAnchorStmt.setObject(1, cidUuid);
-            upsertAnchorStmt.setTimestamp(2, Timestamp.from(anchor));
-            setTimestamp(upsertAnchorStmt, 3, row.getEntime());
-            if (plate == null) {
-                upsertAnchorStmt.setNull(4, Types.VARCHAR);
-            } else {
-                upsertAnchorStmt.setString(4, plate);
-            }
-            upsertAnchorStmt.setTimestamp(5, new Timestamp(System.currentTimeMillis()));
-            upsertAnchorStmt.addBatch();
+            anchorTuples.add(new Object[]{
+                    cidUuid, Timestamp.from(anchor), Timestamp.from(row.getEntime()), plate,
+                    new Timestamp(System.currentTimeMillis())
+            });
 
             if (outboxEnabled) {
                 String payload = outboxPayload(row, dictionary);
                 String cidHex = row.getCid().replace("-", "").toLowerCase();
+                Instant previous = row.getPreviousExtime();
                 if (previous != null && !monthKey(previous).equals(monthKey(extime))) {
                     // 旧月先删、新月后写：outbox id 递增，sink 按序应用，最终只保留新月文档
-                    // 带上雪花序号：同一 cid 的 extime 来回改时，内容相同的第二条 D 不会被去重吞掉
-                    bindOutbox(outboxDeleteStmt, cidHex, previous, "D", null,
+                    outboxDeleteTuples.add(outboxTuple(cidHex, previous, "D", null,
                             OutboxEventId.of(row.getCid(), previous.toEpochMilli(), "D",
-                                    String.valueOf(snowflake.nextId())));
-                    outboxDeleteStmt.addBatch();
+                                    String.valueOf(snowflake.nextId()))));
                 }
-                bindOutbox(outboxStmt, cidHex, extime, "U", payload,
-                        OutboxEventId.of(row.getCid(), extime.toEpochMilli(), "U", payload));
-                outboxStmt.addBatch();
+                outboxTuples.add(outboxTuple(cidHex, extime, "U", payload,
+                        OutboxEventId.of(row.getCid(), extime.toEpochMilli(), "U", payload)));
             }
         }
-        deleteStmt.executeBatch();
-        insertStmt.executeBatch();
+
+        batchDeleteByCids(deleteByCidsStmt, deleteCids);
+        batchSingleRowRewrite("INSERT INTO " + schema + ".zdata_trail_fitting" + INSERT_COLUMN_LIST + " VALUES "
+                + INSERT_TUPLE, insertTuples);
         if (v3DualWrite) {
-            v3DeleteStmt.executeBatch();
-            v3InsertStmt.executeBatch();
+            batchDeleteByCids(v3DeleteByCidsStmt, deleteCids);
+            batchSingleRowRewrite("INSERT INTO " + schema + "." + v3Table + INSERT_COLUMN_LIST + " VALUES "
+                    + INSERT_TUPLE, v3InsertTuples);
         }
         insertPatchStmt.executeBatch();
-        upsertAnchorStmt.executeBatch();
+        batchSingleRowRewrite(String.format(ANCHOR_INSERT_HEAD, schema) + ANCHOR_TUPLE + ANCHOR_UPSERT_TAIL,
+                anchorTuples);
         if (outboxEnabled) {
-            outboxDeleteStmt.executeBatch();
-            outboxStmt.executeBatch();
+            String outboxSql = String.format(OUTBOX_INSERT_HEAD, schema) + OUTBOX_TUPLE + OUTBOX_CONFLICT_TAIL;
+            batchSingleRowRewrite(outboxSql, outboxDeleteTuples);
+            batchSingleRowRewrite(outboxSql, outboxTuples);
         }
         connection.commit();
     }
@@ -508,63 +561,203 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         }
     }
 
-    /** 绑定 DELETE 窗口（旧表与 v3 表共用同一绑定顺序）。 */
-    private void bindDelete(PreparedStatement ps, UUID cidUuid, Instant from, Instant to) throws SQLException {
-        ps.setObject(1, cidUuid);
-        ps.setTimestamp(2, Timestamp.from(from));
-        ps.setTimestamp(3, Timestamp.from(to));
-        ps.addBatch();
-        if (ps == deleteStmt && v3DualWrite) {
-            v3DeleteStmt.setObject(1, cidUuid);
-            v3DeleteStmt.setTimestamp(2, Timestamp.from(from));
-            v3DeleteStmt.setTimestamp(3, Timestamp.from(to));
-            v3DeleteStmt.addBatch();
-        }
-    }
-
-    /** 绑定一行轨迹插入（21 列，旧表与 v3 表列序完全一致）。 */
-    private void bindInsert(PreparedStatement ps, TrailFittingRow row, Instant extime, UUID cidUuid,
-                            byte[] pointsBlob, int pointCount, String plate, int version, long bigId)
-            throws SQLException {
-        ps.setLong(1, bigId);
-        ps.setTimestamp(2, Timestamp.from(extime));
-        setTimestamp(ps, 3, row.getEntime());
-        setSmallInt(ps, 4, tollByCode.get(row.getEntollstationid()));
-        setSmallInt(ps, 5, tollByCode.get(row.getExtollstationid()));
-        setSmallInt(ps, 6, laneId(row.getEntolllaneid()));
-        setSmallInt(ps, 7, laneId(row.getExtolllaneid()));
-        setSmallInt(ps, 8, row.getEnaxlecount());
-        setSmallInt(ps, 9, row.getEnvehicleclass());
-        setSmallInt(ps, 10, row.getExvehicleclass());
-        setSmallInt(ps, 11, row.getEnvehicletype());
-        setSmallInt(ps, 12, row.getExvehicletype());
-        setInt(ps, 13, row.getEnweight());
-        setInt(ps, 14, row.getExweight());
-        setSmallInt(ps, 15, row.getTrailtype());
-        ps.setShort(16, (short) pointCount);
-        if (plate == null) {
-            ps.setNull(17, Types.VARCHAR);
-        } else {
-            ps.setString(17, plate);
-        }
-        ps.setBytes(18, pointsBlob);
-        ps.setObject(19, cidUuid);
-        ps.setShort(20, (short) Math.min(version, Short.MAX_VALUE));
-        ps.setTimestamp(21, new Timestamp(System.currentTimeMillis()));
-        ps.addBatch();
-    }
-
-    private Instant lookupAnchor(UUID cid, Instant fallback) throws SQLException {
-        selectAnchorStmt.setObject(1, cid);
-        try (ResultSet rs = selectAnchorStmt.executeQuery()) {
-            if (rs.next()) {
-                Timestamp ts = rs.getTimestamp(1);
-                if (ts != null) {
-                    return ts.toInstant();
+    private Map<UUID, Instant> batchLookupAnchors(List<UUID> cids) throws SQLException {
+        Map<UUID, Instant> out = new HashMap<UUID, Instant>(cids.size() * 2);
+        for (int from = 0; from < cids.size(); from += sqlChunkSize) {
+            List<UUID> part = cids.subList(from, Math.min(cids.size(), from + sqlChunkSize));
+            java.sql.Array arr = connection.createArrayOf("uuid", part.toArray(new UUID[0]));
+            try {
+                selectAnchorBatchStmt.setArray(1, arr);
+                try (ResultSet rs = selectAnchorBatchStmt.executeQuery()) {
+                    while (rs.next()) {
+                        Object o = rs.getObject(1);
+                        UUID id = o instanceof UUID ? (UUID) o : UUID.fromString(o.toString());
+                        Timestamp ts = rs.getTimestamp(2);
+                        if (ts != null) {
+                            out.put(id, ts.toInstant());
+                        }
+                    }
                 }
+            } finally {
+                arr.free();
             }
         }
-        return fallback;
+        return out;
+    }
+
+    /** 批量预取当前态：value = [version_no(Integer), trailpoints_bin(byte[])]。同 cid 多行时取最大版本。 */
+    private Map<UUID, Object[]> batchLookupCurrents(List<UUID> cids,
+                                                    Instant winMinEnt, Instant winMaxEnt)
+            throws SQLException {
+        Map<UUID, Object[]> out = new HashMap<UUID, Object[]>(cids.size() * 2);
+        boolean hasWindowParam = lookupEntimeWindowMs > 0L;
+        for (int from = 0; from < cids.size(); from += sqlChunkSize) {
+            List<UUID> part = cids.subList(from, Math.min(cids.size(), from + sqlChunkSize));
+            java.sql.Array arr = connection.createArrayOf("uuid", part.toArray(new UUID[0]));
+            try {
+                selectCurrentBatchStmt.setArray(1, arr);
+                if (hasWindowParam) {
+                    selectCurrentBatchStmt.setTimestamp(2,
+                            winMinEnt == null ? null : Timestamp.from(winMinEnt));
+                    selectCurrentBatchStmt.setTimestamp(3,
+                            winMaxEnt == null ? null : Timestamp.from(winMaxEnt));
+                }
+                try (ResultSet rs = selectCurrentBatchStmt.executeQuery()) {
+                    while (rs.next()) {
+                        Object o = rs.getObject(1);
+                        UUID id = o instanceof UUID ? (UUID) o : UUID.fromString(o.toString());
+                        Integer ver = rs.getInt(2);
+                        Object[] prev = out.get(id);
+                        if (prev == null || ver >= (Integer) prev[0]) {
+                            out.put(id, new Object[]{ver, rs.getBytes(3)});
+                        }
+                    }
+                }
+            } finally {
+                arr.free();
+            }
+        }
+        return out;
+    }
+
+    private void batchDeleteByCids(PreparedStatement ps, List<UUID> cids) throws SQLException {
+        for (int from = 0; from < cids.size(); from += sqlChunkSize) {
+            List<UUID> part = cids.subList(from, Math.min(cids.size(), from + sqlChunkSize));
+            java.sql.Array arr = connection.createArrayOf("uuid", part.toArray(new UUID[0]));
+            try {
+                ps.setArray(1, arr);
+                ps.executeUpdate();
+            } finally {
+                arr.free();
+            }
+        }
+    }
+
+    /**
+     * 单条模板 + addBatch()：由 pgjdbc reWriteBatchedInserts=true 在客户端重写成多值 INSERT，
+     * 已实测支持 ON CONFLICT 及混合类型参数。相比手工拼 n 行 VALUES 多值 SQL：
+     * 每个表只缓存 1 个极小服务端计划（不再因尾块尺寸变化反复 PREPARE 21×500=10,500 参数的大计划），
+     * 也省去 Java 侧拼几十 KB SQL 字符串的开销。
+     */
+    private void batchSingleRowRewrite(String sql, List<Object[]> rows) throws SQLException {
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+        PreparedStatement ps = singleRowInsertPs.get(sql);
+        if (ps == null) {
+            ps = connection.prepareStatement(sql);
+            singleRowInsertPs.put(sql, ps);
+        }
+        try {
+            for (Object[] row : rows) {
+                int idx = 1;
+                for (Object val : row) {
+                    if (val == null) {
+                        ps.setNull(idx, Types.NULL);
+                    } else {
+                        ps.setObject(idx, val);
+                    }
+                    idx++;
+                }
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        } finally {
+            try {
+                ps.clearBatch();
+            } catch (SQLException ignored) {
+                // 忽略清理异常
+            }
+        }
+    }
+
+    /** 多值批量 INSERT / UPSERT（保留兼容旧单测引用）。 */
+    private void batchMultiInsert(String head, String tuple, String tail, List<Object[]> rows,
+                                  Map<Integer, PreparedStatement> cache) throws SQLException {
+        for (int from = 0; from < rows.size(); from += sqlChunkSize) {
+            int to = Math.min(rows.size(), from + sqlChunkSize);
+            int n = to - from;
+            PreparedStatement ps = cache.get(n);
+            if (ps == null) {
+                if (cache.size() >= 32) {
+                    closeStmtMap(cache);
+                }
+                StringBuilder sql = new StringBuilder(head);
+                for (int i = 0; i < n; i++) {
+                    if (i > 0) {
+                        sql.append(',');
+                    }
+                    sql.append(tuple);
+                }
+                sql.append(tail);
+                ps = connection.prepareStatement(sql.toString());
+                cache.put(n, ps);
+            }
+            int idx = 1;
+            for (int r = from; r < to; r++) {
+                for (Object val : rows.get(r)) {
+                    if (val == null) {
+                        ps.setNull(idx, Types.NULL);
+                    } else {
+                        ps.setObject(idx, val);
+                    }
+                    idx++;
+                }
+            }
+            ps.executeUpdate();
+        }
+    }
+
+    /** 一行轨迹 21 列参数元组（列序与 INSERT_COLUMN_LIST 一致，smallint 用 Short 避免类型推导偏差）。 */
+    private Object[] insertTuple(TrailFittingRow row, Instant extime, UUID cidUuid,
+                                 byte[] pointsBlob, int pointCount, String plate, int version, long bigId) {
+        return new Object[]{
+                bigId,
+                Timestamp.from(extime),
+                row.getEntime() == null ? null : Timestamp.from(row.getEntime()),
+                shortObj(tollByCode.get(row.getEntollstationid())),
+                shortObj(tollByCode.get(row.getExtollstationid())),
+                shortObj(laneId(row.getEntolllaneid())),
+                shortObj(laneId(row.getExtolllaneid())),
+                shortObj(row.getEnaxlecount()),
+                shortObj(row.getEnvehicleclass()),
+                shortObj(row.getExvehicleclass()),
+                shortObj(row.getEnvehicletype()),
+                shortObj(row.getExvehicletype()),
+                row.getEnweight(),
+                row.getExweight(),
+                shortObj(row.getTrailtype()),
+                (short) pointCount,
+                plate,
+                pointsBlob,
+                cidUuid,
+                (short) Math.min(version, Short.MAX_VALUE),
+                new Timestamp(System.currentTimeMillis())
+        };
+    }
+
+    private static Short shortObj(Integer v) {
+        return v == null ? null : Short.valueOf(v.shortValue());
+    }
+
+    private static void closeStmtMap(Map<Integer, PreparedStatement> map) {
+        if (map == null) {
+            return;
+        }
+        for (PreparedStatement ps : map.values()) {
+            closeOne(ps);
+        }
+        map.clear();
+    }
+
+    private static void closeOne(PreparedStatement ps) {
+        if (ps != null) {
+            try {
+                ps.close();
+            } catch (SQLException ignored) {
+                // 关闭阶段忽略单语句异常
+            }
+        }
     }
 
     /** 16 字节原始 cid → java.util.UUID（patch/anchor 表 cid 列为 uuid）。 */
@@ -603,32 +796,45 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
         return keys;
     }
 
-    /** 绑定 opt2 search_sync_outbox 一行（id 雪花、event_id 使用事件时间 UUIDv7）。 */
-    private void bindOutbox(PreparedStatement ps, String cidHex, Instant eventTime, String op,
-                            String payload, String eventIdSeed) throws SQLException {
-        ps.setLong(1, snowflake.nextId());
-        ps.setTimestamp(2, Timestamp.from(eventTime));
-        ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
-        ps.setShort(4, (short) outboxTableTrailCode);
-        ps.setShort(5, (short) ("D".equals(op) ? outboxOpDeleteCode : outboxOpUpdateCode));
-        ps.setShort(6, (short) 2);
-        ps.setShort(7, (short) outboxStatusPendingCode);
+    /** opt2 search_sync_outbox 一行参数元组（10 个 ?；id 雪花、event_id 使用事件时间 UUIDv7）。 */
+    private Object[] outboxTuple(String cidHex, Instant eventTime, String op,
+                                 String payload, String eventIdSeed) {
         UUID eventId = com.ruoyi.flink.common.util.UuidV7.fromSeed(eventTime.toEpochMilli(), eventIdSeed);
-        ps.setObject(8, eventId);
-        ps.setString(9, cidHex);
-        if (payload == null) {
-            ps.setNull(10, Types.VARCHAR);
-        } else {
-            ps.setString(10, payload);
-        }
+        return new Object[]{
+                snowflake.nextId(),
+                Timestamp.from(eventTime),
+                new Timestamp(System.currentTimeMillis()),
+                (short) outboxTableTrailCode,
+                (short) ("D".equals(op) ? outboxOpDeleteCode : outboxOpUpdateCode),
+                (short) 2,
+                (short) outboxStatusPendingCode,
+                eventId,
+                cidHex,
+                payload
+        };
     }
 
     /** 轨迹点 JSON 数组 → codec v3 字节流（8 态；无法定位的点按迁移口径跳过）。 */
+    private byte[] encodePoints(TrailFittingRow row) {
+        // 优先使用上游聚合算子直接传递的点对象列表，避免「编码 JSON → 再 readTree/parseTime 解码 → 再编码二进制」回环
+        List<TrailPoint> direct = row.getTrailPointObjs();
+        if (direct != null) {
+            return encodeDecoded(direct);
+        }
+        return encodePoints(row.getTrailpoints());
+    }
+
     private byte[] encodePoints(String[] points) {
         if (points == null || points.length == 0) {
             return new byte[]{TrailPointBinaryCodec.VERSION_V3, 0};
         }
-        List<TrailPoint> decoded = TrailPointCodec.decodeAll(points);
+        return encodeDecoded(TrailPointCodec.decodeAll(points));
+    }
+
+    private byte[] encodeDecoded(List<TrailPoint> decoded) {
+        if (decoded == null || decoded.isEmpty()) {
+            return new byte[]{TrailPointBinaryCodec.VERSION_V3, 0};
+        }
         return TrailPointBinaryCodec.encodeTrailPointsV3(decoded,
                 new TrailPointBinaryCodec.LocationResolver() {
                     @Override
@@ -647,7 +853,9 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
                         if (code != null && locByName.containsKey(code)) {
                             return locByName.get(code);
                         }
-                        return null;
+                        // 位置码未入字典时回退 locationId=0 + 点自带经纬度编码（codec 优先用点自身 lon/lat），
+                        // 绝不因位置别名缺失把轨迹点静默丢掉（否则会出现整条轨迹 point_count=0）。
+                        return new TrailPointBinaryCodec.ResolvedLocation(0L, null, null);
                     }
                 });
     }
@@ -799,42 +1007,27 @@ public class TrailFittingJdbcSink implements Sink<TrailFittingRow>, SinkWriter<T
     }
 
     private void closeQuietly() {
-        try {
-            if (deleteStmt != null) {
-                deleteStmt.close();
+        closeOne(insertPatchStmt);
+        closeOne(selectCurrentBatchStmt);
+        closeOne(selectAnchorBatchStmt);
+        closeOne(deleteByCidsStmt);
+        closeOne(v3DeleteByCidsStmt);
+        closeStmtMap(insertBatchStmts);
+        closeStmtMap(v3InsertBatchStmts);
+        closeStmtMap(anchorUpsertBatchStmts);
+        closeStmtMap(outboxBatchStmts);
+        if (singleRowInsertPs != null) {
+            for (PreparedStatement ps : singleRowInsertPs.values()) {
+                closeOne(ps);
             }
-            if (insertStmt != null) {
-                insertStmt.close();
-            }
-            if (outboxStmt != null) {
-                outboxStmt.close();
-            }
-            if (outboxDeleteStmt != null) {
-                outboxDeleteStmt.close();
-            }
-            if (selectCurrentStmt != null) {
-                selectCurrentStmt.close();
-            }
-            if (selectAnchorStmt != null) {
-                selectAnchorStmt.close();
-            }
-            if (insertPatchStmt != null) {
-                insertPatchStmt.close();
-            }
-            if (v3InsertStmt != null) {
-                v3InsertStmt.close();
-            }
-            if (v3DeleteStmt != null) {
-                v3DeleteStmt.close();
-            }
-            if (upsertAnchorStmt != null) {
-                upsertAnchorStmt.close();
-            }
-            if (connection != null) {
+            singleRowInsertPs.clear();
+        }
+        if (connection != null) {
+            try {
                 connection.close();
+            } catch (SQLException e) {
+                LOG.warn("关闭轨迹 Sink 连接失败: {}", e.getMessage());
             }
-        } catch (SQLException e) {
-            LOG.warn("关闭轨迹 Sink 连接失败: {}", e.getMessage());
         }
     }
 }

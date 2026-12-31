@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import java.time.Instant;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -86,21 +87,25 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         if (plateNormalizer == null) {
             plateNormalizer = new PlateNormalizer(options.plateKeyWithColor());
         }
-        if (record.getValue() == null || record.getValue().trim().isEmpty()) {
+        if (record.getValue() == null || record.getValue().isEmpty()) {
             throw new ParseFailure(null, "EMPTY_MESSAGE", "消息体为空");
         }
-        JsonNode root;
+        // 直接反序列化为 Map：相比先建 JsonNode DOM 再转 Map，省掉每事件 50+ 个 TreeNode 短命对象分配
+        Map<String, Object> root;
         try {
-            root = Json.readTree(record.getValue());
+            root = Json.mapper().readValue(record.getValue(),
+                    new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() { });
         } catch (Exception e) {
             throw new ParseFailure(null, "PARSE_ERROR", "JSON 解析失败: " + e.getMessage());
         }
 
-        boolean legacy = root.has("data") && root.has("operationType");
-        JsonNode payloadNode = legacy ? root.get("data") : root.get("payload");
-        if (payloadNode == null || !payloadNode.isObject()) {
+        boolean legacy = root.containsKey("data") && root.containsKey("operationType");
+        Object payloadObj = legacy ? root.get("data") : root.get("payload");
+        if (!(payloadObj instanceof Map)) {
             throw new ParseFailure(null, "MISSING_PAYLOAD", "缺少 payload/data 对象");
         }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> payloadNode = (Map<String, Object>) payloadObj;
 
         StateType stateType = legacy ? inferLegacyType(payloadNode) : StateType.fromCode(text(root, "stateType"));
         if (stateType == null) {
@@ -193,27 +198,27 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
      * 遗留信封来源推断。顺序按「特征列唯一性」排列，避免误判：
      * transtime 只出现在卡口流水，checkTime 只出现在称重，headcapturetime 只出现在省界抓拍。
      */
-    private StateType inferLegacyType(JsonNode data) {
-        if (data.hasNonNull("transtime")) {
+    private StateType inferLegacyType(Map<String, Object> data) {
+        if (data.get("transtime") != null) {
             return StateType.FEE_RECORD;
         }
-        if (data.hasNonNull("extime") && (data.hasNonNull("extollstationid") || data.hasNonNull("exvehicleid"))) {
+        if (data.get("extime") != null && (data.get("extollstationid") != null || data.get("exvehicleid") != null)) {
             return StateType.FEE_STATION_EXIT;
         }
-        if (data.hasNonNull("entime") && data.hasNonNull("entollstationid") && !data.hasNonNull("extime")) {
+        if (data.get("entime") != null && data.get("entollstationid") != null && data.get("extime") == null) {
             return StateType.FEE_STATION_ENTER;
         }
-        if (data.hasNonNull("checktime") || data.hasNonNull("checkTime")) {
+        if (data.get("checktime") != null || data.get("checkTime") != null) {
             return StateType.BORDER_WEIGHING;
         }
-        if (data.hasNonNull("headcapturetime")) {
+        if (data.get("headcapturetime") != null) {
             return StateType.PROV_CAPTURE;
         }
-        if (data.hasNonNull("crosstime")) {
+        if (data.get("crosstime") != null) {
             return StateType.SERVICE_AREA_CAPTURE;
         }
-        if (data.hasNonNull("snapshottime")) {
-            return data.hasNonNull("gantrycode") ? StateType.GANTRY_CAPTURE : StateType.STATION_CAPTURE;
+        if (data.get("snapshottime") != null) {
+            return data.get("gantrycode") != null ? StateType.GANTRY_CAPTURE : StateType.STATION_CAPTURE;
         }
         String datasource = text(data, "datasource");
         if (datasource == null) {
@@ -222,7 +227,7 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         return StateType.fromCode(datasource);
     }
 
-    private Instant resolveTime(StateType type, Map<String, Object> payload, JsonNode root) {
+    private Instant resolveTime(StateType type, Map<String, Object> payload, Map<String, Object> root) {
         switch (type) {
             case GANTRY_CAPTURE:
             case STATION_CAPTURE:
@@ -295,7 +300,7 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         }
     }
 
-    private String resolveLocationCode(StateType type, Map<String, Object> payload, JsonNode root) {
+    private String resolveLocationCode(StateType type, Map<String, Object> payload, Map<String, Object> root) {
         switch (type) {
             case GANTRY_CAPTURE:
             case PROV_CAPTURE:
@@ -342,7 +347,7 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         }
     }
 
-    private Boolean resolveDirection(StateType type, Map<String, Object> payload, JsonNode root) {
+    private Boolean resolveDirection(StateType type, Map<String, Object> payload, Map<String, Object> root) {
         if (type == StateType.FEE_STATION_ENTER) {
             return Boolean.TRUE;
         }
@@ -355,37 +360,46 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
                 return "1".equals(code) || "入口".equals(code);
             }
         }
-        if (root.hasNonNull("direction")) {
-            return root.get("direction").asBoolean();
+        if (root.get("direction") != null) {
+            Object d = root.get("direction");
+            return d instanceof Boolean ? (Boolean) d : Boolean.valueOf(d.toString());
         }
         return null;
     }
 
-    private Map<String, Object> toMap(JsonNode node) {
-        Map<String, Object> map = new LinkedHashMap<String, Object>();
-        Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
-        while (fields.hasNext()) {
-            Map.Entry<String, JsonNode> entry = fields.next();
-            JsonNode value = entry.getValue();
-            if (value == null || value.isNull()) {
-                map.put(entry.getKey(), null);
-            } else if (value.isNumber()) {
-                map.put(entry.getKey(), value.numberValue());
-            } else if (value.isBoolean()) {
-                map.put(entry.getKey(), value.booleanValue());
-            } else if (value.isObject() || value.isArray()) {
-                map.put(entry.getKey(), value.toString());
+    private transient boolean payloadAllLower = true;
+
+    private Map<String, Object> toMap(Map<String, Object> node) {
+        Map<String, Object> map = new LinkedHashMap<String, Object>(node.size() * 2);
+        boolean allLower = true;
+        for (Map.Entry<String, Object> entry : node.entrySet()) {
+            String fk = entry.getKey();
+            if (fk != null) {
+                for (int i = 0, n = fk.length(); i < n; i++) {
+                    char c = fk.charAt(i);
+                    if (c >= 'A' && c <= 'Z') {
+                        allLower = false;
+                        break;
+                    }
+                }
+            }
+            Object value = entry.getValue();
+            if (value instanceof Map || value instanceof List) {
+                // 嵌套对象/数组保持原契约存为合法 JSON 字符串（供 Opt2OdsMapper jsonb 列使用）
+                map.put(fk, Json.write(value));
             } else {
-                map.put(entry.getKey(), value.asText());
+                map.put(fk, value);
             }
         }
+        this.payloadAllLower = allLower;
         return map;
     }
 
     private String firstNonEmpty(Map<String, Object> payload, String[] keys) {
+        boolean scanMixedCase = !payloadAllLower;
         for (String key : keys) {
             Object value = payload.get(key);
-            if (value == null) {
+            if (value == null && scanMixedCase) {
                 for (Map.Entry<String, Object> entry : payload.entrySet()) {
                     if (entry.getKey().equalsIgnoreCase(key) && entry.getValue() != null) {
                         value = entry.getValue();
@@ -403,12 +417,12 @@ public class EnvelopeParser extends ProcessFunction<RawRecord, StandardEvent> {
         return null;
     }
 
-    private String text(JsonNode node, String field) {
-        if (node == null || !node.hasNonNull(field)) {
+    private String text(Map<String, Object> node, String field) {
+        if (node == null || node.get(field) == null) {
             return null;
         }
-        String value = node.get(field).asText();
-        return value == null || value.trim().isEmpty() ? null : value.trim();
+        String value = node.get(field).toString();
+        return value.trim().isEmpty() ? null : value.trim();
     }
 
     private Instant parseInstant(String value, Instant fallback) {

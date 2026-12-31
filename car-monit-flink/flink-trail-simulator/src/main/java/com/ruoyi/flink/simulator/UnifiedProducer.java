@@ -79,8 +79,11 @@ public class UnifiedProducer implements AutoCloseable {
     /** 序列化为标准信封 JSON。 */
     public static String toEnvelopeJson(SimEvent event) {
         Map<String, Object> envelope = new LinkedHashMap<String, Object>();
+        // 契约 E006：信封 sourceKey 必须等于附录 D 注册表 primaryKey 从 payload 推导的值；
+        // 注意它与轨迹业务键（SimEvent.sourceKey=cid/datauuid）是两个概念，不能混用。
+        String contractKey = contractSourceKey(event);
         envelope.put("schemaVersion", 1);
-        envelope.put("eventId", "IOTDA:" + event.getStateType().code() + ":" + event.getSourceKey());
+        envelope.put("eventId", "IOTDA:" + event.getStateType().code() + ":" + contractKey);
         envelope.put("pointUuid", event.getPointUuid());
         envelope.put("stateType", event.getStateType().code());
         // 契约信封必填：sourceEventType 与 StateType.code() 一一对应（附录 D 注册表）
@@ -106,9 +109,30 @@ public class UnifiedProducer implements AutoCloseable {
         if (event.getDirection() != null) {
             envelope.put("direction", event.getDirection());
         }
-        envelope.put("sourceKey", event.getSourceKey());
+        envelope.put("sourceKey", contractKey);
         envelope.put("payload", event.getPayload());
         return Json.write(envelope);
+    }
+
+    /** 按附录 D《来源注册表》primaryKey.columns 推导信封 sourceKey（encoding=raw，单列表直接取值）。 */
+    private static String contractSourceKey(SimEvent event) {
+        Map<String, Object> p = event.getPayload();
+        Object v;
+        switch (event.getStateType()) {
+            case FEE_STATION_ENTER:
+            case FEE_STATION_EXIT:
+                v = p.get("id");
+                break;
+            case BORDER_WEIGHING:
+            case SERVICE_AREA_CAPTURE:
+                v = p.get("datauuid");
+                break;
+            default:
+                // GantryCapture / StationCapture / ProvCapture / FeeRecord 主键均为 big_id（字符串写入）
+                v = p.get("big_id");
+                break;
+        }
+        return v == null ? event.getSourceKey() : String.valueOf(v);
     }
 
     public void flush() {

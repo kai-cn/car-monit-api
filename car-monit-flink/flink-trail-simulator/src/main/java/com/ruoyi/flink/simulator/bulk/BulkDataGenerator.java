@@ -357,6 +357,12 @@ public class BulkDataGenerator {
      */
     private boolean trailPartitionFreeze = false;
 
+    /**
+     * 可选：trail 分区直写 FREEZE 只装载指定月份（yyyyMM 逗号分隔）的 leaf 分区。
+     * 用于避免向 12+ 个预建空分区各自开启 TRUNCATE+COPY 事务，避免触碰无关分区。
+     */
+    private String trailPartitionMonths;
+
     /** leaf 分区路由表（按 extime 下界升序）。 */
     private final List<TrailPartition> trailPartitions = new ArrayList<TrailPartition>();
 
@@ -373,9 +379,9 @@ public class BulkDataGenerator {
             this.isDefault = isDefault;
         }
 
-        /** 与 pgjdbc binary COPY 写 timestamp without time zone 使用同一 JVM 本地时区。 */
+        /** 与 FastTime.OFFSET_SECONDS(+8h) / binary COPY 写入 timestamp without time zone 的北京墙钟口径一致。 */
         boolean contains(java.time.Instant ts) {
-            java.time.LocalDateTime ldt = ts.atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+            java.time.LocalDateTime ldt = ts.atZone(java.time.ZoneId.of("Asia/Shanghai")).toLocalDateTime();
             return !isDefault && !ldt.isBefore(from) && ldt.isBefore(to);
         }
     }
@@ -409,6 +415,12 @@ public class BulkDataGenerator {
     /** 启用分区表 leaf 直写 COPY FREEZE（仅 --freeze + seedTrails 时生效）。 */
     public BulkDataGenerator withTrailPartitionFreeze(boolean enabled) {
         this.trailPartitionFreeze = enabled;
+        return this;
+    }
+
+    /** 指定 trail leaf FREEZE 只打开哪些 yyyyMM 月份分区（逗号分隔）。 */
+    public BulkDataGenerator withTrailPartitionMonths(String months) {
+        this.trailPartitionMonths = months;
         return this;
     }
 
@@ -782,8 +794,26 @@ public class BulkDataGenerator {
                 }
             }
         }
+        if (trailPartitionMonths != null && !trailPartitionMonths.trim().isEmpty()) {
+            java.util.Set<String> allowed = new java.util.HashSet<String>();
+            for (String m : trailPartitionMonths.split(",")) {
+                if (!m.trim().isEmpty()) {
+                    allowed.add(m.trim());
+                }
+            }
+            java.util.List<TrailPartition> filtered = new ArrayList<TrailPartition>();
+            for (TrailPartition p : trailPartitions) {
+                if (!p.isDefault && p.name.length() >= 6
+                        && allowed.contains(p.name.substring(p.name.length() - 6))) {
+                    filtered.add(p);
+                }
+            }
+            trailPartitions.clear();
+            trailPartitions.addAll(filtered);
+        }
         if (trailPartitions.isEmpty()) {
-            throw new IllegalStateException("未找到 zdata_trail_fitting 的任何 leaf 分区，无法启用分区直写 FREEZE");
+            throw new IllegalStateException("未找到 zdata_trail_fitting 的匹配 leaf 分区，无法启用分区直写 FREEZE (months="
+                    + trailPartitionMonths + ")");
         }
         trailPartitions.sort((a, b) -> {
             if (a.isDefault) return 1;
@@ -974,7 +1004,9 @@ public class BulkDataGenerator {
 
         @Override
         public boolean writeTrail(TrailRowBuilder builder, TripPlan plan, java.util.Set<StateType> needed) throws Exception {
-            return builder.writeTo(producerFor(plan.getExitTime()).writer(), plan, needed);
+            // codev3 zdata_trail_fitting 分区键为 entime（writeOpt2 写 plan.getEntryTime()），
+            // 必须按 entime 路由；按 exitTime 路由会让跨月行程写入错误 leaf 报 out of bounds。
+            return builder.writeTo(producerFor(plan.getEntryTime()).writer(), plan, needed);
         }
 
         @Override

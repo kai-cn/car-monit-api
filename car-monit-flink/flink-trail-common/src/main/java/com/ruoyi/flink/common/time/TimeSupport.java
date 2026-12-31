@@ -28,6 +28,20 @@ public final class TimeSupport {
     private static final DateTimeFormatter DB_TIME =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(BUSINESS_ZONE);
 
+    private static final DateTimeFormatter DB_TIME_LOCAL =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter DB_TIME_MILLIS_LOCAL =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+
+    private static final DateTimeFormatter LOCAL_SPACE_FLEX = new java.time.format.DateTimeFormatterBuilder()
+            .appendPattern("yyyy-MM-dd HH:mm:ss")
+            .appendFraction(java.time.temporal.ChronoField.NANO_OF_SECOND, 0, 9, true)
+            .toFormatter();
+    private static final DateTimeFormatter LOCAL_T_FLEX = new java.time.format.DateTimeFormatterBuilder()
+            .appendPattern("yyyy-MM-dd'T'HH:mm:ss")
+            .appendFraction(java.time.temporal.ChronoField.NANO_OF_SECOND, 0, 9, true)
+            .toFormatter();
+
     private TimeSupport() {
     }
 
@@ -43,36 +57,50 @@ public final class TimeSupport {
         if (text.isEmpty()) {
             return null;
         }
-        if (text.matches("^\\d{10}$")) {
+        if (isFixedDigits(text, 10)) {
             return Instant.ofEpochSecond(Long.parseLong(text));
         }
-        if (text.matches("^\\d{13}$")) {
+        if (isFixedDigits(text, 13)) {
             return Instant.ofEpochMilli(Long.parseLong(text));
         }
-        try {
-            // 轨迹点契约时间形如 2025-10-01T10:05:45.000+08:00，必须按带偏移的 ISO 格式解析；
-            // Java 8 的 Instant.parse 对非 Z 偏移支持不稳定，这里显式使用 OffsetDateTime。
-            return java.time.OffsetDateTime.parse(text, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant();
-        } catch (DateTimeParseException ignored) {
-            // 继续尝试 Z 结尾的 UTC 格式
+        int len = text.length();
+        if (len >= 19 && text.charAt(4) == '-' && text.charAt(7) == '-') {
+            char sep = text.charAt(10);
+            if (sep == ' ' || sep == 'T') {
+                // 按字符位置直判是否带时区后缀（Z / +HH:MM / -HH:MM），避免每次靠 DateTimeParseException 回退。
+                // 异常栈构造在百万级吞吐下占 CPU 极高，合法格式一律零异常走专属分支。
+                boolean hasOffset = text.charAt(len - 1) == 'Z' || text.charAt(len - 1) == 'z'
+                        || text.indexOf('+', 19) > 0 || text.indexOf('-', 19) > 0;
+                try {
+                    if (hasOffset) {
+                        return java.time.OffsetDateTime.parse(text, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toInstant();
+                    }
+                    LocalDateTime ldt = LocalDateTime.parse(text, sep == ' ' ? LOCAL_SPACE_FLEX : LOCAL_T_FLEX);
+                    return ldt.atZone(BUSINESS_ZONE).toInstant();
+                } catch (DateTimeParseException ignored) {
+                    return null;
+                }
+            }
         }
         try {
             return Instant.parse(text);
         } catch (DateTimeParseException ignored) {
-            // 继续尝试无时区格式
-        }
-        try {
-            return LocalDateTime.parse(text.replace('T', ' '), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                    .atZone(BUSINESS_ZONE).toInstant();
-        } catch (DateTimeParseException ignored) {
-            // 继续尝试 ISO 无毫秒
-        }
-        try {
-            return LocalDateTime.parse(text.replace('T', ' '), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))
-                    .atZone(BUSINESS_ZONE).toInstant();
-        } catch (DateTimeParseException ignored) {
             return null;
         }
+    }
+
+    /** 固定长度纯数字判断：避免 String.matches 每次现场编译正则 Pattern。 */
+    private static boolean isFixedDigits(String text, int len) {
+        if (text.length() != len) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            char c = text.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static Instant fromEpochSecond(long seconds) {

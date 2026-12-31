@@ -53,7 +53,8 @@ class TrailFittingPatchDrillIT {
                 "--jdbc.batch.size=500",
                 "--sink.outbox.enabled=true",
                 "--sink.trail.v3.enabled=false",
-                "--dictionary.db.enabled=false"
+                "--dictionary.db.enabled=false",
+                "--trail.lookup.entime.window.days=" + System.getProperty("drill.lookup.win.days", "0")
         });
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {

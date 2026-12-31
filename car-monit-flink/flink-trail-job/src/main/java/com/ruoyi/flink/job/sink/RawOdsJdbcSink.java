@@ -80,11 +80,25 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
     private transient boolean archiveEnabled;
     private transient RejectionCircuitBreaker breaker;
     private transient DlqPublisher dlqPublisher;
+    /** 原生多值 INSERT + IN 批量自然键删除（pgjdbc 不会重写带 ON CONFLICT 的 INSERT，默认关闭保持兼容）。 */
+    private final boolean nativeBulkEnabled;
+    private final boolean predeleteEnabled;
+    private final int nativeBulkChunkRows;
+    private transient Map<StateType, Map<Integer, PreparedStatement>> nativeBulkInserts;
+    private transient Map<StateType, Map<Integer, PreparedStatement>> nativeBulkDeletes;
+    private transient Map<String, Map<Integer, PreparedStatement>> nativeBulkExtInserts;
+    private transient Map<String, Map<Integer, PreparedStatement>> nativeBulkExtDeletes;
+    private transient Map<String, Map<Integer, PreparedStatement>> nativeBulkExtNaturalDeletes;
 
     public RawOdsJdbcSink(PipelineOptions options) {
         this.options = options;
         this.batchSize = options.getInt("jdbc.batch.size");
         this.flushIntervalMs = options.getLong("jdbc.flush.interval.ms");
+        this.nativeBulkEnabled = Boolean.parseBoolean(options.get("sink.raw.native-bulk.enabled", "false"));
+        // 洁净无重放灌库（produce 首跑）可关自然键预删以省 PG 索引扫描与往返；big_id 由自然键确定性生成，
+        // ON CONFLICT DO NOTHING 仍保证精确重放不重复入库。默认 true 保持原有语义。
+        this.predeleteEnabled = Boolean.parseBoolean(options.get("sink.raw.predelete.enabled", "true"));
+        this.nativeBulkChunkRows = Math.max(10, Integer.parseInt(options.get("sink.raw.native-bulk.chunk-rows", "200")));
     }
 
     private static final java.util.concurrent.ExecutorService FLUSH_POOL =
@@ -202,6 +216,11 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         preparedRows = new HashMap<StandardEvent, Opt2OdsMapper.Row>();
         preparedMainValues = new HashMap<StandardEvent, Object[]>();
         preparedExtValues = new HashMap<StandardEvent, Object[]>();
+        nativeBulkInserts = new EnumMap<StateType, Map<Integer, PreparedStatement>>(StateType.class);
+        nativeBulkDeletes = new EnumMap<StateType, Map<Integer, PreparedStatement>>(StateType.class);
+        nativeBulkExtInserts = new HashMap<String, Map<Integer, PreparedStatement>>();
+        nativeBulkExtDeletes = new HashMap<String, Map<Integer, PreparedStatement>>();
+        nativeBulkExtNaturalDeletes = new HashMap<String, Map<Integer, PreparedStatement>>();
         lastFlushAt = System.currentTimeMillis();
         breaker = new RejectionCircuitBreaker(
                 Integer.parseInt(options.get("sink.circuit.window", "1000")),
@@ -292,7 +311,7 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
             Opt2OdsMapper.Row row = mapper.map(event.getStateType(), event.getPayload(),
                     event.getCaptureTime() == null ? System.currentTimeMillis() : event.getCaptureTime().toEpochMilli(),
                     extSchemas);
-            Object[] mainValues = schema.fitLength(schema.values(row.main));
+            Object[] mainValues = schema.fitLength(schema.valuesExactLower(row.main));
             String err = schema.validate(mainValues);
             if (err != null) {
                 if (rejectedCounter != null) {
@@ -309,7 +328,7 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
             String extTable = Opt2OdsMapper.extTableOf(event.getStateType());
             if (row.ext != null && extTable != null && extSchemas.get(extTable) != null) {
                 TableSchema es = extSchemas.get(extTable);
-                extValues = es.fitLength(es.values(row.ext));
+                extValues = es.fitLength(es.valuesExactLower(row.ext));
                 String extErr = es.validate(extValues);
                 if (extErr != null) {
                     LOG.warn("ext 行预校验失败，仅写主表（保留主行不丢数据）: eventId={}, ext={}, err={}",
@@ -438,41 +457,245 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
             PreparedStatement extPs = extTable == null ? null : extStatements.get(extTable);
             PreparedStatement extDel = extTable == null ? null : extDeleteStatements.get(extTable);
             PreparedStatement extNaturalDel = extNaturalDeletes.get(type);
-            int extBatchCount = 0;
-
+            List<StandardEvent> extEvents = new ArrayList<StandardEvent>();
             for (StandardEvent event : entry.getValue()) {
                 Opt2OdsMapper.Row row = rowOf(event);
-                if (extNaturalDel != null) {
-                    bindNaturalDelete(extNaturalDel, type, row.main);
-                    extNaturalDel.addBatch();
-                }
-                bindNaturalDelete(del, type, row.main);
-                del.addBatch();
-                bind(ps, preparedMainValues.get(event));
-                ps.addBatch();
-                if (extPs != null && preparedExtValues.get(event) != null) {
-                    extDel.setLong(1, row.bigId);
-                    extDel.addBatch();
-                    bind(extPs, preparedExtValues.get(event));
-                    extPs.addBatch();
-                    extBatchCount++;
+                if (!nativeBulkEnabled) {
+                    if (extNaturalDel != null) {
+                        bindNaturalDelete(extNaturalDel, type, row.main);
+                        extNaturalDel.addBatch();
+                    }
+                    bindNaturalDelete(del, type, row.main);
+                    del.addBatch();
+                    bind(ps, preparedMainValues.get(event));
+                    ps.addBatch();
+                    if (extPs != null && preparedExtValues.get(event) != null) {
+                        extDel.setLong(1, row.bigId);
+                        extDel.addBatch();
+                        bind(extPs, preparedExtValues.get(event));
+                        extPs.addBatch();
+                    }
+                } else if (extPs != null && preparedExtValues.get(event) != null) {
+                    extEvents.add(event);
                 }
                 if (archiveEnabled) {
                     bindArchive(event);
                 }
             }
-            if (extNaturalDel != null) {
-                extNaturalDel.executeBatch();
-            }
-            del.executeBatch();
-            ps.executeBatch();
-            if (extPs != null && extBatchCount > 0) {
-                extDel.executeBatch();
-                extPs.executeBatch();
+            if (!nativeBulkEnabled) {
+                if (extNaturalDel != null) {
+                    extNaturalDel.executeBatch();
+                }
+                del.executeBatch();
+                ps.executeBatch();
+                if (extPs != null && !extEvents.isEmpty()) {
+                    extDel.executeBatch();
+                    extPs.executeBatch();
+                }
+            } else {
+                // native bulk：ext 自然键孤儿清理、ext 主键删除、ext 多值插入也全部按 chunk 一条 SQL，
+                // 杜绝 pgjdbc 不重写 DELETE / ON CONFLICT 造成的数十万条逐行网络往返。
+                if (predeleteEnabled) {
+                    if (extNaturalDel != null && extTable != null) {
+                        bulkExtNaturalDelete(type, extTable, entry.getValue());
+                    }
+                    bulkMainNaturalDelete(type, entry.getValue());
+                }
+                bulkMainInsert(type, entry.getValue());
+                if (extPs != null && !extEvents.isEmpty()) {
+                    if (predeleteEnabled) {
+                        bulkExtDelete(extTable, extEvents);
+                    }
+                    bulkExtInsert(extTable, extEvents);
+                }
             }
         }
         if (archiveEnabled && archiveStmt != null) {
             archiveStmt.executeBatch();
+        }
+    }
+
+    /** ext 孤儿行批量清理：与主表同一自然键子查询，但每个 chunk 只发一条 SQL。 */
+    private void bulkExtNaturalDelete(StateType type, String extTable, List<StandardEvent> list) throws SQLException {
+        String mainTable = options.schema() + "." + type.table();
+        String extFull = options.schema() + "." + extTable;
+        String timeCol = type == StateType.FEE_RECORD ? "transtime"
+                : (type == StateType.FEE_STATION_ENTER ? "entime" : "extime");
+        boolean dual = type == StateType.FEE_RECORD || type == StateType.FEE_STATION_ENTER
+                || type == StateType.FEE_STATION_EXIT;
+        Map<Integer, PreparedStatement> cache = nativeBulkExtNaturalDeletes.computeIfAbsent(
+                extTable, k -> new HashMap<Integer, PreparedStatement>());
+        for (int from = 0; from < list.size(); from += nativeBulkChunkRows) {
+            int to = Math.min(list.size(), from + nativeBulkChunkRows);
+            int n = to - from;
+            PreparedStatement stmt = prepareChunk(cache, n, () -> {
+                StringBuilder sql = new StringBuilder("DELETE FROM ").append(extFull)
+                        .append(" WHERE big_id IN (SELECT big_id FROM ").append(mainTable).append(" WHERE ");
+                if (dual) {
+                    sql.append("(plate,").append(timeCol).append(") IN (");
+                    for (int i = 0; i < n; i++) {
+                        if (i > 0) sql.append(',');
+                        sql.append("(?::varchar,?::timestamp)");
+                    }
+                    sql.append("))");
+                } else {
+                    sql.append("datauuid IN (");
+                    for (int i = 0; i < n; i++) {
+                        if (i > 0) sql.append(',');
+                        sql.append("?::uuid");
+                    }
+                    sql.append("))");
+                }
+                return sql.toString();
+            });
+            try {
+                bindNaturalKeys(stmt, type, list, from, to, timeCol, dual);
+                stmt.executeUpdate();
+            } catch (SQLException e) {
+                throw e;
+            }
+        }
+    }
+
+    private void bulkExtDelete(String extTable, List<StandardEvent> extEvents) throws SQLException {
+        String head = "DELETE FROM " + options.schema() + "." + extTable + " WHERE big_id IN (";
+        Map<Integer, PreparedStatement> cache = nativeBulkExtDeletes.computeIfAbsent(
+                extTable, k -> new HashMap<Integer, PreparedStatement>());
+        for (int from = 0; from < extEvents.size(); from += nativeBulkChunkRows) {
+            int to = Math.min(extEvents.size(), from + nativeBulkChunkRows);
+            int n = to - from;
+            PreparedStatement stmt = prepareChunk(cache, n, () -> {
+                StringBuilder sql = new StringBuilder(head);
+                for (int i = 0; i < n; i++) {
+                    if (i > 0) sql.append(',');
+                    sql.append('?');
+                }
+                return sql.append(')').toString();
+            });
+            int p = 1;
+            for (int i = from; i < to; i++) {
+                stmt.setLong(p++, rowOf(extEvents.get(i)).bigId);
+            }
+            stmt.executeUpdate();
+        }
+    }
+
+    private void bulkExtInsert(String extTable, List<StandardEvent> extEvents) throws SQLException {
+        PreparedStatement ps = extStatements.get(extTable);
+        if (ps == null) {
+            return;
+        }
+        try {
+            for (StandardEvent event : extEvents) {
+                bind(ps, preparedExtValues.get(event));
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        } finally {
+            try {
+                ps.clearBatch();
+            } catch (SQLException ignored) {
+                // 忽略清理异常
+            }
+        }
+    }
+
+    /**
+     * 按 chunk 行数 n 缓存服务端 PreparedStatement（DELETE 用，参数少、计划小），
+     * 非满块（尾块）同样命中缓存，避免每次尾块都触发数千参数的 PG PREPARE/DEALLOCATE。
+     * 单表最多缓存 600 个不同 n 的计划，超出时清空重建防止无限膨胀。
+     */
+    private PreparedStatement prepareChunk(Map<Integer, PreparedStatement> cache, int n,
+                                           java.util.function.Supplier<String> sqlSupplier)
+            throws SQLException {
+        PreparedStatement stmt = cache.get(n);
+        if (stmt == null) {
+            if (cache.size() >= 600) {
+                for (PreparedStatement old : cache.values()) {
+                    try {
+                        old.close();
+                    } catch (SQLException ignored) {
+                        // 忽略关闭异常
+                    }
+                }
+                cache.clear();
+            }
+            stmt = connection.prepareStatement(sqlSupplier.get());
+            cache.put(n, stmt);
+        }
+        return stmt;
+    }
+
+    private void bindNaturalKeys(PreparedStatement stmt, StateType type, List<StandardEvent> list,
+                                 int from, int to, String timeCol, boolean dual) throws SQLException {
+        int p = 1;
+        for (int i = from; i < to; i++) {
+            Map<String, Object> main = rowOf(list.get(i)).main;
+            if (dual) {
+                stmt.setObject(p++, main.get("plate"));
+                stmt.setObject(p++, main.get(timeCol));
+            } else {
+                stmt.setObject(p++, main.get("datauuid"));
+            }
+        }
+    }
+
+    /** 单字段（datauuid）或收费双字段 (plate, 时间列) 的批量自然键删除：一批一条 SQL。 */
+    private void bulkMainNaturalDelete(StateType type, List<StandardEvent> list) throws SQLException {
+        String table = options.schema() + "." + type.table();
+        String timeCol = type == StateType.FEE_RECORD ? "transtime"
+                : (type == StateType.FEE_STATION_ENTER ? "entime" : "extime");
+        boolean dual = type == StateType.FEE_RECORD || type == StateType.FEE_STATION_ENTER
+                || type == StateType.FEE_STATION_EXIT;
+        Map<Integer, PreparedStatement> cache = nativeBulkDeletes.computeIfAbsent(
+                type, k -> new HashMap<Integer, PreparedStatement>());
+        for (int from = 0; from < list.size(); from += nativeBulkChunkRows) {
+            int to = Math.min(list.size(), from + nativeBulkChunkRows);
+            int n = to - from;
+            PreparedStatement stmt = prepareChunk(cache, n, () -> {
+                StringBuilder sql = new StringBuilder("DELETE FROM ").append(table).append(" WHERE ");
+                if (dual) {
+                    sql.append("(plate,").append(timeCol).append(") IN (");
+                    for (int i = 0; i < n; i++) {
+                        if (i > 0) sql.append(',');
+                        sql.append("(?::varchar,?::timestamp)");
+                    }
+                } else {
+                    sql.append("datauuid IN (");
+                    for (int i = 0; i < n; i++) {
+                        if (i > 0) sql.append(',');
+                        sql.append("?::uuid");
+                    }
+                }
+                return sql.append(')').toString();
+            });
+            bindNaturalKeys(stmt, type, list, from, to, timeCol, dual);
+            stmt.executeUpdate();
+        }
+    }
+
+    /**
+     * 主表批量 INSERT：复用单条模板（含 ON CONFLICT）+ addBatch()，
+     * 由 pgjdbc reWriteBatchedInserts=true 在客户端纯 Java 拼成多值 INSERT（已实测支持 ON CONFLICT
+     * 及 bytea/uuid/Timestamp 混合参数），无需在 Java 侧拼 SQL 字符串，也不会对尾块做服务端 PREPARE。
+     */
+    private void bulkMainInsert(StateType type, List<StandardEvent> list) throws SQLException {
+        PreparedStatement ps = statements.get(type);
+        if (ps == null) {
+            return;
+        }
+        try {
+            for (StandardEvent event : list) {
+                bind(ps, preparedMainValues.get(event));
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        } finally {
+            try {
+                ps.clearBatch();
+            } catch (SQLException ignored) {
+                // 忽略清理异常
+            }
         }
     }
 
@@ -597,6 +820,11 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
         closeGroup(extStatements);
         closeGroup(extDeleteStatements);
         closeGroup(extNaturalDeletes);
+        closeNestedGroup(nativeBulkInserts);
+        closeNestedGroup(nativeBulkDeletes);
+        closeNestedGroup(nativeBulkExtInserts);
+        closeNestedGroup(nativeBulkExtDeletes);
+        closeNestedGroup(nativeBulkExtNaturalDeletes);
         closeQuietly(archiveStmt);
         if (dlqPublisher != null) {
             dlqPublisher.close();
@@ -608,6 +836,16 @@ public class RawOdsJdbcSink implements Sink<StandardEvent>, SinkWriter<StandardE
                 // 忽略
             }
         }
+    }
+
+    private static void closeNestedGroup(Map<?, Map<Integer, PreparedStatement>> map) {
+        if (map == null) {
+            return;
+        }
+        for (Map<Integer, PreparedStatement> sub : map.values()) {
+            closeGroup(sub);
+        }
+        map.clear();
     }
 
     private static void closeGroup(Map<?, PreparedStatement> map) {

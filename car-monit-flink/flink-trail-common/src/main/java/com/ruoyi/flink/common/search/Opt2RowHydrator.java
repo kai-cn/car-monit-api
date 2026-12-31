@@ -49,6 +49,8 @@ public final class Opt2RowHydrator implements AutoCloseable {
             PreparedStatement ps = stmt(spec);
             if ("big_id".equals(spec.keyColumn())) {
                 ps.setLong(1, Long.parseLong(pk));
+            } else if ("cid".equals(spec.keyColumn())) {
+                ps.setString(1, normalizeCid(pk));
             } else {
                 ps.setString(1, pk);
             }
@@ -78,16 +80,10 @@ public final class Opt2RowHydrator implements AutoCloseable {
         if (ps != null) {
             return ps;
         }
-        // 主键比较必须带显式类型转换，否则 uuid 列与文本参数会报
-        // operator does not exist: uuid = character varying（06 号 cid uuid 迁移后实测）。
-        // bytea 列（未迁移的旧库）仍按 32hex 解码比较，两种形态都走唯一索引。
+        // 外层查询基于投影子查询 Opt2ProjectionSource：无论底层 cid 是 uuid 还是 bytea，
+        // 该子查询都把 cid 统一投影为 32 位 hex 文本（right(replace(t.cid::text,'-',''),32)）。
+        // 因此外层等值比较只能用文本（uuid 形态加 ::uuid 在 PG 会报 text = uuid）。
         String keyPredicate = "\"" + spec.keyColumn() + "\" = ?";
-        if ("cid".equals(spec.keyColumn())) {
-            keyPredicate = "\"cid\" = ?::uuid";
-            if ("bytea".equalsIgnoreCase(cidColumnType(spec))) {
-                keyPredicate = "\"cid\" = decode(?, 'hex')";
-            }
-        }
         String sql = "SELECT * FROM " + Opt2ProjectionSource.fromClause(spec, schema)
                 + " WHERE " + keyPredicate;
         ps = conn.prepareStatement(sql);
@@ -95,17 +91,9 @@ public final class Opt2RowHydrator implements AutoCloseable {
         return ps;
     }
 
-    /** cid 列的实际类型（uuid / bytea），用于选择等值比较的写法。 */
-    private String cidColumnType(TableSpec spec) throws SQLException {
-        String sql = "SELECT udt_name FROM information_schema.columns"
-                + " WHERE table_schema = ? AND table_name = ? AND column_name = 'cid'";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, schema);
-            ps.setString(2, spec.physicalTable());
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getString(1) : "uuid";
-            }
-        }
+    /** cid / pointUuid 入参统一为 32 位小写 hex（支持带横线 uuid36 与 hex-bytea 形态）。 */
+    static String normalizeCid(String pk) {
+        return pk.replace("-", "").trim().toLowerCase();
     }
 
     @Override

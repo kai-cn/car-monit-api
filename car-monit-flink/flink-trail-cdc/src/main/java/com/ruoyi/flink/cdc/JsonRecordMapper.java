@@ -51,6 +51,21 @@ public final class JsonRecordMapper {
             return null;
         }
         Map<String, Object> row = (Map<String, Object>) ("DELETE".equals(op) ? root.get("before") : root.get("after"));
+        // CDC 在 Hydrator 整行回查之前先做一次 ChangeEventBuilder 预投影：opt2 物理列是下划线命名，
+        // 而 weight 规格用驼峰别名（checkTime/plateNo/plateColorCode），不补别名会被误判「缺时间/主键」丢进 DLQ。
+        if ("weight".equals(spec.logicalName()) && row != null) {
+            Map<String, Object> aliased = new java.util.LinkedHashMap<String, Object>(row);
+            if (aliased.get("checkTime") == null) {
+                aliased.put("checkTime", row.get("check_time"));
+            }
+            if (aliased.get("plateNo") == null) {
+                aliased.put("plateNo", row.get("plate"));
+            }
+            if (aliased.get("plateColorCode") == null) {
+                aliased.put("plateColorCode", row.get("plate_color"));
+            }
+            row = aliased;
+        }
         long lsn = number(source.get("lsn"));
         long commitMs = number(source.get("ts_ms"));
         String eventId = "cdc:" + spec.logicalName() + ":" + lsn + ":" + sequence.incrementAndGet();
