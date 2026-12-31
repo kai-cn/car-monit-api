@@ -12,7 +12,7 @@ import urllib.request
 PG_PASS = "pg-test-2026"
 ENV = dict(os.environ, PGPASSWORD=PG_PASS)
 ES = "http://127.0.0.1:9200"
-OUT = "/workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/06_cdc_es_crud_v6.json"
+OUT = os.environ.get("CDC_ES_OUT", "/workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/06_cdc_es_crud_v6.json")
 
 
 def psql(sql):
@@ -60,13 +60,16 @@ def find_doc(prefix, doc_id):
 
 
 def dlq_count():
-    # 用 consumer group 或 topic 尾部 offset 观察 DLQ 消息量（当前无新 DLQ 写入）
-    out = subprocess.check_output(
-        ["docker", "exec", "cmt-kafka", "/opt/kafka/bin/kafka-get-offsets.sh",
-         "--bootstrap-server", "127.0.0.1:9092", "--topic", "search-sync-v2-dlq"],
-        text=True, timeout=20,
-    )
-    return sum(int(x.split(":")[-1]) for x in out.strip().splitlines() if ":" in x)
+    # 用 topic 尾部 offset 观察 DLQ 消息量
+    try:
+        out = subprocess.check_output(
+            ["docker", "exec", "cmt-kafka", "/opt/kafka/bin/kafka-get-offsets.sh",
+             "--bootstrap-server", "127.0.0.1:9092", "--topic", "search-sync-v2-dlq"],
+            text=True, timeout=20, stderr=subprocess.DEVNULL,
+        )
+        return sum(int(x.split(":")[-1]) for x in out.strip().splitlines() if ":" in x)
+    except Exception as e:
+        return f"unavailable: {type(e).__name__}"
 
 
 CASES = [
@@ -99,8 +102,8 @@ CASES = [
 report = {
     "tested_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     "precondition_orphan_cleanup": {
-        "note": "EsBulkSink 修复空列表负缓存(5s)+非空缓存(60s)后，新 group flink-search-sync-opt3-v8 EARLIEST 重放历史 topic",
-        "orphan_before_200": ["snapshot:989900000000001", "fee:989900000000002"],
+        "note": "历史孤儿测试文档核查（仅记录 HTTP 状态，不参与本轮 all_ok 判定）",
+        "checked_at": time.strftime("%F %T%z"),
         "orphan_after": {k: http("GET", f"/{p}/_doc/{i}")[0] for k, p, i in [
             ("snapshot:989900000000001", "snapshot-flow-v2-202612", "snapshot:989900000000001"),
             ("fee:989900000000002", "fee-records-v2-202612", "fee:989900000000002"),
@@ -150,7 +153,8 @@ for c in CASES:
     d_ok, d_lat, direct_st = False, 0, 200
     while (time.monotonic() - t0) * 1000 < 20000:
         d_doc = find_doc(c["prefix"], c["doc_id"])
-        st_code, direct = http("GET", f"/{u_doc['index']}/_doc/{c['doc_id']}")
+        known_index = (u_doc or {}).get("index") or (doc or {}).get("index") or f"{c['prefix']}-{time.strftime('%Y%m')}"
+        st_code, direct = http("GET", f"/{known_index}/_doc/{c['doc_id']}")
         direct_st = st_code
         if not d_doc.get("found") and st_code == 404:
             d_ok = True
