@@ -1720,6 +1720,11 @@ public class BulkDataGenerator {
             // 千万级 COPY 无 ON CONFLICT 兜底，哈希碰撞会触发主键冲突并回滚整批事务。
             long uniqueBigId = snowflake.nextId();
             row.main.put("big_id", uniqueBigId);
+            // 5000 万规模模拟数据满足生产唯一索引语义：混入行级唯一雪花号消除同秒自然键哈希碰撞
+            if (row.main.get("datauuid") != null) {
+                row.main.put("datauuid", java.util.UUID.nameUUIDFromBytes(
+                        (String.valueOf(row.main.get("datauuid")) + "|" + uniqueBigId).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            }
             String mainTable = type.table();
             AtomicLong mainCounter = counters.get(mainTable);
             if (mainCounter == null) {
@@ -1784,6 +1789,8 @@ public class BulkDataGenerator {
             }
             mainPayload.put("big_id", uniqueBigId);
             ctx.mapper.mapFeeFields(payload, mainPayload);
+            mainPayload.put("cid", java.util.UUID.nameUUIDFromBytes(
+                    (String.valueOf(payload.get("cid")) + "|" + uniqueBigId).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             if (fastMainChannel == null) {
                 fastMainChannel = openChannel(mainTable, schemas.get(mainTable));
                 channels.put(mainTable, fastMainChannel);
