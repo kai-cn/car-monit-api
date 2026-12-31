@@ -206,7 +206,8 @@ PY
 
   # 删除非活跃逻辑槽并重置 auto.conf，避免 minimal + max_replication_slots=0 启动失败
   "${PSQL[@]}" -c "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE NOT active" >/dev/null || true
-  "${PSQL[@]}" -c "ALTER SYSTEM RESET ALL; CHECKPOINT;" >/dev/null
+  "${PSQL[@]}" -c "ALTER SYSTEM RESET ALL;" >/dev/null
+  "${PSQL[@]}" -c "CHECKPOINT;" >/dev/null
   recreate_pg minimal
   log "precheck 完成：磁盘可用 $(avail_gb)GB，wal_level=$("${PSQL[@]}" -c 'show wal_level')"
 }
