@@ -162,6 +162,7 @@ def discover_ods_samples(cur):
     if os.path.exists(cache_path):
         return json.load(open(cache_path, encoding='utf-8'))
     log('=== S. 去 dim（ODS 字典）数据画像与样本自动发现 ===')
+    cur.execute("SET statement_timeout = '180s'")
     counts, ranges = {}, {}
     for key, tbl, tcol in [('snapshot', 'ods_rt_szdn_snapshot_flow_addcode', 'snapshottime'),
                            ('fee', 'ods_lwzxsfsj_fee_records_01', 'transtime'),
@@ -186,6 +187,18 @@ def discover_ods_samples(cur):
         WHERE s.snapshottime >= '2025-11-15 08:00:00' AND s.snapshottime < '2025-11-15 09:00:00'
         GROUP BY 1,2,3,4,5 ORDER BY 6 DESC LIMIT 40''')
     ranks = cur.fetchall()
+    if len(ranks) < 5:
+        log('  1h 门架窗口样本不足，回退到 24h 窗口')
+        cur.execute('''
+            SELECT s.gantry_id, dg.gantry_code, ds.id, ds.section_code, ds.section_name, count(*) c
+            FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode s
+            JOIN jl_data01.ods_szdn_gantry dg ON dg.id = s.gantry_id
+            LEFT JOIN jl_data01.ods_szdn_section ds ON ds.section_code = dg.section_code
+            WHERE s.snapshottime >= '2025-11-14 00:00:00' AND s.snapshottime < '2025-11-16 00:00:00'
+            GROUP BY 1,2,3,4,5 ORDER BY 6 DESC LIMIT 40''')
+        ranks = cur.fetchall()
+    if not ranks:
+        raise RuntimeError('ODS 样本发现失败：snapshot 在目标时间窗无匹配门架数据')
     hot_g = ranks[0]
     typ_g = ranks[min(20, len(ranks) - 1)]
 
@@ -211,10 +224,18 @@ def discover_ods_samples(cur):
     plate = top_plates[min(2, len(top_plates) - 1)] if top_plates else None
     plate2 = top_plates[-1] if top_plates else None
 
-    cur.execute('''SELECT plate, count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01
-                   WHERE gantry_id=%s AND transtime>=%s AND transtime<=%s
-                   GROUP BY plate ORDER BY 2 DESC LIMIT 5''', (typ['gantry_id'], W7_0, W7_1))
-    fee_plates = [r[0] for r in cur.fetchall()]
+    from collections import Counter
+    try:
+        cur.execute('''SELECT plate, count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01
+                       WHERE gantry_id=%s AND transtime>=%s AND transtime<=%s
+                       GROUP BY plate ORDER BY 2 DESC LIMIT 5''', (typ['gantry_id'], W7_0, W7_1))
+        fee_plates = [r[0] for r in cur.fetchall()]
+    except Exception as e:
+        log(f'  fee 门架7d车牌聚合超时/异常，回退时间索引最近3万行采样: {str(e)[:120]}')
+        cur.execute('''SELECT plate FROM jl_data01.ods_lwzxsfsj_fee_records_01
+                       WHERE transtime >= '2025-11-30 00:00:00' AND transtime <= '2025-11-30 23:59:59'
+                       LIMIT 30000''')
+        fee_plates = [r[0] for r in Counter(row[0] for row in cur.fetchall() if r[0]).most_common(5)]
     fee_plate = fee_plates[0] if fee_plates else plate
 
     cur.execute('''SELECT plate_color, trade_type FROM jl_data01.ods_lwzxsfsj_fee_records_01
@@ -261,15 +282,27 @@ def discover_ods_samples(cur):
 
 
 def explain_sql(sql_text, label):
-    conn = psycopg.connect(**PG)
+    plan, exec_ms, analyze_used = None, None, True
+    for attempt in (1, 2):
+        conn = psycopg.connect(**PG)
+        try:
+            conn.autocommit = True
+            cur = conn.cursor()
+            cur.execute('SET statement_timeout = %s' if False else "SET statement_timeout = '120s'")
+            cur.execute('SET max_parallel_workers_per_gather = 0')
+            prefix = 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' if attempt == 1 else 'EXPLAIN (COSTS, BUFFERS, FORMAT JSON) '
+            analyze_used = (attempt == 1)
+            cur.execute(prefix + sql_text)
+            plan = cur.fetchone()[0][0]
+            break
+        except Exception as e:
+            log(f"[EXPLAIN] {label} attempt={attempt} 异常: {type(e).__name__}: {str(e)[:160]}")
+            if attempt == 2:
+                return {'label': label, 'error': str(e)[:300], 'has_dim_table': None}
+        finally:
+            conn.close()
     try:
-        cur = conn.cursor()
-        cur.execute('SET statement_timeout = 0')
-        cur.execute('SET max_parallel_workers_per_gather = 0')
-        cur.execute('EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' + sql_text)
-        plan = cur.fetchone()[0][0]
         raw = json.dumps(plan, ensure_ascii=False)
-        exec_ms = None
         node = plan
         if isinstance(plan, list):
             node = plan[0]
@@ -291,11 +324,11 @@ def explain_sql(sql_text, label):
                                      'ods_rt_szdn_snapshot_flow_addcode', 'ods_lwzxsfsj_fee_records_01',
                                      'zdata_trail_fitting'] if t in raw})
         log(f"[EXPLAIN] {label}: exec={exec_ms}ms has_dim_table={has_dim} tables={tables}")
-        return {'label': label, 'execution_ms': exec_ms, 'has_dim_table': has_dim,
+        return {'label': label, 'analyze': analyze_used, 'execution_ms': exec_ms, 'has_dim_table': has_dim,
                 'indexes_used': sorted(idx_nodes),
                 'ods_tables_in_plan': tables, 'plan': plan}
-    finally:
-        conn.close()
+    except Exception as e:
+        return {'label': label, 'error': str(e)[:300]}
 
 
 def main():
