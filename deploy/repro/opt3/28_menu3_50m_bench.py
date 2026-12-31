@@ -148,13 +148,17 @@ def api_case(name, path, params, cold=False, warm_runs=3):
     times = [r['seconds'] for r in rec['runs'] if r['http'] == 200]
     if times:
         rec['warm_median_seconds'] = round(statistics.median(times), 3)
+    zero_totals = [r for r in rec['runs'] if r.get('total') == 0]
+    if zero_totals:
+        rec['warn_zero_total'] = True
+        log(f"  [WARN] {name}: total=0，请核查过滤参数/样本是否命中数据")
         rec['warm_min_seconds'] = round(min(times), 3)
         log(f"  [warm] {name}: median={rec['warm_median_seconds']:.3f}s total={rec['runs'][-1]['total']}")
     return rec
 
 
 def discover_ods_samples(cur):
-    cache_path = os.path.join(OUT, 'discover-cache-ods.json')
+    cache_path = os.environ.get('DISC_CACHE') or os.path.join(OUT, 'discover-cache-ods.json')
     if os.path.exists(cache_path):
         return json.load(open(cache_path, encoding='utf-8'))
     log('=== S. 去 dim（ODS 字典）数据画像与样本自动发现 ===')
@@ -202,10 +206,16 @@ def discover_ods_samples(cur):
 
     cur.execute('''SELECT plate, count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode
                    WHERE gantry_id=%s AND snapshottime>=%s AND snapshottime<=%s
-                   GROUP BY plate ORDER BY 2 DESC LIMIT 5''', (typ['gantry_id'], T0, T1))
+                   GROUP BY plate ORDER BY 2 DESC LIMIT 5''', (typ['gantry_id'], W7_0, W7_1))
     top_plates = [r[0] for r in cur.fetchall()]
     plate = top_plates[min(2, len(top_plates) - 1)] if top_plates else None
     plate2 = top_plates[-1] if top_plates else None
+
+    cur.execute('''SELECT plate, count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01
+                   WHERE gantry_id=%s AND transtime>=%s AND transtime<=%s
+                   GROUP BY plate ORDER BY 2 DESC LIMIT 5''', (typ['gantry_id'], W7_0, W7_1))
+    fee_plates = [r[0] for r in cur.fetchall()]
+    fee_plate = fee_plates[0] if fee_plates else plate
 
     cur.execute('''SELECT plate_color, trade_type FROM jl_data01.ods_lwzxsfsj_fee_records_01
                    WHERE gantry_id=%s AND transtime>=%s AND transtime<=%s
@@ -214,41 +224,33 @@ def discover_ods_samples(cur):
     f_rows = cur.fetchall()
     fpc, ftt = f_rows[0] if f_rows else (None, None)
 
-    row = None
     plate_trail = plate
-    for cand in ([plate] if plate else []) + []:
-        cur.execute('''SELECT encode(t.cid,'hex'), dt.toll_code FROM jl_data01.zdata_trail_fitting t
+    row = None
+    if plate:
+        cur.execute('''SELECT replace(t.cid::text, '-', ''), dt.toll_code
+                       FROM jl_data01.zdata_trail_fitting t
                        JOIN jl_data01.ods_szdn_toll dt ON dt.id = t.en_station_id
                        WHERE t.plate=%s AND t.extime>=%s AND t.extime<=%s LIMIT 1''',
-                    (cand, T0, T1))
+                    (plate, T0, T1))
         row = cur.fetchone()
-        if row:
-            break
     if row is None:
-        # 从 1 天时间窗内找一条有车行轨迹车牌
-        cur.execute('''SELECT t.plate, encode(t.cid,'hex'), dt.toll_code
+        # 从 1 小时时间窗内找一条有车行轨迹车牌
+        cur.execute('''SELECT t.plate, replace(t.cid::text, '-', ''), dt.toll_code
                        FROM jl_data01.zdata_trail_fitting t
                        JOIN jl_data01.ods_szdn_toll dt ON dt.id = t.en_station_id
                        WHERE t.extime>=%s AND t.extime<%s LIMIT 5''',
                     ('2025-10-15 00:00:00', '2025-10-15 01:00:00'))
         r5 = cur.fetchall()
         if r5:
-            plate_trail, cid_hex, toll_code = r5[0]
-            row = (cid_hex, toll_code)
-        else:
-            plate_trail = plate
-    if row is None and plate_trail:
-        cur.execute('''SELECT encode(t.cid,'hex') FROM jl_data01.zdata_trail_fitting
-                       WHERE plate=%s LIMIT 1''', (plate_trail,))
-        r1 = cur.fetchone()
-        if r1:
-            row = (r1[0], None)
+            plate_trail, cid_h, toll_code = r5[0]
+            row = (cid_h, toll_code)
     cid_hex, toll_code = (row[0], row[1]) if row else (None, None)
 
     samples = {
         'trail_plate': plate_trail, 'hot_gantry': hot, 'typical_gantry': typ,
         'snapshot_plate_color': pc, 'snapshot_car_type': ct,
         'plate': plate, 'plate2': plate2, 'plates_at_typical_top5': top_plates,
+        'fee_plate': fee_plate, 'fee_plates_top5': fee_plates,
         'fee_plate_color': str(fpc) if fpc is not None else None,
         'fee_trade_type': str(ftt) if ftt is not None else None,
         'trail_sample_cid': cid_hex, 'trail_entoll_code': toll_code,
@@ -274,11 +276,23 @@ def explain_sql(sql_text, label):
             exec_ms = node.get('Execution Time')
         # 去 dim 证据：计划中不得出现 dim_ 表扫描
         has_dim = 'dim_' in raw
+        idx_nodes = set()
+        def walk(n):
+            if isinstance(n, dict):
+                if n.get('Index Name'):
+                    idx_nodes.add(n['Index Name'])
+                for v in n.values():
+                    walk(v)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v)
+        walk(plan)
         tables = sorted({t for t in ['ods_szdn_gantry', 'ods_szdn_section', 'ods_szdn_toll',
                                      'ods_rt_szdn_snapshot_flow_addcode', 'ods_lwzxsfsj_fee_records_01',
                                      'zdata_trail_fitting'] if t in raw})
         log(f"[EXPLAIN] {label}: exec={exec_ms}ms has_dim_table={has_dim} tables={tables}")
         return {'label': label, 'execution_ms': exec_ms, 'has_dim_table': has_dim,
+                'indexes_used': sorted(idx_nodes),
                 'ods_tables_in_plan': tables, 'plan': plan}
     finally:
         conn.close()
@@ -306,6 +320,8 @@ def main():
     G_TYP = s['typical_gantry']['gantry_code']
     SEC_TYP = s['typical_gantry']['section_code']
     PLATE = s['plate']
+    FPLATE = s.get('fee_plate') or PLATE
+    PLATE_FRAG = (s['trail_plate'] or '')[-4:]
     PC = s['snapshot_plate_color']
     CT = s['snapshot_car_type']
     VPC = s['fee_plate_color']
@@ -323,7 +339,7 @@ def main():
          {**snap_base, 'sectionCodeStr': SEC_TYP, 'code': G_TYP,
           'platecolorcode': PC, 'cartypecode': CT}, False, 3),
         ('fee_time_90d', '/base/feerecords/list', dict(fee_base), True, 3),
-        ('fee_plate_90d', '/base/feerecords/list', {**fee_base, 'vehicleplate': PLATE}, True, 3),
+        ('fee_plate_90d', '/base/feerecords/list', {**fee_base, 'vehicleplate': FPLATE}, True, 3),
         ('fee_typ_gantry_section_90d', '/base/feerecords/list',
          {**fee_base, 'sectionCodeStr': SEC_TYP, 'code': G_TYP}, True, 3),
         ('fee_gantry_platecolor_tradetype_90d', '/base/feerecords/list',
@@ -342,6 +358,12 @@ def main():
           'startTime': T0, 'endTime': T1}, True, 3),
         ('fitting_envehicleid_like_7d', '/base/fitting/list',
          {'pageNum': 1, 'pageSize': 10, 'envehicleid': s['trail_plate'],
+          'startTime': W7_0, 'endTime': W7_1}, False, 3),
+        ('fitting_envehicleid_likefrag_90d', '/base/fitting/list',
+         {'pageNum': 1, 'pageSize': 10, 'envehicleid': PLATE_FRAG,
+          'startTime': T0, 'endTime': T1}, True, 3),
+        ('fitting_envehicleid_likefrag_7d', '/base/fitting/list',
+         {'pageNum': 1, 'pageSize': 10, 'envehicleid': PLATE_FRAG,
           'startTime': W7_0, 'endTime': W7_1}, False, 3),
     ]
     api_res = []
@@ -429,6 +451,12 @@ def main():
               AND t.extime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
               AND t.extime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')
             ORDER BY t.extime DESC LIMIT 10""", 'history_trail_getHistoryTrail_sql'))
+    explains.append(explain_sql(
+        f"""SELECT t.big_id FROM jl_data01.zdata_trail_fitting t
+            WHERE t.plate LIKE '%{PLATE_FRAG}%'
+              AND t.extime >= to_timestamp('{T0}','yyyy-mm-dd HH24:MI:SS')
+              AND t.extime <= to_timestamp('{T1}','yyyy-mm-dd HH24:MI:SS')
+            ORDER BY t.extime DESC LIMIT 10""", 'fitting_likefrag_90d_sql'))
     results['explain_sql'] = explains
 
     results['finished_at'] = time.strftime('%F %T')
