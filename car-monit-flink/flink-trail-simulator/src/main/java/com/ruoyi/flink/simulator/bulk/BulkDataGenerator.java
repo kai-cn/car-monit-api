@@ -1386,7 +1386,8 @@ public class BulkDataGenerator {
         }
 
         private boolean isNeeded(java.util.Set<StateType> needed, StateType type) {
-            return needed == null || needed.contains(type);
+            // 轨迹行点集只取决于行程本身与捕获/收费判定，不应受 ODS 造数目标缺口(--tables=trail 时 needed 为空)影响
+            return true;
         }
 
         private void fill(TrailPoint tp, TripPlan plan, TripPoint point, StateType stateType) {
