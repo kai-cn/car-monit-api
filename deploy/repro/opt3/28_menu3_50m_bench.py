@@ -235,7 +235,7 @@ def discover_ods_samples(cur):
         cur.execute('''SELECT plate FROM jl_data01.ods_lwzxsfsj_fee_records_01
                        WHERE transtime >= '2025-11-30 00:00:00' AND transtime <= '2025-11-30 23:59:59'
                        LIMIT 30000''')
-        fee_plates = [r[0] for r in Counter(row[0] for row in cur.fetchall() if r[0]).most_common(5)]
+        fee_plates = [r[0] for r in Counter(row[0] for row in cur.fetchall() if row[0]).most_common(5)]
     fee_plate = fee_plates[0] if fee_plates else plate
 
     cur.execute('''SELECT plate_color, trade_type FROM jl_data01.ods_lwzxsfsj_fee_records_01
@@ -288,7 +288,7 @@ def explain_sql(sql_text, label):
         try:
             conn.autocommit = True
             cur = conn.cursor()
-            cur.execute('SET statement_timeout = %s' if False else "SET statement_timeout = '120s'")
+            cur.execute("SET statement_timeout = '120s'")
             cur.execute('SET max_parallel_workers_per_gather = 0')
             prefix = 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' if attempt == 1 else 'EXPLAIN (COSTS, BUFFERS, FORMAT JSON) '
             analyze_used = (attempt == 1)
