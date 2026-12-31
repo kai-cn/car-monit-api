@@ -1357,7 +1357,8 @@ public class BulkDataGenerator {
             p.put("version_no", (short) 1);
             p.put("updated_at", dataEnd == null ? plan.getExitTime() : dataEnd);
             p.put("extime", plan.getExitTime());
-            p.put("entime", plan.getEntryTime());
+            // 行级唯一微秒偏移（全局 rowId 驱动，最大 <1s）：消除 20 万车牌池下 5000 万行同秒生日碰撞，保持 cid 与 pointUuid 契约不变
+            p.put("entime", plan.getEntryTime().plusNanos((rowId % 1000000L) * 1000L));
             p.put("en_station_id", opt2Context.tollByCode.get(plan.getEntryToll().getCode()));
             p.put("ex_station_id", opt2Context.tollByCode.get(plan.getExitToll().getCode()));
             p.put("en_lane_id", (short) (1 + Math.floorMod(plan.getSalt(), 6L)));
