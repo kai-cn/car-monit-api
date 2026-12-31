@@ -1,0 +1,42 @@
+{
+  "finished_at": "2027-01-01 03:12:36",
+  "verifier_rc": 0,
+  "elapsed_s": 90.2,
+  "sampled_rows": 30000,
+  "quality_path": "/workspace/car-monit-api/docs/flink/evidence/20261230-opt3/logs/19_trail_10m_quality.json",
+  "rerun_note": "修正 big_id 雪花ID固定减2亿过滤导致的212行窄窗，去掉WHERE后按 big_id DESC LIMIT 30000 重新抽样",
+  "quality_summary": {
+    "basic": {
+      "total_rows_incl_legacy": 10051851,
+      "rows_minus_682_legacy": 10051169,
+      "incomplete_entime_or_extime_null": 0,
+      "extime_before_entime": 0,
+      "min_entime": "2025-09-30 20:24:50.0",
+      "max_entime": "2027-01-31 15:18:56.0",
+      "min_extime": "2025-10-01 00:08:16.0",
+      "max_extime": "2027-01-31 15:21:22.0",
+      "avg_point_count": 13.84,
+      "min_point_count": 0,
+      "max_point_count": 160
+    },
+    "integrity": {
+      "patch_total_rows": 872868,
+      "anchor_total_rows": 10051169,
+      "distinct_cid_with_multiple_rows": 0,
+      "version_ge2_without_matching_patch": 0
+    },
+    "binary_sample": {
+      "sampled_rows": 30000,
+      "decode_errors": 0,
+      "point_count_mismatches": 0,
+      "duplicate_point_uuid_within_trail": 0,
+      "non_monotonic_point_time": 0,
+      "total_points_decoded": 412427,
+      "over200_speed_points": 0,
+      "missing_speed_points": 359132,
+      "bad_coordinate_points": 0,
+      "anchor_covered_in_sample": 10000,
+      "anchor_sample_checked": 10000
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "finished_at": "2027-01-01 03:08:02",
+  "pre_topup_exact": {
+    "total": 8858062,
+    "legacy": 682,
+    "nonlegacy": 8857380,
+    "gap_to_10m": 1142620
+  },
+  "topup_rc": 0,
+  "final_exact": {
+    "total": 10051851,
+    "legacy": 682,
+    "nonlegacy": 10051169,
+    "delta_vs_10m": 51169
+  },
+  "oom_kill": 0
+}

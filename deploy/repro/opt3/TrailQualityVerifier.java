@@ -122,7 +122,7 @@ public class TrailQualityVerifier {
             Set<String> sampledCids = new HashSet<>();
             String sql = "SELECT cid, plate, point_count, trailpoints_bin, version_no FROM (" +
                     "SELECT cid, plate, point_count, trailpoints_bin, version_no FROM jl_data01.zdata_trail_fitting " +
-                    "WHERE big_id > (SELECT max(big_id) - 200000000 FROM jl_data01.zdata_trail_fitting) ORDER BY big_id DESC LIMIT ?" +
+                    "ORDER BY big_id DESC LIMIT ?" +
                     ") x";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 ps.setQueryTimeout(300);

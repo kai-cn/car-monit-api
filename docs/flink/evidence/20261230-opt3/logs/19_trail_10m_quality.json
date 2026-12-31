@@ -1,0 +1,57 @@
+{
+  "basic": {
+    "total_rows_incl_legacy": 10051851,
+    "rows_minus_682_legacy": 10051169,
+    "incomplete_entime_or_extime_null": 0,
+    "extime_before_entime": 0,
+    "min_entime": "2025-09-30 20:24:50.0",
+    "max_entime": "2027-01-31 15:18:56.0",
+    "min_extime": "2025-10-01 00:08:16.0",
+    "max_extime": "2027-01-31 15:21:22.0",
+    "avg_point_count": 13.84,
+    "min_point_count": 0,
+    "max_point_count": 160
+  },
+  "version_distribution": {"1":9305276,"10":3,"2":646238,"3":80282,"4":15534,"5":3423,"6":867,"7":189,"8":36,"9":3},
+  "trail_type_distribution": {"0":8119331,"1":1932520},
+  "integrity": {
+    "patch_total_rows": 872868,
+    "anchor_total_rows": 10051169,
+    "distinct_cid_with_multiple_rows": 0,
+    "version_ge2_without_matching_patch": 0
+  },
+  "partition_rows": {"zdata_trail_fitting_v3_p202509":18,
+    "zdata_trail_fitting_v3_p202510":334,
+    "zdata_trail_fitting_v3_p202511":330,
+    "zdata_trail_fitting_v3_p202611":0,
+    "zdata_trail_fitting_v3_p202612":57888,
+    "zdata_trail_fitting_v3_p202701":9993281,
+    "zdata_trail_fitting_v3_p202702":0,
+    "zdata_trail_fitting_v3_p202703":0,
+    "zdata_trail_fitting_v3_p202704":0,
+    "zdata_trail_fitting_v3_p202705":0,
+    "zdata_trail_fitting_v3_p202706":0,
+    "zdata_trail_fitting_v3_pdefault":0},
+  "binary_sample": {
+    "sampled_rows": 30000,
+    "decode_errors": 0,
+    "point_count_mismatches": 0,
+    "duplicate_point_uuid_within_trail": 0,
+    "non_monotonic_point_time": 0,
+    "total_points_decoded": 412427,
+    "over200_speed_points": 0,
+    "missing_speed_points": 359132,
+    "bad_coordinate_points": 0,
+    "anchor_covered_in_sample": 10000,
+    "anchor_sample_checked": 10000
+  },
+  "ods_exact_counts": {"ods_rt_szdn_snapshot_flow_addcode":42935693,
+  "ods_rt_szdn_snapshot_flow_provcapture_addcode":14084777,
+  "ods_rt_szdn_snapshot_flow_stationcapture_addcode":19776330,
+  "ods_lwzxsfsj_fee_records_01":38331871,
+  "ods_lwzxsfsj_fee_station_enter_01":9893253,
+  "ods_lwzxsfsj_fee_station_exit_01":9883084,
+  "ods_szdn_province_border_vehicle_weight_newstructure":3770222,
+  "ods_cxzt_fwqclls":264037
+  }
+}
