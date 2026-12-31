@@ -150,7 +150,7 @@ def recreate_pg_logical():
         '-v', '/workspace/pgdata:/var/lib/postgresql', '-p', '5433:5432', '--shm-size=256m',
         'postgres:18', 'postgres',
         '-c', 'shared_preload_libraries=pg_stat_statements',
-        '-c', 'shared_buffers=1536MB', '-c', 'work_mem=32MB', '-c', 'maintenance_work_mem=512MB',
+        '-c', 'shared_buffers=1024MB', '-c', 'work_mem=16MB', '-c', 'maintenance_work_mem=512MB',
         '-c', 'effective_cache_size=4GB',
         '-c', 'max_wal_size=4GB', '-c', 'min_wal_size=512MB',
         '-c', 'checkpoint_timeout=30min', '-c', 'checkpoint_completion_target=0.9',
@@ -319,7 +319,7 @@ def start_sync_services():
     # 1. SearchSyncJob（本地 MiniCluster 形态，带 PG 整行回查保证完整文档）
     sync_cp = f'{TOOLS_JAR}:{SYNC_JAR}'
     start_proc('search-sync', [
-        JAVA21, '-Xms128m', '-Xmx1024m', '-cp', sync_cp,
+        JAVA21, '-XX:ActiveProcessorCount=2', '-Xms128m', '-Xmx640m', '-cp', sync_cp,
         'com.ruoyi.flink.sync.SearchSyncJob',
         '--bootstrap-servers', '127.0.0.1:9092',
         '--topics', ','.join(SEARCH_TOPICS),
@@ -337,7 +337,7 @@ def start_sync_services():
     if os.path.exists(offset_file):
         os.remove(offset_file)
     start_proc('cdc', [
-        JAVA21, '-Xms128m', '-Xmx640m', '-jar', CDC_JAR,
+        JAVA21, '-XX:ActiveProcessorCount=2', '-Xms64m', '-Xmx512m', '-jar', CDC_JAR,
         '--mode=cdc', '--bootstrap-servers=127.0.0.1:9092',
         f'--jdbc-url={PG_JDBC}', '--jdbc-user=postgres', '--jdbc-password=pg-test-2026',
         '--schema=jl_data01', f'--slot={SLOT}', f'--publication={PUB}',
@@ -347,7 +347,7 @@ def start_sync_services():
 
     # 3. OutboxRelay
     start_proc('outbox', [
-        JAVA21, '-Xms64m', '-Xmx384m', '-jar', CDC_JAR,
+        JAVA21, '-XX:ActiveProcessorCount=1', '-Xms64m', '-Xmx256m', '-jar', CDC_JAR,
         '--mode=outbox', '--bootstrap-servers=127.0.0.1:9092',
         f'--jdbc-url={PG_JDBC}', '--jdbc-user=postgres', '--jdbc-password=pg-test-2026',
         '--schema=jl_data01', '--batch=200', '--metrics-port=18082',
@@ -376,7 +376,7 @@ def start_api():
                SYSBASE_URL='http://127.0.0.1:9989',
                TRAFFIC_AUTH_ENABLED='false',
                TRAFFIC_SYNC_ENABLED='false')
-    start_proc('api', [JAVA21, '-Xms256m', '-Xmx768m', '-jar', API_JAR, '--server.port=9902'],
+    start_proc('api', [JAVA21, '-Xms256m', '-Xmx640m', '-jar', API_JAR, '--server.port=9902'],
                env, ROOT, 'api-9902.log')
 
 
@@ -394,7 +394,7 @@ def start_backend():
                SUSPICIOUS_SYNC_SECRET='cmt-suspicious-secret-2026-opt2',
                EXPORT_DOWNLOAD_SECRET='cmt-export-download-secret-2026-opt2-abcdef',
                RUOYI_PROFILE='/tmp/ruoyi-upload')
-    start_proc('backend', [JAVA21, '-Xms256m', '-Xmx768m', '-jar', BACKEND_JAR, '--server.port=9989'],
+    start_proc('backend', [JAVA21, '-Xms256m', '-Xmx640m', '-jar', BACKEND_JAR, '--server.port=9989'],
                env, '/workspace/car-monit-backend', 'backend-9989.log')
 
 
@@ -405,7 +405,7 @@ def start_front():
                PATH='/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
                NODE_ENV='development', BROWSER='none',
                VUE_APP_PROXY_TARGET='http://127.0.0.1:9989',
-               NODE_OPTIONS='--max-old-space-size=1024 --openssl-legacy-provider')
+               NODE_OPTIONS='--max-old-space-size=768 --openssl-legacy-provider')
     start_proc('front', ['/usr/bin/node', 'node_modules/@vue/cli-service/bin/vue-cli-service.js', 'serve', '--port', '8080'],
                env, FRONT_ROOT, 'front-8080.log')
 
@@ -415,17 +415,7 @@ def start_apps():
     # 先确保 Redis / Kafka 容器健康
     for c in ('redis-single', 'cmt-kafka'):
         run_cmd(['docker', 'start', c], check=False)
-    start_api()
-    start_backend()
-    start_front()
-
-    checks = {
-        'api_internal': ('http://127.0.0.1:9902/api/v1/internal/base/snapshotflow/list?pageNum=1&pageSize=1&applyTime1=2025-11-30%2000:00:00&applyTime2=2025-11-30%2000:01:00', {'X-Internal-Token': INTERNAL_TOKEN}, 240),
-        'backend_captcha': ('http://127.0.0.1:9989/captchaImage', None, 240),
-        'front_index': ('http://127.0.0.1:8080/', None, 360),
-    }
-    results = {}
-    for name, (url, hdr, max_s) in checks.items():
+    def wait_http(name, url, hdr, max_s):
         t0 = time.time()
         code, body = -1, ''
         while time.time() - t0 < max_s:
@@ -433,8 +423,26 @@ def start_apps():
             if code == 200:
                 break
             time.sleep(5)
-        results[name] = {'url': url, 'http': code, 'elapsed_s': round(time.time() - t0, 1), 'body_head': body[:200]}
-        log(f'{name}: http={code} ({results[name]["elapsed_s"]}s)')
+        return {'url': url, 'http': code, 'elapsed_s': round(time.time() - t0, 1), 'body_head': body[:200]}
+
+    # 分批错峰启动，避免 JVM 预热峰值与 webpack 编译峰值叠加触发 8GiB cgroup OOM
+    results = {}
+    start_api()
+    results['api_internal'] = wait_http(
+        'api_internal',
+        'http://127.0.0.1:9902/api/v1/internal/base/snapshotflow/list?pageNum=1&pageSize=1&applyTime1=2025-11-30%2000:00:00&applyTime2=2025-11-30%2000:01:00',
+        {'X-Internal-Token': INTERNAL_TOKEN}, 240)
+    log(f"api_internal: http={results['api_internal']['http']} ({results['api_internal']['elapsed_s']}s)")
+    time.sleep(10)
+
+    start_backend()
+    results['backend_captcha'] = wait_http('backend_captcha', 'http://127.0.0.1:9989/captchaImage', None, 240)
+    log(f"backend_captcha: http={results['backend_captcha']['http']} ({results['backend_captcha']['elapsed_s']}s)")
+    time.sleep(10)
+
+    start_front()
+    results['front_index'] = wait_http('front_index', 'http://127.0.0.1:8080/', None, 360)
+    log(f"front_index: http={results['front_index']['http']} ({results['front_index']['elapsed_s']}s)")
 
     with open(f'{OUT_DIR}/apps_ready_status.json', 'w', encoding='utf-8') as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
