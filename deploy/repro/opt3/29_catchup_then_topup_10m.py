@@ -72,7 +72,7 @@ def kafka_positions(end_sum_val):
     if not base:
         return None, None
     jobs = json.loads(urllib.request.urlopen(base + '/jobs', timeout=10).read())['jobs']
-    running = [j for j in jobs if j.get('state') == 'RUNNING']
+    running = [j for j in jobs if (j.get('status') or j.get('state')) == 'RUNNING']
     jid = (running[0] if running else jobs[0])['id']
     jd = json.loads(urllib.request.urlopen(f'{base}/jobs/{jid}', timeout=10).read())
     vid = next(v['id'] for v in jd['vertices'] if v['name'].startswith('Source: kafka-raw-source'))
