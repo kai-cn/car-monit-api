@@ -252,7 +252,15 @@ load_stage() {
   local wl; wl=$("${PSQL[@]}" -c 'show wal_level')
   [ "$wl" = "minimal" ] || { log "ERROR: load 前 wal_level=$wl，非 minimal"; exit 1; }
   [ "$(oom_kill)" = "0" ] || { log "ERROR: oom_kill 非 0"; exit 1; }
-  drop_a_secondary_indexes
+  local p_cf p_cs p_ctr
+  p_cf=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_lwzxsfsj_fee_records_01")
+  p_cs=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.ods_rt_szdn_snapshot_flow_addcode")
+  p_ctr=$("${PSQL[@]}" -c "SELECT count(*) FROM jl_data01.zdata_trail_fitting")
+  if [ "$p_cf" != "$TARGET_ROWS" ] || [ "$p_cs" != "$TARGET_ROWS" ] || [ "$p_ctr" != "$TARGET_ROWS" ]; then
+    drop_a_secondary_indexes
+  else
+    log "四表均为目标行数（${p_cf}/${p_cs}/${p_ctr}），保留已有索引跳过 drop_a_secondary_indexes"
+  fi
 
   touch "$OUT_DIR/load_started.flag"
   local t0 w0
@@ -375,7 +383,7 @@ PYEOF
     ok_part=$("${PSQL[@]}" -c "SELECT count(*) FROM pg_inherits WHERE inhparent='jl_data01.${iname}'::regclass" 2>/dev/null || echo 0)
     local valid_p
     valid_p=$("${PSQL[@]}" -c "SELECT coalesce((SELECT indisvalid FROM pg_index WHERE indexrelid='jl_data01.${iname}'::regclass), false)" 2>/dev/null || echo false)
-    if [ "$valid_p" = "t" ] && [ "$ok_part" = "3" ]; then
+    if [ "$valid_p" = "t" ] && [ "$ok_part" -ge 3 ]; then
       log "跳过已 valid 分区索引 $iname (children=$ok_part)"
       continue
     fi
@@ -387,7 +395,7 @@ PYEOF
   done
 
   "${PSQL[@]}" -c "ANALYZE jl_data01.ods_rt_szdn_snapshot_flow_addcode; ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01; ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01_ext; ANALYZE jl_data01.zdata_trail_fitting;" >/dev/null
-  "${PSQL[@]}" -c "SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) FROM pg_indexes WHERE schemaname='jl_data01' AND tablename IN ('ods_rt_szdn_snapshot_flow_addcode','ods_lwzxsfsj_fee_records_01') ORDER BY 1" | tee "$OUT_DIR/index_a_sizes.txt"
+  "${PSQL[@]}" -c "SELECT indexname, pg_size_pretty(pg_relation_size(quote_ident(schemaname)||'.'||quote_ident(indexname))) FROM pg_indexes WHERE schemaname='jl_data01' AND tablename IN ('ods_rt_szdn_snapshot_flow_addcode','ods_lwzxsfsj_fee_records_01') ORDER BY 1" | tee "$OUT_DIR/index_a_sizes.txt"
   log "index_a 完成，oom_kill=$(oom_kill)"
 }
 
@@ -427,7 +435,7 @@ SQL
 
   "${PSQL[@]}" -c "ANALYZE jl_data01.ods_rt_szdn_snapshot_flow_addcode; ANALYZE jl_data01.ods_lwzxsfsj_fee_records_01; ANALYZE jl_data01.zdata_trail_fitting" >/dev/null 2>&1 || true
   "${PSQL[@]}" -c "ANALYZE jl_data01.zdata_trail_fitting; ANALYZE jl_data01.zdata_location_dict;" >/dev/null
-  "${PSQL[@]}" -c "SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) FROM pg_indexes WHERE schemaname='jl_data01' AND tablename IN ('ods_rt_szdn_snapshot_flow_addcode','ods_lwzxsfsj_fee_records_01') ORDER BY 1" | tee "$OUT_DIR/index_b_sizes.txt"
+  "${PSQL[@]}" -c "SELECT indexname, pg_size_pretty(pg_relation_size(quote_ident(schemaname)||'.'||quote_ident(indexname))) FROM pg_indexes WHERE schemaname='jl_data01' AND tablename IN ('ods_rt_szdn_snapshot_flow_addcode','ods_lwzxsfsj_fee_records_01') ORDER BY 1" | tee "$OUT_DIR/index_b_sizes.txt"
   log "index_b 完成，oom_kill=$(oom_kill)"
 }
 
