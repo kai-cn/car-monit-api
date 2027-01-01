@@ -1,0 +1,28 @@
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 15:08:25.868172+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.

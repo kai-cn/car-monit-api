@@ -1,0 +1,2001 @@
+# env: {"RECREATE_PG": "0", "MODE": "bench", "GROUP_ID": "flink-trail-opt5-B1_ckpt300s-a1", "STARTUP_MODE": "latest", "RESTORE_SAVEPOINT": "", "CHECKPOINT_MS": "300000", "BATCH_SIZE": "4000", "FLUSH_MS": "3000", "CHUNK_ROWS": "500", "TRAIL_CHUNK": "500", "LOOKUP_WINDOW_DAYS": "0", "CLOSE_DEBOUNCE_OVERRIDE": "0", "OUTBOX_ENABLED_OVERRIDE": "false", "PREDELETE_OVERRIDE": "false", "FLINK_HEAP": "2048m", "METASPACE_SIZE": "512m", "METASPACE_MAX": "512m", "COMP_CLASS_MAX": "512m", "PARALLELISM": "4"}
+WARNING: sun.reflect.Reflection.getCallerClass is not supported. This will impact performance.
+2027-01-01 14:46:45.472 INFO  [main] JobCli - 配置 sink.outbox.enabled = false
+2027-01-01 14:46:45.473 INFO  [main] JobCli - 配置 sink.reject.dlq.enabled = true
+2027-01-01 14:46:45.473 INFO  [main] JobCli - 配置 dictionary.db.enabled = true
+2027-01-01 14:46:45.473 INFO  [main] JobCli - 配置 kafka.topic.raw = device-raw-data
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 sink.circuit.reject-ratio = 0.5
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 sink.trail.delete.window.hours = 192
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 redis.port = 6379
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 jdbc.url = jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&reWriteBatchedInserts=true
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 sink.raw.native-bulk.chunk-rows = 500
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 kafka.bootstrap.servers = 127.0.0.1:9092
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 sink.circuit.min-events = 200
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 jdbc.schema = jl_data01
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 job.checkpoint.interval.ms = 300000
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 job.parallelism = 4
+2027-01-01 14:46:45.474 INFO  [main] JobCli - 配置 sink.raw.enabled = true
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 job.restart.max-attempts = 10
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 job.restart.delay.ms = 10000
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 kafka.startup.mode = latest
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 trail.publish.interval.ms = 45000
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 job.checkpoint.timeout.ms = 600000
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 sink.raw.native-bulk.enabled = true
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 sink.raw.archive.enabled = false
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 redis.host = 127.0.0.1
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 kafka.group.id = flink-trail-opt5-B1_ckpt300s-a1
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 sink.circuit.window = 1000
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 restore.savepoint.path = 
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 trail.dedup.max-per-key = 20000
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 trail.split.close-on-exit = true
+2027-01-01 14:46:45.475 INFO  [main] JobCli - 配置 dictionary.file = 
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 job.state.backend = hashmap
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 trail.max.points = 5000
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 jdbc.password = ******
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 job.state.ttl.days = 30
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 kafka.topic.dlq = trail-invalid-dlq
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 job.checkpoint.dir = file:///workspace/.local/flink-ckpt
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 trail.split.gap.ms = 604800000
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 kafka.topic.version = trail-version-events
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 jdbc.flush.interval.ms = 3000
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 trail.close.debounce.ms = 0
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 jdbc.batch.size = 4000
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 trail.split.idle-close.ms = 30000
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 redis.password = 
+2027-01-01 14:46:45.476 INFO  [main] JobCli - 配置 trail.lookup.entime.window.days = 0
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.state.cleanup-closed.enabled = true
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 redis.ttl.seconds = 604800
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.type.policy = cross-province
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 sink.raw.predelete.enabled = false
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 sink.trail.v3.enabled = false
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 sink.trail.sql.chunk.size = 500
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 job.checkpoint.min-pause.ms = 30000
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 jdbc.username = postgres
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 sink.circuit.enabled = true
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.publish.idle.ms = 45000
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 redis.enabled = false
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 job.watermark.seconds = 60
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.type.home-province = 36
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.plate.key-with-color = false
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 sink.trail.v3.table = zdata_trail_fitting_v3
+2027-01-01 14:46:45.477 INFO  [main] JobCli - 配置 trail.split.max-duration.ms = 604800000
+2027-01-01 14:46:45.478 INFO  [main] JobCli - 配置 trail.split.reopen-window.ms = 7200000
+2027-01-01 14:46:45.478 INFO  [main] JobCli - 配置 kafka.topic.late = trail-late-events
+2027-01-01 14:46:45.478 INFO  [main] JobCli - 配置 job.watermark.idleness.seconds = 30
+2027-01-01 14:46:45.478 INFO  [main] JobCli - 配置 trail.dedup.ttl.ms = 1800000
+2027-01-01 14:46:45.824 INFO  [main] DictionaryLoader - 数据库门架字典加载 1703 条
+2027-01-01 14:46:45.834 INFO  [main] DictionaryLoader - 数据库收费站字典加载 338 条
+2027-01-01 14:46:45.844 INFO  [main] DictionaryLoader - 数据库服务区字典加载 218 条
+2027-01-01 14:46:45.848 INFO  [main] DictionaryLoader - 位置字典加载完成，条目数=6735，版本=1798786005665
+2027-01-01 14:46:45.898 INFO  [main] TypeExtractor - class com.ruoyi.flink.common.dict.Dictionary does not contain a getter for field byLocationCode
+2027-01-01 14:46:45.899 INFO  [main] TypeExtractor - class com.ruoyi.flink.common.dict.Dictionary does not contain a setter for field byLocationCode
+2027-01-01 14:46:45.899 INFO  [main] TypeExtractor - Class class com.ruoyi.flink.common.dict.Dictionary cannot be used as a POJO type because not all fields are valid POJO fields, and must be processed as GenericType. Please read the Flink documentation on "Data Types & Serialization" for details of the effect on performance and schema evolution.
+2027-01-01 14:46:46.005 INFO  [main] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:46.005 INFO  [main] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:46.122 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.cpu.cores required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 14:46:46.122 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.heap.size required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 14:46:46.122 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.task.off-heap.size required for local execution is not set, setting it to the maximal possible value.
+2027-01-01 14:46:46.123 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.min required for local execution is not set, setting it to its default value 64 mb.
+2027-01-01 14:46:46.123 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.network.max required for local execution is not set, setting it to its default value 64 mb.
+2027-01-01 14:46:46.123 INFO  [main] TaskExecutorResourceUtils - The configuration option taskmanager.memory.managed.size required for local execution is not set, setting it to its default value 128 mb.
+2027-01-01 14:46:46.127 INFO  [main] MiniCluster - Starting Flink Mini Cluster
+2027-01-01 14:46:46.261 INFO  [main] MiniCluster - Starting Metrics Registry
+2027-01-01 14:46:46.290 INFO  [main] MetricRegistryImpl - No metrics reporter configured, no metrics will be exposed/reported.
+2027-01-01 14:46:46.290 INFO  [main] MetricRegistryImpl - No trace reporter configured, no traces will be exposed/reported.
+2027-01-01 14:46:46.290 INFO  [main] MetricRegistryImpl - No event reporter configured, no events will be exposed/reported.
+2027-01-01 14:46:46.290 INFO  [main] MiniCluster - Starting RPC Service(s)
+2027-01-01 14:46:46.299 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2027-01-01 14:46:46.586 INFO  [flink-pekko.actor.default-dispatcher-5] Slf4jLogger - Slf4jLogger started
+2027-01-01 14:46:46.653 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink
+2027-01-01 14:46:46.661 INFO  [main] PekkoRpcServiceUtils - Trying to start local actor system
+2027-01-01 14:46:46.668 INFO  [flink-metrics-6] Slf4jLogger - Slf4jLogger started
+2027-01-01 14:46:46.673 INFO  [main] PekkoRpcServiceUtils - Actor system started at pekko://flink-metrics
+2027-01-01 14:46:46.680 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.metrics.dump.MetricQueryService at pekko://flink-metrics/user/rpc/MetricQueryService .
+2027-01-01 14:46:46.693 INFO  [main] DefaultDelegationTokenManager - Loading delegation token providers
+2027-01-01 14:46:46.695 INFO  [main] HadoopFSDelegationTokenProvider - Hadoop FS is not available (not packaged with this application): NoClassDefFoundError : "org/apache/hadoop/conf/Configuration".
+2027-01-01 14:46:46.695 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hadoopfs loaded and initialized
+2027-01-01 14:46:46.696 INFO  [main] DefaultDelegationTokenManager - Delegation token provider hbase loaded and initialized
+2027-01-01 14:46:46.696 INFO  [main] DefaultDelegationTokenManager - Delegation token providers loaded successfully
+2027-01-01 14:46:46.697 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2027-01-01 14:46:46.698 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2027-01-01 14:46:46.698 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2027-01-01 14:46:46.698 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2027-01-01 14:46:46.698 INFO  [main] DefaultDelegationTokenManager - Checking provider and receiver instances consistency
+2027-01-01 14:46:46.698 INFO  [main] DefaultDelegationTokenManager - Provider and receiver instances are consistent
+2027-01-01 14:46:46.698 INFO  [main] DefaultDelegationTokenManager - Obtaining delegation tokens
+2027-01-01 14:46:46.699 INFO  [main] DefaultDelegationTokenManager - Delegation tokens obtained successfully
+2027-01-01 14:46:46.699 WARN  [main] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2027-01-01 14:46:46.699 INFO  [main] DelegationTokenReceiverRepository - Loading delegation token receivers
+2027-01-01 14:46:46.700 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hadoopfs loaded and initialized
+2027-01-01 14:46:46.700 INFO  [main] DelegationTokenReceiverRepository - Delegation token receiver hbase loaded and initialized
+2027-01-01 14:46:46.700 INFO  [main] DelegationTokenReceiverRepository - Delegation token receivers loaded successfully
+2027-01-01 14:46:46.705 INFO  [main] BlobServer - Created BLOB server storage directory /tmp/minicluster_8288aa9f47a8fa79ed2e54670a8802f1/blobStorage
+2027-01-01 14:46:46.708 INFO  [main] BlobServer - Started BLOB server at 0.0.0.0:46023 - max concurrent requests: 50 - max backlog: 1000
+2027-01-01 14:46:46.711 INFO  [main] PermanentBlobCache - Created BLOB cache storage directory /tmp/minicluster_8288aa9f47a8fa79ed2e54670a8802f1/blobStorage
+2027-01-01 14:46:46.712 INFO  [main] TransientBlobCache - Created BLOB cache storage directory /tmp/minicluster_8288aa9f47a8fa79ed2e54670a8802f1/blobStorage
+2027-01-01 14:46:46.713 INFO  [main] MiniCluster - Starting 1 TaskManager(s)
+2027-01-01 14:46:46.715 INFO  [main] TaskManagerRunner - Starting TaskManager with ResourceID: 25ff2e9f-177d-42c5-858a-f633f2adb8ff
+2027-01-01 14:46:46.724 INFO  [main] TaskManagerServices - Temporary file directory '/tmp': total 256 GB, usable 231 GB (90.23% usable)
+2027-01-01 14:46:46.726 INFO  [main] IOManager - Created a new FileChannelManager for spilling of task related data to disk (joins, sorting, ...). Used directories:
+	/tmp/flink-io-a693a4c9-0325-4747-a3b4-b82e117517c6
+2027-01-01 14:46:46.731 INFO  [main] NettyShuffleServiceFactory - Created a new FileChannelManager for storing result partitions of BLOCKING shuffles. Used directories:
+	/tmp/flink-netty-shuffle-f3276dce-a2b0-4d48-ac23-a761beaa9f9e
+2027-01-01 14:46:46.760 INFO  [main] NetworkBufferPool - Allocated 64 MB for network buffer pool (number of memory segments: 2048, bytes per segment: 32768).
+2027-01-01 14:46:46.767 INFO  [main] NettyShuffleEnvironment - Starting the network environment and its components.
+2027-01-01 14:46:46.767 INFO  [main] TaskManagerServices - TaskManager data connection initialized successfully; listening internally on port: -1
+2027-01-01 14:46:46.768 INFO  [main] KvStateService - Starting the kvState service and its components.
+2027-01-01 14:46:46.784 INFO  [main] Configuration - Config uses fallback configuration key 'pekko.ask.timeout' instead of key 'taskmanager.slot.timeout'
+2027-01-01 14:46:46.792 INFO  [main] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.taskexecutor.TaskExecutor at pekko://flink/user/rpc/taskmanager_0 .
+2027-01-01 14:46:46.801 INFO  [flink-pekko.actor.default-dispatcher-5] DefaultJobLeaderService - Start job leader service.
+2027-01-01 14:46:46.802 INFO  [flink-pekko.actor.default-dispatcher-5] FileCache - User file cache uses directory /tmp/flink-dist-cache-a0338c9f-bd7a-4340-a562-a935dda879a6
+2027-01-01 14:46:46.829 INFO  [main] DispatcherRestEndpoint - Starting rest endpoint.
+2027-01-01 14:46:46.830 INFO  [main] DispatcherRestEndpoint - Failed to load web based job submission extension. Probable reason: flink-runtime-web is not in the classpath.
+2027-01-01 14:46:46.954 WARN  [main] WebMonitorUtils - Log file environment variable 'log.file' is not set.
+2027-01-01 14:46:46.955 WARN  [main] WebMonitorUtils - JobManager log files are unavailable in the web dashboard. Log file location not found in environment variable 'log.file' or configuration key 'web.log.path'.
+2027-01-01 14:46:47.016 INFO  [main] DispatcherRestEndpoint - Rest endpoint listening at localhost:40331
+2027-01-01 14:46:47.016 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'rest_server'.
+2027-01-01 14:46:47.017 INFO  [mini-cluster-io-thread-1] DispatcherRestEndpoint - http://localhost:40331 was granted leadership with leaderSessionID=858fc78f-ae55-45cb-ab78-35a2760505b8
+2027-01-01 14:46:47.018 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader http://localhost:40331 , session=858fc78f-ae55-45cb-ab78-35a2760505b8
+2027-01-01 14:46:47.024 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'dispatcher'.
+2027-01-01 14:46:47.024 INFO  [main] ResourceManagerServiceImpl - Starting resource manager service.
+2027-01-01 14:46:47.024 INFO  [main] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'resource_manager'.
+2027-01-01 14:46:47.024 INFO  [mini-cluster-io-thread-2] DefaultDispatcherRunner - DefaultDispatcherRunner was granted leadership with leader id b092832a-1404-4fb4-9d07-2b4a47450377. Creating new DispatcherLeaderProcess.
+2027-01-01 14:46:47.025 INFO  [pool-3-thread-1] ResourceManagerServiceImpl - Resource manager service is granted leadership with session id b8e538fd-a8eb-4286-8efb-c5589d592f31.
+2027-01-01 14:46:47.026 INFO  [main] MiniCluster - Flink Mini Cluster started successfully
+2027-01-01 14:46:47.027 INFO  [mini-cluster-io-thread-2] SessionDispatcherLeaderProcess - Start SessionDispatcherLeaderProcess.
+2027-01-01 14:46:47.029 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Recover all persisted job graphs that are not finished, yet.
+2027-01-01 14:46:47.029 INFO  [mini-cluster-io-thread-1] SessionDispatcherLeaderProcess - Successfully recovered 0 persisted job graphs.
+2027-01-01 14:46:47.033 INFO  [pool-3-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.resourcemanager.StandaloneResourceManager at pekko://flink/user/rpc/resourcemanager_1 .
+2027-01-01 14:46:47.035 INFO  [mini-cluster-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.dispatcher.StandaloneDispatcher at pekko://flink/user/rpc/dispatcher_2 .
+2027-01-01 14:46:47.038 INFO  [flink-pekko.actor.default-dispatcher-5] StandaloneResourceManager - Starting the resource manager.
+2027-01-01 14:46:47.041 INFO  [flink-pekko.actor.default-dispatcher-5] FineGrainedSlotManager - Starting the slot manager.
+2027-01-01 14:46:47.043 INFO  [mini-cluster-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/dispatcher_2 , session=b092832a-1404-4fb4-9d07-2b4a47450377
+2027-01-01 14:46:47.043 INFO  [flink-pekko.actor.default-dispatcher-5] DefaultDelegationTokenManager - Starting tokens update task
+2027-01-01 14:46:47.043 WARN  [flink-pekko.actor.default-dispatcher-5] DefaultDelegationTokenManager - No tokens obtained so skipping notifications
+2027-01-01 14:46:47.043 WARN  [flink-pekko.actor.default-dispatcher-5] DefaultDelegationTokenManager - Tokens update task not started because either no tokens obtained or none of the tokens specified its renewal date
+2027-01-01 14:46:47.044 INFO  [mini-cluster-io-thread-3] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/resourcemanager_1 , session=b8e538fd-a8eb-4286-8efb-c5589d592f31
+2027-01-01 14:46:47.045 INFO  [flink-pekko.actor.default-dispatcher-7] TaskExecutor - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(8efbc5589d592f31b8e538fda8eb4286).
+2027-01-01 14:46:47.059 INFO  [flink-pekko.actor.default-dispatcher-5] TaskExecutor - Resolved ResourceManager address, beginning registration
+2027-01-01 14:46:47.066 INFO  [flink-pekko.actor.default-dispatcher-8] StandaloneResourceManager - Registering TaskManager with ResourceID 25ff2e9f-177d-42c5-858a-f633f2adb8ff (pekko://flink/user/rpc/taskmanager_0) at ResourceManager
+2027-01-01 14:46:47.068 INFO  [flink-pekko.actor.default-dispatcher-7] TaskExecutor - Successful registration at resource manager pekko://flink/user/rpc/resourcemanager_1 under registration id 2e4478c6a4ae9fe83302e519369a53fd.
+2027-01-01 14:46:47.068 INFO  [flink-pekko.actor.default-dispatcher-9] StandaloneDispatcher - Received job submission 'Flink Streaming Job' (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.069 INFO  [flink-pekko.actor.default-dispatcher-5] FineGrainedSlotManager - Registering task executor 25ff2e9f-177d-42c5-858a-f633f2adb8ff under 2e4478c6a4ae9fe83302e519369a53fd at the slot manager.
+2027-01-01 14:46:47.069 INFO  [flink-pekko.actor.default-dispatcher-9] StandaloneDispatcher - Submitting job 'Flink Streaming Job' (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.106 INFO  [flink-pekko.actor.default-dispatcher-9] EmbeddedLeaderService - Proposing leadership to the contender that is registered under component ID 'job-0c3b73538c4666fa59f70ec62557ddbb'.
+2027-01-01 14:46:47.107 INFO  [mini-cluster-io-thread-4] JobMasterServiceLeadershipRunner - JobMasterServiceLeadershipRunner for job 0c3b73538c4666fa59f70ec62557ddbb was granted leadership with leader id 61839740-3ee2-4396-80d8-588774e63c92. Creating new JobMasterServiceProcess.
+2027-01-01 14:46:47.113 INFO  [jobmanager-io-thread-1] PekkoRpcService - Starting RPC endpoint for org.apache.flink.runtime.jobmaster.JobMaster at pekko://flink/user/rpc/jobmanager_3 .
+2027-01-01 14:46:47.117 INFO  [jobmanager-io-thread-1] JobMaster - Initializing job 'Flink Streaming Job' (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.165 INFO  [jobmanager-io-thread-1] JobMaster - Using restart back off time strategy FixedDelayRestartBackoffTimeStrategy(maxNumberRestartAttempts=10, backoffTimeMS=10000) for Flink Streaming Job (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.193 INFO  [jobmanager-io-thread-1] ExecutionGraph - Created execution graph 2e34ee79b5982847bb387fa22f14b7f9 for job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:46:47.201 INFO  [jobmanager-io-thread-1] JobMaster - Running initialization on master for job Flink Streaming Job (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.201 INFO  [jobmanager-io-thread-1] JobMaster - Successfully ran initialization on master in 0 ms.
+2027-01-01 14:46:47.222 INFO  [jobmanager-io-thread-1] DefaultExecutionTopology - Built 1 new pipelined regions in 0 ms, total 1 pipelined regions currently.
+2027-01-01 14:46:47.226 INFO  [jobmanager-io-thread-1] JobMaster - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@628a9cd0
+2027-01-01 14:46:47.226 INFO  [jobmanager-io-thread-1] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.229 INFO  [jobmanager-io-thread-1] JobMaster - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.236 INFO  [jobmanager-io-thread-1] FileSystem - Hadoop is not in the classpath/dependencies. The extended set of supported File Systems via Hadoop is not available.
+2027-01-01 14:46:47.248 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - No checkpoint found during restore.
+2027-01-01 14:46:47.252 INFO  [jobmanager-io-thread-1] JobMaster - Using failover strategy org.apache.flink.runtime.executiongraph.failover.RestartPipelinedRegionFailoverStrategy@489b2692 for Flink Streaming Job (0c3b73538c4666fa59f70ec62557ddbb).
+2027-01-01 14:46:47.258 INFO  [jobmanager-io-thread-1] EmbeddedLeaderService - Received confirmation of leadership for leader pekko://flink/user/rpc/jobmanager_3 , session=61839740-3ee2-4396-80d8-588774e63c92
+2027-01-01 14:46:47.260 INFO  [flink-pekko.actor.default-dispatcher-5] JobMaster - Starting execution of job 'Flink Streaming Job' (0c3b73538c4666fa59f70ec62557ddbb) under job master id 80d8588774e63c92618397403ee24396.
+2027-01-01 14:46:47.262 INFO  [flink-pekko.actor.default-dispatcher-5] SourceCoordinator - Starting split enumerator for source Source: kafka-raw-source.
+2027-01-01 14:46:47.265 INFO  [flink-pekko.actor.default-dispatcher-5] JobMaster - Starting scheduling with scheduling strategy [org.apache.flink.runtime.scheduler.strategy.PipelinedRegionSchedulingStrategy]
+2027-01-01 14:46:47.265 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Job Flink Streaming Job (0c3b73538c4666fa59f70ec62557ddbb) switched from state CREATED to RUNNING.
+2027-01-01 14:46:47.268 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.268 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: dictionary-bootstrap (1/1) (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.269 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dlq-sink: Writer (1/1) (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from CREATED to SCHEDULED.
+2027-01-01 14:46:47.277 INFO  [SourceCoordinator-Source: kafka-raw-source] AbstractConfig - AdminClientConfig values: 
+	bootstrap.controllers = []
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-trail-opt5-B1_ckpt300s-a1-enumerator-admin-client
+	config.providers = []
+	connections.max.idle.ms = 300000
+	default.api.timeout.ms = 60000
+	enable.metrics.push = false
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+
+2027-01-01 14:46:47.279 INFO  [flink-pekko.actor.default-dispatcher-5] JobMaster - Connecting to ResourceManager pekko://flink/user/rpc/resourcemanager_1(8efbc5589d592f31b8e538fda8eb4286)
+2027-01-01 14:46:47.280 INFO  [flink-pekko.actor.default-dispatcher-9] JobMaster - Resolved ResourceManager address, beginning registration
+2027-01-01 14:46:47.283 INFO  [flink-pekko.actor.default-dispatcher-7] StandaloneResourceManager - Registering job manager 80d8588774e63c92618397403ee24396@pekko://flink/user/rpc/jobmanager_3 for job 0c3b73538c4666fa59f70ec62557ddbb.
+JOB_READY 0c3b73538c4666fa59f70ec62557ddbb
+2027-01-01 14:46:47.286 INFO  [flink-pekko.actor.default-dispatcher-7] StandaloneResourceManager - Registered job manager 80d8588774e63c92618397403ee24396@pekko://flink/user/rpc/jobmanager_3 for job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:46:47.286 INFO  [flink-pekko.actor.default-dispatcher-7] JobMaster - JobManager successfully registered at ResourceManager, leader id: 8efbc5589d592f31b8e538fda8eb4286.
+2027-01-01 14:46:47.288 INFO  [flink-pekko.actor.default-dispatcher-9] FineGrainedSlotManager - Received resource requirements from job 0c3b73538c4666fa59f70ec62557ddbb: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=4}]
+2027-01-01 14:46:47.295 INFO  [flink-pekko.actor.default-dispatcher-9] FineGrainedSlotManager - Received resource requirements from job 0c3b73538c4666fa59f70ec62557ddbb: [ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=4}]
+2027-01-01 14:46:47.309 INFO  [SourceCoordinator-Source: kafka-raw-source] AbstractConfig - These configurations '[key.deserializer, value.deserializer, commit.offsets.on.checkpoint, enable.auto.commit, group.id, client.id.prefix, partition.discovery.interval.ms, auto.offset.reset]' were supplied but are not used yet.
+2027-01-01 14:46:47.310 INFO  [SourceCoordinator-Source: kafka-raw-source] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:47.310 INFO  [SourceCoordinator-Source: kafka-raw-source] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:47.310 INFO  [SourceCoordinator-Source: kafka-raw-source] AppInfoParser - Kafka startTimeMs: 1798786007309
+2027-01-01 14:46:47.312 INFO  [SourceCoordinator-Source: kafka-raw-source] KafkaSourceEnumerator - Starting the KafkaSourceEnumerator for consumer group flink-trail-opt5-B1_ckpt300s-a1 with partition discovery interval of 60000 ms.
+2027-01-01 14:46:47.359 INFO  [flink-pekko.actor.default-dispatcher-7] FineGrainedSlotManager - Matching resource requirements against available resources.
+Missing resources:
+	 Job 0c3b73538c4666fa59f70ec62557ddbb
+		ResourceRequirement{resourceProfile=ResourceProfile{UNKNOWN}, numberOfRequiredSlots=4}
+Current resources:
+	TaskManager 25ff2e9f-177d-42c5-858a-f633f2adb8ff
+		Available: ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+		Total:     ResourceProfile{taskHeapMemory=1024.000gb (1099511627776 bytes), taskOffHeapMemory=1024.000gb (1099511627776 bytes), managedMemory=128.000mb (134217728 bytes), networkMemory=64.000mb (67108864 bytes)}
+2027-01-01 14:46:47.362 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultSlotStatusSyncer - Starting allocation of slot 2dccf2aa759e7457fed323da37673682 from 25ff2e9f-177d-42c5-858a-f633f2adb8ff for job 0c3b73538c4666fa59f70ec62557ddbb with resource profile ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.363 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultSlotStatusSyncer - Starting allocation of slot ac8e820b3150f45f709f0741338cb674 from 25ff2e9f-177d-42c5-858a-f633f2adb8ff for job 0c3b73538c4666fa59f70ec62557ddbb with resource profile ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.364 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultSlotStatusSyncer - Starting allocation of slot c38e423a46c154dcdbdbfa9abae73d2c from 25ff2e9f-177d-42c5-858a-f633f2adb8ff for job 0c3b73538c4666fa59f70ec62557ddbb with resource profile ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.364 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultSlotStatusSyncer - Starting allocation of slot 28a268b2aa79e58c28fdecfc7d6288d4 from 25ff2e9f-177d-42c5-858a-f633f2adb8ff for job 0c3b73538c4666fa59f70ec62557ddbb with resource profile ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.365 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Receive slot request 2dccf2aa759e7457fed323da37673682 for job 0c3b73538c4666fa59f70ec62557ddbb from resource manager with leader id 8efbc5589d592f31b8e538fda8eb4286.
+2027-01-01 14:46:47.366 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Allocated slot for 2dccf2aa759e7457fed323da37673682 with resources ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.369 INFO  [flink-pekko.actor.default-dispatcher-9] DefaultJobLeaderService - Add job 0c3b73538c4666fa59f70ec62557ddbb for job leader monitoring.
+2027-01-01 14:46:47.370 INFO  [mini-cluster-io-thread-4] DefaultJobLeaderService - Try to register at job manager pekko://flink/user/rpc/jobmanager_3 with leader id 61839740-3ee2-4396-80d8-588774e63c92.
+2027-01-01 14:46:47.370 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Receive slot request ac8e820b3150f45f709f0741338cb674 for job 0c3b73538c4666fa59f70ec62557ddbb from resource manager with leader id 8efbc5589d592f31b8e538fda8eb4286.
+2027-01-01 14:46:47.370 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Allocated slot for ac8e820b3150f45f709f0741338cb674 with resources ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.371 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Receive slot request c38e423a46c154dcdbdbfa9abae73d2c for job 0c3b73538c4666fa59f70ec62557ddbb from resource manager with leader id 8efbc5589d592f31b8e538fda8eb4286.
+2027-01-01 14:46:47.371 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Allocated slot for c38e423a46c154dcdbdbfa9abae73d2c with resources ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.371 INFO  [flink-pekko.actor.default-dispatcher-8] DefaultJobLeaderService - Resolved JobManager address, beginning registration
+2027-01-01 14:46:47.371 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Receive slot request 28a268b2aa79e58c28fdecfc7d6288d4 for job 0c3b73538c4666fa59f70ec62557ddbb from resource manager with leader id 8efbc5589d592f31b8e538fda8eb4286.
+2027-01-01 14:46:47.371 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Allocated slot for 28a268b2aa79e58c28fdecfc7d6288d4 with resources ResourceProfile{taskHeapMemory=256.000gb (274877906944 bytes), taskOffHeapMemory=256.000gb (274877906944 bytes), managedMemory=32.000mb (33554432 bytes), networkMemory=16.000mb (16777216 bytes)}.
+2027-01-01 14:46:47.373 INFO  [flink-pekko.actor.default-dispatcher-7] DefaultJobLeaderService - Successful registration at job manager pekko://flink/user/rpc/jobmanager_3 for job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:46:47.374 INFO  [flink-pekko.actor.default-dispatcher-7] TaskExecutor - Establish JobManager connection for job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:46:47.375 INFO  [flink-pekko.actor.default-dispatcher-7] TaskExecutor - Offer reserved slots to the leader of job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:46:47.382 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.382 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0 and vertex id 60bd8b51d3b5c84e6ff844375c9b76fa_0 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id ac8e820b3150f45f709f0741338cb674
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0 and vertex id 60bd8b51d3b5c84e6ff844375c9b76fa_1 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 28a268b2aa79e58c28fdecfc7d6288d4
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0 and vertex id 60bd8b51d3b5c84e6ff844375c9b76fa_2 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id c38e423a46c154dcdbdbfa9abae73d2c
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.383 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0 and vertex id 60bd8b51d3b5c84e6ff844375c9b76fa_3 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 2dccf2aa759e7457fed323da37673682
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Source: dictionary-bootstrap (1/1) (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying Source: dictionary-bootstrap (1/1) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0 and vertex id 8dcabd30871c16da562ddde77d89616b_0 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id ac8e820b3150f45f709f0741338cb674
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying dictionary-resolve -> raw-ods-sink: Writer (1/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0 and vertex id 40bed8e7e26b8c57dedf3b9240dac0e6_0 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id ac8e820b3150f45f709f0741338cb674
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying dictionary-resolve -> raw-ods-sink: Writer (2/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0 and vertex id 40bed8e7e26b8c57dedf3b9240dac0e6_1 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 28a268b2aa79e58c28fdecfc7d6288d4
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying dictionary-resolve -> raw-ods-sink: Writer (3/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0 and vertex id 40bed8e7e26b8c57dedf3b9240dac0e6_2 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id c38e423a46c154dcdbdbfa9abae73d2c
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying dictionary-resolve -> raw-ods-sink: Writer (4/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0 and vertex id 40bed8e7e26b8c57dedf3b9240dac0e6_3 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 2dccf2aa759e7457fed323da37673682
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.384 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying trail-aggregate -> trail-fitting-sink: Writer (1/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0 and vertex id d1a322ad02ddd5d270a7a4b17672d298_0 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id ac8e820b3150f45f709f0741338cb674
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying trail-aggregate -> trail-fitting-sink: Writer (2/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0 and vertex id d1a322ad02ddd5d270a7a4b17672d298_1 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 28a268b2aa79e58c28fdecfc7d6288d4
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying trail-aggregate -> trail-fitting-sink: Writer (3/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0 and vertex id d1a322ad02ddd5d270a7a4b17672d298_2 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id c38e423a46c154dcdbdbfa9abae73d2c
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying trail-aggregate -> trail-fitting-sink: Writer (4/4) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0 and vertex id d1a322ad02ddd5d270a7a4b17672d298_3 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id 2dccf2aa759e7457fed323da37673682
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dlq-sink: Writer (1/1) (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from SCHEDULED to DEPLOYING.
+2027-01-01 14:46:47.385 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - Deploying dlq-sink: Writer (1/1) (attempt #0) with attempt id 2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0 and vertex id d93f5f77dbd0b70963e51f86fc8be90b_0 to 25ff2e9f-177d-42c5-858a-f633f2adb8ff @ localhost (dataPort=-1) with allocation id ac8e820b3150f45f709f0741338cb674
+2027-01-01 14:46:47.386 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.386 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.386 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.386 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.387 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.395 INFO  [flink-pekko.actor.default-dispatcher-9] StateChangelogStorageLoader - StateChangelogStorageLoader initialized with shortcut names {memory}.
+2027-01-01 14:46:47.395 INFO  [flink-pekko.actor.default-dispatcher-9] StateChangelogStorageLoader - Creating a changelog storage with name 'memory'.
+2027-01-01 14:46:47.400 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutorChannelStateExecutorFactoryManager - Creating the channel state executor factory for job id 0c3b73538c4666fa59f70ec62557ddbb
+2027-01-01 14:46:47.409 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0), deploy into slot with allocation id ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.409 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.410 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.411 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0), deploy into slot with allocation id c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.411 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] Task - Loading JAR files for task Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) [DEPLOYING].
+2027-01-01 14:46:47.412 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.412 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.412 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] Task - Loading JAR files for task Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) [DEPLOYING].
+2027-01-01 14:46:47.413 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0), deploy into slot with allocation id 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.413 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.413 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.413 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] Task - Loading JAR files for task Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) [DEPLOYING].
+2027-01-01 14:46:47.414 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0), deploy into slot with allocation id 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.414 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.414 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.415 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] Task - Loading JAR files for task Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) [DEPLOYING].
+2027-01-01 14:46:47.416 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0), deploy into slot with allocation id ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.416 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.416 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.416 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Loading JAR files for task Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) [DEPLOYING].
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@1ec386f
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@3419e871
+2027-01-01 14:46:47.425 INFO  [Source: dictionary-bootstrap (1/1)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@638a21d1
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@59f416f3
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@563af559
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.425 INFO  [Source: dictionary-bootstrap (1/1)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.425 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.426 INFO  [Source: dictionary-bootstrap (1/1)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.426 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.426 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.426 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.426 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.427 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task dictionary-resolve -> raw-ods-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0), deploy into slot with allocation id ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.427 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.427 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.427 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] Task - Loading JAR files for task dictionary-resolve -> raw-ods-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) [DEPLOYING].
+2027-01-01 14:46:47.429 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task dictionary-resolve -> raw-ods-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0), deploy into slot with allocation id 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.429 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@7339776e
+2027-01-01 14:46:47.429 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.429 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.429 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.429 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.430 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] Task - Loading JAR files for task dictionary-resolve -> raw-ods-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) [DEPLOYING].
+2027-01-01 14:46:47.430 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.430 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.430 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.430 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.430 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.430 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.431 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.431 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@447b68a
+2027-01-01 14:46:47.431 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.431 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.431 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.431 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task dictionary-resolve -> raw-ods-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0), deploy into slot with allocation id c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.432 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.432 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.432 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] Task - Loading JAR files for task dictionary-resolve -> raw-ods-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) [DEPLOYING].
+2027-01-01 14:46:47.432 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.432 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.433 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.433 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.433 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - Source: dictionary-bootstrap (1/1) (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.433 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@2f392331
+2027-01-01 14:46:47.433 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.433 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.434 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.464 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.464 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.465 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task dictionary-resolve -> raw-ods-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0), deploy into slot with allocation id 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.465 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.465 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.466 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] Task - Loading JAR files for task dictionary-resolve -> raw-ods-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) [DEPLOYING].
+2027-01-01 14:46:47.468 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@73742f61
+2027-01-01 14:46:47.468 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.469 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.469 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task trail-aggregate -> trail-fitting-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0), deploy into slot with allocation id ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.469 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.469 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.469 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] Task - Loading JAR files for task trail-aggregate -> trail-fitting-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) [DEPLOYING].
+2027-01-01 14:46:47.472 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task trail-aggregate -> trail-fitting-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0), deploy into slot with allocation id 28a268b2aa79e58c28fdecfc7d6288d4.
+2027-01-01 14:46:47.472 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@396fdbca
+2027-01-01 14:46:47.472 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.473 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.473 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.473 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.473 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] Task - Loading JAR files for task trail-aggregate -> trail-fitting-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) [DEPLOYING].
+2027-01-01 14:46:47.473 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.473 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.476 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@7e89c3b1
+2027-01-01 14:46:47.476 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.476 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.476 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task trail-aggregate -> trail-fitting-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0), deploy into slot with allocation id c38e423a46c154dcdbdbfa9abae73d2c.
+2027-01-01 14:46:47.477 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.477 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.477 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.477 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.477 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] Task - Loading JAR files for task trail-aggregate -> trail-fitting-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) [DEPLOYING].
+2027-01-01 14:46:47.480 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task trail-aggregate -> trail-fitting-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0), deploy into slot with allocation id 2dccf2aa759e7457fed323da37673682.
+2027-01-01 14:46:47.480 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@33450d29
+2027-01-01 14:46:47.480 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.480 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.480 INFO  [flink-pekko.actor.default-dispatcher-9] TaskSlotTableImpl - Activate slot ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.480 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.481 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.481 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] Task - Loading JAR files for task trail-aggregate -> trail-fitting-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) [DEPLOYING].
+2027-01-01 14:46:47.481 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.483 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4f89b8dc
+2027-01-01 14:46:47.483 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.483 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.484 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.484 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.484 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Received task dlq-sink: Writer (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0), deploy into slot with allocation id ac8e820b3150f45f709f0741338cb674.
+2027-01-01 14:46:47.485 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 14:46:47.485 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 14:46:47.484 INFO  [dlq-sink: Writer (1/1)#0] Task - dlq-sink: Writer (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from CREATED to DEPLOYING.
+2027-01-01 14:46:47.485 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 14:46:47.485 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] SourceReaderBase - Rate limiting of SourceReader is disabled
+2027-01-01 14:46:47.485 INFO  [dlq-sink: Writer (1/1)#0] Task - Loading JAR files for task dlq-sink: Writer (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) [DEPLOYING].
+2027-01-01 14:46:47.485 INFO  [Source: dictionary-bootstrap (1/1)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@34b2e213
+2027-01-01 14:46:47.486 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6772fa6f
+2027-01-01 14:46:47.486 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@5b43edb8
+2027-01-01 14:46:47.486 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@76b83416
+2027-01-01 14:46:47.486 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@46d3d4b2
+2027-01-01 14:46:47.486 INFO  [dlq-sink: Writer (1/1)#0] StreamTask - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@446fdcde
+2027-01-01 14:46:47.486 INFO  [dlq-sink: Writer (1/1)#0] StateBackendLoader - State backend loader loads the state backend as HashMapStateBackend
+2027-01-01 14:46:47.487 INFO  [dlq-sink: Writer (1/1)#0] StreamTask - Checkpoint storage is set to 'filesystem': (checkpoints "file:/workspace/.local/flink-ckpt")
+2027-01-01 14:46:47.487 INFO  [dlq-sink: Writer (1/1)#0] Task - dlq-sink: Writer (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.487 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dlq-sink: Writer (1/1) (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from DEPLOYING to INITIALIZING.
+2027-01-01 14:46:47.583 INFO  [dlq-sink: Writer (1/1)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6f15bec3
+2027-01-01 14:46:47.583 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@7ec7cd82
+2027-01-01 14:46:47.583 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@1808d7d7
+2027-01-01 14:46:47.583 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@2a76292d
+2027-01-01 14:46:47.584 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6626a7fc
+2027-01-01 14:46:47.585 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@122f880a
+2027-01-01 14:46:47.585 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4e69db3
+2027-01-01 14:46:47.585 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6bb436a
+2027-01-01 14:46:47.585 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@38c496c1
+2027-01-01 14:46:47.586 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@391a4cf6
+2027-01-01 14:46:47.586 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@2be0082f
+2027-01-01 14:46:47.586 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@74413f6b
+2027-01-01 14:46:47.586 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4dcb94d1
+2027-01-01 14:46:47.587 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.589 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.589 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.589 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.589 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] Task - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.590 INFO  [Legacy Source Thread - Source: dictionary-bootstrap (1/1)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:47.590 INFO  [Legacy Source Thread - Source: dictionary-bootstrap (1/1)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:47.590 INFO  [flink-pekko.actor.default-dispatcher-9] ExecutionGraph - Source: dictionary-bootstrap (1/1) (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.592 INFO  [SourceCoordinator-Source: kafka-raw-source] SourceCoordinator - Source Source: kafka-raw-source registering reader for parallel task 2 (#0) @ 
+2027-01-01 14:46:47.664 INFO  [SourceCoordinator-Source: kafka-raw-source] SourceCoordinator - Source Source: kafka-raw-source registering reader for parallel task 3 (#0) @ 
+2027-01-01 14:46:47.664 INFO  [flink-pekko.actor.default-dispatcher-9] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.664 INFO  [SourceCoordinator-Source: kafka-raw-source] SourceCoordinator - Source Source: kafka-raw-source registering reader for parallel task 0 (#0) @ 
+2027-01-01 14:46:47.664 INFO  [SourceCoordinator-Source: kafka-raw-source] SourceCoordinator - Source Source: kafka-raw-source registering reader for parallel task 1 (#0) @ 
+2027-01-01 14:46:47.664 INFO  [flink-pekko.actor.default-dispatcher-9] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.665 INFO  [flink-pekko.actor.default-dispatcher-9] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.665 INFO  [flink-pekko.actor.default-dispatcher-9] ExecutionGraph - Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4) (2e34ee79b5982847bb387fa22f14b7f9_60bd8b51d3b5c84e6ff844375c9b76fa_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.665 INFO  [dlq-sink: Writer (1/1)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = trail-dlq-0
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 14:46:47.672 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@24f09d96
+2027-01-01 14:46:47.675 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@4ba6332a
+2027-01-01 14:46:47.678 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@594c5e43
+2027-01-01 14:46:47.678 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@662a3cd8
+2027-01-01 14:46:47.683 INFO  [dlq-sink: Writer (1/1)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:47.692 INFO  [dlq-sink: Writer (1/1)#0] KafkaProducer - [Producer clientId=trail-dlq-0] Instantiated an idempotent producer.
+2027-01-01 14:46:47.775 INFO  [dlq-sink: Writer (1/1)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:47.775 INFO  [dlq-sink: Writer (1/1)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:47.775 INFO  [dlq-sink: Writer (1/1)#0] AppInfoParser - Kafka startTimeMs: 1798786007775
+2027-01-01 14:46:47.778 INFO  [Legacy Source Thread - Source: dictionary-bootstrap (1/1)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:47.778 INFO  [Legacy Source Thread - Source: dictionary-bootstrap (1/1)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:47.779 INFO  [dlq-sink: Writer (1/1)#0] Task - dlq-sink: Writer (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.779 INFO  [flink-pekko.actor.default-dispatcher-5] ExecutionGraph - dlq-sink: Writer (1/1) (2e34ee79b5982847bb387fa22f14b7f9_d93f5f77dbd0b70963e51f86fc8be90b_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:47.864 INFO  [kafka-producer-network-thread | trail-dlq-0] Metadata - [Producer clientId=trail-dlq-0] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:47.866 INFO  [kafka-producer-network-thread | trail-dlq-0] TransactionManager - [Producer clientId=trail-dlq-0] ProducerId set to 74 with epoch 0
+2027-01-01 14:46:47.870 INFO  [SourceCoordinator-Source: kafka-raw-source] KafkaSourceEnumerator - Discovered new partitions: [device-raw-data-1, device-raw-data-0, device-raw-data-3, device-raw-data-2]
+2027-01-01 14:46:47.872 INFO  [SourceCoordinator-Source: kafka-raw-source] KafkaSourceEnumerator - Partition split changes: PartitionSplitChange{newPartitionSplits=[[Partition: device-raw-data-0, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: device-raw-data-2, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: device-raw-data-1, StartingOffset: -3, StoppingOffset: -9223372036854775808], [Partition: device-raw-data-3, StartingOffset: -3, StoppingOffset: -9223372036854775808]], removedPartitions=[]}
+2027-01-01 14:46:47.874 INFO  [SourceCoordinator-Source: kafka-raw-source] KafkaSourceEnumerator - Assigning splits to readers {0=[[Partition: device-raw-data-2, StartingOffset: -3, StoppingOffset: -9223372036854775808]], 1=[[Partition: device-raw-data-3, StartingOffset: -3, StoppingOffset: -9223372036854775808]], 2=[[Partition: device-raw-data-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]], 3=[[Partition: device-raw-data-1, StartingOffset: -3, StoppingOffset: -9223372036854775808]]}
+2027-01-01 14:46:47.878 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: device-raw-data-1, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 14:46:47.878 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: device-raw-data-2, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 14:46:47.878 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: device-raw-data-0, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 14:46:47.878 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] SourceReaderBase - Adding split(s) to reader: [[Partition: device-raw-data-3, StartingOffset: -3, StoppingOffset: -9223372036854775808]]
+2027-01-01 14:46:47.882 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 14:46:47.882 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 14:46:47.882 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 14:46:47.882 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] SplitFetcher - Starting split fetcher 0
+2027-01-01 14:46:47.889 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-trail-opt5-B1_ckpt300s-a1-0
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-trail-opt5-B1_ckpt300s-a1
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 14:46:47.889 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-trail-opt5-B1_ckpt300s-a1-2
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-trail-opt5-B1_ckpt300s-a1
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 14:46:47.889 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-trail-opt5-B1_ckpt300s-a1-1
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-trail-opt5-B1_ckpt300s-a1
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 14:46:47.889 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] AbstractConfig - ConsumerConfig values: 
+	allow.auto.create.topics = true
+	auto.commit.interval.ms = 5000
+	auto.offset.reset = latest
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	check.crcs = true
+	client.dns.lookup = use_all_dns_ips
+	client.id = flink-trail-opt5-B1_ckpt300s-a1-3
+	client.rack = 
+	config.providers = []
+	connections.max.idle.ms = 540000
+	default.api.timeout.ms = 60000
+	enable.auto.commit = false
+	enable.metrics.push = true
+	exclude.internal.topics = true
+	fetch.max.bytes = 52428800
+	fetch.max.wait.ms = 500
+	fetch.min.bytes = 1
+	group.id = flink-trail-opt5-B1_ckpt300s-a1
+	group.instance.id = null
+	group.protocol = classic
+	group.remote.assignor = null
+	heartbeat.interval.ms = 3000
+	interceptor.classes = []
+	internal.throw.on.fetch.stable.offset.unsupported = false
+	isolation.level = read_uncommitted
+	key.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+	max.partition.fetch.bytes = 1048576
+	max.poll.interval.ms = 300000
+	max.poll.records = 500
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+	receive.buffer.bytes = 65536
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	session.timeout.ms = 45000
+	share.acknowledgement.mode = implicit
+	share.acquire.mode = BATCH_OPTIMIZED
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	value.deserializer = class org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+2027-01-01 14:46:47.896 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:47.896 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:47.896 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:47.964 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:47.975 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 14:46:47.975 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 14:46:47.975 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 14:46:47.975 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] 
+****************************************************************
+* The consumer rebalance protocol (KIP-848) is production-ready!
+* Set the consumer configuration group.protocol=consumer to try it out.
+* See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+****************************************************************
+2027-01-01 14:46:48.064 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=327, 位置映射=5269/1971, workerId=595, outbox=false, v3双写=off
+2027-01-01 14:46:48.064 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=327, 位置映射=5269/1971, workerId=597, outbox=false, v3双写=off
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] AbstractConfig - These configurations '[commit.offsets.on.checkpoint, client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] AbstractConfig - These configurations '[commit.offsets.on.checkpoint, client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] AbstractConfig - These configurations '[commit.offsets.on.checkpoint, client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008064
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] AbstractConfig - These configurations '[commit.offsets.on.checkpoint, client.id.prefix, partition.discovery.interval.ms]' were supplied but are not used yet.
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.064 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@32051c1b
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.064 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@3cf154c2
+2027-01-01 14:46:48.064 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008064
+2027-01-01 14:46:48.065 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=327, 位置映射=5269/1971, workerId=594, outbox=false, v3双写=off
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008064
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.065 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@40923fc9
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.065 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008064
+2027-01-01 14:46:48.066 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] TrailFittingJdbcSink - 轨迹 Sink 就绪（opt2）: 删除窗口=192h, 收费站映射=327, 位置映射=5269/1971, workerId=596, outbox=false, v3双写=off
+2027-01-01 14:46:48.066 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@6f059a12
+2027-01-01 14:46:48.068 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] Assigned to partition(s): device-raw-data-1
+2027-01-01 14:46:48.068 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] Assigned to partition(s): device-raw-data-2
+2027-01-01 14:46:48.068 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] Assigned to partition(s): device-raw-data-3
+2027-01-01 14:46:48.068 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] ClassicKafkaConsumer - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] Assigned to partition(s): device-raw-data-0
+2027-01-01 14:46:48.071 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 14:46:48.071 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 14:46:48.071 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 14:46:48.071 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] HeapKeyedStateBackendBuilder - Finished to build heap keyed state-backend.
+2027-01-01 14:46:48.076 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 14:46:48.076 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 14:46:48.076 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 14:46:48.076 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] HeapKeyedStateBackend - Initializing heap keyed state backend with stream factory.
+2027-01-01 14:46:48.079 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] Metadata - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.079 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] Metadata - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.079 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] Metadata - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.079 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] Metadata - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.080 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 14:46:48.080 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 14:46:48.080 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 14:46:48.080 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] Discovered group coordinator 127.0.0.1:9092 (id: +1 rack: null isFenced: false)
+2027-01-01 14:46:48.085 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] Found no committed offset for partition device-raw-data-2
+2027-01-01 14:46:48.085 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] Found no committed offset for partition device-raw-data-0
+2027-01-01 14:46:48.085 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] Found no committed offset for partition device-raw-data-1
+2027-01-01 14:46:48.085 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] ConsumerCoordinator - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] Found no committed offset for partition device-raw-data-3
+2027-01-01 14:46:48.163 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] SubscriptionState - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-0, groupId=flink-trail-opt5-B1_ckpt300s-a1] Resetting offset for partition device-raw-data-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2027-01-01 14:46:48.164 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] SubscriptionState - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-3, groupId=flink-trail-opt5-B1_ckpt300s-a1] Resetting offset for partition device-raw-data-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2027-01-01 14:46:48.164 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] SubscriptionState - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-1, groupId=flink-trail-opt5-B1_ckpt300s-a1] Resetting offset for partition device-raw-data-3 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2027-01-01 14:46:48.164 INFO  [Source Data Fetcher for Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] SubscriptionState - [Consumer clientId=flink-trail-opt5-B1_ckpt300s-a1-2, groupId=flink-trail-opt5-B1_ckpt300s-a1] Resetting offset for partition device-raw-data-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[127.0.0.1:9092 (id: 1 rack: null isFenced: false)], epoch=0}}.
+2027-01-01 14:46:48.174 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.174 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.174 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.174 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] Task - trail-aggregate -> trail-fitting-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.174 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.175 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.175 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.176 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - trail-aggregate -> trail-fitting-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_d1a322ad02ddd5d270a7a4b17672d298_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.217 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.217 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.217 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.217 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_addcode: 27 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.223 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.223 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.224 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.224 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.226 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.264 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.265 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.266 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_stationcapture_addcode: 23 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.267 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.268 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.269 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.271 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01: 44 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.271 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 21 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.271 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 21 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.273 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 21 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.275 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01: 21 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.276 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 37 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.276 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 37 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.276 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 37 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.280 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.280 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.280 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.280 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01: 37 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.283 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.283 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.283 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.284 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_szdn_province_border_vehicle_weight_newstructure: 25 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.287 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.287 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.287 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.288 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_cxzt_fwqclls: 16 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.291 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.291 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.291 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_rt_szdn_snapshot_flow_provcapture_addcode_ext: 9 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.291 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.292 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.292 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.292 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.293 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.293 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.293 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.295 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=false
+2027-01-01 14:46:48.295 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=false
+2027-01-01 14:46:48.295 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=false
+2027-01-01 14:46:48.296 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = ods-reject-dlq-2
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 14:46:48.296 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = ods-reject-dlq-3
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 14:46:48.296 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = ods-reject-dlq-1
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 14:46:48.296 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_records_01_ext: 75 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.297 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:48.297 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:48.297 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:48.298 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KafkaProducer - [Producer clientId=ods-reject-dlq-1] Instantiated an idempotent producer.
+2027-01-01 14:46:48.298 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KafkaProducer - [Producer clientId=ods-reject-dlq-3] Instantiated an idempotent producer.
+2027-01-01 14:46:48.298 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KafkaProducer - [Producer clientId=ods-reject-dlq-2] Instantiated an idempotent producer.
+2027-01-01 14:46:48.298 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_enter_01_ext: 8 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.299 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] TableSchema - 表结构加载 jl_data01.ods_lwzxsfsj_fee_station_exit_01_ext: 22 列，冲突键=big_id，分区键=null，ON CONFLICT=true，热区下界=null
+2027-01-01 14:46:48.299 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] RawOdsJdbcSink - ODS Sink 就绪（opt2）: 主表 8 张，ext 表 4 张，归档=false
+2027-01-01 14:46:48.300 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] AbstractConfig - ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.resolve.timeout.ms = 0
+	bootstrap.servers = [127.0.0.1:9092]
+	buffer.memory = 33554432
+	buffer.memory.allocation.strategy = full
+	client.dns.lookup = use_all_dns_ips
+	client.id = ods-reject-dlq-0
+	client.rack = 
+	compression.gzip.level = -1
+	compression.lz4.level = 9
+	compression.type = none
+	compression.zstd.level = 3
+	config.providers = []
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	enable.metrics.push = true
+	interceptor.classes = []
+	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+	linger.ms = 0
+	max.block.ms = 60000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.cluster.check.enable = true
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metadata.recovery.rebootstrap.trigger.ms = 300000
+	metadata.recovery.strategy = rebootstrap
+	metric.reporters = [org.apache.kafka.common.metrics.JmxReporter]
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.adaptive.partitioning.enable = true
+	partitioner.availability.timeout.ms = 0
+	partitioner.class = null
+	partitioner.ignore.keys = false
+	partitioner.rack.aware = false
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.max.ms = 1000
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = null
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.connect.timeout.ms = null
+	sasl.login.read.timeout.ms = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.login.retry.backoff.max.ms = 10000
+	sasl.login.retry.backoff.ms = 100
+	sasl.mechanism = GSSAPI
+	sasl.oauthbearer.allow.unverified.audience = false
+	sasl.oauthbearer.allow.unverified.issuer = false
+	sasl.oauthbearer.assertion.algorithm = RS256
+	sasl.oauthbearer.assertion.claim.aud = null
+	sasl.oauthbearer.assertion.claim.exp.seconds = 300
+	sasl.oauthbearer.assertion.claim.iss = null
+	sasl.oauthbearer.assertion.claim.jti.include = false
+	sasl.oauthbearer.assertion.claim.nbf.seconds = 60
+	sasl.oauthbearer.assertion.claim.sub = null
+	sasl.oauthbearer.assertion.file = null
+	sasl.oauthbearer.assertion.private.key.file = null
+	sasl.oauthbearer.assertion.private.key.passphrase = null
+	sasl.oauthbearer.assertion.template.file = null
+	sasl.oauthbearer.client.credentials.client.id = null
+	sasl.oauthbearer.client.credentials.client.secret = null
+	sasl.oauthbearer.clock.skew.seconds = 30
+	sasl.oauthbearer.expected.audience = []
+	sasl.oauthbearer.expected.issuer = null
+	sasl.oauthbearer.header.urlencode = false
+	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+	sasl.oauthbearer.jwks.endpoint.url = null
+	sasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever
+	sasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator
+	sasl.oauthbearer.scope = null
+	sasl.oauthbearer.scope.claim.name = scope
+	sasl.oauthbearer.sub.claim.name = sub
+	sasl.oauthbearer.token.endpoint.url = null
+	security.protocol = PLAINTEXT
+	security.providers = null
+	send.buffer.bytes = 131072
+	socket.connection.setup.timeout.max.ms = 30000
+	socket.connection.setup.timeout.ms = 10000
+	ssl.cipher.suites = []
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.certificate.chain = null
+	ssl.keystore.key = null
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	transaction.timeout.ms = 60000
+	transaction.two.phase.commit.enable = false
+	transactional.id = null
+	value.serializer = class org.apache.kafka.common.serialization.StringSerializer
+
+2027-01-01 14:46:48.300 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KafkaMetricsCollector - initializing Kafka metrics collector
+2027-01-01 14:46:48.301 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KafkaProducer - [Producer clientId=ods-reject-dlq-0] Instantiated an idempotent producer.
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008302
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008302
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@76410b56
+2027-01-01 14:46:48.302 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 字典解析算子启动: subtask=1, 字典条目=6735
+2027-01-01 14:46:48.303 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@78d2d2eb
+2027-01-01 14:46:48.303 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 字典解析算子启动: subtask=3, 字典条目=6735
+2027-01-01 14:46:48.303 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.304 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.304 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008303
+2027-01-01 14:46:48.304 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@53a648c8
+2027-01-01 14:46:48.304 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 字典解析算子启动: subtask=2, 字典条目=6735
+2027-01-01 14:46:48.305 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (2/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.305 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (4/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.305 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (2/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_1_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.305 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (4/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_3_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.305 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (3/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.305 INFO  [kafka-producer-network-thread | ods-reject-dlq-1] Metadata - [Producer clientId=ods-reject-dlq-1] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.305 INFO  [kafka-producer-network-thread | ods-reject-dlq-3] Metadata - [Producer clientId=ods-reject-dlq-3] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.305 INFO  [flink-pekko.actor.default-dispatcher-7] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (3/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_2_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.306 INFO  [kafka-producer-network-thread | ods-reject-dlq-1] TransactionManager - [Producer clientId=ods-reject-dlq-1] ProducerId set to 75 with epoch 0
+2027-01-01 14:46:48.306 INFO  [kafka-producer-network-thread | ods-reject-dlq-3] TransactionManager - [Producer clientId=ods-reject-dlq-3] ProducerId set to 76 with epoch 0
+2027-01-01 14:46:48.306 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] AppInfoParser - Kafka version: 4.4.0
+2027-01-01 14:46:48.306 INFO  [kafka-producer-network-thread | ods-reject-dlq-2] Metadata - [Producer clientId=ods-reject-dlq-2] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.307 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] AppInfoParser - Kafka commitId: 1156b2752aaa28ea
+2027-01-01 14:46:48.307 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] AppInfoParser - Kafka startTimeMs: 1798786008306
+2027-01-01 14:46:48.307 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] StateBackendLoader - State backend is set to heap memory org.apache.flink.runtime.state.hashmap.HashMapStateBackend@50925961
+2027-01-01 14:46:48.307 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 字典解析算子启动: subtask=0, 字典条目=6735
+2027-01-01 14:46:48.308 INFO  [kafka-producer-network-thread | ods-reject-dlq-2] TransactionManager - [Producer clientId=ods-reject-dlq-2] ProducerId set to 77 with epoch 0
+2027-01-01 14:46:48.308 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] Task - dictionary-resolve -> raw-ods-sink: Writer (1/4)#0 (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.308 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - dictionary-resolve -> raw-ods-sink: Writer (1/4) (2e34ee79b5982847bb387fa22f14b7f9_40bed8e7e26b8c57dedf3b9240dac0e6_0_0) switched from INITIALIZING to RUNNING.
+2027-01-01 14:46:48.309 INFO  [kafka-producer-network-thread | ods-reject-dlq-0] Metadata - [Producer clientId=ods-reject-dlq-0] Cluster ID: 5L6g3nShT-eMCtK--X86sw
+2027-01-01 14:46:48.309 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.309 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.310 INFO  [kafka-producer-network-thread | ods-reject-dlq-0] TransactionManager - [Producer clientId=ods-reject-dlq-0] ProducerId set to 78 with epoch 0
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.311 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:48.392 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 字典已更新: version=1798786005665, size=6735
+2027-01-01 14:46:48.393 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 字典已更新: version=1798786005665, size=6735
+2027-01-01 14:46:48.393 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 字典已更新: version=1798786005665, size=6735
+2027-01-01 14:46:48.396 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 字典已更新: version=1798786005665, size=6735
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.272 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.275 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.297 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.363 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.365 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.365 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.365 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.365 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.366 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.366 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.366 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.366 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.367 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.367 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.369 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.369 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.369 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.369 INFO  [trail-aggregate -> trail-fitting-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.370 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.370 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.370 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.370 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.370 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.371 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.371 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.371 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.371 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.371 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.374 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.374 INFO  [trail-aggregate -> trail-fitting-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.380 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 1 条，示例 locationCode=tollip:36.121.28.22
+2027-01-01 14:46:55.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.469 INFO  [trail-aggregate -> trail-fitting-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:46:55.891 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 1 条，示例 locationCode=tollip:36.101.164.34
+2027-01-01 14:46:55.975 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 1 条，示例 locationCode=tollip:36.106.178.24
+2027-01-01 14:46:56.080 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 1 条，示例 locationCode=tollip:36.121.12.24
+2027-01-01 14:47:25.278 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 10001 条，示例 locationCode=tollip:36.101.156.50
+2027-01-01 14:47:25.588 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 10001 条，示例 locationCode=tollip:36.101.178.54
+2027-01-01 14:47:25.881 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 10001 条，示例 locationCode=gantryip:G151736031000610010PC
+2027-01-01 14:47:26.099 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 10001 条，示例 locationCode=gantryip:G007036004001920010PC
+2027-01-01 14:47:33.179 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=100000, invalid=0
+2027-01-01 14:47:33.589 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=100000, invalid=0
+2027-01-01 14:47:33.972 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=100000, invalid=0
+2027-01-01 14:47:34.079 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=100000, invalid=0
+2027-01-01 14:47:47.788 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 20001 条，示例 locationCode=gantryip:36.101.189.121
+2027-01-01 14:47:48.071 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 20001 条，示例 locationCode=gantryip:S003036048001020010PC
+2027-01-01 14:47:48.464 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 20001 条，示例 locationCode=gantryip:G004536002000810010PC
+2027-01-01 14:47:49.065 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 20001 条，示例 locationCode=tollip:36.106.178.24
+2027-01-01 14:48:06.283 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=200000, invalid=0
+2027-01-01 14:48:07.483 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=200000, invalid=0
+2027-01-01 14:48:07.581 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=200000, invalid=0
+2027-01-01 14:48:08.683 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=200000, invalid=0
+2027-01-01 14:48:12.591 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 30001 条，示例 locationCode=borderweighingcapture:01a2d185-6d3f-76c2-8134-53296b55b6b4
+2027-01-01 14:48:13.673 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 30001 条，示例 locationCode=tollip:36.101.156.50
+2027-01-01 14:48:13.880 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 30001 条，示例 locationCode=gantryip:G003536007000520010PC
+2027-01-01 14:48:14.681 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 30001 条，示例 locationCode=gantryip:G006036028000510010PC
+2027-01-01 14:48:43.069 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 40001 条，示例 locationCode=borderweighingcapture:01a2d1e4-05ce-7ab3-8d43-6e6ecfaa5d42
+2027-01-01 14:48:43.590 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 40001 条，示例 locationCode=gantryip:G003536008000510010PC
+2027-01-01 14:48:45.411 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 40001 条，示例 locationCode=gantryip:S004236058001010010PC
+2027-01-01 14:48:45.679 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 40001 条，示例 locationCode=gantryip:G006036025000810010PC
+2027-01-01 14:48:47.092 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=300000, invalid=0
+2027-01-01 14:48:48.770 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=300000, invalid=0
+2027-01-01 14:48:50.601 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=300000, invalid=0
+2027-01-01 14:48:51.077 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=300000, invalid=0
+2027-01-01 14:49:05.867 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 50001 条，示例 locationCode=gantryip:S002236043000420010PC
+2027-01-01 14:49:07.266 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 50001 条，示例 locationCode=gantryip:G151736031000610010PC
+2027-01-01 14:49:09.525 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 50001 条，示例 locationCode=gantryip:G007636026001720010PC
+2027-01-01 14:49:10.193 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 50001 条，示例 locationCode=borderweighingcapture:01a2d245-d11e-733c-8f85-3c76fd73bbae
+2027-01-01 14:49:18.788 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=400000, invalid=0
+2027-01-01 14:49:19.781 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=400000, invalid=0
+2027-01-01 14:49:21.676 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=400000, invalid=0
+2027-01-01 14:49:22.399 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=400000, invalid=0
+2027-01-01 14:49:32.888 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 60001 条，示例 locationCode=gantryip:G004536002001020010PC
+2027-01-01 14:49:34.980 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 60001 条，示例 locationCode=gantryip:G452136001001920010PC
+2027-01-01 14:49:35.682 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 60001 条，示例 locationCode=tollip:36.101.154.42
+2027-01-01 14:49:36.287 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 60001 条，示例 locationCode=borderweighingcapture:01a2d2b6-1ce9-7798-b055-de675159a472
+2027-01-01 14:49:52.482 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=500000, invalid=0
+2027-01-01 14:49:53.584 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 70001 条，示例 locationCode=gantryip:S004636038001910010PC
+2027-01-01 14:49:56.172 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=500000, invalid=0
+2027-01-01 14:49:56.380 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=500000, invalid=0
+2027-01-01 14:49:56.388 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 70001 条，示例 locationCode=tollip:36.121.28.22
+2027-01-01 14:49:56.692 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 70001 条，示例 locationCode=gantryip:S001936017000510010PC
+2027-01-01 14:49:57.113 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=500000, invalid=0
+2027-01-01 14:49:57.790 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 70001 条，示例 locationCode=gantryip:G007236030001010010PC
+2027-01-01 14:50:00.472 INFO  [Checkpoint Timer] CheckpointCoordinator - Triggering checkpoint 1 (type=CheckpointType{name='Checkpoint', sharingFilesStrategy=FORWARD_BACKWARD}) @ 1798786200464 for job 0c3b73538c4666fa59f70ec62557ddbb.
+2027-01-01 14:50:00.666 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.666 INFO  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.688 INFO  [AsyncOperations-thread-1] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.689 INFO  [AsyncOperations-thread-1] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.784 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.784 INFO  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.794 INFO  [AsyncOperations-thread-1] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.794 INFO  [AsyncOperations-thread-1] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.799 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.799 INFO  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.923 INFO  [AsyncOperations-thread-1] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.923 INFO  [AsyncOperations-thread-1] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.966 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.966 INFO  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.974 INFO  [AsyncOperations-thread-1] KryoSerializer - Legacy kryo serializer scala extensions are not available.
+2027-01-01 14:50:00.974 INFO  [AsyncOperations-thread-1] KryoSerializer - Kryo serializer scala extensions are not available.
+2027-01-01 14:50:03.965 INFO  [jobmanager-io-thread-1] CheckpointCoordinator - Completed checkpoint 1 for job 0c3b73538c4666fa59f70ec62557ddbb (146625868 bytes, checkpointDuration=3419 ms, finalizationTime=82 ms).
+2027-01-01 14:50:03.967 INFO  [SourceCoordinator-Source: kafka-raw-source] SourceCoordinator - Marking checkpoint 1 as completed for source Source: kafka-raw-source.
+2027-01-01 14:50:03.971 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from RUNNING to FINISHED.
+2027-01-01 14:50:03.971 INFO  [Source: dictionary-bootstrap (1/1)#0] Task - Freeing task resources for Source: dictionary-bootstrap (1/1)#0 (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0).
+2027-01-01 14:50:03.971 INFO  [flink-pekko.actor.default-dispatcher-9] TaskExecutor - Un-registering task and sending final execution state FINISHED to JobManager for task Source: dictionary-bootstrap (1/1)#0 2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0.
+2027-01-01 14:50:03.973 INFO  [flink-pekko.actor.default-dispatcher-8] ExecutionGraph - Source: dictionary-bootstrap (1/1) (2e34ee79b5982847bb387fa22f14b7f9_8dcabd30871c16da562ddde77d89616b_0_0) switched from RUNNING to FINISHED.
+2027-01-01 14:50:15.980 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 80001 条，示例 locationCode=borderweighingcapture:01a2d3a1-6168-79a0-b33b-cc917793b72c
+2027-01-01 14:50:19.177 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 80001 条，示例 locationCode=gantryip:S003036035001010010PC
+2027-01-01 14:50:19.621 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 80001 条，示例 locationCode=gantryip:G005636022000720010PC
+2027-01-01 14:50:19.808 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 80001 条，示例 locationCode=gantryip:G151736058001810010PC
+2027-01-01 14:50:23.664 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=600000, invalid=0
+2027-01-01 14:50:28.001 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=600000, invalid=0
+2027-01-01 14:50:28.166 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=600000, invalid=0
+2027-01-01 14:50:28.375 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=600000, invalid=0
+2027-01-01 14:50:41.982 WARN  [dictionary-resolve -> raw-ods-sink: Writer (3/4)#0] DictionaryBroadcastFunction - 位置未解析累计 90001 条，示例 locationCode=serviceip:172.16.68.101
+2027-01-01 14:50:46.919 WARN  [dictionary-resolve -> raw-ods-sink: Writer (2/4)#0] DictionaryBroadcastFunction - 位置未解析累计 90001 条，示例 locationCode=gantryip:S003836051000520010PC
+2027-01-01 14:50:47.088 WARN  [dictionary-resolve -> raw-ods-sink: Writer (4/4)#0] DictionaryBroadcastFunction - 位置未解析累计 90001 条，示例 locationCode=gantryip:G007236030001010010PC
+2027-01-01 14:50:48.123 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 90001 条，示例 locationCode=gantryip:S004236058001510010PC
+2027-01-01 14:50:58.783 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (3/4)#0] EnvelopeParser - 解析进度: parsed=700000, invalid=0
+2027-01-01 14:51:03.884 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (2/4)#0] EnvelopeParser - 解析进度: parsed=700000, invalid=0
+2027-01-01 14:51:04.075 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (1/4)#0] EnvelopeParser - 解析进度: parsed=700000, invalid=0
+2027-01-01 14:51:04.281 INFO  [Source: kafka-raw-source -> envelope-parser -> assign-watermark (4/4)#0] EnvelopeParser - 解析进度: parsed=700000, invalid=0
+2027-01-01 14:51:05.964 WARN  [dictionary-resolve -> raw-ods-sink: Writer (1/4)#0] DictionaryBroadcastFunction - 位置未解析累计 100001 条，示例 locationCode=gantryip:G006036032003620010PC
+2027-01-01 14:51:36.698 INFO  [TaskExecutorLocalStateStoresManager shutdown hook] TaskExecutorLocalStateStoresManager - Shutting down TaskExecutorLocalStateStoresManager.
+2027-01-01 14:51:36.699 INFO  [TaskExecutorStateChangelogStoragesManager shutdown hook] TaskExecutorStateChangelogStoragesManager - Shutting down TaskExecutorStateChangelogStoragesManager.
+2027-01-01 14:51:36.698 INFO  [TaskExecutorFileMergingManager shutdown hook] TaskExecutorFileMergingManager - Shutting down TaskExecutorFileMergingManager.
+2027-01-01 14:51:36.699 INFO  [TransientBlobCache shutdown hook] TransientBlobCache - Shutting down BLOB cache
+2027-01-01 14:51:36.699 INFO  [PermanentBlobCache shutdown hook] PermanentBlobCache - Shutting down BLOB cache
+2027-01-01 14:51:36.699 INFO  [BlobServer shutdown hook] BlobServer - Stopped BLOB server at 0.0.0.0:46023
+2027-01-01 14:51:36.699 INFO  [FileCache shutdown hook] FileCache - removed file cache directory /tmp/flink-dist-cache-a0338c9f-bd7a-4340-a562-a935dda879a6
+2027-01-01 14:51:36.699 INFO  [FileChannelManagerImpl-io shutdown hook] FileChannelManagerImpl - FileChannelManager removed spill file directory /tmp/flink-io-a693a4c9-0325-4747-a3b4-b82e117517c6
+2027-01-01 14:51:36.699 INFO  [FileChannelManagerImpl-netty-shuffle shutdown hook] FileChannelManagerImpl - FileChannelManager removed spill file directory /tmp/flink-netty-shuffle-f3276dce-a2b0-4d48-ac23-a761beaa9f9e

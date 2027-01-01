@@ -1,0 +1,138 @@
+2027-01-01 14:13:20 [opt5] ================ opt5 20 万轨迹硬化稳定环境星型单因子矩阵启动（sb=256MB 固定）================
+2027-01-01 14:13:20 [opt5] ==== B0_baseline_memsafe 第 1 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:13:20 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:13:27 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:13:27 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:13:37 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=27159 group=flink-trail-opt5-B0_baseline_memsafe-a1 ckpt=60000 heap=2048m
+2027-01-01 14:13:37 [opt5] B0_baseline_memsafe 第 1 次异常: name 'threading' is not defined
+2027-01-01 14:14:04 [opt5] ==== B0_baseline_memsafe 第 2 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:14:04 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:14:11 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:14:11 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:14:20 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=30185 group=flink-trail-opt5-B0_baseline_memsafe-a2 ckpt=60000 heap=2048m
+2027-01-01 14:14:20 [opt5] B0_baseline_memsafe 第 2 次异常: name 'threading' is not defined
+2027-01-01 14:14:47 [opt5] ==== B1_ckpt300s 第 1 次开始：相对 B0 仅改 checkpoint 间隔 60s -> 300s | sb=256MB ====
+2027-01-01 14:14:47 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:14:54 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:14:54 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:15:03 [opt5] B1_ckpt300s Flink RUNNING 就绪 pid=33137 group=flink-trail-opt5-B1_ckpt300s-a1 ckpt=300000 heap=2048m
+2027-01-01 14:15:03 [opt5] B1_ckpt300s 第 1 次异常: name 'threading' is not defined
+2027-01-01 14:15:30 [opt5] ==== B1_ckpt300s 第 2 次开始：相对 B0 仅改 checkpoint 间隔 60s -> 300s | sb=256MB ====
+2027-01-01 14:15:30 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:15:37 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:15:37 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:15:46 [opt5] B1_ckpt300s Flink RUNNING 就绪 pid=36088 group=flink-trail-opt5-B1_ckpt300s-a2 ckpt=300000 heap=2048m
+2027-01-01 14:15:46 [opt5] B1_ckpt300s 第 2 次异常: name 'threading' is not defined
+2027-01-01 14:16:13 [opt5] ==== B2_flush1s 第 1 次开始：相对 B0 仅改 JDBC flush 间隔 3000ms -> 1000ms | sb=256MB ====
+2027-01-01 14:16:13 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:16:20 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:16:20 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:16:29 [opt5] B2_flush1s Flink RUNNING 就绪 pid=39029 group=flink-trail-opt5-B2_flush1s-a1 ckpt=60000 heap=2048m
+2027-01-01 14:16:29 [opt5] B2_flush1s 第 1 次异常: name 'threading' is not defined
+2027-01-01 14:16:56 [opt5] ==== B2_flush1s 第 2 次开始：相对 B0 仅改 JDBC flush 间隔 3000ms -> 1000ms | sb=256MB ====
+2027-01-01 14:16:56 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:17:03 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:17:03 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:17:12 [opt5] B2_flush1s Flink RUNNING 就绪 pid=41978 group=flink-trail-opt5-B2_flush1s-a2 ckpt=60000 heap=2048m
+2027-01-01 14:17:12 [opt5] B2_flush1s 第 2 次异常: name 'threading' is not defined
+2027-01-01 14:17:39 [opt5] ==== B3_bigbatch 第 1 次开始：相对 B0 仅改批次大小：jdbc.batch.size 4000->8000, native chunk 500->1000, trail sql chunk 500->1000 | sb=256MB ====
+2027-01-01 14:17:39 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:17:46 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:17:46 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:17:55 [opt5] B3_bigbatch Flink RUNNING 就绪 pid=44923 group=flink-trail-opt5-B3_bigbatch-a1 ckpt=60000 heap=2048m
+2027-01-01 14:17:55 [opt5] B3_bigbatch 第 1 次异常: name 'threading' is not defined
+2027-01-01 14:18:22 [opt5] ==== B3_bigbatch 第 2 次开始：相对 B0 仅改批次大小：jdbc.batch.size 4000->8000, native chunk 500->1000, trail sql chunk 500->1000 | sb=256MB ====
+2027-01-01 14:18:22 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:18:28 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:18:28 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:18:37 [opt5] B3_bigbatch Flink RUNNING 就绪 pid=47860 group=flink-trail-opt5-B3_bigbatch-a2 ckpt=60000 heap=2048m
+2027-01-01 14:18:37 [opt5] B3_bigbatch 第 2 次异常: name 'threading' is not defined
+2027-01-01 14:19:04 [opt5] ==== B4_debounce10s 第 1 次开始：相对 B0 仅加闭合防抖：trail.close.debounce.ms 0 -> 10000 | sb=256MB ====
+2027-01-01 14:19:05 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:19:11 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:19:11 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:19:20 [opt5] B4_debounce10s Flink RUNNING 就绪 pid=50803 group=flink-trail-opt5-B4_debounce10s-a1 ckpt=60000 heap=2048m
+2027-01-01 14:19:20 [opt5] B4_debounce10s 第 1 次异常: name 'threading' is not defined
+2027-01-01 14:19:47 [opt5] ==== B4_debounce10s 第 2 次开始：相对 B0 仅加闭合防抖：trail.close.debounce.ms 0 -> 10000 | sb=256MB ====
+2027-01-01 14:19:47 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:19:54 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:19:54 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:20:03 [opt5] B4_debounce10s Flink RUNNING 就绪 pid=53754 group=flink-trail-opt5-B4_debounce10s-a2 ckpt=60000 heap=2048m
+2027-01-01 14:20:03 [opt5] B4_debounce10s 第 2 次异常: name 'threading' is not defined
+2027-01-01 14:20:30 [opt5] 全部变体执行完毕，矩阵结束。
+2027-01-01 14:21:18 [opt5] ================ opt5 20 万轨迹硬化稳定环境星型单因子矩阵启动（sb=256MB 固定）================
+2027-01-01 14:21:18 [opt5] ==== B0_baseline_memsafe 第 1 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:21:18 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:21:25 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:21:25 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:21:34 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=56979 group=flink-trail-opt5-B0_baseline_memsafe-a1 ckpt=60000 heap=2048m
+2027-01-01 14:30:52 [opt5] ================ opt5 20 万轨迹硬化稳定环境星型单因子矩阵启动（sb=256MB 固定）boot_id=7e065374-412a-432b-9112-de373dbfc316 ================
+2027-01-01 14:30:52 [opt5] ==== B0_baseline_memsafe 第 1 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:30:52 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:31:02 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:31:02 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:31:11 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=62901 group=flink-trail-opt5-B0_baseline_memsafe-a1 ckpt=60000 heap=2048m
+2027-01-01 14:36:17 [opt5] B0_baseline_memsafe 第 1 次异常: psql failed: SELECT version_no||":"||count(*) FROM jl_data01.zdata_trail_fitting GROUP BY version_no ORDER BY version_no err=ERROR:  column ":" does not exist
+LINE 1: SELECT version_no||":"||count(*) FROM jl_data01.zdata_trail_...
+                           ^
+
+2027-01-01 14:36:44 [opt5] ==== B0_baseline_memsafe 第 2 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:36:44 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:36:54 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:36:54 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:37:03 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=67362 group=flink-trail-opt5-B0_baseline_memsafe-a2 ckpt=60000 heap=2048m
+2027-01-01 14:41:13 [opt5] ================ opt5 20 万轨迹硬化稳定环境星型单因子矩阵启动（sb=256MB 固定）boot_id=7e065374-412a-432b-9112-de373dbfc316 ================
+2027-01-01 14:41:13 [opt5] ==== B0_baseline_memsafe 第 1 次开始：安全内存基线（Run16 计算与 sink 参数不变；PG sb=256MB, Flink heap=2048m, ckpt=60s, flush=3000, debounce=0） | sb=256MB ====
+2027-01-01 14:41:13 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:41:27 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:41:27 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:41:36 [opt5] B0_baseline_memsafe Flink RUNNING 就绪 pid=71653 group=flink-trail-opt5-B0_baseline_memsafe-a1 ckpt=60000 heap=2048m
+2027-01-01 14:46:17 [opt5] ==== B0_baseline_memsafe 完成: t995=257.5s e2e=281.1s prod=118.9s trails/s(t995)=781.3 trails/s(e2e)=715.7 ods/s=10016.0 追平ODS中位/s=12075 patch=194467 ====
+2027-01-01 14:46:34 [opt5] ==== B1_ckpt300s 第 1 次开始：相对 B0 仅改 checkpoint 间隔 60s -> 300s | sb=256MB ====
+2027-01-01 14:46:35 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:46:44 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:46:44 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:46:54 [opt5] B1_ckpt300s Flink RUNNING 就绪 pid=76065 group=flink-trail-opt5-B1_ckpt300s-a1 ckpt=300000 heap=2048m
+2027-01-01 14:51:36 [opt5] ==== B1_ckpt300s 完成: t995=256.0s e2e=282.1s prod=135.2s trails/s(t995)=786.9 trails/s(e2e)=714.1 ods/s=10011.3 追平ODS中位/s=12075 patch=193754 ====
+2027-01-01 14:51:53 [opt5] ==== B2_flush1s 第 1 次开始：相对 B0 仅改 JDBC flush 间隔 3000ms -> 1000ms | sb=256MB ====
+2027-01-01 14:51:53 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:52:03 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:52:03 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:52:12 [opt5] B2_flush1s Flink RUNNING 就绪 pid=80462 group=flink-trail-opt5-B2_flush1s-a1 ckpt=60000 heap=2048m
+2027-01-01 14:56:58 [opt5] ==== B2_flush1s 完成: t995=243.0s e2e=284.8s prod=119.3s trails/s(t995)=828.1 trails/s(e2e)=706.6 ods/s=9919.7 追平ODS中位/s=12593 patch=206516 ====
+2027-01-01 14:57:15 [opt5] ==== B3_bigbatch 第 1 次开始：相对 B0 仅改批次大小：jdbc.batch.size 4000->8000, native chunk 500->1000, trail sql chunk 500->1000 | sb=256MB ====
+2027-01-01 14:57:15 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 14:57:24 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 14:57:25 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 14:57:34 [opt5] B3_bigbatch Flink RUNNING 就绪 pid=84809 group=flink-trail-opt5-B3_bigbatch-a1 ckpt=60000 heap=2048m
+2027-01-01 15:02:18 [opt5] ==== B3_bigbatch 完成: t995=262.7s e2e=284.0s prod=124.4s trails/s(t995)=766.7 trails/s(e2e)=709.2 ods/s=9962.8 追平ODS中位/s=12075 patch=194264 ====
+2027-01-01 15:02:35 [opt5] ==== B4_debounce10s 第 1 次开始：相对 B0 仅加闭合防抖：trail.close.debounce.ms 0 -> 10000 | sb=256MB ====
+2027-01-01 15:02:42 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 15:02:52 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 15:02:52 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 15:03:01 [opt5] B4_debounce10s Flink RUNNING 就绪 pid=89386 group=flink-trail-opt5-B4_debounce10s-a1 ckpt=60000 heap=2048m
+2027-01-01 15:07:31 [opt5] ==== B4_debounce10s 完成: t995=248.6s e2e=269.6s prod=127.5s trails/s(t995)=809.5 trails/s(e2e)=746.4 ods/s=10456.1 追平ODS中位/s=13585 patch=11390 ====
+2027-01-01 15:07:48 [opt5] 全部变体执行完毕，矩阵结束。
+2027-01-01 15:08:23 [opt5] ================ opt5 20 万轨迹硬化稳定环境星型单因子矩阵启动（sb=256MB 固定）boot_id=7e065374-412a-432b-9112-de373dbfc316 ================
+2027-01-01 15:08:23 [opt5] B0_baseline_memsafe 已完成，跳过
+2027-01-01 15:08:23 [opt5] B1_ckpt300s 已完成，跳过
+2027-01-01 15:08:23 [opt5] B2_flush1s 已完成，跳过
+2027-01-01 15:08:23 [opt5] B3_bigbatch 已完成，跳过
+2027-01-01 15:08:23 [opt5] B4_debounce10s 已完成，跳过
+2027-01-01 15:08:23 [opt5] 全部变体执行完毕，矩阵结束。
+2027-01-01 15:08:23 [opt5] ================ opt5 追加组合验证 B5/B6 启动 boot_id=7e065374-412a-432b-9112-de373dbfc316 ================
+2027-01-01 15:08:23 [opt5] ==== B5_debounce10s_flush1s 第 1 次开始：组合：B4 防抖10s + B2 flush 1000ms（其余同 B0） | sb=256MB ====
+2027-01-01 15:08:23 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 15:08:33 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 15:08:33 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 15:08:42 [opt5] B5_debounce10s_flush1s Flink RUNNING 就绪 pid=94611 group=flink-trail-opt5-B5_debounce10s_flush1s-a1 ckpt=60000 heap=2048m
+2027-01-01 15:13:16 [opt5] ==== B5_debounce10s_flush1s 完成: t995=257.6s e2e=273.5s prod=138.5s trails/s(t995)=781.3 trails/s(e2e)=735.9 ods/s=10290.2 追平ODS中位/s=12335 patch=11832 ====
+2027-01-01 15:13:33 [opt5] ==== B6_debounce20s 第 1 次开始：剂量：相对 B0 仅加闭合防抖 trail.close.debounce.ms=20000 | sb=256MB ====
+2027-01-01 15:13:34 [opt5] PG shared_buffers=256MB 已匹配目标，无需重建
+2027-01-01 15:13:43 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 15:13:43 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）
+2027-01-01 15:13:53 [opt5] B6_debounce20s Flink RUNNING 就绪 pid=98997 group=flink-trail-opt5-B6_debounce20s-a1 ckpt=60000 heap=2048m
+2027-01-01 15:18:31 [opt5] ==== B6_debounce20s 完成: t995=262.3s e2e=278.1s prod=138.5s trails/s(t995)=767.0 trails/s(e2e)=723.5 ods/s=10097.9 追平ODS中位/s=13333 patch=10875 ====
+2027-01-01 15:18:48 [opt5] 追加组合验证全部完成。
+2027-01-01 15:20:11 [opt5] topic device-raw-data 已确认 4 分区
+2027-01-01 15:20:11 [opt5] 清理完成（ODS snapshot=0, trail=0, topic=4p）

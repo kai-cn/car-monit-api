@@ -1,0 +1,168 @@
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:13:21.765425+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:14:05.463102+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:21:19.557683+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:30:54.763015+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:36:47.344819+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
+$ bash /workspace/car-monit-api/deploy/repro/opt3/26_clean_bench_env.sh
+DO
+SET
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+TRUNCATE TABLE
+ANALYZE
+   pg_stat_statements_reset    
+-------------------------------
+ 2027-01-01 14:41:18.358335+08
+(1 row)
+
+trail_count after clean = 0
+Created topic device-raw-data.
+device-raw-data:0:0
+device-raw-data:1:0
+device-raw-data:2:0
+device-raw-data:3:0
+clean done.
