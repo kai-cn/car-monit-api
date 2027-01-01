@@ -87,6 +87,7 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
         String clusterNodes = options.get("redis.cluster.nodes", "");
         String sentinelMaster = options.get("redis.sentinel.master", "");
         String sentinelNodes = options.get("redis.sentinel.nodes", "");
+        boolean useSsl = "true".equalsIgnoreCase(options.get("redis.ssl", "false"));
         boolean useCluster = clusterNodes != null && !clusterNodes.isEmpty();
         boolean useSentinel = sentinelMaster != null && !sentinelMaster.isEmpty()
                 && sentinelNodes != null && !sentinelNodes.isEmpty();
@@ -104,6 +105,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
                 RedisURI.Builder builder = RedisURI.Builder
                         .redis(hostPort[0].trim(), Integer.parseInt(hostPort[1].trim()))
                         .withTimeout(Duration.ofSeconds(2));
+                if (useSsl) {
+                    builder.withSsl(true);
+                }
                 if (password != null && !password.isEmpty()) {
                     builder.withPassword(password);
                 }
@@ -115,13 +119,16 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
             clusterClient = RedisClusterClient.create(uris);
             clusterConnection = clusterClient.connect();
         } else if (useSentinel) {
-            RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password);
+            RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password, useSsl);
             redisClient = RedisClient.create();
             connection = MasterReplica.connect(redisClient, StringCodec.UTF8, sentinelUri);
         } else {
             RedisURI.Builder uriBuilder = RedisURI.Builder
                     .redis(options.get("redis.host"), options.getInt("redis.port"))
                     .withTimeout(Duration.ofSeconds(2));
+            if (useSsl) {
+                uriBuilder.withSsl(true);
+            }
             if (password != null && !password.isEmpty()) {
                 uriBuilder.withPassword(password);
             }
@@ -135,7 +142,7 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
         rejected = context.metricGroup().counter("redis.live.rejected");
     }
 
-    private RedisURI buildSentinelUri(String masterName, String nodes, String password) {
+    private RedisURI buildSentinelUri(String masterName, String nodes, String password, boolean useSsl) {
         RedisURI.Builder builder = null;
         for (String node : nodes.split(",")) {
             String trimmed = node.trim();
@@ -157,6 +164,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
             throw new IllegalArgumentException("No valid redis sentinel nodes configured: " + nodes);
         }
         builder.withTimeout(Duration.ofSeconds(2));
+        if (useSsl) {
+            builder.withSsl(true);
+        }
         if (password != null && !password.isEmpty()) {
             builder.withPassword(password);
         }
