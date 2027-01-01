@@ -63,17 +63,24 @@ def offsets_from_snapshot(snapshot: Snapshot) -> dict[OffsetKey, int]:
 
 
 def offsets_from_table(table: Table, *, max_snapshots: int = 50) -> dict[OffsetKey, int]:
-    """从最近的快照往回找，返回第一个带位点的快照里的位点。
+    """合并最近快照里的位点（每个分区取最大值），得到完整的 next-offset 视图。
+
+    为什么不是"取最新一个带位点的快照"：
+    多副本各自消费不同分区，虽然写入时会与当前快照合并，但 PyIceberg 在乐观并发冲突时
+    可能内部重试提交一个基于旧快照算出的属性；若只看最后一个快照，位点会回退/缺少分区，
+    导致 /v1/status 汇总偏小、重启 seek 漏分区而重复消费。位点语义是单调递增的
+    next-offset，因此按分区取最近 N 个快照的最大值既安全又能恢复完整视图。
 
     不是所有快照都带位点：维护作业（compaction/expire）产生的快照没有。
     """
 
     snapshots = table.snapshots()
+    merged: dict[OffsetKey, int] = {}
     for snapshot in reversed(snapshots[-max_snapshots:]):
         found = offsets_from_snapshot(snapshot)
         if found:
-            return found
-    return {}
+            merged = merge_offsets(merged, found)
+    return merged
 
 
 def batch_ids(table: Table, *, limit: int = 200) -> set[str]:
@@ -96,7 +103,8 @@ def latest_batch(table: Table) -> dict[str, Any]:
         "operation": str(getattr(snapshots[-1], "operation", "")),
         "batchId": summary.get(BATCH_KEY),
         "rows": summary.get("lakehouse.rows"),
-        "offsets": decode_offsets(summary.get(SUMMARY_KEY)),
+        # 最新快照若因并发重试写入不完整位点，按分区合并最近快照给出完整汇总（见 offsets_from_table）
+        "offsets": offsets_from_table(table),
         "summary": summary,
     }
 

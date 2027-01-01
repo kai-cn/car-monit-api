@@ -88,14 +88,6 @@ class BronzeWriter:
         batch_id = ids.new_ulid()
         arrow = schema.rows_to_arrow(rows)
         duplicates = sum(1 for row in rows if row.get("is_duplicate"))
-        props = {
-            offsets_mod.BATCH_KEY: batch_id,
-            offsets_mod.SUMMARY_KEY: offsets_mod.encode_offsets(offsets),
-            "lakehouse.rows": str(len(rows)),
-            "lakehouse.duplicates": str(duplicates),
-            "lakehouse.writer": WRITER_VERSION,
-            "lakehouse.schema.version": "1",
-        }
 
         last_error: Exception | None = None
         for attempt in range(1, self.cfg.max_retries + 1):
@@ -121,6 +113,21 @@ class BronzeWriter:
                 if self.metrics:
                     self.metrics.commit_retries.inc()
 
+            # 每次尝试都基于当前快照重算合并位点：多副本各自只提交自己消费的分区，
+            # 若快照只写本实例 pending_offsets，最新快照会缺少其他分区的位点（/v1/status
+            # 汇总偏小，重启 seek 也会漏掉那些分区导致重复消费）。Iceberg 乐观并发保证
+            # 发生冲突时下次 refresh 后会把对方的位点一起合并进来。
+            merged_offsets = offsets_mod.merge_offsets(
+                offsets_mod.offsets_from_table(self._table), offsets
+            )
+            props = {
+                offsets_mod.BATCH_KEY: batch_id,
+                offsets_mod.SUMMARY_KEY: offsets_mod.encode_offsets(merged_offsets),
+                "lakehouse.rows": str(len(rows)),
+                "lakehouse.duplicates": str(duplicates),
+                "lakehouse.writer": WRITER_VERSION,
+                "lakehouse.schema.version": "1",
+            }
             try:
                 self._table.append(arrow, snapshot_properties=props)
                 elapsed = self._clock() - started

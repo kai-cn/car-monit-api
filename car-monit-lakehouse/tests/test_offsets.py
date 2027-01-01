@@ -63,3 +63,20 @@ def test_latest_batch_shape(cfg, table) -> None:
 def test_merge_takes_max() -> None:
     merged = om.merge_offsets({("t", 0): 5}, {("t", 0): 9, ("t", 1): 1})
     assert merged == {("t", 0): 9, ("t", 1): 1}
+
+
+def test_offsets_from_table_merges_recent_snapshots(cfg, table) -> None:
+    """并发重试可能把较低位点写进新快照，汇总必须按分区取最近快照最大值。"""
+    from lakehouse import schema
+
+    pipeline, _ = build_pipeline(cfg, table, [])
+    writer = BronzeWriter(table, cfg.writer)
+    row = pipeline._handle(make_message(base_event(), offset=0))  # noqa: SLF001
+    writer.write([row], {("t", 0): 5, ("t", 1): 3})
+    # 模拟基于旧快照的属性提交：分区 0 回退到 2、缺分区 1
+    table.append(
+        schema.rows_to_arrow([row]),
+        snapshot_properties={om.SUMMARY_KEY: om.encode_offsets({("t", 0): 2})},
+    )
+    assert om.offsets_from_table(table) == {("t", 0): 5, ("t", 1): 3}
+    assert om.latest_batch(table)["offsets"] == {("t", 0): 5, ("t", 1): 3}

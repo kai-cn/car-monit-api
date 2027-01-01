@@ -13,6 +13,8 @@ import os
 from dataclasses import dataclass, field, replace
 from typing import Any, Mapping
 
+from .storage.s3 import S3Settings
+
 
 class ConfigError(RuntimeError):
     """配置不合法。消息里带上全部问题，避免改一个重启一次。"""
@@ -213,6 +215,9 @@ class Config:
     limits: LimitsConfig = field(default_factory=LimitsConfig)
     api: ApiConfig = field(default_factory=ApiConfig)
     export: ExportConfig = field(default_factory=ExportConfig)
+    #: S3 兼容对象存储（RustFS/MinIO/OBS/S3）；warehouse 为 s3:// 或媒体存储启用时使用。
+    #: 通过 LAKEHOUSE_S3_* 配置，并由客户端工厂按 LAKEHOUSE_S3_CLIENT 选择实现。
+    s3: S3Settings = field(default_factory=S3Settings)
 
     namespace: str = "bronze"
     table_name: str = "bronze_raw_event"
@@ -235,6 +240,18 @@ class Config:
     @property
     def is_prod(self) -> bool:
         return self.env.lower() in {"prod", "production"}
+
+    def catalog_properties(self) -> dict[str, str]:
+        """Iceberg FileIO 属性：由 ``LAKEHOUSE_S3_*`` 生成的 s3.* 为默认值，
+        显式 ``LAKEHOUSE_CATALOG_PROPERTIES`` 中的同名键优先（允许特殊环境覆盖）。
+        """
+
+        props: dict[str, str] = {}
+        for key, value in self.s3.catalog_properties().items():
+            props[key] = value
+        for key, value in self.catalog.properties.items():
+            props[str(key)] = str(value)
+        return props
 
     # ------------------------------------------------------------------
     # 加载
@@ -308,6 +325,18 @@ class Config:
                 state_file=_str(e, "LAKEHOUSE_EXPORT_STATE_FILE", "export-tasks.json"),
                 retention_days=_int(e, "LAKEHOUSE_EXPORT_RETENTION_DAYS", 7),
             ),
+            s3=S3Settings(
+                client=_str(e, "LAKEHOUSE_S3_CLIENT", "boto3").lower(),
+                endpoint=_str(e, "LAKEHOUSE_S3_ENDPOINT"),
+                access_key=_str(e, "LAKEHOUSE_S3_ACCESS_KEY"),
+                secret_key=_str(e, "LAKEHOUSE_S3_SECRET_KEY"),
+                region=_str(e, "LAKEHOUSE_S3_REGION", "us-east-1"),
+                path_style=_bool(e, "LAKEHOUSE_S3_PATH_STYLE", True),
+                connect_timeout_s=_float(e, "LAKEHOUSE_S3_CONNECT_TIMEOUT_S", 3.0),
+                read_timeout_s=_float(e, "LAKEHOUSE_S3_READ_TIMEOUT_S", 30.0),
+                max_pool_connections=_int(e, "LAKEHOUSE_S3_MAX_POOL_CONNECTIONS", 64),
+                max_attempts=_int(e, "LAKEHOUSE_S3_MAX_ATTEMPTS", 3),
+            ),
             namespace=_str(e, "LAKEHOUSE_NAMESPACE", "bronze"),
             table_name=_str(e, "LAKEHOUSE_TABLE", "bronze_raw_event"),
             registry_path=_str(e, "LAKEHOUSE_REGISTRY_PATH"),
@@ -334,6 +363,22 @@ class Config:
             p.append("LAKEHOUSE_CATALOG_URI 不能为空")
         if self.catalog.kind != "in-memory" and not self.catalog.warehouse:
             p.append("LAKEHOUSE_WAREHOUSE 不能为空")
+
+        if self.catalog.warehouse.startswith(("s3://", "s3a://", "s3n://")):
+            # S3 warehouse 必须能组装出可用的 S3 客户端；否则启动成功但建表/写入时才失败。
+            if not self.s3.endpoint:
+                p.append("LAKEHOUSE_WAREHOUSE 使用 S3 时必须配置 LAKEHOUSE_S3_ENDPOINT")
+            if not self.s3.access_key or not self.s3.secret_key:
+                p.append(
+                    "LAKEHOUSE_WAREHOUSE 使用 S3 时必须配置 LAKEHOUSE_S3_ACCESS_KEY 与 "
+                    "LAKEHOUSE_S3_SECRET_KEY"
+                )
+        elif bool(self.s3.access_key) != bool(self.s3.secret_key):
+            p.append("LAKEHOUSE_S3_ACCESS_KEY 与 LAKEHOUSE_S3_SECRET_KEY 必须成对配置")
+        if self.s3.endpoint and not self.s3.endpoint.startswith(("http://", "https://")):
+            p.append("LAKEHOUSE_S3_ENDPOINT 必须以 http:// 或 https:// 开头")
+        if not self.s3.client:
+            p.append("LAKEHOUSE_S3_CLIENT 不能为空")
 
         if self.kafka.auto_offset_reset not in {"earliest", "latest", "error"}:
             p.append("LAKEHOUSE_KAFKA_AUTO_OFFSET_RESET 只能是 earliest/latest/error")
@@ -413,6 +458,14 @@ class Config:
                 "uri": self.catalog.uri,
                 "warehouse": self.catalog.warehouse,
                 "properties": sorted(self.catalog.properties),
+            },
+            "s3": {
+                "client": self.s3.client,
+                "endpoint": self.s3.endpoint,
+                "region": self.s3.region,
+                "pathStyle": self.s3.path_style,
+                "accessKey": mask(self.s3.access_key),
+                "secretKey": mask(self.s3.secret_key),
             },
             "kafka": {
                 "bootstrap": self.kafka.bootstrap,

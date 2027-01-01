@@ -62,6 +62,18 @@ class TestWriter:
         assert result.rows == 0
         assert len(table.snapshots()) == before
 
+    def test_snapshot_offsets_merge_previous_partitions(self, cfg, table) -> None:
+        """多副本各自提交不同分区时，最新快照必须保留其他分区已提交位点（T10）。"""
+        writer = BronzeWriter(table, cfg.writer)
+        writer.write([_row(cfg, table, offset=0)], {("t", 0): 1})
+        writer.write([_row(cfg, table, offset=1)], {("t", 1): 5})
+        summary = table.current_snapshot().summary.additional_properties
+        assert offsets_mod.decode_offsets(summary[offsets_mod.SUMMARY_KEY]) == {
+            ("t", 0): 1,
+            ("t", 1): 5,
+        }
+        assert offsets_mod.offsets_from_table(table) == {("t", 0): 1, ("t", 1): 5}
+
     def test_retry_on_commit_conflict(self, cfg, table, monkeypatch) -> None:
         calls = {"n": 0}
         original = Table.append

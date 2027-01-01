@@ -24,7 +24,9 @@ log = get_logger("lakehouse.catalog")
 
 def build_catalog(cfg: Config) -> Catalog:
     c = cfg.catalog
-    props: dict[str, Any] = dict(c.properties)
+    # S3 属性由 LAKEHOUSE_S3_* 统一生成，显式 LAKEHOUSE_CATALOG_PROPERTIES 覆盖；
+    # 这样切换对象存储/客户端只需改环境变量，不需要在部署清单里重复维护 s3.*。
+    props: dict[str, Any] = dict(cfg.catalog_properties())
 
     if c.kind == "sql":
         uri = c.uri

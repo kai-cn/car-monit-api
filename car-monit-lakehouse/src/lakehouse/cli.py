@@ -1,6 +1,7 @@
 """命令行入口。
 
      lakehouse bootstrap     建表 / 校验表结构
+     lakehouse s3-init       初始化 S3 兼容对象存储的 bucket（warehouse / media）
      lakehouse ingest        Kafka → Bronze 常驻采集
      lakehouse silver        Bronze → Silver 物化（含设备日可用性与维度刷新）
      lakehouse serve         只跑运维 API
@@ -70,6 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_boot = sub.add_parser("bootstrap", help="建表或校验既有表结构")
     _add_common(p_boot)
     p_boot.add_argument("--print-schema", action="store_true")
+
+    p_s3 = sub.add_parser("s3-init", help="初始化 S3 兼容对象存储 bucket（warehouse/media）")
+    _add_common(p_s3)
 
     p_ingest = sub.add_parser("ingest", help="Kafka → Bronze 采集")
     _add_common(p_ingest)
@@ -216,8 +220,100 @@ def _service_parts(cfg: Config) -> tuple[Any, Any, Metrics, Any, ContractValidat
     return catalog, table, metrics, registry, validator
 
 
+def _s3_warehouse_settings(cfg: Config) -> tuple[Any, str] | None:
+    """若 warehouse 是 s3:// 则返回 (S3Settings, bucket)；否则 None。
+
+    单独抽出来是为了让 bootstrap / s3-init / doctor 共用同一套 bucket 解析，
+    避免一个入口用 ``s3://bucket/path`` 里的 bucket、另一个入口误用 LAKEHOUSE_S3_BUCKET。
+    """
+
+    warehouse = (cfg.catalog.warehouse or "").strip()
+    if not warehouse.startswith(("s3://", "s3a://", "s3n://")):
+        return None
+    from dataclasses import replace
+
+    from .storage.s3 import extract_bucket_from_uri
+
+    bucket = extract_bucket_from_uri(warehouse)
+    return replace(cfg.s3, bucket=bucket), bucket
+
+
+def _media_s3_settings_from_env(cfg: Config) -> tuple[Any, str] | None:
+    """媒体存储沿用 LAKEHOUSE_MEDIA_* 四个变量（兼容既有部署），客户端实现按
+    LAKEHOUSE_MEDIA_CLIENT > LAKEHOUSE_S3_CLIENT > boto3 的顺序选择。
+    """
+
+    import os
+    from dataclasses import replace
+
+    endpoint = os.environ.get("LAKEHOUSE_MEDIA_ENDPOINT", "").strip()
+    bucket = os.environ.get("LAKEHOUSE_MEDIA_BUCKET", "").strip()
+    access = os.environ.get("LAKEHOUSE_MEDIA_ACCESS_KEY", "").strip()
+    secret = os.environ.get("LAKEHOUSE_MEDIA_SECRET_KEY", "").strip()
+    if not (endpoint and bucket and access and secret):
+        return None
+    client = (
+        os.environ.get("LAKEHOUSE_MEDIA_CLIENT", "").strip()
+        or os.environ.get("LAKEHOUSE_S3_CLIENT", "").strip()
+        or cfg.s3.client
+        or "boto3"
+    ).lower()
+    region = os.environ.get("LAKEHOUSE_MEDIA_REGION", "").strip() or cfg.s3.region
+    settings = replace(
+        cfg.s3,
+        endpoint=endpoint,
+        bucket=bucket,
+        access_key=access,
+        secret_key=secret,
+        region=region,
+        client=client,
+    )
+    return settings, bucket
+
+
+def _ensure_configured_buckets(cfg: Config, *, include_media: bool) -> list[dict[str, str]]:
+    """确保 warehouse/media 所需 bucket 存在；返回已确保的 bucket 清单。"""
+
+    from .storage.s3 import create_s3_client
+
+    ensured: list[dict[str, str]] = []
+    warehouse = _s3_warehouse_settings(cfg)
+    if warehouse is not None:
+        settings, bucket = warehouse
+        create_s3_client(settings).ensure_bucket()
+        ensured.append(
+            {"name": "warehouse", "bucket": bucket, "endpoint": settings.endpoint, "client": settings.client}
+        )
+    if include_media:
+        media = _media_s3_settings_from_env(cfg)
+        if media is not None:
+            settings, bucket = media
+            create_s3_client(settings).ensure_bucket()
+            ensured.append(
+                {"name": "media", "bucket": bucket, "endpoint": settings.endpoint, "client": settings.client}
+            )
+    return ensured
+
+
+def cmd_s3_init(args: argparse.Namespace) -> int:
+    cfg = _cfg(args)
+    ensured = _ensure_configured_buckets(cfg, include_media=True)
+    print(json.dumps({"ok": True, "buckets": ensured}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_bootstrap(args: argparse.Namespace) -> int:
     cfg = _cfg(args)
+    # S3 warehouse 下 Iceberg REST/PyIceberg 都不会自动建桶；boot 前幂等 ensure 一次，
+    # 让 initContainer 只跑 bootstrap 也能工作（s3-init 仍可单独用于等待对象存储就绪）。
+    if _s3_warehouse_settings(cfg) is not None:
+        # 媒体 bucket 一并 ensure：kind/Compose 的 bootstrap initContainer 是唯一
+        # 带齐 S3/媒体凭据的启动步骤，避免 /media/* 签出 404 URL。
+        ensured = _ensure_configured_buckets(cfg, include_media=True)
+        log.info(
+            "已确保 S3 bucket 存在",
+            extra={"buckets": [f"{x['name']}:{x['bucket']}" for x in ensured]},
+        )
     catalog, table, _, registry, validator = _service_parts(cfg)
     summary = table_summary(table)
     print(json.dumps({"ok": True, "table": summary, "registrySources": len(registry)}, ensure_ascii=False, indent=2))
@@ -413,17 +509,24 @@ def _media_ctx_kwargs() -> dict[str, Any]:
     access = os.environ.get("LAKEHOUSE_MEDIA_ACCESS_KEY", "")
     secret = os.environ.get("LAKEHOUSE_MEDIA_SECRET_KEY", "")
     if endpoint and bucket and access and secret:
-        # 导入放在分支内：`store_s3` 顶层 `import boto3`，没装 boto3 的部署
-        # （只做归档、不接媒体）会在这里抛 ImportError。放在函数顶部会让
-        # cmd_serve / cmd_ingest 在**启动阶段**崩掉，而不是让 /media/* 返回 503——
-        # 那与本函数"任一缺失都不阻止服务启动"的约定正好相反。
+        # 导入放在分支内：S3 客户端实现可能依赖未安装的可选包（boto3/minio），
+        # 没装时只让 /media/* 返回 503，而不是让 cmd_serve / cmd_ingest 启动阶段崩掉。
         try:
             from .media.store_s3 import S3MediaStore
 
-            kwargs["media_store"] = S3MediaStore(endpoint, bucket, access, secret)
+            # 客户端实现可切换：LAKEHOUSE_MEDIA_CLIENT > LAKEHOUSE_S3_CLIENT > boto3
+            client_name = (
+                os.environ.get("LAKEHOUSE_MEDIA_CLIENT", "").strip()
+                or os.environ.get("LAKEHOUSE_S3_CLIENT", "").strip()
+                or "boto3"
+            ).lower()
+            region = os.environ.get("LAKEHOUSE_MEDIA_REGION", "").strip() or "us-east-1"
+            kwargs["media_store"] = S3MediaStore(
+                endpoint, bucket, access, secret, region=region, client_name=client_name
+            )
         except ImportError as exc:
             log.warning(
-                "媒体存储依赖缺失（boto3 未安装），/media/* 将返回 503",
+                "媒体存储依赖缺失（S3 客户端 SDK 未安装），/media/* 将返回 503",
                 extra={"error": str(exc)},
             )
         except Exception as exc:  # noqa: BLE001 - 参数错也不该阻止启动
@@ -912,6 +1015,7 @@ def cmd_config(args: argparse.Namespace) -> int:
 
 HANDLERS = {
     "bootstrap": cmd_bootstrap,
+    "s3-init": cmd_s3_init,
     "ingest": cmd_ingest,
     "silver": cmd_silver,
     "serve": cmd_serve,
