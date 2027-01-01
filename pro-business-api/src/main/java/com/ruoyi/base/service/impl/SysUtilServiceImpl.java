@@ -399,8 +399,13 @@ public class SysUtilServiceImpl implements ISysUtilService {
             return list;
         }
         try {
-            String activeKey = LIVE_TRAIL_ACTIVE_PREFIX + carNo + ":active";
+            // 新格式（Redis Cluster 同 slot 哈希标签）：trail:live:plate:{plate}:active -> trail:live:{plate}:{cid}
+            String activeKey = LIVE_TRAIL_ACTIVE_PREFIX + "{" + carNo + "}:active";
             String liveKey = stringRedisTemplate.opsForValue().get(activeKey);
+            if (CommonUtil.isBlank(liveKey)) {
+                // 兼容旧无哈希标签键（Flink 升级前写入，随 TTL 7 天自然过期）
+                liveKey = stringRedisTemplate.opsForValue().get(LIVE_TRAIL_ACTIVE_PREFIX + carNo + ":active");
+            }
             if (CommonUtil.isBlank(liveKey)) {
                 return list;
             }

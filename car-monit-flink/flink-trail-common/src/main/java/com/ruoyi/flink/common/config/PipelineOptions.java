@@ -76,6 +76,8 @@ public class PipelineOptions implements Serializable {
         options.put("redis.host", "127.0.0.1");
         options.put("redis.port", "6379");
         options.put("redis.password", "");
+        // Redis Cluster 模式（生产 6 节点）：非空时优先走 RedisClusterClient（slot 路由）；其次 Sentinel；最后单机 host/port
+        options.put("redis.cluster.nodes", "");
         // Sentinel 高可用：两者都非空时优先走 Sentinel（MasterReplica 自动跟随主库切换），否则退回单机 host/port
         options.put("redis.sentinel.master", "");
         options.put("redis.sentinel.nodes", "127.0.0.1:26379");
@@ -163,6 +165,7 @@ public class PipelineOptions implements Serializable {
         envMapping.put("TRAIL_REDIS_HOST", "redis.host");
         envMapping.put("TRAIL_REDIS_PORT", "redis.port");
         envMapping.put("TRAIL_REDIS_PASSWORD", "redis.password");
+        envMapping.put("TRAIL_REDIS_CLUSTER_NODES", "redis.cluster.nodes");
         envMapping.put("TRAIL_REDIS_SENTINEL_MASTER", "redis.sentinel.master");
         envMapping.put("TRAIL_REDIS_SENTINEL_NODES", "redis.sentinel.nodes");
         for (Map.Entry<String, String> entry : envMapping.entrySet()) {

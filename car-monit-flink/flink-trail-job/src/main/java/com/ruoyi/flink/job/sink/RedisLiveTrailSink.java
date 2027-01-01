@@ -25,6 +25,8 @@ import io.lettuce.core.RedisURI;
 import io.lettuce.core.ScriptOutputType;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.sync.RedisCommands;
+import io.lettuce.core.cluster.RedisClusterClient;
+import io.lettuce.core.cluster.api.StatefulRedisClusterConnection;
 import io.lettuce.core.codec.StringCodec;
 import io.lettuce.core.masterreplica.MasterReplica;
 
@@ -58,6 +60,7 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
 
     private final PipelineOptions options;
     private transient RedisClient redisClient;
+    private transient RedisClusterClient clusterClient;
     private transient StatefulRedisConnection<String, String> connection;
     private transient RedisCommands<String, String> commands;
     private transient Counter written;
@@ -74,16 +77,44 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
     }
 
     /**
-     * 初始化 Redis 连接：配置了 redis.sentinel.master + redis.sentinel.nodes 时走 Sentinel/MasterReplica
-     * （自动发现主库并在故障切换后重连新主），否则退回单机 host/port 直连。
+     * 初始化 Redis 连接，优先级：Cluster(redis.cluster.nodes) > Sentinel(redis.sentinel.master+nodes) > 单机(redis.host/port)。
+     * Cluster 走 Lettuce RedisClusterClient（自动 slot 路由与 MOVED/ASK 重定向）；
+     * Sentinel 走 MasterReplica（自动发现并在故障切换后跟随新主）。
      */
     private void init(WriterInitContext context) {
         String password = options.get("redis.password", "");
+        String clusterNodes = options.get("redis.cluster.nodes", "");
         String sentinelMaster = options.get("redis.sentinel.master", "");
         String sentinelNodes = options.get("redis.sentinel.nodes", "");
+        boolean useCluster = clusterNodes != null && !clusterNodes.isEmpty();
         boolean useSentinel = sentinelMaster != null && !sentinelMaster.isEmpty()
                 && sentinelNodes != null && !sentinelNodes.isEmpty();
-        if (useSentinel) {
+        if (useCluster) {
+            List<RedisURI> uris = new ArrayList<RedisURI>();
+            for (String node : clusterNodes.split(",")) {
+                String trimmed = node.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                String[] hostPort = trimmed.split(":");
+                if (hostPort.length != 2) {
+                    throw new IllegalArgumentException("Invalid redis cluster node (expected host:port): " + trimmed);
+                }
+                RedisURI.Builder builder = RedisURI.Builder
+                        .redis(hostPort[0].trim(), Integer.parseInt(hostPort[1].trim()))
+                        .withTimeout(Duration.ofSeconds(2));
+                if (password != null && !password.isEmpty()) {
+                    builder.withPassword(password);
+                }
+                uris.add(builder.build());
+            }
+            if (uris.isEmpty()) {
+                throw new IllegalArgumentException("No valid redis cluster nodes configured: " + clusterNodes);
+            }
+            clusterClient = RedisClusterClient.create(uris);
+            StatefulRedisClusterConnection<String, String> clusterConnection = clusterClient.connect();
+            connection = clusterConnection;
+        } else if (useSentinel) {
             RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password);
             redisClient = RedisClient.create();
             connection = MasterReplica.connect(redisClient, StringCodec.UTF8, sentinelUri);
@@ -171,8 +202,10 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
         }
         value.put("points", points);
 
-        String key = "trail:live:" + plateKey + ":" + row.getCid();
-        String activeKey = "trail:live:plate:" + plateKey + ":active";
+        // NOTE: 使用 Redis hash tag {plate} 让数据键与 active 键落在同一 slot，
+        //       满足 Redis Cluster 下 Lua 多 key 脚本同 slot 约束；API 读取端兼容旧无 tag 键。
+        String key = "trail:live:{" + plateKey + "}:" + row.getCid();
+        String activeKey = "trail:live:plate:{" + plateKey + "}:active";
         int ttl = options.getInt("redis.ttl.seconds");
 
         for (int attempt = 0; attempt < 3; attempt++) {
@@ -209,6 +242,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
             }
         } catch (Exception ignored) {
             // 关闭异常不阻断作业收尾
+        }
+        if (clusterClient != null) {
+            clusterClient.shutdown();
         }
         if (redisClient != null) {
             redisClient.shutdown();

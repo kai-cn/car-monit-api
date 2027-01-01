@@ -46,8 +46,9 @@ class RedisLiveTrailSinkLiveIT {
     void casWriteAcceptRejectAndOverwriteAgainstRealRedis() throws Exception {
         String cid = "it-cas-" + UUID.randomUUID();
         String plate = "赣AIT001";
-        String key = "trail:live:" + plate + ":" + cid;
-        String activeKey = "trail:live:plate:" + plate + ":active";
+        // 哈希标签 {plate} 保证两个 key 落在同一 Redis Cluster slot
+        String key = "trail:live:{" + plate + "}:" + cid;
+        String activeKey = "trail:live:plate:{" + plate + "}:active";
 
         RedisClient client = RedisClient.create(RedisURI.Builder.redis(HOST, PORT).build());
         StatefulRedisConnection<String, String> connection = client.connect();
