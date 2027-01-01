@@ -61,6 +61,7 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
     private final PipelineOptions options;
     private transient RedisClient redisClient;
     private transient RedisClusterClient clusterClient;
+    private transient StatefulRedisClusterConnection<String, String> clusterConnection;
     private transient StatefulRedisConnection<String, String> connection;
     private transient RedisCommands<String, String> commands;
     private transient Counter written;
@@ -112,8 +113,8 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
                 throw new IllegalArgumentException("No valid redis cluster nodes configured: " + clusterNodes);
             }
             clusterClient = RedisClusterClient.create(uris);
-            StatefulRedisClusterConnection<String, String> clusterConnection = clusterClient.connect();
-            connection = clusterConnection;
+            clusterConnection = clusterClient.connect();
+            commands = clusterConnection.sync();
         } else if (useSentinel) {
             RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password);
             redisClient = RedisClient.create();
@@ -128,7 +129,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
             redisClient = RedisClient.create(uriBuilder.build());
             connection = redisClient.connect();
         }
-        commands = connection.sync();
+        if (!useCluster) {
+            commands = connection.sync();
+        }
         written = context.metricGroup().counter("redis.live.written");
         rejected = context.metricGroup().counter("redis.live.rejected");
     }
@@ -237,6 +240,9 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
     @Override
     public void close() {
         try {
+            if (clusterConnection != null) {
+                clusterConnection.close();
+            }
             if (connection != null) {
                 connection.close();
             }
