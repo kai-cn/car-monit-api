@@ -77,12 +77,6 @@ public class SysUtilServiceImpl implements ISysUtilService {
     private static final DateTimeFormatter TRAIL_TIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Autowired
-    private RedisSourceFactory redisSourceFactory;
-
-    @Resource
-    private RedisConfig redisConfig;
-
-    @Autowired
     private IZdataTrailTracksService zdataTrailTracksService;
 
     @Autowired
@@ -206,7 +200,7 @@ public class SysUtilServiceImpl implements ISysUtilService {
      */
     public AjaxResult saveRedis(SysUtil sysUtil) {
 
-        log.info("获取的配置信息："+redisConfig.getClusterNodes()+"--本地配置："+isLocalhost);
+        log.info("[saveRedis] 本地配置：{}", isLocalhost);
 
 
 
@@ -304,18 +298,14 @@ public class SysUtilServiceImpl implements ISysUtilService {
             return;
         }
         boolean local = "local".equals(CommonUtil.isNull(isLocalhost));
-        log.info("获取的配置信息：{}--本地配置：{}--同步车辆数量：{}",
-                redisConfig.getClusterNodes(), isLocalhost, carNoList.size());
-        LettuceClusterClient jedisCluster = null;
-        if (!local) {
-            jedisCluster = redisSourceFactory.createSource(redisConfig);
-        }
+        log.info("[实时轨迹同步] 统一 Redis 客户端(Spring Data Redis/Sentinel) 本地配置={} 同步车辆数量={}",
+                isLocalhost, carNoList.size());
 
         SimpleDateFormat format2 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         long oneDayMillis = 24 * 60 * 60 * 1000L;
         int written = 0;
         for (String carNo : carNoList) {
-            List<TrailBo> rawList = loadRealtimeTrailPoints(carNo, local, jedisCluster);
+            List<TrailBo> rawList = loadRealtimeTrailPoints(carNo);
             List<TrailBo> josnList = new ArrayList<TrailBo>();
             for (TrailBo trailBo : rawList) {
                 if (local) {
@@ -395,12 +385,12 @@ public class SysUtilServiceImpl implements ISysUtilService {
      * 1) 兼容旧缓存键 trail:{carNo}（JSON 数组字符串，外层可能带引号）；
      * 2) Flink 实时轨迹键 trail:live:plate:{plate}:active -> trail:live:{plate}:{cid}（JSON 对象，points 为 JSON 字符串数组）。
      */
-    private List<TrailBo> loadRealtimeTrailPoints(String carNo, boolean local, LettuceClusterClient cluster) {
+    private List<TrailBo> loadRealtimeTrailPoints(String carNo) {
+        // NOTE: 统一走 Spring Data Redis 连接（本地/生产一致，Sentinel 高可用由 spring.data.redis.sentinel.* 注入），
+        //       不再按 isLocalhost 在 Spring 客户端与 rediscluster LettuceClusterClient 之间切换，避免两端 Redis 拓扑分叉。
         String legacyRaw = null;
         try {
-            legacyRaw = local
-                    ? stringRedisTemplate.opsForValue().get(Constants.trail + carNo)
-                    : (cluster == null ? null : cluster.get(Constants.trail + carNo));
+            legacyRaw = stringRedisTemplate.opsForValue().get(Constants.trail + carNo);
         } catch (Exception e) {
             log.warn("[实时轨迹同步] 读取旧轨迹键失败 plate={}: {}", carNo, e.toString());
         }
@@ -410,15 +400,11 @@ public class SysUtilServiceImpl implements ISysUtilService {
         }
         try {
             String activeKey = LIVE_TRAIL_ACTIVE_PREFIX + carNo + ":active";
-            String liveKey = local
-                    ? stringRedisTemplate.opsForValue().get(activeKey)
-                    : (cluster == null ? null : cluster.get(activeKey));
+            String liveKey = stringRedisTemplate.opsForValue().get(activeKey);
             if (CommonUtil.isBlank(liveKey)) {
                 return list;
             }
-            String liveRaw = local
-                    ? stringRedisTemplate.opsForValue().get(liveKey)
-                    : cluster.get(liveKey);
+            String liveRaw = stringRedisTemplate.opsForValue().get(liveKey);
             if (CommonUtil.isBlank(liveRaw)) {
                 return list;
             }

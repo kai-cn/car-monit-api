@@ -76,6 +76,9 @@ public class PipelineOptions implements Serializable {
         options.put("redis.host", "127.0.0.1");
         options.put("redis.port", "6379");
         options.put("redis.password", "");
+        // Sentinel 高可用：两者都非空时优先走 Sentinel（MasterReplica 自动跟随主库切换），否则退回单机 host/port
+        options.put("redis.sentinel.master", "");
+        options.put("redis.sentinel.nodes", "127.0.0.1:26379");
         options.put("redis.ttl.seconds", "604800");
 
         // 轨迹切分：与当前末点比较；出入口事件可提前闭合；48h 兜底防止异常车辆形成巨型轨迹
@@ -159,6 +162,9 @@ public class PipelineOptions implements Serializable {
         envMapping.put("TRAIL_REDIS_ENABLED", "redis.enabled");
         envMapping.put("TRAIL_REDIS_HOST", "redis.host");
         envMapping.put("TRAIL_REDIS_PORT", "redis.port");
+        envMapping.put("TRAIL_REDIS_PASSWORD", "redis.password");
+        envMapping.put("TRAIL_REDIS_SENTINEL_MASTER", "redis.sentinel.master");
+        envMapping.put("TRAIL_REDIS_SENTINEL_NODES", "redis.sentinel.nodes");
         for (Map.Entry<String, String> entry : envMapping.entrySet()) {
             String value = System.getenv(entry.getKey());
             if (value != null && !value.isEmpty()) {

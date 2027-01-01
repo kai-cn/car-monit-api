@@ -25,6 +25,8 @@ import io.lettuce.core.RedisURI;
 import io.lettuce.core.ScriptOutputType;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.sync.RedisCommands;
+import io.lettuce.core.codec.StringCodec;
+import io.lettuce.core.masterreplica.MasterReplica;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -71,19 +73,61 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
         return this;
     }
 
+    /**
+     * 初始化 Redis 连接：配置了 redis.sentinel.master + redis.sentinel.nodes 时走 Sentinel/MasterReplica
+     * （自动发现主库并在故障切换后重连新主），否则退回单机 host/port 直连。
+     */
     private void init(WriterInitContext context) {
         String password = options.get("redis.password", "");
-        RedisURI.Builder uriBuilder = RedisURI.Builder
-                .redis(options.get("redis.host"), options.getInt("redis.port"))
-                .withTimeout(Duration.ofSeconds(2));
-        if (password != null && !password.isEmpty()) {
-            uriBuilder.withPassword(password);
+        String sentinelMaster = options.get("redis.sentinel.master", "");
+        String sentinelNodes = options.get("redis.sentinel.nodes", "");
+        boolean useSentinel = sentinelMaster != null && !sentinelMaster.isEmpty()
+                && sentinelNodes != null && !sentinelNodes.isEmpty();
+        if (useSentinel) {
+            RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password);
+            redisClient = RedisClient.create();
+            connection = MasterReplica.connect(redisClient, StringCodec.UTF8, sentinelUri);
+        } else {
+            RedisURI.Builder uriBuilder = RedisURI.Builder
+                    .redis(options.get("redis.host"), options.getInt("redis.port"))
+                    .withTimeout(Duration.ofSeconds(2));
+            if (password != null && !password.isEmpty()) {
+                uriBuilder.withPassword(password);
+            }
+            redisClient = RedisClient.create(uriBuilder.build());
+            connection = redisClient.connect();
         }
-        redisClient = RedisClient.create(uriBuilder.build());
-        connection = redisClient.connect();
         commands = connection.sync();
         written = context.metricGroup().counter("redis.live.written");
         rejected = context.metricGroup().counter("redis.live.rejected");
+    }
+
+    private RedisURI buildSentinelUri(String masterName, String nodes, String password) {
+        RedisURI.Builder builder = null;
+        for (String node : nodes.split(",")) {
+            String trimmed = node.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            String[] hostPort = trimmed.split(":");
+            if (hostPort.length != 2) {
+                throw new IllegalArgumentException("Invalid redis sentinel node (expected host:port): " + trimmed);
+            }
+            int port = Integer.parseInt(hostPort[1].trim());
+            if (builder == null) {
+                builder = RedisURI.Builder.sentinel(hostPort[0].trim(), port, masterName);
+            } else {
+                builder.withSentinel(hostPort[0].trim(), port);
+            }
+        }
+        if (builder == null) {
+            throw new IllegalArgumentException("No valid redis sentinel nodes configured: " + nodes);
+        }
+        builder.withTimeout(Duration.ofSeconds(2));
+        if (password != null && !password.isEmpty()) {
+            builder.withPassword(password);
+        }
+        return builder.build();
     }
 
     @Override
