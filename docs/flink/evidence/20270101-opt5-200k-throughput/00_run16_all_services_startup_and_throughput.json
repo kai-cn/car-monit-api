@@ -1,0 +1,195 @@
+{
+  "purpose": "上一轮最大轨迹吞吐（Run 16）原始数据、>800 trails/s 口径澄清，以及全部服务完整启动命令与实测状态",
+  "source": "docs/flink/evidence/20261230-opt3/logs/16_produce_200k_map_nopredelete.json",
+  "throughput_clarification": {
+    "user_memory_of_over_800_trails_s": "记忆有实测依据，但对应“纯消费/追平阶段速率”或“短窗口峰值”，不是全程端到端平均：",
+    "overall_e2e_trails_per_s_by_anchor_platform_257_1s": 783.1,
+    "overall_e2e_trails_per_s_by_catchup_done_284_6s": 707.4,
+    "pure_catchup_phase_trails_per_s_158_6_to_257_1s": 882.8,
+    "pure_catchup_phase_calc": "(201337 - 100699) / (257.1 - 143.1) = 882.79 trails/s（锚点即轨迹口径）；同期 ODS 纯消费 = 12038 行/s",
+    "pure_catchup_ods_median_per_s_5s_samples": 12239,
+    "pure_catchup_ods_max_per_s_5s_samples": 14615,
+    "peak_30s_anchor_window_trails_per_s": 964.4,
+    "peak_window_detail": [
+      221.1,
+      248.7,
+      964.3840579710147
+    ],
+    "doc77_quote": "77 号文档 §2 结论原文：“4 核 cgroup 下 CFS throttled_usec 持续增长，已达 CPU 物理瓶颈（纯消费约 880–950 trails/s，整体端到端约 780 trails/s）”。",
+    "run16_raw_metrics": {
+      "variant": "Run 16 (v19, map_nopredelete)",
+      "params": {
+        "rate": 5000,
+        "trips": 200000,
+        "duration": 300,
+        "seed": 20261260,
+        "topic": "device-raw-data",
+        "group": "flink-trail-opt3-v19-mappredelete"
+      },
+      "produce_done_s": 158.6,
+      "catchup_done_s": 284.6,
+      "anchor_platform_s_doc77": 257.1,
+      "trail_net_delta": 201337,
+      "ods_exact_delta": 2818462,
+      "e2e_trails_per_s_by_284_6s": 707.4,
+      "overall_trails_per_s_by_257_1s": 783.1,
+      "ods_rows_per_s_e2e": 9903.2,
+      "catchup_phase_ods_median_per_s": 12239,
+      "catchup_phase_ods_max_per_s": 14615,
+      "run17_compare": {
+        "debounce10s": true,
+        "produce_done_s": 162.3,
+        "catchup_done_s": 294.0,
+        "patch_note": "version_no=1 95.8%, patch -95%"
+      }
+    },
+    "run16_baseline_rows": {
+      "ods_ins": 27261629,
+      "anchors": 0,
+      "outbox_pend": 0,
+      "trail_rows": 682,
+      "ods_exact": 0
+    }
+  },
+  "services_running_during_run16_full_startup_commands": {
+    "cmt-pg18": {
+      "running": true,
+      "cmd": "docker run -d --name cmt-pg18 -e POSTGRES_PASSWORD=pg-test-2026 -e POSTGRES_DB=traffic -e TZ=Asia/Shanghai -v /workspace/pgdata:/var/lib/postgresql -p 5433:5432 --shm-size=256m postgres:18 postgres -c shared_preload_libraries=pg_stat_statements -c shared_buffers=1536MB -c work_mem=32MB -c maintenance_work_mem=512MB -c effective_cache_size=4GB -c max_wal_size=4GB -c min_wal_size=512MB -c checkpoint_timeout=30min -c checkpoint_completion_target=0.9 -c wal_buffers=256MB -c wal_compression=pglz -c wal_level=logical -c max_wal_senders=10 -c max_replication_slots=10 -c max_parallel_maintenance_workers=2 -c max_parallel_workers_per_gather=0 -c max_worker_processes=8 -c max_parallel_workers=8 -c random_page_cost=1.1 -c effective_io_concurrency=200 -c synchronous_commit=off -c max_connections=100 -c max_locks_per_transaction=128 -c autovacuum_vacuum_scale_factor=0.05 -c autovacuum_analyze_scale_factor=0.05 -c autovacuum_vacuum_cost_delay=10ms -c autovacuum_vacuum_cost_limit=1000 -c autovacuum=on -c autovacuum_max_workers=2 -c autovacuum_naptime=30s -c full_page_writes=off"
+    },
+    "cmt-kafka": {
+      "running": true,
+      "cmd": "docker run -d --name cmt-kafka --network host --memory=1610612736 --entrypoint /__cacert_entrypoint.sh -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://127.0.0.1:9092 -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@127.0.0.1:9093 -e KAFKA_LISTENERS=PLAINTEXT://127.0.0.1:9092,CONTROLLER://127.0.0.1:9093 -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_NODE_ID=1 -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT -e \"KAFKA_HEAP_OPTS=-Xms512m -Xmx1g\" -e KAFKA_PROCESS_ROLES=broker,controller -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=true -e KAFKA_LOG_DIRS=/tmp/kraft-combined-logs apache/kafka:3.9.1 /etc/kafka/docker/run",
+      "topic_init": "docker exec cmt-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --create --topic device-raw-data --partitions 4 --replication-factor 1（先删旧 topic 再建 4 分区）"
+    },
+    "cmt-es": {
+      "running": true,
+      "note": "容器运行但空载（SearchSync 已停，无写入）",
+      "cmd": "docker run -d --name cmt-es --network host --memory=1610612736 -e discovery.type=single-node -e xpack.security.enabled=false -e xpack.ml.enabled=false -e \"ES_JAVA_OPTS=-Xms512m -Xmx512m\" elasticsearch:7.17.28 eswrapper"
+    },
+    "redis-single": {
+      "running": true,
+      "note": "容器运行但 Flink redis.enabled=false，未连接",
+      "cmd": "docker run -d --name redis-single --network host --memory=268435456 redis:7 redis-server --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru"
+    },
+    "flink_trail_job": {
+      "running": true,
+      "note": "本地单 JVM MiniCluster（JobCli job 模式），heap=2560m",
+      "cmd": "java -XX:ActiveProcessorCount=4 -Dlogback.configurationFile=/workspace/.local/logback-info.xml -Xms2560m -Xmx2560m -XX:MetaspaceSize=512m -XX:MaxMetaspaceSize=1g -XX:CompressedClassSpaceSize=512m -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -jar car-monit-flink/flink-trail-tools/target/flink-trail-tools-1.0.0.jar job --kafka-bootstrap=127.0.0.1:9092 --kafka-topic=device-raw-data --group-id=flink-trail-opt3-v19-mappredelete --startup-mode=latest --restore-savepoint= --trail.lookup.entime.window.days=0 --jdbc-url='jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&reWriteBatchedInserts=true' --jdbc-user=postgres --jdbc-password=pg-test-2026 --schema=jl_data01 --parallelism=4 --checkpoint-dir=file:///workspace/.local/flink-ckpt --job.checkpoint.interval.ms=60000 --redis.enabled=false --sink.outbox.enabled=false --sink.raw.archive.enabled=false --jdbc.batch.size=4000 --jdbc.flush.interval.ms=3000 --sink.raw.native-bulk.enabled=true --sink.raw.native-bulk.chunk-rows=500 --sink.raw.predelete.enabled=false --trail.state.cleanup-closed.enabled=true --trail.close.debounce.ms=0 --trail.split.idle-close.ms=30000 --trail.publish.idle.ms=45000 --trail.publish.interval.ms=45000 --trail.dedup.ttl.ms=1800000 --sink.trail.sql.chunk.size=500",
+      "jobcli_effective_config": {
+        "sink.outbox.enabled": "false",
+        "sink.reject.dlq.enabled": "true",
+        "dictionary.db.enabled": "true",
+        "kafka.topic.raw": "device-raw-data",
+        "sink.circuit.reject-ratio": "0.5",
+        "sink.trail.delete.window.hours": "192",
+        "redis.port": "6379",
+        "jdbc.url": "jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&reWriteBatchedInserts=true",
+        "sink.raw.native-bulk.chunk-rows": "500",
+        "kafka.bootstrap.servers": "127.0.0.1:9092",
+        "sink.circuit.min-events": "200",
+        "jdbc.schema": "jl_data01",
+        "job.checkpoint.interval.ms": "60000",
+        "job.parallelism": "4",
+        "sink.raw.enabled": "true",
+        "job.restart.max-attempts": "10",
+        "job.restart.delay.ms": "10000",
+        "kafka.startup.mode": "latest",
+        "trail.publish.interval.ms": "45000",
+        "job.checkpoint.timeout.ms": "600000",
+        "sink.raw.native-bulk.enabled": "true",
+        "sink.raw.archive.enabled": "false",
+        "redis.host": "127.0.0.1",
+        "kafka.group.id": "flink-trail-opt3-v19-mappredelete",
+        "sink.circuit.window": "1000",
+        "trail.dedup.max-per-key": "20000",
+        "trail.split.close-on-exit": "true",
+        "dictionary.file": "",
+        "job.state.backend": "hashmap",
+        "trail.max.points": "5000",
+        "jdbc.password": "******",
+        "job.state.ttl.days": "30",
+        "kafka.topic.dlq": "trail-invalid-dlq",
+        "job.checkpoint.dir": "file:///workspace/.local/flink-ckpt",
+        "trail.split.gap.ms": "604800000",
+        "kafka.topic.version": "trail-version-events",
+        "jdbc.flush.interval.ms": "3000",
+        "jdbc.batch.size": "4000",
+        "trail.split.idle-close.ms": "30000",
+        "redis.password": "",
+        "trail.state.cleanup-closed.enabled": "true",
+        "redis.ttl.seconds": "604800",
+        "trail.type.policy": "cross-province",
+        "sink.raw.predelete.enabled": "false",
+        "sink.trail.v3.enabled": "false",
+        "sink.trail.sql.chunk.size": "500",
+        "job.checkpoint.min-pause.ms": "30000",
+        "jdbc.username": "postgres",
+        "sink.circuit.enabled": "true",
+        "trail.publish.idle.ms": "45000",
+        "redis.enabled": "false",
+        "job.watermark.seconds": "60",
+        "trail.type.home-province": "36",
+        "trail.plate.key-with-color": "false",
+        "sink.trail.v3.table": "zdata_trail_fitting_v3",
+        "trail.split.max-duration.ms": "604800000",
+        "trail.split.reopen-window.ms": "7200000",
+        "kafka.topic.late": "trail-late-events",
+        "job.watermark.idleness.seconds": "30",
+        "trail.dedup.ttl.ms": "1800000"
+      }
+    },
+    "simulator_producer": {
+      "running": "压测阶段运行（produce_done=158.6s 后退出）",
+      "cmd": "java -XX:ActiveProcessorCount=4 -Xms256m -Xmx512m -jar car-monit-flink/flink-trail-simulator/target/flink-trail-simulator-1.0.0.jar --mode=produce --bootstrap=127.0.0.1:9092 --topic=device-raw-data --rate=5000 --duration=300 --trips=200000 --seed=20261260 --time-scale=600 --dup-rate=0 --late-rate=0 --vehicle-pool=300000 --max-active-trips=500000 --tick-ms=5 --drain-seconds=90 --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user=postgres --jdbc-password=pg-test-2026 --schema=jl_data01",
+      "producer_config": {
+        "acks": "-1",
+        "batch.size": "65536",
+        "buffer.memory": "67108864",
+        "compression.type": "lz4",
+        "enable.idempotence": "true",
+        "linger.ms": "5",
+        "max.in.flight.requests.per.connection": "5",
+        "retries": "2147483647"
+      }
+    }
+  },
+  "services_stopped_during_run16_full_startup_commands_for_prod_reference": {
+    "search-sync": {
+      "running": false,
+      "evidence": "2026-12-31 15:51:15（未在消费）",
+      "cmd": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java -XX:ActiveProcessorCount=2 -Xms128m -Xmx640m -cp /workspace/car-monit-api/car-monit-flink/flink-trail-tools/target/flink-trail-tools-1.0.0.jar:/workspace/car-monit-api/car-monit-flink/flink-trail-search-sync/target/flink-trail-search-sync-1.0.0.jar com.ruoyi.flink.sync.SearchSyncJob --bootstrap-servers 127.0.0.1:9092 --topics search-sync-v2-flow,search-sync-v2-fee,search-sync-v2-trail --group flink-search-sync-prod-final --es http://127.0.0.1:9200 --dlq-topic search-sync-v2-dlq --jdbc-url jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user postgres --jdbc-password pg-test-2026 --schema jl_data01 --checkpoint-ms 30000 --sink-parallelism 2"
+    },
+    "cdc": {
+      "running": false,
+      "evidence": "2026-12-31 15:51:15（Run16 17:56 前 2 小时未写日志）",
+      "cmd": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java -Dlogback.configurationFile=/workspace/.local/prod-restore/logback-cdc-info.xml -XX:ActiveProcessorCount=2 -Xms64m -Xmx512m -jar /workspace/car-monit-api/car-monit-flink/flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar --mode=cdc --bootstrap-servers=127.0.0.1:9092 --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user=postgres --jdbc-password=pg-test-2026 --schema=jl_data01 --slot=car_monit_search_sync_v2 --publication=search_sync_v2_pub --offset-file=/workspace/.local/prod-restore/cdc-offsets-<new>.dat --metrics-port=18081"
+    },
+    "outbox-relay": {
+      "running": false,
+      "evidence": "2026-12-31 17:32:33（Run14 17:35 前已停，与 outbox.enabled=false 一致）",
+      "cmd": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java -XX:ActiveProcessorCount=1 -Xms64m -Xmx256m -jar /workspace/car-monit-api/car-monit-flink/flink-trail-cdc/target/flink-trail-cdc-1.0.0.jar --mode=outbox --bootstrap-servers=127.0.0.1:9092 --jdbc-url=jdbc:postgresql://127.0.0.1:5433/traffic --jdbc-user=postgres --jdbc-password=pg-test-2026 --schema=jl_data01 --batch=200 --metrics-port=18082"
+    },
+    "api-9902": {
+      "running": false,
+      "env": "SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL=jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=jl_data01&stringtype=unspecified&options=-c%20statement_timeout%3D30000 SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=postgres SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD=pg-test-2026 TRAFFIC_INTERNAL_TOKEN=cmt-internal-token-2026-opt2 SUSPICIOUS_SYNC_SECRET=cmt-suspicious-secret-2026-opt2 SYSBASE_URL=http://127.0.0.1:9989 TRAFFIC_AUTH_ENABLED=false TRAFFIC_SYNC_ENABLED=false",
+      "cmd": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xms256m -Xmx640m -jar /workspace/car-monit-api/pro-business-api/target/pro-business-api-1.0.jar --server.port=9902"
+    },
+    "backend-9989": {
+      "running": false,
+      "env": "SPRING_DATASOURCE_DRUID_MASTER_URL=jdbc:postgresql://127.0.0.1:5433/traffic?currentSchema=carmonit&stringtype=unspecified&ApplicationName=carmonit-backend SPRING_DATASOURCE_DRUID_MASTER_USERNAME=postgres SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=pg-test-2026 REDIS_HOST=127.0.0.1 REDIS_PORT=6379 JWT_SECRET=cmt-jwt-secret-2026-opt2-0123456789abcdef VEHICLE_MONITOR_BASE_URL=http://127.0.0.1:9902 TRAFFIC_INTERNAL_TOKEN=cmt-internal-token-2026-opt2 SUSPICIOUS_SYNC_SECRET=cmt-suspicious-secret-2026-opt2 EXPORT_DOWNLOAD_SECRET=cmt-export-download-secret-2026-opt2-abcdef RUOYI_PROFILE=/tmp/ruoyi-upload",
+      "cwd": "/workspace/car-monit-backend",
+      "cmd": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xms256m -Xmx640m -jar /workspace/car-monit-backend/ruoyi-admin/target/ruoyi-admin.jar --server.port=9989"
+    },
+    "front-8080": {
+      "running": false,
+      "env": "NODE_ENV=development BROWSER=none VUE_APP_PROXY_TARGET=http://127.0.0.1:9989 NODE_OPTIONS=\"--max-old-space-size=768 --openssl-legacy-provider\"",
+      "cwd": "/workspace/car-monit-front-new",
+      "cmd": "/usr/bin/node node_modules/@vue/cli-service/bin/vue-cli-service.js serve --port 8080"
+    }
+  },
+  "important_caveats": [
+    "Run 16 baseline.trail_rows=682：trail 分区表内无 50M legacy 数据。若挂载 p202509/10/11（50,000,000 行），lookup_window_days=0 的 cid 回查扫这 3 个索引会拖垮压测（2027-01-01 12:37 已实测复现卡死+心跳超时+虚机重启）。",
+    "Run 16 压测口径：26_clean_bench_env.sh 清非 legacy 数据；duration=300、drain-seconds=90、seed=20261260、debounce=0、lookup_window_days=0、ckpt=60s。今天早前 40/41 号参数不同不可直接比。",
+    "Kafka 端口通过 --network host 监听 127.0.0.1:9092；PG 映射 -p 5433:5432；ES/Redis 亦 --network host。"
+  ]
+}

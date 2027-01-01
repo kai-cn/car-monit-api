@@ -1,0 +1,109 @@
+{
+  "schema_version": "sandbox-bench/v1",
+  "collected_at": "2027-01-01 14:06:22 +0800",
+  "environment": {
+    "hostname": "7d189faad2bb",
+    "kernel": "6.6.117-45.11.6.tl4.x86_64",
+    "os": "Linux-6.6.117-45.11.6.tl4.x86_64-x86_64-with-glibc2.39",
+    "python": "3.11.1",
+    "host_logical_cpus_from_os_cpu_count": 32,
+    "cgroup_effective_cpu_cores": 4.0,
+    "cgroup_cpu_max_raw": "400000 100000",
+    "cpuset_effective": "0-31",
+    "host_mem_total_kb_from_proc_meminfo": null,
+    "cgroup_memory_max_bytes": 8589934592,
+    "cgroup_memory_max_gib": 8.0,
+    "cgroup_memory_current_gib_at_start": 3.248,
+    "swap_max": "8589934592",
+    "disk_target": "overlay",
+    "disk_fs_free_mb": 239324,
+    "vm_overcommit_memory": "1",
+    "vm_dirty_ratio": "40",
+    "vm_dirty_background_ratio": "10"
+  },
+  "cpu": {
+    "single_thread_sha256": {
+      "wall_s": 5.0,
+      "sha256_ops": 16058000,
+      "sha256_ops_per_s": 3211481
+    },
+    "multi_thread_sha256": {
+      "workers": 4,
+      "wall_s": 7.008,
+      "sha256_ops_per_s_total": 12868923,
+      "per_worker_ops_per_s": 3217231,
+      "cpu_usage_during_bench": {
+        "cpu_usage_usec_delta": 28051148,
+        "cpu_user_usec_delta": 28051149,
+        "cpu_system_usec_delta": 0,
+        "cpu_throttled_usec_delta": 314958,
+        "cpu_cores_avg": 4.003,
+        "cpu_nr_throttled_delta": 66,
+        "mem_events_max_delta": 0,
+        "mem_events_high_delta": 0,
+        "mem_events_oom_kill_delta": 0,
+        "mem_events_oom_delta": 0,
+        "mem_pgscan_direct_delta": 0
+      }
+    }
+  },
+  "memory_bandwidth": {
+    "buffer_mb_per_array": 512,
+    "total_working_set_mb": 1024,
+    "memcpy_gib_per_s": 17.98,
+    "iter_times_s": [
+      27.81,
+      27.58,
+      27.81,
+      28.22,
+      28.26
+    ]
+  },
+  "disk_io": {
+    "seq_write_buffered_mib_s": 4091.19,
+    "seq_write_with_fsync_mib_s": 427.04,
+    "final_fsync_s": 1.074,
+    "seq_cold_read_mib_s": 1407.45,
+    "seq_warm_cached_read_mib_s": 6262.76,
+    "rand_4k_cold_read": {
+      "iops_incl_fadvise": 953,
+      "lat_ms_p50": 1.049,
+      "lat_ms_p95": 1.084,
+      "lat_ms_p99": 1.101
+    },
+    "fsync_4k_write_test": {
+      "ops": 200,
+      "fsync_ms_avg": 5.139,
+      "fsync_ms_p50": 5.109,
+      "fsync_ms_p95": 5.256,
+      "fsync_ms_p99": 7.992,
+      "effective_wal_fsync_ops_per_s": 194.6
+    },
+    "sync_all_duration_s": 0.115,
+    "test_dir": "/workspace/.local/sandbox_io_bench",
+    "seq_size_mb": 512
+  },
+  "postgres_probe": {
+    "ok": true,
+    "select1_rtt_ms_avg": 34.27,
+    "slots_total_active": "0/0"
+  },
+  "pressure_summary_during_bench": {
+    "cpu_usage_usec_delta": 36358183,
+    "cpu_user_usec_delta": 34806452,
+    "cpu_system_usec_delta": 1551731,
+    "cpu_throttled_usec_delta": 4283625,
+    "cpu_cores_avg": 1.408,
+    "cpu_nr_throttled_delta": 68,
+    "mem_events_max_delta": 0,
+    "mem_events_high_delta": 0,
+    "mem_events_oom_kill_delta": 0,
+    "mem_events_oom_delta": 0,
+    "mem_pgscan_direct_delta": 0
+  },
+  "notes": [
+    "host os.cpu_count / MemTotal 为宿主视图，本沙箱真实配额看 cgroup_effective_cpu_cores 与 cgroup_memory_max_gib。",
+    "cpu_throttled_usec_delta 为线程级累计节流时间；判断 CPU 是否顶满优先看 cpu_cores_avg（接近 cgroup_effective_cpu_cores 即满核）。",
+    "mem_events_max_delta 若持续大于 0，说明压测内存超过 cgroup memory.max 触发回收，是 Kafka/Flink 心跳超时与虚机重启的前兆，应调低内存预算。"
+  ]
+}

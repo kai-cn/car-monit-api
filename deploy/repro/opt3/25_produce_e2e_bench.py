@@ -36,7 +36,8 @@ TABLES = [
     "ods_cxzt_fwqclls",
 ]
 
-PG_ENV = dict(os.environ, PGPASSWORD="pg-test-2026")
+PG_ENV = dict(os.environ, PGPASSWORD="pg-test-2026",
+              PGOPTIONS="-c statement_timeout=10000 -c lock_timeout=5000")
 N_INS_SUM = "+".join([f"COALESCE(n_tup_ins,0)" for _ in range(1)])
 N_INS_SQL = "+".join([
     f"(SELECT COALESCE(n_tup_ins,0) FROM pg_stat_user_tables WHERE schemaname='jl_data01' AND relname='{t}')"
@@ -48,10 +49,21 @@ OUTBOX_PEND_SQL = "(SELECT count(*) FROM jl_data01.search_sync_outbox WHERE stat
 
 
 def psql_scalar(sql: str) -> str:
-    return subprocess.check_output(
-        ["psql", "-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "traffic", "-At", "-c", sql],
-        env=PG_ENV, text=True, stderr=subprocess.DEVNULL,
-    ).strip()
+    """带 statement_timeout 与子进程硬超时的重试执行；瞬时失败绝不无限挂死主采样循环。"""
+    last_err = ""
+    for attempt in range(4):
+        try:
+            r = subprocess.run(
+                ["psql", "-X", "-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "traffic", "-At", "-c", sql],
+                env=PG_ENV, text=True, capture_output=True, timeout=15,
+            )
+            if r.returncode == 0:
+                return r.stdout.strip()
+            last_err = r.stderr[:200]
+        except Exception as e:
+            last_err = str(e)
+        time.sleep(1.5)
+    raise RuntimeError(f"psql failed after 4 retries: {sql[:80]} err={last_err}")
 
 
 def psql_ints(sql: str):
@@ -166,6 +178,9 @@ def main():
     prod_end = None
     stable = 0
     idx = 0
+    last_vals = [base_ins, base_anc, base_ob]
+    last_kafka_end = -1
+    kafka_every = int(os.environ.get("P_KAFKA_EVERY", "12"))  # 默认每 12 次采样查一次 Kafka 位点，避免每 5s fork 一个 Java 客户端
     with open(log_path, "w") as lf:
         p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)
         while True:
@@ -174,16 +189,29 @@ def main():
             alive = p.poll() is None
             if not alive and prod_end is None:
                 prod_end = round(time.monotonic() - t0, 1)
-            cur_ins = psql_ints(f"SELECT {N_INS_SQL}")[0]
-            if anchor_fast:
-                cur_anc = base_anc + (psql_ints(f"SELECT {ANC_INS_SQL}")[0] - base_anc_stat)
-            else:
-                cur_anc = psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_cid_anchor")[0]
-            ob_pend = psql_ints(f"SELECT {OUTBOX_PEND_SQL}")[0]
+            qerr = None
+            try:
+                cur_ins = psql_ints(f"SELECT {N_INS_SQL}")[0]
+                if anchor_fast:
+                    cur_anc = base_anc + (psql_ints(f"SELECT {ANC_INS_SQL}")[0] - base_anc_stat)
+                else:
+                    cur_anc = psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_cid_anchor")[0]
+                ob_pend = psql_ints(f"SELECT {OUTBOX_PEND_SQL}")[0]
+                last_vals = [cur_ins, cur_anc, ob_pend]
+            except Exception as e:
+                cur_ins, cur_anc, ob_pend = last_vals
+                qerr = str(e)[:120]
             ods_exact = None
             if ods_every > 0 and (idx % ods_every == 0 or not alive):
-                ods_exact = psql_ints(f"SELECT {ODS_COUNT_SQL}")[0]
+                try:
+                    ods_exact = psql_ints(f"SELECT {ODS_COUNT_SQL}")[0]
+                except Exception:
+                    ods_exact = None
             _, rss_mb = find_flink_pid()
+            if kafka_every > 0 and (idx % kafka_every == 1 or not alive):
+                kval = kafka_end_offsets_sum(topic)
+                if kval >= 0:
+                    last_kafka_end = kval
             s = {
                 "t_s": round(time.monotonic() - t0, 1),
                 "prod_alive": alive,
@@ -194,10 +222,12 @@ def main():
                 "flink_rss_mb": rss_mb,
                 "cgroup_gb": cgroup_gb(),
                 "oom_kill": oom_kill_count(),
-                "kafka_end_sum": kafka_end_offsets_sum(topic),
+                "kafka_end_sum": last_kafka_end,
                 "cpu_usage_usec": cpu_stat()[0],
                 "cpu_throttled_usec": cpu_stat()[1],
             }
+            if qerr:
+                s["sample_query_error"] = qerr
             samples.append(s)
             print(s, flush=True)
             if not alive:
@@ -213,25 +243,39 @@ def main():
                     stable = 0
                 if s["t_s"] - prod_end > catchup_max_s:
                     break
-        rc = p.wait()
+        try:
+            rc = p.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            rc = p.wait(timeout=10)
 
     summary_lines = [l for l in open(log_path, errors="ignore").read().splitlines() if "模拟结束:" in l]
-    final_trail = psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_fitting")[0]
-    final_ods_exact = psql_ints(f"SELECT {ODS_COUNT_SQL}")[0]
+    final_qerr = None
+    try:
+        final_trail = psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_fitting")[0]
+        final_ods_exact = psql_ints(f"SELECT {ODS_COUNT_SQL}")[0]
+        final_anc = psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_cid_anchor")[0]
+    except Exception as e:
+        final_qerr = str(e)[:150]
+        final_anc = (base_anc + (samples[-1]["anchors_delta"] if samples else 0))
+        final_ods_exact = base_ods_exact + (samples[-1]["ods_ins_delta"] if samples else 0)
+        final_trail = base_trail + (final_anc - base_anc)
     t_catchup_end = round(time.monotonic() - t0, 1)
     result = {
-        "params": {"rate": rate, "trips": trips, "duration": duration, "seed": seed, "topic": topic, "group": group},
+        "params": {"rate": rate, "trips": trips, "duration": duration, "seed": seed, "topic": topic, "group": group,
+                   "ods_every": ods_every, "prod_heap": prod_heap},
         "baseline": {"ods_ins": base_ins, "anchors": base_anc, "outbox_pend": base_ob,
                      "trail_rows": base_trail, "ods_exact": base_ods_exact},
         "produce_done_s": prod_end,
         "catchup_done_s": t_catchup_end,
         "producer_rc": rc,
         "produce_summary": summary_lines[-1] if summary_lines else None,
+        "final_query_error": final_qerr,
         "final": {
             "ods_ins_delta": samples[-1]["ods_ins_delta"] if samples else 0,
             "ods_exact_delta": final_ods_exact - base_ods_exact,
             "ods_exact_total": final_ods_exact,
-            "anchors_delta": (psql_ints("SELECT count(*) FROM jl_data01.zdata_trail_cid_anchor")[0] - base_anc),
+            "anchors_delta": (final_anc - base_anc),
             "trail_rows_delta_vs_682": final_trail - BASELINE_TRAILS,
             "outbox_pend": samples[-1]["outbox_pend"] if samples else 0,
         },
