@@ -114,7 +114,6 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
             }
             clusterClient = RedisClusterClient.create(uris);
             clusterConnection = clusterClient.connect();
-            commands = clusterConnection.sync();
         } else if (useSentinel) {
             RedisURI sentinelUri = buildSentinelUri(sentinelMaster, sentinelNodes, password);
             redisClient = RedisClient.create();
@@ -213,10 +212,13 @@ public class RedisLiveTrailSink implements Sink<TrailFittingRow>, SinkWriter<Tra
 
         for (int attempt = 0; attempt < 3; attempt++) {
             try {
-                Long result = commands.eval(CAS_SCRIPT, ScriptOutputType.INTEGER,
-                        new String[]{key, activeKey},
-                        Json.write(value), String.valueOf(value.get("version")),
-                        String.valueOf(ttl));
+                // Cluster 与单机/Sentinel 的命令接口类型不同（RedisAdvancedClusterCommands 不继承 RedisCommands），分别调用
+                String script = CAS_SCRIPT;
+                String[] keys = new String[]{key, activeKey};
+                String[] args = new String[]{Json.write(value), String.valueOf(value.get("version")), String.valueOf(ttl)};
+                Long result = clusterConnection != null
+                        ? clusterConnection.sync().eval(script, ScriptOutputType.INTEGER, keys, args)
+                        : commands.eval(script, ScriptOutputType.INTEGER, keys, args);
                 if (Long.valueOf(0L).equals(result)) {
                     rejected.inc();
                 } else {
