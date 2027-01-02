@@ -1,0 +1,6 @@
+Finalize Aggregate
+  ->  Gather
+        Workers Planned: 2
+        ->  Partial Aggregate
+              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t
+                    Filter: ((snapshottime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 23:59:59'::timestamp without time zone))

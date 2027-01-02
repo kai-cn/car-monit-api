@@ -1,0 +1,3 @@
+Aggregate
+  ->  Index Only Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t
+        Index Cond: ((snapshottime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-25 00:22:30'::timestamp without time zone))

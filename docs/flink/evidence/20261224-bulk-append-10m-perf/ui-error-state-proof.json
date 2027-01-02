@@ -1,0 +1,7 @@
+{
+  "toasts": [
+    "数据服务暂不可用(TIMEOUT)，请稍后重试"
+  ],
+  "loadingMaskVisible": true,
+  "pageLoadingFlag": true
+}

@@ -1,0 +1,19 @@
+Finalize Aggregate
+  ->  Gather
+        Workers Planned: 2
+        ->  Partial Aggregate
+              ->  Hash Join
+                    Hash Cond: ((t.gantryid)::text = (g.gantry_code)::text)
+                    ->  Parallel Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 t
+                          Recheck Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))
+                          ->  Bitmap Index Scan on idx_fee_records_transtime
+                                Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))
+                    ->  Hash
+                          ->  Bitmap Heap Scan on ods_szdn_gantry g
+                                Recheck Cond: (((gantry_code)::text = 'G00603600100040010'::text) OR ((gantry_code)::text = 'G00603600400350010'::text))
+                                Filter: (((section_code)::text = '200R60001'::text) OR ((section_code)::text = '200R60004'::text))
+                                ->  BitmapOr
+                                      ->  Bitmap Index Scan on uq_gantry_code
+                                            Index Cond: ((gantry_code)::text = 'G00603600100040010'::text)
+                                      ->  Bitmap Index Scan on uq_gantry_code
+                                            Index Cond: ((gantry_code)::text = 'G00603600400350010'::text)

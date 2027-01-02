@@ -1,0 +1,10 @@
+Limit
+  ->  Nested Loop
+        ->  Index Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t
+              Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))
+        ->  Memoize
+              Cache Key: t.gantryid
+              Cache Mode: logical
+              ->  Index Scan using uq_gantry_code on ods_szdn_gantry g
+                    Index Cond: ((gantry_code)::text = (t.gantryid)::text)
+                    Filter: ((((section_code)::text = '200R60001'::text) OR ((section_code)::text = '200R60004'::text)) AND (((gantry_code)::text = 'G00603600100040010'::text) OR ((gantry_code)::text = 'G00603600400350010'::text)))

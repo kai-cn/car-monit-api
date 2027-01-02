@@ -1,0 +1,9 @@
+Aggregate
+  ->  Nested Loop
+        ->  Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 t
+              Recheck Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))
+              Filter: (((vehicleplate)::text ~~ '%湘GPKZ%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))
+              ->  Bitmap Index Scan on idx_fee_records_transtime
+                    Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))
+        ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g
+              Index Cond: (gantry_code = 'G00603600100040010'::text)

@@ -1,0 +1,7 @@
+Limit
+  ->  Gather Merge
+        Workers Planned: 2
+        ->  Sort
+              Sort Key: snapshottime DESC
+              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t
+                    Filter: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 13:00:00'::timestamp without time zone) AND (((sectioncode)::text = '200R60001'::text) OR ((sectioncode)::text = '200R60004'::text)) AND (((gantrycode)::text = 'G00603600100040010'::text) OR ((gantrycode)::text = 'G00603600400350010'::text)))

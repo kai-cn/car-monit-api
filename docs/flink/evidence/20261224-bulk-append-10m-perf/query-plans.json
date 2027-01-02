@@ -1,0 +1,181 @@
+[
+  {
+    "case": "snap-S0-ui-default-day",
+    "sqlKind": "count",
+    "planRoot": [
+      "Aggregate",
+      "        Index Cond: ((snapshottime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+    ],
+    "plan": "Aggregate\n  ->  Index Only Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t\n        Index Cond: ((snapshottime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+  },
+  {
+    "case": "snap-S0-ui-default-day",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Sort Key: snapshottime DESC",
+      "              Index Cond: ((snapshottime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+    ],
+    "plan": "Limit\n  ->  Sort\n        Sort Key: snapshottime DESC\n        ->  Index Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t\n              Index Cond: ((snapshottime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+  },
+  {
+    "case": "snap-S1-fullday-time-only",
+    "sqlKind": "count",
+    "planRoot": [],
+    "plan": "Finalize Aggregate\n  ->  Gather\n        Workers Planned: 2\n        ->  Partial Aggregate\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+  },
+  {
+    "case": "snap-S1-fullday-time-only",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "              Sort Key: snapshottime DESC"
+    ],
+    "plan": "Limit\n  ->  Gather Merge\n        Workers Planned: 2\n        ->  Sort\n              Sort Key: snapshottime DESC\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+  },
+  {
+    "case": "snap-S2-1h-sec-gantry",
+    "sqlKind": "count",
+    "planRoot": [],
+    "plan": "Finalize Aggregate\n  ->  Gather\n        Workers Planned: 2\n        ->  Partial Aggregate\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 13:00:00'::timestamp without time zone) AND (((sectioncode)::text = '200R60001'::text) OR ((sectioncode)::text = '200R60004'::text)) AND (((gantrycode)::text = 'G00603600100040010'::text) OR ((gantrycode)::text = 'G00603600400350010'::text)))"
+  },
+  {
+    "case": "snap-S2-1h-sec-gantry",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "              Sort Key: snapshottime DESC"
+    ],
+    "plan": "Limit\n  ->  Gather Merge\n        Workers Planned: 2\n        ->  Sort\n              Sort Key: snapshottime DESC\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 13:00:00'::timestamp without time zone) AND (((sectioncode)::text = '200R60001'::text) OR ((sectioncode)::text = '200R60004'::text)) AND (((gantrycode)::text = 'G00603600100040010'::text) OR ((gantrycode)::text = 'G00603600400350010'::text)))"
+  },
+  {
+    "case": "snap-S3-day-plate-sec",
+    "sqlKind": "count",
+    "planRoot": [],
+    "plan": "Finalize Aggregate\n  ->  Gather\n        Workers Planned: 2\n        ->  Partial Aggregate\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 23:59:59'::timestamp without time zone) AND ((platenumber)::text ~~ '%湘GPKZAU%'::text) AND ((sectioncode)::text = '200R60001'::text))"
+  },
+  {
+    "case": "snap-S3-day-plate-sec",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "              Sort Key: snapshottime DESC"
+    ],
+    "plan": "Limit\n  ->  Gather Merge\n        Workers Planned: 2\n        ->  Sort\n              Sort Key: snapshottime DESC\n              ->  Parallel Seq Scan on ods_rt_szdn_snapshot_flow_addcode t\n                    Filter: ((snapshottime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 23:59:59'::timestamp without time zone) AND ((platenumber)::text ~~ '%湘GPKZAU%'::text) AND ((sectioncode)::text = '200R60001'::text))"
+  },
+  {
+    "case": "snap-S4-10m-gantry-plateprefix",
+    "sqlKind": "count",
+    "planRoot": [
+      "Aggregate",
+      "        Index Cond: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 12:10:00'::timestamp without time zone))"
+    ],
+    "plan": "Aggregate\n  ->  Index Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t\n        Index Cond: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 12:10:00'::timestamp without time zone))\n        Filter: (((platenumber)::text ~~ '%湘GPKZ%'::text) AND ((gantrycode)::text = 'G00603600100040010'::text))"
+  },
+  {
+    "case": "snap-S4-10m-gantry-plateprefix",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Sort Key: snapshottime DESC",
+      "              Index Cond: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 12:10:00'::timestamp without time zone))"
+    ],
+    "plan": "Limit\n  ->  Sort\n        Sort Key: snapshottime DESC\n        ->  Index Scan using idx_gantry_plate_time on ods_rt_szdn_snapshot_flow_addcode t\n              Index Cond: ((snapshottime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (snapshottime <= '2026-12-24 12:10:00'::timestamp without time zone))\n              Filter: (((platenumber)::text ~~ '%湘GPKZ%'::text) AND ((gantrycode)::text = 'G00603600100040010'::text))"
+  },
+  {
+    "case": "fee-F0-ui-default-day",
+    "sqlKind": "count",
+    "planRoot": [
+      "Aggregate",
+      "        Index Cond: ((transtime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+    ],
+    "plan": "Aggregate\n  ->  Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t\n        Index Cond: ((transtime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+  },
+  {
+    "case": "fee-F0-ui-default-day",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Index Cond: ((transtime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+    ],
+    "plan": "Limit\n  ->  Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t\n        Index Cond: ((transtime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-25 00:22:30'::timestamp without time zone))"
+  },
+  {
+    "case": "fee-F1-fullday-time-only",
+    "sqlKind": "count",
+    "planRoot": [
+      "                    Index Cond: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+    ],
+    "plan": "Finalize Aggregate\n  ->  Gather\n        Workers Planned: 2\n        ->  Partial Aggregate\n              ->  Parallel Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t\n                    Index Cond: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+  },
+  {
+    "case": "fee-F1-fullday-time-only",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Index Cond: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+    ],
+    "plan": "Limit\n  ->  Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t\n        Index Cond: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone))"
+  },
+  {
+    "case": "fee-F2-1h-sec-gantry",
+    "sqlKind": "count",
+    "planRoot": [
+      "                    Hash Cond: ((t.gantryid)::text = (g.gantry_code)::text)",
+      "                                Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))",
+      "                                            Index Cond: ((gantry_code)::text = 'G00603600100040010'::text)",
+      "                                            Index Cond: ((gantry_code)::text = 'G00603600400350010'::text)"
+    ],
+    "plan": "Finalize Aggregate\n  ->  Gather\n        Workers Planned: 2\n        ->  Partial Aggregate\n              ->  Hash Join\n                    Hash Cond: ((t.gantryid)::text = (g.gantry_code)::text)\n                    ->  Parallel Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 t\n                          Recheck Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))\n                          ->  Bitmap Index Scan on idx_fee_records_transtime\n                                Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))\n                    ->  Hash\n                          ->  Bitmap Heap Scan on ods_szdn_gantry g\n                                Recheck Cond: (((gantry_code)::text = 'G00603600100040010'::text) OR ((gantry_code)::text = 'G00603600400350010'::text))\n                                Filter: (((section_code)::text = '200R60001'::text) OR ((section_code)::text = '200R60004'::text))\n                                ->  BitmapOr\n                                      ->  Bitmap Index Scan on uq_gantry_code\n                                            Index Cond: ((gantry_code)::text = 'G00603600100040010'::text)\n                                      ->  Bitmap Index Scan on uq_gantry_code\n                                            Index Cond: ((gantry_code)::text = 'G00603600400350010'::text)"
+  },
+  {
+    "case": "fee-F2-1h-sec-gantry",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "              Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))",
+      "                    Index Cond: ((gantry_code)::text = (t.gantryid)::text)"
+    ],
+    "plan": "Limit\n  ->  Nested Loop\n        ->  Index Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t\n              Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 13:00:00'::timestamp without time zone))\n        ->  Memoize\n              Cache Key: t.gantryid\n              Cache Mode: logical\n              ->  Index Scan using uq_gantry_code on ods_szdn_gantry g\n                    Index Cond: ((gantry_code)::text = (t.gantryid)::text)\n                    Filter: ((((section_code)::text = '200R60001'::text) OR ((section_code)::text = '200R60004'::text)) AND (((gantry_code)::text = 'G00603600100040010'::text) OR ((gantry_code)::text = 'G00603600400350010'::text)))"
+  },
+  {
+    "case": "fee-F3-day-plate-gantry",
+    "sqlKind": "count",
+    "planRoot": [
+      "Aggregate",
+      "              Index Cond: (gantry_code = 'G00603600100040010'::text)"
+    ],
+    "plan": "Aggregate\n  ->  Nested Loop\n        ->  Gather\n              Workers Planned: 2\n              ->  Parallel Seq Scan on ods_lwzxsfsj_fee_records_01 t\n                    Filter: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone) AND ((vehicleplate)::text ~~ '%湘GPKZAU%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))\n        ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g\n              Index Cond: (gantry_code = 'G00603600100040010'::text)"
+  },
+  {
+    "case": "fee-F3-day-plate-gantry",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Sort Key: t.transtime DESC",
+      "                    Index Cond: (gantry_code = 'G00603600100040010'::text)"
+    ],
+    "plan": "Limit\n  ->  Sort\n        Sort Key: t.transtime DESC\n        ->  Nested Loop\n              ->  Gather\n                    Workers Planned: 2\n                    ->  Parallel Seq Scan on ods_lwzxsfsj_fee_records_01 t\n                          Filter: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone) AND ((vehicleplate)::text ~~ '%湘GPKZAU%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))\n              ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g\n                    Index Cond: (gantry_code = 'G00603600100040010'::text)"
+  },
+  {
+    "case": "fee-F4-10m-gantry-plateprefix",
+    "sqlKind": "count",
+    "planRoot": [
+      "Aggregate",
+      "                    Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))",
+      "              Index Cond: (gantry_code = 'G00603600100040010'::text)"
+    ],
+    "plan": "Aggregate\n  ->  Nested Loop\n        ->  Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 t\n              Recheck Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))\n              Filter: (((vehicleplate)::text ~~ '%湘GPKZ%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))\n              ->  Bitmap Index Scan on idx_fee_records_transtime\n                    Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))\n        ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g\n              Index Cond: (gantry_code = 'G00603600100040010'::text)"
+  },
+  {
+    "case": "fee-F4-10m-gantry-plateprefix",
+    "sqlKind": "page",
+    "planRoot": [
+      "Limit",
+      "        Sort Key: t.transtime DESC",
+      "                          Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))",
+      "                    Index Cond: (gantry_code = 'G00603600100040010'::text)"
+    ],
+    "plan": "Limit\n  ->  Sort\n        Sort Key: t.transtime DESC\n        ->  Nested Loop\n              ->  Bitmap Heap Scan on ods_lwzxsfsj_fee_records_01 t\n                    Recheck Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))\n                    Filter: (((vehicleplate)::text ~~ '%湘GPKZ%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))\n                    ->  Bitmap Index Scan on idx_fee_records_transtime\n                          Index Cond: ((transtime >= '2026-12-24 12:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 12:10:00'::timestamp without time zone))\n              ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g\n                    Index Cond: (gantry_code = 'G00603600100040010'::text)"
+  }
+]

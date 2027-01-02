@@ -1,0 +1,440 @@
+{
+  "phase": "after-ui",
+  "totalRowsNote": "jl_data01 snapshot ~10.05M / fee ~10.05M（另有在线 Flink 小幅增量）",
+  "cases": [
+    {
+      "key": "snap-S0-ui-default-day",
+      "menu": "门架牌识查询",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-25 00:00:00",
+        "applyTime2": "2026-12-25 00:22:30",
+        "sectionCode": [],
+        "code": []
+      },
+      "groundTruthCount": 44052,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7202.4,
+      "firstNetMs": 5353.2,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": true,
+        "paginationText": null
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-25%2000%3A00%3A00&applyTime2=2026-12-25%2000%3A22%3A30&type=2&platenumber=&vehicleplate=",
+          "status": 200,
+          "tEpoch": 1798129772.4461648,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 6
+    },
+    {
+      "key": "snap-S1-fullday-time-only",
+      "menu": "门架牌识查询",
+      "label": "完整日2026-12-24时间范围（仅时间）",
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": []
+      },
+      "groundTruthCount": 3390990,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7442.2,
+      "firstNetMs": 5617.2,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": true,
+        "paginationText": null
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2000%3A00%3A00&applyTime2=2026-12-24%2023%3A59%3A59&type=2&platenumber=&vehicleplate=",
+          "status": 200,
+          "tEpoch": 1798129814.3706274,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 6
+    },
+    {
+      "key": "snap-S2-1h-sec-gantry",
+      "menu": "门架牌识查询",
+      "label": "1小时时间窗+多路段(2)+多门架(2)",
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 13:00:00",
+        "sectionCode": [
+          "200R60001",
+          "200R60004"
+        ],
+        "code": [
+          "G00603600100040010",
+          "G00603600400350010"
+        ]
+      },
+      "groundTruthCount": 646,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7372.2,
+      "firstNetMs": 5470.4,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": true,
+        "paginationText": null
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2012%3A00%3A00&applyTime2=2026-12-24%2013%3A00%3A00&type=2&code=G00603600100040010%2CG00603600400350010&platenumber=&vehicleplate=&sectionCodeStr=200R60001%2C200R60004",
+          "status": 200,
+          "tEpoch": 1798129856.4214735,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 6
+    },
+    {
+      "key": "snap-S3-day-plate-sec",
+      "menu": "门架牌识查询",
+      "label": "全天时间+完整车牌模糊+路段",
+      "uiParams": {
+        "platenumber": "湘GPKZAU",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [
+          "200R60001"
+        ],
+        "code": []
+      },
+      "groundTruthCount": 10,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7415.9,
+      "firstNetMs": 5557.9,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": true,
+        "paginationText": null
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2000%3A00%3A00&applyTime2=2026-12-24%2023%3A59%3A59&type=2&platenumber=%E6%B9%98GPKZAU&vehicleplate=&sectionCodeStr=200R60001",
+          "status": 200,
+          "tEpoch": 1798129898.331912,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 6
+    },
+    {
+      "key": "snap-S4-10m-gantry-plateprefix",
+      "menu": "门架牌识查询",
+      "label": "10分钟窗+单门架+车牌片段",
+      "uiParams": {
+        "platenumber": "湘GPKZ",
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 12:10:00",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "groundTruthCount": 0,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7365.2,
+      "firstNetMs": 5508.1,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": true,
+        "paginationText": null
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2012%3A00%3A00&applyTime2=2026-12-24%2012%3A10%3A00&type=2&code=G00603600100040010&platenumber=%E6%B9%98GPKZ&vehicleplate=",
+          "status": 200,
+          "tEpoch": 1798129940.3797135,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 6
+    },
+    {
+      "key": "fee-F0-ui-default-day",
+      "menu": "门架交易查询",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-25 00:00:00",
+        "inApplyTime2": "2026-12-25 00:22:30",
+        "sectionCode": [],
+        "code": []
+      },
+      "groundTruthCount": 43694,
+      "outcome": "settled",
+      "uiObservedMs": 948.2,
+      "firstNetMs": 480.1,
+      "uiState": {
+        "total": 43694,
+        "listLen": 10,
+        "pageLoading": false,
+        "paginationText": "共 43694 条"
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=&inApplyTime1=2026-12-25%2000%3A00%3A00&inApplyTime2=2026-12-25%2000%3A22%3A30&type=2&platenumber=",
+          "status": 200,
+          "tEpoch": 1798129985.5255089,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 43694,
+          "rowsLen": 10
+        }
+      ],
+      "cooldownSec": 0,
+      "cancelledLingeringPgQueries": 0
+    },
+    {
+      "key": "fee-F1-fullday-time-only",
+      "menu": "门架交易查询",
+      "label": "完整日2026-12-24交易时间范围（仅时间）",
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": []
+      },
+      "groundTruthCount": 3385305,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7156.1,
+      "firstNetMs": 5300.8,
+      "uiState": {
+        "total": 43694,
+        "listLen": 10,
+        "pageLoading": true,
+        "paginationText": "共 43694 条"
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=&inApplyTime1=2026-12-24%2000%3A00%3A00&inApplyTime2=2026-12-24%2023%3A59%3A59&type=2&platenumber=",
+          "status": 200,
+          "tEpoch": 1798129991.3855076,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 0
+    },
+    {
+      "key": "fee-F2-1h-sec-gantry",
+      "menu": "门架交易查询",
+      "label": "1小时交易窗+多路段(2)+多门架(2)",
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 13:00:00",
+        "sectionCode": [
+          "200R60001",
+          "200R60004"
+        ],
+        "code": [
+          "G00603600100040010",
+          "G00603600400350010"
+        ]
+      },
+      "groundTruthCount": 672,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7165.9,
+      "firstNetMs": 5305.9,
+      "uiState": {
+        "total": 43694,
+        "listLen": 10,
+        "pageLoading": true,
+        "paginationText": "共 43694 条"
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=&inApplyTime1=2026-12-24%2012%3A00%3A00&inApplyTime2=2026-12-24%2013%3A00%3A00&type=2&code=G00603600100040010%2CG00603600400350010&platenumber=&sectionCodeStr=200R60001%2C200R60004",
+          "status": 200,
+          "tEpoch": 1798130032.7886055,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 0
+    },
+    {
+      "key": "fee-F3-day-plate-gantry",
+      "menu": "门架交易查询",
+      "label": "全天交易时间+完整车牌模糊+门架",
+      "uiParams": {
+        "vehicleplate": "湘GPKZAU",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "groundTruthCount": 0,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7614.7,
+      "firstNetMs": 5753.9,
+      "uiState": {
+        "total": 43694,
+        "listLen": 10,
+        "pageLoading": true,
+        "paginationText": "共 43694 条"
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=%E6%B9%98GPKZAU&inApplyTime1=2026-12-24%2000%3A00%3A00&inApplyTime2=2026-12-24%2023%3A59%3A59&type=2&code=G00603600100040010&platenumber=",
+          "status": 200,
+          "tEpoch": 1798130074.7241228,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 3
+    },
+    {
+      "key": "fee-F4-10m-gantry-plateprefix",
+      "menu": "门架交易查询",
+      "label": "10分钟交易窗+单门架+车牌片段",
+      "uiParams": {
+        "vehicleplate": "湘GPKZ",
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 12:10:00",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "groundTruthCount": 0,
+      "outcome": "business-error-returned",
+      "uiObservedMs": 7248.3,
+      "firstNetMs": 5387.2,
+      "uiState": {
+        "total": 43694,
+        "listLen": 10,
+        "pageLoading": true,
+        "paginationText": "共 43694 条"
+      },
+      "toasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=%E6%B9%98GPKZ&inApplyTime1=2026-12-24%2012%3A00%3A00&inApplyTime2=2026-12-24%2012%3A10%3A00&type=2&code=G00603600100040010&platenumber=",
+          "status": 200,
+          "tEpoch": 1798130116.5597522,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "cooldownSec": 33,
+      "cancelledLingeringPgQueries": 0
+    }
+  ],
+  "pageErrors": [
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error",
+    "error"
+  ],
+  "rapidClicks": [
+    {
+      "click": 1,
+      "wallMs": 20056.3,
+      "code": null,
+      "msg": null
+    },
+    {
+      "click": 2,
+      "wallMs": 537.0,
+      "code": 503,
+      "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试"
+    },
+    {
+      "click": 3,
+      "wallMs": 531.0,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试"
+    },
+    {
+      "click": 4,
+      "wallMs": 532.0,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试"
+    },
+    {
+      "click": 5,
+      "wallMs": 532.0,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试"
+    },
+    {
+      "click": 6,
+      "wallMs": 532.0,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试"
+    }
+  ]
+}

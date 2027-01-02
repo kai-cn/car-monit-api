@@ -1,0 +1,328 @@
+{
+  "phase": "baseline",
+  "context": {
+    "secs": [
+      "200R45005",
+      "200R35005"
+    ],
+    "gantryCodes": [
+      "G00453600500531010",
+      "G00353600500491010"
+    ],
+    "plate": "皖IN5JRQ",
+    "dayStart": "2026-12-24 00:00:00",
+    "now": "2026-12-24 23:48:36",
+    "hourAgo": "2026-12-24 22:48:36"
+  },
+  "cases": [
+    {
+      "key": "snap-S1-time-only",
+      "page": "snapshotflow",
+      "label": "仅时间范围（当天00:00至当前）",
+      "params": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [],
+        "code": []
+      },
+      "firstNetMs": 177.3,
+      "uiSettledMs": 433.8,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 26438,
+        "listLen": 10,
+        "pageLoading": false,
+        "paginationText": "共 26438 条"
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2000%3A00%3A00&applyTime2=2026-12-24%2023%3A48%3A36&type=2&platenumber=&vehicleplate=",
+          "status": 200,
+          "tEpoch": 1798127325.6431048,
+          "tBodyMs": 104.3858528137207,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 26438,
+          "rowsLen": 10
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "snap-S2-time-sec-gantry",
+      "page": "snapshotflow",
+      "label": "时间窗+多路段+多门架",
+      "params": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [
+          "200R45005",
+          "200R35005"
+        ],
+        "code": [
+          "G00453600500531010",
+          "G00353600500491010"
+        ]
+      },
+      "firstNetMs": 143.4,
+      "uiSettledMs": 399.3,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 926,
+        "listLen": 10,
+        "pageLoading": false,
+        "paginationText": "共 926 条"
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2000%3A00%3A00&applyTime2=2026-12-24%2023%3A48%3A36&type=2&code=G00453600500531010%2CG00353600500491010&platenumber=&vehicleplate=&sectionCodeStr=200R45005%2C200R35005",
+          "status": 200,
+          "tEpoch": 1798127326.6867197,
+          "tBodyMs": 103.71780395507812,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 926,
+          "rowsLen": 10
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "snap-S3-exact-plate-sec",
+      "page": "snapshotflow",
+      "label": "时间窗+完整车牌+路段",
+      "params": {
+        "platenumber": "皖IN5JRQ",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [
+          "200R45005"
+        ],
+        "code": []
+      },
+      "firstNetMs": 146.6,
+      "uiSettledMs": 607.6,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": false,
+        "paginationText": null
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2000%3A00%3A00&applyTime2=2026-12-24%2023%3A48%3A36&type=2&platenumber=%E7%9A%96IN5JRQ&vehicleplate=&sectionCodeStr=200R45005",
+          "status": 200,
+          "tEpoch": 1798127327.7016242,
+          "tBodyMs": 102.6301383972168,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "snap-S4-1h-partial-plate-gantry",
+      "page": "snapshotflow",
+      "label": "近1小时+车牌片段+门架",
+      "params": {
+        "platenumber": "皖IN5J",
+        "applyTime1": "2026-12-24 22:48:36",
+        "applyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [],
+        "code": [
+          "G00453600500531010"
+        ]
+      },
+      "firstNetMs": 135.0,
+      "uiSettledMs": 595.9,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": false,
+        "paginationText": null
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/snapshotflow/list?pageNum=1&pageSize=10&applyTime1=2026-12-24%2022%3A48%3A36&applyTime2=2026-12-24%2023%3A48%3A36&type=2&code=G00453600500531010&platenumber=%E7%9A%96IN5J&vehicleplate=",
+          "status": 200,
+          "tEpoch": 1798127328.8996928,
+          "tBodyMs": 102.53691673278809,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "fee-F1-time-only",
+      "page": "feerecords",
+      "label": "仅交易时间范围（当天00:00至当前）",
+      "params": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [],
+        "code": []
+      },
+      "firstNetMs": 151.0,
+      "uiSettledMs": 612.2,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 22692,
+        "listLen": 10,
+        "pageLoading": false,
+        "paginationText": "共 22692 条"
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=&inApplyTime1=2026-12-24%2000%3A00%3A00&inApplyTime2=2026-12-24%2023%3A48%3A36&type=2&platenumber=",
+          "status": 200,
+          "tEpoch": 1798127338.400455,
+          "tBodyMs": 103.2099723815918,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 22692,
+          "rowsLen": 10
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "fee-F2-time-sec-gantry",
+      "page": "feerecords",
+      "label": "时间窗+多路段+多门架",
+      "params": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [
+          "200R45005",
+          "200R35005"
+        ],
+        "code": [
+          "G00453600500531010",
+          "G00353600500491010"
+        ]
+      },
+      "firstNetMs": 145.9,
+      "uiSettledMs": 409.0,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 931,
+        "listLen": 10,
+        "pageLoading": false,
+        "paginationText": "共 931 条"
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=&inApplyTime1=2026-12-24%2000%3A00%3A00&inApplyTime2=2026-12-24%2023%3A48%3A36&type=2&code=G00453600500531010%2CG00353600500491010&platenumber=&sectionCodeStr=200R45005%2C200R35005",
+          "status": 200,
+          "tEpoch": 1798127339.6375103,
+          "tBodyMs": 111.19675636291504,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 931,
+          "rowsLen": 10
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "fee-F3-exact-plate-sec",
+      "page": "feerecords",
+      "label": "时间窗+完整车牌+路段",
+      "params": {
+        "vehicleplate": "皖IN5JRQ",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [
+          "200R45005"
+        ],
+        "code": []
+      },
+      "firstNetMs": 145.8,
+      "uiSettledMs": 400.9,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": false,
+        "paginationText": null
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=%E7%9A%96IN5JRQ&inApplyTime1=2026-12-24%2000%3A00%3A00&inApplyTime2=2026-12-24%2023%3A48%3A36&type=2&platenumber=&sectionCodeStr=200R45005",
+          "status": 200,
+          "tEpoch": 1798127340.6694806,
+          "tBodyMs": 102.77152061462402,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    },
+    {
+      "key": "fee-F4-1h-partial-plate-gantry",
+      "page": "feerecords",
+      "label": "近1小时+车牌片段+门架",
+      "params": {
+        "vehicleplate": "皖IN5J",
+        "inApplyTime1": "2026-12-24 22:48:36",
+        "inApplyTime2": "2026-12-24 23:48:36",
+        "sectionCode": [],
+        "code": [
+          "G00453600500531010"
+        ]
+      },
+      "firstNetMs": 134.9,
+      "uiSettledMs": 595.8,
+      "loadingStuckAfter25s": false,
+      "uiState": {
+        "total": 0,
+        "listLen": 0,
+        "pageLoading": false,
+        "paginationText": null
+      },
+      "visibleToasts": [],
+      "network": [
+        {
+          "url": "http://127.0.0.1:8080/dev-api/base/feerecords/list?pageNum=1&pageSize=10&vehicleplate=%E7%9A%96IN5J&inApplyTime1=2026-12-24%2022%3A48%3A36&inApplyTime2=2026-12-24%2023%3A48%3A36&type=2&code=G00453600500531010&platenumber=",
+          "status": 200,
+          "tEpoch": 1798127341.665725,
+          "tBodyMs": 102.53477096557617,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 0,
+          "rowsLen": 0
+        }
+      ],
+      "pgActiveQueriesBeforeCooldown": 0,
+      "cooldownMs": 0
+    }
+  ],
+  "pageErrors": []
+}

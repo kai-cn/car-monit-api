@@ -1,0 +1,392 @@
+{
+  "cases": [
+    {
+      "key": "snap-S0-ui-default-day",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "groundTruthCount": 44052,
+      "runs": [
+        {
+          "wallMs": 5305.3,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 231.6,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 11,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "snap-S1-fullday-time-only",
+      "label": "完整日2026-12-24时间范围（仅时间）",
+      "groundTruthCount": 3390990,
+      "runs": [
+        {
+          "wallMs": 5396.8,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 11.2,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 6,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "snap-S2-1h-sec-gantry",
+      "label": "1小时时间窗+多路段(2)+多门架(2)",
+      "groundTruthCount": 646,
+      "runs": [
+        {
+          "wallMs": 5282.5,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 68.9,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 6,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "snap-S3-day-plate-sec",
+      "label": "全天时间+完整车牌模糊+路段",
+      "groundTruthCount": 10,
+      "runs": [
+        {
+          "wallMs": 5515.4,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 28.5,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 6,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "snap-S4-10m-gantry-plateprefix",
+      "label": "10分钟窗+单门架+车牌片段",
+      "groundTruthCount": 0,
+      "runs": [
+        {
+          "wallMs": 5251.9,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 17.9,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 6,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "fee-F0-ui-default-day",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "groundTruthCount": 43694,
+      "runs": [
+        {
+          "wallMs": 330.6,
+          "httpStatus": 200,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 43694,
+          "rowsLen": 10,
+          "totalMatchesGT": true
+        },
+        {
+          "wallMs": 59.7,
+          "httpStatus": 200,
+          "code": 200,
+          "msg": "查询成功",
+          "total": 43694,
+          "rowsLen": 10,
+          "totalMatchesGT": true
+        }
+      ],
+      "cooldown": {}
+    },
+    {
+      "key": "fee-F1-fullday-time-only",
+      "label": "完整日2026-12-24交易时间范围（仅时间）",
+      "groundTruthCount": 3385305,
+      "runs": [
+        {
+          "wallMs": 5244.7,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 5240.7,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 0,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "fee-F2-1h-sec-gantry",
+      "label": "1小时交易窗+多路段(2)+多门架(2)",
+      "groundTruthCount": 672,
+      "runs": [
+        {
+          "wallMs": 5239.8,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 5236.2,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 0,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "fee-F3-day-plate-gantry",
+      "label": "全天交易时间+完整车牌模糊+门架",
+      "groundTruthCount": 0,
+      "runs": [
+        {
+          "wallMs": 5247.8,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 19.0,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 3,
+        "cooldownSec": 33
+      }
+    },
+    {
+      "key": "fee-F4-10m-gantry-plateprefix",
+      "label": "10分钟交易窗+单门架+车牌片段",
+      "groundTruthCount": 0,
+      "runs": [
+        {
+          "wallMs": 5238.8,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        },
+        {
+          "wallMs": 13.1,
+          "httpStatus": 200,
+          "code": 503,
+          "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+          "total": 0,
+          "rowsLen": 0,
+          "totalMatchesGT": null
+        }
+      ],
+      "cooldown": {
+        "lingeringPgBeforeCancel": 0,
+        "cooldownSec": 33
+      }
+    }
+  ],
+  "burst": [
+    {
+      "wallMs": 5255.2,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(TIMEOUT)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 16.8,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 19.2,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 15.0,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 19.1,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 18.2,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 8.8,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 15.1,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 19.4,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    },
+    {
+      "wallMs": 42.5,
+      "httpStatus": 200,
+      "code": 503,
+      "msg": "数据服务暂不可用(CIRCUIT_OPEN)，请稍后重试",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": null
+    }
+  ],
+  "after32sRecoveryProbe": {
+    "wallMs": 2012.3,
+    "httpStatus": 200,
+    "code": 200,
+    "msg": "查询成功",
+    "total": 43694,
+    "rowsLen": 10,
+    "totalMatchesGT": null
+  }
+}

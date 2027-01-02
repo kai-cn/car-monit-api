@@ -1,0 +1,261 @@
+{
+  "context": {
+    "secA": "200R60001",
+    "secB": "200R60004",
+    "gantryA": "G00603600100040010",
+    "gantryB": "G00603600400350010",
+    "plate": "湘GPKZAU",
+    "dayFullStart": "2026-12-24 00:00:00",
+    "dayFullEnd": "2026-12-24 23:59:59",
+    "hStart": "2026-12-24 12:00:00",
+    "hEnd": "2026-12-24 13:00:00",
+    "mStart": "2026-12-24 12:00:00",
+    "mEnd": "2026-12-24 12:10:00",
+    "uiDefaultStart": "2026-12-25 00:00:00",
+    "uiDefaultEnd": "2026-12-25 00:22:30"
+  },
+  "cases": [
+    {
+      "key": "snap-S0-ui-default-day",
+      "menu": "门架牌识查询",
+      "path": "/base/snapshotflow/list",
+      "kind": "snap",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "whereSql": "t.snapshottime >= '2026-12-25 00:00:00' AND t.snapshottime <= '2026-12-25 00:22:30'",
+      "groundTruthCount": 44052,
+      "groundTruthCountMs": 41976.5,
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-25 00:00:00",
+        "applyTime2": "2026-12-25 00:22:30",
+        "sectionCode": [],
+        "code": []
+      },
+      "httpParams": {
+        "applyTime1": "2026-12-25 00:00:00",
+        "applyTime2": "2026-12-25 00:22:30"
+      }
+    },
+    {
+      "key": "snap-S1-fullday-time-only",
+      "menu": "门架牌识查询",
+      "path": "/base/snapshotflow/list",
+      "kind": "snap",
+      "label": "完整日2026-12-24时间范围（仅时间）",
+      "whereSql": "t.snapshottime >= '2026-12-24 00:00:00' AND t.snapshottime <= '2026-12-24 23:59:59'",
+      "groundTruthCount": 3390990,
+      "groundTruthCountMs": 51802.3,
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": []
+      },
+      "httpParams": {
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59"
+      }
+    },
+    {
+      "key": "snap-S2-1h-sec-gantry",
+      "menu": "门架牌识查询",
+      "path": "/base/snapshotflow/list",
+      "kind": "snap",
+      "label": "1小时时间窗+多路段(2)+多门架(2)",
+      "whereSql": "t.snapshottime >= '2026-12-24 12:00:00' AND t.snapshottime <= '2026-12-24 13:00:00' AND (t.sectioncode = '200R60001' OR t.sectioncode = '200R60004') AND (t.gantrycode = 'G00603600100040010' OR t.gantrycode = 'G00603600400350010')",
+      "groundTruthCount": 646,
+      "groundTruthCountMs": 54140.9,
+      "uiParams": {
+        "platenumber": "",
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 13:00:00",
+        "sectionCode": [
+          "200R60001",
+          "200R60004"
+        ],
+        "code": [
+          "G00603600100040010",
+          "G00603600400350010"
+        ]
+      },
+      "httpParams": {
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 13:00:00",
+        "sectionCodeStr": "200R60001,200R60004",
+        "code": "G00603600100040010,G00603600400350010"
+      }
+    },
+    {
+      "key": "snap-S3-day-plate-sec",
+      "menu": "门架牌识查询",
+      "path": "/base/snapshotflow/list",
+      "kind": "snap",
+      "label": "全天时间+完整车牌模糊+路段",
+      "whereSql": "t.snapshottime >= '2026-12-24 00:00:00' AND t.snapshottime <= '2026-12-24 23:59:59' AND t.platenumber LIKE '%湘GPKZAU%' AND t.sectioncode = '200R60001'",
+      "groundTruthCount": 10,
+      "groundTruthCountMs": 51480.2,
+      "uiParams": {
+        "platenumber": "湘GPKZAU",
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [
+          "200R60001"
+        ],
+        "code": []
+      },
+      "httpParams": {
+        "applyTime1": "2026-12-24 00:00:00",
+        "applyTime2": "2026-12-24 23:59:59",
+        "platenumber": "湘GPKZAU",
+        "sectionCodeStr": "200R60001"
+      }
+    },
+    {
+      "key": "snap-S4-10m-gantry-plateprefix",
+      "menu": "门架牌识查询",
+      "path": "/base/snapshotflow/list",
+      "kind": "snap",
+      "label": "10分钟窗+单门架+车牌片段",
+      "whereSql": "t.snapshottime >= '2026-12-24 12:00:00' AND t.snapshottime <= '2026-12-24 12:10:00' AND t.platenumber LIKE '%湘GPKZ%' AND t.gantrycode = 'G00603600100040010'",
+      "groundTruthCount": 0,
+      "groundTruthCountMs": 43010.9,
+      "uiParams": {
+        "platenumber": "湘GPKZ",
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 12:10:00",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "httpParams": {
+        "applyTime1": "2026-12-24 12:00:00",
+        "applyTime2": "2026-12-24 12:10:00",
+        "platenumber": "湘GPKZ",
+        "code": "G00603600100040010"
+      }
+    },
+    {
+      "key": "fee-F0-ui-default-day",
+      "menu": "门架交易查询",
+      "path": "/base/feerecords/list",
+      "kind": "fee",
+      "label": "UI默认当天00:00至当前（仅时间）",
+      "whereSql": "t.transtime >= '2026-12-25 00:00:00' AND t.transtime <= '2026-12-25 00:22:30'",
+      "groundTruthCount": 43694,
+      "groundTruthCountMs": 338.3,
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-25 00:00:00",
+        "inApplyTime2": "2026-12-25 00:22:30",
+        "sectionCode": [],
+        "code": []
+      },
+      "httpParams": {
+        "inApplyTime1": "2026-12-25 00:00:00",
+        "inApplyTime2": "2026-12-25 00:22:30"
+      }
+    },
+    {
+      "key": "fee-F1-fullday-time-only",
+      "menu": "门架交易查询",
+      "path": "/base/feerecords/list",
+      "kind": "fee",
+      "label": "完整日2026-12-24交易时间范围（仅时间）",
+      "whereSql": "t.transtime >= '2026-12-24 00:00:00' AND t.transtime <= '2026-12-24 23:59:59'",
+      "groundTruthCount": 3385305,
+      "groundTruthCountMs": 20336.5,
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": []
+      },
+      "httpParams": {
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59"
+      }
+    },
+    {
+      "key": "fee-F2-1h-sec-gantry",
+      "menu": "门架交易查询",
+      "path": "/base/feerecords/list",
+      "kind": "fee",
+      "label": "1小时交易窗+多路段(2)+多门架(2)",
+      "whereSql": "t.transtime >= '2026-12-24 12:00:00' AND t.transtime <= '2026-12-24 13:00:00' AND (g.section_code = '200R60001' OR g.section_code = '200R60004') AND (g.gantry_code = 'G00603600100040010' OR g.gantry_code = 'G00603600400350010')",
+      "groundTruthCount": 672,
+      "groundTruthCountMs": 13756.9,
+      "uiParams": {
+        "vehicleplate": "",
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 13:00:00",
+        "sectionCode": [
+          "200R60001",
+          "200R60004"
+        ],
+        "code": [
+          "G00603600100040010",
+          "G00603600400350010"
+        ]
+      },
+      "httpParams": {
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 13:00:00",
+        "sectionCodeStr": "200R60001,200R60004",
+        "code": "G00603600100040010,G00603600400350010"
+      }
+    },
+    {
+      "key": "fee-F3-day-plate-gantry",
+      "menu": "门架交易查询",
+      "path": "/base/feerecords/list",
+      "kind": "fee",
+      "label": "全天交易时间+完整车牌模糊+门架",
+      "whereSql": "t.transtime >= '2026-12-24 00:00:00' AND t.transtime <= '2026-12-24 23:59:59' AND t.vehicleplate LIKE '%湘GPKZAU%' AND g.gantry_code = 'G00603600100040010'",
+      "groundTruthCount": 0,
+      "groundTruthCountMs": 35934.5,
+      "uiParams": {
+        "vehicleplate": "湘GPKZAU",
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "httpParams": {
+        "inApplyTime1": "2026-12-24 00:00:00",
+        "inApplyTime2": "2026-12-24 23:59:59",
+        "vehicleplate": "湘GPKZAU",
+        "code": "G00603600100040010"
+      }
+    },
+    {
+      "key": "fee-F4-10m-gantry-plateprefix",
+      "menu": "门架交易查询",
+      "path": "/base/feerecords/list",
+      "kind": "fee",
+      "label": "10分钟交易窗+单门架+车牌片段",
+      "whereSql": "t.transtime >= '2026-12-24 12:00:00' AND t.transtime <= '2026-12-24 12:10:00' AND t.vehicleplate LIKE '%湘GPKZ%' AND g.gantry_code = 'G00603600100040010'",
+      "groundTruthCount": 0,
+      "groundTruthCountMs": 1908.3,
+      "uiParams": {
+        "vehicleplate": "湘GPKZ",
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 12:10:00",
+        "sectionCode": [],
+        "code": [
+          "G00603600100040010"
+        ]
+      },
+      "httpParams": {
+        "inApplyTime1": "2026-12-24 12:00:00",
+        "inApplyTime2": "2026-12-24 12:10:00",
+        "vehicleplate": "湘GPKZ",
+        "code": "G00603600100040010"
+      }
+    }
+  ]
+}

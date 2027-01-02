@@ -1,0 +1,97 @@
+{
+  "steps": [
+    {
+      "step": "0_initial",
+      "counts": [
+        100,
+        100,
+        100,
+        100,
+        0,
+        0
+      ]
+    },
+    {
+      "step": "t1_default_append",
+      "rc": 0,
+      "wallSec": 1.188,
+      "counts_after": [
+        5100,
+        5100,
+        100,
+        100,
+        1,
+        1
+      ]
+    },
+    {
+      "step": "t2_same_seed_again",
+      "rc": 0,
+      "wallSec": 1.166,
+      "counts_after": [
+        10100,
+        10100,
+        100,
+        100,
+        2,
+        2
+      ]
+    },
+    {
+      "step": "t3_resume_add_3000",
+      "rc": 0,
+      "wallSec": 0.923,
+      "counts_after": [
+        13100,
+        13100,
+        100,
+        100,
+        2,
+        2
+      ]
+    },
+    {
+      "step": "t3b_resume_target_smaller",
+      "rc": 0,
+      "wallSec": 0.687,
+      "counts_after": [
+        13100,
+        13100,
+        100,
+        100,
+        2,
+        2
+      ]
+    },
+    {
+      "step": "t4_freeze",
+      "rc": 0,
+      "wallSec": 0.996,
+      "counts_after": [
+        2000,
+        2000,
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "t1_t2_duplicate_groups_by_plate_time_gantry": 1160,
+  "pre_freeze_counts": [
+    13100,
+    13100,
+    100,
+    100,
+    2,
+    2
+  ],
+  "post_freeze_counts": [
+    2000,
+    2000,
+    0,
+    0,
+    1,
+    1
+  ]
+}

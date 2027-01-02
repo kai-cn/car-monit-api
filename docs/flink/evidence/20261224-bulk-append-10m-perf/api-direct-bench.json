@@ -1,0 +1,192 @@
+[
+  {
+    "key": "snap-S0-ui-default-day",
+    "label": "UI默认当天00:00至当前（仅时间）",
+    "groundTruthCount": 44052,
+    "groundTruthCountMs": 41976.5,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 236245.3,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 44052,
+      "rowsLen": 10,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "snap-S1-fullday-time-only",
+    "label": "完整日2026-12-24时间范围（仅时间）",
+    "groundTruthCount": 3390990,
+    "groundTruthCountMs": 51802.3,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 108440.7,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 3427949,
+      "rowsLen": 10,
+      "totalMatchesGT": false
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "snap-S2-1h-sec-gantry",
+    "label": "1小时时间窗+多路段(2)+多门架(2)",
+    "groundTruthCount": 646,
+    "groundTruthCountMs": 54140.9,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 108643.8,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 646,
+      "rowsLen": 10,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "snap-S3-day-plate-sec",
+    "label": "全天时间+完整车牌模糊+路段",
+    "groundTruthCount": 10,
+    "groundTruthCountMs": 51480.2,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 109057.9,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 10,
+      "rowsLen": 10,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "snap-S4-10m-gantry-plateprefix",
+    "label": "10分钟窗+单门架+车牌片段",
+    "groundTruthCount": 0,
+    "groundTruthCountMs": 43010.9,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 208412.1,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "fee-F0-ui-default-day",
+    "label": "UI默认当天00:00至当前（仅时间）",
+    "groundTruthCount": 43694,
+    "groundTruthCountMs": 338.3,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 259.0,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 43694,
+      "rowsLen": 10,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "fee-F1-fullday-time-only",
+    "label": "完整日2026-12-24交易时间范围（仅时间）",
+    "groundTruthCount": 3385305,
+    "groundTruthCountMs": 20336.5,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 21059.8,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 3424884,
+      "rowsLen": 10,
+      "totalMatchesGT": false
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "fee-F2-1h-sec-gantry",
+    "label": "1小时交易窗+多路段(2)+多门架(2)",
+    "groundTruthCount": 672,
+    "groundTruthCountMs": 13756.9,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 12606.2,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 672,
+      "rowsLen": 10,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "fee-F3-day-plate-gantry",
+    "label": "全天交易时间+完整车牌模糊+门架",
+    "groundTruthCount": 0,
+    "groundTruthCountMs": 35934.5,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 38481.3,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  },
+  {
+    "key": "fee-F4-10m-gantry-plateprefix",
+    "label": "10分钟交易窗+单门架+车牌片段",
+    "groundTruthCount": 0,
+    "groundTruthCountMs": 1908.3,
+    "apiResult": {
+      "httpStatus": 200,
+      "wallMs": 6300.3,
+      "code": 200,
+      "msg": "查询成功",
+      "total": 0,
+      "rowsLen": 0,
+      "totalMatchesGT": true
+    },
+    "postDrain": {
+      "drainedNaturally": true,
+      "cancelled": 0
+    }
+  }
+]

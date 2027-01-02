@@ -1,0 +1,14 @@
+{
+  "snapCountNow": 10120173,
+  "feeCountNow": 10103077,
+  "closingBackendProbe": {
+    "wallMs": 345.5,
+    "code": 200,
+    "total": 43694
+  },
+  "pgTotalConns": 17,
+  "pgActiveConns": 1,
+  "flinkJobAlive": true,
+  "produceDaemonAlive": true,
+  "note": "closingBackendProbe code=200 证明清理后熔断器已恢复闭合"
+}

@@ -1,0 +1,6 @@
+Finalize Aggregate
+  ->  Gather
+        Workers Planned: 2
+        ->  Partial Aggregate
+              ->  Parallel Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t
+                    Index Cond: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone))

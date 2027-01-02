@@ -1,0 +1,10 @@
+Limit
+  ->  Sort
+        Sort Key: t.transtime DESC
+        ->  Nested Loop
+              ->  Gather
+                    Workers Planned: 2
+                    ->  Parallel Seq Scan on ods_lwzxsfsj_fee_records_01 t
+                          Filter: ((transtime >= '2026-12-24 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-24 23:59:59'::timestamp without time zone) AND ((vehicleplate)::text ~~ '%湘GPKZAU%'::text) AND ((gantryid)::text = 'G00603600100040010'::text))
+              ->  Index Only Scan using uq_gantry_code on ods_szdn_gantry g
+                    Index Cond: (gantry_code = 'G00603600100040010'::text)

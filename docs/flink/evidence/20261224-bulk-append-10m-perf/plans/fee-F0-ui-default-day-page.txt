@@ -1,0 +1,3 @@
+Limit
+  ->  Index Only Scan using idx_fee_records_transtime on ods_lwzxsfsj_fee_records_01 t
+        Index Cond: ((transtime >= '2026-12-25 00:00:00'::timestamp without time zone) AND (transtime <= '2026-12-25 00:22:30'::timestamp without time zone))
